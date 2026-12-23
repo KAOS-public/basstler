@@ -1,0 +1,138 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 7120,
+  "duration_api_ms": 7079,
+  "total_cost_usd": 0.0198171,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2245,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1055,
+   "output_tokens_details": {
+    "thinking_tokens": 588
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2245,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1055,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2245,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2245
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ForkFastForward.method\",\"purpose\":\"Tells which HTTP method, PATCH, is used to send the request that fast-forwards a fork's branch to a commit of its parent repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The HTTP method is PATCH, the one that updates an existing resource.\",\"condition\":\"result == HttpMethod.PATCH\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ForkFastForward.path\",\"purpose\":\"Gives the GitHub API path to send the request to in order to move a fork's branch forward, syncing it with its parent.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the one the fork's repository gives for updating this request's branch.\",\"condition\":\"result == self.repository.branch_update_path(self.branch)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ForkFastForward.manual_step\",\"purpose\":\"Gives the step a user can carry out by hand to sync the fork with its parent, as the manual counterpart of this fast-forward request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The step is a fork-syncing step for the repository of this request.\",\"condition\":\"result == SyncFork(self.repository)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ForkFastForward.method",
+     "purpose": "Tells which HTTP method, PATCH, is used to send the request that fast-forwards a fork's branch to a commit of its parent repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The HTTP method is PATCH, the one that updates an existing resource.",
+       "condition": "result == HttpMethod.PATCH"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ForkFastForward.path",
+     "purpose": "Gives the GitHub API path to send the request to in order to move a fork's branch forward, syncing it with its parent.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the one the fork's repository gives for updating this request's branch.",
+       "condition": "result == self.repository.branch_update_path(self.branch)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ForkFastForward.manual_step",
+     "purpose": "Gives the step a user can carry out by hand to sync the fork with its parent, as the manual counterpart of this fast-forward request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The step is a fork-syncing step for the repository of this request.",
+       "condition": "result == SyncFork(self.repository)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ForkFastForward.method",
+      "purpose": "Tells which HTTP method, PATCH, is used to send the request that fast-forwards a fork's branch to a commit of its parent repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The HTTP method is PATCH, the one that updates an existing resource.",
+        "condition": "result == HttpMethod.PATCH"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ForkFastForward.path",
+      "purpose": "Gives the GitHub API path to send the request to in order to move a fork's branch forward, syncing it with its parent.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the one the fork's repository gives for updating this request's branch.",
+        "condition": "result == self.repository.branch_update_path(self.branch)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ForkFastForward.manual_step",
+      "purpose": "Gives the step a user can carry out by hand to sync the fork with its parent, as the manual counterpart of this fast-forward request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The step is a fork-syncing step for the repository of this request.",
+        "condition": "result == SyncFork(self.repository)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.6
+}

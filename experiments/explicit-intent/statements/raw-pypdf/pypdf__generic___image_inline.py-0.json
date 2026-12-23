@@ -1,0 +1,482 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 48415,
+  "duration_api_ms": 48371,
+  "total_cost_usd": 0.1046371,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6845,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7697,
+   "output_tokens_details": {
+    "thinking_tokens": 4759
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6845,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7697,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 6845,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6845
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"extract_inline__ascii_hex_decode\",\"purpose\":\"Reads the raw ASCIIHex-encoded data of a PDF inline image from a stream, up to its end, without decoding it.\",\"needs\":[{\"text\":\"The stream is seekable.\",\"condition\":\"stream.seekable()\"},{\"text\":\"The stream is positioned at the start of the inline image data, which is followed by an EI end-image marker.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned bytes stop at the first '>' delimiter, which is kept as the last byte; if EI is reached without one, they stop before EI. So '>' occurs at most once, at the end.\",\"condition\":\"result.find(b'>') in (-1, len(result) - 1)\"},{\"text\":\"The returned bytes are the still-encoded stream content, ignoring whitespace differences.\",\"condition\":\"not isinstance(stream, BytesIO) or result.translate(None, WHITESPACES_AS_BYTES) in stream.getvalue().translate(None, WHITESPACES_AS_BYTES)\"},{\"text\":\"The stream is left at the EI marker, or one byte before it when EI is the very end of the stream.\",\"condition\":\"not isinstance(stream, BytesIO) or b'EI' in stream.getvalue()[stream.tell():stream.tell() + 3]\"}],\"raises\":[\"PdfReadError: when the stream ends before '>' or EI is found, or no valid EI marker follows the data\"],\"effects\":[\"changes an argument\"]},{\"function\":\"extract_inline__ascii85_decode\",\"purpose\":\"Reads the raw ASCII85 (A85) encoded data of a PDF inline image from a stream, up to its '~>' terminator, without decoding it.\",\"needs\":[{\"text\":\"The stream is seekable.\",\"condition\":\"stream.seekable()\"},{\"text\":\"The stream is positioned at the start of the inline image data, which ends with '~>' and is followed by EI.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned bytes are the encoded data up to and including the first '~>' terminator.\",\"condition\":\"result.endswith(b'~>') and result.count(b'~>') == 1\"},{\"text\":\"The stream is left at the EI marker, or one byte before it when EI is the very end of the stream.\",\"condition\":\"not isinstance(stream, BytesIO) or b'EI' in stream.getvalue()[stream.tell():stream.tell() + 3]\"}],\"raises\":[\"PdfReadError: when the stream ends before '~>' is found, or no valid EI marker follows it\"],\"effects\":[\"changes an argument\"]},{\"function\":\"extract_inline__run_length_decode\",\"purpose\":\"Reads the raw RunLength (RL) encoded data of a PDF inline image from a stream, up to its end, without decoding it.\",\"needs\":[{\"text\":\"The stream is seekable.\",\"condition\":\"stream.seekable()\"},{\"text\":\"The stream is positioned at the start of the inline image data, which is followed by an EI end-image marker.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned bytes end with the 0x80 end-of-data byte; if that byte is not closely followed by EI, a warning is logged and the data is instead cut just before an EI marker (for data within one buffer).\",\"condition\":\"result.endswith(b'\\\\x80') or len(result) > BUFFER_SIZE or b'EI' not in result\"},{\"text\":\"The returned bytes are an unmodified contiguous piece of the stream.\",\"condition\":\"not isinstance(stream, BytesIO) or result in stream.getvalue()\"},{\"text\":\"The stream is left at the EI marker, or one byte before it when EI is the very end of the stream.\",\"condition\":\"not isinstance(stream, BytesIO) or b'EI' in stream.getvalue()[stream.tell():stream.tell() + 3]\"}],\"raises\":[\"PdfReadError: when the stream ends before a 0x80 byte is found, or no valid EI marker is found where expected\"],\"effects\":[\"changes an argument\",\"writes output\"]},{\"function\":\"extract_inline__dct_decode\",\"purpose\":\"Reads the JPEG (DCT) data of a PDF inline image from a stream by following JPEG markers up to the end-of-image marker.\",\"needs\":[{\"text\":\"The stream is seekable.\",\"condition\":\"stream.seekable()\"},{\"text\":\"The stream is positioned at or before the start of the JPEG data, which is followed by an EI end-image marker.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned data begins at the first 0xFF marker byte, dropping anything before it.\",\"condition\":\"result.startswith(b'\\\\xff')\"},{\"text\":\"The returned data ends with the JPEG end-of-image marker FF D9, found by skipping over marker segments by their declared length.\",\"condition\":\"result.endswith(b'\\\\xff\\\\xd9')\"},{\"text\":\"The stream is left at the EI marker, or one byte before it when EI is the very end of the stream.\",\"condition\":\"not isinstance(stream, BytesIO) or b'EI' in stream.getvalue()[stream.tell():stream.tell() + 3]\"}],\"raises\":[\"PdfReadError: when the stream ends before the FF D9 marker or inside a segment, or no valid EI marker follows the image\"],\"effects\":[\"changes an argument\"]},{\"function\":\"extract_inline__dct_decode.<locals>.read\",\"purpose\":\"Reads exactly the requested number of bytes from the enclosing function's stream, failing instead of returning a short read.\",\"needs\":[{\"text\":\"The requested length is not negative.\",\"condition\":\"length >= 0\"}],\"outcomes\":[{\"text\":\"Exactly the requested number of bytes is returned and consumed from the stream.\",\"condition\":\"len(result) == length\"}],\"raises\":[\"PdfReadError: when the stream returns None or fewer or more bytes than requested, such as at end of file\"],\"effects\":[\"changes an argument\"]},{\"function\":\"extract_inline_default\",\"purpose\":\"Reads the data of a PDF inline image with any or no filter by searching the stream for the EI end-image operator, using heuristics to skip false matches inside the data.\",\"needs\":[{\"text\":\"The stream is seekable.\",\"condition\":\"stream.seekable()\"},{\"text\":\"The stream is positioned at the start of the inline image data, and a plausible EI operator followed by whitespace comes later.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned bytes are exactly the stream content immediately before the accepted EI, with the marker itself excluded.\",\"condition\":\"not isinstance(stream, BytesIO) or stream.getvalue()[:stream.tell()].endswith(result)\"},{\"text\":\"The stream is left positioned exactly on the accepted EI, which is followed by whitespace.\",\"condition\":\"not isinstance(stream, BytesIO) or (stream.getvalue()[stream.tell():stream.tell() + 2] == b'EI' and stream.getvalue()[stream.tell() + 2:stream.tell() + 3] in WHITESPACES)\"}],\"raises\":[\"PdfReadError: when the stream ends before an acceptable EI marker is found\"],\"effects\":[\"changes an argument\"]},{\"function\":\"is_followed_by_binary_data\",\"purpose\":\"Peeks at the next bytes of a stream and guesses whether they are binary image data rather than normal PDF page content operators.\",\"needs\":[{\"text\":\"The stream is seekable; its position is restored after peeking.\",\"condition\":\"stream.seekable()\"}],\"outcomes\":[{\"text\":\"The answer is False when nothing but whitespace is found in the next `length` bytes, including at end of stream.\",\"condition\":\"not isinstance(stream, BytesIO) or bool(stream.getvalue()[stream.tell():][:length].strip(WHITESPACES_AS_BYTES)) or result is False\"},{\"text\":\"The answer is True when the first non-whitespace byte in the peeked range is a control character.\",\"condition\":\"not isinstance(stream, BytesIO) or result or not any(c < 32 for c in stream.getvalue()[stream.tell():][:length].lstrip(WHITESPACES_AS_BYTES)[:1])\"},{\"text\":\"A leading PDF name such as /X terminated by whitespace within the range is treated as page content, giving False.\",\"condition\":\"not isinstance(stream, BytesIO) or not (lambda d: d[:1] == b'/' and len(d) > 2 and 33 <= d[1] < 127 and d[2:3] in WHITESPACES) (stream.getvalue()[stream.tell():][:length].lstrip(WHITESPACES_AS_BYTES)) or result is False\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "extract_inline__ascii_hex_decode",
+     "purpose": "Reads the raw ASCIIHex-encoded data of a PDF inline image from a stream, up to its end, without decoding it.",
+     "needs": [
+      {
+       "text": "The stream is seekable.",
+       "condition": "stream.seekable()"
+      },
+      {
+       "text": "The stream is positioned at the start of the inline image data, which is followed by an EI end-image marker.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned bytes stop at the first '>' delimiter, which is kept as the last byte; if EI is reached without one, they stop before EI. So '>' occurs at most once, at the end.",
+       "condition": "result.find(b'>') in (-1, len(result) - 1)"
+      },
+      {
+       "text": "The returned bytes are the still-encoded stream content, ignoring whitespace differences.",
+       "condition": "not isinstance(stream, BytesIO) or result.translate(None, WHITESPACES_AS_BYTES) in stream.getvalue().translate(None, WHITESPACES_AS_BYTES)"
+      },
+      {
+       "text": "The stream is left at the EI marker, or one byte before it when EI is the very end of the stream.",
+       "condition": "not isinstance(stream, BytesIO) or b'EI' in stream.getvalue()[stream.tell():stream.tell() + 3]"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the stream ends before '>' or EI is found, or no valid EI marker follows the data"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "extract_inline__ascii85_decode",
+     "purpose": "Reads the raw ASCII85 (A85) encoded data of a PDF inline image from a stream, up to its '~>' terminator, without decoding it.",
+     "needs": [
+      {
+       "text": "The stream is seekable.",
+       "condition": "stream.seekable()"
+      },
+      {
+       "text": "The stream is positioned at the start of the inline image data, which ends with '~>' and is followed by EI.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned bytes are the encoded data up to and including the first '~>' terminator.",
+       "condition": "result.endswith(b'~>') and result.count(b'~>') == 1"
+      },
+      {
+       "text": "The stream is left at the EI marker, or one byte before it when EI is the very end of the stream.",
+       "condition": "not isinstance(stream, BytesIO) or b'EI' in stream.getvalue()[stream.tell():stream.tell() + 3]"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the stream ends before '~>' is found, or no valid EI marker follows it"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "extract_inline__run_length_decode",
+     "purpose": "Reads the raw RunLength (RL) encoded data of a PDF inline image from a stream, up to its end, without decoding it.",
+     "needs": [
+      {
+       "text": "The stream is seekable.",
+       "condition": "stream.seekable()"
+      },
+      {
+       "text": "The stream is positioned at the start of the inline image data, which is followed by an EI end-image marker.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned bytes end with the 0x80 end-of-data byte; if that byte is not closely followed by EI, a warning is logged and the data is instead cut just before an EI marker (for data within one buffer).",
+       "condition": "result.endswith(b'\\x80') or len(result) > BUFFER_SIZE or b'EI' not in result"
+      },
+      {
+       "text": "The returned bytes are an unmodified contiguous piece of the stream.",
+       "condition": "not isinstance(stream, BytesIO) or result in stream.getvalue()"
+      },
+      {
+       "text": "The stream is left at the EI marker, or one byte before it when EI is the very end of the stream.",
+       "condition": "not isinstance(stream, BytesIO) or b'EI' in stream.getvalue()[stream.tell():stream.tell() + 3]"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the stream ends before a 0x80 byte is found, or no valid EI marker is found where expected"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "extract_inline__dct_decode",
+     "purpose": "Reads the JPEG (DCT) data of a PDF inline image from a stream by following JPEG markers up to the end-of-image marker.",
+     "needs": [
+      {
+       "text": "The stream is seekable.",
+       "condition": "stream.seekable()"
+      },
+      {
+       "text": "The stream is positioned at or before the start of the JPEG data, which is followed by an EI end-image marker.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned data begins at the first 0xFF marker byte, dropping anything before it.",
+       "condition": "result.startswith(b'\\xff')"
+      },
+      {
+       "text": "The returned data ends with the JPEG end-of-image marker FF D9, found by skipping over marker segments by their declared length.",
+       "condition": "result.endswith(b'\\xff\\xd9')"
+      },
+      {
+       "text": "The stream is left at the EI marker, or one byte before it when EI is the very end of the stream.",
+       "condition": "not isinstance(stream, BytesIO) or b'EI' in stream.getvalue()[stream.tell():stream.tell() + 3]"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the stream ends before the FF D9 marker or inside a segment, or no valid EI marker follows the image"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "extract_inline__dct_decode.<locals>.read",
+     "purpose": "Reads exactly the requested number of bytes from the enclosing function's stream, failing instead of returning a short read.",
+     "needs": [
+      {
+       "text": "The requested length is not negative.",
+       "condition": "length >= 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Exactly the requested number of bytes is returned and consumed from the stream.",
+       "condition": "len(result) == length"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the stream returns None or fewer or more bytes than requested, such as at end of file"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "extract_inline_default",
+     "purpose": "Reads the data of a PDF inline image with any or no filter by searching the stream for the EI end-image operator, using heuristics to skip false matches inside the data.",
+     "needs": [
+      {
+       "text": "The stream is seekable.",
+       "condition": "stream.seekable()"
+      },
+      {
+       "text": "The stream is positioned at the start of the inline image data, and a plausible EI operator followed by whitespace comes later.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned bytes are exactly the stream content immediately before the accepted EI, with the marker itself excluded.",
+       "condition": "not isinstance(stream, BytesIO) or stream.getvalue()[:stream.tell()].endswith(result)"
+      },
+      {
+       "text": "The stream is left positioned exactly on the accepted EI, which is followed by whitespace.",
+       "condition": "not isinstance(stream, BytesIO) or (stream.getvalue()[stream.tell():stream.tell() + 2] == b'EI' and stream.getvalue()[stream.tell() + 2:stream.tell() + 3] in WHITESPACES)"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the stream ends before an acceptable EI marker is found"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "is_followed_by_binary_data",
+     "purpose": "Peeks at the next bytes of a stream and guesses whether they are binary image data rather than normal PDF page content operators.",
+     "needs": [
+      {
+       "text": "The stream is seekable; its position is restored after peeking.",
+       "condition": "stream.seekable()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The answer is False when nothing but whitespace is found in the next `length` bytes, including at end of stream.",
+       "condition": "not isinstance(stream, BytesIO) or bool(stream.getvalue()[stream.tell():][:length].strip(WHITESPACES_AS_BYTES)) or result is False"
+      },
+      {
+       "text": "The answer is True when the first non-whitespace byte in the peeked range is a control character.",
+       "condition": "not isinstance(stream, BytesIO) or result or not any(c < 32 for c in stream.getvalue()[stream.tell():][:length].lstrip(WHITESPACES_AS_BYTES)[:1])"
+      },
+      {
+       "text": "A leading PDF name such as /X terminated by whitespace within the range is treated as page content, giving False.",
+       "condition": "not isinstance(stream, BytesIO) or not (lambda d: d[:1] == b'/' and len(d) > 2 and 33 <= d[1] < 127 and d[2:3] in WHITESPACES) (stream.getvalue()[stream.tell():][:length].lstrip(WHITESPACES_AS_BYTES)) or result is False"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "extract_inline__ascii_hex_decode",
+      "purpose": "Reads the raw ASCIIHex-encoded data of a PDF inline image from a stream, up to its end, without decoding it.",
+      "needs": [
+       {
+        "text": "The stream is seekable.",
+        "condition": "stream.seekable()"
+       },
+       {
+        "text": "The stream is positioned at the start of the inline image data, which is followed by an EI end-image marker.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned bytes stop at the first '>' delimiter, which is kept as the last byte; if EI is reached without one, they stop before EI. So '>' occurs at most once, at the end.",
+        "condition": "result.find(b'>') in (-1, len(result) - 1)"
+       },
+       {
+        "text": "The returned bytes are the still-encoded stream content, ignoring whitespace differences.",
+        "condition": "not isinstance(stream, BytesIO) or result.translate(None, WHITESPACES_AS_BYTES) in stream.getvalue().translate(None, WHITESPACES_AS_BYTES)"
+       },
+       {
+        "text": "The stream is left at the EI marker, or one byte before it when EI is the very end of the stream.",
+        "condition": "not isinstance(stream, BytesIO) or b'EI' in stream.getvalue()[stream.tell():stream.tell() + 3]"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the stream ends before '>' or EI is found, or no valid EI marker follows the data"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "extract_inline__ascii85_decode",
+      "purpose": "Reads the raw ASCII85 (A85) encoded data of a PDF inline image from a stream, up to its '~>' terminator, without decoding it.",
+      "needs": [
+       {
+        "text": "The stream is seekable.",
+        "condition": "stream.seekable()"
+       },
+       {
+        "text": "The stream is positioned at the start of the inline image data, which ends with '~>' and is followed by EI.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned bytes are the encoded data up to and including the first '~>' terminator.",
+        "condition": "result.endswith(b'~>') and result.count(b'~>') == 1"
+       },
+       {
+        "text": "The stream is left at the EI marker, or one byte before it when EI is the very end of the stream.",
+        "condition": "not isinstance(stream, BytesIO) or b'EI' in stream.getvalue()[stream.tell():stream.tell() + 3]"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the stream ends before '~>' is found, or no valid EI marker follows it"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "extract_inline__run_length_decode",
+      "purpose": "Reads the raw RunLength (RL) encoded data of a PDF inline image from a stream, up to its end, without decoding it.",
+      "needs": [
+       {
+        "text": "The stream is seekable.",
+        "condition": "stream.seekable()"
+       },
+       {
+        "text": "The stream is positioned at the start of the inline image data, which is followed by an EI end-image marker.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned bytes end with the 0x80 end-of-data byte; if that byte is not closely followed by EI, a warning is logged and the data is instead cut just before an EI marker (for data within one buffer).",
+        "condition": "result.endswith(b'\\x80') or len(result) > BUFFER_SIZE or b'EI' not in result"
+       },
+       {
+        "text": "The returned bytes are an unmodified contiguous piece of the stream.",
+        "condition": "not isinstance(stream, BytesIO) or result in stream.getvalue()"
+       },
+       {
+        "text": "The stream is left at the EI marker, or one byte before it when EI is the very end of the stream.",
+        "condition": "not isinstance(stream, BytesIO) or b'EI' in stream.getvalue()[stream.tell():stream.tell() + 3]"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the stream ends before a 0x80 byte is found, or no valid EI marker is found where expected"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "extract_inline__dct_decode",
+      "purpose": "Reads the JPEG (DCT) data of a PDF inline image from a stream by following JPEG markers up to the end-of-image marker.",
+      "needs": [
+       {
+        "text": "The stream is seekable.",
+        "condition": "stream.seekable()"
+       },
+       {
+        "text": "The stream is positioned at or before the start of the JPEG data, which is followed by an EI end-image marker.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned data begins at the first 0xFF marker byte, dropping anything before it.",
+        "condition": "result.startswith(b'\\xff')"
+       },
+       {
+        "text": "The returned data ends with the JPEG end-of-image marker FF D9, found by skipping over marker segments by their declared length.",
+        "condition": "result.endswith(b'\\xff\\xd9')"
+       },
+       {
+        "text": "The stream is left at the EI marker, or one byte before it when EI is the very end of the stream.",
+        "condition": "not isinstance(stream, BytesIO) or b'EI' in stream.getvalue()[stream.tell():stream.tell() + 3]"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the stream ends before the FF D9 marker or inside a segment, or no valid EI marker follows the image"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "extract_inline__dct_decode.<locals>.read",
+      "purpose": "Reads exactly the requested number of bytes from the enclosing function's stream, failing instead of returning a short read.",
+      "needs": [
+       {
+        "text": "The requested length is not negative.",
+        "condition": "length >= 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Exactly the requested number of bytes is returned and consumed from the stream.",
+        "condition": "len(result) == length"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the stream returns None or fewer or more bytes than requested, such as at end of file"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "extract_inline_default",
+      "purpose": "Reads the data of a PDF inline image with any or no filter by searching the stream for the EI end-image operator, using heuristics to skip false matches inside the data.",
+      "needs": [
+       {
+        "text": "The stream is seekable.",
+        "condition": "stream.seekable()"
+       },
+       {
+        "text": "The stream is positioned at the start of the inline image data, and a plausible EI operator followed by whitespace comes later.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned bytes are exactly the stream content immediately before the accepted EI, with the marker itself excluded.",
+        "condition": "not isinstance(stream, BytesIO) or stream.getvalue()[:stream.tell()].endswith(result)"
+       },
+       {
+        "text": "The stream is left positioned exactly on the accepted EI, which is followed by whitespace.",
+        "condition": "not isinstance(stream, BytesIO) or (stream.getvalue()[stream.tell():stream.tell() + 2] == b'EI' and stream.getvalue()[stream.tell() + 2:stream.tell() + 3] in WHITESPACES)"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the stream ends before an acceptable EI marker is found"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "is_followed_by_binary_data",
+      "purpose": "Peeks at the next bytes of a stream and guesses whether they are binary image data rather than normal PDF page content operators.",
+      "needs": [
+       {
+        "text": "The stream is seekable; its position is restored after peeking.",
+        "condition": "stream.seekable()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The answer is False when nothing but whitespace is found in the next `length` bytes, including at end of stream.",
+        "condition": "not isinstance(stream, BytesIO) or bool(stream.getvalue()[stream.tell():][:length].strip(WHITESPACES_AS_BYTES)) or result is False"
+       },
+       {
+        "text": "The answer is True when the first non-whitespace byte in the peeked range is a control character.",
+        "condition": "not isinstance(stream, BytesIO) or result or not any(c < 32 for c in stream.getvalue()[stream.tell():][:length].lstrip(WHITESPACES_AS_BYTES)[:1])"
+       },
+       {
+        "text": "A leading PDF name such as /X terminated by whitespace within the range is treated as page content, giving False.",
+        "condition": "not isinstance(stream, BytesIO) or not (lambda d: d[:1] == b'/' and len(d) > 2 and 33 <= d[1] < 127 and d[2:3] in WHITESPACES) (stream.getvalue()[stream.tell():][:length].lstrip(WHITESPACES_AS_BYTES)) or result is False"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 48.9
+}

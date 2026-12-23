@@ -1,0 +1,268 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 25279,
+  "duration_api_ms": 25223,
+  "total_cost_usd": 0.059863099999999995,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4394,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4200,
+   "output_tokens_details": {
+    "thinking_tokens": 2101
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4394,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4200,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4394,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4394
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PluginInstallation.marketplace\",\"purpose\":\"Finds the name of the marketplace the running plugin was installed from, by locating its directory inside Claude Code's plugin cache.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None exactly when the resolved plugin directory is not inside the resolved plugin cache under the state directory.\",\"condition\":\"(result is None) == (not self.plugin_root.resolve().is_relative_to((self.state_directory / ClaudeCodeStateLocation.PLUGIN_CACHE).resolve()))\"},{\"text\":\"A returned name is the first directory below the plugin cache on the way to the resolved plugin directory.\",\"condition\":\"result is None or result == self.plugin_root.resolve().relative_to((self.state_directory / ClaudeCodeStateLocation.PLUGIN_CACHE).resolve()).parts[0]\"}],\"raises\":[\"IndexError: when the plugin directory resolves to the plugin cache directory itself\"],\"effects\":[]},{\"function\":\"PluginInstallation.is_account_copy\",\"purpose\":\"Tells whether the running plugin is the copy synced down from the user's claude.ai account.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the resolved plugin directory is the synced plugins directory under the state directory, or lies inside it.\",\"condition\":\"result == ((self.state_directory / ClaudeCodeStateLocation.SYNCED_PLUGINS).resolve() in (self.plugin_root.resolve(), *self.plugin_root.resolve().parents))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PluginInstallation.updates_itself\",\"purpose\":\"Checks whether auto-update is turned on for a plugin marketplace, in Claude Code's record of known marketplaces or in the user, project or local project settings.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the known marketplaces record or at least one existing settings file has an entry for this marketplace with auto-update on; a setting that is off in one file does not override one that is on in another.\",\"condition\":\"result == (any(TypeAdapter(dict[str, MarketplaceEntry]).validate_python(json.loads(TextFile(path).read())).get(marketplace, MarketplaceEntry()).auto_update for path in (self.state_directory / ClaudeCodeStateLocation.KNOWN_MARKETPLACES,) if path.is_file()) or any(MarketplaceSettings.from_json(json.loads(TextFile(path).read())).marketplaces.get(marketplace, MarketplaceEntry()).auto_update for path in (self.state_directory / ClaudeCodeStateLocation.USER_SETTINGS, self.project_root / ProjectLocation.PROJECT_SETTINGS, self.project_root / ProjectLocation.LOCAL_PROJECT_SETTINGS) if path.is_file()))\"}],\"raises\":[\"json.JSONDecodeError: when the known marketplaces record or a settings file is not valid JSON\",\"pydantic.ValidationError: when the record or a settings file does not have the expected shape\",\"OSError: when an existing record or settings file cannot be read\"],\"effects\":[\"reads files\"]},{\"function\":\"PluginInstallation.update_status\",\"purpose\":\"Reports whether the running plugin updates itself, how to turn auto-update on if not, and whether a newer basstler release is out.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is OK exactly when the session is not in the cloud, the plugin came from a marketplace, and that marketplace has auto-update on.\",\"condition\":\"(result.status == CheckStatus.OK) == (not self.in_cloud_session and self.marketplace is not None and self.updates_itself(self.marketplace))\"},{\"text\":\"The status is NEEDS_SETUP exactly when the session is not in the cloud, the plugin came from a marketplace, and that marketplace has auto-update off; every case that is neither this nor OK is INFORMATIONAL.\",\"condition\":\"(result.status == CheckStatus.NEEDS_SETUP) == (not self.in_cloud_session and self.marketplace is not None and not self.updates_itself(self.marketplace))\"},{\"text\":\"The detail announces the newer release exactly when both releases are known and the running one is older than the latest.\",\"condition\":\"(f'basstler {latest} is out, this session runs {running}' in result.detail) == (running is not None and latest is not None and running < latest)\"}],\"raises\":[\"json.JSONDecodeError: outside a cloud session, for a marketplace install, when the known marketplaces record or a settings file is not valid JSON\",\"pydantic.ValidationError: outside a cloud session, for a marketplace install, when the record or a settings file does not have the expected shape\",\"OSError: outside a cloud session, for a marketplace install, when an existing record or settings file cannot be read\",\"IndexError: outside a cloud session, when the plugin directory is the plugin cache directory itself\"],\"effects\":[\"reads files\"]},{\"function\":\"print_update_status\",\"purpose\":\"Command that prints, as a status and detail row for the setup check, whether the running basstler plugin updates itself and whether a newer release is out.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status and detail for the plugin at plugin_root, comparing the installed notes distribution's release with the latest_release tag, are logged through the module's logger.\",\"condition\":\"\"},{\"text\":\"The project whose settings are consulted is the one named by Claude Code's project directory environment variable, or the current working directory when that is unset.\",\"condition\":\"\"}],\"raises\":[\"json.JSONDecodeError: outside a cloud session, for a marketplace install, when the known marketplaces record or a settings file is not valid JSON\",\"pydantic.ValidationError: outside a cloud session, for a marketplace install, when the record or a settings file does not have the expected shape\",\"OSError: outside a cloud session, for a marketplace install, when an existing record or settings file cannot be read\",\"IndexError: outside a cloud session, when plugin_root is the plugin cache directory itself\"],\"effects\":[\"reads files\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PluginInstallation.marketplace",
+     "purpose": "Finds the name of the marketplace the running plugin was installed from, by locating its directory inside Claude Code's plugin cache.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when the resolved plugin directory is not inside the resolved plugin cache under the state directory.",
+       "condition": "(result is None) == (not self.plugin_root.resolve().is_relative_to((self.state_directory / ClaudeCodeStateLocation.PLUGIN_CACHE).resolve()))"
+      },
+      {
+       "text": "A returned name is the first directory below the plugin cache on the way to the resolved plugin directory.",
+       "condition": "result is None or result == self.plugin_root.resolve().relative_to((self.state_directory / ClaudeCodeStateLocation.PLUGIN_CACHE).resolve()).parts[0]"
+      }
+     ],
+     "raises": [
+      "IndexError: when the plugin directory resolves to the plugin cache directory itself"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PluginInstallation.is_account_copy",
+     "purpose": "Tells whether the running plugin is the copy synced down from the user's claude.ai account.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the resolved plugin directory is the synced plugins directory under the state directory, or lies inside it.",
+       "condition": "result == ((self.state_directory / ClaudeCodeStateLocation.SYNCED_PLUGINS).resolve() in (self.plugin_root.resolve(), *self.plugin_root.resolve().parents))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PluginInstallation.updates_itself",
+     "purpose": "Checks whether auto-update is turned on for a plugin marketplace, in Claude Code's record of known marketplaces or in the user, project or local project settings.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the known marketplaces record or at least one existing settings file has an entry for this marketplace with auto-update on; a setting that is off in one file does not override one that is on in another.",
+       "condition": "result == (any(TypeAdapter(dict[str, MarketplaceEntry]).validate_python(json.loads(TextFile(path).read())).get(marketplace, MarketplaceEntry()).auto_update for path in (self.state_directory / ClaudeCodeStateLocation.KNOWN_MARKETPLACES,) if path.is_file()) or any(MarketplaceSettings.from_json(json.loads(TextFile(path).read())).marketplaces.get(marketplace, MarketplaceEntry()).auto_update for path in (self.state_directory / ClaudeCodeStateLocation.USER_SETTINGS, self.project_root / ProjectLocation.PROJECT_SETTINGS, self.project_root / ProjectLocation.LOCAL_PROJECT_SETTINGS) if path.is_file()))"
+      }
+     ],
+     "raises": [
+      "json.JSONDecodeError: when the known marketplaces record or a settings file is not valid JSON",
+      "pydantic.ValidationError: when the record or a settings file does not have the expected shape",
+      "OSError: when an existing record or settings file cannot be read"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PluginInstallation.update_status",
+     "purpose": "Reports whether the running plugin updates itself, how to turn auto-update on if not, and whether a newer basstler release is out.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is OK exactly when the session is not in the cloud, the plugin came from a marketplace, and that marketplace has auto-update on.",
+       "condition": "(result.status == CheckStatus.OK) == (not self.in_cloud_session and self.marketplace is not None and self.updates_itself(self.marketplace))"
+      },
+      {
+       "text": "The status is NEEDS_SETUP exactly when the session is not in the cloud, the plugin came from a marketplace, and that marketplace has auto-update off; every case that is neither this nor OK is INFORMATIONAL.",
+       "condition": "(result.status == CheckStatus.NEEDS_SETUP) == (not self.in_cloud_session and self.marketplace is not None and not self.updates_itself(self.marketplace))"
+      },
+      {
+       "text": "The detail announces the newer release exactly when both releases are known and the running one is older than the latest.",
+       "condition": "(f'basstler {latest} is out, this session runs {running}' in result.detail) == (running is not None and latest is not None and running < latest)"
+      }
+     ],
+     "raises": [
+      "json.JSONDecodeError: outside a cloud session, for a marketplace install, when the known marketplaces record or a settings file is not valid JSON",
+      "pydantic.ValidationError: outside a cloud session, for a marketplace install, when the record or a settings file does not have the expected shape",
+      "OSError: outside a cloud session, for a marketplace install, when an existing record or settings file cannot be read",
+      "IndexError: outside a cloud session, when the plugin directory is the plugin cache directory itself"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "print_update_status",
+     "purpose": "Command that prints, as a status and detail row for the setup check, whether the running basstler plugin updates itself and whether a newer release is out.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status and detail for the plugin at plugin_root, comparing the installed notes distribution's release with the latest_release tag, are logged through the module's logger.",
+       "condition": ""
+      },
+      {
+       "text": "The project whose settings are consulted is the one named by Claude Code's project directory environment variable, or the current working directory when that is unset.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "json.JSONDecodeError: outside a cloud session, for a marketplace install, when the known marketplaces record or a settings file is not valid JSON",
+      "pydantic.ValidationError: outside a cloud session, for a marketplace install, when the record or a settings file does not have the expected shape",
+      "OSError: outside a cloud session, for a marketplace install, when an existing record or settings file cannot be read",
+      "IndexError: outside a cloud session, when plugin_root is the plugin cache directory itself"
+     ],
+     "effects": [
+      "reads files",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PluginInstallation.marketplace",
+      "purpose": "Finds the name of the marketplace the running plugin was installed from, by locating its directory inside Claude Code's plugin cache.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when the resolved plugin directory is not inside the resolved plugin cache under the state directory.",
+        "condition": "(result is None) == (not self.plugin_root.resolve().is_relative_to((self.state_directory / ClaudeCodeStateLocation.PLUGIN_CACHE).resolve()))"
+       },
+       {
+        "text": "A returned name is the first directory below the plugin cache on the way to the resolved plugin directory.",
+        "condition": "result is None or result == self.plugin_root.resolve().relative_to((self.state_directory / ClaudeCodeStateLocation.PLUGIN_CACHE).resolve()).parts[0]"
+       }
+      ],
+      "raises": [
+       "IndexError: when the plugin directory resolves to the plugin cache directory itself"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PluginInstallation.is_account_copy",
+      "purpose": "Tells whether the running plugin is the copy synced down from the user's claude.ai account.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the resolved plugin directory is the synced plugins directory under the state directory, or lies inside it.",
+        "condition": "result == ((self.state_directory / ClaudeCodeStateLocation.SYNCED_PLUGINS).resolve() in (self.plugin_root.resolve(), *self.plugin_root.resolve().parents))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PluginInstallation.updates_itself",
+      "purpose": "Checks whether auto-update is turned on for a plugin marketplace, in Claude Code's record of known marketplaces or in the user, project or local project settings.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the known marketplaces record or at least one existing settings file has an entry for this marketplace with auto-update on; a setting that is off in one file does not override one that is on in another.",
+        "condition": "result == (any(TypeAdapter(dict[str, MarketplaceEntry]).validate_python(json.loads(TextFile(path).read())).get(marketplace, MarketplaceEntry()).auto_update for path in (self.state_directory / ClaudeCodeStateLocation.KNOWN_MARKETPLACES,) if path.is_file()) or any(MarketplaceSettings.from_json(json.loads(TextFile(path).read())).marketplaces.get(marketplace, MarketplaceEntry()).auto_update for path in (self.state_directory / ClaudeCodeStateLocation.USER_SETTINGS, self.project_root / ProjectLocation.PROJECT_SETTINGS, self.project_root / ProjectLocation.LOCAL_PROJECT_SETTINGS) if path.is_file()))"
+       }
+      ],
+      "raises": [
+       "json.JSONDecodeError: when the known marketplaces record or a settings file is not valid JSON",
+       "pydantic.ValidationError: when the record or a settings file does not have the expected shape",
+       "OSError: when an existing record or settings file cannot be read"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PluginInstallation.update_status",
+      "purpose": "Reports whether the running plugin updates itself, how to turn auto-update on if not, and whether a newer basstler release is out.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is OK exactly when the session is not in the cloud, the plugin came from a marketplace, and that marketplace has auto-update on.",
+        "condition": "(result.status == CheckStatus.OK) == (not self.in_cloud_session and self.marketplace is not None and self.updates_itself(self.marketplace))"
+       },
+       {
+        "text": "The status is NEEDS_SETUP exactly when the session is not in the cloud, the plugin came from a marketplace, and that marketplace has auto-update off; every case that is neither this nor OK is INFORMATIONAL.",
+        "condition": "(result.status == CheckStatus.NEEDS_SETUP) == (not self.in_cloud_session and self.marketplace is not None and not self.updates_itself(self.marketplace))"
+       },
+       {
+        "text": "The detail announces the newer release exactly when both releases are known and the running one is older than the latest.",
+        "condition": "(f'basstler {latest} is out, this session runs {running}' in result.detail) == (running is not None and latest is not None and running < latest)"
+       }
+      ],
+      "raises": [
+       "json.JSONDecodeError: outside a cloud session, for a marketplace install, when the known marketplaces record or a settings file is not valid JSON",
+       "pydantic.ValidationError: outside a cloud session, for a marketplace install, when the record or a settings file does not have the expected shape",
+       "OSError: outside a cloud session, for a marketplace install, when an existing record or settings file cannot be read",
+       "IndexError: outside a cloud session, when the plugin directory is the plugin cache directory itself"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "print_update_status",
+      "purpose": "Command that prints, as a status and detail row for the setup check, whether the running basstler plugin updates itself and whether a newer release is out.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status and detail for the plugin at plugin_root, comparing the installed notes distribution's release with the latest_release tag, are logged through the module's logger.",
+        "condition": ""
+       },
+       {
+        "text": "The project whose settings are consulted is the one named by Claude Code's project directory environment variable, or the current working directory when that is unset.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "json.JSONDecodeError: outside a cloud session, for a marketplace install, when the known marketplaces record or a settings file is not valid JSON",
+       "pydantic.ValidationError: outside a cloud session, for a marketplace install, when the record or a settings file does not have the expected shape",
+       "OSError: outside a cloud session, for a marketplace install, when an existing record or settings file cannot be read",
+       "IndexError: outside a cloud session, when plugin_root is the plugin cache directory itself"
+      ],
+      "effects": [
+       "reads files",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 25.8
+}

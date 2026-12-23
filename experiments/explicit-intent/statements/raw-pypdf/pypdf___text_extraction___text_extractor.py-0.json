@@ -1,0 +1,196 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15019,
+  "duration_api_ms": 14977,
+  "total_cost_usd": 0.0549171,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7530,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2451,
+   "output_tokens_details": {
+    "thinking_tokens": 1280
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7530,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2451,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7530,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7530
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"TextExtraction.initialize_extraction\",\"purpose\":\"Prepare a PDF text extractor for a new run by setting the allowed text orientations, the optional per-chunk visitor callback and the font lookup tables, and clearing previously collected text.\",\"needs\":[],\"outcomes\":[{\"text\":\"The given orientations and visitor callback are stored on the extractor for the coming run.\",\"condition\":\"self.orientations == orientations and self.visitor_text is visitor_text\"},{\"text\":\"The given font resources and fonts are stored as the lookup tables, with an empty dictionary used in place of a missing or empty one.\",\"condition\":\"(self.font_resources is font_resources if font_resources else self.font_resources == {}) and (self.fonts is fonts if fonts else self.fonts == {})\"},{\"text\":\"The pending text and accumulated output are empty and the right-to-left flag is off. Matrices, graphics state stack and current font are not reset.\",\"condition\":\"self.text == '' and self.output == '' and self.rtl_dir is False\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"TextExtraction.compute_str_widths\",\"purpose\":\"Convert a text width given in thousandths of a unit (PDF glyph space) into whole units by dividing it by 1000.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the given width divided by 1000.\",\"condition\":\"result == str_widths / 1000\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TextExtraction.process_operation\",\"purpose\":\"Apply one PDF content stream operator and its operands to the text extraction state, collecting shown text and tracking its position, line breaks and spaces.\",\"needs\":[{\"text\":\"Td has at least two operands, Tm at least six, and Tf and Tj at least one.\",\"condition\":\"len(operands) >= {b'Td': 2, b'Tm': 6, b'Tf': 1, b'Tj': 1}.get(operator, 0)\"}],\"outcomes\":[{\"text\":\"For BT and ET the pending text is flushed to the output (and passed to the visitor, if any), leaving no pending text; BT also resets the text matrix to the identity.\",\"condition\":\"(operator not in (b'BT', b'ET') or self.text == '') and (operator != b'BT' or self.tm_matrix == [1.0, 0.0, 0.0, 1.0, 0.0, 0.0])\"},{\"text\":\"For the positioning operators Td, Tm and T* the accumulated string width is consumed and reset to zero, and Tm sets the text matrix to its six operands.\",\"condition\":\"(operator not in (b'Td', b'Tm', b'T*') or self._actual_str_size['str_widths'] == 0.0) and (operator != b'Tm' or self.tm_matrix == [float(x) for x in operands[:6]])\"},{\"text\":\"An operator with no registered handler is silently ignored and leaves the extraction state unchanged.\",\"condition\":\"\"}],\"raises\":[\"IndexError: when an operator such as Td, Tm or Tf gets fewer operands than it needs\",\"ValueError: when a numeric operand of Td, Tm, Tz, Tw or TL cannot be converted to a float\",\"TypeError: when a numeric operand of Td, Tm, Tz, Tw or TL has a type that cannot be converted to a float\"],\"effects\":[\"changes its object\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "TextExtraction.initialize_extraction",
+     "purpose": "Prepare a PDF text extractor for a new run by setting the allowed text orientations, the optional per-chunk visitor callback and the font lookup tables, and clearing previously collected text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The given orientations and visitor callback are stored on the extractor for the coming run.",
+       "condition": "self.orientations == orientations and self.visitor_text is visitor_text"
+      },
+      {
+       "text": "The given font resources and fonts are stored as the lookup tables, with an empty dictionary used in place of a missing or empty one.",
+       "condition": "(self.font_resources is font_resources if font_resources else self.font_resources == {}) and (self.fonts is fonts if fonts else self.fonts == {})"
+      },
+      {
+       "text": "The pending text and accumulated output are empty and the right-to-left flag is off. Matrices, graphics state stack and current font are not reset.",
+       "condition": "self.text == '' and self.output == '' and self.rtl_dir is False"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "TextExtraction.compute_str_widths",
+     "purpose": "Convert a text width given in thousandths of a unit (PDF glyph space) into whole units by dividing it by 1000.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the given width divided by 1000.",
+       "condition": "result == str_widths / 1000"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TextExtraction.process_operation",
+     "purpose": "Apply one PDF content stream operator and its operands to the text extraction state, collecting shown text and tracking its position, line breaks and spaces.",
+     "needs": [
+      {
+       "text": "Td has at least two operands, Tm at least six, and Tf and Tj at least one.",
+       "condition": "len(operands) >= {b'Td': 2, b'Tm': 6, b'Tf': 1, b'Tj': 1}.get(operator, 0)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "For BT and ET the pending text is flushed to the output (and passed to the visitor, if any), leaving no pending text; BT also resets the text matrix to the identity.",
+       "condition": "(operator not in (b'BT', b'ET') or self.text == '') and (operator != b'BT' or self.tm_matrix == [1.0, 0.0, 0.0, 1.0, 0.0, 0.0])"
+      },
+      {
+       "text": "For the positioning operators Td, Tm and T* the accumulated string width is consumed and reset to zero, and Tm sets the text matrix to its six operands.",
+       "condition": "(operator not in (b'Td', b'Tm', b'T*') or self._actual_str_size['str_widths'] == 0.0) and (operator != b'Tm' or self.tm_matrix == [float(x) for x in operands[:6]])"
+      },
+      {
+       "text": "An operator with no registered handler is silently ignored and leaves the extraction state unchanged.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "IndexError: when an operator such as Td, Tm or Tf gets fewer operands than it needs",
+      "ValueError: when a numeric operand of Td, Tm, Tz, Tw or TL cannot be converted to a float",
+      "TypeError: when a numeric operand of Td, Tm, Tz, Tw or TL has a type that cannot be converted to a float"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "TextExtraction.initialize_extraction",
+      "purpose": "Prepare a PDF text extractor for a new run by setting the allowed text orientations, the optional per-chunk visitor callback and the font lookup tables, and clearing previously collected text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The given orientations and visitor callback are stored on the extractor for the coming run.",
+        "condition": "self.orientations == orientations and self.visitor_text is visitor_text"
+       },
+       {
+        "text": "The given font resources and fonts are stored as the lookup tables, with an empty dictionary used in place of a missing or empty one.",
+        "condition": "(self.font_resources is font_resources if font_resources else self.font_resources == {}) and (self.fonts is fonts if fonts else self.fonts == {})"
+       },
+       {
+        "text": "The pending text and accumulated output are empty and the right-to-left flag is off. Matrices, graphics state stack and current font are not reset.",
+        "condition": "self.text == '' and self.output == '' and self.rtl_dir is False"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "TextExtraction.compute_str_widths",
+      "purpose": "Convert a text width given in thousandths of a unit (PDF glyph space) into whole units by dividing it by 1000.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the given width divided by 1000.",
+        "condition": "result == str_widths / 1000"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TextExtraction.process_operation",
+      "purpose": "Apply one PDF content stream operator and its operands to the text extraction state, collecting shown text and tracking its position, line breaks and spaces.",
+      "needs": [
+       {
+        "text": "Td has at least two operands, Tm at least six, and Tf and Tj at least one.",
+        "condition": "len(operands) >= {b'Td': 2, b'Tm': 6, b'Tf': 1, b'Tj': 1}.get(operator, 0)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "For BT and ET the pending text is flushed to the output (and passed to the visitor, if any), leaving no pending text; BT also resets the text matrix to the identity.",
+        "condition": "(operator not in (b'BT', b'ET') or self.text == '') and (operator != b'BT' or self.tm_matrix == [1.0, 0.0, 0.0, 1.0, 0.0, 0.0])"
+       },
+       {
+        "text": "For the positioning operators Td, Tm and T* the accumulated string width is consumed and reset to zero, and Tm sets the text matrix to its six operands.",
+        "condition": "(operator not in (b'Td', b'Tm', b'T*') or self._actual_str_size['str_widths'] == 0.0) and (operator != b'Tm' or self.tm_matrix == [float(x) for x in operands[:6]])"
+       },
+       {
+        "text": "An operator with no registered handler is silently ignored and leaves the extraction state unchanged.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "IndexError: when an operator such as Td, Tm or Tf gets fewer operands than it needs",
+       "ValueError: when a numeric operand of Td, Tm, Tz, Tw or TL cannot be converted to a float",
+       "TypeError: when a numeric operand of Td, Tm, Tz, Tw or TL has a type that cannot be converted to a float"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 15.6
+}

@@ -1,0 +1,520 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 28288,
+  "duration_api_ms": 28220,
+  "total_cost_usd": 0.1042691,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 13568,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4971,
+   "output_tokens_details": {
+    "thinking_tokens": 1821
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 13568,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4971,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 13568,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13568
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PlanManifest.items\",\"purpose\":\"Lists all the work items of a parsed plan, in the order the manifest writes them.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each entry of the manifest's `items` list is wrapped as a PlanItem, in the same order; a missing or empty list gives no items.\",\"condition\":\"result == [PlanItem(entry) for entry in self.content.get(ManifestKey.ITEMS.key) or []]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanManifest.items_without_recommended_model\",\"purpose\":\"Finds the plan's items that have not been given a recommended Claude model.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds, in manifest order, exactly the items whose entry has no `recommended_model` key.\",\"condition\":\"result == [PlanItem(entry) for entry in self.content.get(ManifestKey.ITEMS.key) or [] if ManifestKey.RECOMMENDED_MODEL.key not in entry]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanManifest.landed_item_count\",\"purpose\":\"Tells how many finished items earlier saves have already removed from the plan.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the manifest's recorded `landed_item_count`, or 0 when none is recorded; items still listed as done are not counted.\",\"condition\":\"result == self.content.get(ManifestKey.LANDED_ITEM_COUNT.key, 0)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanManifest.landed_identifiers\",\"purpose\":\"Gives the ids of the plan's items that are marked done, meaning their work has landed.\",\"needs\":[{\"text\":\"Every item carries a status in an accepted spelling.\",\"condition\":\"all(entry.get(ManifestKey.STATUS.key) in ItemStatus.accepted_spellings() for entry in self.content.get(ManifestKey.ITEMS.key) or [])\"}],\"outcomes\":[{\"text\":\"The result is the set of ids (the branch where an item has no id) of exactly the listed items whose status is done.\",\"condition\":\"result == {item.identifier for item in self.items if ItemStatus(item.content[ManifestKey.STATUS.key]) is ItemStatus.DONE}\"}],\"raises\":[\"KeyError: an item has no status\",\"ValueError: an item's status is not an accepted spelling\"],\"effects\":[]},{\"function\":\"PlanManifest.item_named\",\"purpose\":\"Looks up one item of a plan by its id.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned item has the requested id, where an item without an id is known by its branch.\",\"condition\":\"result.identifier == identifier\"},{\"text\":\"When several items share the id, the first in manifest order is returned.\",\"condition\":\"result == next(item for item in self.items if item.identifier == identifier)\"}],\"raises\":[\"ItemNotTrackedError: the plan has no item with that id\",\"KeyError: no item matches and the manifest has no plan id to report\"],\"effects\":[]},{\"function\":\"PlanManifest.item_on_branch\",\"purpose\":\"Finds the plan item whose work happens on a given git branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned item records the requested branch.\",\"condition\":\"result.content.get(ManifestKey.BRANCH.key) == branch\"},{\"text\":\"When several items record the branch, the first in manifest order is returned.\",\"condition\":\"result == next(item for item in self.items if item.content.get(ManifestKey.BRANCH.key) == branch)\"}],\"raises\":[\"ItemNotTrackedError: no item of the plan is worked on that branch\",\"KeyError: no item matches and the manifest has no plan id to report\"],\"effects\":[]},{\"function\":\"PlanManifest.item_header\",\"purpose\":\"Builds a dictionary with just the part of a plan that a session working on one item needs: the plan's id, title and tracking issue plus that item's entry.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result has only the keys `id`, `title`, `tracking_issue` and `item`.\",\"condition\":\"set(result) == {ManifestKey.IDENTIFIER.key, ManifestKey.TITLE.key, ManifestKey.TRACKING_ISSUE.key, ItemSummaryKey.ITEM.value}\"},{\"text\":\"The plan's id, title and tracking issue are copied from the manifest, as None where absent.\",\"condition\":\"all(result[key] == self.content.get(key) for key in (ManifestKey.IDENTIFIER.key, ManifestKey.TITLE.key, ManifestKey.TRACKING_ISSUE.key))\"},{\"text\":\"The `item` entry is the given item's full content.\",\"condition\":\"result[ItemSummaryKey.ITEM.value] == item.content\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanManifest.item_summary\",\"purpose\":\"Produces YAML text summarising one item together with its plan's id, title and tracking issue.\",\"needs\":[],\"outcomes\":[{\"text\":\"Parsing the text gives back the item's header: the plan's id, title and tracking issue and the item's entry.\",\"condition\":\"yaml.safe_load(result) == self.item_header(item)\"},{\"text\":\"The text is the item's header rendered as summary YAML.\",\"condition\":\"result == self.summary_text(self.item_header(item))\"}],\"raises\":[\"yaml.representer.RepresenterError: the summary holds a value safe YAML cannot write\"],\"effects\":[]},{\"function\":\"PlanManifest.summary_text\",\"purpose\":\"Renders a dictionary summarising part of a plan as readable block-style YAML that keeps the key order.\",\"needs\":[],\"outcomes\":[{\"text\":\"Parsing the text gives back the summary.\",\"condition\":\"yaml.safe_load(result) == summary\"},{\"text\":\"The keys are written in the summary's own order rather than sorted.\",\"condition\":\"list(yaml.safe_load(result)) == list(summary)\"},{\"text\":\"A non-empty summary is written in block style, not as an inline mapping.\",\"condition\":\"not summary or not result.startswith('{')\"}],\"raises\":[\"yaml.representer.RepresenterError: the summary holds a value safe YAML cannot write\"],\"effects\":[]},{\"function\":\"PlanManifest.without_dependencies\",\"purpose\":\"Gives a copy of the plan in which no item depends on any of the given ids.\",\"needs\":[],\"outcomes\":[{\"text\":\"No item of the returned plan depends on any of the given ids.\",\"condition\":\"all(not identifiers & set(item.dependencies) for item in result.items)\"},{\"text\":\"Every item is kept, in order, with its other dependencies intact.\",\"condition\":\"[(item.identifier, item.dependencies) for item in result.items] == [(item.identifier, [dependency for dependency in item.dependencies if dependency not in identifiers]) for item in self.items]\"},{\"text\":\"Everything in the manifest other than the items is unchanged.\",\"condition\":\"{key: value for key, value in result.content.items() if key != ManifestKey.ITEMS.key} == {key: value for key, value in self.content.items() if key != ManifestKey.ITEMS.key}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanManifest.with_items_done\",\"purpose\":\"Gives a copy of the plan with the chosen items marked as done.\",\"needs\":[],\"outcomes\":[{\"text\":\"Items with the given ids have status done, and all other item entries are unchanged and in the same order.\",\"condition\":\"[item.content for item in result.items] == [{**item.content, ManifestKey.STATUS.key: ItemStatus.DONE.value} if item.identifier in identifiers else item.content for item in self.items]\"},{\"text\":\"Everything in the manifest other than the items is unchanged.\",\"condition\":\"{key: value for key, value in result.content.items() if key != ManifestKey.ITEMS.key} == {key: value for key, value in self.content.items() if key != ManifestKey.ITEMS.key}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanManifest.without_landed_items\",\"purpose\":\"Prunes finished items from a plan, dropping dependencies on them and adding them to the count of landed items.\",\"needs\":[{\"text\":\"Every item carries a status in an accepted spelling.\",\"condition\":\"all(entry.get(ManifestKey.STATUS.key) in ItemStatus.accepted_spellings() for entry in self.content.get(ManifestKey.ITEMS.key) or [])\"}],\"outcomes\":[{\"text\":\"The returned plan keeps, in order, only the items whose id is not among the landed ids.\",\"condition\":\"[item.identifier for item in result.items] == [item.identifier for item in self.items if item.identifier not in self.landed_identifiers]\"},{\"text\":\"The landed item count grows by the number of distinct landed ids.\",\"condition\":\"result.landed_item_count == self.landed_item_count + len(self.landed_identifiers)\"},{\"text\":\"No remaining item depends on a landed item.\",\"condition\":\"all(not self.landed_identifiers & set(item.dependencies) for item in result.items)\"}],\"raises\":[\"KeyError: an item has no status\",\"ValueError: an item's status is not an accepted spelling\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PlanManifest.items",
+     "purpose": "Lists all the work items of a parsed plan, in the order the manifest writes them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each entry of the manifest's `items` list is wrapped as a PlanItem, in the same order; a missing or empty list gives no items.",
+       "condition": "result == [PlanItem(entry) for entry in self.content.get(ManifestKey.ITEMS.key) or []]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.items_without_recommended_model",
+     "purpose": "Finds the plan's items that have not been given a recommended Claude model.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds, in manifest order, exactly the items whose entry has no `recommended_model` key.",
+       "condition": "result == [PlanItem(entry) for entry in self.content.get(ManifestKey.ITEMS.key) or [] if ManifestKey.RECOMMENDED_MODEL.key not in entry]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.landed_item_count",
+     "purpose": "Tells how many finished items earlier saves have already removed from the plan.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the manifest's recorded `landed_item_count`, or 0 when none is recorded; items still listed as done are not counted.",
+       "condition": "result == self.content.get(ManifestKey.LANDED_ITEM_COUNT.key, 0)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.landed_identifiers",
+     "purpose": "Gives the ids of the plan's items that are marked done, meaning their work has landed.",
+     "needs": [
+      {
+       "text": "Every item carries a status in an accepted spelling.",
+       "condition": "all(entry.get(ManifestKey.STATUS.key) in ItemStatus.accepted_spellings() for entry in self.content.get(ManifestKey.ITEMS.key) or [])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the set of ids (the branch where an item has no id) of exactly the listed items whose status is done.",
+       "condition": "result == {item.identifier for item in self.items if ItemStatus(item.content[ManifestKey.STATUS.key]) is ItemStatus.DONE}"
+      }
+     ],
+     "raises": [
+      "KeyError: an item has no status",
+      "ValueError: an item's status is not an accepted spelling"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.item_named",
+     "purpose": "Looks up one item of a plan by its id.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned item has the requested id, where an item without an id is known by its branch.",
+       "condition": "result.identifier == identifier"
+      },
+      {
+       "text": "When several items share the id, the first in manifest order is returned.",
+       "condition": "result == next(item for item in self.items if item.identifier == identifier)"
+      }
+     ],
+     "raises": [
+      "ItemNotTrackedError: the plan has no item with that id",
+      "KeyError: no item matches and the manifest has no plan id to report"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.item_on_branch",
+     "purpose": "Finds the plan item whose work happens on a given git branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned item records the requested branch.",
+       "condition": "result.content.get(ManifestKey.BRANCH.key) == branch"
+      },
+      {
+       "text": "When several items record the branch, the first in manifest order is returned.",
+       "condition": "result == next(item for item in self.items if item.content.get(ManifestKey.BRANCH.key) == branch)"
+      }
+     ],
+     "raises": [
+      "ItemNotTrackedError: no item of the plan is worked on that branch",
+      "KeyError: no item matches and the manifest has no plan id to report"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.item_header",
+     "purpose": "Builds a dictionary with just the part of a plan that a session working on one item needs: the plan's id, title and tracking issue plus that item's entry.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result has only the keys `id`, `title`, `tracking_issue` and `item`.",
+       "condition": "set(result) == {ManifestKey.IDENTIFIER.key, ManifestKey.TITLE.key, ManifestKey.TRACKING_ISSUE.key, ItemSummaryKey.ITEM.value}"
+      },
+      {
+       "text": "The plan's id, title and tracking issue are copied from the manifest, as None where absent.",
+       "condition": "all(result[key] == self.content.get(key) for key in (ManifestKey.IDENTIFIER.key, ManifestKey.TITLE.key, ManifestKey.TRACKING_ISSUE.key))"
+      },
+      {
+       "text": "The `item` entry is the given item's full content.",
+       "condition": "result[ItemSummaryKey.ITEM.value] == item.content"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.item_summary",
+     "purpose": "Produces YAML text summarising one item together with its plan's id, title and tracking issue.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Parsing the text gives back the item's header: the plan's id, title and tracking issue and the item's entry.",
+       "condition": "yaml.safe_load(result) == self.item_header(item)"
+      },
+      {
+       "text": "The text is the item's header rendered as summary YAML.",
+       "condition": "result == self.summary_text(self.item_header(item))"
+      }
+     ],
+     "raises": [
+      "yaml.representer.RepresenterError: the summary holds a value safe YAML cannot write"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.summary_text",
+     "purpose": "Renders a dictionary summarising part of a plan as readable block-style YAML that keeps the key order.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Parsing the text gives back the summary.",
+       "condition": "yaml.safe_load(result) == summary"
+      },
+      {
+       "text": "The keys are written in the summary's own order rather than sorted.",
+       "condition": "list(yaml.safe_load(result)) == list(summary)"
+      },
+      {
+       "text": "A non-empty summary is written in block style, not as an inline mapping.",
+       "condition": "not summary or not result.startswith('{')"
+      }
+     ],
+     "raises": [
+      "yaml.representer.RepresenterError: the summary holds a value safe YAML cannot write"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.without_dependencies",
+     "purpose": "Gives a copy of the plan in which no item depends on any of the given ids.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "No item of the returned plan depends on any of the given ids.",
+       "condition": "all(not identifiers & set(item.dependencies) for item in result.items)"
+      },
+      {
+       "text": "Every item is kept, in order, with its other dependencies intact.",
+       "condition": "[(item.identifier, item.dependencies) for item in result.items] == [(item.identifier, [dependency for dependency in item.dependencies if dependency not in identifiers]) for item in self.items]"
+      },
+      {
+       "text": "Everything in the manifest other than the items is unchanged.",
+       "condition": "{key: value for key, value in result.content.items() if key != ManifestKey.ITEMS.key} == {key: value for key, value in self.content.items() if key != ManifestKey.ITEMS.key}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.with_items_done",
+     "purpose": "Gives a copy of the plan with the chosen items marked as done.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Items with the given ids have status done, and all other item entries are unchanged and in the same order.",
+       "condition": "[item.content for item in result.items] == [{**item.content, ManifestKey.STATUS.key: ItemStatus.DONE.value} if item.identifier in identifiers else item.content for item in self.items]"
+      },
+      {
+       "text": "Everything in the manifest other than the items is unchanged.",
+       "condition": "{key: value for key, value in result.content.items() if key != ManifestKey.ITEMS.key} == {key: value for key, value in self.content.items() if key != ManifestKey.ITEMS.key}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.without_landed_items",
+     "purpose": "Prunes finished items from a plan, dropping dependencies on them and adding them to the count of landed items.",
+     "needs": [
+      {
+       "text": "Every item carries a status in an accepted spelling.",
+       "condition": "all(entry.get(ManifestKey.STATUS.key) in ItemStatus.accepted_spellings() for entry in self.content.get(ManifestKey.ITEMS.key) or [])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned plan keeps, in order, only the items whose id is not among the landed ids.",
+       "condition": "[item.identifier for item in result.items] == [item.identifier for item in self.items if item.identifier not in self.landed_identifiers]"
+      },
+      {
+       "text": "The landed item count grows by the number of distinct landed ids.",
+       "condition": "result.landed_item_count == self.landed_item_count + len(self.landed_identifiers)"
+      },
+      {
+       "text": "No remaining item depends on a landed item.",
+       "condition": "all(not self.landed_identifiers & set(item.dependencies) for item in result.items)"
+      }
+     ],
+     "raises": [
+      "KeyError: an item has no status",
+      "ValueError: an item's status is not an accepted spelling"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PlanManifest.items",
+      "purpose": "Lists all the work items of a parsed plan, in the order the manifest writes them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each entry of the manifest's `items` list is wrapped as a PlanItem, in the same order; a missing or empty list gives no items.",
+        "condition": "result == [PlanItem(entry) for entry in self.content.get(ManifestKey.ITEMS.key) or []]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.items_without_recommended_model",
+      "purpose": "Finds the plan's items that have not been given a recommended Claude model.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds, in manifest order, exactly the items whose entry has no `recommended_model` key.",
+        "condition": "result == [PlanItem(entry) for entry in self.content.get(ManifestKey.ITEMS.key) or [] if ManifestKey.RECOMMENDED_MODEL.key not in entry]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.landed_item_count",
+      "purpose": "Tells how many finished items earlier saves have already removed from the plan.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the manifest's recorded `landed_item_count`, or 0 when none is recorded; items still listed as done are not counted.",
+        "condition": "result == self.content.get(ManifestKey.LANDED_ITEM_COUNT.key, 0)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.landed_identifiers",
+      "purpose": "Gives the ids of the plan's items that are marked done, meaning their work has landed.",
+      "needs": [
+       {
+        "text": "Every item carries a status in an accepted spelling.",
+        "condition": "all(entry.get(ManifestKey.STATUS.key) in ItemStatus.accepted_spellings() for entry in self.content.get(ManifestKey.ITEMS.key) or [])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the set of ids (the branch where an item has no id) of exactly the listed items whose status is done.",
+        "condition": "result == {item.identifier for item in self.items if ItemStatus(item.content[ManifestKey.STATUS.key]) is ItemStatus.DONE}"
+       }
+      ],
+      "raises": [
+       "KeyError: an item has no status",
+       "ValueError: an item's status is not an accepted spelling"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.item_named",
+      "purpose": "Looks up one item of a plan by its id.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned item has the requested id, where an item without an id is known by its branch.",
+        "condition": "result.identifier == identifier"
+       },
+       {
+        "text": "When several items share the id, the first in manifest order is returned.",
+        "condition": "result == next(item for item in self.items if item.identifier == identifier)"
+       }
+      ],
+      "raises": [
+       "ItemNotTrackedError: the plan has no item with that id",
+       "KeyError: no item matches and the manifest has no plan id to report"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.item_on_branch",
+      "purpose": "Finds the plan item whose work happens on a given git branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned item records the requested branch.",
+        "condition": "result.content.get(ManifestKey.BRANCH.key) == branch"
+       },
+       {
+        "text": "When several items record the branch, the first in manifest order is returned.",
+        "condition": "result == next(item for item in self.items if item.content.get(ManifestKey.BRANCH.key) == branch)"
+       }
+      ],
+      "raises": [
+       "ItemNotTrackedError: no item of the plan is worked on that branch",
+       "KeyError: no item matches and the manifest has no plan id to report"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.item_header",
+      "purpose": "Builds a dictionary with just the part of a plan that a session working on one item needs: the plan's id, title and tracking issue plus that item's entry.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result has only the keys `id`, `title`, `tracking_issue` and `item`.",
+        "condition": "set(result) == {ManifestKey.IDENTIFIER.key, ManifestKey.TITLE.key, ManifestKey.TRACKING_ISSUE.key, ItemSummaryKey.ITEM.value}"
+       },
+       {
+        "text": "The plan's id, title and tracking issue are copied from the manifest, as None where absent.",
+        "condition": "all(result[key] == self.content.get(key) for key in (ManifestKey.IDENTIFIER.key, ManifestKey.TITLE.key, ManifestKey.TRACKING_ISSUE.key))"
+       },
+       {
+        "text": "The `item` entry is the given item's full content.",
+        "condition": "result[ItemSummaryKey.ITEM.value] == item.content"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.item_summary",
+      "purpose": "Produces YAML text summarising one item together with its plan's id, title and tracking issue.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Parsing the text gives back the item's header: the plan's id, title and tracking issue and the item's entry.",
+        "condition": "yaml.safe_load(result) == self.item_header(item)"
+       },
+       {
+        "text": "The text is the item's header rendered as summary YAML.",
+        "condition": "result == self.summary_text(self.item_header(item))"
+       }
+      ],
+      "raises": [
+       "yaml.representer.RepresenterError: the summary holds a value safe YAML cannot write"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.summary_text",
+      "purpose": "Renders a dictionary summarising part of a plan as readable block-style YAML that keeps the key order.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Parsing the text gives back the summary.",
+        "condition": "yaml.safe_load(result) == summary"
+       },
+       {
+        "text": "The keys are written in the summary's own order rather than sorted.",
+        "condition": "list(yaml.safe_load(result)) == list(summary)"
+       },
+       {
+        "text": "A non-empty summary is written in block style, not as an inline mapping.",
+        "condition": "not summary or not result.startswith('{')"
+       }
+      ],
+      "raises": [
+       "yaml.representer.RepresenterError: the summary holds a value safe YAML cannot write"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.without_dependencies",
+      "purpose": "Gives a copy of the plan in which no item depends on any of the given ids.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "No item of the returned plan depends on any of the given ids.",
+        "condition": "all(not identifiers & set(item.dependencies) for item in result.items)"
+       },
+       {
+        "text": "Every item is kept, in order, with its other dependencies intact.",
+        "condition": "[(item.identifier, item.dependencies) for item in result.items] == [(item.identifier, [dependency for dependency in item.dependencies if dependency not in identifiers]) for item in self.items]"
+       },
+       {
+        "text": "Everything in the manifest other than the items is unchanged.",
+        "condition": "{key: value for key, value in result.content.items() if key != ManifestKey.ITEMS.key} == {key: value for key, value in self.content.items() if key != ManifestKey.ITEMS.key}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.with_items_done",
+      "purpose": "Gives a copy of the plan with the chosen items marked as done.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Items with the given ids have status done, and all other item entries are unchanged and in the same order.",
+        "condition": "[item.content for item in result.items] == [{**item.content, ManifestKey.STATUS.key: ItemStatus.DONE.value} if item.identifier in identifiers else item.content for item in self.items]"
+       },
+       {
+        "text": "Everything in the manifest other than the items is unchanged.",
+        "condition": "{key: value for key, value in result.content.items() if key != ManifestKey.ITEMS.key} == {key: value for key, value in self.content.items() if key != ManifestKey.ITEMS.key}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.without_landed_items",
+      "purpose": "Prunes finished items from a plan, dropping dependencies on them and adding them to the count of landed items.",
+      "needs": [
+       {
+        "text": "Every item carries a status in an accepted spelling.",
+        "condition": "all(entry.get(ManifestKey.STATUS.key) in ItemStatus.accepted_spellings() for entry in self.content.get(ManifestKey.ITEMS.key) or [])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned plan keeps, in order, only the items whose id is not among the landed ids.",
+        "condition": "[item.identifier for item in result.items] == [item.identifier for item in self.items if item.identifier not in self.landed_identifiers]"
+       },
+       {
+        "text": "The landed item count grows by the number of distinct landed ids.",
+        "condition": "result.landed_item_count == self.landed_item_count + len(self.landed_identifiers)"
+       },
+       {
+        "text": "No remaining item depends on a landed item.",
+        "condition": "all(not self.landed_identifiers & set(item.dependencies) for item in result.items)"
+       }
+      ],
+      "raises": [
+       "KeyError: an item has no status",
+       "ValueError: an item's status is not an accepted spelling"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 28.9
+}

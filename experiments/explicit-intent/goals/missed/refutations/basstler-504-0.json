@@ -1,0 +1,83 @@
+{
+ "finding": {
+  "added": "packages/git/src/basstler/git/commands.py::GitCommandRunner.merge_commit",
+  "existing": "packages/git/src/basstler/git/commands.py::GitCommandRunner.automatic_merge_tree",
+  "rating": "nearly",
+  "reason": "Both run `git merge-tree --write-tree` on two commits without touching the work tree and take the tree from the output. The existing method returns None on a conflict. If it returned the tree and conflicted paths (with --name-only, --no-messages and -z), merge_commit could call it and then run commit-tree. It also treats every non-zero exit as a conflict, whereas the new code raises on real failures.",
+  "question": "Is there already a method that merges two commits into a tree without touching any branch or the working tree?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 9417,
+  "duration_api_ms": 9377,
+  "total_cost_usd": 0.1148118,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 11971,
+   "cache_read_input_tokens": 11339,
+   "output_tokens": 838,
+   "output_tokens_details": {
+    "thinking_tokens": 154
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 11971,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 601,
+     "cache_read_input_tokens": 6777,
+     "cache_creation_input_tokens": 9756,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9756
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The two methods share one git invocation, `merge-tree --write-tree` on two commits, but have different contracts. automatic_merge_tree (commands.py:403-412) is a two-line query that returns the tree of a clean merge, or None on any non-zero exit. Its only caller (restack_steps.py:516) compares that value with tree_of(commit) to check that a recorded merge was the automatic one, so None on conflict is what that caller relies on. merge_commit creates a commit object with two parents. Its purpose is to keep conflicts: it needs the conflicted tree, the list of conflicted paths, and an error on real git failures. The existing method discards all three. As it stands, merge_commit could not call it without losing the behaviour the pull request wanted. Making it callable would mean changing its flags, output parsing, return type, conflict semantics and error handling, and then adapting its caller. That replaces the whole body and contract of a two-line method, so it is not a small change. A shared lower-level merge-tree helper could be extracted, but that would be a new abstraction, not reuse of the existing function. What the two really share is a single git command call through self.attempt.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The two methods share one git invocation, `merge-tree --write-tree` on two commits, but have different contracts. automatic_merge_tree (commands.py:403-412) is a two-line query that returns the tree of a clean merge, or None on any non-zero exit. Its only caller (restack_steps.py:516) compares that value with tree_of(commit) to check that a recorded merge was the automatic one, so None on conflict is what that caller relies on. merge_commit creates a commit object with two parents. Its purpose is to keep conflicts: it needs the conflicted tree, the list of conflicted paths, and an error on real git failures. The existing method discards all three. As it stands, merge_commit could not call it without losing the behaviour the pull request wanted. Making it callable would mean changing its flags, output parsing, return type, conflict semantics and error handling, and then adapting its caller. That replaces the whole body and contract of a two-line method, so it is not a small change. A shared lower-level merge-tree helper could be extracted, but that would be a new abstraction, not reuse of the existing function. What the two really share is a single git command call through self.attempt."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "automatic_merge_tree|merge-tree|merge_tree|MergeTree|commit-tree",
+    "output_mode": "content",
+    "-C": 12
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def |^class ",
+    "path": "packages/git/src/basstler/git/commands.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The two methods share one git invocation, `merge-tree --write-tree` on two commits, but have different contracts. automatic_merge_tree (commands.py:403-412) is a two-line query that returns the tree of a clean merge, or None on any non-zero exit. Its only caller (restack_steps.py:516) compares that value with tree_of(commit) to check that a recorded merge was the automatic one, so None on conflict is what that caller relies on. merge_commit creates a commit object with two parents. Its purpose is to keep conflicts: it needs the conflicted tree, the list of conflicted paths, and an error on real git failures. The existing method discards all three. As it stands, merge_commit could not call it without losing the behaviour the pull request wanted. Making it callable would mean changing its flags, output parsing, return type, conflict semantics and error handling, and then adapting its caller. That replaces the whole body and contract of a two-line method, so it is not a small change. A shared lower-level merge-tree helper could be extracted, but that would be a new abstraction, not reuse of the existing function. What the two really share is a single git command call through self.attempt."
+   }
+  }
+ ],
+ "seconds": 9.9
+}

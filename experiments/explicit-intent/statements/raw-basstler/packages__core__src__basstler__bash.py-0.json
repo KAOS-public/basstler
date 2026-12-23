@@ -1,0 +1,216 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 14745,
+  "duration_api_ms": 14648,
+  "total_cost_usd": 0.0387791,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3823,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2320,
+   "output_tokens_details": {
+    "thinking_tokens": 1179
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3823,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2320,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3823,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3823
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Bash.locate\",\"purpose\":\"Finds which bash program to run scripts with, preferring the one Claude Code is configured with and otherwise avoiding the Windows directory's WSL launcher.\",\"needs\":[],\"outcomes\":[{\"text\":\"When the environment names a non-empty Claude Code Git Bash path, that path is returned as the executable, without checking that it exists or where it is.\",\"condition\":\"not environment.get(ClaudeCodeVariable.GIT_BASH_PATH) or result.executable == Path(environment[ClaudeCodeVariable.GIT_BASH_PATH])\"},{\"text\":\"With no configured path, the executable is the first bash candidate from the environment's search path that is not inside its Windows directory.\",\"condition\":\"bool(environment.get(ClaudeCodeVariable.GIT_BASH_PATH)) or result.executable == next(candidate for candidate in cls.candidates(environment.get(OperatingSystemVariable.EXECUTABLE_SEARCH_PATH)) if not cls.is_within(candidate, environment.get(OperatingSystemVariable.WINDOWS_DIRECTORY)))\"}],\"raises\":[\"BashNotFoundError: when no bash is configured and every bash found is inside the Windows directory, or none is found\"],\"effects\":[\"reads files\"]},{\"function\":\"Bash.candidates\",\"purpose\":\"Lists the bash programs installed on a search path or alongside its git, in order of preference.\",\"needs\":[],\"outcomes\":[{\"text\":\"The first path yielded is the bash that a search of the search path finds (the process's own search path when None), if there is one.\",\"condition\":\"\"},{\"text\":\"After that come the bash programs found in the bin directory of each ancestor of the first git on the search path, nearest ancestor first, and possibly repeating an earlier one.\",\"condition\":\"\"},{\"text\":\"Nothing is filtered out, so bash programs in the Windows directory are included, and the iterator is empty when no bash is found either way.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"Bash.is_within\",\"purpose\":\"Checks whether a program's path lies inside a given directory, using the platform's rules for letter case and separators.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is false when no directory is given.\",\"condition\":\"directory is not None or result is False\"},{\"text\":\"The answer is true exactly when the case-normalised directory is the case-normalised program path or one of its ancestors, compared as written without resolving links or '..'.\",\"condition\":\"result == (directory is not None and Path(os.path.normcase(directory)) in (Path(os.path.normcase(program)), *Path(os.path.normcase(program)).parents))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Bash.command\",\"purpose\":\"Builds the argument list for running a script or a -c command in this bash, without running it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The command line starts with the full path of this bash executable.\",\"condition\":\"result[0] == str(self.executable)\"},{\"text\":\"The arguments follow in the order given, each path-like one converted to its file system string, with no quoting or other changes.\",\"condition\":\"result[1:] == [os.fspath(argument) for argument in arguments]\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Bash.locate",
+     "purpose": "Finds which bash program to run scripts with, preferring the one Claude Code is configured with and otherwise avoiding the Windows directory's WSL launcher.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When the environment names a non-empty Claude Code Git Bash path, that path is returned as the executable, without checking that it exists or where it is.",
+       "condition": "not environment.get(ClaudeCodeVariable.GIT_BASH_PATH) or result.executable == Path(environment[ClaudeCodeVariable.GIT_BASH_PATH])"
+      },
+      {
+       "text": "With no configured path, the executable is the first bash candidate from the environment's search path that is not inside its Windows directory.",
+       "condition": "bool(environment.get(ClaudeCodeVariable.GIT_BASH_PATH)) or result.executable == next(candidate for candidate in cls.candidates(environment.get(OperatingSystemVariable.EXECUTABLE_SEARCH_PATH)) if not cls.is_within(candidate, environment.get(OperatingSystemVariable.WINDOWS_DIRECTORY)))"
+      }
+     ],
+     "raises": [
+      "BashNotFoundError: when no bash is configured and every bash found is inside the Windows directory, or none is found"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "Bash.candidates",
+     "purpose": "Lists the bash programs installed on a search path or alongside its git, in order of preference.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The first path yielded is the bash that a search of the search path finds (the process's own search path when None), if there is one.",
+       "condition": ""
+      },
+      {
+       "text": "After that come the bash programs found in the bin directory of each ancestor of the first git on the search path, nearest ancestor first, and possibly repeating an earlier one.",
+       "condition": ""
+      },
+      {
+       "text": "Nothing is filtered out, so bash programs in the Windows directory are included, and the iterator is empty when no bash is found either way.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "Bash.is_within",
+     "purpose": "Checks whether a program's path lies inside a given directory, using the platform's rules for letter case and separators.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is false when no directory is given.",
+       "condition": "directory is not None or result is False"
+      },
+      {
+       "text": "The answer is true exactly when the case-normalised directory is the case-normalised program path or one of its ancestors, compared as written without resolving links or '..'.",
+       "condition": "result == (directory is not None and Path(os.path.normcase(directory)) in (Path(os.path.normcase(program)), *Path(os.path.normcase(program)).parents))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Bash.command",
+     "purpose": "Builds the argument list for running a script or a -c command in this bash, without running it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The command line starts with the full path of this bash executable.",
+       "condition": "result[0] == str(self.executable)"
+      },
+      {
+       "text": "The arguments follow in the order given, each path-like one converted to its file system string, with no quoting or other changes.",
+       "condition": "result[1:] == [os.fspath(argument) for argument in arguments]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Bash.locate",
+      "purpose": "Finds which bash program to run scripts with, preferring the one Claude Code is configured with and otherwise avoiding the Windows directory's WSL launcher.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When the environment names a non-empty Claude Code Git Bash path, that path is returned as the executable, without checking that it exists or where it is.",
+        "condition": "not environment.get(ClaudeCodeVariable.GIT_BASH_PATH) or result.executable == Path(environment[ClaudeCodeVariable.GIT_BASH_PATH])"
+       },
+       {
+        "text": "With no configured path, the executable is the first bash candidate from the environment's search path that is not inside its Windows directory.",
+        "condition": "bool(environment.get(ClaudeCodeVariable.GIT_BASH_PATH)) or result.executable == next(candidate for candidate in cls.candidates(environment.get(OperatingSystemVariable.EXECUTABLE_SEARCH_PATH)) if not cls.is_within(candidate, environment.get(OperatingSystemVariable.WINDOWS_DIRECTORY)))"
+       }
+      ],
+      "raises": [
+       "BashNotFoundError: when no bash is configured and every bash found is inside the Windows directory, or none is found"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "Bash.candidates",
+      "purpose": "Lists the bash programs installed on a search path or alongside its git, in order of preference.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The first path yielded is the bash that a search of the search path finds (the process's own search path when None), if there is one.",
+        "condition": ""
+       },
+       {
+        "text": "After that come the bash programs found in the bin directory of each ancestor of the first git on the search path, nearest ancestor first, and possibly repeating an earlier one.",
+        "condition": ""
+       },
+       {
+        "text": "Nothing is filtered out, so bash programs in the Windows directory are included, and the iterator is empty when no bash is found either way.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "Bash.is_within",
+      "purpose": "Checks whether a program's path lies inside a given directory, using the platform's rules for letter case and separators.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is false when no directory is given.",
+        "condition": "directory is not None or result is False"
+       },
+       {
+        "text": "The answer is true exactly when the case-normalised directory is the case-normalised program path or one of its ancestors, compared as written without resolving links or '..'.",
+        "condition": "result == (directory is not None and Path(os.path.normcase(directory)) in (Path(os.path.normcase(program)), *Path(os.path.normcase(program)).parents))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Bash.command",
+      "purpose": "Builds the argument list for running a script or a -c command in this bash, without running it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The command line starts with the full path of this bash executable.",
+        "condition": "result[0] == str(self.executable)"
+       },
+       {
+        "text": "The arguments follow in the order given, each path-like one converted to its file system string, with no quoting or other changes.",
+        "condition": "result[1:] == [os.fspath(argument) for argument in arguments]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 15.7
+}

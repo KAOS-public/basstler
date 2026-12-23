@@ -1,0 +1,144 @@
+{
+ "finding": {
+  "added": "packages/plan/src/basstler/plan/save_staging.py::PlanSave.merge_into",
+  "existing": "packages/plan/src/basstler/plan/manifest_tools.py::merge",
+  "rating": "same",
+  "reason": "`merge(read=, session=, latest=, output=)` already loads the three PlanVersions, runs `PlanMerge(...).merged()` and writes the result to a directory. `merge_into` could have called it with `latest=self.plans_directory / self.plan_identifier` and `output=directory`. It raises the same CommandFailure, and the returned exit code can be ignored.",
+  "question": "Is there already something that three-way merges a session's plan directory onto the latest one and writes the result to an output directory?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 13,
+  "duration_ms": 19113,
+  "duration_api_ms": 18978,
+  "total_cost_usd": 0.282397,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 28867,
+   "cache_read_input_tokens": 49945,
+   "output_tokens": 2072,
+   "output_tokens_details": {
+    "thinking_tokens": 452
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 28867,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 598,
+     "cache_read_input_tokens": 23143,
+     "cache_creation_input_tokens": 10286,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10286
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The bodies are equivalent: both load three PlanVersions, call PlanMerge(...).merged() and write the result. But the existing `merge` (manifest_tools.py:468-489) is not a library helper. It is the cyclopts handler for the `merge` subcommand, with CLI-annotated parameters and a ManifestToolsExitCode return, in a module documented as the utilities save-plan.sh calls. The reusable logic (loading, three-way merge, conflict detection, writing) already lives in basstler.plan.merge as PlanVersion and PlanMerge, and the new method calls exactly that. What repeats is one wiring expression over the shared API. Having the PlanSave domain class import a command handler and discard its exit code would invert the layering; if anything, the CLI should call the library. documents.py:351 likewise uses PlanMerge directly. The new class also appears to move into Python the save staging that the shell script did through this subcommand, which would make it a successor to that entry point. That last point is inferred: neither save-plan.sh nor the rest of the pull request is in the snapshot. A careful maintainer would not be likely to ask for a call to the CLI handler here.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The bodies are equivalent: both load three PlanVersions, call PlanMerge(...).merged() and write the result. But the existing `merge` (manifest_tools.py:468-489) is not a library helper. It is the cyclopts handler for the `merge` subcommand, with CLI-annotated parameters and a ManifestToolsExitCode return, in a module documented as the utilities save-plan.sh calls. The reusable logic (loading, three-way merge, conflict detection, writing) already lives in basstler.plan.merge as PlanVersion and PlanMerge, and the new method calls exactly that. What repeats is one wiring expression over the shared API. Having the PlanSave domain class import a command handler and discard its exit code would invert the layering; if anything, the CLI should call the library. documents.py:351 likewise uses PlanMerge directly. The new class also appears to move into Python the save staging that the shell script did through this subcommand, which would make it a successor to that entry point. That last point is inferred: neither save-plan.sh nor the rest of the pull request is in the snapshot. A careful maintainer would not be likely to ask for a call to the CLI handler here."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "manifest_tools|PlanMerge|save_staging|PlanSave\\b",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-404/packages/plan/src/basstler/plan/manifest_tools.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "save-plan\\.sh|manifest[-_]tools|plan_manifest",
+    "output_mode": "content",
+    "glob": "!*.md",
+    "head_limit": 120
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/save*plan*"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-404/packages/plan/src/basstler/plan/merge.py",
+    "offset": 130
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "--latest|manifest_tools.*merge|\\bmerge --",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ManifestToolsCommand\\.|ManifestToolsOption\\.(READ|SESSION|LATEST)|PLAN_SAVING_SCRIPT|notes_checkout|\\bstaging\\b|staged",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/*.{sh,md,toml}"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-404/packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+    "offset": 290
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^@\\w+\\.(command|default)|^from basstler\\.\\S+ import .*\\b(merge|validate|main|item)\\b",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "MERGE|merge",
+    "path": "packages/plan/tests/plan/test_manifest_tools.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The bodies are equivalent: both load three PlanVersions, call PlanMerge(...).merged() and write the result. But the existing `merge` (manifest_tools.py:468-489) is not a library helper. It is the cyclopts handler for the `merge` subcommand, with CLI-annotated parameters and a ManifestToolsExitCode return, in a module documented as the utilities save-plan.sh calls. The reusable logic (loading, three-way merge, conflict detection, writing) already lives in basstler.plan.merge as PlanVersion and PlanMerge, and the new method calls exactly that. What repeats is one wiring expression over the shared API. Having the PlanSave domain class import a command handler and discard its exit code would invert the layering; if anything, the CLI should call the library. documents.py:351 likewise uses PlanMerge directly. The new class also appears to move into Python the save staging that the shell script did through this subcommand, which would make it a successor to that entry point. That last point is inferred: neither save-plan.sh nor the rest of the pull request is in the snapshot. A careful maintainer would not be likely to ask for a call to the CLI handler here."
+   }
+  }
+ ],
+ "seconds": 19.6
+}

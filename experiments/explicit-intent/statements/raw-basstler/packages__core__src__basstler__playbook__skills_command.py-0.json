@@ -1,0 +1,124 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 11827,
+  "duration_api_ms": 11776,
+  "total_cost_usd": 0.029669100000000004,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2798,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1819,
+   "output_tokens_details": {
+    "thinking_tokens": 1020
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2798,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1819,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2798,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2798
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"build\",\"purpose\":\"Generates or, in check mode, verifies the Claude Code plugin's hook registrations and skill instruction files from the current directory's playbook, reporting mismatched skills and returning an exit code that says whether anything needed changing.\",\"needs\":[{\"text\":\"The current working directory is a project root whose playbook can be read.\",\"condition\":\"PlaybookFile(Path.cwd()).read() is not None\"}],\"outcomes\":[{\"text\":\"Unless check is true, every out-of-date generated plugin file has been rewritten, so none remains stale.\",\"condition\":\"check or not list(PluginFiles.from_playbook(PluginRoot(Path.cwd() / BasstlerRepositoryLocation.PLUGIN), PlaybookFile(Path.cwd()).read()).stale_files)\"},{\"text\":\"In check mode, the result is SUCCESS exactly when there are no undeclared plugin skills, no missing playbook skills and no stale files; otherwise it is CHANGES_NEEDED.\",\"condition\":\"not check or (lambda plugin: result == (SkillsExitCode.CHANGES_NEEDED if list(plugin.undeclared_skill_names) or list(plugin.missing_skills) or list(plugin.stale_files) else SkillsExitCode.SUCCESS))(PluginFiles.from_playbook(PluginRoot(Path.cwd() / BasstlerRepositoryLocation.PLUGIN), PlaybookFile(Path.cwd()).read()))\"},{\"text\":\"If the plugin ships a skill the playbook does not declare, or lacks one the playbook declares, the result is CHANGES_NEEDED.\",\"condition\":\"(lambda plugin: not (list(plugin.undeclared_skill_names) or list(plugin.missing_skills)) or result == SkillsExitCode.CHANGES_NEEDED)(PluginFiles.from_playbook(PluginRoot(Path.cwd() / BasstlerRepositoryLocation.PLUGIN), PlaybookFile(Path.cwd()).read()))\"}],\"raises\":[\"OSError: when an out-of-date generated file cannot be written\"],\"effects\":[\"reads files\",\"writes files\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "build",
+     "purpose": "Generates or, in check mode, verifies the Claude Code plugin's hook registrations and skill instruction files from the current directory's playbook, reporting mismatched skills and returning an exit code that says whether anything needed changing.",
+     "needs": [
+      {
+       "text": "The current working directory is a project root whose playbook can be read.",
+       "condition": "PlaybookFile(Path.cwd()).read() is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Unless check is true, every out-of-date generated plugin file has been rewritten, so none remains stale.",
+       "condition": "check or not list(PluginFiles.from_playbook(PluginRoot(Path.cwd() / BasstlerRepositoryLocation.PLUGIN), PlaybookFile(Path.cwd()).read()).stale_files)"
+      },
+      {
+       "text": "In check mode, the result is SUCCESS exactly when there are no undeclared plugin skills, no missing playbook skills and no stale files; otherwise it is CHANGES_NEEDED.",
+       "condition": "not check or (lambda plugin: result == (SkillsExitCode.CHANGES_NEEDED if list(plugin.undeclared_skill_names) or list(plugin.missing_skills) or list(plugin.stale_files) else SkillsExitCode.SUCCESS))(PluginFiles.from_playbook(PluginRoot(Path.cwd() / BasstlerRepositoryLocation.PLUGIN), PlaybookFile(Path.cwd()).read()))"
+      },
+      {
+       "text": "If the plugin ships a skill the playbook does not declare, or lacks one the playbook declares, the result is CHANGES_NEEDED.",
+       "condition": "(lambda plugin: not (list(plugin.undeclared_skill_names) or list(plugin.missing_skills)) or result == SkillsExitCode.CHANGES_NEEDED)(PluginFiles.from_playbook(PluginRoot(Path.cwd() / BasstlerRepositoryLocation.PLUGIN), PlaybookFile(Path.cwd()).read()))"
+      }
+     ],
+     "raises": [
+      "OSError: when an out-of-date generated file cannot be written"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "build",
+      "purpose": "Generates or, in check mode, verifies the Claude Code plugin's hook registrations and skill instruction files from the current directory's playbook, reporting mismatched skills and returning an exit code that says whether anything needed changing.",
+      "needs": [
+       {
+        "text": "The current working directory is a project root whose playbook can be read.",
+        "condition": "PlaybookFile(Path.cwd()).read() is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Unless check is true, every out-of-date generated plugin file has been rewritten, so none remains stale.",
+        "condition": "check or not list(PluginFiles.from_playbook(PluginRoot(Path.cwd() / BasstlerRepositoryLocation.PLUGIN), PlaybookFile(Path.cwd()).read()).stale_files)"
+       },
+       {
+        "text": "In check mode, the result is SUCCESS exactly when there are no undeclared plugin skills, no missing playbook skills and no stale files; otherwise it is CHANGES_NEEDED.",
+        "condition": "not check or (lambda plugin: result == (SkillsExitCode.CHANGES_NEEDED if list(plugin.undeclared_skill_names) or list(plugin.missing_skills) or list(plugin.stale_files) else SkillsExitCode.SUCCESS))(PluginFiles.from_playbook(PluginRoot(Path.cwd() / BasstlerRepositoryLocation.PLUGIN), PlaybookFile(Path.cwd()).read()))"
+       },
+       {
+        "text": "If the plugin ships a skill the playbook does not declare, or lacks one the playbook declares, the result is CHANGES_NEEDED.",
+        "condition": "(lambda plugin: not (list(plugin.undeclared_skill_names) or list(plugin.missing_skills)) or result == SkillsExitCode.CHANGES_NEEDED)(PluginFiles.from_playbook(PluginRoot(Path.cwd() / BasstlerRepositoryLocation.PLUGIN), PlaybookFile(Path.cwd()).read()))"
+       }
+      ],
+      "raises": [
+       "OSError: when an out-of-date generated file cannot be written"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 12.3
+}

@@ -1,0 +1,644 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 41062,
+  "duration_api_ms": 41009,
+  "total_cost_usd": 0.1044851,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8267,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7113,
+   "output_tokens_details": {
+    "thinking_tokens": 3200
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8267,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7113,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 8267,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8267
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PlannedRelease.output_lines\",\"purpose\":\"Formats a planned release's tag as a `tag=<value>` line that a GitHub Actions step can append to $GITHUB_OUTPUT.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the single line `tag=v<major>.<minor>.<patch>` for the planned version.\",\"condition\":\"result == f\\\"tag=v{self.version.major}.{self.version.minor}.{self.version.patch}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Release.first\",\"purpose\":\"Gives the version number that a repository with no earlier release starts at.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is version 0.1.0.\",\"condition\":\"result == ReleaseVersion(0, 1, 0)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Release.git\",\"purpose\":\"Gives an object for running git commands inside this release's checkout directory.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a git command runner whose working directory is the checkout.\",\"condition\":\"isinstance(result, GitCommandRunner) and result.working_directory == self.checkout\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Release.released\",\"purpose\":\"Picks the release versions out of a newline-separated list of git tag names, ignoring tags that are not releases.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result lists the version of every line that is a `v<major>.<minor>.<patch>` tag, in input order, keeping duplicates and skipping all other lines.\",\"condition\":\"result == [version for version in map(ReleaseVersion.from_tag, tags.splitlines()) if version is not None]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Release.latest_release\",\"purpose\":\"Finds the highest version already released in the history of the checked-out commit.\",\"needs\":[{\"text\":\"The checkout is in a git repository that has a commit checked out.\",\"condition\":\"any((folder / '.git').exists() for folder in (self.checkout.resolve(), *self.checkout.resolve().parents))\"}],\"outcomes\":[{\"text\":\"The result is the highest version among the release tags merged into HEAD, so tags on commits HEAD does not contain are ignored.\",\"condition\":\"\"},{\"text\":\"The result is None when no release tag is merged into HEAD.\",\"condition\":\"\"}],\"raises\":[\"Exception: when git fails in the checkout (the git runner's error type is not shown in this file)\"],\"effects\":[\"runs a program\"]},{\"function\":\"Release.is_released\",\"purpose\":\"Tells whether the checked-out commit is already included in some release, so it need not be released again.\",\"needs\":[{\"text\":\"The checkout is in a git repository that has a commit checked out.\",\"condition\":\"any((folder / '.git').exists() for folder in (self.checkout.resolve(), *self.checkout.resolve().parents))\"}],\"outcomes\":[{\"text\":\"The result is True exactly when at least one release tag contains HEAD, whether it tags HEAD itself or a later commit.\",\"condition\":\"\"}],\"raises\":[\"Exception: when git fails in the checkout (the git runner's error type is not shown in this file)\"],\"effects\":[\"runs a program\"]},{\"function\":\"Release.changed_since\",\"purpose\":\"Tells whether the files at the checked-out commit differ from those of an earlier release.\",\"needs\":[{\"text\":\"The given release's tag exists in the checkout; if it does not, git diff fails and the answer is True.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is False when HEAD has the same content as the release's tag, even if there are new commits.\",\"condition\":\"\"},{\"text\":\"The result is True when the content differs or when git diff does not succeed.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"Release.unreleased_commits\",\"purpose\":\"Lists the commits made since the latest release, one per merged pull request or direct push, oldest first.\",\"needs\":[{\"text\":\"The checkout is in a git repository that has a commit checked out.\",\"condition\":\"any((folder / '.git').exists() for folder in (self.checkout.resolve(), *self.checkout.resolve().parents))\"}],\"outcomes\":[{\"text\":\"The result is a tuple of distinct full commit hashes.\",\"condition\":\"isinstance(result, tuple) and len(set(result)) == len(result) and all(len(commit) in (40, 64) and set(commit) <= set('0123456789abcdef') for commit in result)\"},{\"text\":\"It holds the first-parent commits after the latest release tag up to HEAD, oldest first, or the whole first-parent history if nothing has been released.\",\"condition\":\"\"}],\"raises\":[\"Exception: when git fails in the checkout (the git runner's error type is not shown in this file)\"],\"effects\":[\"runs a program\"]},{\"function\":\"Release.plan\",\"purpose\":\"Decides the next version number to release from the merged pull requests' release labels, or that there is nothing to release.\",\"needs\":[{\"text\":\"The checkout is in a git repository that has a commit checked out.\",\"condition\":\"any((folder / '.git').exists() for folder in (self.checkout.resolve(), *self.checkout.resolve().parents))\"},{\"text\":\"The given pull requests are those merged since the latest release.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is None when HEAD is already contained in a release tag or its content equals the latest release.\",\"condition\":\"\"},{\"text\":\"A planned version is 0.1.0 for a first release, and otherwise has the shape of a bump of the most significant part any pull request asks for, patch by default, with lower parts reset to zero.\",\"condition\":\"result is None or result.version == ReleaseVersion(0, 1, 0) or {VersionPart.MAJOR: result.version.minor == 0 and result.version.patch == 0, VersionPart.MINOR: result.version.patch == 0, VersionPart.PATCH: result.version.patch > 0}[max((pull.part for pull in merged), key=lambda part: part.significance, default=VersionPart.PATCH)]\"}],\"raises\":[\"Exception: when git fails in the checkout (the git runner's error type is not shown in this file)\"],\"effects\":[\"runs a program\"]},{\"function\":\"PluginRelease.commit\",\"purpose\":\"Creates the git commit for publishing the plugin on its release branch, with the plugin directory at the root and the release version written into its manifest.\",\"needs\":[{\"text\":\"The checkout contains the plugin's manifest inside the plugin directory.\",\"condition\":\"(self.release.checkout / f'{BasstlerRepositoryLocation.PLUGIN}' / ReleaseRepositoryLocation.PLUGIN_MANIFEST.path_in_plugin).is_file()\"}],\"outcomes\":[{\"text\":\"The result is the full hash of a commit.\",\"condition\":\"len(result) in (40, 64) and set(result) <= set('0123456789abcdef')\"},{\"text\":\"The commit holds the plugin subtree of HEAD with the manifest's version set to the release version.\",\"condition\":\"\"},{\"text\":\"Its first parent is the plugin's split history, and the previous release branch commit is merged in as a further parent if that branch exists.\",\"condition\":\"\"}],\"raises\":[\"json.JSONDecodeError: when the plugin manifest is not valid JSON\",\"Exception: when a git command fails (the git runner's error type is not shown in this file)\"],\"effects\":[\"runs a program\",\"writes files\"]},{\"function\":\"ReleaseCommandLine.parser\",\"purpose\":\"Builds the argument parser for the release command line, with its `unreleased`, `release` and `plugin` subcommands.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every subcommand accepts --checkout, which defaults to the current directory.\",\"condition\":\"result.parse_args(['unreleased']).checkout == Path.cwd() and result.parse_args(['release', '--checkout', 'x']).checkout == Path('x')\"},{\"text\":\"The release subcommand takes an optional --pull-requests file path that defaults to None.\",\"condition\":\"result.parse_args(['release']).pull_requests is None and result.parse_args(['release', '--pull-requests', 'p.json']).pull_requests == Path('p.json')\"},{\"text\":\"The plugin subcommand takes --tag and --previous.\",\"condition\":\"(lambda parsed: (parsed.subcommand, parsed.tag, parsed.previous) == ('plugin', 'v1.2.3', 'branch'))(result.parse_args(['plugin', '--tag', 'v1.2.3', '--previous', 'branch']))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ReleaseCommandLine.run\",\"purpose\":\"Executes a parsed release subcommand, printing the unreleased commits, the next release tag or the plugin release commit, and returns an exit code.\",\"needs\":[{\"text\":\"The arguments carry the attributes that their subcommand reads, as the parser from ReleaseCommandLine.parser produces them.\",\"condition\":\"hasattr(arguments, 'subcommand') and hasattr(arguments, 'checkout') and (arguments.subcommand != ReleaseCommand.RELEASE or hasattr(arguments, 'pull_requests')) and (arguments.subcommand != ReleaseCommand.PLUGIN or (hasattr(arguments, 'tag') and hasattr(arguments, 'previous')))\"}],\"outcomes\":[{\"text\":\"The result is MALFORMED_VERSION exactly when the plugin subcommand's tag is not a version with an optional `v` prefix, and SUCCESS otherwise.\",\"condition\":\"result == (ReleaseVersionExitCode.MALFORMED_VERSION if arguments.subcommand == ReleaseCommand.PLUGIN and ReleaseVersion.from_tag(ReleaseVersion.tag_prefix + arguments.tag.removeprefix(ReleaseVersion.tag_prefix)) is None else ReleaseVersionExitCode.SUCCESS)\"},{\"text\":\"The release subcommand logs a `tag=` line for the planned release, or a warning when nothing changed, and creates no tag itself.\",\"condition\":\"\"}],\"raises\":[\"OSError: when the pull requests file cannot be read\",\"json.JSONDecodeError: when the pull requests file or the plugin manifest is not valid JSON\",\"Exception: when a git command fails or a pull request entry does not validate (error types are not shown in this file)\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"writes output\"]},{\"function\":\"main\",\"purpose\":\"Runs the release command line tool on the process's own arguments and returns its exit code.\",\"needs\":[{\"text\":\"The process arguments start with one of the subcommands unreleased, release or plugin.\",\"condition\":\"len(sys.argv) > 1 and sys.argv[1] in list(ReleaseCommand)\"}],\"outcomes\":[{\"text\":\"The result is a release exit code, and it reports a malformed version only for the plugin subcommand.\",\"condition\":\"result in list(ReleaseVersionExitCode) and (result != ReleaseVersionExitCode.MALFORMED_VERSION or sys.argv[1] == ReleaseCommand.PLUGIN)\"}],\"raises\":[\"SystemExit: when the arguments are invalid or help is requested\",\"OSError: when the pull requests file cannot be read\",\"json.JSONDecodeError: when the pull requests file or the plugin manifest is not valid JSON\",\"Exception: when a git command fails or a pull request entry does not validate (error types are not shown in this file)\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PlannedRelease.output_lines",
+     "purpose": "Formats a planned release's tag as a `tag=<value>` line that a GitHub Actions step can append to $GITHUB_OUTPUT.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the single line `tag=v<major>.<minor>.<patch>` for the planned version.",
+       "condition": "result == f\"tag=v{self.version.major}.{self.version.minor}.{self.version.patch}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Release.first",
+     "purpose": "Gives the version number that a repository with no earlier release starts at.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is version 0.1.0.",
+       "condition": "result == ReleaseVersion(0, 1, 0)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Release.git",
+     "purpose": "Gives an object for running git commands inside this release's checkout directory.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a git command runner whose working directory is the checkout.",
+       "condition": "isinstance(result, GitCommandRunner) and result.working_directory == self.checkout"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Release.released",
+     "purpose": "Picks the release versions out of a newline-separated list of git tag names, ignoring tags that are not releases.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result lists the version of every line that is a `v<major>.<minor>.<patch>` tag, in input order, keeping duplicates and skipping all other lines.",
+       "condition": "result == [version for version in map(ReleaseVersion.from_tag, tags.splitlines()) if version is not None]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Release.latest_release",
+     "purpose": "Finds the highest version already released in the history of the checked-out commit.",
+     "needs": [
+      {
+       "text": "The checkout is in a git repository that has a commit checked out.",
+       "condition": "any((folder / '.git').exists() for folder in (self.checkout.resolve(), *self.checkout.resolve().parents))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the highest version among the release tags merged into HEAD, so tags on commits HEAD does not contain are ignored.",
+       "condition": ""
+      },
+      {
+       "text": "The result is None when no release tag is merged into HEAD.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "Exception: when git fails in the checkout (the git runner's error type is not shown in this file)"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "Release.is_released",
+     "purpose": "Tells whether the checked-out commit is already included in some release, so it need not be released again.",
+     "needs": [
+      {
+       "text": "The checkout is in a git repository that has a commit checked out.",
+       "condition": "any((folder / '.git').exists() for folder in (self.checkout.resolve(), *self.checkout.resolve().parents))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is True exactly when at least one release tag contains HEAD, whether it tags HEAD itself or a later commit.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "Exception: when git fails in the checkout (the git runner's error type is not shown in this file)"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "Release.changed_since",
+     "purpose": "Tells whether the files at the checked-out commit differ from those of an earlier release.",
+     "needs": [
+      {
+       "text": "The given release's tag exists in the checkout; if it does not, git diff fails and the answer is True.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is False when HEAD has the same content as the release's tag, even if there are new commits.",
+       "condition": ""
+      },
+      {
+       "text": "The result is True when the content differs or when git diff does not succeed.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "Release.unreleased_commits",
+     "purpose": "Lists the commits made since the latest release, one per merged pull request or direct push, oldest first.",
+     "needs": [
+      {
+       "text": "The checkout is in a git repository that has a commit checked out.",
+       "condition": "any((folder / '.git').exists() for folder in (self.checkout.resolve(), *self.checkout.resolve().parents))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a tuple of distinct full commit hashes.",
+       "condition": "isinstance(result, tuple) and len(set(result)) == len(result) and all(len(commit) in (40, 64) and set(commit) <= set('0123456789abcdef') for commit in result)"
+      },
+      {
+       "text": "It holds the first-parent commits after the latest release tag up to HEAD, oldest first, or the whole first-parent history if nothing has been released.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "Exception: when git fails in the checkout (the git runner's error type is not shown in this file)"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "Release.plan",
+     "purpose": "Decides the next version number to release from the merged pull requests' release labels, or that there is nothing to release.",
+     "needs": [
+      {
+       "text": "The checkout is in a git repository that has a commit checked out.",
+       "condition": "any((folder / '.git').exists() for folder in (self.checkout.resolve(), *self.checkout.resolve().parents))"
+      },
+      {
+       "text": "The given pull requests are those merged since the latest release.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is None when HEAD is already contained in a release tag or its content equals the latest release.",
+       "condition": ""
+      },
+      {
+       "text": "A planned version is 0.1.0 for a first release, and otherwise has the shape of a bump of the most significant part any pull request asks for, patch by default, with lower parts reset to zero.",
+       "condition": "result is None or result.version == ReleaseVersion(0, 1, 0) or {VersionPart.MAJOR: result.version.minor == 0 and result.version.patch == 0, VersionPart.MINOR: result.version.patch == 0, VersionPart.PATCH: result.version.patch > 0}[max((pull.part for pull in merged), key=lambda part: part.significance, default=VersionPart.PATCH)]"
+      }
+     ],
+     "raises": [
+      "Exception: when git fails in the checkout (the git runner's error type is not shown in this file)"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "PluginRelease.commit",
+     "purpose": "Creates the git commit for publishing the plugin on its release branch, with the plugin directory at the root and the release version written into its manifest.",
+     "needs": [
+      {
+       "text": "The checkout contains the plugin's manifest inside the plugin directory.",
+       "condition": "(self.release.checkout / f'{BasstlerRepositoryLocation.PLUGIN}' / ReleaseRepositoryLocation.PLUGIN_MANIFEST.path_in_plugin).is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the full hash of a commit.",
+       "condition": "len(result) in (40, 64) and set(result) <= set('0123456789abcdef')"
+      },
+      {
+       "text": "The commit holds the plugin subtree of HEAD with the manifest's version set to the release version.",
+       "condition": ""
+      },
+      {
+       "text": "Its first parent is the plugin's split history, and the previous release branch commit is merged in as a further parent if that branch exists.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "json.JSONDecodeError: when the plugin manifest is not valid JSON",
+      "Exception: when a git command fails (the git runner's error type is not shown in this file)"
+     ],
+     "effects": [
+      "runs a program",
+      "writes files"
+     ]
+    },
+    {
+     "function": "ReleaseCommandLine.parser",
+     "purpose": "Builds the argument parser for the release command line, with its `unreleased`, `release` and `plugin` subcommands.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every subcommand accepts --checkout, which defaults to the current directory.",
+       "condition": "result.parse_args(['unreleased']).checkout == Path.cwd() and result.parse_args(['release', '--checkout', 'x']).checkout == Path('x')"
+      },
+      {
+       "text": "The release subcommand takes an optional --pull-requests file path that defaults to None.",
+       "condition": "result.parse_args(['release']).pull_requests is None and result.parse_args(['release', '--pull-requests', 'p.json']).pull_requests == Path('p.json')"
+      },
+      {
+       "text": "The plugin subcommand takes --tag and --previous.",
+       "condition": "(lambda parsed: (parsed.subcommand, parsed.tag, parsed.previous) == ('plugin', 'v1.2.3', 'branch'))(result.parse_args(['plugin', '--tag', 'v1.2.3', '--previous', 'branch']))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ReleaseCommandLine.run",
+     "purpose": "Executes a parsed release subcommand, printing the unreleased commits, the next release tag or the plugin release commit, and returns an exit code.",
+     "needs": [
+      {
+       "text": "The arguments carry the attributes that their subcommand reads, as the parser from ReleaseCommandLine.parser produces them.",
+       "condition": "hasattr(arguments, 'subcommand') and hasattr(arguments, 'checkout') and (arguments.subcommand != ReleaseCommand.RELEASE or hasattr(arguments, 'pull_requests')) and (arguments.subcommand != ReleaseCommand.PLUGIN or (hasattr(arguments, 'tag') and hasattr(arguments, 'previous')))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is MALFORMED_VERSION exactly when the plugin subcommand's tag is not a version with an optional `v` prefix, and SUCCESS otherwise.",
+       "condition": "result == (ReleaseVersionExitCode.MALFORMED_VERSION if arguments.subcommand == ReleaseCommand.PLUGIN and ReleaseVersion.from_tag(ReleaseVersion.tag_prefix + arguments.tag.removeprefix(ReleaseVersion.tag_prefix)) is None else ReleaseVersionExitCode.SUCCESS)"
+      },
+      {
+       "text": "The release subcommand logs a `tag=` line for the planned release, or a warning when nothing changed, and creates no tag itself.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "OSError: when the pull requests file cannot be read",
+      "json.JSONDecodeError: when the pull requests file or the plugin manifest is not valid JSON",
+      "Exception: when a git command fails or a pull request entry does not validate (error types are not shown in this file)"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "main",
+     "purpose": "Runs the release command line tool on the process's own arguments and returns its exit code.",
+     "needs": [
+      {
+       "text": "The process arguments start with one of the subcommands unreleased, release or plugin.",
+       "condition": "len(sys.argv) > 1 and sys.argv[1] in list(ReleaseCommand)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a release exit code, and it reports a malformed version only for the plugin subcommand.",
+       "condition": "result in list(ReleaseVersionExitCode) and (result != ReleaseVersionExitCode.MALFORMED_VERSION or sys.argv[1] == ReleaseCommand.PLUGIN)"
+      }
+     ],
+     "raises": [
+      "SystemExit: when the arguments are invalid or help is requested",
+      "OSError: when the pull requests file cannot be read",
+      "json.JSONDecodeError: when the pull requests file or the plugin manifest is not valid JSON",
+      "Exception: when a git command fails or a pull request entry does not validate (error types are not shown in this file)"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PlannedRelease.output_lines",
+      "purpose": "Formats a planned release's tag as a `tag=<value>` line that a GitHub Actions step can append to $GITHUB_OUTPUT.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the single line `tag=v<major>.<minor>.<patch>` for the planned version.",
+        "condition": "result == f\"tag=v{self.version.major}.{self.version.minor}.{self.version.patch}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Release.first",
+      "purpose": "Gives the version number that a repository with no earlier release starts at.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is version 0.1.0.",
+        "condition": "result == ReleaseVersion(0, 1, 0)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Release.git",
+      "purpose": "Gives an object for running git commands inside this release's checkout directory.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a git command runner whose working directory is the checkout.",
+        "condition": "isinstance(result, GitCommandRunner) and result.working_directory == self.checkout"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Release.released",
+      "purpose": "Picks the release versions out of a newline-separated list of git tag names, ignoring tags that are not releases.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result lists the version of every line that is a `v<major>.<minor>.<patch>` tag, in input order, keeping duplicates and skipping all other lines.",
+        "condition": "result == [version for version in map(ReleaseVersion.from_tag, tags.splitlines()) if version is not None]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Release.latest_release",
+      "purpose": "Finds the highest version already released in the history of the checked-out commit.",
+      "needs": [
+       {
+        "text": "The checkout is in a git repository that has a commit checked out.",
+        "condition": "any((folder / '.git').exists() for folder in (self.checkout.resolve(), *self.checkout.resolve().parents))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the highest version among the release tags merged into HEAD, so tags on commits HEAD does not contain are ignored.",
+        "condition": ""
+       },
+       {
+        "text": "The result is None when no release tag is merged into HEAD.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "Exception: when git fails in the checkout (the git runner's error type is not shown in this file)"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "Release.is_released",
+      "purpose": "Tells whether the checked-out commit is already included in some release, so it need not be released again.",
+      "needs": [
+       {
+        "text": "The checkout is in a git repository that has a commit checked out.",
+        "condition": "any((folder / '.git').exists() for folder in (self.checkout.resolve(), *self.checkout.resolve().parents))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is True exactly when at least one release tag contains HEAD, whether it tags HEAD itself or a later commit.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "Exception: when git fails in the checkout (the git runner's error type is not shown in this file)"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "Release.changed_since",
+      "purpose": "Tells whether the files at the checked-out commit differ from those of an earlier release.",
+      "needs": [
+       {
+        "text": "The given release's tag exists in the checkout; if it does not, git diff fails and the answer is True.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is False when HEAD has the same content as the release's tag, even if there are new commits.",
+        "condition": ""
+       },
+       {
+        "text": "The result is True when the content differs or when git diff does not succeed.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "Release.unreleased_commits",
+      "purpose": "Lists the commits made since the latest release, one per merged pull request or direct push, oldest first.",
+      "needs": [
+       {
+        "text": "The checkout is in a git repository that has a commit checked out.",
+        "condition": "any((folder / '.git').exists() for folder in (self.checkout.resolve(), *self.checkout.resolve().parents))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a tuple of distinct full commit hashes.",
+        "condition": "isinstance(result, tuple) and len(set(result)) == len(result) and all(len(commit) in (40, 64) and set(commit) <= set('0123456789abcdef') for commit in result)"
+       },
+       {
+        "text": "It holds the first-parent commits after the latest release tag up to HEAD, oldest first, or the whole first-parent history if nothing has been released.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "Exception: when git fails in the checkout (the git runner's error type is not shown in this file)"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "Release.plan",
+      "purpose": "Decides the next version number to release from the merged pull requests' release labels, or that there is nothing to release.",
+      "needs": [
+       {
+        "text": "The checkout is in a git repository that has a commit checked out.",
+        "condition": "any((folder / '.git').exists() for folder in (self.checkout.resolve(), *self.checkout.resolve().parents))"
+       },
+       {
+        "text": "The given pull requests are those merged since the latest release.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is None when HEAD is already contained in a release tag or its content equals the latest release.",
+        "condition": ""
+       },
+       {
+        "text": "A planned version is 0.1.0 for a first release, and otherwise has the shape of a bump of the most significant part any pull request asks for, patch by default, with lower parts reset to zero.",
+        "condition": "result is None or result.version == ReleaseVersion(0, 1, 0) or {VersionPart.MAJOR: result.version.minor == 0 and result.version.patch == 0, VersionPart.MINOR: result.version.patch == 0, VersionPart.PATCH: result.version.patch > 0}[max((pull.part for pull in merged), key=lambda part: part.significance, default=VersionPart.PATCH)]"
+       }
+      ],
+      "raises": [
+       "Exception: when git fails in the checkout (the git runner's error type is not shown in this file)"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "PluginRelease.commit",
+      "purpose": "Creates the git commit for publishing the plugin on its release branch, with the plugin directory at the root and the release version written into its manifest.",
+      "needs": [
+       {
+        "text": "The checkout contains the plugin's manifest inside the plugin directory.",
+        "condition": "(self.release.checkout / f'{BasstlerRepositoryLocation.PLUGIN}' / ReleaseRepositoryLocation.PLUGIN_MANIFEST.path_in_plugin).is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the full hash of a commit.",
+        "condition": "len(result) in (40, 64) and set(result) <= set('0123456789abcdef')"
+       },
+       {
+        "text": "The commit holds the plugin subtree of HEAD with the manifest's version set to the release version.",
+        "condition": ""
+       },
+       {
+        "text": "Its first parent is the plugin's split history, and the previous release branch commit is merged in as a further parent if that branch exists.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "json.JSONDecodeError: when the plugin manifest is not valid JSON",
+       "Exception: when a git command fails (the git runner's error type is not shown in this file)"
+      ],
+      "effects": [
+       "runs a program",
+       "writes files"
+      ]
+     },
+     {
+      "function": "ReleaseCommandLine.parser",
+      "purpose": "Builds the argument parser for the release command line, with its `unreleased`, `release` and `plugin` subcommands.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every subcommand accepts --checkout, which defaults to the current directory.",
+        "condition": "result.parse_args(['unreleased']).checkout == Path.cwd() and result.parse_args(['release', '--checkout', 'x']).checkout == Path('x')"
+       },
+       {
+        "text": "The release subcommand takes an optional --pull-requests file path that defaults to None.",
+        "condition": "result.parse_args(['release']).pull_requests is None and result.parse_args(['release', '--pull-requests', 'p.json']).pull_requests == Path('p.json')"
+       },
+       {
+        "text": "The plugin subcommand takes --tag and --previous.",
+        "condition": "(lambda parsed: (parsed.subcommand, parsed.tag, parsed.previous) == ('plugin', 'v1.2.3', 'branch'))(result.parse_args(['plugin', '--tag', 'v1.2.3', '--previous', 'branch']))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ReleaseCommandLine.run",
+      "purpose": "Executes a parsed release subcommand, printing the unreleased commits, the next release tag or the plugin release commit, and returns an exit code.",
+      "needs": [
+       {
+        "text": "The arguments carry the attributes that their subcommand reads, as the parser from ReleaseCommandLine.parser produces them.",
+        "condition": "hasattr(arguments, 'subcommand') and hasattr(arguments, 'checkout') and (arguments.subcommand != ReleaseCommand.RELEASE or hasattr(arguments, 'pull_requests')) and (arguments.subcommand != ReleaseCommand.PLUGIN or (hasattr(arguments, 'tag') and hasattr(arguments, 'previous')))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is MALFORMED_VERSION exactly when the plugin subcommand's tag is not a version with an optional `v` prefix, and SUCCESS otherwise.",
+        "condition": "result == (ReleaseVersionExitCode.MALFORMED_VERSION if arguments.subcommand == ReleaseCommand.PLUGIN and ReleaseVersion.from_tag(ReleaseVersion.tag_prefix + arguments.tag.removeprefix(ReleaseVersion.tag_prefix)) is None else ReleaseVersionExitCode.SUCCESS)"
+       },
+       {
+        "text": "The release subcommand logs a `tag=` line for the planned release, or a warning when nothing changed, and creates no tag itself.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "OSError: when the pull requests file cannot be read",
+       "json.JSONDecodeError: when the pull requests file or the plugin manifest is not valid JSON",
+       "Exception: when a git command fails or a pull request entry does not validate (error types are not shown in this file)"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "main",
+      "purpose": "Runs the release command line tool on the process's own arguments and returns its exit code.",
+      "needs": [
+       {
+        "text": "The process arguments start with one of the subcommands unreleased, release or plugin.",
+        "condition": "len(sys.argv) > 1 and sys.argv[1] in list(ReleaseCommand)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a release exit code, and it reports a malformed version only for the plugin subcommand.",
+        "condition": "result in list(ReleaseVersionExitCode) and (result != ReleaseVersionExitCode.MALFORMED_VERSION or sys.argv[1] == ReleaseCommand.PLUGIN)"
+       }
+      ],
+      "raises": [
+       "SystemExit: when the arguments are invalid or help is requested",
+       "OSError: when the pull requests file cannot be read",
+       "json.JSONDecodeError: when the pull requests file or the plugin manifest is not valid JSON",
+       "Exception: when a git command fails or a pull request entry does not validate (error types are not shown in this file)"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 41.6
+}

@@ -1,0 +1,86 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3351,
+  "duration_api_ms": 3311,
+  "total_cost_usd": 0.0133271,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2200,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 424,
+   "output_tokens_details": {
+    "thinking_tokens": 215
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2200,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 424,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2200,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2200
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PullRequestEnds.compare_url\",\"purpose\":\"Gives the URL of the web page that compares a proposed branch with the branch it would merge into, where a pull request can be opened.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the compare URL that the base branch's repository builds for merging the head branch into the base branch.\",\"condition\":\"result == self.base.repository.compare_url(self.base, self.head)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PullRequestEnds.compare_url",
+     "purpose": "Gives the URL of the web page that compares a proposed branch with the branch it would merge into, where a pull request can be opened.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the compare URL that the base branch's repository builds for merging the head branch into the base branch.",
+       "condition": "result == self.base.repository.compare_url(self.base, self.head)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PullRequestEnds.compare_url",
+      "purpose": "Gives the URL of the web page that compares a proposed branch with the branch it would merge into, where a pull request can be opened.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the compare URL that the base branch's repository builds for merging the head branch into the base branch.",
+        "condition": "result == self.base.repository.compare_url(self.base, self.head)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.9
+}

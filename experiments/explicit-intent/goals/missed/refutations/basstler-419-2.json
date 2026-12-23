@@ -1,0 +1,110 @@
+{
+ "finding": {
+  "added": "packages/github/src/basstler/github/pull_request_source.py::GitHubPullRequestSource.account",
+  "existing": "packages/github/src/basstler/github/repository_access.py::GitHubRepository.authenticated_login",
+  "rating": "nearly",
+  "reason": "authenticated_login already asks GitHub's /user endpoint whose credential is in use and returns the login. It would need to tolerate a refusal (returning None) and be callable without a repository. GitIdentityRecord.of_session in personal_notes/git_identity.py also does the attempt-and-None version inline.",
+  "question": "Do we already ask GitHub which account the current credential belongs to?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 12764,
+  "duration_api_ms": 12667,
+  "total_cost_usd": 0.2182988,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 22915,
+   "cache_read_input_tokens": 32274,
+   "output_tokens": 1425,
+   "output_tokens_details": {
+    "thinking_tokens": 161
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 22915,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 549,
+     "cache_read_input_tokens": 21273,
+     "cache_creation_input_tokens": 6204,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6204
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"Both functions read GitHub's /user endpoint, but the shared part is a single client call through the existing client and the AUTHENTICATED_USER constant.\\n\\nThe existing function (repository_access.py:380-382) is two lines: a raising `client.get`, then the login as a plain `str`. It is a method on `GitHubRepository`, which is bound to one repository. Its only caller, `verify_notes_remote_access` (setup/personal_notes.py:307), needs a definite login and lets a refusal raise.\\n\\nThe new method differs in three ways:\\n- It lives on a source that spans many repositories and has no repository in hand, so it would have to invent one to build a `GitHubRepository`.\\n- It treats a refusal as an expected answer (an Actions token), logs a warning specific to issue assignment, and returns None.\\n- It returns a parsed `Account`, not a login string.\\n\\nCalling the existing method would mean changing its failure contract, its return type and its host class, which is not a small change. That would leave only the one-line GET in common. The attempt_get / warn / return None / from_json shape is already this class's own idiom, as in `comparison` (pull_request_source.py:333-341).\\n\\nGitIdentityRecord.of_session does have a similar inline attempt, but it is embedded in a method that resolves the notes remote, and it sits in the separate notes package. It is not a callable the new code could have used. A shared helper could be extracted later, but the new code did not overlook a function it should have called.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "Both functions read GitHub's /user endpoint, but the shared part is a single client call through the existing client and the AUTHENTICATED_USER constant.\n\nThe existing function (repository_access.py:380-382) is two lines: a raising `client.get`, then the login as a plain `str`. It is a method on `GitHubRepository`, which is bound to one repository. Its only caller, `verify_notes_remote_access` (setup/personal_notes.py:307), needs a definite login and lets a refusal raise.\n\nThe new method differs in three ways:\n- It lives on a source that spans many repositories and has no repository in hand, so it would have to invent one to build a `GitHubRepository`.\n- It treats a refusal as an expected answer (an Actions token), logs a warning specific to issue assignment, and returns None.\n- It returns a parsed `Account`, not a login string.\n\nCalling the existing method would mean changing its failure contract, its return type and its host class, which is not a small change. That would leave only the one-line GET in common. The attempt_get / warn / return None / from_json shape is already this class's own idiom, as in `comparison` (pull_request_source.py:333-341).\n\nGitIdentityRecord.of_session does have a similar inline attempt, but it is embedded in a method that resolves the notes remote, and it sits in the separate notes package. It is not a callable the new code could have used. A shared helper could be extracted later, but the new code did not overlook a function it should have called."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "authenticated_login|AUTHENTICATED_USER|attempt_get\\b|class Account\\b|of_session",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/github/src/basstler/github/repository_access.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/github/src/basstler/github/pull_request_source.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/notes/src/basstler/personal_notes/git_identity.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/notes/src/basstler/setup/personal_notes.py",
+    "offset": 270,
+    "limit": 70
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "AccountField|\\bAccount\\b|CredentialHolder|def raise_if_failed",
+    "output_mode": "content",
+    "glob": "*.py",
+    "-A": 3
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "Both functions read GitHub's /user endpoint, but the shared part is a single client call through the existing client and the AUTHENTICATED_USER constant.\n\nThe existing function (repository_access.py:380-382) is two lines: a raising `client.get`, then the login as a plain `str`. It is a method on `GitHubRepository`, which is bound to one repository. Its only caller, `verify_notes_remote_access` (setup/personal_notes.py:307), needs a definite login and lets a refusal raise.\n\nThe new method differs in three ways:\n- It lives on a source that spans many repositories and has no repository in hand, so it would have to invent one to build a `GitHubRepository`.\n- It treats a refusal as an expected answer (an Actions token), logs a warning specific to issue assignment, and returns None.\n- It returns a parsed `Account`, not a login string.\n\nCalling the existing method would mean changing its failure contract, its return type and its host class, which is not a small change. That would leave only the one-line GET in common. The attempt_get / warn / return None / from_json shape is already this class's own idiom, as in `comparison` (pull_request_source.py:333-341).\n\nGitIdentityRecord.of_session does have a similar inline attempt, but it is embedded in a method that resolves the notes remote, and it sits in the separate notes package. It is not a callable the new code could have used. A shared helper could be extracted later, but the new code did not overlook a function it should have called."
+   }
+  }
+ ],
+ "seconds": 13.4
+}

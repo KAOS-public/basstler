@@ -1,0 +1,186 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 11172,
+  "duration_api_ms": 11138,
+  "total_cost_usd": 0.0279871,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2450,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1790,
+   "output_tokens_details": {
+    "thinking_tokens": 906
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2450,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1790,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2450,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2450
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PackageContribution.playbook_components\",\"purpose\":\"Gives the playbook components that one distribution (installed package) adds to the default playbook; each contribution subclass defines its own.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds the components belonging to this contribution's distribution, in the order a playbook should list them.\",\"condition\":\"\"},{\"text\":\"Every item in the result is a playbook component.\",\"condition\":\"all(isinstance(component, PlaybookComponent) for component in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PackageContribution.installed_package_contributions\",\"purpose\":\"Discovers the plugin classes that installed packages register through entry points to add to the default playbook.\",\"needs\":[{\"text\":\"Every entry point registered in the contributions group can be loaded and names a PackageContribution subclass.\",\"condition\":\"all(isinstance(entry.load(), type) and issubclass(entry.load(), PackageContribution) for entry in entry_points(group=ContributionEntryPointGroup.CONTRIBUTIONS))\"}],\"outcomes\":[{\"text\":\"The result is the loaded object of every entry point in the contributions group, ordered by entry point name.\",\"condition\":\"result == tuple(entry.load() for entry in sorted(entry_points(group=ContributionEntryPointGroup.CONTRIBUTIONS), key=lambda entry: entry.name))\"}],\"raises\":[\"ImportError: when a registered entry point names a module that cannot be imported\",\"AttributeError: when a registered entry point names an object that its module does not have\"],\"effects\":[\"reads files\"]},{\"function\":\"PackageContribution.installed_playbook_components\",\"purpose\":\"Collects all playbook components from every installed package's contribution into one tuple.\",\"needs\":[{\"text\":\"Every installed contribution provides its playbook components as an iterable of playbook components.\",\"condition\":\"all(isinstance(component, PlaybookComponent) for contribution in cls.installed_package_contributions() for component in contribution.playbook_components)\"}],\"outcomes\":[{\"text\":\"The result joins the components of each installed contribution, keeping contributions in entry point name order and each one's own component order, without removing duplicates.\",\"condition\":\"result == tuple(component for contribution in cls.installed_package_contributions() for component in contribution.playbook_components)\"}],\"raises\":[\"ImportError: when a registered entry point names a module that cannot be imported\",\"AttributeError: when a registered entry point names an object that its module does not have\"],\"effects\":[\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PackageContribution.playbook_components",
+     "purpose": "Gives the playbook components that one distribution (installed package) adds to the default playbook; each contribution subclass defines its own.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds the components belonging to this contribution's distribution, in the order a playbook should list them.",
+       "condition": ""
+      },
+      {
+       "text": "Every item in the result is a playbook component.",
+       "condition": "all(isinstance(component, PlaybookComponent) for component in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PackageContribution.installed_package_contributions",
+     "purpose": "Discovers the plugin classes that installed packages register through entry points to add to the default playbook.",
+     "needs": [
+      {
+       "text": "Every entry point registered in the contributions group can be loaded and names a PackageContribution subclass.",
+       "condition": "all(isinstance(entry.load(), type) and issubclass(entry.load(), PackageContribution) for entry in entry_points(group=ContributionEntryPointGroup.CONTRIBUTIONS))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the loaded object of every entry point in the contributions group, ordered by entry point name.",
+       "condition": "result == tuple(entry.load() for entry in sorted(entry_points(group=ContributionEntryPointGroup.CONTRIBUTIONS), key=lambda entry: entry.name))"
+      }
+     ],
+     "raises": [
+      "ImportError: when a registered entry point names a module that cannot be imported",
+      "AttributeError: when a registered entry point names an object that its module does not have"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PackageContribution.installed_playbook_components",
+     "purpose": "Collects all playbook components from every installed package's contribution into one tuple.",
+     "needs": [
+      {
+       "text": "Every installed contribution provides its playbook components as an iterable of playbook components.",
+       "condition": "all(isinstance(component, PlaybookComponent) for contribution in cls.installed_package_contributions() for component in contribution.playbook_components)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result joins the components of each installed contribution, keeping contributions in entry point name order and each one's own component order, without removing duplicates.",
+       "condition": "result == tuple(component for contribution in cls.installed_package_contributions() for component in contribution.playbook_components)"
+      }
+     ],
+     "raises": [
+      "ImportError: when a registered entry point names a module that cannot be imported",
+      "AttributeError: when a registered entry point names an object that its module does not have"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PackageContribution.playbook_components",
+      "purpose": "Gives the playbook components that one distribution (installed package) adds to the default playbook; each contribution subclass defines its own.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds the components belonging to this contribution's distribution, in the order a playbook should list them.",
+        "condition": ""
+       },
+       {
+        "text": "Every item in the result is a playbook component.",
+        "condition": "all(isinstance(component, PlaybookComponent) for component in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PackageContribution.installed_package_contributions",
+      "purpose": "Discovers the plugin classes that installed packages register through entry points to add to the default playbook.",
+      "needs": [
+       {
+        "text": "Every entry point registered in the contributions group can be loaded and names a PackageContribution subclass.",
+        "condition": "all(isinstance(entry.load(), type) and issubclass(entry.load(), PackageContribution) for entry in entry_points(group=ContributionEntryPointGroup.CONTRIBUTIONS))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the loaded object of every entry point in the contributions group, ordered by entry point name.",
+        "condition": "result == tuple(entry.load() for entry in sorted(entry_points(group=ContributionEntryPointGroup.CONTRIBUTIONS), key=lambda entry: entry.name))"
+       }
+      ],
+      "raises": [
+       "ImportError: when a registered entry point names a module that cannot be imported",
+       "AttributeError: when a registered entry point names an object that its module does not have"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PackageContribution.installed_playbook_components",
+      "purpose": "Collects all playbook components from every installed package's contribution into one tuple.",
+      "needs": [
+       {
+        "text": "Every installed contribution provides its playbook components as an iterable of playbook components.",
+        "condition": "all(isinstance(component, PlaybookComponent) for contribution in cls.installed_package_contributions() for component in contribution.playbook_components)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result joins the components of each installed contribution, keeping contributions in entry point name order and each one's own component order, without removing duplicates.",
+        "condition": "result == tuple(component for contribution in cls.installed_package_contributions() for component in contribution.playbook_components)"
+       }
+      ],
+      "raises": [
+       "ImportError: when a registered entry point names a module that cannot be imported",
+       "AttributeError: when a registered entry point names an object that its module does not have"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 11.7
+}

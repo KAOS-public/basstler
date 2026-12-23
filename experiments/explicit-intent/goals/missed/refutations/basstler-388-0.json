@@ -1,0 +1,109 @@
+{
+ "finding": {
+  "added": "packages/recommender/src/basstler/recommender/priority_policy.py::NamedPolicyEntry.refuse_repeated_names",
+  "existing": "packages/plan/src/basstler/plan/repository_rules.py::RepositoryRules.refuse_repeated_identifier",
+  "rating": "nearly",
+  "reason": "Both are pydantic list validators that collect one key per entry, compute the sorted set of keys occurring more than once, raise if any exist, and otherwise return the entries. Only the key attribute (identifier or distinguishing_name) and the exception differ. A shared helper taking the key and the error would serve both.",
+  "question": "Is there already a validator that rejects a list whose entries share a name or id?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 12564,
+  "duration_api_ms": 12410,
+  "total_cost_usd": 0.18731940000000002,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 19373,
+   "cache_read_input_tokens": 27657,
+   "output_tokens": 1339,
+   "output_tokens_details": {
+    "thinking_tokens": 97
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 19373,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 667,
+     "cache_read_input_tokens": 16644,
+     "cache_creation_input_tokens": 7291,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7291
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The logic is nearly identical, but the existing function is not something the new code should have called. RepositoryRules.refuse_repeated_identifier (packages/plan/src/basstler/plan/repository_rules.py:47-61) is a pydantic field_validator classmethod bound to the `rules` field of one plan model. It hard-codes `rule.identifier`, a list type and a ValueError reading \\\"rule ids used more than once\\\". The new code works on tuples of a generic NamedPolicyEntry, keys on distinguishing_name and raises a structured RepeatedName carrying the repeated names.\\n\\nCalling the existing method would therefore fail on the attribute and give the wrong error. Making it fit is not a small change to that method: it means extracting a new helper, parameterised by key and exception, into a lower package such as basstler-core.\\n\\nThe two also sit in separate distributions. The existing one is in basstler-plan, in the PLANS layer (packages/core/src/basstler/package_map.py:155). The recommender is a new package absent from the pre-merge tree, so I could not check its layer or dependencies. Importing a repository-rules model from the plan package just to check policy names for duplicates would be an unjustified coupling either way.\\n\\nWhat is shared is a two-line generic idiom: collect the keys, find those with a count above 1, raise. No reusable duplicate-finding helper existed in the project; plan/validation.py:223-229 does its own Counter-based check. The reviewer's own remedy, \\\"a shared helper taking the key and the error\\\", describes a possible new abstraction, not reuse of an existing function.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The logic is nearly identical, but the existing function is not something the new code should have called. RepositoryRules.refuse_repeated_identifier (packages/plan/src/basstler/plan/repository_rules.py:47-61) is a pydantic field_validator classmethod bound to the `rules` field of one plan model. It hard-codes `rule.identifier`, a list type and a ValueError reading \"rule ids used more than once\". The new code works on tuples of a generic NamedPolicyEntry, keys on distinguishing_name and raises a structured RepeatedName carrying the repeated names.\n\nCalling the existing method would therefore fail on the attribute and give the wrong error. Making it fit is not a small change to that method: it means extracting a new helper, parameterised by key and exception, into a lower package such as basstler-core.\n\nThe two also sit in separate distributions. The existing one is in basstler-plan, in the PLANS layer (packages/core/src/basstler/package_map.py:155). The recommender is a new package absent from the pre-merge tree, so I could not check its layer or dependencies. Importing a repository-rules model from the plan package just to check policy names for duplicates would be an unjustified coupling either way.\n\nWhat is shared is a two-line generic idiom: collect the keys, find those with a count above 1, raise. No reusable duplicate-finding helper existed in the project; plan/validation.py:223-229 does its own Counter-based check. The reviewer's own remedy, \"a shared helper taking the key and the error\", describes a possible new abstraction, not reuse of an existing function."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-388/packages/plan/src/basstler/plan/repository_rules.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\\.count\\(|refuse_repeated|[Rr]epeated[A-Z_]\\w+|basstler.plan|basstler-plan",
+    "output_mode": "content",
+    "glob": "*.{py,toml}",
+    "head_limit": 150
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/recommender/**/*.{py,toml}"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/*/pyproject.toml"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-388/packages/core/src/basstler/package_map.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\\.count\\(\\w+\\) > 1|Counter\\(|recommender|def \\w*(repeated|duplicate)\\w*",
+    "output_mode": "content",
+    "glob": "*.{py,toml,md,yml}",
+    "head_limit": 60
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The logic is nearly identical, but the existing function is not something the new code should have called. RepositoryRules.refuse_repeated_identifier (packages/plan/src/basstler/plan/repository_rules.py:47-61) is a pydantic field_validator classmethod bound to the `rules` field of one plan model. It hard-codes `rule.identifier`, a list type and a ValueError reading \"rule ids used more than once\". The new code works on tuples of a generic NamedPolicyEntry, keys on distinguishing_name and raises a structured RepeatedName carrying the repeated names.\n\nCalling the existing method would therefore fail on the attribute and give the wrong error. Making it fit is not a small change to that method: it means extracting a new helper, parameterised by key and exception, into a lower package such as basstler-core.\n\nThe two also sit in separate distributions. The existing one is in basstler-plan, in the PLANS layer (packages/core/src/basstler/package_map.py:155). The recommender is a new package absent from the pre-merge tree, so I could not check its layer or dependencies. Importing a repository-rules model from the plan package just to check policy names for duplicates would be an unjustified coupling either way.\n\nWhat is shared is a two-line generic idiom: collect the keys, find those with a count above 1, raise. No reusable duplicate-finding helper existed in the project; plan/validation.py:223-229 does its own Counter-based check. The reviewer's own remedy, \"a shared helper taking the key and the error\", describes a possible new abstraction, not reuse of an existing function."
+   }
+  }
+ ],
+ "seconds": 13.2
+}

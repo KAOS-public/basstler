@@ -1,0 +1,284 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 12386,
+  "duration_api_ms": 12310,
+  "total_cost_usd": 0.0364471,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3905,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2054,
+   "output_tokens_details": {
+    "thinking_tokens": 808
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3905,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2054,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3905,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3905
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"no_default_repository_message\",\"purpose\":\"Builds the error text explaining that a plan's tracking issue cannot be looked up on GitHub because the plan names no default repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message opens by naming the plan id and the tracking issue number that were passed in.\",\"condition\":\"result.startswith(f\\\"Plan '{plan_id}' has tracking_issue set (#{tracking_issue})\\\")\"},{\"text\":\"The message says the cause is a missing default_repository, so the GitHub repository to query is unknown.\",\"condition\":\"result.endswith(\\\"default_repository - cannot tell which GitHub repository to query.\\\") and \\\"but no\\\\n\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"format_issue_comments\",\"purpose\":\"Turns the raw JSON from GitHub's issue comments API into human-readable text, or a \\\"No new comments.\\\" notice when there are none.\",\"needs\":[{\"text\":\"The input is a JSON array, as returned by GitHub's issue comments endpoint.\",\"condition\":\"isinstance(json.loads(comments_json), list)\"}],\"outcomes\":[{\"text\":\"An empty comment array gives the fixed no-new-comments message.\",\"condition\":\"bool(json.loads(comments_json)) or result == PlanUpdatesSinceMessage.NO_NEW_COMMENTS.value\"},{\"text\":\"A non-empty array gives each comment's formatted block in input order, separated by \\\"---\\\" lines, with a closing \\\"---\\\" line.\",\"condition\":\"not json.loads(comments_json) or result == \\\"\\\\n---\\\\n\\\".join(PostedIssueComment.from_json(c).formatted() for c in json.loads(comments_json)) + \\\"\\\\n---\\\"\"}],\"raises\":[\"JSONDecodeError: when comments_json is not valid JSON\"],\"effects\":[]},{\"function\":\"print_comments\",\"purpose\":\"Command that reads GitHub issue comments JSON from standard input and prints them as readable text.\",\"needs\":[{\"text\":\"Standard input holds a JSON array of comments, as returned by GitHub's issue comments endpoint.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"All of standard input is read, and its comments are logged at info level as formatted blocks separated by \\\"---\\\" lines.\",\"condition\":\"\"},{\"text\":\"If the array is empty, the no-new-comments message is logged instead.\",\"condition\":\"\"}],\"raises\":[\"JSONDecodeError: when standard input is not valid JSON\"],\"effects\":[\"writes output\"]},{\"function\":\"print_no_changes_message\",\"purpose\":\"Command that prints \\\"No changes.\\\" to report that the plan directory has no diff since the baseline commit.\",\"needs\":[],\"outcomes\":[{\"text\":\"The fixed no-changes message is logged at info level.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]},{\"function\":\"print_no_tracking_issue_message\",\"purpose\":\"Command that prints a notice that the plan has no tracking issue, so there are no new comments to check.\",\"needs\":[],\"outcomes\":[{\"text\":\"The fixed no-tracking-issue message is logged at info level.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]},{\"function\":\"print_no_default_repository_message\",\"purpose\":\"Command that reports as an error that a plan's tracking issue cannot be read because the plan has no default repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"A message naming the given plan id and tracking issue number, and saying default_repository is missing, is logged at error level.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "no_default_repository_message",
+     "purpose": "Builds the error text explaining that a plan's tracking issue cannot be looked up on GitHub because the plan names no default repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message opens by naming the plan id and the tracking issue number that were passed in.",
+       "condition": "result.startswith(f\"Plan '{plan_id}' has tracking_issue set (#{tracking_issue})\")"
+      },
+      {
+       "text": "The message says the cause is a missing default_repository, so the GitHub repository to query is unknown.",
+       "condition": "result.endswith(\"default_repository - cannot tell which GitHub repository to query.\") and \"but no\\n\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "format_issue_comments",
+     "purpose": "Turns the raw JSON from GitHub's issue comments API into human-readable text, or a \"No new comments.\" notice when there are none.",
+     "needs": [
+      {
+       "text": "The input is a JSON array, as returned by GitHub's issue comments endpoint.",
+       "condition": "isinstance(json.loads(comments_json), list)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "An empty comment array gives the fixed no-new-comments message.",
+       "condition": "bool(json.loads(comments_json)) or result == PlanUpdatesSinceMessage.NO_NEW_COMMENTS.value"
+      },
+      {
+       "text": "A non-empty array gives each comment's formatted block in input order, separated by \"---\" lines, with a closing \"---\" line.",
+       "condition": "not json.loads(comments_json) or result == \"\\n---\\n\".join(PostedIssueComment.from_json(c).formatted() for c in json.loads(comments_json)) + \"\\n---\""
+      }
+     ],
+     "raises": [
+      "JSONDecodeError: when comments_json is not valid JSON"
+     ],
+     "effects": []
+    },
+    {
+     "function": "print_comments",
+     "purpose": "Command that reads GitHub issue comments JSON from standard input and prints them as readable text.",
+     "needs": [
+      {
+       "text": "Standard input holds a JSON array of comments, as returned by GitHub's issue comments endpoint.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "All of standard input is read, and its comments are logged at info level as formatted blocks separated by \"---\" lines.",
+       "condition": ""
+      },
+      {
+       "text": "If the array is empty, the no-new-comments message is logged instead.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "JSONDecodeError: when standard input is not valid JSON"
+     ],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "print_no_changes_message",
+     "purpose": "Command that prints \"No changes.\" to report that the plan directory has no diff since the baseline commit.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The fixed no-changes message is logged at info level.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "print_no_tracking_issue_message",
+     "purpose": "Command that prints a notice that the plan has no tracking issue, so there are no new comments to check.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The fixed no-tracking-issue message is logged at info level.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "print_no_default_repository_message",
+     "purpose": "Command that reports as an error that a plan's tracking issue cannot be read because the plan has no default repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A message naming the given plan id and tracking issue number, and saying default_repository is missing, is logged at error level.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "no_default_repository_message",
+      "purpose": "Builds the error text explaining that a plan's tracking issue cannot be looked up on GitHub because the plan names no default repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message opens by naming the plan id and the tracking issue number that were passed in.",
+        "condition": "result.startswith(f\"Plan '{plan_id}' has tracking_issue set (#{tracking_issue})\")"
+       },
+       {
+        "text": "The message says the cause is a missing default_repository, so the GitHub repository to query is unknown.",
+        "condition": "result.endswith(\"default_repository - cannot tell which GitHub repository to query.\") and \"but no\\n\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "format_issue_comments",
+      "purpose": "Turns the raw JSON from GitHub's issue comments API into human-readable text, or a \"No new comments.\" notice when there are none.",
+      "needs": [
+       {
+        "text": "The input is a JSON array, as returned by GitHub's issue comments endpoint.",
+        "condition": "isinstance(json.loads(comments_json), list)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "An empty comment array gives the fixed no-new-comments message.",
+        "condition": "bool(json.loads(comments_json)) or result == PlanUpdatesSinceMessage.NO_NEW_COMMENTS.value"
+       },
+       {
+        "text": "A non-empty array gives each comment's formatted block in input order, separated by \"---\" lines, with a closing \"---\" line.",
+        "condition": "not json.loads(comments_json) or result == \"\\n---\\n\".join(PostedIssueComment.from_json(c).formatted() for c in json.loads(comments_json)) + \"\\n---\""
+       }
+      ],
+      "raises": [
+       "JSONDecodeError: when comments_json is not valid JSON"
+      ],
+      "effects": []
+     },
+     {
+      "function": "print_comments",
+      "purpose": "Command that reads GitHub issue comments JSON from standard input and prints them as readable text.",
+      "needs": [
+       {
+        "text": "Standard input holds a JSON array of comments, as returned by GitHub's issue comments endpoint.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "All of standard input is read, and its comments are logged at info level as formatted blocks separated by \"---\" lines.",
+        "condition": ""
+       },
+       {
+        "text": "If the array is empty, the no-new-comments message is logged instead.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "JSONDecodeError: when standard input is not valid JSON"
+      ],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "print_no_changes_message",
+      "purpose": "Command that prints \"No changes.\" to report that the plan directory has no diff since the baseline commit.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The fixed no-changes message is logged at info level.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "print_no_tracking_issue_message",
+      "purpose": "Command that prints a notice that the plan has no tracking issue, so there are no new comments to check.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The fixed no-tracking-issue message is logged at info level.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "print_no_default_repository_message",
+      "purpose": "Command that reports as an error that a plan's tracking issue cannot be read because the plan has no default repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A message naming the given plan id and tracking issue number, and saying default_repository is missing, is logged at error level.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 13.0
+}

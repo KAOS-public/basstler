@@ -1,0 +1,90 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 6796,
+  "duration_api_ms": 6722,
+  "total_cost_usd": 0.0404926,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 7520,
+   "cache_read_input_tokens": 23306,
+   "output_tokens": 807,
+   "output_tokens_details": {
+    "thinking_tokens": 196
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7520,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 508,
+     "cache_read_input_tokens": 11513,
+     "cache_creation_input_tokens": 1003,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1003
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"findings\":[{\"added\":\"pypdf/_cmap.py::_check_cmap_preparation_size\",\"existing\":\"pypdf/_cmap.py::_check_mapping_size\",\"rating\":\"nearly\",\"reason\":\"Both compare a /ToUnicode size count against a module constant and raise LimitReachedError with a 'Maximum /ToUnicode ... limit reached: size > limit' message. They differ only in the constant (MAPPING_DICTIONARY_SIZE_LIMIT, not the new preparation limit) and the message wording. Adding limit and description parameters would let one helper serve both. This is a small duplication, since the two enforce separate budgets.\",\"question\":\"Is there already a helper that raises LimitReachedError when a /ToUnicode CMap count exceeds its maximum?\"}]}",
+  "structured_output": {
+   "findings": [
+    {
+     "added": "pypdf/_cmap.py::_check_cmap_preparation_size",
+     "existing": "pypdf/_cmap.py::_check_mapping_size",
+     "rating": "nearly",
+     "reason": "Both compare a /ToUnicode size count against a module constant and raise LimitReachedError with a 'Maximum /ToUnicode ... limit reached: size > limit' message. They differ only in the constant (MAPPING_DICTIONARY_SIZE_LIMIT, not the new preparation limit) and the message wording. Adding limit and description parameters would let one helper serve both. This is a small duplication, since the two enforce separate budgets.",
+     "question": "Is there already a helper that raises LimitReachedError when a /ToUnicode CMap count exceeds its maximum?"
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "LimitReachedError|MAX_CMAP|def _?check_\\w*(size|limit|length)",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4613/pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4613/pypdf/_cmap.py",
+    "offset": 285,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "findings": [
+     {
+      "added": "pypdf/_cmap.py::_check_cmap_preparation_size",
+      "existing": "pypdf/_cmap.py::_check_mapping_size",
+      "rating": "nearly",
+      "reason": "Both compare a /ToUnicode size count against a module constant and raise LimitReachedError with a 'Maximum /ToUnicode ... limit reached: size > limit' message. They differ only in the constant (MAPPING_DICTIONARY_SIZE_LIMIT, not the new preparation limit) and the message wording. Adding limit and description parameters would let one helper serve both. This is a small duplication, since the two enforce separate budgets.",
+      "question": "Is there already a helper that raises LimitReachedError when a /ToUnicode CMap count exceeds its maximum?"
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.3
+}

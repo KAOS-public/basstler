@@ -1,0 +1,482 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 29076,
+  "duration_api_ms": 29027,
+  "total_cost_usd": 0.0701591,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5008,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4984,
+   "output_tokens_details": {
+    "thinking_tokens": 2100
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5008,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4984,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5008,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5008
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ChangeKind.no_change\",\"purpose\":\"Gives the empty set of change kinds, which stands for two versions being equal with nothing changed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is an empty frozenset, meaning no kind of change.\",\"condition\":\"result == frozenset()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FileJudgment.applies_to\",\"purpose\":\"Tells whether a particular judgment is the kind that can decide if a changed file's change is mechanical.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result says whether this judgment decides the given file; each implementation sets the rule.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FileJudgment.changes\",\"purpose\":\"Finds which mechanical kinds of change a changed file consists of, or reports that it cannot be proven mechanical.\",\"needs\":[{\"text\":\"This judgment applies to the changed file.\",\"condition\":\"self.applies_to(change)\"}],\"outcomes\":[{\"text\":\"The result is None when the change is not provably mechanical, and otherwise holds only change kinds.\",\"condition\":\"result is None or all(isinstance(kind, ChangeKind) for kind in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ContentComparison.suffixes\",\"purpose\":\"Lists the file name extensions whose contents a text comparison can read.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the set of file name suffixes this comparison handles; each subclass chooses them.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ContentComparison.text_changes\",\"purpose\":\"Compares the old and new text of a file and says which mechanical kinds of change separate them, if that can be proven.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None when the difference is not provably mechanical, and otherwise holds only change kinds.\",\"condition\":\"result is None or all(isinstance(kind, ChangeKind) for kind in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ContentComparison.applies_to\",\"purpose\":\"Checks whether a changed file can be compared as text, having both an old and a new version and a supported extension.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the file has both base and head text and its path suffix is one this comparison reads, so added and deleted files are excluded.\",\"condition\":\"result == (change.base_text is not None and change.head_text is not None and change.path.suffix in self.suffixes)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ContentComparison.changes\",\"purpose\":\"Judges a changed file by comparing its base and head text with this comparison's rules.\",\"needs\":[{\"text\":\"The file has both a base and a head text version.\",\"condition\":\"change.base_text is not None and change.head_text is not None\"}],\"outcomes\":[{\"text\":\"The result is what the text comparison finds between the file's base and head content under the given renames.\",\"condition\":\"result == self.text_changes(change.base_text, change.head_text, renames)\"}],\"raises\":[\"SyntaxError: when the comparison is a Python one and a version does not parse (expected from PythonSource, which is not in this file)\"],\"effects\":[]},{\"function\":\"ProseComparison.suffixes\",\"purpose\":\"Lists the documentation file extensions (Markdown, reStructuredText and plain text) that are compared as prose.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is exactly the .md, .rst and .txt suffixes.\",\"condition\":\"result == frozenset({FileSuffix.MARKDOWN, FileSuffix.RESTRUCTURED_TEXT, FileSuffix.TEXT})\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProseComparison.text_changes\",\"purpose\":\"Decides whether two versions of documentation, a docstring or comments differ only by the pull request's renames and by whitespace or line wrapping.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None exactly when the texts differ and their words still differ both with and without applying the renames to the base text.\",\"condition\":\"(result is None) == (base_text != head_text and renames.renamed_prose(base_text) != head_text and base_text.split() != head_text.split() and renames.renamed_prose(base_text).split() != head_text.split())\"},{\"text\":\"Otherwise the kinds are none for equal texts, rename if renaming the base gives the head, formatting if only whitespace differs, and both rename and formatting if both are needed.\",\"condition\":\"result is None or result == (frozenset() if base_text == head_text else frozenset({MechanicalChange.RENAME}) if renames.renamed_prose(base_text) == head_text else frozenset({MechanicalChange.FORMATTING}) if base_text.split() == head_text.split() else frozenset({MechanicalChange.RENAME, MechanicalChange.FORMATTING}))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PythonComparison.suffixes\",\"purpose\":\"Lists the Python file extensions (source and type stub) that are compared as Python code.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is exactly the .py and .pyi suffixes.\",\"condition\":\"result == frozenset({FileSuffix.PYTHON, FileSuffix.PYTHON_STUB})\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PythonComparison.text_changes\",\"purpose\":\"Decides whether a change to Python source is only renames, import tidying, docstring or comment rewrapping and formatting, so that behavior is unaffected.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None when the head code differs from the base code both as written and after applying the renames.\",\"condition\":\"PythonSource(base_text).code(RenameMap()) == PythonSource(head_text).code(RenameMap()) or PythonSource(base_text).code(renames) == PythonSource(head_text).code(RenameMap()) or result is None\"},{\"text\":\"Identical texts give an empty set of change kinds.\",\"condition\":\"base_text != head_text or result == frozenset()\"},{\"text\":\"Texts that differ and are judged mechanical always get at least one change kind, formatting if nothing more specific was found.\",\"condition\":\"result is None or base_text == head_text or len(result) > 0\"}],\"raises\":[\"SyntaxError: when either version is not parseable Python (expected from PythonSource, which is not in this file)\"],\"effects\":[]},{\"function\":\"FileTriager.triage\",\"purpose\":\"Decides whether a reviewer has to read a changed file in a pull request or can skip it as a mechanical change.\",\"needs\":[],\"outcomes\":[{\"text\":\"The file is judged mechanical exactly when its content change is provably mechanical and there is either some content change or a move; otherwise, including an unmoved unchanged file, it needs review.\",\"condition\":\"isinstance(result, MechanicalFile) == (self.judged_changes(change) is not None and (len(self.judged_changes(change)) > 0 or change.previous_path is not None))\"},{\"text\":\"A mechanical verdict lists the content change kinds, plus a move if the file has a previous path.\",\"condition\":\"not isinstance(result, MechanicalFile) or result.kinds == self.judged_changes(change) | (frozenset({MechanicalChange.MOVE}) if change.previous_path is not None else frozenset())\"},{\"text\":\"The verdict refers to the change that was judged.\",\"condition\":\"result.change == change\"}],\"raises\":[\"SyntaxError: when a changed Python file has a version that does not parse (expected from PythonSource, which is not in this file)\"],\"effects\":[]},{\"function\":\"FileTriager.judged_changes\",\"purpose\":\"Finds what a file's content change consists of using the first judgment that can handle it, ignoring any move of the file.\",\"needs\":[],\"outcomes\":[{\"text\":\"A file that has head text equal to its base text has no content change.\",\"condition\":\"change.head_text is None or change.base_text != change.head_text or result == frozenset()\"},{\"text\":\"Any other file gets the answer of the first judgment that applies to it, and None if no judgment applies.\",\"condition\":\"(change.head_text is not None and change.base_text == change.head_text) or result == next((judgment.changes(change, self.renames) for judgment in self.judgments if judgment.applies_to(change)), None)\"}],\"raises\":[\"SyntaxError: when a changed Python file has a version that does not parse (expected from PythonSource, which is not in this file)\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ChangeKind.no_change",
+     "purpose": "Gives the empty set of change kinds, which stands for two versions being equal with nothing changed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is an empty frozenset, meaning no kind of change.",
+       "condition": "result == frozenset()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FileJudgment.applies_to",
+     "purpose": "Tells whether a particular judgment is the kind that can decide if a changed file's change is mechanical.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result says whether this judgment decides the given file; each implementation sets the rule.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FileJudgment.changes",
+     "purpose": "Finds which mechanical kinds of change a changed file consists of, or reports that it cannot be proven mechanical.",
+     "needs": [
+      {
+       "text": "This judgment applies to the changed file.",
+       "condition": "self.applies_to(change)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is None when the change is not provably mechanical, and otherwise holds only change kinds.",
+       "condition": "result is None or all(isinstance(kind, ChangeKind) for kind in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ContentComparison.suffixes",
+     "purpose": "Lists the file name extensions whose contents a text comparison can read.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the set of file name suffixes this comparison handles; each subclass chooses them.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ContentComparison.text_changes",
+     "purpose": "Compares the old and new text of a file and says which mechanical kinds of change separate them, if that can be proven.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None when the difference is not provably mechanical, and otherwise holds only change kinds.",
+       "condition": "result is None or all(isinstance(kind, ChangeKind) for kind in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ContentComparison.applies_to",
+     "purpose": "Checks whether a changed file can be compared as text, having both an old and a new version and a supported extension.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the file has both base and head text and its path suffix is one this comparison reads, so added and deleted files are excluded.",
+       "condition": "result == (change.base_text is not None and change.head_text is not None and change.path.suffix in self.suffixes)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ContentComparison.changes",
+     "purpose": "Judges a changed file by comparing its base and head text with this comparison's rules.",
+     "needs": [
+      {
+       "text": "The file has both a base and a head text version.",
+       "condition": "change.base_text is not None and change.head_text is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is what the text comparison finds between the file's base and head content under the given renames.",
+       "condition": "result == self.text_changes(change.base_text, change.head_text, renames)"
+      }
+     ],
+     "raises": [
+      "SyntaxError: when the comparison is a Python one and a version does not parse (expected from PythonSource, which is not in this file)"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ProseComparison.suffixes",
+     "purpose": "Lists the documentation file extensions (Markdown, reStructuredText and plain text) that are compared as prose.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is exactly the .md, .rst and .txt suffixes.",
+       "condition": "result == frozenset({FileSuffix.MARKDOWN, FileSuffix.RESTRUCTURED_TEXT, FileSuffix.TEXT})"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProseComparison.text_changes",
+     "purpose": "Decides whether two versions of documentation, a docstring or comments differ only by the pull request's renames and by whitespace or line wrapping.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when the texts differ and their words still differ both with and without applying the renames to the base text.",
+       "condition": "(result is None) == (base_text != head_text and renames.renamed_prose(base_text) != head_text and base_text.split() != head_text.split() and renames.renamed_prose(base_text).split() != head_text.split())"
+      },
+      {
+       "text": "Otherwise the kinds are none for equal texts, rename if renaming the base gives the head, formatting if only whitespace differs, and both rename and formatting if both are needed.",
+       "condition": "result is None or result == (frozenset() if base_text == head_text else frozenset({MechanicalChange.RENAME}) if renames.renamed_prose(base_text) == head_text else frozenset({MechanicalChange.FORMATTING}) if base_text.split() == head_text.split() else frozenset({MechanicalChange.RENAME, MechanicalChange.FORMATTING}))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PythonComparison.suffixes",
+     "purpose": "Lists the Python file extensions (source and type stub) that are compared as Python code.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is exactly the .py and .pyi suffixes.",
+       "condition": "result == frozenset({FileSuffix.PYTHON, FileSuffix.PYTHON_STUB})"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PythonComparison.text_changes",
+     "purpose": "Decides whether a change to Python source is only renames, import tidying, docstring or comment rewrapping and formatting, so that behavior is unaffected.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None when the head code differs from the base code both as written and after applying the renames.",
+       "condition": "PythonSource(base_text).code(RenameMap()) == PythonSource(head_text).code(RenameMap()) or PythonSource(base_text).code(renames) == PythonSource(head_text).code(RenameMap()) or result is None"
+      },
+      {
+       "text": "Identical texts give an empty set of change kinds.",
+       "condition": "base_text != head_text or result == frozenset()"
+      },
+      {
+       "text": "Texts that differ and are judged mechanical always get at least one change kind, formatting if nothing more specific was found.",
+       "condition": "result is None or base_text == head_text or len(result) > 0"
+      }
+     ],
+     "raises": [
+      "SyntaxError: when either version is not parseable Python (expected from PythonSource, which is not in this file)"
+     ],
+     "effects": []
+    },
+    {
+     "function": "FileTriager.triage",
+     "purpose": "Decides whether a reviewer has to read a changed file in a pull request or can skip it as a mechanical change.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The file is judged mechanical exactly when its content change is provably mechanical and there is either some content change or a move; otherwise, including an unmoved unchanged file, it needs review.",
+       "condition": "isinstance(result, MechanicalFile) == (self.judged_changes(change) is not None and (len(self.judged_changes(change)) > 0 or change.previous_path is not None))"
+      },
+      {
+       "text": "A mechanical verdict lists the content change kinds, plus a move if the file has a previous path.",
+       "condition": "not isinstance(result, MechanicalFile) or result.kinds == self.judged_changes(change) | (frozenset({MechanicalChange.MOVE}) if change.previous_path is not None else frozenset())"
+      },
+      {
+       "text": "The verdict refers to the change that was judged.",
+       "condition": "result.change == change"
+      }
+     ],
+     "raises": [
+      "SyntaxError: when a changed Python file has a version that does not parse (expected from PythonSource, which is not in this file)"
+     ],
+     "effects": []
+    },
+    {
+     "function": "FileTriager.judged_changes",
+     "purpose": "Finds what a file's content change consists of using the first judgment that can handle it, ignoring any move of the file.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A file that has head text equal to its base text has no content change.",
+       "condition": "change.head_text is None or change.base_text != change.head_text or result == frozenset()"
+      },
+      {
+       "text": "Any other file gets the answer of the first judgment that applies to it, and None if no judgment applies.",
+       "condition": "(change.head_text is not None and change.base_text == change.head_text) or result == next((judgment.changes(change, self.renames) for judgment in self.judgments if judgment.applies_to(change)), None)"
+      }
+     ],
+     "raises": [
+      "SyntaxError: when a changed Python file has a version that does not parse (expected from PythonSource, which is not in this file)"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ChangeKind.no_change",
+      "purpose": "Gives the empty set of change kinds, which stands for two versions being equal with nothing changed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is an empty frozenset, meaning no kind of change.",
+        "condition": "result == frozenset()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FileJudgment.applies_to",
+      "purpose": "Tells whether a particular judgment is the kind that can decide if a changed file's change is mechanical.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result says whether this judgment decides the given file; each implementation sets the rule.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FileJudgment.changes",
+      "purpose": "Finds which mechanical kinds of change a changed file consists of, or reports that it cannot be proven mechanical.",
+      "needs": [
+       {
+        "text": "This judgment applies to the changed file.",
+        "condition": "self.applies_to(change)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is None when the change is not provably mechanical, and otherwise holds only change kinds.",
+        "condition": "result is None or all(isinstance(kind, ChangeKind) for kind in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ContentComparison.suffixes",
+      "purpose": "Lists the file name extensions whose contents a text comparison can read.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the set of file name suffixes this comparison handles; each subclass chooses them.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ContentComparison.text_changes",
+      "purpose": "Compares the old and new text of a file and says which mechanical kinds of change separate them, if that can be proven.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None when the difference is not provably mechanical, and otherwise holds only change kinds.",
+        "condition": "result is None or all(isinstance(kind, ChangeKind) for kind in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ContentComparison.applies_to",
+      "purpose": "Checks whether a changed file can be compared as text, having both an old and a new version and a supported extension.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the file has both base and head text and its path suffix is one this comparison reads, so added and deleted files are excluded.",
+        "condition": "result == (change.base_text is not None and change.head_text is not None and change.path.suffix in self.suffixes)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ContentComparison.changes",
+      "purpose": "Judges a changed file by comparing its base and head text with this comparison's rules.",
+      "needs": [
+       {
+        "text": "The file has both a base and a head text version.",
+        "condition": "change.base_text is not None and change.head_text is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is what the text comparison finds between the file's base and head content under the given renames.",
+        "condition": "result == self.text_changes(change.base_text, change.head_text, renames)"
+       }
+      ],
+      "raises": [
+       "SyntaxError: when the comparison is a Python one and a version does not parse (expected from PythonSource, which is not in this file)"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ProseComparison.suffixes",
+      "purpose": "Lists the documentation file extensions (Markdown, reStructuredText and plain text) that are compared as prose.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is exactly the .md, .rst and .txt suffixes.",
+        "condition": "result == frozenset({FileSuffix.MARKDOWN, FileSuffix.RESTRUCTURED_TEXT, FileSuffix.TEXT})"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProseComparison.text_changes",
+      "purpose": "Decides whether two versions of documentation, a docstring or comments differ only by the pull request's renames and by whitespace or line wrapping.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when the texts differ and their words still differ both with and without applying the renames to the base text.",
+        "condition": "(result is None) == (base_text != head_text and renames.renamed_prose(base_text) != head_text and base_text.split() != head_text.split() and renames.renamed_prose(base_text).split() != head_text.split())"
+       },
+       {
+        "text": "Otherwise the kinds are none for equal texts, rename if renaming the base gives the head, formatting if only whitespace differs, and both rename and formatting if both are needed.",
+        "condition": "result is None or result == (frozenset() if base_text == head_text else frozenset({MechanicalChange.RENAME}) if renames.renamed_prose(base_text) == head_text else frozenset({MechanicalChange.FORMATTING}) if base_text.split() == head_text.split() else frozenset({MechanicalChange.RENAME, MechanicalChange.FORMATTING}))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PythonComparison.suffixes",
+      "purpose": "Lists the Python file extensions (source and type stub) that are compared as Python code.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is exactly the .py and .pyi suffixes.",
+        "condition": "result == frozenset({FileSuffix.PYTHON, FileSuffix.PYTHON_STUB})"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PythonComparison.text_changes",
+      "purpose": "Decides whether a change to Python source is only renames, import tidying, docstring or comment rewrapping and formatting, so that behavior is unaffected.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None when the head code differs from the base code both as written and after applying the renames.",
+        "condition": "PythonSource(base_text).code(RenameMap()) == PythonSource(head_text).code(RenameMap()) or PythonSource(base_text).code(renames) == PythonSource(head_text).code(RenameMap()) or result is None"
+       },
+       {
+        "text": "Identical texts give an empty set of change kinds.",
+        "condition": "base_text != head_text or result == frozenset()"
+       },
+       {
+        "text": "Texts that differ and are judged mechanical always get at least one change kind, formatting if nothing more specific was found.",
+        "condition": "result is None or base_text == head_text or len(result) > 0"
+       }
+      ],
+      "raises": [
+       "SyntaxError: when either version is not parseable Python (expected from PythonSource, which is not in this file)"
+      ],
+      "effects": []
+     },
+     {
+      "function": "FileTriager.triage",
+      "purpose": "Decides whether a reviewer has to read a changed file in a pull request or can skip it as a mechanical change.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The file is judged mechanical exactly when its content change is provably mechanical and there is either some content change or a move; otherwise, including an unmoved unchanged file, it needs review.",
+        "condition": "isinstance(result, MechanicalFile) == (self.judged_changes(change) is not None and (len(self.judged_changes(change)) > 0 or change.previous_path is not None))"
+       },
+       {
+        "text": "A mechanical verdict lists the content change kinds, plus a move if the file has a previous path.",
+        "condition": "not isinstance(result, MechanicalFile) or result.kinds == self.judged_changes(change) | (frozenset({MechanicalChange.MOVE}) if change.previous_path is not None else frozenset())"
+       },
+       {
+        "text": "The verdict refers to the change that was judged.",
+        "condition": "result.change == change"
+       }
+      ],
+      "raises": [
+       "SyntaxError: when a changed Python file has a version that does not parse (expected from PythonSource, which is not in this file)"
+      ],
+      "effects": []
+     },
+     {
+      "function": "FileTriager.judged_changes",
+      "purpose": "Finds what a file's content change consists of using the first judgment that can handle it, ignoring any move of the file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A file that has head text equal to its base text has no content change.",
+        "condition": "change.head_text is None or change.base_text != change.head_text or result == frozenset()"
+       },
+       {
+        "text": "Any other file gets the answer of the first judgment that applies to it, and None if no judgment applies.",
+        "condition": "(change.head_text is not None and change.base_text == change.head_text) or result == next((judgment.changes(change, self.renames) for judgment in self.judgments if judgment.applies_to(change)), None)"
+       }
+      ],
+      "raises": [
+       "SyntaxError: when a changed Python file has a version that does not parse (expected from PythonSource, which is not in this file)"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 29.9
+}

@@ -1,0 +1,94 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3676,
+  "duration_api_ms": 3643,
+  "total_cost_usd": 0.0230711,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4511,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 474,
+   "output_tokens_details": {
+    "thinking_tokens": 183
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4511,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 474,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4511,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4511
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"DescriptionPattern.first_in\",\"purpose\":\"Extracts from a text, such as a pull request description, the first occurrence of the chosen pattern (a Claude Code session link, the start of a Markdown heading, or a Markdown hyperlink's target URL).\",\"needs\":[],\"outcomes\":[{\"text\":\"If the text is absent or empty, the result is None.\",\"condition\":\"bool(text) or result is None\"},{\"text\":\"For a non-empty text, the result is the whole leftmost match of this member's pattern, or None if the pattern matches nowhere in it.\",\"condition\":\"not text or result == next((match.group(0) for match in self.value.finditer(text)), None)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "DescriptionPattern.first_in",
+     "purpose": "Extracts from a text, such as a pull request description, the first occurrence of the chosen pattern (a Claude Code session link, the start of a Markdown heading, or a Markdown hyperlink's target URL).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "If the text is absent or empty, the result is None.",
+       "condition": "bool(text) or result is None"
+      },
+      {
+       "text": "For a non-empty text, the result is the whole leftmost match of this member's pattern, or None if the pattern matches nowhere in it.",
+       "condition": "not text or result == next((match.group(0) for match in self.value.finditer(text)), None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "DescriptionPattern.first_in",
+      "purpose": "Extracts from a text, such as a pull request description, the first occurrence of the chosen pattern (a Claude Code session link, the start of a Markdown heading, or a Markdown hyperlink's target URL).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "If the text is absent or empty, the result is None.",
+        "condition": "bool(text) or result is None"
+       },
+       {
+        "text": "For a non-empty text, the result is the whole leftmost match of this member's pattern, or None if the pattern matches nowhere in it.",
+        "condition": "not text or result == next((match.group(0) for match in self.value.finditer(text)), None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 4.3
+}

@@ -1,0 +1,372 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 18104,
+  "duration_api_ms": 18070,
+  "total_cost_usd": 0.0515571,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5140,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3071,
+   "output_tokens_details": {
+    "thinking_tokens": 1082
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5140,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3071,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5140,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5140
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PullRequestEndForm.read_keys\",\"purpose\":\"Gives the names of the JSON keys that are read when parsing one end (head or base) of a pull request from a REST response.\",\"needs\":[],\"outcomes\":[{\"text\":\"The keys are exactly ref, sha, repo and full_name, the last being nested inside repo.\",\"condition\":\"result == frozenset({'ref', 'sha', 'repo', 'full_name'})\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestEndForm.read\",\"purpose\":\"Parses the REST JSON object for a pull request's head or base into its repository, branch name and commit hash.\",\"needs\":[{\"text\":\"The object has both a ref key and a repo key.\",\"condition\":\"'ref' in value and 'repo' in value\"}],\"outcomes\":[{\"text\":\"The branch name is the object's ref and the commit is its sha.\",\"condition\":\"result.name == value['ref'] and result.commit == value['sha']\"},{\"text\":\"The repository is parsed from the full_name inside the object's repo.\",\"condition\":\"result.repository == Repository.parse(value['repo']['full_name'])\"}],\"raises\":[\"RepositoryUnknown: when repo is null, as it is once the repository has been deleted\",\"KeyError: when a key that has to be read is missing\"],\"effects\":[]},{\"function\":\"PullRequestEndForm.write\",\"purpose\":\"Serializes one end of a pull request back into the JSON object shape REST uses, with ref, sha and repo.full_name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The object holds the branch name as ref, the commit as sha and the repository's full name under repo.full_name, and nothing else.\",\"condition\":\"result == {'ref': owned.name, 'sha': owned.commit, 'repo': {'full_name': owned.repository.full_name}}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestAtHead.is_at\",\"purpose\":\"Checks whether two pull request records are the same pull request with an unchanged head commit, for example to tell whether nothing new was pushed between two reads.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is true exactly when both the pull request numbers and the head commit hashes are equal.\",\"condition\":\"result == (self.number == other.number and self.head.commit == other.head.commit)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RestPullRequestSummary.merged\",\"purpose\":\"Tells whether a pull request read over REST was closed by being merged.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is true exactly when the pull request has a merge timestamp.\",\"condition\":\"result == (self.merged_at is not None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RestPullRequestSummary.branch_pull_request\",\"purpose\":\"Converts a REST pull request summary into the record a branch search compares, with its number, open, closed or merged state, and the owner of its head repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The state is merged when there is a merge timestamp, and otherwise is the state with the same name as the REST open or closed state.\",\"condition\":\"result.state == (PullRequestState.MERGED if self.merged_at is not None else PullRequestState[self.state.name])\"},{\"text\":\"The number is this pull request's, and the head owner is an author whose login is the owner of the head repository.\",\"condition\":\"result.number == self.number and result.head_owner == Author(login=self.head.repository.owner)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RestReview.review\",\"purpose\":\"Converts a review listed by REST into the review model the report reads, replacing a null body or submission time with an empty string.\",\"needs\":[],\"outcomes\":[{\"text\":\"The author and verdict are carried over unchanged.\",\"condition\":\"result.author == self.author and result.state == self.state\"},{\"text\":\"The body and submission time are those of the REST review, or empty strings where those are null.\",\"condition\":\"result.body == (self.body or '') and result.submitted_at == (self.submitted_at or '')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RestReviewComment.comment\",\"purpose\":\"Converts a review comment listed by REST into the thread comment model the report reads.\",\"needs\":[],\"outcomes\":[{\"text\":\"The comment's database identifier is the REST numeric id, the one used in comment permalinks.\",\"condition\":\"result.database_identifier == self.identifier\"},{\"text\":\"The author, text, creation time and page address are carried over unchanged.\",\"condition\":\"result.author == self.author and result.body == self.body and result.created_at == self.created_at and result.page_url == self.page_url\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RestReviewThread.thread\",\"purpose\":\"Builds a full review thread, with its comment contents, from a thread that only lists comment ids and a lookup of all the pull request's comments by id.\",\"needs\":[{\"text\":\"The thread lists at least one comment identifier.\",\"condition\":\"len(self.comment_identifiers) > 0\"}],\"outcomes\":[{\"text\":\"The thread's identifier is its first listed comment's id as a string, even if that comment is missing from the lookup.\",\"condition\":\"result.identifier == str(self.comment_identifiers[0])\"},{\"text\":\"The comments are those found in the lookup, in the thread's listed order, with missing (deleted) ones left out.\",\"condition\":\"list(result.comments) == list(map(comments.__getitem__, filter(comments.__contains__, self.comment_identifiers)))\"},{\"text\":\"The resolved flag, outdated flag, file path and line are carried over unchanged.\",\"condition\":\"result.is_resolved == self.is_resolved and result.is_outdated == self.is_outdated and result.path == self.path and result.line == self.line\"}],\"raises\":[\"IndexError: when the thread lists no comment identifiers\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PullRequestEndForm.read_keys",
+     "purpose": "Gives the names of the JSON keys that are read when parsing one end (head or base) of a pull request from a REST response.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The keys are exactly ref, sha, repo and full_name, the last being nested inside repo.",
+       "condition": "result == frozenset({'ref', 'sha', 'repo', 'full_name'})"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestEndForm.read",
+     "purpose": "Parses the REST JSON object for a pull request's head or base into its repository, branch name and commit hash.",
+     "needs": [
+      {
+       "text": "The object has both a ref key and a repo key.",
+       "condition": "'ref' in value and 'repo' in value"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The branch name is the object's ref and the commit is its sha.",
+       "condition": "result.name == value['ref'] and result.commit == value['sha']"
+      },
+      {
+       "text": "The repository is parsed from the full_name inside the object's repo.",
+       "condition": "result.repository == Repository.parse(value['repo']['full_name'])"
+      }
+     ],
+     "raises": [
+      "RepositoryUnknown: when repo is null, as it is once the repository has been deleted",
+      "KeyError: when a key that has to be read is missing"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PullRequestEndForm.write",
+     "purpose": "Serializes one end of a pull request back into the JSON object shape REST uses, with ref, sha and repo.full_name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The object holds the branch name as ref, the commit as sha and the repository's full name under repo.full_name, and nothing else.",
+       "condition": "result == {'ref': owned.name, 'sha': owned.commit, 'repo': {'full_name': owned.repository.full_name}}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestAtHead.is_at",
+     "purpose": "Checks whether two pull request records are the same pull request with an unchanged head commit, for example to tell whether nothing new was pushed between two reads.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is true exactly when both the pull request numbers and the head commit hashes are equal.",
+       "condition": "result == (self.number == other.number and self.head.commit == other.head.commit)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RestPullRequestSummary.merged",
+     "purpose": "Tells whether a pull request read over REST was closed by being merged.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is true exactly when the pull request has a merge timestamp.",
+       "condition": "result == (self.merged_at is not None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RestPullRequestSummary.branch_pull_request",
+     "purpose": "Converts a REST pull request summary into the record a branch search compares, with its number, open, closed or merged state, and the owner of its head repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The state is merged when there is a merge timestamp, and otherwise is the state with the same name as the REST open or closed state.",
+       "condition": "result.state == (PullRequestState.MERGED if self.merged_at is not None else PullRequestState[self.state.name])"
+      },
+      {
+       "text": "The number is this pull request's, and the head owner is an author whose login is the owner of the head repository.",
+       "condition": "result.number == self.number and result.head_owner == Author(login=self.head.repository.owner)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RestReview.review",
+     "purpose": "Converts a review listed by REST into the review model the report reads, replacing a null body or submission time with an empty string.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The author and verdict are carried over unchanged.",
+       "condition": "result.author == self.author and result.state == self.state"
+      },
+      {
+       "text": "The body and submission time are those of the REST review, or empty strings where those are null.",
+       "condition": "result.body == (self.body or '') and result.submitted_at == (self.submitted_at or '')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RestReviewComment.comment",
+     "purpose": "Converts a review comment listed by REST into the thread comment model the report reads.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The comment's database identifier is the REST numeric id, the one used in comment permalinks.",
+       "condition": "result.database_identifier == self.identifier"
+      },
+      {
+       "text": "The author, text, creation time and page address are carried over unchanged.",
+       "condition": "result.author == self.author and result.body == self.body and result.created_at == self.created_at and result.page_url == self.page_url"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RestReviewThread.thread",
+     "purpose": "Builds a full review thread, with its comment contents, from a thread that only lists comment ids and a lookup of all the pull request's comments by id.",
+     "needs": [
+      {
+       "text": "The thread lists at least one comment identifier.",
+       "condition": "len(self.comment_identifiers) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The thread's identifier is its first listed comment's id as a string, even if that comment is missing from the lookup.",
+       "condition": "result.identifier == str(self.comment_identifiers[0])"
+      },
+      {
+       "text": "The comments are those found in the lookup, in the thread's listed order, with missing (deleted) ones left out.",
+       "condition": "list(result.comments) == list(map(comments.__getitem__, filter(comments.__contains__, self.comment_identifiers)))"
+      },
+      {
+       "text": "The resolved flag, outdated flag, file path and line are carried over unchanged.",
+       "condition": "result.is_resolved == self.is_resolved and result.is_outdated == self.is_outdated and result.path == self.path and result.line == self.line"
+      }
+     ],
+     "raises": [
+      "IndexError: when the thread lists no comment identifiers"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PullRequestEndForm.read_keys",
+      "purpose": "Gives the names of the JSON keys that are read when parsing one end (head or base) of a pull request from a REST response.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The keys are exactly ref, sha, repo and full_name, the last being nested inside repo.",
+        "condition": "result == frozenset({'ref', 'sha', 'repo', 'full_name'})"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestEndForm.read",
+      "purpose": "Parses the REST JSON object for a pull request's head or base into its repository, branch name and commit hash.",
+      "needs": [
+       {
+        "text": "The object has both a ref key and a repo key.",
+        "condition": "'ref' in value and 'repo' in value"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The branch name is the object's ref and the commit is its sha.",
+        "condition": "result.name == value['ref'] and result.commit == value['sha']"
+       },
+       {
+        "text": "The repository is parsed from the full_name inside the object's repo.",
+        "condition": "result.repository == Repository.parse(value['repo']['full_name'])"
+       }
+      ],
+      "raises": [
+       "RepositoryUnknown: when repo is null, as it is once the repository has been deleted",
+       "KeyError: when a key that has to be read is missing"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PullRequestEndForm.write",
+      "purpose": "Serializes one end of a pull request back into the JSON object shape REST uses, with ref, sha and repo.full_name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The object holds the branch name as ref, the commit as sha and the repository's full name under repo.full_name, and nothing else.",
+        "condition": "result == {'ref': owned.name, 'sha': owned.commit, 'repo': {'full_name': owned.repository.full_name}}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestAtHead.is_at",
+      "purpose": "Checks whether two pull request records are the same pull request with an unchanged head commit, for example to tell whether nothing new was pushed between two reads.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is true exactly when both the pull request numbers and the head commit hashes are equal.",
+        "condition": "result == (self.number == other.number and self.head.commit == other.head.commit)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RestPullRequestSummary.merged",
+      "purpose": "Tells whether a pull request read over REST was closed by being merged.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is true exactly when the pull request has a merge timestamp.",
+        "condition": "result == (self.merged_at is not None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RestPullRequestSummary.branch_pull_request",
+      "purpose": "Converts a REST pull request summary into the record a branch search compares, with its number, open, closed or merged state, and the owner of its head repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The state is merged when there is a merge timestamp, and otherwise is the state with the same name as the REST open or closed state.",
+        "condition": "result.state == (PullRequestState.MERGED if self.merged_at is not None else PullRequestState[self.state.name])"
+       },
+       {
+        "text": "The number is this pull request's, and the head owner is an author whose login is the owner of the head repository.",
+        "condition": "result.number == self.number and result.head_owner == Author(login=self.head.repository.owner)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RestReview.review",
+      "purpose": "Converts a review listed by REST into the review model the report reads, replacing a null body or submission time with an empty string.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The author and verdict are carried over unchanged.",
+        "condition": "result.author == self.author and result.state == self.state"
+       },
+       {
+        "text": "The body and submission time are those of the REST review, or empty strings where those are null.",
+        "condition": "result.body == (self.body or '') and result.submitted_at == (self.submitted_at or '')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RestReviewComment.comment",
+      "purpose": "Converts a review comment listed by REST into the thread comment model the report reads.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The comment's database identifier is the REST numeric id, the one used in comment permalinks.",
+        "condition": "result.database_identifier == self.identifier"
+       },
+       {
+        "text": "The author, text, creation time and page address are carried over unchanged.",
+        "condition": "result.author == self.author and result.body == self.body and result.created_at == self.created_at and result.page_url == self.page_url"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RestReviewThread.thread",
+      "purpose": "Builds a full review thread, with its comment contents, from a thread that only lists comment ids and a lookup of all the pull request's comments by id.",
+      "needs": [
+       {
+        "text": "The thread lists at least one comment identifier.",
+        "condition": "len(self.comment_identifiers) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The thread's identifier is its first listed comment's id as a string, even if that comment is missing from the lookup.",
+        "condition": "result.identifier == str(self.comment_identifiers[0])"
+       },
+       {
+        "text": "The comments are those found in the lookup, in the thread's listed order, with missing (deleted) ones left out.",
+        "condition": "list(result.comments) == list(map(comments.__getitem__, filter(comments.__contains__, self.comment_identifiers)))"
+       },
+       {
+        "text": "The resolved flag, outdated flag, file path and line are carried over unchanged.",
+        "condition": "result.is_resolved == self.is_resolved and result.is_outdated == self.is_outdated and result.path == self.path and result.line == self.line"
+       }
+      ],
+      "raises": [
+       "IndexError: when the thread lists no comment identifiers"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 18.5
+}

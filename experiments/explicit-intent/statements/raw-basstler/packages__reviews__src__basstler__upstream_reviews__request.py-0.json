@@ -1,0 +1,400 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 21397,
+  "duration_api_ms": 21343,
+  "total_cost_usd": 0.053971099999999994,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4036,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3754,
+   "output_tokens_details": {
+    "thinking_tokens": 1298
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4036,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3754,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4036,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4036
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"UpstreamReadRequest.kind\",\"purpose\":\"Tells which type of GitHub Action request this is (a pull request report), so that the run can dispatch on it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The kind is always the pull request report kind, whatever the request contains.\",\"condition\":\"result == ActionRequestKind.PULL_REQUEST_REPORT\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamReadRequest.location\",\"purpose\":\"Gives the path of the temporary JSON file where the latest request to read an upstream pull request is recorded.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is basstler-upstream-reviews/request.json inside the system temporary directory.\",\"condition\":\"result == Path(tempfile.gettempdir()) / 'basstler-upstream-reviews' / 'request.json'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamReadRequest.from_json\",\"purpose\":\"Rebuilds a request to read an upstream pull request from its recorded JSON dictionary.\",\"needs\":[{\"text\":\"The dictionary holds every field of a recorded request.\",\"condition\":\"all(key in data for key in (HelperJSONKey.REQUEST_IDENTIFIER, HelperJSONKey.UPSTREAM, HelperJSONKey.FORK_OWNER, HelperJSONKey.PULL_REQUEST, HelperJSONKey.BRANCH, HelperJSONKey.FAILURE_LOGS))\"}],\"outcomes\":[{\"text\":\"The request keeps the recorded identifier and takes its repository by parsing the recorded upstream name.\",\"condition\":\"result.identifier == data[HelperJSONKey.REQUEST_IDENTIFIER] and result.upstream == Repository.parse(data[HelperJSONKey.UPSTREAM])\"},{\"text\":\"The fork owner, pull request number, branch and failure log choice are the recorded values.\",\"condition\":\"(result.fork_owner, result.pull_request, result.branch, result.failure_logs) == (data[HelperJSONKey.FORK_OWNER], data[HelperJSONKey.PULL_REQUEST], data[HelperJSONKey.BRANCH], data[HelperJSONKey.FAILURE_LOGS])\"}],\"raises\":[\"KeyError: when a recorded field is missing\"],\"effects\":[]},{\"function\":\"UpstreamReadRequest.from_arguments\",\"purpose\":\"Builds a new request to read an upstream pull request from parsed command line arguments and the upstream repository.\",\"needs\":[{\"text\":\"The arguments carry the fork owner, pull request number, branch and failure log choice.\",\"condition\":\"all(hasattr(arguments, name) for name in ('fork_owner', 'pull_request', 'branch', 'failure_logs'))\"}],\"outcomes\":[{\"text\":\"The request reads the given repository with the fork owner, pull request number, branch and failure log choice from the arguments.\",\"condition\":\"(result.upstream, result.fork_owner, result.pull_request, result.branch, result.failure_logs) == (upstream, arguments.fork_owner, arguments.pull_request, arguments.branch, arguments.failure_logs)\"},{\"text\":\"The request gets a fresh random identifier of 16 hexadecimal characters.\",\"condition\":\"len(result.identifier) == 16 and set(result.identifier) <= set('0123456789abcdef')\"}],\"raises\":[\"AttributeError: when the arguments lack one of the expected fields\"],\"effects\":[]},{\"function\":\"UpstreamReadRequest.to_json\",\"purpose\":\"Turns a request to read an upstream pull request into a JSON-ready dictionary for recording or handing to another session.\",\"needs\":[],\"outcomes\":[{\"text\":\"The dictionary holds exactly the six recorded fields, with the repository written as its string form.\",\"condition\":\"set(result) == {HelperJSONKey.REQUEST_IDENTIFIER, HelperJSONKey.UPSTREAM, HelperJSONKey.FORK_OWNER, HelperJSONKey.PULL_REQUEST, HelperJSONKey.BRANCH, HelperJSONKey.FAILURE_LOGS} and result[HelperJSONKey.UPSTREAM] == str(self.upstream)\"},{\"text\":\"The identifier, fork owner, pull request number, branch and failure log choice are copied unchanged from the request.\",\"condition\":\"(result[HelperJSONKey.REQUEST_IDENTIFIER], result[HelperJSONKey.FORK_OWNER], result[HelperJSONKey.PULL_REQUEST], result[HelperJSONKey.BRANCH], result[HelperJSONKey.FAILURE_LOGS]) == (self.identifier, self.fork_owner, self.pull_request, self.branch, self.failure_logs)\"},{\"text\":\"Parsing the dictionary gives back an equal request.\",\"condition\":\"type(self).from_json(result) == self\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamReadRequest.save\",\"purpose\":\"Records this pull request read request on disk as the latest one, so that it can be loaded again later.\",\"needs\":[],\"outcomes\":[{\"text\":\"The record file exists, with its parent directory created if needed.\",\"condition\":\"self.location.is_file()\"},{\"text\":\"The record file holds this request as JSON, replacing any earlier one.\",\"condition\":\"json.loads(TextFile(self.location).read()) == self.to_json()\"}],\"raises\":[\"OSError: when the directory or file cannot be written\"],\"effects\":[\"writes files\"]},{\"function\":\"UpstreamReadRequest.load\",\"purpose\":\"Reads back the most recently saved request to read an upstream pull request.\",\"needs\":[{\"text\":\"A request has been recorded at the record location.\",\"condition\":\"cls.location.is_file()\"}],\"outcomes\":[{\"text\":\"The result is the request parsed from the JSON in the record file.\",\"condition\":\"result == cls.from_json(json.loads(TextFile(cls.location).read()))\"}],\"raises\":[\"NoRecordedReadRequest: when no request has been recorded\",\"JSONDecodeError: when the record file is not valid JSON\",\"KeyError: when the record lacks a field\"],\"effects\":[\"reads files\"]},{\"function\":\"UpstreamReadRequest.report\",\"purpose\":\"Fetches the requested upstream pull request, found by number or fork branch, and returns a markdown report of its current state, optionally with resolved threads and failed check logs.\",\"needs\":[{\"text\":\"The request names a pull request number or a branch.\",\"condition\":\"bool(self.pull_request) or bool(self.branch)\"}],\"outcomes\":[{\"text\":\"The markdown describes the pull request with the requested number, or the one resolved from the branch when no number is given.\",\"condition\":\"\"},{\"text\":\"Logs of checks that did not pass are included only when the request asks for failure logs.\",\"condition\":\"\"},{\"text\":\"Resolved review threads are listed only when include_resolved is true.\",\"condition\":\"\"}],\"raises\":[\"UpstreamPullRequestNotFound: when the branch has no upstream pull request\"],\"effects\":[\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "UpstreamReadRequest.kind",
+     "purpose": "Tells which type of GitHub Action request this is (a pull request report), so that the run can dispatch on it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The kind is always the pull request report kind, whatever the request contains.",
+       "condition": "result == ActionRequestKind.PULL_REQUEST_REPORT"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamReadRequest.location",
+     "purpose": "Gives the path of the temporary JSON file where the latest request to read an upstream pull request is recorded.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is basstler-upstream-reviews/request.json inside the system temporary directory.",
+       "condition": "result == Path(tempfile.gettempdir()) / 'basstler-upstream-reviews' / 'request.json'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamReadRequest.from_json",
+     "purpose": "Rebuilds a request to read an upstream pull request from its recorded JSON dictionary.",
+     "needs": [
+      {
+       "text": "The dictionary holds every field of a recorded request.",
+       "condition": "all(key in data for key in (HelperJSONKey.REQUEST_IDENTIFIER, HelperJSONKey.UPSTREAM, HelperJSONKey.FORK_OWNER, HelperJSONKey.PULL_REQUEST, HelperJSONKey.BRANCH, HelperJSONKey.FAILURE_LOGS))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The request keeps the recorded identifier and takes its repository by parsing the recorded upstream name.",
+       "condition": "result.identifier == data[HelperJSONKey.REQUEST_IDENTIFIER] and result.upstream == Repository.parse(data[HelperJSONKey.UPSTREAM])"
+      },
+      {
+       "text": "The fork owner, pull request number, branch and failure log choice are the recorded values.",
+       "condition": "(result.fork_owner, result.pull_request, result.branch, result.failure_logs) == (data[HelperJSONKey.FORK_OWNER], data[HelperJSONKey.PULL_REQUEST], data[HelperJSONKey.BRANCH], data[HelperJSONKey.FAILURE_LOGS])"
+      }
+     ],
+     "raises": [
+      "KeyError: when a recorded field is missing"
+     ],
+     "effects": []
+    },
+    {
+     "function": "UpstreamReadRequest.from_arguments",
+     "purpose": "Builds a new request to read an upstream pull request from parsed command line arguments and the upstream repository.",
+     "needs": [
+      {
+       "text": "The arguments carry the fork owner, pull request number, branch and failure log choice.",
+       "condition": "all(hasattr(arguments, name) for name in ('fork_owner', 'pull_request', 'branch', 'failure_logs'))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The request reads the given repository with the fork owner, pull request number, branch and failure log choice from the arguments.",
+       "condition": "(result.upstream, result.fork_owner, result.pull_request, result.branch, result.failure_logs) == (upstream, arguments.fork_owner, arguments.pull_request, arguments.branch, arguments.failure_logs)"
+      },
+      {
+       "text": "The request gets a fresh random identifier of 16 hexadecimal characters.",
+       "condition": "len(result.identifier) == 16 and set(result.identifier) <= set('0123456789abcdef')"
+      }
+     ],
+     "raises": [
+      "AttributeError: when the arguments lack one of the expected fields"
+     ],
+     "effects": []
+    },
+    {
+     "function": "UpstreamReadRequest.to_json",
+     "purpose": "Turns a request to read an upstream pull request into a JSON-ready dictionary for recording or handing to another session.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The dictionary holds exactly the six recorded fields, with the repository written as its string form.",
+       "condition": "set(result) == {HelperJSONKey.REQUEST_IDENTIFIER, HelperJSONKey.UPSTREAM, HelperJSONKey.FORK_OWNER, HelperJSONKey.PULL_REQUEST, HelperJSONKey.BRANCH, HelperJSONKey.FAILURE_LOGS} and result[HelperJSONKey.UPSTREAM] == str(self.upstream)"
+      },
+      {
+       "text": "The identifier, fork owner, pull request number, branch and failure log choice are copied unchanged from the request.",
+       "condition": "(result[HelperJSONKey.REQUEST_IDENTIFIER], result[HelperJSONKey.FORK_OWNER], result[HelperJSONKey.PULL_REQUEST], result[HelperJSONKey.BRANCH], result[HelperJSONKey.FAILURE_LOGS]) == (self.identifier, self.fork_owner, self.pull_request, self.branch, self.failure_logs)"
+      },
+      {
+       "text": "Parsing the dictionary gives back an equal request.",
+       "condition": "type(self).from_json(result) == self"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamReadRequest.save",
+     "purpose": "Records this pull request read request on disk as the latest one, so that it can be loaded again later.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The record file exists, with its parent directory created if needed.",
+       "condition": "self.location.is_file()"
+      },
+      {
+       "text": "The record file holds this request as JSON, replacing any earlier one.",
+       "condition": "json.loads(TextFile(self.location).read()) == self.to_json()"
+      }
+     ],
+     "raises": [
+      "OSError: when the directory or file cannot be written"
+     ],
+     "effects": [
+      "writes files"
+     ]
+    },
+    {
+     "function": "UpstreamReadRequest.load",
+     "purpose": "Reads back the most recently saved request to read an upstream pull request.",
+     "needs": [
+      {
+       "text": "A request has been recorded at the record location.",
+       "condition": "cls.location.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the request parsed from the JSON in the record file.",
+       "condition": "result == cls.from_json(json.loads(TextFile(cls.location).read()))"
+      }
+     ],
+     "raises": [
+      "NoRecordedReadRequest: when no request has been recorded",
+      "JSONDecodeError: when the record file is not valid JSON",
+      "KeyError: when the record lacks a field"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "UpstreamReadRequest.report",
+     "purpose": "Fetches the requested upstream pull request, found by number or fork branch, and returns a markdown report of its current state, optionally with resolved threads and failed check logs.",
+     "needs": [
+      {
+       "text": "The request names a pull request number or a branch.",
+       "condition": "bool(self.pull_request) or bool(self.branch)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The markdown describes the pull request with the requested number, or the one resolved from the branch when no number is given.",
+       "condition": ""
+      },
+      {
+       "text": "Logs of checks that did not pass are included only when the request asks for failure logs.",
+       "condition": ""
+      },
+      {
+       "text": "Resolved review threads are listed only when include_resolved is true.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UpstreamPullRequestNotFound: when the branch has no upstream pull request"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "UpstreamReadRequest.kind",
+      "purpose": "Tells which type of GitHub Action request this is (a pull request report), so that the run can dispatch on it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The kind is always the pull request report kind, whatever the request contains.",
+        "condition": "result == ActionRequestKind.PULL_REQUEST_REPORT"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamReadRequest.location",
+      "purpose": "Gives the path of the temporary JSON file where the latest request to read an upstream pull request is recorded.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is basstler-upstream-reviews/request.json inside the system temporary directory.",
+        "condition": "result == Path(tempfile.gettempdir()) / 'basstler-upstream-reviews' / 'request.json'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamReadRequest.from_json",
+      "purpose": "Rebuilds a request to read an upstream pull request from its recorded JSON dictionary.",
+      "needs": [
+       {
+        "text": "The dictionary holds every field of a recorded request.",
+        "condition": "all(key in data for key in (HelperJSONKey.REQUEST_IDENTIFIER, HelperJSONKey.UPSTREAM, HelperJSONKey.FORK_OWNER, HelperJSONKey.PULL_REQUEST, HelperJSONKey.BRANCH, HelperJSONKey.FAILURE_LOGS))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The request keeps the recorded identifier and takes its repository by parsing the recorded upstream name.",
+        "condition": "result.identifier == data[HelperJSONKey.REQUEST_IDENTIFIER] and result.upstream == Repository.parse(data[HelperJSONKey.UPSTREAM])"
+       },
+       {
+        "text": "The fork owner, pull request number, branch and failure log choice are the recorded values.",
+        "condition": "(result.fork_owner, result.pull_request, result.branch, result.failure_logs) == (data[HelperJSONKey.FORK_OWNER], data[HelperJSONKey.PULL_REQUEST], data[HelperJSONKey.BRANCH], data[HelperJSONKey.FAILURE_LOGS])"
+       }
+      ],
+      "raises": [
+       "KeyError: when a recorded field is missing"
+      ],
+      "effects": []
+     },
+     {
+      "function": "UpstreamReadRequest.from_arguments",
+      "purpose": "Builds a new request to read an upstream pull request from parsed command line arguments and the upstream repository.",
+      "needs": [
+       {
+        "text": "The arguments carry the fork owner, pull request number, branch and failure log choice.",
+        "condition": "all(hasattr(arguments, name) for name in ('fork_owner', 'pull_request', 'branch', 'failure_logs'))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The request reads the given repository with the fork owner, pull request number, branch and failure log choice from the arguments.",
+        "condition": "(result.upstream, result.fork_owner, result.pull_request, result.branch, result.failure_logs) == (upstream, arguments.fork_owner, arguments.pull_request, arguments.branch, arguments.failure_logs)"
+       },
+       {
+        "text": "The request gets a fresh random identifier of 16 hexadecimal characters.",
+        "condition": "len(result.identifier) == 16 and set(result.identifier) <= set('0123456789abcdef')"
+       }
+      ],
+      "raises": [
+       "AttributeError: when the arguments lack one of the expected fields"
+      ],
+      "effects": []
+     },
+     {
+      "function": "UpstreamReadRequest.to_json",
+      "purpose": "Turns a request to read an upstream pull request into a JSON-ready dictionary for recording or handing to another session.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The dictionary holds exactly the six recorded fields, with the repository written as its string form.",
+        "condition": "set(result) == {HelperJSONKey.REQUEST_IDENTIFIER, HelperJSONKey.UPSTREAM, HelperJSONKey.FORK_OWNER, HelperJSONKey.PULL_REQUEST, HelperJSONKey.BRANCH, HelperJSONKey.FAILURE_LOGS} and result[HelperJSONKey.UPSTREAM] == str(self.upstream)"
+       },
+       {
+        "text": "The identifier, fork owner, pull request number, branch and failure log choice are copied unchanged from the request.",
+        "condition": "(result[HelperJSONKey.REQUEST_IDENTIFIER], result[HelperJSONKey.FORK_OWNER], result[HelperJSONKey.PULL_REQUEST], result[HelperJSONKey.BRANCH], result[HelperJSONKey.FAILURE_LOGS]) == (self.identifier, self.fork_owner, self.pull_request, self.branch, self.failure_logs)"
+       },
+       {
+        "text": "Parsing the dictionary gives back an equal request.",
+        "condition": "type(self).from_json(result) == self"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamReadRequest.save",
+      "purpose": "Records this pull request read request on disk as the latest one, so that it can be loaded again later.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The record file exists, with its parent directory created if needed.",
+        "condition": "self.location.is_file()"
+       },
+       {
+        "text": "The record file holds this request as JSON, replacing any earlier one.",
+        "condition": "json.loads(TextFile(self.location).read()) == self.to_json()"
+       }
+      ],
+      "raises": [
+       "OSError: when the directory or file cannot be written"
+      ],
+      "effects": [
+       "writes files"
+      ]
+     },
+     {
+      "function": "UpstreamReadRequest.load",
+      "purpose": "Reads back the most recently saved request to read an upstream pull request.",
+      "needs": [
+       {
+        "text": "A request has been recorded at the record location.",
+        "condition": "cls.location.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the request parsed from the JSON in the record file.",
+        "condition": "result == cls.from_json(json.loads(TextFile(cls.location).read()))"
+       }
+      ],
+      "raises": [
+       "NoRecordedReadRequest: when no request has been recorded",
+       "JSONDecodeError: when the record file is not valid JSON",
+       "KeyError: when the record lacks a field"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "UpstreamReadRequest.report",
+      "purpose": "Fetches the requested upstream pull request, found by number or fork branch, and returns a markdown report of its current state, optionally with resolved threads and failed check logs.",
+      "needs": [
+       {
+        "text": "The request names a pull request number or a branch.",
+        "condition": "bool(self.pull_request) or bool(self.branch)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The markdown describes the pull request with the requested number, or the one resolved from the branch when no number is given.",
+        "condition": ""
+       },
+       {
+        "text": "Logs of checks that did not pass are included only when the request asks for failure logs.",
+        "condition": ""
+       },
+       {
+        "text": "Resolved review threads are listed only when include_resolved is true.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UpstreamPullRequestNotFound: when the branch has no upstream pull request"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 21.9
+}

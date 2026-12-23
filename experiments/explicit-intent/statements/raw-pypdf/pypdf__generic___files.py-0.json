@@ -1,0 +1,460 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 25251,
+  "duration_api_ms": 25196,
+  "total_cost_usd": 0.0746651,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7632,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4385,
+   "output_tokens_details": {
+    "thinking_tokens": 1502
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7632,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4385,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7632,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7632
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"EmbeddedFile.name\",\"purpose\":\"Get the primary filename of a PDF attachment, as listed in the document's embedded-files name tree.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the name given when this object was created, not the /UF or /F entry of the file specification.\",\"condition\":\"result == self._name\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EmbeddedFile.alternative_name\",\"purpose\":\"Get the filename stored in a PDF attachment's file specification, preferring the Unicode /UF entry over /F (assigning to the property sets both, and assigning None nulls those present).\",\"needs\":[],\"outcomes\":[{\"text\":\"When reading, returns the first non-null value of /UF then /F in the file specification, or None if neither has one.\",\"condition\":\"result == next((self.pdf_object[k].get_object() for k in ('/UF', '/F') if k in self.pdf_object and not is_null_or_none(self.pdf_object[k].get_object())), None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EmbeddedFile.description\",\"purpose\":\"Get the description text of a PDF attachment (assigning to the property sets it, and assigning None nulls it).\",\"needs\":[],\"outcomes\":[{\"text\":\"When reading, returns the /Desc entry of the file specification, or None if it is missing or null.\",\"condition\":\"(result is None) if is_null_or_none(self.pdf_object.get('/Desc')) else (result == self.pdf_object.get('/Desc'))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EmbeddedFile.associated_file_relationship\",\"purpose\":\"Get how a PDF attachment relates to the document referring to it, such as source or data (assigning to the property sets it).\",\"needs\":[],\"outcomes\":[{\"text\":\"When reading, returns the /AFRelationship entry of the file specification, or '/Unspecified' if there is no such entry.\",\"condition\":\"result == self.pdf_object.get('/AFRelationship', '/Unspecified')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EmbeddedFile.subtype\",\"purpose\":\"Get the MIME type (media or content type) of a PDF attachment, prefixed by a slash (assigning to the property sets it, and assigning None nulls it).\",\"needs\":[{\"text\":\"The file specification has an /EF dictionary with a /UF or /F stream.\",\"condition\":\"'/EF' in self.pdf_object and any(k in self.pdf_object['/EF'] for k in ('/UF', '/F'))\"}],\"outcomes\":[{\"text\":\"When reading, returns the /Subtype entry of the embedded file stream, or None if it is missing or null.\",\"condition\":\"(result is None) if is_null_or_none(self._embedded_file.get('/Subtype')) else (result == self._embedded_file.get('/Subtype'))\"}],\"raises\":[\"PdfReadError: when the file specification has no /EF entry, or /EF has neither /UF nor /F\"],\"effects\":[]},{\"function\":\"EmbeddedFile.content\",\"purpose\":\"Get the actual data bytes of a PDF attachment, for example to extract or save it (assigning to the property replaces the data, encoding a str as Latin-1).\",\"needs\":[{\"text\":\"The file specification has an /EF dictionary with a /UF or /F stream.\",\"condition\":\"'/EF' in self.pdf_object and any(k in self.pdf_object['/EF'] for k in ('/UF', '/F'))\"}],\"outcomes\":[{\"text\":\"When reading, returns the decoded data of the embedded file stream, taking the /UF stream in preference to the /F one.\",\"condition\":\"result == self.pdf_object['/EF']['/UF' if '/UF' in self.pdf_object['/EF'] else '/F'].get_object().get_data()\"}],\"raises\":[\"PdfReadError: when the file specification has no /EF entry, or /EF has neither /UF nor /F\"],\"effects\":[]},{\"function\":\"EmbeddedFile.size\",\"purpose\":\"Get the recorded uncompressed size in bytes of a PDF attachment without measuring the data (assigning to the property sets it, creating /Params if needed, and assigning None nulls it).\",\"needs\":[{\"text\":\"The file specification has an /EF dictionary with a /UF or /F stream.\",\"condition\":\"'/EF' in self.pdf_object and any(k in self.pdf_object['/EF'] for k in ('/UF', '/F'))\"}],\"outcomes\":[{\"text\":\"When reading, returns the /Size entry of the embedded file's /Params dictionary, or None if it is missing or null.\",\"condition\":\"(result is None) if is_null_or_none(self._params.get('/Size')) else (result == self._params.get('/Size'))\"}],\"raises\":[\"PdfReadError: when the file specification has no /EF entry, or /EF has neither /UF nor /F\"],\"effects\":[]},{\"function\":\"EmbeddedFile.creation_date\",\"purpose\":\"Get when a PDF attachment's file was created, as a datetime (assigning to the property stores a datetime as a PDF date string, and assigning None nulls it).\",\"needs\":[{\"text\":\"The file specification has an /EF dictionary with a /UF or /F stream.\",\"condition\":\"'/EF' in self.pdf_object and any(k in self.pdf_object['/EF'] for k in ('/UF', '/F'))\"}],\"outcomes\":[{\"text\":\"When reading, returns the /CreationDate entry of the embedded file's /Params dictionary parsed as a PDF date.\",\"condition\":\"result == parse_iso8824_date(self._params.get('/CreationDate'))\"}],\"raises\":[\"PdfReadError: when the file specification has no /EF entry, or /EF has neither /UF nor /F\",\"ValueError: when the stored date string cannot be parsed\"],\"effects\":[]},{\"function\":\"EmbeddedFile.modification_date\",\"purpose\":\"Get when a PDF attachment's file was last modified, as a datetime (assigning to the property stores a datetime as a PDF date string, and assigning None nulls it).\",\"needs\":[{\"text\":\"The file specification has an /EF dictionary with a /UF or /F stream.\",\"condition\":\"'/EF' in self.pdf_object and any(k in self.pdf_object['/EF'] for k in ('/UF', '/F'))\"}],\"outcomes\":[{\"text\":\"When reading, returns the /ModDate entry of the embedded file's /Params dictionary parsed as a PDF date.\",\"condition\":\"result == parse_iso8824_date(self._params.get('/ModDate'))\"}],\"raises\":[\"PdfReadError: when the file specification has no /EF entry, or /EF has neither /UF nor /F\",\"ValueError: when the stored date string cannot be parsed\"],\"effects\":[]},{\"function\":\"EmbeddedFile.checksum\",\"purpose\":\"Get the stored MD5 checksum (hash) of a PDF attachment's uncompressed data, without computing or verifying it (assigning to the property sets it, and assigning None nulls it).\",\"needs\":[{\"text\":\"The file specification has an /EF dictionary with a /UF or /F stream.\",\"condition\":\"'/EF' in self.pdf_object and any(k in self.pdf_object['/EF'] for k in ('/UF', '/F'))\"}],\"outcomes\":[{\"text\":\"When reading, returns the /CheckSum entry of the embedded file's /Params dictionary, or None if it is missing or null.\",\"condition\":\"(result is None) if is_null_or_none(self._params.get('/CheckSum')) else (result == self._params.get('/CheckSum'))\"}],\"raises\":[\"PdfReadError: when the file specification has no /EF entry, or /EF has neither /UF nor /F\"],\"effects\":[]},{\"function\":\"EmbeddedFile.delete\",\"purpose\":\"Remove an attachment from the PDF document.\",\"needs\":[{\"text\":\"The object has a non-empty parent names list that contains its file specification or a reference to it.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The file specification entry and the name just before it are removed from the parent names list.\",\"condition\":\"\"},{\"text\":\"This object is invalidated: its pdf_object is replaced by an empty dictionary.\",\"condition\":\"isinstance(self.pdf_object, DictionaryObject) and len(self.pdf_object) == 0\"}],\"raises\":[\"PyPdfError: when there is no parent list or it is empty, or the file is not found in it\"],\"effects\":[\"changes its object\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "EmbeddedFile.name",
+     "purpose": "Get the primary filename of a PDF attachment, as listed in the document's embedded-files name tree.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the name given when this object was created, not the /UF or /F entry of the file specification.",
+       "condition": "result == self._name"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EmbeddedFile.alternative_name",
+     "purpose": "Get the filename stored in a PDF attachment's file specification, preferring the Unicode /UF entry over /F (assigning to the property sets both, and assigning None nulls those present).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When reading, returns the first non-null value of /UF then /F in the file specification, or None if neither has one.",
+       "condition": "result == next((self.pdf_object[k].get_object() for k in ('/UF', '/F') if k in self.pdf_object and not is_null_or_none(self.pdf_object[k].get_object())), None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EmbeddedFile.description",
+     "purpose": "Get the description text of a PDF attachment (assigning to the property sets it, and assigning None nulls it).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When reading, returns the /Desc entry of the file specification, or None if it is missing or null.",
+       "condition": "(result is None) if is_null_or_none(self.pdf_object.get('/Desc')) else (result == self.pdf_object.get('/Desc'))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EmbeddedFile.associated_file_relationship",
+     "purpose": "Get how a PDF attachment relates to the document referring to it, such as source or data (assigning to the property sets it).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When reading, returns the /AFRelationship entry of the file specification, or '/Unspecified' if there is no such entry.",
+       "condition": "result == self.pdf_object.get('/AFRelationship', '/Unspecified')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EmbeddedFile.subtype",
+     "purpose": "Get the MIME type (media or content type) of a PDF attachment, prefixed by a slash (assigning to the property sets it, and assigning None nulls it).",
+     "needs": [
+      {
+       "text": "The file specification has an /EF dictionary with a /UF or /F stream.",
+       "condition": "'/EF' in self.pdf_object and any(k in self.pdf_object['/EF'] for k in ('/UF', '/F'))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When reading, returns the /Subtype entry of the embedded file stream, or None if it is missing or null.",
+       "condition": "(result is None) if is_null_or_none(self._embedded_file.get('/Subtype')) else (result == self._embedded_file.get('/Subtype'))"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the file specification has no /EF entry, or /EF has neither /UF nor /F"
+     ],
+     "effects": []
+    },
+    {
+     "function": "EmbeddedFile.content",
+     "purpose": "Get the actual data bytes of a PDF attachment, for example to extract or save it (assigning to the property replaces the data, encoding a str as Latin-1).",
+     "needs": [
+      {
+       "text": "The file specification has an /EF dictionary with a /UF or /F stream.",
+       "condition": "'/EF' in self.pdf_object and any(k in self.pdf_object['/EF'] for k in ('/UF', '/F'))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When reading, returns the decoded data of the embedded file stream, taking the /UF stream in preference to the /F one.",
+       "condition": "result == self.pdf_object['/EF']['/UF' if '/UF' in self.pdf_object['/EF'] else '/F'].get_object().get_data()"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the file specification has no /EF entry, or /EF has neither /UF nor /F"
+     ],
+     "effects": []
+    },
+    {
+     "function": "EmbeddedFile.size",
+     "purpose": "Get the recorded uncompressed size in bytes of a PDF attachment without measuring the data (assigning to the property sets it, creating /Params if needed, and assigning None nulls it).",
+     "needs": [
+      {
+       "text": "The file specification has an /EF dictionary with a /UF or /F stream.",
+       "condition": "'/EF' in self.pdf_object and any(k in self.pdf_object['/EF'] for k in ('/UF', '/F'))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When reading, returns the /Size entry of the embedded file's /Params dictionary, or None if it is missing or null.",
+       "condition": "(result is None) if is_null_or_none(self._params.get('/Size')) else (result == self._params.get('/Size'))"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the file specification has no /EF entry, or /EF has neither /UF nor /F"
+     ],
+     "effects": []
+    },
+    {
+     "function": "EmbeddedFile.creation_date",
+     "purpose": "Get when a PDF attachment's file was created, as a datetime (assigning to the property stores a datetime as a PDF date string, and assigning None nulls it).",
+     "needs": [
+      {
+       "text": "The file specification has an /EF dictionary with a /UF or /F stream.",
+       "condition": "'/EF' in self.pdf_object and any(k in self.pdf_object['/EF'] for k in ('/UF', '/F'))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When reading, returns the /CreationDate entry of the embedded file's /Params dictionary parsed as a PDF date.",
+       "condition": "result == parse_iso8824_date(self._params.get('/CreationDate'))"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the file specification has no /EF entry, or /EF has neither /UF nor /F",
+      "ValueError: when the stored date string cannot be parsed"
+     ],
+     "effects": []
+    },
+    {
+     "function": "EmbeddedFile.modification_date",
+     "purpose": "Get when a PDF attachment's file was last modified, as a datetime (assigning to the property stores a datetime as a PDF date string, and assigning None nulls it).",
+     "needs": [
+      {
+       "text": "The file specification has an /EF dictionary with a /UF or /F stream.",
+       "condition": "'/EF' in self.pdf_object and any(k in self.pdf_object['/EF'] for k in ('/UF', '/F'))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When reading, returns the /ModDate entry of the embedded file's /Params dictionary parsed as a PDF date.",
+       "condition": "result == parse_iso8824_date(self._params.get('/ModDate'))"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the file specification has no /EF entry, or /EF has neither /UF nor /F",
+      "ValueError: when the stored date string cannot be parsed"
+     ],
+     "effects": []
+    },
+    {
+     "function": "EmbeddedFile.checksum",
+     "purpose": "Get the stored MD5 checksum (hash) of a PDF attachment's uncompressed data, without computing or verifying it (assigning to the property sets it, and assigning None nulls it).",
+     "needs": [
+      {
+       "text": "The file specification has an /EF dictionary with a /UF or /F stream.",
+       "condition": "'/EF' in self.pdf_object and any(k in self.pdf_object['/EF'] for k in ('/UF', '/F'))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When reading, returns the /CheckSum entry of the embedded file's /Params dictionary, or None if it is missing or null.",
+       "condition": "(result is None) if is_null_or_none(self._params.get('/CheckSum')) else (result == self._params.get('/CheckSum'))"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the file specification has no /EF entry, or /EF has neither /UF nor /F"
+     ],
+     "effects": []
+    },
+    {
+     "function": "EmbeddedFile.delete",
+     "purpose": "Remove an attachment from the PDF document.",
+     "needs": [
+      {
+       "text": "The object has a non-empty parent names list that contains its file specification or a reference to it.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The file specification entry and the name just before it are removed from the parent names list.",
+       "condition": ""
+      },
+      {
+       "text": "This object is invalidated: its pdf_object is replaced by an empty dictionary.",
+       "condition": "isinstance(self.pdf_object, DictionaryObject) and len(self.pdf_object) == 0"
+      }
+     ],
+     "raises": [
+      "PyPdfError: when there is no parent list or it is empty, or the file is not found in it"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "EmbeddedFile.name",
+      "purpose": "Get the primary filename of a PDF attachment, as listed in the document's embedded-files name tree.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the name given when this object was created, not the /UF or /F entry of the file specification.",
+        "condition": "result == self._name"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EmbeddedFile.alternative_name",
+      "purpose": "Get the filename stored in a PDF attachment's file specification, preferring the Unicode /UF entry over /F (assigning to the property sets both, and assigning None nulls those present).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When reading, returns the first non-null value of /UF then /F in the file specification, or None if neither has one.",
+        "condition": "result == next((self.pdf_object[k].get_object() for k in ('/UF', '/F') if k in self.pdf_object and not is_null_or_none(self.pdf_object[k].get_object())), None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EmbeddedFile.description",
+      "purpose": "Get the description text of a PDF attachment (assigning to the property sets it, and assigning None nulls it).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When reading, returns the /Desc entry of the file specification, or None if it is missing or null.",
+        "condition": "(result is None) if is_null_or_none(self.pdf_object.get('/Desc')) else (result == self.pdf_object.get('/Desc'))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EmbeddedFile.associated_file_relationship",
+      "purpose": "Get how a PDF attachment relates to the document referring to it, such as source or data (assigning to the property sets it).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When reading, returns the /AFRelationship entry of the file specification, or '/Unspecified' if there is no such entry.",
+        "condition": "result == self.pdf_object.get('/AFRelationship', '/Unspecified')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EmbeddedFile.subtype",
+      "purpose": "Get the MIME type (media or content type) of a PDF attachment, prefixed by a slash (assigning to the property sets it, and assigning None nulls it).",
+      "needs": [
+       {
+        "text": "The file specification has an /EF dictionary with a /UF or /F stream.",
+        "condition": "'/EF' in self.pdf_object and any(k in self.pdf_object['/EF'] for k in ('/UF', '/F'))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When reading, returns the /Subtype entry of the embedded file stream, or None if it is missing or null.",
+        "condition": "(result is None) if is_null_or_none(self._embedded_file.get('/Subtype')) else (result == self._embedded_file.get('/Subtype'))"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the file specification has no /EF entry, or /EF has neither /UF nor /F"
+      ],
+      "effects": []
+     },
+     {
+      "function": "EmbeddedFile.content",
+      "purpose": "Get the actual data bytes of a PDF attachment, for example to extract or save it (assigning to the property replaces the data, encoding a str as Latin-1).",
+      "needs": [
+       {
+        "text": "The file specification has an /EF dictionary with a /UF or /F stream.",
+        "condition": "'/EF' in self.pdf_object and any(k in self.pdf_object['/EF'] for k in ('/UF', '/F'))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When reading, returns the decoded data of the embedded file stream, taking the /UF stream in preference to the /F one.",
+        "condition": "result == self.pdf_object['/EF']['/UF' if '/UF' in self.pdf_object['/EF'] else '/F'].get_object().get_data()"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the file specification has no /EF entry, or /EF has neither /UF nor /F"
+      ],
+      "effects": []
+     },
+     {
+      "function": "EmbeddedFile.size",
+      "purpose": "Get the recorded uncompressed size in bytes of a PDF attachment without measuring the data (assigning to the property sets it, creating /Params if needed, and assigning None nulls it).",
+      "needs": [
+       {
+        "text": "The file specification has an /EF dictionary with a /UF or /F stream.",
+        "condition": "'/EF' in self.pdf_object and any(k in self.pdf_object['/EF'] for k in ('/UF', '/F'))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When reading, returns the /Size entry of the embedded file's /Params dictionary, or None if it is missing or null.",
+        "condition": "(result is None) if is_null_or_none(self._params.get('/Size')) else (result == self._params.get('/Size'))"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the file specification has no /EF entry, or /EF has neither /UF nor /F"
+      ],
+      "effects": []
+     },
+     {
+      "function": "EmbeddedFile.creation_date",
+      "purpose": "Get when a PDF attachment's file was created, as a datetime (assigning to the property stores a datetime as a PDF date string, and assigning None nulls it).",
+      "needs": [
+       {
+        "text": "The file specification has an /EF dictionary with a /UF or /F stream.",
+        "condition": "'/EF' in self.pdf_object and any(k in self.pdf_object['/EF'] for k in ('/UF', '/F'))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When reading, returns the /CreationDate entry of the embedded file's /Params dictionary parsed as a PDF date.",
+        "condition": "result == parse_iso8824_date(self._params.get('/CreationDate'))"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the file specification has no /EF entry, or /EF has neither /UF nor /F",
+       "ValueError: when the stored date string cannot be parsed"
+      ],
+      "effects": []
+     },
+     {
+      "function": "EmbeddedFile.modification_date",
+      "purpose": "Get when a PDF attachment's file was last modified, as a datetime (assigning to the property stores a datetime as a PDF date string, and assigning None nulls it).",
+      "needs": [
+       {
+        "text": "The file specification has an /EF dictionary with a /UF or /F stream.",
+        "condition": "'/EF' in self.pdf_object and any(k in self.pdf_object['/EF'] for k in ('/UF', '/F'))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When reading, returns the /ModDate entry of the embedded file's /Params dictionary parsed as a PDF date.",
+        "condition": "result == parse_iso8824_date(self._params.get('/ModDate'))"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the file specification has no /EF entry, or /EF has neither /UF nor /F",
+       "ValueError: when the stored date string cannot be parsed"
+      ],
+      "effects": []
+     },
+     {
+      "function": "EmbeddedFile.checksum",
+      "purpose": "Get the stored MD5 checksum (hash) of a PDF attachment's uncompressed data, without computing or verifying it (assigning to the property sets it, and assigning None nulls it).",
+      "needs": [
+       {
+        "text": "The file specification has an /EF dictionary with a /UF or /F stream.",
+        "condition": "'/EF' in self.pdf_object and any(k in self.pdf_object['/EF'] for k in ('/UF', '/F'))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When reading, returns the /CheckSum entry of the embedded file's /Params dictionary, or None if it is missing or null.",
+        "condition": "(result is None) if is_null_or_none(self._params.get('/CheckSum')) else (result == self._params.get('/CheckSum'))"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the file specification has no /EF entry, or /EF has neither /UF nor /F"
+      ],
+      "effects": []
+     },
+     {
+      "function": "EmbeddedFile.delete",
+      "purpose": "Remove an attachment from the PDF document.",
+      "needs": [
+       {
+        "text": "The object has a non-empty parent names list that contains its file specification or a reference to it.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The file specification entry and the name just before it are removed from the parent names list.",
+        "condition": ""
+       },
+       {
+        "text": "This object is invalidated: its pdf_object is replaced by an empty dictionary.",
+        "condition": "isinstance(self.pdf_object, DictionaryObject) and len(self.pdf_object) == 0"
+       }
+      ],
+      "raises": [
+       "PyPdfError: when there is no parent list or it is empty, or the file is not found in it"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 25.7
+}

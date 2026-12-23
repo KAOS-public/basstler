@@ -1,0 +1,228 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 17236,
+  "duration_api_ms": 17183,
+  "total_cost_usd": 0.0479151,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5057,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2740,
+   "output_tokens_details": {
+    "thinking_tokens": 1464
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5057,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2740,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5057,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5057
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"CheckResult.fields\",\"purpose\":\"Gives one setup check's status and explanation as the tab-separated text that follows the check name in a report row.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text is the status value, a tab, then the detail unchanged.\",\"condition\":\"result == self.status.value + '\\\\t' + self.detail\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SetupReport.from_completed_process\",\"purpose\":\"Parses the output and exit status of a finished check-setup.sh run into a structured report of each setup check's status and detail, failing if the report is unusable.\",\"needs\":[{\"text\":\"The process's standard output and standard error were captured as text.\",\"condition\":\"isinstance(process.stdout, str) and isinstance(process.stderr, str)\"}],\"outcomes\":[{\"text\":\"The report carries the script's exit status, which is one that comes with a report, and has a result for every requested check.\",\"condition\":\"result.exit_code == process.returncode and process.returncode in SetupCheckExitCode.reporting_statuses and all(check in result.results for check in requested_checks)\"},{\"text\":\"Each non-repository check named in the output maps to the status and detail of its last row.\",\"condition\":\"{check: entry.fields for check, entry in result.results.items()} == {line.split('\\\\t')[0]: line.split('\\\\t', 1)[1] for line in process.stdout.splitlines() if line.split('\\\\t')[0] in SetupCheck}\"},{\"text\":\"The per-repository rows are kept separately, all of them, in the order printed.\",\"condition\":\"[entry.fields for entry in result.repository_results] == [line.split('\\\\t', 1)[1] for line in process.stdout.splitlines() if line.split('\\\\t')[0] in RepositoryCheck]\"}],\"raises\":[\"CheckSetupFailedError: when the exit status is not one that carries a report, a requested check has no row, or any output line is not a readable row\"],\"effects\":[]},{\"function\":\"SetupReport.is_readable\",\"purpose\":\"Tells whether a tab-split line of check-setup.sh output is a valid report row, with a known check, a known status and a detail.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is true exactly when there are three fields, the first is a declared setup or repository check, and the second is a declared status; the detail's content is not examined.\",\"condition\":\"result == (len(fields) == 3 and fields[0] in [*SetupCheck, *RepositoryCheck] and fields[1] in [*CheckStatus])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SetupCheckScript.run\",\"purpose\":\"Runs check-setup.sh with the given flags against a clone and returns the finished process with its report and error output, without raising on a non-zero exit.\",\"needs\":[{\"text\":\"The project root is an existing directory.\",\"condition\":\"self.project_root.is_dir()\"}],\"outcomes\":[{\"text\":\"The command that ran ends with the plugin's setup check script followed by the given flags in order.\",\"condition\":\"[str(part) for part in result.args][-len(arguments) - 1:] == [str(self.plugin_root.path_of(SetupPluginLocation.SETUP_CHECK_SCRIPT)), *arguments]\"},{\"text\":\"Standard output and standard error are both captured as text, whatever the exit status.\",\"condition\":\"isinstance(result.stdout, str) and isinstance(result.stderr, str)\"}],\"raises\":[\"FileNotFoundError: when the project root does not exist\",\"NotADirectoryError: when the project root is not a directory\",\"UnicodeDecodeError: when the script's output is not valid UTF-8\"],\"effects\":[\"runs a program\",\"reads files\",\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "CheckResult.fields",
+     "purpose": "Gives one setup check's status and explanation as the tab-separated text that follows the check name in a report row.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text is the status value, a tab, then the detail unchanged.",
+       "condition": "result == self.status.value + '\\t' + self.detail"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SetupReport.from_completed_process",
+     "purpose": "Parses the output and exit status of a finished check-setup.sh run into a structured report of each setup check's status and detail, failing if the report is unusable.",
+     "needs": [
+      {
+       "text": "The process's standard output and standard error were captured as text.",
+       "condition": "isinstance(process.stdout, str) and isinstance(process.stderr, str)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The report carries the script's exit status, which is one that comes with a report, and has a result for every requested check.",
+       "condition": "result.exit_code == process.returncode and process.returncode in SetupCheckExitCode.reporting_statuses and all(check in result.results for check in requested_checks)"
+      },
+      {
+       "text": "Each non-repository check named in the output maps to the status and detail of its last row.",
+       "condition": "{check: entry.fields for check, entry in result.results.items()} == {line.split('\\t')[0]: line.split('\\t', 1)[1] for line in process.stdout.splitlines() if line.split('\\t')[0] in SetupCheck}"
+      },
+      {
+       "text": "The per-repository rows are kept separately, all of them, in the order printed.",
+       "condition": "[entry.fields for entry in result.repository_results] == [line.split('\\t', 1)[1] for line in process.stdout.splitlines() if line.split('\\t')[0] in RepositoryCheck]"
+      }
+     ],
+     "raises": [
+      "CheckSetupFailedError: when the exit status is not one that carries a report, a requested check has no row, or any output line is not a readable row"
+     ],
+     "effects": []
+    },
+    {
+     "function": "SetupReport.is_readable",
+     "purpose": "Tells whether a tab-split line of check-setup.sh output is a valid report row, with a known check, a known status and a detail.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is true exactly when there are three fields, the first is a declared setup or repository check, and the second is a declared status; the detail's content is not examined.",
+       "condition": "result == (len(fields) == 3 and fields[0] in [*SetupCheck, *RepositoryCheck] and fields[1] in [*CheckStatus])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SetupCheckScript.run",
+     "purpose": "Runs check-setup.sh with the given flags against a clone and returns the finished process with its report and error output, without raising on a non-zero exit.",
+     "needs": [
+      {
+       "text": "The project root is an existing directory.",
+       "condition": "self.project_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The command that ran ends with the plugin's setup check script followed by the given flags in order.",
+       "condition": "[str(part) for part in result.args][-len(arguments) - 1:] == [str(self.plugin_root.path_of(SetupPluginLocation.SETUP_CHECK_SCRIPT)), *arguments]"
+      },
+      {
+       "text": "Standard output and standard error are both captured as text, whatever the exit status.",
+       "condition": "isinstance(result.stdout, str) and isinstance(result.stderr, str)"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the project root does not exist",
+      "NotADirectoryError: when the project root is not a directory",
+      "UnicodeDecodeError: when the script's output is not valid UTF-8"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files",
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "CheckResult.fields",
+      "purpose": "Gives one setup check's status and explanation as the tab-separated text that follows the check name in a report row.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text is the status value, a tab, then the detail unchanged.",
+        "condition": "result == self.status.value + '\\t' + self.detail"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SetupReport.from_completed_process",
+      "purpose": "Parses the output and exit status of a finished check-setup.sh run into a structured report of each setup check's status and detail, failing if the report is unusable.",
+      "needs": [
+       {
+        "text": "The process's standard output and standard error were captured as text.",
+        "condition": "isinstance(process.stdout, str) and isinstance(process.stderr, str)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The report carries the script's exit status, which is one that comes with a report, and has a result for every requested check.",
+        "condition": "result.exit_code == process.returncode and process.returncode in SetupCheckExitCode.reporting_statuses and all(check in result.results for check in requested_checks)"
+       },
+       {
+        "text": "Each non-repository check named in the output maps to the status and detail of its last row.",
+        "condition": "{check: entry.fields for check, entry in result.results.items()} == {line.split('\\t')[0]: line.split('\\t', 1)[1] for line in process.stdout.splitlines() if line.split('\\t')[0] in SetupCheck}"
+       },
+       {
+        "text": "The per-repository rows are kept separately, all of them, in the order printed.",
+        "condition": "[entry.fields for entry in result.repository_results] == [line.split('\\t', 1)[1] for line in process.stdout.splitlines() if line.split('\\t')[0] in RepositoryCheck]"
+       }
+      ],
+      "raises": [
+       "CheckSetupFailedError: when the exit status is not one that carries a report, a requested check has no row, or any output line is not a readable row"
+      ],
+      "effects": []
+     },
+     {
+      "function": "SetupReport.is_readable",
+      "purpose": "Tells whether a tab-split line of check-setup.sh output is a valid report row, with a known check, a known status and a detail.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is true exactly when there are three fields, the first is a declared setup or repository check, and the second is a declared status; the detail's content is not examined.",
+        "condition": "result == (len(fields) == 3 and fields[0] in [*SetupCheck, *RepositoryCheck] and fields[1] in [*CheckStatus])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SetupCheckScript.run",
+      "purpose": "Runs check-setup.sh with the given flags against a clone and returns the finished process with its report and error output, without raising on a non-zero exit.",
+      "needs": [
+       {
+        "text": "The project root is an existing directory.",
+        "condition": "self.project_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The command that ran ends with the plugin's setup check script followed by the given flags in order.",
+        "condition": "[str(part) for part in result.args][-len(arguments) - 1:] == [str(self.plugin_root.path_of(SetupPluginLocation.SETUP_CHECK_SCRIPT)), *arguments]"
+       },
+       {
+        "text": "Standard output and standard error are both captured as text, whatever the exit status.",
+        "condition": "isinstance(result.stdout, str) and isinstance(result.stderr, str)"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the project root does not exist",
+       "NotADirectoryError: when the project root is not a directory",
+       "UnicodeDecodeError: when the script's output is not valid UTF-8"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files",
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 17.8
+}

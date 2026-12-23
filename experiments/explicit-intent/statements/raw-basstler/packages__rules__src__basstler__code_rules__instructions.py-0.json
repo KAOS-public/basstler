@@ -1,0 +1,262 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 13143,
+  "duration_api_ms": 13069,
+  "total_cost_usd": 0.0325751,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2752,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2128,
+   "output_tokens_details": {
+    "thinking_tokens": 946
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2752,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2128,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2752,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2752
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"AgentsInstructions.of_repository\",\"purpose\":\"Builds the AGENTS.md description for a repository, picking up the rule sections from the code rulesets that the repository's playbook holds.\",\"needs\":[{\"text\":\"The given path is the repository's directory.\",\"condition\":\"repository_root.is_dir()\"}],\"outcomes\":[{\"text\":\"The returned object is for the given repository directory.\",\"condition\":\"isinstance(result, cls) and result.repository_root == repository_root\"},{\"text\":\"It lists the sections of the project code rules loaded from that repository.\",\"condition\":\"result.sections == ProjectCodeRules.of_project(repository_root).sections\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"AgentsInstructions.path\",\"purpose\":\"Gives the file path where a repository's AGENTS.md agent instructions file belongs.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the standard agent instructions location under the repository directory, whether or not the file exists.\",\"condition\":\"result == self.repository_root / CodeRulesProjectLocation.AGENTS_INSTRUCTIONS\"}],\"raises\":[],\"effects\":[]},{\"function\":\"AgentsInstructions.text\",\"purpose\":\"Renders the content that AGENTS.md should have, listing the coding rules of the chosen sections under their headings, without writing it to disk.\",\"needs\":[],\"outcomes\":[{\"text\":\"The content is the AGENTS.md template rendered with these sections, the command that regenerates the file and the command that checks the rules.\",\"condition\":\"result == create_template_environment().get_template(CodeRulesInstructionsTemplate.AGENTS.name).render(sections=self.sections, generate_command=CodeRulesCommand.AGENTS_MD.invocation, check_command=CodeRulesCommand.CHECK.invocation)\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"AgentsInstructions.is_current\",\"purpose\":\"Checks whether the repository's AGENTS.md is up to date with the declared rules or is missing or stale and needs regenerating.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is true exactly when AGENTS.md is a file whose content equals the text rendered from the rules.\",\"condition\":\"result == (self.path.is_file() and TextFile(self.path).read() == self.text)\"},{\"text\":\"A missing AGENTS.md counts as not current.\",\"condition\":\"self.path.is_file() or result is False\"}],\"raises\":[\"OSError: when AGENTS.md exists but cannot be read\",\"UnicodeDecodeError: when AGENTS.md cannot be decoded as text\"],\"effects\":[\"reads files\"]},{\"function\":\"AgentsInstructions.write\",\"purpose\":\"Generates or regenerates the repository's AGENTS.md file from the declared coding rules, overwriting any existing content.\",\"needs\":[{\"text\":\"The repository directory exists.\",\"condition\":\"self.repository_root.is_dir()\"}],\"outcomes\":[{\"text\":\"AGENTS.md exists at the repository's instructions path.\",\"condition\":\"self.path.is_file()\"},{\"text\":\"The file's content is the text rendered from the rules, replacing whatever it held before.\",\"condition\":\"TextFile(self.path).read() == self.text\"}],\"raises\":[\"OSError: when AGENTS.md cannot be written\"],\"effects\":[\"reads files\",\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "AgentsInstructions.of_repository",
+     "purpose": "Builds the AGENTS.md description for a repository, picking up the rule sections from the code rulesets that the repository's playbook holds.",
+     "needs": [
+      {
+       "text": "The given path is the repository's directory.",
+       "condition": "repository_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned object is for the given repository directory.",
+       "condition": "isinstance(result, cls) and result.repository_root == repository_root"
+      },
+      {
+       "text": "It lists the sections of the project code rules loaded from that repository.",
+       "condition": "result.sections == ProjectCodeRules.of_project(repository_root).sections"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "AgentsInstructions.path",
+     "purpose": "Gives the file path where a repository's AGENTS.md agent instructions file belongs.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the standard agent instructions location under the repository directory, whether or not the file exists.",
+       "condition": "result == self.repository_root / CodeRulesProjectLocation.AGENTS_INSTRUCTIONS"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "AgentsInstructions.text",
+     "purpose": "Renders the content that AGENTS.md should have, listing the coding rules of the chosen sections under their headings, without writing it to disk.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The content is the AGENTS.md template rendered with these sections, the command that regenerates the file and the command that checks the rules.",
+       "condition": "result == create_template_environment().get_template(CodeRulesInstructionsTemplate.AGENTS.name).render(sections=self.sections, generate_command=CodeRulesCommand.AGENTS_MD.invocation, check_command=CodeRulesCommand.CHECK.invocation)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "AgentsInstructions.is_current",
+     "purpose": "Checks whether the repository's AGENTS.md is up to date with the declared rules or is missing or stale and needs regenerating.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is true exactly when AGENTS.md is a file whose content equals the text rendered from the rules.",
+       "condition": "result == (self.path.is_file() and TextFile(self.path).read() == self.text)"
+      },
+      {
+       "text": "A missing AGENTS.md counts as not current.",
+       "condition": "self.path.is_file() or result is False"
+      }
+     ],
+     "raises": [
+      "OSError: when AGENTS.md exists but cannot be read",
+      "UnicodeDecodeError: when AGENTS.md cannot be decoded as text"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "AgentsInstructions.write",
+     "purpose": "Generates or regenerates the repository's AGENTS.md file from the declared coding rules, overwriting any existing content.",
+     "needs": [
+      {
+       "text": "The repository directory exists.",
+       "condition": "self.repository_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "AGENTS.md exists at the repository's instructions path.",
+       "condition": "self.path.is_file()"
+      },
+      {
+       "text": "The file's content is the text rendered from the rules, replacing whatever it held before.",
+       "condition": "TextFile(self.path).read() == self.text"
+      }
+     ],
+     "raises": [
+      "OSError: when AGENTS.md cannot be written"
+     ],
+     "effects": [
+      "reads files",
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "AgentsInstructions.of_repository",
+      "purpose": "Builds the AGENTS.md description for a repository, picking up the rule sections from the code rulesets that the repository's playbook holds.",
+      "needs": [
+       {
+        "text": "The given path is the repository's directory.",
+        "condition": "repository_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned object is for the given repository directory.",
+        "condition": "isinstance(result, cls) and result.repository_root == repository_root"
+       },
+       {
+        "text": "It lists the sections of the project code rules loaded from that repository.",
+        "condition": "result.sections == ProjectCodeRules.of_project(repository_root).sections"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "AgentsInstructions.path",
+      "purpose": "Gives the file path where a repository's AGENTS.md agent instructions file belongs.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the standard agent instructions location under the repository directory, whether or not the file exists.",
+        "condition": "result == self.repository_root / CodeRulesProjectLocation.AGENTS_INSTRUCTIONS"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "AgentsInstructions.text",
+      "purpose": "Renders the content that AGENTS.md should have, listing the coding rules of the chosen sections under their headings, without writing it to disk.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The content is the AGENTS.md template rendered with these sections, the command that regenerates the file and the command that checks the rules.",
+        "condition": "result == create_template_environment().get_template(CodeRulesInstructionsTemplate.AGENTS.name).render(sections=self.sections, generate_command=CodeRulesCommand.AGENTS_MD.invocation, check_command=CodeRulesCommand.CHECK.invocation)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "AgentsInstructions.is_current",
+      "purpose": "Checks whether the repository's AGENTS.md is up to date with the declared rules or is missing or stale and needs regenerating.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is true exactly when AGENTS.md is a file whose content equals the text rendered from the rules.",
+        "condition": "result == (self.path.is_file() and TextFile(self.path).read() == self.text)"
+       },
+       {
+        "text": "A missing AGENTS.md counts as not current.",
+        "condition": "self.path.is_file() or result is False"
+       }
+      ],
+      "raises": [
+       "OSError: when AGENTS.md exists but cannot be read",
+       "UnicodeDecodeError: when AGENTS.md cannot be decoded as text"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "AgentsInstructions.write",
+      "purpose": "Generates or regenerates the repository's AGENTS.md file from the declared coding rules, overwriting any existing content.",
+      "needs": [
+       {
+        "text": "The repository directory exists.",
+        "condition": "self.repository_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "AGENTS.md exists at the repository's instructions path.",
+        "condition": "self.path.is_file()"
+       },
+       {
+        "text": "The file's content is the text rendered from the rules, replacing whatever it held before.",
+        "condition": "TextFile(self.path).read() == self.text"
+       }
+      ],
+      "raises": [
+       "OSError: when AGENTS.md cannot be written"
+      ],
+      "effects": [
+       "reads files",
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 13.8
+}

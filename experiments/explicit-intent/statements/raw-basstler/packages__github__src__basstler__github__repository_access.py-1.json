@@ -1,0 +1,284 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 11685,
+  "duration_api_ms": 11631,
+  "total_cost_usd": 0.045641100000000004,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7016,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1729,
+   "output_tokens_details": {
+    "thinking_tokens": 814
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7016,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1729,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7016,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7016
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"GitHubRepository.replace_labels\",\"purpose\":\"Set the labels on a GitHub pull request to exactly the given list, removing any others it had.\",\"needs\":[{\"text\":\"The number identifies an existing pull request in this repository.\",\"condition\":\"\"},{\"text\":\"The labels are the complete set the pull request should end up with, including any existing ones to keep, because this replaces rather than adds.\",\"condition\":\"\"},{\"text\":\"The client's credential is allowed to change labels in this repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The pull request's labels on GitHub are the given ones and no others, so an empty list leaves it with none.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubRepository.add_comment\",\"purpose\":\"Post a comment on a GitHub pull request and get back the new comment's web link.\",\"needs\":[{\"text\":\"The number identifies an existing pull request in this repository.\",\"condition\":\"\"},{\"text\":\"The client's credential is allowed to comment in this repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"A new comment made from the given post is added to the pull request, alongside any comments already there.\",\"condition\":\"\"},{\"text\":\"The result is the web page URL of the newly created comment, as reported by GitHub.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubRepository.set_description\",\"purpose\":\"Overwrite the description (body text) of a GitHub pull request without editing anything else about it.\",\"needs\":[{\"text\":\"The number identifies an existing pull request in this repository.\",\"condition\":\"\"},{\"text\":\"The client's credential is allowed to edit this pull request.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The pull request's description on GitHub is replaced by the given body rather than appended to.\",\"condition\":\"\"},{\"text\":\"Nothing else about the pull request, such as its title, labels, state or base branch, is changed by this call.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubRepository.close_pull_request\",\"purpose\":\"Close a GitHub pull request, recording the reason as completed, without merging it.\",\"needs\":[{\"text\":\"The number identifies an existing pull request in this repository.\",\"condition\":\"\"},{\"text\":\"The client's credential is allowed to close this pull request.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The pull request with the given number is closed on GitHub, with completed as the closing reason requested.\",\"condition\":\"\"},{\"text\":\"This call does not merge the pull request's branch.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "GitHubRepository.replace_labels",
+     "purpose": "Set the labels on a GitHub pull request to exactly the given list, removing any others it had.",
+     "needs": [
+      {
+       "text": "The number identifies an existing pull request in this repository.",
+       "condition": ""
+      },
+      {
+       "text": "The labels are the complete set the pull request should end up with, including any existing ones to keep, because this replaces rather than adds.",
+       "condition": ""
+      },
+      {
+       "text": "The client's credential is allowed to change labels in this repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The pull request's labels on GitHub are the given ones and no others, so an empty list leaves it with none.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubRepository.add_comment",
+     "purpose": "Post a comment on a GitHub pull request and get back the new comment's web link.",
+     "needs": [
+      {
+       "text": "The number identifies an existing pull request in this repository.",
+       "condition": ""
+      },
+      {
+       "text": "The client's credential is allowed to comment in this repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A new comment made from the given post is added to the pull request, alongside any comments already there.",
+       "condition": ""
+      },
+      {
+       "text": "The result is the web page URL of the newly created comment, as reported by GitHub.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubRepository.set_description",
+     "purpose": "Overwrite the description (body text) of a GitHub pull request without editing anything else about it.",
+     "needs": [
+      {
+       "text": "The number identifies an existing pull request in this repository.",
+       "condition": ""
+      },
+      {
+       "text": "The client's credential is allowed to edit this pull request.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The pull request's description on GitHub is replaced by the given body rather than appended to.",
+       "condition": ""
+      },
+      {
+       "text": "Nothing else about the pull request, such as its title, labels, state or base branch, is changed by this call.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubRepository.close_pull_request",
+     "purpose": "Close a GitHub pull request, recording the reason as completed, without merging it.",
+     "needs": [
+      {
+       "text": "The number identifies an existing pull request in this repository.",
+       "condition": ""
+      },
+      {
+       "text": "The client's credential is allowed to close this pull request.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The pull request with the given number is closed on GitHub, with completed as the closing reason requested.",
+       "condition": ""
+      },
+      {
+       "text": "This call does not merge the pull request's branch.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "GitHubRepository.replace_labels",
+      "purpose": "Set the labels on a GitHub pull request to exactly the given list, removing any others it had.",
+      "needs": [
+       {
+        "text": "The number identifies an existing pull request in this repository.",
+        "condition": ""
+       },
+       {
+        "text": "The labels are the complete set the pull request should end up with, including any existing ones to keep, because this replaces rather than adds.",
+        "condition": ""
+       },
+       {
+        "text": "The client's credential is allowed to change labels in this repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The pull request's labels on GitHub are the given ones and no others, so an empty list leaves it with none.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubRepository.add_comment",
+      "purpose": "Post a comment on a GitHub pull request and get back the new comment's web link.",
+      "needs": [
+       {
+        "text": "The number identifies an existing pull request in this repository.",
+        "condition": ""
+       },
+       {
+        "text": "The client's credential is allowed to comment in this repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A new comment made from the given post is added to the pull request, alongside any comments already there.",
+        "condition": ""
+       },
+       {
+        "text": "The result is the web page URL of the newly created comment, as reported by GitHub.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubRepository.set_description",
+      "purpose": "Overwrite the description (body text) of a GitHub pull request without editing anything else about it.",
+      "needs": [
+       {
+        "text": "The number identifies an existing pull request in this repository.",
+        "condition": ""
+       },
+       {
+        "text": "The client's credential is allowed to edit this pull request.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The pull request's description on GitHub is replaced by the given body rather than appended to.",
+        "condition": ""
+       },
+       {
+        "text": "Nothing else about the pull request, such as its title, labels, state or base branch, is changed by this call.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubRepository.close_pull_request",
+      "purpose": "Close a GitHub pull request, recording the reason as completed, without merging it.",
+      "needs": [
+       {
+        "text": "The number identifies an existing pull request in this repository.",
+        "condition": ""
+       },
+       {
+        "text": "The client's credential is allowed to close this pull request.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The pull request with the given number is closed on GitHub, with completed as the closing reason requested.",
+        "condition": ""
+       },
+       {
+        "text": "This call does not merge the pull request's branch.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 12.2
+}

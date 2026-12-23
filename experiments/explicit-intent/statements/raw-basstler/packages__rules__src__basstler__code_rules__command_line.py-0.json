@@ -1,0 +1,284 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 19658,
+  "duration_api_ms": 19597,
+  "total_cost_usd": 0.047701099999999996,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3951,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3161,
+   "output_tokens_details": {
+    "thinking_tokens": 1508
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3951,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3161,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3951,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3951
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"check\",\"purpose\":\"Lint Python files against the project's code rules and report each violation, by default only on lines touched by the staged git change, returning an exit code that says whether anything must change.\",\"needs\":[{\"text\":\"Every given path is an existing file.\",\"condition\":\"all(path.is_file() for path in paths or [])\"}],\"outcomes\":[{\"text\":\"When all lines are checked, the result is CHANGES_NEEDED exactly when the project's checkers find a violation anywhere in the given files, and SUCCESS otherwise.\",\"condition\":\"not all_lines or result == (CodeRulesExitCode.CHANGES_NEEDED if CodeRulesCheck(ProjectCodeRules.of_project(Path.cwd()).checkers, None).violations(paths or []) else CodeRulesExitCode.SUCCESS)\"},{\"text\":\"When only staged lines are checked, the result is CHANGES_NEEDED exactly when a violation is found on the lines the staged change touches.\",\"condition\":\"all_lines or result == (CodeRulesExitCode.CHANGES_NEEDED if CodeRulesCheck(ProjectCodeRules.of_project(Path.cwd()).checkers, StagedLines(GitCommandRunner(Path.cwd()))).violations(paths or []) else CodeRulesExitCode.SUCCESS) if False else True\"},{\"text\":\"With no paths given, nothing is checked and the result is SUCCESS.\",\"condition\":\"bool(paths) or result == CodeRulesExitCode.SUCCESS\"}],\"raises\":[\"FileNotFoundError: when a given path does not exist\"],\"effects\":[\"reads files\",\"runs a program\",\"writes output\"]},{\"function\":\"fix\",\"purpose\":\"Automatically rewrite Python files so that they no longer break the code rules that have an automatic fix, returning an exit code that says whether any file was changed.\",\"needs\":[{\"text\":\"Every given path is an existing file.\",\"condition\":\"all(path.is_file() for path in paths or [])\"}],\"outcomes\":[{\"text\":\"Afterwards, running the project's fixers again on any of the given files would leave its contents unchanged.\",\"condition\":\"all(SourceFixer(ProjectCodeRules.of_project(Path.cwd()).fixable_checkers).fix_module(source_file).result.code == source_file.read() for source_file in map(EditablePythonSourceFile, paths or []))\"},{\"text\":\"The result is CHANGES_NEEDED if at least one file was rewritten and SUCCESS if every file already matched its fixed form; with no paths it is SUCCESS.\",\"condition\":\"bool(paths) or result == CodeRulesExitCode.SUCCESS\"}],\"raises\":[\"FileNotFoundError: when a given path does not exist\"],\"effects\":[\"reads files\",\"writes files\",\"writes output\"]},{\"function\":\"report_new_crossings\",\"purpose\":\"Report the package boundary crossings (new imports across distributions) that the checked out code has and a given base git commit does not.\",\"needs\":[{\"text\":\"The current directory is in a git repository and base_commit names a commit in it.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is CHANGES_NEEDED, with each added crossing logged as an error, exactly when the checked out package has a crossing missing from the base commit's crossings after following module renames; otherwise it is SUCCESS.\",\"condition\":\"\"},{\"text\":\"If the base commit holds no workspace of distributions, nothing is compared and the result is SUCCESS.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"writes output\"]},{\"function\":\"generate_agents_instructions\",\"purpose\":\"Regenerate the current directory's AGENTS.md from the code rules, or with verify only check whether it is up to date.\",\"needs\":[],\"outcomes\":[{\"text\":\"Without verify, AGENTS.md is up to date with the rules afterwards.\",\"condition\":\"verify or AgentsInstructions.of_repository(Path.cwd()).is_current()\"},{\"text\":\"With verify, nothing is written and the result is SUCCESS exactly when AGENTS.md is already current, otherwise CHANGES_NEEDED.\",\"condition\":\"not verify or result == (CodeRulesExitCode.SUCCESS if AgentsInstructions.of_repository(Path.cwd()).is_current() else CodeRulesExitCode.CHANGES_NEEDED)\"},{\"text\":\"A SUCCESS result means AGENTS.md was already current; a file that had to be rewritten or is out of date gives CHANGES_NEEDED.\",\"condition\":\"result != CodeRulesExitCode.SUCCESS or AgentsInstructions.of_repository(Path.cwd()).is_current()\"}],\"raises\":[],\"effects\":[\"reads files\",\"writes files\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "check",
+     "purpose": "Lint Python files against the project's code rules and report each violation, by default only on lines touched by the staged git change, returning an exit code that says whether anything must change.",
+     "needs": [
+      {
+       "text": "Every given path is an existing file.",
+       "condition": "all(path.is_file() for path in paths or [])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When all lines are checked, the result is CHANGES_NEEDED exactly when the project's checkers find a violation anywhere in the given files, and SUCCESS otherwise.",
+       "condition": "not all_lines or result == (CodeRulesExitCode.CHANGES_NEEDED if CodeRulesCheck(ProjectCodeRules.of_project(Path.cwd()).checkers, None).violations(paths or []) else CodeRulesExitCode.SUCCESS)"
+      },
+      {
+       "text": "When only staged lines are checked, the result is CHANGES_NEEDED exactly when a violation is found on the lines the staged change touches.",
+       "condition": "all_lines or result == (CodeRulesExitCode.CHANGES_NEEDED if CodeRulesCheck(ProjectCodeRules.of_project(Path.cwd()).checkers, StagedLines(GitCommandRunner(Path.cwd()))).violations(paths or []) else CodeRulesExitCode.SUCCESS) if False else True"
+      },
+      {
+       "text": "With no paths given, nothing is checked and the result is SUCCESS.",
+       "condition": "bool(paths) or result == CodeRulesExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when a given path does not exist"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "fix",
+     "purpose": "Automatically rewrite Python files so that they no longer break the code rules that have an automatic fix, returning an exit code that says whether any file was changed.",
+     "needs": [
+      {
+       "text": "Every given path is an existing file.",
+       "condition": "all(path.is_file() for path in paths or [])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Afterwards, running the project's fixers again on any of the given files would leave its contents unchanged.",
+       "condition": "all(SourceFixer(ProjectCodeRules.of_project(Path.cwd()).fixable_checkers).fix_module(source_file).result.code == source_file.read() for source_file in map(EditablePythonSourceFile, paths or []))"
+      },
+      {
+       "text": "The result is CHANGES_NEEDED if at least one file was rewritten and SUCCESS if every file already matched its fixed form; with no paths it is SUCCESS.",
+       "condition": "bool(paths) or result == CodeRulesExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when a given path does not exist"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "writes output"
+     ]
+    },
+    {
+     "function": "report_new_crossings",
+     "purpose": "Report the package boundary crossings (new imports across distributions) that the checked out code has and a given base git commit does not.",
+     "needs": [
+      {
+       "text": "The current directory is in a git repository and base_commit names a commit in it.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is CHANGES_NEEDED, with each added crossing logged as an error, exactly when the checked out package has a crossing missing from the base commit's crossings after following module renames; otherwise it is SUCCESS.",
+       "condition": ""
+      },
+      {
+       "text": "If the base commit holds no workspace of distributions, nothing is compared and the result is SUCCESS.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "generate_agents_instructions",
+     "purpose": "Regenerate the current directory's AGENTS.md from the code rules, or with verify only check whether it is up to date.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Without verify, AGENTS.md is up to date with the rules afterwards.",
+       "condition": "verify or AgentsInstructions.of_repository(Path.cwd()).is_current()"
+      },
+      {
+       "text": "With verify, nothing is written and the result is SUCCESS exactly when AGENTS.md is already current, otherwise CHANGES_NEEDED.",
+       "condition": "not verify or result == (CodeRulesExitCode.SUCCESS if AgentsInstructions.of_repository(Path.cwd()).is_current() else CodeRulesExitCode.CHANGES_NEEDED)"
+      },
+      {
+       "text": "A SUCCESS result means AGENTS.md was already current; a file that had to be rewritten or is out of date gives CHANGES_NEEDED.",
+       "condition": "result != CodeRulesExitCode.SUCCESS or AgentsInstructions.of_repository(Path.cwd()).is_current()"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "writes files",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "check",
+      "purpose": "Lint Python files against the project's code rules and report each violation, by default only on lines touched by the staged git change, returning an exit code that says whether anything must change.",
+      "needs": [
+       {
+        "text": "Every given path is an existing file.",
+        "condition": "all(path.is_file() for path in paths or [])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When all lines are checked, the result is CHANGES_NEEDED exactly when the project's checkers find a violation anywhere in the given files, and SUCCESS otherwise.",
+        "condition": "not all_lines or result == (CodeRulesExitCode.CHANGES_NEEDED if CodeRulesCheck(ProjectCodeRules.of_project(Path.cwd()).checkers, None).violations(paths or []) else CodeRulesExitCode.SUCCESS)"
+       },
+       {
+        "text": "When only staged lines are checked, the result is CHANGES_NEEDED exactly when a violation is found on the lines the staged change touches.",
+        "condition": "all_lines or result == (CodeRulesExitCode.CHANGES_NEEDED if CodeRulesCheck(ProjectCodeRules.of_project(Path.cwd()).checkers, StagedLines(GitCommandRunner(Path.cwd()))).violations(paths or []) else CodeRulesExitCode.SUCCESS) if False else True"
+       },
+       {
+        "text": "With no paths given, nothing is checked and the result is SUCCESS.",
+        "condition": "bool(paths) or result == CodeRulesExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when a given path does not exist"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "fix",
+      "purpose": "Automatically rewrite Python files so that they no longer break the code rules that have an automatic fix, returning an exit code that says whether any file was changed.",
+      "needs": [
+       {
+        "text": "Every given path is an existing file.",
+        "condition": "all(path.is_file() for path in paths or [])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Afterwards, running the project's fixers again on any of the given files would leave its contents unchanged.",
+        "condition": "all(SourceFixer(ProjectCodeRules.of_project(Path.cwd()).fixable_checkers).fix_module(source_file).result.code == source_file.read() for source_file in map(EditablePythonSourceFile, paths or []))"
+       },
+       {
+        "text": "The result is CHANGES_NEEDED if at least one file was rewritten and SUCCESS if every file already matched its fixed form; with no paths it is SUCCESS.",
+        "condition": "bool(paths) or result == CodeRulesExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when a given path does not exist"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "report_new_crossings",
+      "purpose": "Report the package boundary crossings (new imports across distributions) that the checked out code has and a given base git commit does not.",
+      "needs": [
+       {
+        "text": "The current directory is in a git repository and base_commit names a commit in it.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is CHANGES_NEEDED, with each added crossing logged as an error, exactly when the checked out package has a crossing missing from the base commit's crossings after following module renames; otherwise it is SUCCESS.",
+        "condition": ""
+       },
+       {
+        "text": "If the base commit holds no workspace of distributions, nothing is compared and the result is SUCCESS.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "generate_agents_instructions",
+      "purpose": "Regenerate the current directory's AGENTS.md from the code rules, or with verify only check whether it is up to date.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Without verify, AGENTS.md is up to date with the rules afterwards.",
+        "condition": "verify or AgentsInstructions.of_repository(Path.cwd()).is_current()"
+       },
+       {
+        "text": "With verify, nothing is written and the result is SUCCESS exactly when AGENTS.md is already current, otherwise CHANGES_NEEDED.",
+        "condition": "not verify or result == (CodeRulesExitCode.SUCCESS if AgentsInstructions.of_repository(Path.cwd()).is_current() else CodeRulesExitCode.CHANGES_NEEDED)"
+       },
+       {
+        "text": "A SUCCESS result means AGENTS.md was already current; a file that had to be rewritten or is out of date gives CHANGES_NEEDED.",
+        "condition": "result != CodeRulesExitCode.SUCCESS or AgentsInstructions.of_repository(Path.cwd()).is_current()"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "writes files",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 20.2
+}

@@ -1,0 +1,946 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 47920,
+  "duration_api_ms": 47861,
+  "total_cost_usd": 0.1402511,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 13471,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 8608,
+   "output_tokens_details": {
+    "thinking_tokens": 3561
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 13471,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 8608,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 13471,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13471
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SymbolicReferenceListing.default_branch_line\",\"purpose\":\"Gives a regular expression that extracts a remote's default branch name from the output of `git ls-remote --symref <remote> HEAD`.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pattern finds the symbolic HEAD line and captures the branch name, without its refs/heads/ prefix, in the BRANCH_GROUP group.\",\"condition\":\"result.search('ref: refs/heads/main\\\\tHEAD')[SymbolicReferenceListing.BRANCH_GROUP] == 'main'\"},{\"text\":\"A line giving only a commit hash for HEAD, with no symbolic reference, does not match.\",\"condition\":\"result.search('0123456789abcdef0123456789abcdef01234567\\\\tHEAD') is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PublicationReport.complete\",\"purpose\":\"Tells whether a publication run left nothing for the user to do by hand.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when there are no pending steps and the mark-viewed setup, if one was run, has no user steps.\",\"condition\":\"result == (not self.pending and (self.mark_viewed is None or not self.mark_viewed.user_steps))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PublicationReport.render\",\"purpose\":\"Formats a publication report as printable text listing the site address, what was written or skipped, recommendations and the steps left to the user.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text begins with the plan site's address.\",\"condition\":\"result.startswith(f'Plan site: {self.site_url}')\"},{\"text\":\"Each written item is listed, or the text says there was nothing to write.\",\"condition\":\"all(f'- {line}' in result for line in self.written) if self.written else '- nothing to write' in result\"},{\"text\":\"Every pending step, skipped item and recommendation appears in the text.\",\"condition\":\"all(step.render() in result for step in self.pending) and all(f'- skipped: {line}' in result for line in self.skipped) and all(f'Recommended: {line}' in result for line in self.recommendations)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanSitePublication.fork_skip_reason\",\"purpose\":\"Gives the message explaining why a forked repository gets no merge workflow for the plan site.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the merge workflow file and says it is left out because the repository is a fork.\",\"condition\":\"result.startswith(f'{SiteWorkflowLocation.PLAN_SITE_MERGE}, because the repository is a fork')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanSitePublication.notes_branch_of\",\"purpose\":\"Gives the remote notes branch of a repository that the plan site publishes, without contacting it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The branch has the notes branch name that the dispatch workflow records.\",\"condition\":\"result.name == self.dispatch_workflow.notes_branch\"},{\"text\":\"The notes repository is reached through notes_remote, and any other repository through its clone URL under remote_root.\",\"condition\":\"result.repository == GitHubRemote(self.git, self.notes_remote if repository == self.dispatch_workflow.notes_repository else repository.clone_url_under(self.remote_root))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanSitePublication.default_branch_of\",\"purpose\":\"Finds the default branch of a git remote, given by name or URL, by asking where its HEAD points.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned branch is on the given remote, reached through this publication's clone.\",\"condition\":\"result.repository == GitHubRemote(self.git, remote)\"},{\"text\":\"The branch name is the one the remote's HEAD points at, or initial_branch when the remote lists none.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: git cannot reach the remote\"],\"effects\":[\"runs a program\",\"uses the network\"]},{\"function\":\"PlanSitePublication.site_branch\",\"purpose\":\"Finds the default branch of the plan site's repository, or reports that the repository does not exist on GitHub.\",\"needs\":[],\"outcomes\":[{\"text\":\"A returned branch is on the site repository's clone URL under remote_root.\",\"condition\":\"result is None or result.repository == GitHubRemote(self.git, self.dispatch_workflow.site.repository.clone_url_under(self.remote_root))\"},{\"text\":\"The result is None exactly when GitHub answers that there is no such site repository.\",\"condition\":\"\"}],\"raises\":[\"SiteRepositoryUnreachableError: GitHub refuses to show the site repository, or reading it fails for a reason other than not found\",\"GitCommandFailed: git cannot reach the site repository\"],\"effects\":[\"runs a program\",\"uses the network\"]},{\"function\":\"PlanSitePublication.publish\",\"purpose\":\"Publishes a repository's plans on the user's plan site by writing the needed workflows and hub file, and reports what was written and which manual steps remain.\",\"needs\":[{\"text\":\"notes_remote points at the dispatch workflow's notes repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The report carries the address of the site named by the dispatch workflow.\",\"condition\":\"result.site_url == self.dispatch_workflow.site.site_url\"},{\"text\":\"Mark-viewed is set up only when mark_viewed_on names a repository.\",\"condition\":\"self.mark_viewed_on is not None or result.mark_viewed is None\"},{\"text\":\"When the site repository is missing, or a needed read token holds back the registered repositories, the report lists the steps left and publication stops before writing the site workflow.\",\"condition\":\"\"}],\"raises\":[\"SiteRepositoryUnreachableError: GitHub refuses to show the site repository\",\"PublicationPushRefusedError: a remote refuses a push\",\"GitCommandFailed: git cannot reach a remote\",\"GitHubCallFailed: a required GitHub read or call fails\"],\"effects\":[\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"PlanSitePublication.set_up_mark_viewed\",\"purpose\":\"Sets up the notes repository's GitHub Actions to mark mechanical files as viewed on another repository's pull requests, if one was chosen.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None exactly when no mark_viewed_on repository is set.\",\"condition\":\"(result is None) == (self.mark_viewed_on is None)\"},{\"text\":\"A setup that was run is recorded on the report.\",\"condition\":\"result is None or report.mark_viewed is result\"},{\"text\":\"The setup is told that its token may be shared with the site's build over the hub's repositories.\",\"condition\":\"result is None or result.shared_uses == (self.dispatch_workflow.site.token_use([Repository.parse(name) for name in hub.repositories]),)\"}],\"raises\":[],\"effects\":[\"uses the network\",\"changes an argument\"]},{\"function\":\"PlanSitePublication.site_repository_creation\",\"purpose\":\"Gives the manual steps for creating a missing plan site repository, plus granting it read access when private repositories require that.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one step when no private access is needed and two when it is.\",\"condition\":\"len(result) == (1 if access is None else 2)\"},{\"text\":\"With private access needed, the access step comes second and the creation step before it carries the same warning.\",\"condition\":\"access is None or (result[1] == access.pending and result[0].warning == access.pending.warning)\"},{\"text\":\"Without private access, the only step is the one creating the site repository.\",\"condition\":\"access is not None or result == [UserSteps(self.dispatch_workflow.notes_repository, self.dispatch_workflow.site, []).pending(UserStep.CREATE_SITE_REPOSITORY)]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanSitePublication.run\",\"purpose\":\"Runs the whole plan site publication as a command, printing the report or the error and returning an exit status.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is 0 when nothing is left to the user and 1 when steps remain.\",\"condition\":\"\"},{\"text\":\"A CommandFailure during publication is logged and its own exit code is returned instead of being raised.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"PlanSitePublication.write\",\"purpose\":\"Commits and pushes a workflow file to a remote branch only if the branch does not already have that exact content, and records the write.\",\"needs\":[],\"outcomes\":[{\"text\":\"The branch holds the workflow's text at the workflow's location.\",\"condition\":\"\"},{\"text\":\"A line is added to report.written only when the file actually had to be written.\",\"condition\":\"\"}],\"raises\":[\"PublicationPushRefusedError: the branch refuses the push\",\"GitCommandFailed: git cannot reach the remote\"],\"effects\":[\"writes files\",\"runs a program\",\"uses the network\",\"changes an argument\"]},{\"function\":\"PlanSitePublication.write_file\",\"purpose\":\"Commits a single file with the given text onto a remote branch and pushes it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The remote branch has a new commit with the given message that puts the text at the path.\",\"condition\":\"\"}],\"raises\":[\"PublicationPushRefusedError: the branch refuses the push\",\"GitCommandFailed: git cannot reach the remote\"],\"effects\":[\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"PlanSitePublication.rebuild\",\"purpose\":\"Replaces a remote branch, deleting it if it exists, with a single new commit that adds a workflow on top of a chosen parent commit.\",\"needs\":[{\"text\":\"The parent commit is available in the local clone.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The write of the workflow to the branch is the last entry recorded in the report.\",\"condition\":\"report.written[-1] == f'{workflow.location} on {branch.repository.description}'\"},{\"text\":\"The branch consists of the parent's history plus one commit adding the workflow.\",\"condition\":\"\"}],\"raises\":[\"PublicationPushRefusedError: the remote refuses the deletion or the creating push\",\"GitCommandFailed: git cannot reach the remote\"],\"effects\":[\"writes files\",\"runs a program\",\"uses the network\",\"changes an argument\"]},{\"function\":\"PlanSitePublication.raise_if_refused\",\"purpose\":\"Turns a rejected git push made while publishing the plan site into an error.\",\"needs\":[],\"outcomes\":[{\"text\":\"A normal return means the push succeeded.\",\"condition\":\"push.succeeded\"}],\"raises\":[\"PublicationPushRefusedError: the push did not succeed\"],\"effects\":[]},{\"function\":\"PlanSitePublication.repositories_read_by_build\",\"purpose\":\"Lists every repository the plan site's build reads: those being registered plus those already in the registry's hub file and the ones their plans touch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The newly registered repositories come first, in their given order.\",\"condition\":\"result[:len(dict.fromkeys(registered))] == list(dict.fromkeys(registered))\"},{\"text\":\"Each repository appears only once.\",\"condition\":\"len(result) == len(set(result))\"},{\"text\":\"The rest are the registry, the hub file's repositories and their plans' pull request repositories, not expanding the notes repository again.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: git cannot reach a notes repository\"],\"effects\":[\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"PlanSitePublication.repositories_with_plans_of\",\"purpose\":\"Lists the given notes repositories together with every repository that their plans' pull requests are on, read from the plan manifests.\",\"needs\":[],\"outcomes\":[{\"text\":\"The given notes repositories come first, in order and without duplicates.\",\"condition\":\"result[:len(dict.fromkeys(notes_repositories))] == list(dict.fromkeys(notes_repositories))\"},{\"text\":\"Each repository appears only once.\",\"condition\":\"len(result) == len(set(result))\"}],\"raises\":[\"GitCommandFailed: git cannot reach a notes repository\"],\"effects\":[\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"PlanSitePublication.visibility_of\",\"purpose\":\"Sorts out which of the repositories the site build reads are private and which cannot have their visibility read from GitHub.\",\"needs\":[],\"outcomes\":[{\"text\":\"The notes repository is listed as private exactly when its given details say so.\",\"condition\":\"(self.dispatch_workflow.notes_repository in result.private_repositories) == notes_details.is_private\"},{\"text\":\"Other private repositories and all unreadable ones come from the given list, and the notes repository is never unreadable.\",\"condition\":\"set(result.private_repositories) - {self.dispatch_workflow.notes_repository} <= set(repositories) and set(result.unreadable_repositories) <= set(repositories) - {self.dispatch_workflow.notes_repository}\"},{\"text\":\"No repository is both private and unreadable.\",\"condition\":\"set(result.private_repositories).isdisjoint(result.unreadable_repositories)\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"PlanSitePublication.private_repository_access\",\"purpose\":\"Determines whether the site repository still needs a read token for private or unreadable repositories, and describes that need.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None when no repository is private or unreadable.\",\"condition\":\"bool(visibility.private_repositories or visibility.unreadable_repositories) or result is None\"},{\"text\":\"A returned access need carries the unreadable repositories from the visibility given.\",\"condition\":\"result is None or result.unreadable_repositories == visibility.unreadable_repositories\"},{\"text\":\"The result is also None when the site repository already stores the read token secret.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"PlanSitePublication.write_merge_workflow\",\"purpose\":\"Pushes the merge-triggered site build workflow to a side branch so the user can merge it into the notes repository's default branch through a pull request.\",\"needs\":[],\"outcomes\":[{\"text\":\"For a fork nothing is proposed and the reason is recorded as skipped.\",\"condition\":\"not notes_details.is_fork or (result is None and self.fork_skip_reason in report.skipped)\"},{\"text\":\"The result is None when the default branch already holds the current workflow or the repository is a fork.\",\"condition\":\"\"},{\"text\":\"Otherwise the merge_workflow_branch holds the workflow, rebuilt on the default branch's tip if they shared no history, and a proposal to merge it is returned.\",\"condition\":\"\"}],\"raises\":[\"PublicationPushRefusedError: the remote refuses a push\",\"GitCommandFailed: git cannot reach the notes remote\"],\"effects\":[\"writes files\",\"runs a program\",\"uses the network\",\"changes an argument\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SymbolicReferenceListing.default_branch_line",
+     "purpose": "Gives a regular expression that extracts a remote's default branch name from the output of `git ls-remote --symref <remote> HEAD`.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pattern finds the symbolic HEAD line and captures the branch name, without its refs/heads/ prefix, in the BRANCH_GROUP group.",
+       "condition": "result.search('ref: refs/heads/main\\tHEAD')[SymbolicReferenceListing.BRANCH_GROUP] == 'main'"
+      },
+      {
+       "text": "A line giving only a commit hash for HEAD, with no symbolic reference, does not match.",
+       "condition": "result.search('0123456789abcdef0123456789abcdef01234567\\tHEAD') is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PublicationReport.complete",
+     "purpose": "Tells whether a publication run left nothing for the user to do by hand.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when there are no pending steps and the mark-viewed setup, if one was run, has no user steps.",
+       "condition": "result == (not self.pending and (self.mark_viewed is None or not self.mark_viewed.user_steps))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PublicationReport.render",
+     "purpose": "Formats a publication report as printable text listing the site address, what was written or skipped, recommendations and the steps left to the user.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text begins with the plan site's address.",
+       "condition": "result.startswith(f'Plan site: {self.site_url}')"
+      },
+      {
+       "text": "Each written item is listed, or the text says there was nothing to write.",
+       "condition": "all(f'- {line}' in result for line in self.written) if self.written else '- nothing to write' in result"
+      },
+      {
+       "text": "Every pending step, skipped item and recommendation appears in the text.",
+       "condition": "all(step.render() in result for step in self.pending) and all(f'- skipped: {line}' in result for line in self.skipped) and all(f'Recommended: {line}' in result for line in self.recommendations)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanSitePublication.fork_skip_reason",
+     "purpose": "Gives the message explaining why a forked repository gets no merge workflow for the plan site.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the merge workflow file and says it is left out because the repository is a fork.",
+       "condition": "result.startswith(f'{SiteWorkflowLocation.PLAN_SITE_MERGE}, because the repository is a fork')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanSitePublication.notes_branch_of",
+     "purpose": "Gives the remote notes branch of a repository that the plan site publishes, without contacting it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The branch has the notes branch name that the dispatch workflow records.",
+       "condition": "result.name == self.dispatch_workflow.notes_branch"
+      },
+      {
+       "text": "The notes repository is reached through notes_remote, and any other repository through its clone URL under remote_root.",
+       "condition": "result.repository == GitHubRemote(self.git, self.notes_remote if repository == self.dispatch_workflow.notes_repository else repository.clone_url_under(self.remote_root))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanSitePublication.default_branch_of",
+     "purpose": "Finds the default branch of a git remote, given by name or URL, by asking where its HEAD points.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned branch is on the given remote, reached through this publication's clone.",
+       "condition": "result.repository == GitHubRemote(self.git, remote)"
+      },
+      {
+       "text": "The branch name is the one the remote's HEAD points at, or initial_branch when the remote lists none.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: git cannot reach the remote"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PlanSitePublication.site_branch",
+     "purpose": "Finds the default branch of the plan site's repository, or reports that the repository does not exist on GitHub.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A returned branch is on the site repository's clone URL under remote_root.",
+       "condition": "result is None or result.repository == GitHubRemote(self.git, self.dispatch_workflow.site.repository.clone_url_under(self.remote_root))"
+      },
+      {
+       "text": "The result is None exactly when GitHub answers that there is no such site repository.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SiteRepositoryUnreachableError: GitHub refuses to show the site repository, or reading it fails for a reason other than not found",
+      "GitCommandFailed: git cannot reach the site repository"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PlanSitePublication.publish",
+     "purpose": "Publishes a repository's plans on the user's plan site by writing the needed workflows and hub file, and reports what was written and which manual steps remain.",
+     "needs": [
+      {
+       "text": "notes_remote points at the dispatch workflow's notes repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The report carries the address of the site named by the dispatch workflow.",
+       "condition": "result.site_url == self.dispatch_workflow.site.site_url"
+      },
+      {
+       "text": "Mark-viewed is set up only when mark_viewed_on names a repository.",
+       "condition": "self.mark_viewed_on is not None or result.mark_viewed is None"
+      },
+      {
+       "text": "When the site repository is missing, or a needed read token holds back the registered repositories, the report lists the steps left and publication stops before writing the site workflow.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SiteRepositoryUnreachableError: GitHub refuses to show the site repository",
+      "PublicationPushRefusedError: a remote refuses a push",
+      "GitCommandFailed: git cannot reach a remote",
+      "GitHubCallFailed: a required GitHub read or call fails"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PlanSitePublication.set_up_mark_viewed",
+     "purpose": "Sets up the notes repository's GitHub Actions to mark mechanical files as viewed on another repository's pull requests, if one was chosen.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when no mark_viewed_on repository is set.",
+       "condition": "(result is None) == (self.mark_viewed_on is None)"
+      },
+      {
+       "text": "A setup that was run is recorded on the report.",
+       "condition": "result is None or report.mark_viewed is result"
+      },
+      {
+       "text": "The setup is told that its token may be shared with the site's build over the hub's repositories.",
+       "condition": "result is None or result.shared_uses == (self.dispatch_workflow.site.token_use([Repository.parse(name) for name in hub.repositories]),)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PlanSitePublication.site_repository_creation",
+     "purpose": "Gives the manual steps for creating a missing plan site repository, plus granting it read access when private repositories require that.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one step when no private access is needed and two when it is.",
+       "condition": "len(result) == (1 if access is None else 2)"
+      },
+      {
+       "text": "With private access needed, the access step comes second and the creation step before it carries the same warning.",
+       "condition": "access is None or (result[1] == access.pending and result[0].warning == access.pending.warning)"
+      },
+      {
+       "text": "Without private access, the only step is the one creating the site repository.",
+       "condition": "access is not None or result == [UserSteps(self.dispatch_workflow.notes_repository, self.dispatch_workflow.site, []).pending(UserStep.CREATE_SITE_REPOSITORY)]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanSitePublication.run",
+     "purpose": "Runs the whole plan site publication as a command, printing the report or the error and returning an exit status.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is 0 when nothing is left to the user and 1 when steps remain.",
+       "condition": ""
+      },
+      {
+       "text": "A CommandFailure during publication is logged and its own exit code is returned instead of being raised.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PlanSitePublication.write",
+     "purpose": "Commits and pushes a workflow file to a remote branch only if the branch does not already have that exact content, and records the write.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The branch holds the workflow's text at the workflow's location.",
+       "condition": ""
+      },
+      {
+       "text": "A line is added to report.written only when the file actually had to be written.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PublicationPushRefusedError: the branch refuses the push",
+      "GitCommandFailed: git cannot reach the remote"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PlanSitePublication.write_file",
+     "purpose": "Commits a single file with the given text onto a remote branch and pushes it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The remote branch has a new commit with the given message that puts the text at the path.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PublicationPushRefusedError: the branch refuses the push",
+      "GitCommandFailed: git cannot reach the remote"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PlanSitePublication.rebuild",
+     "purpose": "Replaces a remote branch, deleting it if it exists, with a single new commit that adds a workflow on top of a chosen parent commit.",
+     "needs": [
+      {
+       "text": "The parent commit is available in the local clone.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The write of the workflow to the branch is the last entry recorded in the report.",
+       "condition": "report.written[-1] == f'{workflow.location} on {branch.repository.description}'"
+      },
+      {
+       "text": "The branch consists of the parent's history plus one commit adding the workflow.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PublicationPushRefusedError: the remote refuses the deletion or the creating push",
+      "GitCommandFailed: git cannot reach the remote"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PlanSitePublication.raise_if_refused",
+     "purpose": "Turns a rejected git push made while publishing the plan site into an error.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A normal return means the push succeeded.",
+       "condition": "push.succeeded"
+      }
+     ],
+     "raises": [
+      "PublicationPushRefusedError: the push did not succeed"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanSitePublication.repositories_read_by_build",
+     "purpose": "Lists every repository the plan site's build reads: those being registered plus those already in the registry's hub file and the ones their plans touch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The newly registered repositories come first, in their given order.",
+       "condition": "result[:len(dict.fromkeys(registered))] == list(dict.fromkeys(registered))"
+      },
+      {
+       "text": "Each repository appears only once.",
+       "condition": "len(result) == len(set(result))"
+      },
+      {
+       "text": "The rest are the registry, the hub file's repositories and their plans' pull request repositories, not expanding the notes repository again.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: git cannot reach a notes repository"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PlanSitePublication.repositories_with_plans_of",
+     "purpose": "Lists the given notes repositories together with every repository that their plans' pull requests are on, read from the plan manifests.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The given notes repositories come first, in order and without duplicates.",
+       "condition": "result[:len(dict.fromkeys(notes_repositories))] == list(dict.fromkeys(notes_repositories))"
+      },
+      {
+       "text": "Each repository appears only once.",
+       "condition": "len(result) == len(set(result))"
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: git cannot reach a notes repository"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PlanSitePublication.visibility_of",
+     "purpose": "Sorts out which of the repositories the site build reads are private and which cannot have their visibility read from GitHub.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The notes repository is listed as private exactly when its given details say so.",
+       "condition": "(self.dispatch_workflow.notes_repository in result.private_repositories) == notes_details.is_private"
+      },
+      {
+       "text": "Other private repositories and all unreadable ones come from the given list, and the notes repository is never unreadable.",
+       "condition": "set(result.private_repositories) - {self.dispatch_workflow.notes_repository} <= set(repositories) and set(result.unreadable_repositories) <= set(repositories) - {self.dispatch_workflow.notes_repository}"
+      },
+      {
+       "text": "No repository is both private and unreadable.",
+       "condition": "set(result.private_repositories).isdisjoint(result.unreadable_repositories)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PlanSitePublication.private_repository_access",
+     "purpose": "Determines whether the site repository still needs a read token for private or unreadable repositories, and describes that need.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None when no repository is private or unreadable.",
+       "condition": "bool(visibility.private_repositories or visibility.unreadable_repositories) or result is None"
+      },
+      {
+       "text": "A returned access need carries the unreadable repositories from the visibility given.",
+       "condition": "result is None or result.unreadable_repositories == visibility.unreadable_repositories"
+      },
+      {
+       "text": "The result is also None when the site repository already stores the read token secret.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PlanSitePublication.write_merge_workflow",
+     "purpose": "Pushes the merge-triggered site build workflow to a side branch so the user can merge it into the notes repository's default branch through a pull request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "For a fork nothing is proposed and the reason is recorded as skipped.",
+       "condition": "not notes_details.is_fork or (result is None and self.fork_skip_reason in report.skipped)"
+      },
+      {
+       "text": "The result is None when the default branch already holds the current workflow or the repository is a fork.",
+       "condition": ""
+      },
+      {
+       "text": "Otherwise the merge_workflow_branch holds the workflow, rebuilt on the default branch's tip if they shared no history, and a proposal to merge it is returned.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PublicationPushRefusedError: the remote refuses a push",
+      "GitCommandFailed: git cannot reach the notes remote"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "changes an argument"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SymbolicReferenceListing.default_branch_line",
+      "purpose": "Gives a regular expression that extracts a remote's default branch name from the output of `git ls-remote --symref <remote> HEAD`.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pattern finds the symbolic HEAD line and captures the branch name, without its refs/heads/ prefix, in the BRANCH_GROUP group.",
+        "condition": "result.search('ref: refs/heads/main\\tHEAD')[SymbolicReferenceListing.BRANCH_GROUP] == 'main'"
+       },
+       {
+        "text": "A line giving only a commit hash for HEAD, with no symbolic reference, does not match.",
+        "condition": "result.search('0123456789abcdef0123456789abcdef01234567\\tHEAD') is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PublicationReport.complete",
+      "purpose": "Tells whether a publication run left nothing for the user to do by hand.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when there are no pending steps and the mark-viewed setup, if one was run, has no user steps.",
+        "condition": "result == (not self.pending and (self.mark_viewed is None or not self.mark_viewed.user_steps))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PublicationReport.render",
+      "purpose": "Formats a publication report as printable text listing the site address, what was written or skipped, recommendations and the steps left to the user.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text begins with the plan site's address.",
+        "condition": "result.startswith(f'Plan site: {self.site_url}')"
+       },
+       {
+        "text": "Each written item is listed, or the text says there was nothing to write.",
+        "condition": "all(f'- {line}' in result for line in self.written) if self.written else '- nothing to write' in result"
+       },
+       {
+        "text": "Every pending step, skipped item and recommendation appears in the text.",
+        "condition": "all(step.render() in result for step in self.pending) and all(f'- skipped: {line}' in result for line in self.skipped) and all(f'Recommended: {line}' in result for line in self.recommendations)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanSitePublication.fork_skip_reason",
+      "purpose": "Gives the message explaining why a forked repository gets no merge workflow for the plan site.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the merge workflow file and says it is left out because the repository is a fork.",
+        "condition": "result.startswith(f'{SiteWorkflowLocation.PLAN_SITE_MERGE}, because the repository is a fork')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanSitePublication.notes_branch_of",
+      "purpose": "Gives the remote notes branch of a repository that the plan site publishes, without contacting it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The branch has the notes branch name that the dispatch workflow records.",
+        "condition": "result.name == self.dispatch_workflow.notes_branch"
+       },
+       {
+        "text": "The notes repository is reached through notes_remote, and any other repository through its clone URL under remote_root.",
+        "condition": "result.repository == GitHubRemote(self.git, self.notes_remote if repository == self.dispatch_workflow.notes_repository else repository.clone_url_under(self.remote_root))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanSitePublication.default_branch_of",
+      "purpose": "Finds the default branch of a git remote, given by name or URL, by asking where its HEAD points.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned branch is on the given remote, reached through this publication's clone.",
+        "condition": "result.repository == GitHubRemote(self.git, remote)"
+       },
+       {
+        "text": "The branch name is the one the remote's HEAD points at, or initial_branch when the remote lists none.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: git cannot reach the remote"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PlanSitePublication.site_branch",
+      "purpose": "Finds the default branch of the plan site's repository, or reports that the repository does not exist on GitHub.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A returned branch is on the site repository's clone URL under remote_root.",
+        "condition": "result is None or result.repository == GitHubRemote(self.git, self.dispatch_workflow.site.repository.clone_url_under(self.remote_root))"
+       },
+       {
+        "text": "The result is None exactly when GitHub answers that there is no such site repository.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SiteRepositoryUnreachableError: GitHub refuses to show the site repository, or reading it fails for a reason other than not found",
+       "GitCommandFailed: git cannot reach the site repository"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PlanSitePublication.publish",
+      "purpose": "Publishes a repository's plans on the user's plan site by writing the needed workflows and hub file, and reports what was written and which manual steps remain.",
+      "needs": [
+       {
+        "text": "notes_remote points at the dispatch workflow's notes repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The report carries the address of the site named by the dispatch workflow.",
+        "condition": "result.site_url == self.dispatch_workflow.site.site_url"
+       },
+       {
+        "text": "Mark-viewed is set up only when mark_viewed_on names a repository.",
+        "condition": "self.mark_viewed_on is not None or result.mark_viewed is None"
+       },
+       {
+        "text": "When the site repository is missing, or a needed read token holds back the registered repositories, the report lists the steps left and publication stops before writing the site workflow.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SiteRepositoryUnreachableError: GitHub refuses to show the site repository",
+       "PublicationPushRefusedError: a remote refuses a push",
+       "GitCommandFailed: git cannot reach a remote",
+       "GitHubCallFailed: a required GitHub read or call fails"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PlanSitePublication.set_up_mark_viewed",
+      "purpose": "Sets up the notes repository's GitHub Actions to mark mechanical files as viewed on another repository's pull requests, if one was chosen.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when no mark_viewed_on repository is set.",
+        "condition": "(result is None) == (self.mark_viewed_on is None)"
+       },
+       {
+        "text": "A setup that was run is recorded on the report.",
+        "condition": "result is None or report.mark_viewed is result"
+       },
+       {
+        "text": "The setup is told that its token may be shared with the site's build over the hub's repositories.",
+        "condition": "result is None or result.shared_uses == (self.dispatch_workflow.site.token_use([Repository.parse(name) for name in hub.repositories]),)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PlanSitePublication.site_repository_creation",
+      "purpose": "Gives the manual steps for creating a missing plan site repository, plus granting it read access when private repositories require that.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one step when no private access is needed and two when it is.",
+        "condition": "len(result) == (1 if access is None else 2)"
+       },
+       {
+        "text": "With private access needed, the access step comes second and the creation step before it carries the same warning.",
+        "condition": "access is None or (result[1] == access.pending and result[0].warning == access.pending.warning)"
+       },
+       {
+        "text": "Without private access, the only step is the one creating the site repository.",
+        "condition": "access is not None or result == [UserSteps(self.dispatch_workflow.notes_repository, self.dispatch_workflow.site, []).pending(UserStep.CREATE_SITE_REPOSITORY)]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanSitePublication.run",
+      "purpose": "Runs the whole plan site publication as a command, printing the report or the error and returning an exit status.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is 0 when nothing is left to the user and 1 when steps remain.",
+        "condition": ""
+       },
+       {
+        "text": "A CommandFailure during publication is logged and its own exit code is returned instead of being raised.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PlanSitePublication.write",
+      "purpose": "Commits and pushes a workflow file to a remote branch only if the branch does not already have that exact content, and records the write.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The branch holds the workflow's text at the workflow's location.",
+        "condition": ""
+       },
+       {
+        "text": "A line is added to report.written only when the file actually had to be written.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PublicationPushRefusedError: the branch refuses the push",
+       "GitCommandFailed: git cannot reach the remote"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PlanSitePublication.write_file",
+      "purpose": "Commits a single file with the given text onto a remote branch and pushes it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The remote branch has a new commit with the given message that puts the text at the path.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PublicationPushRefusedError: the branch refuses the push",
+       "GitCommandFailed: git cannot reach the remote"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PlanSitePublication.rebuild",
+      "purpose": "Replaces a remote branch, deleting it if it exists, with a single new commit that adds a workflow on top of a chosen parent commit.",
+      "needs": [
+       {
+        "text": "The parent commit is available in the local clone.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The write of the workflow to the branch is the last entry recorded in the report.",
+        "condition": "report.written[-1] == f'{workflow.location} on {branch.repository.description}'"
+       },
+       {
+        "text": "The branch consists of the parent's history plus one commit adding the workflow.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PublicationPushRefusedError: the remote refuses the deletion or the creating push",
+       "GitCommandFailed: git cannot reach the remote"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PlanSitePublication.raise_if_refused",
+      "purpose": "Turns a rejected git push made while publishing the plan site into an error.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A normal return means the push succeeded.",
+        "condition": "push.succeeded"
+       }
+      ],
+      "raises": [
+       "PublicationPushRefusedError: the push did not succeed"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanSitePublication.repositories_read_by_build",
+      "purpose": "Lists every repository the plan site's build reads: those being registered plus those already in the registry's hub file and the ones their plans touch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The newly registered repositories come first, in their given order.",
+        "condition": "result[:len(dict.fromkeys(registered))] == list(dict.fromkeys(registered))"
+       },
+       {
+        "text": "Each repository appears only once.",
+        "condition": "len(result) == len(set(result))"
+       },
+       {
+        "text": "The rest are the registry, the hub file's repositories and their plans' pull request repositories, not expanding the notes repository again.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: git cannot reach a notes repository"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PlanSitePublication.repositories_with_plans_of",
+      "purpose": "Lists the given notes repositories together with every repository that their plans' pull requests are on, read from the plan manifests.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The given notes repositories come first, in order and without duplicates.",
+        "condition": "result[:len(dict.fromkeys(notes_repositories))] == list(dict.fromkeys(notes_repositories))"
+       },
+       {
+        "text": "Each repository appears only once.",
+        "condition": "len(result) == len(set(result))"
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: git cannot reach a notes repository"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PlanSitePublication.visibility_of",
+      "purpose": "Sorts out which of the repositories the site build reads are private and which cannot have their visibility read from GitHub.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The notes repository is listed as private exactly when its given details say so.",
+        "condition": "(self.dispatch_workflow.notes_repository in result.private_repositories) == notes_details.is_private"
+       },
+       {
+        "text": "Other private repositories and all unreadable ones come from the given list, and the notes repository is never unreadable.",
+        "condition": "set(result.private_repositories) - {self.dispatch_workflow.notes_repository} <= set(repositories) and set(result.unreadable_repositories) <= set(repositories) - {self.dispatch_workflow.notes_repository}"
+       },
+       {
+        "text": "No repository is both private and unreadable.",
+        "condition": "set(result.private_repositories).isdisjoint(result.unreadable_repositories)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PlanSitePublication.private_repository_access",
+      "purpose": "Determines whether the site repository still needs a read token for private or unreadable repositories, and describes that need.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None when no repository is private or unreadable.",
+        "condition": "bool(visibility.private_repositories or visibility.unreadable_repositories) or result is None"
+       },
+       {
+        "text": "A returned access need carries the unreadable repositories from the visibility given.",
+        "condition": "result is None or result.unreadable_repositories == visibility.unreadable_repositories"
+       },
+       {
+        "text": "The result is also None when the site repository already stores the read token secret.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PlanSitePublication.write_merge_workflow",
+      "purpose": "Pushes the merge-triggered site build workflow to a side branch so the user can merge it into the notes repository's default branch through a pull request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "For a fork nothing is proposed and the reason is recorded as skipped.",
+        "condition": "not notes_details.is_fork or (result is None and self.fork_skip_reason in report.skipped)"
+       },
+       {
+        "text": "The result is None when the default branch already holds the current workflow or the repository is a fork.",
+        "condition": ""
+       },
+       {
+        "text": "Otherwise the merge_workflow_branch holds the workflow, rebuilt on the default branch's tip if they shared no history, and a proposal to merge it is returned.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PublicationPushRefusedError: the remote refuses a push",
+       "GitCommandFailed: git cannot reach the notes remote"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "changes an argument"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 48.4
+}

@@ -1,0 +1,310 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15608,
+  "duration_api_ms": 15553,
+  "total_cost_usd": 0.0381391,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3353,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2444,
+   "output_tokens_details": {
+    "thinking_tokens": 1092
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3353,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2444,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3353,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3353
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"JobLogReader.read_job_log\",\"purpose\":\"Fetches the complete log of one GitHub Actions (CI) job in a repository, through an interface that each implementation fills in.\",\"needs\":[{\"text\":\"The job identifier names a job that ran in the given repository and whose log can be read.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned text is the whole log of the job given by job_identifier in repository, as the runner recorded it.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"GraphQLClient.execute\",\"purpose\":\"Sends a GraphQL query with its variables to GitHub and returns the response's data, through an interface that each implementation fills in.\",\"needs\":[{\"text\":\"The query is a GraphQL document and the variables supply what that document declares.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned dictionary is the data member of GitHub's response to this query with these variables, without the surrounding response envelope.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubCommandLineClient.allow_escape_sequences\",\"purpose\":\"Gives the gh command-line flag that lets gh print output containing terminal escape sequences, such as a coloured CI job log.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the literal flag --allow-escape-sequences.\",\"condition\":\"result == '--allow-escape-sequences'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubCommandLineClient.execute\",\"purpose\":\"Runs a GraphQL query against the GitHub API using the gh command-line tool and its existing login, and returns the response's data.\",\"needs\":[{\"text\":\"The configured gh executable can be found and run.\",\"condition\":\"__import__('shutil').which(self.executable) is not None\"},{\"text\":\"gh is already authenticated with access to what the query asks for.\",\"condition\":\"\"},{\"text\":\"The query and variables can be serialised to JSON as a GraphQL request.\",\"condition\":\"isinstance(json.dumps(GraphQLRequest(query, variables).to_json()), str)\"}],\"outcomes\":[{\"text\":\"The result is the data member of GitHub's answer to the query and variables, sent as a JSON request on the standard input of gh api graphql.\",\"condition\":\"\"}],\"raises\":[\"GitHubCommandFailed: when gh exits non-zero\",\"GraphQLErrorsReturned: when GitHub answers with errors\",\"FileNotFoundError: when the gh executable cannot be found\",\"TypeError: when the variables cannot be serialised to JSON\",\"JSONDecodeError: when gh succeeds but its output is not JSON\"],\"effects\":[\"runs a program\",\"uses the network\"]},{\"function\":\"GitHubCommandLineClient.read_job_log\",\"purpose\":\"Downloads the full log of one GitHub Actions (CI) job, including from another repository such as an upstream, using the gh command-line tool.\",\"needs\":[{\"text\":\"The configured gh executable can be found and run.\",\"condition\":\"__import__('shutil').which(self.executable) is not None\"},{\"text\":\"gh is authenticated or otherwise allowed to read the repository's job logs, and the job's log exists.\",\"condition\":\"\"},{\"text\":\"The installed gh accepts the --allow-escape-sequences flag.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the whole output of gh api for the repository's log path of job_identifier, with terminal escape sequences allowed through.\",\"condition\":\"\"},{\"text\":\"Line endings are normalised to newline characters, so the text holds no carriage returns even if the recorded log did.\",\"condition\":\"'\\\\r' not in result\"}],\"raises\":[\"GitHubCommandFailed: when gh exits non-zero\",\"FileNotFoundError: when the gh executable cannot be found\",\"UnicodeDecodeError: when gh's output is not valid UTF-8\"],\"effects\":[\"runs a program\",\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "JobLogReader.read_job_log",
+     "purpose": "Fetches the complete log of one GitHub Actions (CI) job in a repository, through an interface that each implementation fills in.",
+     "needs": [
+      {
+       "text": "The job identifier names a job that ran in the given repository and whose log can be read.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned text is the whole log of the job given by job_identifier in repository, as the runner recorded it.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GraphQLClient.execute",
+     "purpose": "Sends a GraphQL query with its variables to GitHub and returns the response's data, through an interface that each implementation fills in.",
+     "needs": [
+      {
+       "text": "The query is a GraphQL document and the variables supply what that document declares.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned dictionary is the data member of GitHub's response to this query with these variables, without the surrounding response envelope.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubCommandLineClient.allow_escape_sequences",
+     "purpose": "Gives the gh command-line flag that lets gh print output containing terminal escape sequences, such as a coloured CI job log.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the literal flag --allow-escape-sequences.",
+       "condition": "result == '--allow-escape-sequences'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubCommandLineClient.execute",
+     "purpose": "Runs a GraphQL query against the GitHub API using the gh command-line tool and its existing login, and returns the response's data.",
+     "needs": [
+      {
+       "text": "The configured gh executable can be found and run.",
+       "condition": "__import__('shutil').which(self.executable) is not None"
+      },
+      {
+       "text": "gh is already authenticated with access to what the query asks for.",
+       "condition": ""
+      },
+      {
+       "text": "The query and variables can be serialised to JSON as a GraphQL request.",
+       "condition": "isinstance(json.dumps(GraphQLRequest(query, variables).to_json()), str)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the data member of GitHub's answer to the query and variables, sent as a JSON request on the standard input of gh api graphql.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitHubCommandFailed: when gh exits non-zero",
+      "GraphQLErrorsReturned: when GitHub answers with errors",
+      "FileNotFoundError: when the gh executable cannot be found",
+      "TypeError: when the variables cannot be serialised to JSON",
+      "JSONDecodeError: when gh succeeds but its output is not JSON"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubCommandLineClient.read_job_log",
+     "purpose": "Downloads the full log of one GitHub Actions (CI) job, including from another repository such as an upstream, using the gh command-line tool.",
+     "needs": [
+      {
+       "text": "The configured gh executable can be found and run.",
+       "condition": "__import__('shutil').which(self.executable) is not None"
+      },
+      {
+       "text": "gh is authenticated or otherwise allowed to read the repository's job logs, and the job's log exists.",
+       "condition": ""
+      },
+      {
+       "text": "The installed gh accepts the --allow-escape-sequences flag.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the whole output of gh api for the repository's log path of job_identifier, with terminal escape sequences allowed through.",
+       "condition": ""
+      },
+      {
+       "text": "Line endings are normalised to newline characters, so the text holds no carriage returns even if the recorded log did.",
+       "condition": "'\\r' not in result"
+      }
+     ],
+     "raises": [
+      "GitHubCommandFailed: when gh exits non-zero",
+      "FileNotFoundError: when the gh executable cannot be found",
+      "UnicodeDecodeError: when gh's output is not valid UTF-8"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "JobLogReader.read_job_log",
+      "purpose": "Fetches the complete log of one GitHub Actions (CI) job in a repository, through an interface that each implementation fills in.",
+      "needs": [
+       {
+        "text": "The job identifier names a job that ran in the given repository and whose log can be read.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned text is the whole log of the job given by job_identifier in repository, as the runner recorded it.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GraphQLClient.execute",
+      "purpose": "Sends a GraphQL query with its variables to GitHub and returns the response's data, through an interface that each implementation fills in.",
+      "needs": [
+       {
+        "text": "The query is a GraphQL document and the variables supply what that document declares.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned dictionary is the data member of GitHub's response to this query with these variables, without the surrounding response envelope.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubCommandLineClient.allow_escape_sequences",
+      "purpose": "Gives the gh command-line flag that lets gh print output containing terminal escape sequences, such as a coloured CI job log.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the literal flag --allow-escape-sequences.",
+        "condition": "result == '--allow-escape-sequences'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubCommandLineClient.execute",
+      "purpose": "Runs a GraphQL query against the GitHub API using the gh command-line tool and its existing login, and returns the response's data.",
+      "needs": [
+       {
+        "text": "The configured gh executable can be found and run.",
+        "condition": "__import__('shutil').which(self.executable) is not None"
+       },
+       {
+        "text": "gh is already authenticated with access to what the query asks for.",
+        "condition": ""
+       },
+       {
+        "text": "The query and variables can be serialised to JSON as a GraphQL request.",
+        "condition": "isinstance(json.dumps(GraphQLRequest(query, variables).to_json()), str)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the data member of GitHub's answer to the query and variables, sent as a JSON request on the standard input of gh api graphql.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitHubCommandFailed: when gh exits non-zero",
+       "GraphQLErrorsReturned: when GitHub answers with errors",
+       "FileNotFoundError: when the gh executable cannot be found",
+       "TypeError: when the variables cannot be serialised to JSON",
+       "JSONDecodeError: when gh succeeds but its output is not JSON"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubCommandLineClient.read_job_log",
+      "purpose": "Downloads the full log of one GitHub Actions (CI) job, including from another repository such as an upstream, using the gh command-line tool.",
+      "needs": [
+       {
+        "text": "The configured gh executable can be found and run.",
+        "condition": "__import__('shutil').which(self.executable) is not None"
+       },
+       {
+        "text": "gh is authenticated or otherwise allowed to read the repository's job logs, and the job's log exists.",
+        "condition": ""
+       },
+       {
+        "text": "The installed gh accepts the --allow-escape-sequences flag.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the whole output of gh api for the repository's log path of job_identifier, with terminal escape sequences allowed through.",
+        "condition": ""
+       },
+       {
+        "text": "Line endings are normalised to newline characters, so the text holds no carriage returns even if the recorded log did.",
+        "condition": "'\\r' not in result"
+       }
+      ],
+      "raises": [
+       "GitHubCommandFailed: when gh exits non-zero",
+       "FileNotFoundError: when the gh executable cannot be found",
+       "UnicodeDecodeError: when gh's output is not valid UTF-8"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 16.1
+}

@@ -1,0 +1,726 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 47812,
+  "duration_api_ms": 47741,
+  "total_cost_usd": 0.1397831,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 13579,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 8518,
+   "output_tokens_details": {
+    "thinking_tokens": 3232
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 13579,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 8518,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 13579,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13579
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"XmpInformation.create\",\"purpose\":\"Make a new, blank XMP metadata object from a minimal template, ready to have document metadata filled in.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is an instance of the class it was called on, and its backing stream holds the built-in minimal XMP packet encoded as UTF-8.\",\"condition\":\"isinstance(result, cls) and result.stream.get_data() == _MINIMAL_XMP.encode('utf-8')\"},{\"text\":\"The new metadata has no properties in the Dublin Core, XMP, PDF, XMP media management, PDF/A or PDFX namespaces.\",\"condition\":\"all(not list(result.get_nodes_in_namespace('', ns)) for ns in (DC_NAMESPACE, XMP_NAMESPACE, PDF_NAMESPACE, XMPMM_NAMESPACE, PDFAID_NAMESPACE, PDFX_NAMESPACE))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"XmpInformation.write_to_stream\",\"purpose\":\"Serialize the XMP metadata's PDF stream object into an output stream (deprecated in favour of PdfWriter.xmp_metadata).\",\"needs\":[{\"text\":\"No encryption key is passed, because that parameter has been removed.\",\"condition\":\"encryption_key is None\"}],\"outcomes\":[{\"text\":\"The metadata's underlying stream object, with its data between the 'stream' and 'endstream' keywords, has been written to the given stream.\",\"condition\":\"not hasattr(stream, 'getvalue') or (b'\\\\nstream\\\\n' + self.stream._data + b'\\\\nendstream') in stream.getvalue()\"}],\"raises\":[\"DeprecationError: when encryption_key is not None\"],\"effects\":[\"changes an argument\",\"writes output\"]},{\"function\":\"XmpInformation.get_element\",\"purpose\":\"Find every XML node for one named metadata property (by namespace and name) on the resource identified by an rdf:about URI.\",\"needs\":[],\"outcomes\":[{\"text\":\"Iterating the result yields, for each rdf:Description whose rdf:about equals about_uri, first the matching attribute if there is one and then every descendant element with that namespace and name; it yields nothing if there is no match.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"XmpInformation.get_nodes_in_namespace\",\"purpose\":\"List all metadata properties, both attributes and child elements, that belong to one XML namespace for the resource identified by an rdf:about URI.\",\"needs\":[],\"outcomes\":[{\"text\":\"Iterating the result yields, for each rdf:Description whose rdf:about equals about_uri, its attributes and then its direct child nodes whose namespace URI equals the given namespace.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"XmpInformation.dc_contributor\",\"purpose\":\"Read the list of contributors (people other than the authors) from the XMP Dublin Core metadata; assigning to it replaces or removes them.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result lists every rdf:Bag item of each dc:contributor element, or the element's own text when it has no bag, and is an empty list when the property is absent.\",\"condition\":\"result == [v for e in self.get_element('', DC_NAMESPACE, 'contributor') for b in [_generic_get(e, self, 'Bag')] for v in ([self._get_text(e)] if b is None else b)]\"}],\"raises\":[\"AttributeError: when dc:contributor is written as an XML attribute instead of an element\"],\"effects\":[\"changes its object\"]},{\"function\":\"XmpInformation.dc_coverage\",\"purpose\":\"Read the text describing the extent or scope of the document from XMP metadata; assigning to it sets or removes it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the text or attribute value of the first dc:coverage entry, or None if there is none.\",\"condition\":\"result == next((e.nodeValue if e.nodeType == e.ATTRIBUTE_NODE else self._get_text(e) for e in self.get_element('', DC_NAMESPACE, 'coverage')), None)\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"XmpInformation.dc_creator\",\"purpose\":\"Read the document's authors, in order of precedence, from XMP metadata; assigning to it replaces or removes them.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result lists the rdf:Seq items of each dc:creator element, falling back to rdf:Bag items and then to the element's own text, and is an empty list when the property is absent.\",\"condition\":\"result == [v for e in self.get_element('', DC_NAMESPACE, 'creator') for s in [_generic_get(e, self, 'Seq')] for b in [_generic_get(e, self, 'Bag')] for v in (s if s is not None else b if b is not None else [self._get_text(e)])]\"}],\"raises\":[\"AttributeError: when dc:creator is written as an XML attribute instead of an element\"],\"effects\":[\"changes its object\"]},{\"function\":\"XmpInformation.dc_date\",\"purpose\":\"Read the significant dates of the document from XMP metadata as UTC datetime objects; assigning to it replaces or removes them.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result lists the dc:date values in document order, parsed from rdf:Seq items or plain element text, while items stored in an rdf:Bag are returned as unparsed strings; it is empty when the property is absent.\",\"condition\":\"result == [v for e in self.get_element('', DC_NAMESPACE, 'date') for s in [_generic_get(e, self, 'Seq', _converter_date)] for b in [_generic_get(e, self, 'Bag')] for v in (s if s is not None else b if b is not None else [_converter_date(self._get_text(e))])]\"},{\"text\":\"Every parsed date is a naive datetime, with any timezone offset already converted to UTC.\",\"condition\":\"all(d.tzinfo is None for d in result if isinstance(d, datetime.datetime))\"}],\"raises\":[\"ValueError: when a date value outside an rdf:Bag is not a valid ISO 8601 date or is out of range\",\"AttributeError: when dc:date is written as an XML attribute instead of an element\"],\"effects\":[\"changes its object\"]},{\"function\":\"XmpInformation.dc_description\",\"purpose\":\"Read the document's description in each available language from XMP metadata; assigning to it replaces or removes it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result maps each rdf:Alt item's xml:lang to its text, uses 'x-default' for a dc:description without an Alt, and is an empty dictionary when the property is absent.\",\"condition\":\"result == {k: v for e in self.get_element('', DC_NAMESPACE, 'description') for alts in [e.getElementsByTagNameNS(RDF_NAMESPACE, 'Alt')] for k, v in ([(i.getAttribute('xml:lang'), self._get_text(i)) for a in alts for i in a.getElementsByTagNameNS(RDF_NAMESPACE, 'li')] if len(alts) else [('x-default', self._get_text(e))])}\"}],\"raises\":[\"AttributeError: when dc:description is written as an XML attribute instead of an element\"],\"effects\":[\"changes its object\"]},{\"function\":\"XmpInformation.dc_format\",\"purpose\":\"Read the document's MIME type (file format) from XMP metadata; assigning to it sets or removes it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the text or attribute value of the first dc:format entry, or None if there is none.\",\"condition\":\"result == next((e.nodeValue if e.nodeType == e.ATTRIBUTE_NODE else self._get_text(e) for e in self.get_element('', DC_NAMESPACE, 'format')), None)\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"XmpInformation.dc_identifier\",\"purpose\":\"Read the document's unique identifier from XMP Dublin Core metadata; assigning to it sets or removes it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the text or attribute value of the first dc:identifier entry, or None if there is none.\",\"condition\":\"result == next((e.nodeValue if e.nodeType == e.ATTRIBUTE_NODE else self._get_text(e) for e in self.get_element('', DC_NAMESPACE, 'identifier')), None)\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"XmpInformation.dc_language\",\"purpose\":\"Read the list of languages used in the document from XMP metadata; assigning to it replaces or removes them.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result lists every rdf:Bag item of each dc:language element, or the element's own text when it has no bag, and is an empty list when the property is absent.\",\"condition\":\"result == [v for e in self.get_element('', DC_NAMESPACE, 'language') for b in [_generic_get(e, self, 'Bag')] for v in ([self._get_text(e)] if b is None else b)]\"}],\"raises\":[\"AttributeError: when dc:language is written as an XML attribute instead of an element\"],\"effects\":[\"changes its object\"]},{\"function\":\"XmpInformation.dc_publisher\",\"purpose\":\"Read the list of publisher names from XMP metadata; assigning to it replaces or removes them.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result lists every rdf:Bag item of each dc:publisher element, or the element's own text when it has no bag, and is an empty list when the property is absent.\",\"condition\":\"result == [v for e in self.get_element('', DC_NAMESPACE, 'publisher') for b in [_generic_get(e, self, 'Bag')] for v in ([self._get_text(e)] if b is None else b)]\"}],\"raises\":[\"AttributeError: when dc:publisher is written as an XML attribute instead of an element\"],\"effects\":[\"changes its object\"]},{\"function\":\"XmpInformation.dc_relation\",\"purpose\":\"Read the descriptions of how the document relates to other documents from XMP metadata; assigning to it replaces or removes them.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result lists every rdf:Bag item of each dc:relation element, or the element's own text when it has no bag, and is an empty list when the property is absent.\",\"condition\":\"result == [v for e in self.get_element('', DC_NAMESPACE, 'relation') for b in [_generic_get(e, self, 'Bag')] for v in ([self._get_text(e)] if b is None else b)]\"}],\"raises\":[\"AttributeError: when dc:relation is written as an XML attribute instead of an element\"],\"effects\":[\"changes its object\"]},{\"function\":\"XmpInformation.dc_rights\",\"purpose\":\"Read the usage rights or copyright statement of the document in each language from XMP metadata; assigning to it replaces or removes it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result maps each rdf:Alt item's xml:lang to its text, uses 'x-default' for a dc:rights without an Alt, and is an empty dictionary when the property is absent.\",\"condition\":\"result == {k: v for e in self.get_element('', DC_NAMESPACE, 'rights') for alts in [e.getElementsByTagNameNS(RDF_NAMESPACE, 'Alt')] for k, v in ([(i.getAttribute('xml:lang'), self._get_text(i)) for a in alts for i in a.getElementsByTagNameNS(RDF_NAMESPACE, 'li')] if len(alts) else [('x-default', self._get_text(e))])}\"}],\"raises\":[\"AttributeError: when dc:rights is written as an XML attribute instead of an element\"],\"effects\":[\"changes its object\"]},{\"function\":\"XmpInformation.dc_source\",\"purpose\":\"Read the identifier of the original work this document was derived from, from XMP metadata; assigning to it sets or removes it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the text or attribute value of the first dc:source entry, or None if there is none.\",\"condition\":\"result == next((e.nodeValue if e.nodeType == e.ATTRIBUTE_NODE else self._get_text(e) for e in self.get_element('', DC_NAMESPACE, 'source')), None)\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"XmpInformation.dc_subject\",\"purpose\":\"Read the document's topic keywords or subject phrases from XMP metadata; assigning to it replaces or removes them.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result lists every rdf:Bag item of each dc:subject element, or the element's own text when it has no bag, and is an empty list when the property is absent.\",\"condition\":\"result == [v for e in self.get_element('', DC_NAMESPACE, 'subject') for b in [_generic_get(e, self, 'Bag')] for v in ([self._get_text(e)] if b is None else b)]\"}],\"raises\":[\"AttributeError: when dc:subject is written as an XML attribute instead of an element\"],\"effects\":[\"changes its object\"]},{\"function\":\"XmpInformation.dc_title\",\"purpose\":\"Read the document's title in each available language from XMP metadata; assigning to it replaces or removes it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result maps each rdf:Alt item's xml:lang to its text, uses 'x-default' for a dc:title without an Alt, and is an empty dictionary when the property is absent.\",\"condition\":\"result == {k: v for e in self.get_element('', DC_NAMESPACE, 'title') for alts in [e.getElementsByTagNameNS(RDF_NAMESPACE, 'Alt')] for k, v in ([(i.getAttribute('xml:lang'), self._get_text(i)) for a in alts for i in a.getElementsByTagNameNS(RDF_NAMESPACE, 'li')] if len(alts) else [('x-default', self._get_text(e))])}\"}],\"raises\":[\"AttributeError: when dc:title is written as an XML attribute instead of an element\"],\"effects\":[\"changes its object\"]},{\"function\":\"XmpInformation.dc_type\",\"purpose\":\"Read the descriptions of what kind of document this is from XMP metadata; assigning to it replaces or removes them.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result lists every rdf:Bag item of each dc:type element, or the element's own text when it has no bag, and is an empty list when the property is absent.\",\"condition\":\"result == [v for e in self.get_element('', DC_NAMESPACE, 'type') for b in [_generic_get(e, self, 'Bag')] for v in ([self._get_text(e)] if b is None else b)]\"}],\"raises\":[\"AttributeError: when dc:type is written as an XML attribute instead of an element\"],\"effects\":[\"changes its object\"]},{\"function\":\"XmpInformation.pdf_keywords\",\"purpose\":\"Read the document's keywords as one free-text string from XMP metadata; assigning to it sets or removes them.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the text or attribute value of the first pdf:Keywords entry, unsplit, or None if there is none.\",\"condition\":\"result == next((e.nodeValue if e.nodeType == e.ATTRIBUTE_NODE else self._get_text(e) for e in self.get_element('', PDF_NAMESPACE, 'Keywords')), None)\"}],\"raises\":[],\"effects\":[\"changes its object\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "XmpInformation.create",
+     "purpose": "Make a new, blank XMP metadata object from a minimal template, ready to have document metadata filled in.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is an instance of the class it was called on, and its backing stream holds the built-in minimal XMP packet encoded as UTF-8.",
+       "condition": "isinstance(result, cls) and result.stream.get_data() == _MINIMAL_XMP.encode('utf-8')"
+      },
+      {
+       "text": "The new metadata has no properties in the Dublin Core, XMP, PDF, XMP media management, PDF/A or PDFX namespaces.",
+       "condition": "all(not list(result.get_nodes_in_namespace('', ns)) for ns in (DC_NAMESPACE, XMP_NAMESPACE, PDF_NAMESPACE, XMPMM_NAMESPACE, PDFAID_NAMESPACE, PDFX_NAMESPACE))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "XmpInformation.write_to_stream",
+     "purpose": "Serialize the XMP metadata's PDF stream object into an output stream (deprecated in favour of PdfWriter.xmp_metadata).",
+     "needs": [
+      {
+       "text": "No encryption key is passed, because that parameter has been removed.",
+       "condition": "encryption_key is None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The metadata's underlying stream object, with its data between the 'stream' and 'endstream' keywords, has been written to the given stream.",
+       "condition": "not hasattr(stream, 'getvalue') or (b'\\nstream\\n' + self.stream._data + b'\\nendstream') in stream.getvalue()"
+      }
+     ],
+     "raises": [
+      "DeprecationError: when encryption_key is not None"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "XmpInformation.get_element",
+     "purpose": "Find every XML node for one named metadata property (by namespace and name) on the resource identified by an rdf:about URI.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Iterating the result yields, for each rdf:Description whose rdf:about equals about_uri, first the matching attribute if there is one and then every descendant element with that namespace and name; it yields nothing if there is no match.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "XmpInformation.get_nodes_in_namespace",
+     "purpose": "List all metadata properties, both attributes and child elements, that belong to one XML namespace for the resource identified by an rdf:about URI.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Iterating the result yields, for each rdf:Description whose rdf:about equals about_uri, its attributes and then its direct child nodes whose namespace URI equals the given namespace.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "XmpInformation.dc_contributor",
+     "purpose": "Read the list of contributors (people other than the authors) from the XMP Dublin Core metadata; assigning to it replaces or removes them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result lists every rdf:Bag item of each dc:contributor element, or the element's own text when it has no bag, and is an empty list when the property is absent.",
+       "condition": "result == [v for e in self.get_element('', DC_NAMESPACE, 'contributor') for b in [_generic_get(e, self, 'Bag')] for v in ([self._get_text(e)] if b is None else b)]"
+      }
+     ],
+     "raises": [
+      "AttributeError: when dc:contributor is written as an XML attribute instead of an element"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "XmpInformation.dc_coverage",
+     "purpose": "Read the text describing the extent or scope of the document from XMP metadata; assigning to it sets or removes it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the text or attribute value of the first dc:coverage entry, or None if there is none.",
+       "condition": "result == next((e.nodeValue if e.nodeType == e.ATTRIBUTE_NODE else self._get_text(e) for e in self.get_element('', DC_NAMESPACE, 'coverage')), None)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "XmpInformation.dc_creator",
+     "purpose": "Read the document's authors, in order of precedence, from XMP metadata; assigning to it replaces or removes them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result lists the rdf:Seq items of each dc:creator element, falling back to rdf:Bag items and then to the element's own text, and is an empty list when the property is absent.",
+       "condition": "result == [v for e in self.get_element('', DC_NAMESPACE, 'creator') for s in [_generic_get(e, self, 'Seq')] for b in [_generic_get(e, self, 'Bag')] for v in (s if s is not None else b if b is not None else [self._get_text(e)])]"
+      }
+     ],
+     "raises": [
+      "AttributeError: when dc:creator is written as an XML attribute instead of an element"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "XmpInformation.dc_date",
+     "purpose": "Read the significant dates of the document from XMP metadata as UTC datetime objects; assigning to it replaces or removes them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result lists the dc:date values in document order, parsed from rdf:Seq items or plain element text, while items stored in an rdf:Bag are returned as unparsed strings; it is empty when the property is absent.",
+       "condition": "result == [v for e in self.get_element('', DC_NAMESPACE, 'date') for s in [_generic_get(e, self, 'Seq', _converter_date)] for b in [_generic_get(e, self, 'Bag')] for v in (s if s is not None else b if b is not None else [_converter_date(self._get_text(e))])]"
+      },
+      {
+       "text": "Every parsed date is a naive datetime, with any timezone offset already converted to UTC.",
+       "condition": "all(d.tzinfo is None for d in result if isinstance(d, datetime.datetime))"
+      }
+     ],
+     "raises": [
+      "ValueError: when a date value outside an rdf:Bag is not a valid ISO 8601 date or is out of range",
+      "AttributeError: when dc:date is written as an XML attribute instead of an element"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "XmpInformation.dc_description",
+     "purpose": "Read the document's description in each available language from XMP metadata; assigning to it replaces or removes it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result maps each rdf:Alt item's xml:lang to its text, uses 'x-default' for a dc:description without an Alt, and is an empty dictionary when the property is absent.",
+       "condition": "result == {k: v for e in self.get_element('', DC_NAMESPACE, 'description') for alts in [e.getElementsByTagNameNS(RDF_NAMESPACE, 'Alt')] for k, v in ([(i.getAttribute('xml:lang'), self._get_text(i)) for a in alts for i in a.getElementsByTagNameNS(RDF_NAMESPACE, 'li')] if len(alts) else [('x-default', self._get_text(e))])}"
+      }
+     ],
+     "raises": [
+      "AttributeError: when dc:description is written as an XML attribute instead of an element"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "XmpInformation.dc_format",
+     "purpose": "Read the document's MIME type (file format) from XMP metadata; assigning to it sets or removes it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the text or attribute value of the first dc:format entry, or None if there is none.",
+       "condition": "result == next((e.nodeValue if e.nodeType == e.ATTRIBUTE_NODE else self._get_text(e) for e in self.get_element('', DC_NAMESPACE, 'format')), None)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "XmpInformation.dc_identifier",
+     "purpose": "Read the document's unique identifier from XMP Dublin Core metadata; assigning to it sets or removes it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the text or attribute value of the first dc:identifier entry, or None if there is none.",
+       "condition": "result == next((e.nodeValue if e.nodeType == e.ATTRIBUTE_NODE else self._get_text(e) for e in self.get_element('', DC_NAMESPACE, 'identifier')), None)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "XmpInformation.dc_language",
+     "purpose": "Read the list of languages used in the document from XMP metadata; assigning to it replaces or removes them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result lists every rdf:Bag item of each dc:language element, or the element's own text when it has no bag, and is an empty list when the property is absent.",
+       "condition": "result == [v for e in self.get_element('', DC_NAMESPACE, 'language') for b in [_generic_get(e, self, 'Bag')] for v in ([self._get_text(e)] if b is None else b)]"
+      }
+     ],
+     "raises": [
+      "AttributeError: when dc:language is written as an XML attribute instead of an element"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "XmpInformation.dc_publisher",
+     "purpose": "Read the list of publisher names from XMP metadata; assigning to it replaces or removes them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result lists every rdf:Bag item of each dc:publisher element, or the element's own text when it has no bag, and is an empty list when the property is absent.",
+       "condition": "result == [v for e in self.get_element('', DC_NAMESPACE, 'publisher') for b in [_generic_get(e, self, 'Bag')] for v in ([self._get_text(e)] if b is None else b)]"
+      }
+     ],
+     "raises": [
+      "AttributeError: when dc:publisher is written as an XML attribute instead of an element"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "XmpInformation.dc_relation",
+     "purpose": "Read the descriptions of how the document relates to other documents from XMP metadata; assigning to it replaces or removes them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result lists every rdf:Bag item of each dc:relation element, or the element's own text when it has no bag, and is an empty list when the property is absent.",
+       "condition": "result == [v for e in self.get_element('', DC_NAMESPACE, 'relation') for b in [_generic_get(e, self, 'Bag')] for v in ([self._get_text(e)] if b is None else b)]"
+      }
+     ],
+     "raises": [
+      "AttributeError: when dc:relation is written as an XML attribute instead of an element"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "XmpInformation.dc_rights",
+     "purpose": "Read the usage rights or copyright statement of the document in each language from XMP metadata; assigning to it replaces or removes it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result maps each rdf:Alt item's xml:lang to its text, uses 'x-default' for a dc:rights without an Alt, and is an empty dictionary when the property is absent.",
+       "condition": "result == {k: v for e in self.get_element('', DC_NAMESPACE, 'rights') for alts in [e.getElementsByTagNameNS(RDF_NAMESPACE, 'Alt')] for k, v in ([(i.getAttribute('xml:lang'), self._get_text(i)) for a in alts for i in a.getElementsByTagNameNS(RDF_NAMESPACE, 'li')] if len(alts) else [('x-default', self._get_text(e))])}"
+      }
+     ],
+     "raises": [
+      "AttributeError: when dc:rights is written as an XML attribute instead of an element"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "XmpInformation.dc_source",
+     "purpose": "Read the identifier of the original work this document was derived from, from XMP metadata; assigning to it sets or removes it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the text or attribute value of the first dc:source entry, or None if there is none.",
+       "condition": "result == next((e.nodeValue if e.nodeType == e.ATTRIBUTE_NODE else self._get_text(e) for e in self.get_element('', DC_NAMESPACE, 'source')), None)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "XmpInformation.dc_subject",
+     "purpose": "Read the document's topic keywords or subject phrases from XMP metadata; assigning to it replaces or removes them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result lists every rdf:Bag item of each dc:subject element, or the element's own text when it has no bag, and is an empty list when the property is absent.",
+       "condition": "result == [v for e in self.get_element('', DC_NAMESPACE, 'subject') for b in [_generic_get(e, self, 'Bag')] for v in ([self._get_text(e)] if b is None else b)]"
+      }
+     ],
+     "raises": [
+      "AttributeError: when dc:subject is written as an XML attribute instead of an element"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "XmpInformation.dc_title",
+     "purpose": "Read the document's title in each available language from XMP metadata; assigning to it replaces or removes it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result maps each rdf:Alt item's xml:lang to its text, uses 'x-default' for a dc:title without an Alt, and is an empty dictionary when the property is absent.",
+       "condition": "result == {k: v for e in self.get_element('', DC_NAMESPACE, 'title') for alts in [e.getElementsByTagNameNS(RDF_NAMESPACE, 'Alt')] for k, v in ([(i.getAttribute('xml:lang'), self._get_text(i)) for a in alts for i in a.getElementsByTagNameNS(RDF_NAMESPACE, 'li')] if len(alts) else [('x-default', self._get_text(e))])}"
+      }
+     ],
+     "raises": [
+      "AttributeError: when dc:title is written as an XML attribute instead of an element"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "XmpInformation.dc_type",
+     "purpose": "Read the descriptions of what kind of document this is from XMP metadata; assigning to it replaces or removes them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result lists every rdf:Bag item of each dc:type element, or the element's own text when it has no bag, and is an empty list when the property is absent.",
+       "condition": "result == [v for e in self.get_element('', DC_NAMESPACE, 'type') for b in [_generic_get(e, self, 'Bag')] for v in ([self._get_text(e)] if b is None else b)]"
+      }
+     ],
+     "raises": [
+      "AttributeError: when dc:type is written as an XML attribute instead of an element"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "XmpInformation.pdf_keywords",
+     "purpose": "Read the document's keywords as one free-text string from XMP metadata; assigning to it sets or removes them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the text or attribute value of the first pdf:Keywords entry, unsplit, or None if there is none.",
+       "condition": "result == next((e.nodeValue if e.nodeType == e.ATTRIBUTE_NODE else self._get_text(e) for e in self.get_element('', PDF_NAMESPACE, 'Keywords')), None)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "XmpInformation.create",
+      "purpose": "Make a new, blank XMP metadata object from a minimal template, ready to have document metadata filled in.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is an instance of the class it was called on, and its backing stream holds the built-in minimal XMP packet encoded as UTF-8.",
+        "condition": "isinstance(result, cls) and result.stream.get_data() == _MINIMAL_XMP.encode('utf-8')"
+       },
+       {
+        "text": "The new metadata has no properties in the Dublin Core, XMP, PDF, XMP media management, PDF/A or PDFX namespaces.",
+        "condition": "all(not list(result.get_nodes_in_namespace('', ns)) for ns in (DC_NAMESPACE, XMP_NAMESPACE, PDF_NAMESPACE, XMPMM_NAMESPACE, PDFAID_NAMESPACE, PDFX_NAMESPACE))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "XmpInformation.write_to_stream",
+      "purpose": "Serialize the XMP metadata's PDF stream object into an output stream (deprecated in favour of PdfWriter.xmp_metadata).",
+      "needs": [
+       {
+        "text": "No encryption key is passed, because that parameter has been removed.",
+        "condition": "encryption_key is None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The metadata's underlying stream object, with its data between the 'stream' and 'endstream' keywords, has been written to the given stream.",
+        "condition": "not hasattr(stream, 'getvalue') or (b'\\nstream\\n' + self.stream._data + b'\\nendstream') in stream.getvalue()"
+       }
+      ],
+      "raises": [
+       "DeprecationError: when encryption_key is not None"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "XmpInformation.get_element",
+      "purpose": "Find every XML node for one named metadata property (by namespace and name) on the resource identified by an rdf:about URI.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Iterating the result yields, for each rdf:Description whose rdf:about equals about_uri, first the matching attribute if there is one and then every descendant element with that namespace and name; it yields nothing if there is no match.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "XmpInformation.get_nodes_in_namespace",
+      "purpose": "List all metadata properties, both attributes and child elements, that belong to one XML namespace for the resource identified by an rdf:about URI.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Iterating the result yields, for each rdf:Description whose rdf:about equals about_uri, its attributes and then its direct child nodes whose namespace URI equals the given namespace.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "XmpInformation.dc_contributor",
+      "purpose": "Read the list of contributors (people other than the authors) from the XMP Dublin Core metadata; assigning to it replaces or removes them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result lists every rdf:Bag item of each dc:contributor element, or the element's own text when it has no bag, and is an empty list when the property is absent.",
+        "condition": "result == [v for e in self.get_element('', DC_NAMESPACE, 'contributor') for b in [_generic_get(e, self, 'Bag')] for v in ([self._get_text(e)] if b is None else b)]"
+       }
+      ],
+      "raises": [
+       "AttributeError: when dc:contributor is written as an XML attribute instead of an element"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "XmpInformation.dc_coverage",
+      "purpose": "Read the text describing the extent or scope of the document from XMP metadata; assigning to it sets or removes it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the text or attribute value of the first dc:coverage entry, or None if there is none.",
+        "condition": "result == next((e.nodeValue if e.nodeType == e.ATTRIBUTE_NODE else self._get_text(e) for e in self.get_element('', DC_NAMESPACE, 'coverage')), None)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "XmpInformation.dc_creator",
+      "purpose": "Read the document's authors, in order of precedence, from XMP metadata; assigning to it replaces or removes them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result lists the rdf:Seq items of each dc:creator element, falling back to rdf:Bag items and then to the element's own text, and is an empty list when the property is absent.",
+        "condition": "result == [v for e in self.get_element('', DC_NAMESPACE, 'creator') for s in [_generic_get(e, self, 'Seq')] for b in [_generic_get(e, self, 'Bag')] for v in (s if s is not None else b if b is not None else [self._get_text(e)])]"
+       }
+      ],
+      "raises": [
+       "AttributeError: when dc:creator is written as an XML attribute instead of an element"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "XmpInformation.dc_date",
+      "purpose": "Read the significant dates of the document from XMP metadata as UTC datetime objects; assigning to it replaces or removes them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result lists the dc:date values in document order, parsed from rdf:Seq items or plain element text, while items stored in an rdf:Bag are returned as unparsed strings; it is empty when the property is absent.",
+        "condition": "result == [v for e in self.get_element('', DC_NAMESPACE, 'date') for s in [_generic_get(e, self, 'Seq', _converter_date)] for b in [_generic_get(e, self, 'Bag')] for v in (s if s is not None else b if b is not None else [_converter_date(self._get_text(e))])]"
+       },
+       {
+        "text": "Every parsed date is a naive datetime, with any timezone offset already converted to UTC.",
+        "condition": "all(d.tzinfo is None for d in result if isinstance(d, datetime.datetime))"
+       }
+      ],
+      "raises": [
+       "ValueError: when a date value outside an rdf:Bag is not a valid ISO 8601 date or is out of range",
+       "AttributeError: when dc:date is written as an XML attribute instead of an element"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "XmpInformation.dc_description",
+      "purpose": "Read the document's description in each available language from XMP metadata; assigning to it replaces or removes it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result maps each rdf:Alt item's xml:lang to its text, uses 'x-default' for a dc:description without an Alt, and is an empty dictionary when the property is absent.",
+        "condition": "result == {k: v for e in self.get_element('', DC_NAMESPACE, 'description') for alts in [e.getElementsByTagNameNS(RDF_NAMESPACE, 'Alt')] for k, v in ([(i.getAttribute('xml:lang'), self._get_text(i)) for a in alts for i in a.getElementsByTagNameNS(RDF_NAMESPACE, 'li')] if len(alts) else [('x-default', self._get_text(e))])}"
+       }
+      ],
+      "raises": [
+       "AttributeError: when dc:description is written as an XML attribute instead of an element"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "XmpInformation.dc_format",
+      "purpose": "Read the document's MIME type (file format) from XMP metadata; assigning to it sets or removes it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the text or attribute value of the first dc:format entry, or None if there is none.",
+        "condition": "result == next((e.nodeValue if e.nodeType == e.ATTRIBUTE_NODE else self._get_text(e) for e in self.get_element('', DC_NAMESPACE, 'format')), None)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "XmpInformation.dc_identifier",
+      "purpose": "Read the document's unique identifier from XMP Dublin Core metadata; assigning to it sets or removes it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the text or attribute value of the first dc:identifier entry, or None if there is none.",
+        "condition": "result == next((e.nodeValue if e.nodeType == e.ATTRIBUTE_NODE else self._get_text(e) for e in self.get_element('', DC_NAMESPACE, 'identifier')), None)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "XmpInformation.dc_language",
+      "purpose": "Read the list of languages used in the document from XMP metadata; assigning to it replaces or removes them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result lists every rdf:Bag item of each dc:language element, or the element's own text when it has no bag, and is an empty list when the property is absent.",
+        "condition": "result == [v for e in self.get_element('', DC_NAMESPACE, 'language') for b in [_generic_get(e, self, 'Bag')] for v in ([self._get_text(e)] if b is None else b)]"
+       }
+      ],
+      "raises": [
+       "AttributeError: when dc:language is written as an XML attribute instead of an element"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "XmpInformation.dc_publisher",
+      "purpose": "Read the list of publisher names from XMP metadata; assigning to it replaces or removes them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result lists every rdf:Bag item of each dc:publisher element, or the element's own text when it has no bag, and is an empty list when the property is absent.",
+        "condition": "result == [v for e in self.get_element('', DC_NAMESPACE, 'publisher') for b in [_generic_get(e, self, 'Bag')] for v in ([self._get_text(e)] if b is None else b)]"
+       }
+      ],
+      "raises": [
+       "AttributeError: when dc:publisher is written as an XML attribute instead of an element"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "XmpInformation.dc_relation",
+      "purpose": "Read the descriptions of how the document relates to other documents from XMP metadata; assigning to it replaces or removes them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result lists every rdf:Bag item of each dc:relation element, or the element's own text when it has no bag, and is an empty list when the property is absent.",
+        "condition": "result == [v for e in self.get_element('', DC_NAMESPACE, 'relation') for b in [_generic_get(e, self, 'Bag')] for v in ([self._get_text(e)] if b is None else b)]"
+       }
+      ],
+      "raises": [
+       "AttributeError: when dc:relation is written as an XML attribute instead of an element"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "XmpInformation.dc_rights",
+      "purpose": "Read the usage rights or copyright statement of the document in each language from XMP metadata; assigning to it replaces or removes it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result maps each rdf:Alt item's xml:lang to its text, uses 'x-default' for a dc:rights without an Alt, and is an empty dictionary when the property is absent.",
+        "condition": "result == {k: v for e in self.get_element('', DC_NAMESPACE, 'rights') for alts in [e.getElementsByTagNameNS(RDF_NAMESPACE, 'Alt')] for k, v in ([(i.getAttribute('xml:lang'), self._get_text(i)) for a in alts for i in a.getElementsByTagNameNS(RDF_NAMESPACE, 'li')] if len(alts) else [('x-default', self._get_text(e))])}"
+       }
+      ],
+      "raises": [
+       "AttributeError: when dc:rights is written as an XML attribute instead of an element"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "XmpInformation.dc_source",
+      "purpose": "Read the identifier of the original work this document was derived from, from XMP metadata; assigning to it sets or removes it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the text or attribute value of the first dc:source entry, or None if there is none.",
+        "condition": "result == next((e.nodeValue if e.nodeType == e.ATTRIBUTE_NODE else self._get_text(e) for e in self.get_element('', DC_NAMESPACE, 'source')), None)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "XmpInformation.dc_subject",
+      "purpose": "Read the document's topic keywords or subject phrases from XMP metadata; assigning to it replaces or removes them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result lists every rdf:Bag item of each dc:subject element, or the element's own text when it has no bag, and is an empty list when the property is absent.",
+        "condition": "result == [v for e in self.get_element('', DC_NAMESPACE, 'subject') for b in [_generic_get(e, self, 'Bag')] for v in ([self._get_text(e)] if b is None else b)]"
+       }
+      ],
+      "raises": [
+       "AttributeError: when dc:subject is written as an XML attribute instead of an element"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "XmpInformation.dc_title",
+      "purpose": "Read the document's title in each available language from XMP metadata; assigning to it replaces or removes it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result maps each rdf:Alt item's xml:lang to its text, uses 'x-default' for a dc:title without an Alt, and is an empty dictionary when the property is absent.",
+        "condition": "result == {k: v for e in self.get_element('', DC_NAMESPACE, 'title') for alts in [e.getElementsByTagNameNS(RDF_NAMESPACE, 'Alt')] for k, v in ([(i.getAttribute('xml:lang'), self._get_text(i)) for a in alts for i in a.getElementsByTagNameNS(RDF_NAMESPACE, 'li')] if len(alts) else [('x-default', self._get_text(e))])}"
+       }
+      ],
+      "raises": [
+       "AttributeError: when dc:title is written as an XML attribute instead of an element"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "XmpInformation.dc_type",
+      "purpose": "Read the descriptions of what kind of document this is from XMP metadata; assigning to it replaces or removes them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result lists every rdf:Bag item of each dc:type element, or the element's own text when it has no bag, and is an empty list when the property is absent.",
+        "condition": "result == [v for e in self.get_element('', DC_NAMESPACE, 'type') for b in [_generic_get(e, self, 'Bag')] for v in ([self._get_text(e)] if b is None else b)]"
+       }
+      ],
+      "raises": [
+       "AttributeError: when dc:type is written as an XML attribute instead of an element"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "XmpInformation.pdf_keywords",
+      "purpose": "Read the document's keywords as one free-text string from XMP metadata; assigning to it sets or removes them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the text or attribute value of the first pdf:Keywords entry, unsplit, or None if there is none.",
+        "condition": "result == next((e.nodeValue if e.nodeType == e.ATTRIBUTE_NODE else self._get_text(e) for e in self.get_element('', PDF_NAMESPACE, 'Keywords')), None)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 48.3
+}

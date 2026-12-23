@@ -1,0 +1,206 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15522,
+  "duration_api_ms": 15487,
+  "total_cost_usd": 0.0393811,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3826,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2379,
+   "output_tokens_details": {
+    "thinking_tokens": 1259
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3826,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2379,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3826,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3826
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"MergeProbeResult.exit_code\",\"purpose\":\"Gives the process exit status a command should end with for a merge check: success if the merge is clean, the merge-conflicts status otherwise.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is SUCCESS when the verdict is CLEAN and MERGE_CONFLICTS for any other verdict.\",\"condition\":\"result is (StackExitCode.SUCCESS if self.verdict is MergeVerdict.CLEAN else StackExitCode.MERGE_CONFLICTS)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MergeProbeResult.print_report\",\"purpose\":\"Reports a merge check's result as one JSON object and, if the merge is not clean, also logs an error naming the two commits, the base remote and the conflicting paths.\",\"needs\":[],\"outcomes\":[{\"text\":\"All fields of the result are logged at info level as a single JSON object with sorted keys.\",\"condition\":\"\"},{\"text\":\"Only when the verdict is not CLEAN, an error is also logged with the exit code's name, the head commit, the base location, the base commit and the comma-separated conflicting paths.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]},{\"function\":\"MergeProbe.run\",\"purpose\":\"Checks whether one remote branch, such as a pull request's head, merges cleanly into another and lists the conflicting files, by freshly fetching both and merging them with git without touching the working tree, local branches, remote-tracking branches or FETCH_HEAD.\",\"needs\":[{\"text\":\"The working directory is inside a git checkout or a bare git repository.\",\"condition\":\"any((folder / '.git').exists() or ((folder / 'HEAD').is_file() and (folder / 'objects').is_dir()) for folder in (working_directory.resolve(), *working_directory.resolve().parents))\"},{\"text\":\"The base and head are branch names without the refs/heads/ prefix, which is added for the fetch.\",\"condition\":\"not self.base.startswith('refs/heads/') and not self.head.startswith('refs/heads/')\"},{\"text\":\"Each branch exists on its remote, and that remote name or URL can be fetched from.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result holds the base location and the commits that the base and head branches pointed at when fetched into refs/basstler/merge-probe/base and refs/basstler/merge-probe/head.\",\"condition\":\"\"},{\"text\":\"The verdict is CLEAN exactly when no conflicting paths are listed, and CONFLICTS otherwise.\",\"condition\":\"result.verdict is (MergeVerdict.CONFLICTS if result.conflicting_paths else MergeVerdict.CLEAN)\"},{\"text\":\"The conflicting paths are sorted and each appears once, and the result's base location is the probe's base location.\",\"condition\":\"result.conflicting_paths == tuple(sorted(set(result.conflicting_paths))) and result.base_location == self.base_location\"}],\"raises\":[\"GitCommandFailed: when either branch cannot be fetched, or git cannot merge them for a reason other than a conflict\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "MergeProbeResult.exit_code",
+     "purpose": "Gives the process exit status a command should end with for a merge check: success if the merge is clean, the merge-conflicts status otherwise.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is SUCCESS when the verdict is CLEAN and MERGE_CONFLICTS for any other verdict.",
+       "condition": "result is (StackExitCode.SUCCESS if self.verdict is MergeVerdict.CLEAN else StackExitCode.MERGE_CONFLICTS)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MergeProbeResult.print_report",
+     "purpose": "Reports a merge check's result as one JSON object and, if the merge is not clean, also logs an error naming the two commits, the base remote and the conflicting paths.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "All fields of the result are logged at info level as a single JSON object with sorted keys.",
+       "condition": ""
+      },
+      {
+       "text": "Only when the verdict is not CLEAN, an error is also logged with the exit code's name, the head commit, the base location, the base commit and the comma-separated conflicting paths.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "MergeProbe.run",
+     "purpose": "Checks whether one remote branch, such as a pull request's head, merges cleanly into another and lists the conflicting files, by freshly fetching both and merging them with git without touching the working tree, local branches, remote-tracking branches or FETCH_HEAD.",
+     "needs": [
+      {
+       "text": "The working directory is inside a git checkout or a bare git repository.",
+       "condition": "any((folder / '.git').exists() or ((folder / 'HEAD').is_file() and (folder / 'objects').is_dir()) for folder in (working_directory.resolve(), *working_directory.resolve().parents))"
+      },
+      {
+       "text": "The base and head are branch names without the refs/heads/ prefix, which is added for the fetch.",
+       "condition": "not self.base.startswith('refs/heads/') and not self.head.startswith('refs/heads/')"
+      },
+      {
+       "text": "Each branch exists on its remote, and that remote name or URL can be fetched from.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result holds the base location and the commits that the base and head branches pointed at when fetched into refs/basstler/merge-probe/base and refs/basstler/merge-probe/head.",
+       "condition": ""
+      },
+      {
+       "text": "The verdict is CLEAN exactly when no conflicting paths are listed, and CONFLICTS otherwise.",
+       "condition": "result.verdict is (MergeVerdict.CONFLICTS if result.conflicting_paths else MergeVerdict.CLEAN)"
+      },
+      {
+       "text": "The conflicting paths are sorted and each appears once, and the result's base location is the probe's base location.",
+       "condition": "result.conflicting_paths == tuple(sorted(set(result.conflicting_paths))) and result.base_location == self.base_location"
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when either branch cannot be fetched, or git cannot merge them for a reason other than a conflict"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "MergeProbeResult.exit_code",
+      "purpose": "Gives the process exit status a command should end with for a merge check: success if the merge is clean, the merge-conflicts status otherwise.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is SUCCESS when the verdict is CLEAN and MERGE_CONFLICTS for any other verdict.",
+        "condition": "result is (StackExitCode.SUCCESS if self.verdict is MergeVerdict.CLEAN else StackExitCode.MERGE_CONFLICTS)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MergeProbeResult.print_report",
+      "purpose": "Reports a merge check's result as one JSON object and, if the merge is not clean, also logs an error naming the two commits, the base remote and the conflicting paths.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "All fields of the result are logged at info level as a single JSON object with sorted keys.",
+        "condition": ""
+       },
+       {
+        "text": "Only when the verdict is not CLEAN, an error is also logged with the exit code's name, the head commit, the base location, the base commit and the comma-separated conflicting paths.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "MergeProbe.run",
+      "purpose": "Checks whether one remote branch, such as a pull request's head, merges cleanly into another and lists the conflicting files, by freshly fetching both and merging them with git without touching the working tree, local branches, remote-tracking branches or FETCH_HEAD.",
+      "needs": [
+       {
+        "text": "The working directory is inside a git checkout or a bare git repository.",
+        "condition": "any((folder / '.git').exists() or ((folder / 'HEAD').is_file() and (folder / 'objects').is_dir()) for folder in (working_directory.resolve(), *working_directory.resolve().parents))"
+       },
+       {
+        "text": "The base and head are branch names without the refs/heads/ prefix, which is added for the fetch.",
+        "condition": "not self.base.startswith('refs/heads/') and not self.head.startswith('refs/heads/')"
+       },
+       {
+        "text": "Each branch exists on its remote, and that remote name or URL can be fetched from.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result holds the base location and the commits that the base and head branches pointed at when fetched into refs/basstler/merge-probe/base and refs/basstler/merge-probe/head.",
+        "condition": ""
+       },
+       {
+        "text": "The verdict is CLEAN exactly when no conflicting paths are listed, and CONFLICTS otherwise.",
+        "condition": "result.verdict is (MergeVerdict.CONFLICTS if result.conflicting_paths else MergeVerdict.CLEAN)"
+       },
+       {
+        "text": "The conflicting paths are sorted and each appears once, and the result's base location is the probe's base location.",
+        "condition": "result.conflicting_paths == tuple(sorted(set(result.conflicting_paths))) and result.base_location == self.base_location"
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when either branch cannot be fetched, or git cannot merge them for a reason other than a conflict"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 16.1
+}

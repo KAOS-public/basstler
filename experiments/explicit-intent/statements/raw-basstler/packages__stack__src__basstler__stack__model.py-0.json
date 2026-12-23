@@ -1,0 +1,804 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 57961,
+  "duration_api_ms": 57906,
+  "total_cost_usd": 0.14105109999999998,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 10891,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 9720,
+   "output_tokens_details": {
+    "thinking_tokens": 4896
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10891,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9720,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 10891,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10891
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PullRequest.skip_reason\",\"purpose\":\"Tells whether a pull request must be left out of maintenance, and why: its head repository was deleted or its head branch lives on another fork.\",\"needs\":[],\"outcomes\":[{\"text\":\"The reason is 'repository deleted' when there is no head repository, 'on another fork' when the head repository is not the given fork, and None when the head is on the given fork.\",\"condition\":\"result == (SkipReason.HEAD_REPOSITORY_DELETED if self.head_repository is None else SkipReason.HEAD_ON_ANOTHER_FORK if self.head_repository != fork.full_name else None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequest.read_board\",\"purpose\":\"Loads the list of the fork's pull requests from an exported board.json file.\",\"needs\":[{\"text\":\"The board export file exists.\",\"condition\":\"path.exists()\"}],\"outcomes\":[{\"text\":\"There is one pull request per entry under the file's pull_requests key, in the same order, with the same number, head and base.\",\"condition\":\"[(p.number, p.head, p.base) for p in result] == [(e['number'], e['head'], e['base']) for e in json.loads(TextFile(path).read())[BoardKey.PULL_REQUESTS]]\"}],\"raises\":[\"BoardUnavailable: the file does not exist\",\"json.JSONDecodeError: the file is not valid JSON\",\"KeyError: the file has no pull_requests key\",\"TypeError: an entry has missing or unknown fields\",\"ValueError: an entry has an unrecognised check state\"],\"effects\":[\"reads files\"]},{\"function\":\"PullRequest.from_board_entry\",\"purpose\":\"Turns one pull request dictionary from board.json into a PullRequest object.\",\"needs\":[{\"text\":\"The entry supplies every required PullRequest field.\",\"condition\":\"{'number', 'head', 'base', 'draft', 'head_repository'} <= entry.keys()\"}],\"outcomes\":[{\"text\":\"Every field given in the entry, apart from the check state, is carried over unchanged.\",\"condition\":\"all(getattr(result, key) == value for key, value in entry.items() if key != 'check_state')\"},{\"text\":\"The check state is converted to its CombinedCheckState verdict, defaulting to not reported when the entry has none.\",\"condition\":\"isinstance(result.check_state, CombinedCheckState) and result.check_state == CombinedCheckState(entry.get('check_state', CombinedCheckState.NOT_REPORTED))\"}],\"raises\":[\"TypeError: the entry has missing or unknown fields\",\"ValueError: the check state is not a recognised value\"],\"effects\":[]},{\"function\":\"StackBranch.owner_address\",\"purpose\":\"Gives the text to append to a comment to address the Claude session working the pull request, or a note that none is named.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a blank line followed by the session link, or a blank line followed by a note that the description names no session when there is none.\",\"condition\":\"result == (f'\\\\n\\\\n{self.session}' if self.session else \\\"\\\\n\\\\nThis pull request's description names no session to address.\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StackBranch.checks_failed\",\"purpose\":\"Says whether the CI checks on the branch's pull request head have failed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is the failed verdict of the branch's combined check state.\",\"condition\":\"result == self.check_state.failed\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StackBranch.from_pull_request\",\"purpose\":\"Builds a stack branch node, with its parent, lifecycle status and merge-or-rebase strategy, from one exported pull request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The node is named after the pull request head, has the base as its parent, keeps the pull request number and belongs to the configured fork.\",\"condition\":\"(result.name, result.parent, result.pull_request_number, result.repository) == (pull_request.head, pull_request.base, pull_request.number, configuration.fork_repository)\"},{\"text\":\"The strategy is rebase when the pull request carries the configured rebase label, and merge otherwise.\",\"condition\":\"result.strategy == (IntegrationStrategy.REBASE if configuration.rebase_label in pull_request.labels else IntegrationStrategy.MERGE)\"},{\"text\":\"The node carries a skipped-pull-request record exactly when the head is not a branch of the configured fork.\",\"condition\":\"(result.skipped_pull_request is None) == (pull_request.skip_reason(configuration.fork_repository) is None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Stack.build\",\"purpose\":\"Assembles a stack from pull requests and supplied git predicates, without running git itself, for example in tests.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one branch per pull request, in the same order, with the head as its name and the base as its parent.\",\"condition\":\"[(b.name, b.parent) for b in result.branches] == [(p.head, p.base) for p in pull_requests]\"},{\"text\":\"The stack keeps the given configuration and merged and containment predicates.\",\"condition\":\"result.configuration is configuration and result.is_merged is is_merged and result.is_contained_by is is_contained_by\"},{\"text\":\"The stack records the given fork refresh, or an empty one when none is given.\",\"condition\":\"result.fork_refresh == (fork_refresh or ForkRefresh())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Stack.load\",\"purpose\":\"Gets the full live stack of branches from an exported board file, combined with the configuration and git merge detection.\",\"needs\":[{\"text\":\"The board export file exists.\",\"condition\":\"board.exists()\"}],\"outcomes\":[{\"text\":\"There is one branch per pull request in the board file, in the same order, named after its head.\",\"condition\":\"[b.name for b in result.branches] == [e['head'] for e in json.loads(TextFile(board).read())[BoardKey.PULL_REQUESTS]]\"}],\"raises\":[\"BoardUnavailable: the board file does not exist\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"Stack.from_pull_requests\",\"purpose\":\"Gets the full live stack for pull requests already in memory, loading the configuration and fetching the branches they name for git merge detection.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one branch per pull request, in the same order, with the head as its name, the base as its parent and the same number.\",\"condition\":\"[(b.name, b.parent, b.pull_request_number) for b in result.branches] == [(p.head, p.base, p.number) for p in pull_requests]\"}],\"raises\":[],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"Stack.maintained_branches\",\"purpose\":\"Lists the branches that can be restacked, promoted and written to (those whose head is on the fork), parents before children.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the dependency-ordered branches with every skipped pull request removed.\",\"condition\":\"result == [b for b in self.ordered() if b.skipped_pull_request is None]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Stack.skipped_pull_requests\",\"purpose\":\"Lists the pull requests left alone because their head is on another fork or a deleted repository, with the reason for each.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the skipped-pull-request record of every branch that has one, parents before children.\",\"condition\":\"result == [b.skipped_pull_request for b in self.ordered() if b.skipped_pull_request is not None]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Stack.needs_resolution\",\"purpose\":\"Says whether a branch is held back from promotion until its conflicts are resolved.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is True exactly when the branch carries the configured needs-resolution label.\",\"condition\":\"result == (self.configuration.needs_resolution_label in branch.labels)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Stack.has_landed_upstream\",\"purpose\":\"Says whether any branch, tracked by a pull request or not, already has its commits in the upstream base.\",\"needs\":[],\"outcomes\":[{\"text\":\"The upstream base itself always counts as landed.\",\"condition\":\"branch_name != self.configuration.upstream_base or result is True\"},{\"text\":\"Any other branch counts as landed exactly when the stack's merged predicate says so.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"Stack.tracks\",\"purpose\":\"Says whether some open pull request on the board has the given branch as its head.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is True exactly when a branch of the stack has that name.\",\"condition\":\"result == (branch_name in [b.name for b in self.branches])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Stack.effective_parent\",\"purpose\":\"Finds which branch a child should now build on and what happened to its named parent: still tracked, landed upstream, merged into another branch, or gone.\",\"needs\":[],\"outcomes\":[{\"text\":\"A parent that is the upstream base is returned as it is, marked tracked.\",\"condition\":\"branch.parent != self.configuration.upstream_base or result == EffectiveParent(branch.parent, ParentSituation.TRACKED)\"},{\"text\":\"A landed parent is replaced by the upstream base, a parent held by another branch is replaced by that open branch, and a tracked or gone parent is kept.\",\"condition\":\"result.branch == self.configuration.upstream_base if result.situation is ParentSituation.LANDED else (not self.tracks(branch.parent) and self.tracks(result.branch)) if result.situation is ParentSituation.IN_ANOTHER_BRANCH else result.branch == branch.parent\"},{\"text\":\"A parent is reported gone only when it is neither the upstream base nor tracked by any pull request.\",\"condition\":\"result.situation is not ParentSituation.GONE or (branch.parent != self.configuration.upstream_base and not self.tracks(branch.parent))\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"Stack.carrier_of\",\"purpose\":\"Finds another open branch, not stacked on this one, that contains the commits of this branch's missing parent.\",\"needs\":[{\"text\":\"The branch's parent is not the head of any branch in the stack.\",\"condition\":\"not self.tracks(branch.parent)\"}],\"outcomes\":[{\"text\":\"A returned name is a tracked branch that is neither the branch itself nor one stacked on it.\",\"condition\":\"result is None or (self.tracks(result) and result != branch.name and result not in [b.name for b in self.branches_stacked_on(branch.name)])\"},{\"text\":\"It is the first such branch in dependency order that contains the parent's commits, or None when no branch does.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"Stack.ordered\",\"purpose\":\"Sorts the stack's branches topologically so every parent comes before its children.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every branch name in the stack appears exactly once.\",\"condition\":\"sorted(b.name for b in result) == sorted({b.name for b in self.branches})\"},{\"text\":\"When the parent links form no cycle, no branch comes before its parent.\",\"condition\":\"all(b.parent not in [later.name for later in result[i + 1:]] for i, b in enumerate(result))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Stack.ordered.<locals>.visit\",\"purpose\":\"Internal helper of the topological sort that appends a branch to the ordered list after first appending its not-yet-visited ancestors.\",\"needs\":[],\"outcomes\":[{\"text\":\"The branch's name is marked as seen, and a branch whose name was already seen is not appended again.\",\"condition\":\"\"},{\"text\":\"A newly visited branch is appended after its parent chain, as far as that chain is in the stack and forms no cycle.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Stack.branches_stacked_on\",\"purpose\":\"Lists all unmerged, maintained descendants of a branch (its children, grandchildren and so on), parents first.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each listed branch is unmerged, is on the fork, and has as its parent either the given branch or a branch listed earlier.\",\"condition\":\"all(b.status != BranchStatus.MERGED and b.skipped_pull_request is None and (b.parent == branch_name or b.parent in [a.name for a in result[:i]]) for i, b in enumerate(result))\"},{\"text\":\"No unmerged maintained child of the given branch or of a listed branch is left out.\",\"condition\":\"all(b in result for b in self.maintained_branches() if b.status != BranchStatus.MERGED and (b.parent == branch_name or b.parent in [r.name for r in result]))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Stack.scoped_to\",\"purpose\":\"Narrows the stack to one branch together with the branches beneath it and the branches stacked on top of it.\",\"needs\":[{\"text\":\"The branch name is not the upstream base.\",\"condition\":\"branch_name is None or branch_name != self.configuration.upstream_base\"}],\"outcomes\":[{\"text\":\"With no branch name the same stack is returned.\",\"condition\":\"branch_name is not None or result is self\"},{\"text\":\"The result keeps the named branch and every branch stacked on it, drawn from this stack's branches.\",\"condition\":\"branch_name is None or (all(b in self.branches for b in result.branches) and all(b in result.branches for b in self.branches if b.name == branch_name) and all(b in result.branches for b in self.branches_stacked_on(branch_name)))\"},{\"text\":\"The tracked parent of every kept branch on the path beneath the named branch is kept too, starting with the named branch's own parent.\",\"condition\":\"branch_name is None or all(not self.tracks(b.parent) or b.parent in [x.name for x in result.branches] for b in result.branches if b.name == branch_name)\"}],\"raises\":[\"BaseBranchScopeError: the branch name is the upstream base\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PullRequest.skip_reason",
+     "purpose": "Tells whether a pull request must be left out of maintenance, and why: its head repository was deleted or its head branch lives on another fork.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The reason is 'repository deleted' when there is no head repository, 'on another fork' when the head repository is not the given fork, and None when the head is on the given fork.",
+       "condition": "result == (SkipReason.HEAD_REPOSITORY_DELETED if self.head_repository is None else SkipReason.HEAD_ON_ANOTHER_FORK if self.head_repository != fork.full_name else None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequest.read_board",
+     "purpose": "Loads the list of the fork's pull requests from an exported board.json file.",
+     "needs": [
+      {
+       "text": "The board export file exists.",
+       "condition": "path.exists()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is one pull request per entry under the file's pull_requests key, in the same order, with the same number, head and base.",
+       "condition": "[(p.number, p.head, p.base) for p in result] == [(e['number'], e['head'], e['base']) for e in json.loads(TextFile(path).read())[BoardKey.PULL_REQUESTS]]"
+      }
+     ],
+     "raises": [
+      "BoardUnavailable: the file does not exist",
+      "json.JSONDecodeError: the file is not valid JSON",
+      "KeyError: the file has no pull_requests key",
+      "TypeError: an entry has missing or unknown fields",
+      "ValueError: an entry has an unrecognised check state"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PullRequest.from_board_entry",
+     "purpose": "Turns one pull request dictionary from board.json into a PullRequest object.",
+     "needs": [
+      {
+       "text": "The entry supplies every required PullRequest field.",
+       "condition": "{'number', 'head', 'base', 'draft', 'head_repository'} <= entry.keys()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every field given in the entry, apart from the check state, is carried over unchanged.",
+       "condition": "all(getattr(result, key) == value for key, value in entry.items() if key != 'check_state')"
+      },
+      {
+       "text": "The check state is converted to its CombinedCheckState verdict, defaulting to not reported when the entry has none.",
+       "condition": "isinstance(result.check_state, CombinedCheckState) and result.check_state == CombinedCheckState(entry.get('check_state', CombinedCheckState.NOT_REPORTED))"
+      }
+     ],
+     "raises": [
+      "TypeError: the entry has missing or unknown fields",
+      "ValueError: the check state is not a recognised value"
+     ],
+     "effects": []
+    },
+    {
+     "function": "StackBranch.owner_address",
+     "purpose": "Gives the text to append to a comment to address the Claude session working the pull request, or a note that none is named.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a blank line followed by the session link, or a blank line followed by a note that the description names no session when there is none.",
+       "condition": "result == (f'\\n\\n{self.session}' if self.session else \"\\n\\nThis pull request's description names no session to address.\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StackBranch.checks_failed",
+     "purpose": "Says whether the CI checks on the branch's pull request head have failed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is the failed verdict of the branch's combined check state.",
+       "condition": "result == self.check_state.failed"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StackBranch.from_pull_request",
+     "purpose": "Builds a stack branch node, with its parent, lifecycle status and merge-or-rebase strategy, from one exported pull request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The node is named after the pull request head, has the base as its parent, keeps the pull request number and belongs to the configured fork.",
+       "condition": "(result.name, result.parent, result.pull_request_number, result.repository) == (pull_request.head, pull_request.base, pull_request.number, configuration.fork_repository)"
+      },
+      {
+       "text": "The strategy is rebase when the pull request carries the configured rebase label, and merge otherwise.",
+       "condition": "result.strategy == (IntegrationStrategy.REBASE if configuration.rebase_label in pull_request.labels else IntegrationStrategy.MERGE)"
+      },
+      {
+       "text": "The node carries a skipped-pull-request record exactly when the head is not a branch of the configured fork.",
+       "condition": "(result.skipped_pull_request is None) == (pull_request.skip_reason(configuration.fork_repository) is None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Stack.build",
+     "purpose": "Assembles a stack from pull requests and supplied git predicates, without running git itself, for example in tests.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one branch per pull request, in the same order, with the head as its name and the base as its parent.",
+       "condition": "[(b.name, b.parent) for b in result.branches] == [(p.head, p.base) for p in pull_requests]"
+      },
+      {
+       "text": "The stack keeps the given configuration and merged and containment predicates.",
+       "condition": "result.configuration is configuration and result.is_merged is is_merged and result.is_contained_by is is_contained_by"
+      },
+      {
+       "text": "The stack records the given fork refresh, or an empty one when none is given.",
+       "condition": "result.fork_refresh == (fork_refresh or ForkRefresh())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Stack.load",
+     "purpose": "Gets the full live stack of branches from an exported board file, combined with the configuration and git merge detection.",
+     "needs": [
+      {
+       "text": "The board export file exists.",
+       "condition": "board.exists()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is one branch per pull request in the board file, in the same order, named after its head.",
+       "condition": "[b.name for b in result.branches] == [e['head'] for e in json.loads(TextFile(board).read())[BoardKey.PULL_REQUESTS]]"
+      }
+     ],
+     "raises": [
+      "BoardUnavailable: the board file does not exist"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "Stack.from_pull_requests",
+     "purpose": "Gets the full live stack for pull requests already in memory, loading the configuration and fetching the branches they name for git merge detection.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one branch per pull request, in the same order, with the head as its name, the base as its parent and the same number.",
+       "condition": "[(b.name, b.parent, b.pull_request_number) for b in result.branches] == [(p.head, p.base, p.number) for p in pull_requests]"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "Stack.maintained_branches",
+     "purpose": "Lists the branches that can be restacked, promoted and written to (those whose head is on the fork), parents before children.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the dependency-ordered branches with every skipped pull request removed.",
+       "condition": "result == [b for b in self.ordered() if b.skipped_pull_request is None]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Stack.skipped_pull_requests",
+     "purpose": "Lists the pull requests left alone because their head is on another fork or a deleted repository, with the reason for each.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the skipped-pull-request record of every branch that has one, parents before children.",
+       "condition": "result == [b.skipped_pull_request for b in self.ordered() if b.skipped_pull_request is not None]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Stack.needs_resolution",
+     "purpose": "Says whether a branch is held back from promotion until its conflicts are resolved.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is True exactly when the branch carries the configured needs-resolution label.",
+       "condition": "result == (self.configuration.needs_resolution_label in branch.labels)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Stack.has_landed_upstream",
+     "purpose": "Says whether any branch, tracked by a pull request or not, already has its commits in the upstream base.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The upstream base itself always counts as landed.",
+       "condition": "branch_name != self.configuration.upstream_base or result is True"
+      },
+      {
+       "text": "Any other branch counts as landed exactly when the stack's merged predicate says so.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "Stack.tracks",
+     "purpose": "Says whether some open pull request on the board has the given branch as its head.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is True exactly when a branch of the stack has that name.",
+       "condition": "result == (branch_name in [b.name for b in self.branches])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Stack.effective_parent",
+     "purpose": "Finds which branch a child should now build on and what happened to its named parent: still tracked, landed upstream, merged into another branch, or gone.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A parent that is the upstream base is returned as it is, marked tracked.",
+       "condition": "branch.parent != self.configuration.upstream_base or result == EffectiveParent(branch.parent, ParentSituation.TRACKED)"
+      },
+      {
+       "text": "A landed parent is replaced by the upstream base, a parent held by another branch is replaced by that open branch, and a tracked or gone parent is kept.",
+       "condition": "result.branch == self.configuration.upstream_base if result.situation is ParentSituation.LANDED else (not self.tracks(branch.parent) and self.tracks(result.branch)) if result.situation is ParentSituation.IN_ANOTHER_BRANCH else result.branch == branch.parent"
+      },
+      {
+       "text": "A parent is reported gone only when it is neither the upstream base nor tracked by any pull request.",
+       "condition": "result.situation is not ParentSituation.GONE or (branch.parent != self.configuration.upstream_base and not self.tracks(branch.parent))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "Stack.carrier_of",
+     "purpose": "Finds another open branch, not stacked on this one, that contains the commits of this branch's missing parent.",
+     "needs": [
+      {
+       "text": "The branch's parent is not the head of any branch in the stack.",
+       "condition": "not self.tracks(branch.parent)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A returned name is a tracked branch that is neither the branch itself nor one stacked on it.",
+       "condition": "result is None or (self.tracks(result) and result != branch.name and result not in [b.name for b in self.branches_stacked_on(branch.name)])"
+      },
+      {
+       "text": "It is the first such branch in dependency order that contains the parent's commits, or None when no branch does.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "Stack.ordered",
+     "purpose": "Sorts the stack's branches topologically so every parent comes before its children.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every branch name in the stack appears exactly once.",
+       "condition": "sorted(b.name for b in result) == sorted({b.name for b in self.branches})"
+      },
+      {
+       "text": "When the parent links form no cycle, no branch comes before its parent.",
+       "condition": "all(b.parent not in [later.name for later in result[i + 1:]] for i, b in enumerate(result))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Stack.ordered.<locals>.visit",
+     "purpose": "Internal helper of the topological sort that appends a branch to the ordered list after first appending its not-yet-visited ancestors.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The branch's name is marked as seen, and a branch whose name was already seen is not appended again.",
+       "condition": ""
+      },
+      {
+       "text": "A newly visited branch is appended after its parent chain, as far as that chain is in the stack and forms no cycle.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Stack.branches_stacked_on",
+     "purpose": "Lists all unmerged, maintained descendants of a branch (its children, grandchildren and so on), parents first.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each listed branch is unmerged, is on the fork, and has as its parent either the given branch or a branch listed earlier.",
+       "condition": "all(b.status != BranchStatus.MERGED and b.skipped_pull_request is None and (b.parent == branch_name or b.parent in [a.name for a in result[:i]]) for i, b in enumerate(result))"
+      },
+      {
+       "text": "No unmerged maintained child of the given branch or of a listed branch is left out.",
+       "condition": "all(b in result for b in self.maintained_branches() if b.status != BranchStatus.MERGED and (b.parent == branch_name or b.parent in [r.name for r in result]))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Stack.scoped_to",
+     "purpose": "Narrows the stack to one branch together with the branches beneath it and the branches stacked on top of it.",
+     "needs": [
+      {
+       "text": "The branch name is not the upstream base.",
+       "condition": "branch_name is None or branch_name != self.configuration.upstream_base"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "With no branch name the same stack is returned.",
+       "condition": "branch_name is not None or result is self"
+      },
+      {
+       "text": "The result keeps the named branch and every branch stacked on it, drawn from this stack's branches.",
+       "condition": "branch_name is None or (all(b in self.branches for b in result.branches) and all(b in result.branches for b in self.branches if b.name == branch_name) and all(b in result.branches for b in self.branches_stacked_on(branch_name)))"
+      },
+      {
+       "text": "The tracked parent of every kept branch on the path beneath the named branch is kept too, starting with the named branch's own parent.",
+       "condition": "branch_name is None or all(not self.tracks(b.parent) or b.parent in [x.name for x in result.branches] for b in result.branches if b.name == branch_name)"
+      }
+     ],
+     "raises": [
+      "BaseBranchScopeError: the branch name is the upstream base"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PullRequest.skip_reason",
+      "purpose": "Tells whether a pull request must be left out of maintenance, and why: its head repository was deleted or its head branch lives on another fork.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The reason is 'repository deleted' when there is no head repository, 'on another fork' when the head repository is not the given fork, and None when the head is on the given fork.",
+        "condition": "result == (SkipReason.HEAD_REPOSITORY_DELETED if self.head_repository is None else SkipReason.HEAD_ON_ANOTHER_FORK if self.head_repository != fork.full_name else None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequest.read_board",
+      "purpose": "Loads the list of the fork's pull requests from an exported board.json file.",
+      "needs": [
+       {
+        "text": "The board export file exists.",
+        "condition": "path.exists()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is one pull request per entry under the file's pull_requests key, in the same order, with the same number, head and base.",
+        "condition": "[(p.number, p.head, p.base) for p in result] == [(e['number'], e['head'], e['base']) for e in json.loads(TextFile(path).read())[BoardKey.PULL_REQUESTS]]"
+       }
+      ],
+      "raises": [
+       "BoardUnavailable: the file does not exist",
+       "json.JSONDecodeError: the file is not valid JSON",
+       "KeyError: the file has no pull_requests key",
+       "TypeError: an entry has missing or unknown fields",
+       "ValueError: an entry has an unrecognised check state"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PullRequest.from_board_entry",
+      "purpose": "Turns one pull request dictionary from board.json into a PullRequest object.",
+      "needs": [
+       {
+        "text": "The entry supplies every required PullRequest field.",
+        "condition": "{'number', 'head', 'base', 'draft', 'head_repository'} <= entry.keys()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every field given in the entry, apart from the check state, is carried over unchanged.",
+        "condition": "all(getattr(result, key) == value for key, value in entry.items() if key != 'check_state')"
+       },
+       {
+        "text": "The check state is converted to its CombinedCheckState verdict, defaulting to not reported when the entry has none.",
+        "condition": "isinstance(result.check_state, CombinedCheckState) and result.check_state == CombinedCheckState(entry.get('check_state', CombinedCheckState.NOT_REPORTED))"
+       }
+      ],
+      "raises": [
+       "TypeError: the entry has missing or unknown fields",
+       "ValueError: the check state is not a recognised value"
+      ],
+      "effects": []
+     },
+     {
+      "function": "StackBranch.owner_address",
+      "purpose": "Gives the text to append to a comment to address the Claude session working the pull request, or a note that none is named.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a blank line followed by the session link, or a blank line followed by a note that the description names no session when there is none.",
+        "condition": "result == (f'\\n\\n{self.session}' if self.session else \"\\n\\nThis pull request's description names no session to address.\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StackBranch.checks_failed",
+      "purpose": "Says whether the CI checks on the branch's pull request head have failed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is the failed verdict of the branch's combined check state.",
+        "condition": "result == self.check_state.failed"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StackBranch.from_pull_request",
+      "purpose": "Builds a stack branch node, with its parent, lifecycle status and merge-or-rebase strategy, from one exported pull request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The node is named after the pull request head, has the base as its parent, keeps the pull request number and belongs to the configured fork.",
+        "condition": "(result.name, result.parent, result.pull_request_number, result.repository) == (pull_request.head, pull_request.base, pull_request.number, configuration.fork_repository)"
+       },
+       {
+        "text": "The strategy is rebase when the pull request carries the configured rebase label, and merge otherwise.",
+        "condition": "result.strategy == (IntegrationStrategy.REBASE if configuration.rebase_label in pull_request.labels else IntegrationStrategy.MERGE)"
+       },
+       {
+        "text": "The node carries a skipped-pull-request record exactly when the head is not a branch of the configured fork.",
+        "condition": "(result.skipped_pull_request is None) == (pull_request.skip_reason(configuration.fork_repository) is None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Stack.build",
+      "purpose": "Assembles a stack from pull requests and supplied git predicates, without running git itself, for example in tests.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one branch per pull request, in the same order, with the head as its name and the base as its parent.",
+        "condition": "[(b.name, b.parent) for b in result.branches] == [(p.head, p.base) for p in pull_requests]"
+       },
+       {
+        "text": "The stack keeps the given configuration and merged and containment predicates.",
+        "condition": "result.configuration is configuration and result.is_merged is is_merged and result.is_contained_by is is_contained_by"
+       },
+       {
+        "text": "The stack records the given fork refresh, or an empty one when none is given.",
+        "condition": "result.fork_refresh == (fork_refresh or ForkRefresh())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Stack.load",
+      "purpose": "Gets the full live stack of branches from an exported board file, combined with the configuration and git merge detection.",
+      "needs": [
+       {
+        "text": "The board export file exists.",
+        "condition": "board.exists()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is one branch per pull request in the board file, in the same order, named after its head.",
+        "condition": "[b.name for b in result.branches] == [e['head'] for e in json.loads(TextFile(board).read())[BoardKey.PULL_REQUESTS]]"
+       }
+      ],
+      "raises": [
+       "BoardUnavailable: the board file does not exist"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "Stack.from_pull_requests",
+      "purpose": "Gets the full live stack for pull requests already in memory, loading the configuration and fetching the branches they name for git merge detection.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one branch per pull request, in the same order, with the head as its name, the base as its parent and the same number.",
+        "condition": "[(b.name, b.parent, b.pull_request_number) for b in result.branches] == [(p.head, p.base, p.number) for p in pull_requests]"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "Stack.maintained_branches",
+      "purpose": "Lists the branches that can be restacked, promoted and written to (those whose head is on the fork), parents before children.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the dependency-ordered branches with every skipped pull request removed.",
+        "condition": "result == [b for b in self.ordered() if b.skipped_pull_request is None]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Stack.skipped_pull_requests",
+      "purpose": "Lists the pull requests left alone because their head is on another fork or a deleted repository, with the reason for each.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the skipped-pull-request record of every branch that has one, parents before children.",
+        "condition": "result == [b.skipped_pull_request for b in self.ordered() if b.skipped_pull_request is not None]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Stack.needs_resolution",
+      "purpose": "Says whether a branch is held back from promotion until its conflicts are resolved.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is True exactly when the branch carries the configured needs-resolution label.",
+        "condition": "result == (self.configuration.needs_resolution_label in branch.labels)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Stack.has_landed_upstream",
+      "purpose": "Says whether any branch, tracked by a pull request or not, already has its commits in the upstream base.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The upstream base itself always counts as landed.",
+        "condition": "branch_name != self.configuration.upstream_base or result is True"
+       },
+       {
+        "text": "Any other branch counts as landed exactly when the stack's merged predicate says so.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "Stack.tracks",
+      "purpose": "Says whether some open pull request on the board has the given branch as its head.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is True exactly when a branch of the stack has that name.",
+        "condition": "result == (branch_name in [b.name for b in self.branches])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Stack.effective_parent",
+      "purpose": "Finds which branch a child should now build on and what happened to its named parent: still tracked, landed upstream, merged into another branch, or gone.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A parent that is the upstream base is returned as it is, marked tracked.",
+        "condition": "branch.parent != self.configuration.upstream_base or result == EffectiveParent(branch.parent, ParentSituation.TRACKED)"
+       },
+       {
+        "text": "A landed parent is replaced by the upstream base, a parent held by another branch is replaced by that open branch, and a tracked or gone parent is kept.",
+        "condition": "result.branch == self.configuration.upstream_base if result.situation is ParentSituation.LANDED else (not self.tracks(branch.parent) and self.tracks(result.branch)) if result.situation is ParentSituation.IN_ANOTHER_BRANCH else result.branch == branch.parent"
+       },
+       {
+        "text": "A parent is reported gone only when it is neither the upstream base nor tracked by any pull request.",
+        "condition": "result.situation is not ParentSituation.GONE or (branch.parent != self.configuration.upstream_base and not self.tracks(branch.parent))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "Stack.carrier_of",
+      "purpose": "Finds another open branch, not stacked on this one, that contains the commits of this branch's missing parent.",
+      "needs": [
+       {
+        "text": "The branch's parent is not the head of any branch in the stack.",
+        "condition": "not self.tracks(branch.parent)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A returned name is a tracked branch that is neither the branch itself nor one stacked on it.",
+        "condition": "result is None or (self.tracks(result) and result != branch.name and result not in [b.name for b in self.branches_stacked_on(branch.name)])"
+       },
+       {
+        "text": "It is the first such branch in dependency order that contains the parent's commits, or None when no branch does.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "Stack.ordered",
+      "purpose": "Sorts the stack's branches topologically so every parent comes before its children.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every branch name in the stack appears exactly once.",
+        "condition": "sorted(b.name for b in result) == sorted({b.name for b in self.branches})"
+       },
+       {
+        "text": "When the parent links form no cycle, no branch comes before its parent.",
+        "condition": "all(b.parent not in [later.name for later in result[i + 1:]] for i, b in enumerate(result))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Stack.ordered.<locals>.visit",
+      "purpose": "Internal helper of the topological sort that appends a branch to the ordered list after first appending its not-yet-visited ancestors.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The branch's name is marked as seen, and a branch whose name was already seen is not appended again.",
+        "condition": ""
+       },
+       {
+        "text": "A newly visited branch is appended after its parent chain, as far as that chain is in the stack and forms no cycle.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Stack.branches_stacked_on",
+      "purpose": "Lists all unmerged, maintained descendants of a branch (its children, grandchildren and so on), parents first.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each listed branch is unmerged, is on the fork, and has as its parent either the given branch or a branch listed earlier.",
+        "condition": "all(b.status != BranchStatus.MERGED and b.skipped_pull_request is None and (b.parent == branch_name or b.parent in [a.name for a in result[:i]]) for i, b in enumerate(result))"
+       },
+       {
+        "text": "No unmerged maintained child of the given branch or of a listed branch is left out.",
+        "condition": "all(b in result for b in self.maintained_branches() if b.status != BranchStatus.MERGED and (b.parent == branch_name or b.parent in [r.name for r in result]))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Stack.scoped_to",
+      "purpose": "Narrows the stack to one branch together with the branches beneath it and the branches stacked on top of it.",
+      "needs": [
+       {
+        "text": "The branch name is not the upstream base.",
+        "condition": "branch_name is None or branch_name != self.configuration.upstream_base"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "With no branch name the same stack is returned.",
+        "condition": "branch_name is not None or result is self"
+       },
+       {
+        "text": "The result keeps the named branch and every branch stacked on it, drawn from this stack's branches.",
+        "condition": "branch_name is None or (all(b in self.branches for b in result.branches) and all(b in result.branches for b in self.branches if b.name == branch_name) and all(b in result.branches for b in self.branches_stacked_on(branch_name)))"
+       },
+       {
+        "text": "The tracked parent of every kept branch on the path beneath the named branch is kept too, starting with the named branch's own parent.",
+        "condition": "branch_name is None or all(not self.tracks(b.parent) or b.parent in [x.name for x in result.branches] for b in result.branches if b.name == branch_name)"
+       }
+      ],
+      "raises": [
+       "BaseBranchScopeError: the branch name is the upstream base"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 58.6
+}

@@ -1,0 +1,198 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 7022,
+  "duration_api_ms": 6976,
+  "total_cost_usd": 0.020739099999999996,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2378,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1094,
+   "output_tokens_details": {
+    "thinking_tokens": 355
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2378,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1094,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2378,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2378
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"NewLabel.method\",\"purpose\":\"Gives the HTTP verb, POST, used to create (define) a new label on a GitHub repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The method is POST, which creates a new label.\",\"condition\":\"result == HttpMethod.POST\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NewLabel.path\",\"purpose\":\"Gives the API endpoint path to which a request creating a new label in the repository is sent.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the labels path of the repository this write targets, not the labels of a particular issue or pull request.\",\"condition\":\"result == self.repository.labels_path\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NewLabel.to_json\",\"purpose\":\"Builds the JSON request body for creating a label, holding the label's fields such as its name and description.\",\"needs\":[],\"outcomes\":[{\"text\":\"The body is exactly the JSON form of the label being defined.\",\"condition\":\"result == self.label.to_json()\"},{\"text\":\"The label's fields are at the top level of the body rather than nested under a 'label' key.\",\"condition\":\"result.get(\\\"name\\\") == self.label.name and \\\"label\\\" not in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LabelReplacement.method\",\"purpose\":\"Gives the HTTP verb, PUT, used to replace all the labels on an issue or pull request with a new set.\",\"needs\":[],\"outcomes\":[{\"text\":\"The method is PUT, so the labels sent replace the existing ones instead of being added to them.\",\"condition\":\"result == HttpMethod.PUT\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LabelReplacement.path\",\"purpose\":\"Gives the API endpoint path for setting the labels of one particular issue or pull request, identified by its number.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the repository's issue labels path for this issue or pull request number.\",\"condition\":\"result == self.repository.issue_labels_path(self.number)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "NewLabel.method",
+     "purpose": "Gives the HTTP verb, POST, used to create (define) a new label on a GitHub repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The method is POST, which creates a new label.",
+       "condition": "result == HttpMethod.POST"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NewLabel.path",
+     "purpose": "Gives the API endpoint path to which a request creating a new label in the repository is sent.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the labels path of the repository this write targets, not the labels of a particular issue or pull request.",
+       "condition": "result == self.repository.labels_path"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NewLabel.to_json",
+     "purpose": "Builds the JSON request body for creating a label, holding the label's fields such as its name and description.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The body is exactly the JSON form of the label being defined.",
+       "condition": "result == self.label.to_json()"
+      },
+      {
+       "text": "The label's fields are at the top level of the body rather than nested under a 'label' key.",
+       "condition": "result.get(\"name\") == self.label.name and \"label\" not in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LabelReplacement.method",
+     "purpose": "Gives the HTTP verb, PUT, used to replace all the labels on an issue or pull request with a new set.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The method is PUT, so the labels sent replace the existing ones instead of being added to them.",
+       "condition": "result == HttpMethod.PUT"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LabelReplacement.path",
+     "purpose": "Gives the API endpoint path for setting the labels of one particular issue or pull request, identified by its number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the repository's issue labels path for this issue or pull request number.",
+       "condition": "result == self.repository.issue_labels_path(self.number)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "NewLabel.method",
+      "purpose": "Gives the HTTP verb, POST, used to create (define) a new label on a GitHub repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The method is POST, which creates a new label.",
+        "condition": "result == HttpMethod.POST"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NewLabel.path",
+      "purpose": "Gives the API endpoint path to which a request creating a new label in the repository is sent.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the labels path of the repository this write targets, not the labels of a particular issue or pull request.",
+        "condition": "result == self.repository.labels_path"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NewLabel.to_json",
+      "purpose": "Builds the JSON request body for creating a label, holding the label's fields such as its name and description.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The body is exactly the JSON form of the label being defined.",
+        "condition": "result == self.label.to_json()"
+       },
+       {
+        "text": "The label's fields are at the top level of the body rather than nested under a 'label' key.",
+        "condition": "result.get(\"name\") == self.label.name and \"label\" not in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LabelReplacement.method",
+      "purpose": "Gives the HTTP verb, PUT, used to replace all the labels on an issue or pull request with a new set.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The method is PUT, so the labels sent replace the existing ones instead of being added to them.",
+        "condition": "result == HttpMethod.PUT"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LabelReplacement.path",
+      "purpose": "Gives the API endpoint path for setting the labels of one particular issue or pull request, identified by its number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the repository's issue labels path for this issue or pull request number.",
+        "condition": "result == self.repository.issue_labels_path(self.number)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.6
+}

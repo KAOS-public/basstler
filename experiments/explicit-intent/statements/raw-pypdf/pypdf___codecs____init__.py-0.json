@@ -1,0 +1,152 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 9273,
+  "duration_api_ms": 9194,
+  "total_cost_usd": 0.036314,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5395,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 1473,
+   "output_tokens_details": {
+    "thinking_tokens": 760
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5395,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1473,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 5395,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5395
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"fill_from_encoding\",\"purpose\":\"Builds a 256-entry byte-to-character decoding table for a named Python codec, using the character with the same code point for any byte the codec cannot decode.\",\"needs\":[],\"outcomes\":[{\"text\":\"The table has exactly 256 entries, one for each byte value from 0 to 255.\",\"condition\":\"len(result) == 256\"},{\"text\":\"Entry x is byte x decoded with the codec enc, or chr(x) if that byte cannot be decoded.\",\"condition\":\"all(result[x] == (bytes((x,)).decode(enc, 'ignore') or chr(x)) for x in range(256))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"rev_encoding\",\"purpose\":\"Inverts a byte-to-character decoding table into a character-to-byte-value lookup for encoding text, leaving out unused positions marked with the NUL character.\",\"needs\":[{\"text\":\"The table has at least 256 entries; only the first 256 are used.\",\"condition\":\"len(enc) >= 256\"},{\"text\":\"No character other than NUL appears more than once among the first 256 entries.\",\"condition\":\"len([c for c in enc[:256] if c != '\\\\x00']) == len({c for c in enc[:256] if c != '\\\\x00'})\"}],\"outcomes\":[{\"text\":\"Each non-NUL character among the first 256 entries maps to its position in the table.\",\"condition\":\"all(result[enc[i]] == i for i in range(256) if enc[i] != '\\\\x00')\"},{\"text\":\"The keys are exactly the non-NUL characters among the first 256 entries, so NUL is never a key.\",\"condition\":\"set(result) == {c for c in enc[:256] if c != '\\\\x00'}\"}],\"raises\":[\"AssertionError: when a non-NUL character appears twice in the first 256 entries (not checked if Python runs with -O, where the later position wins)\",\"IndexError: when the table has fewer than 256 entries and no duplicate is hit first\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "fill_from_encoding",
+     "purpose": "Builds a 256-entry byte-to-character decoding table for a named Python codec, using the character with the same code point for any byte the codec cannot decode.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The table has exactly 256 entries, one for each byte value from 0 to 255.",
+       "condition": "len(result) == 256"
+      },
+      {
+       "text": "Entry x is byte x decoded with the codec enc, or chr(x) if that byte cannot be decoded.",
+       "condition": "all(result[x] == (bytes((x,)).decode(enc, 'ignore') or chr(x)) for x in range(256))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "rev_encoding",
+     "purpose": "Inverts a byte-to-character decoding table into a character-to-byte-value lookup for encoding text, leaving out unused positions marked with the NUL character.",
+     "needs": [
+      {
+       "text": "The table has at least 256 entries; only the first 256 are used.",
+       "condition": "len(enc) >= 256"
+      },
+      {
+       "text": "No character other than NUL appears more than once among the first 256 entries.",
+       "condition": "len([c for c in enc[:256] if c != '\\x00']) == len({c for c in enc[:256] if c != '\\x00'})"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Each non-NUL character among the first 256 entries maps to its position in the table.",
+       "condition": "all(result[enc[i]] == i for i in range(256) if enc[i] != '\\x00')"
+      },
+      {
+       "text": "The keys are exactly the non-NUL characters among the first 256 entries, so NUL is never a key.",
+       "condition": "set(result) == {c for c in enc[:256] if c != '\\x00'}"
+      }
+     ],
+     "raises": [
+      "AssertionError: when a non-NUL character appears twice in the first 256 entries (not checked if Python runs with -O, where the later position wins)",
+      "IndexError: when the table has fewer than 256 entries and no duplicate is hit first"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "fill_from_encoding",
+      "purpose": "Builds a 256-entry byte-to-character decoding table for a named Python codec, using the character with the same code point for any byte the codec cannot decode.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The table has exactly 256 entries, one for each byte value from 0 to 255.",
+        "condition": "len(result) == 256"
+       },
+       {
+        "text": "Entry x is byte x decoded with the codec enc, or chr(x) if that byte cannot be decoded.",
+        "condition": "all(result[x] == (bytes((x,)).decode(enc, 'ignore') or chr(x)) for x in range(256))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "rev_encoding",
+      "purpose": "Inverts a byte-to-character decoding table into a character-to-byte-value lookup for encoding text, leaving out unused positions marked with the NUL character.",
+      "needs": [
+       {
+        "text": "The table has at least 256 entries; only the first 256 are used.",
+        "condition": "len(enc) >= 256"
+       },
+       {
+        "text": "No character other than NUL appears more than once among the first 256 entries.",
+        "condition": "len([c for c in enc[:256] if c != '\\x00']) == len({c for c in enc[:256] if c != '\\x00'})"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Each non-NUL character among the first 256 entries maps to its position in the table.",
+        "condition": "all(result[enc[i]] == i for i in range(256) if enc[i] != '\\x00')"
+       },
+       {
+        "text": "The keys are exactly the non-NUL characters among the first 256 entries, so NUL is never a key.",
+        "condition": "set(result) == {c for c in enc[:256] if c != '\\x00'}"
+       }
+      ],
+      "raises": [
+       "AssertionError: when a non-NUL character appears twice in the first 256 entries (not checked if Python runs with -O, where the later position wins)",
+       "IndexError: when the table has fewer than 256 entries and no duplicate is hit first"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 9.9
+}

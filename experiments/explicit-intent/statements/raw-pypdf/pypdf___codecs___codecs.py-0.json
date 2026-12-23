@@ -1,0 +1,212 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 21240,
+  "duration_api_ms": 21186,
+  "total_cost_usd": 0.064024,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8515,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 2996,
+   "output_tokens_details": {
+    "thinking_tokens": 2056
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8515,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2996,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 8515,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8515
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Codec.encode\",\"purpose\":\"Defines the interface that every codec must implement to turn raw bytes into encoded (for example compressed) bytes; this base method does no encoding itself.\",\"needs\":[],\"outcomes\":[{\"text\":\"A concrete subclass is expected to return the encoded form of data; the abstract body itself returns None.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Codec.decode\",\"purpose\":\"Defines the interface that every codec must implement to turn encoded (for example compressed) bytes back into the original bytes; this base method does no decoding itself.\",\"needs\":[],\"outcomes\":[{\"text\":\"A concrete subclass is expected to return the decoded form of data; the abstract body itself returns None.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LzwCodec.encode\",\"purpose\":\"Compresses bytes with LZW (Lempel-Ziv-Welch) in the format used by PDF streams (LZWDecode filter).\",\"needs\":[],\"outcomes\":[{\"text\":\"LZW-decoding the result gives back exactly the input data.\",\"condition\":\"LzwCodec(max_output_length=len(data)).decode(result) == data\"},{\"text\":\"The result begins with the 9-bit clear-table code (256).\",\"condition\":\"len(result) >= 2 and result[0] == 0x80 and result[1] < 0x80\"},{\"text\":\"The last code in the result is the end-of-data marker (257), followed only by zero padding bits.\",\"condition\":\"(int.from_bytes(result, 'big') // (int.from_bytes(result, 'big') & -int.from_bytes(result, 'big'))) & 511 == 257\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"LzwCodec.decode\",\"purpose\":\"Decompresses LZW (Lempel-Ziv-Welch) data as found in PDF streams (LZWDecode filter), with a cap on the decompressed size.\",\"needs\":[],\"outcomes\":[{\"text\":\"The decompressed output is no longer than the codec's max_output_length.\",\"condition\":\"len(result) <= self.max_output_length\"},{\"text\":\"Empty input gives empty output.\",\"condition\":\"len(data) > 0 or result == b''\"},{\"text\":\"Decoding stops at the end-of-data code, or when the input runs out, so truncated input returns what was decoded up to that point without an error.\",\"condition\":\"\"}],\"raises\":[\"LimitReachedError: when the decompressed output grows beyond self.max_output_length\",\"IndexError: when the data is malformed, such as a code not yet in the table arriving with no usable previous code\"],\"effects\":[\"changes its object\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Codec.encode",
+     "purpose": "Defines the interface that every codec must implement to turn raw bytes into encoded (for example compressed) bytes; this base method does no encoding itself.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A concrete subclass is expected to return the encoded form of data; the abstract body itself returns None.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Codec.decode",
+     "purpose": "Defines the interface that every codec must implement to turn encoded (for example compressed) bytes back into the original bytes; this base method does no decoding itself.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A concrete subclass is expected to return the decoded form of data; the abstract body itself returns None.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LzwCodec.encode",
+     "purpose": "Compresses bytes with LZW (Lempel-Ziv-Welch) in the format used by PDF streams (LZWDecode filter).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "LZW-decoding the result gives back exactly the input data.",
+       "condition": "LzwCodec(max_output_length=len(data)).decode(result) == data"
+      },
+      {
+       "text": "The result begins with the 9-bit clear-table code (256).",
+       "condition": "len(result) >= 2 and result[0] == 0x80 and result[1] < 0x80"
+      },
+      {
+       "text": "The last code in the result is the end-of-data marker (257), followed only by zero padding bits.",
+       "condition": "(int.from_bytes(result, 'big') // (int.from_bytes(result, 'big') & -int.from_bytes(result, 'big'))) & 511 == 257"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "LzwCodec.decode",
+     "purpose": "Decompresses LZW (Lempel-Ziv-Welch) data as found in PDF streams (LZWDecode filter), with a cap on the decompressed size.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The decompressed output is no longer than the codec's max_output_length.",
+       "condition": "len(result) <= self.max_output_length"
+      },
+      {
+       "text": "Empty input gives empty output.",
+       "condition": "len(data) > 0 or result == b''"
+      },
+      {
+       "text": "Decoding stops at the end-of-data code, or when the input runs out, so truncated input returns what was decoded up to that point without an error.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "LimitReachedError: when the decompressed output grows beyond self.max_output_length",
+      "IndexError: when the data is malformed, such as a code not yet in the table arriving with no usable previous code"
+     ],
+     "effects": [
+      "changes its object",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Codec.encode",
+      "purpose": "Defines the interface that every codec must implement to turn raw bytes into encoded (for example compressed) bytes; this base method does no encoding itself.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A concrete subclass is expected to return the encoded form of data; the abstract body itself returns None.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Codec.decode",
+      "purpose": "Defines the interface that every codec must implement to turn encoded (for example compressed) bytes back into the original bytes; this base method does no decoding itself.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A concrete subclass is expected to return the decoded form of data; the abstract body itself returns None.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LzwCodec.encode",
+      "purpose": "Compresses bytes with LZW (Lempel-Ziv-Welch) in the format used by PDF streams (LZWDecode filter).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "LZW-decoding the result gives back exactly the input data.",
+        "condition": "LzwCodec(max_output_length=len(data)).decode(result) == data"
+       },
+       {
+        "text": "The result begins with the 9-bit clear-table code (256).",
+        "condition": "len(result) >= 2 and result[0] == 0x80 and result[1] < 0x80"
+       },
+       {
+        "text": "The last code in the result is the end-of-data marker (257), followed only by zero padding bits.",
+        "condition": "(int.from_bytes(result, 'big') // (int.from_bytes(result, 'big') & -int.from_bytes(result, 'big'))) & 511 == 257"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "LzwCodec.decode",
+      "purpose": "Decompresses LZW (Lempel-Ziv-Welch) data as found in PDF streams (LZWDecode filter), with a cap on the decompressed size.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The decompressed output is no longer than the codec's max_output_length.",
+        "condition": "len(result) <= self.max_output_length"
+       },
+       {
+        "text": "Empty input gives empty output.",
+        "condition": "len(data) > 0 or result == b''"
+       },
+       {
+        "text": "Decoding stops at the end-of-data code, or when the input runs out, so truncated input returns what was decoded up to that point without an error.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "LimitReachedError: when the decompressed output grows beyond self.max_output_length",
+       "IndexError: when the data is malformed, such as a code not yet in the table arriving with no usable previous code"
+      ],
+      "effects": [
+       "changes its object",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 21.9
+}

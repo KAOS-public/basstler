@@ -1,0 +1,646 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 48268,
+  "duration_api_ms": 48203,
+  "total_cost_usd": 0.1092991,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7043,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 8084,
+   "output_tokens_details": {
+    "thinking_tokens": 4203
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7043,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 8084,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7043,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7043
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"UnreadableDependencyDeclarationError.exit_code\",\"purpose\":\"Gives the exit status a command should end with when a dependency declaration cannot be read.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is DependencyExitCode.UNREADABLE_DECLARATION, a non-zero code distinct from success.\",\"condition\":\"result == DependencyExitCode.UNREADABLE_DECLARATION and result != DependencyExitCode.SUCCESS\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Dependency.distribution_name\",\"purpose\":\"Extracts the bare package name from a requirement specifier, dropping version bounds, extras and environment markers.\",\"needs\":[],\"outcomes\":[{\"text\":\"The name is the specifier up to its first space, version operator, semicolon or opening bracket, with surrounding whitespace stripped.\",\"condition\":\"result == re.split(r'[<>=!~;\\\\[ ]', self.specifier, maxsplit=1)[0].strip()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Dependency.is_basstler_distribution\",\"purpose\":\"Tells whether a requirement is for basstler itself or one of its sibling basstler- packages.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when the distribution name, ignoring case, is 'basstler' or starts with 'basstler-'.\",\"condition\":\"result == (self.distribution_name.lower() + '-').startswith('basstler-')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Dependency.is_missing\",\"purpose\":\"Checks whether the package a requirement names is not installed in the current Python environment, ignoring its version.\",\"needs\":[{\"text\":\"The specifier names a distribution, so the extracted name is not empty.\",\"condition\":\"self.distribution_name != ''\"}],\"outcomes\":[{\"text\":\"True exactly when no installed distribution has that name under PEP 503 normalisation; version bounds are not checked.\",\"condition\":\"result == (not any(re.sub(r'[-_.]+', '-', installed.metadata['Name'] or '').lower() == re.sub(r'[-_.]+', '-', self.distribution_name).lower() for installed in distributions()))\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"RequirementSource.requirements\",\"purpose\":\"Lists everything an environment needs to run a package: the package itself, followed by its dependencies, as defined by each kind of source.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a non-empty tuple of Dependency objects, since it always includes the package itself.\",\"condition\":\"isinstance(result, tuple) and len(result) > 0 and all(isinstance(requirement, Dependency) for requirement in result)\"},{\"text\":\"The package itself comes first and its dependencies follow.\",\"condition\":\"\"}],\"raises\":[\"UnreadableDependencyDeclarationError: when an implementation reading a declaration file cannot find it\",\"MalformedDependencyDeclarationError: when an implementation reads a declaration that is not valid TOML\"],\"effects\":[\"reads files\"]},{\"function\":\"RequirementSource.missing\",\"purpose\":\"Finds which of a package's requirements are not installed in the current environment.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds exactly the requirements of this source that are not installed, in the order the source lists them.\",\"condition\":\"result == tuple(requirement for requirement in self.requirements() if requirement.is_missing)\"}],\"raises\":[\"UnreadableDependencyDeclarationError: when a declaration file the source reads is absent\",\"MalformedDependencyDeclarationError: when a declaration file the source reads is not valid TOML\"],\"effects\":[\"reads files\"]},{\"function\":\"RequirementSource.for_this_package\",\"purpose\":\"Picks where to read basstler's own requirements from: the source checkout if running from one, otherwise the installed package metadata.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a WorkspaceDeclaration of the source tree when the meta-package's metadata file exists, else an InstalledDistribution named 'basstler'.\",\"condition\":\"result == (WorkspaceDeclaration(PackageLocation.SOURCE_TREE.value) if PackageLocation.META_PACKAGE_METADATA.value.is_file() else InstalledDistribution('basstler'))\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"InstalledDistribution.requirements\",\"purpose\":\"Lists an installed package and the non-optional requirements its metadata states, following basstler sibling packages into their own requirements.\",\"needs\":[],\"outcomes\":[{\"text\":\"The distribution itself comes first and no requirement appears twice.\",\"condition\":\"result[0] == Dependency(self.name) and len(set(result)) == len(result)\"},{\"text\":\"Every requirement stated without an extra is included; a basstler one appears by its bare name, without version bounds.\",\"condition\":\"all((Dependency(Dependency(specifier).distribution_name) if Dependency(specifier).is_basstler_distribution else Dependency(specifier)) in result for installed in list(distributions(name=self.name))[:1] for specifier in installed.requires or [] if RequirementMarker.EXTRA not in specifier)\"},{\"text\":\"A distribution that is not installed yields only itself.\",\"condition\":\"next(iter(distributions(name=self.name)), None) is not None or result == (Dependency(self.name),)\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"DependencyDeclaration.project\",\"purpose\":\"Reads the name of the package a pyproject.toml declares, as a requirement.\",\"needs\":[{\"text\":\"The pyproject.toml has a [project] table with a name.\",\"condition\":\"'name' in tomllib.loads(self.path.read_text(encoding='utf-8')).get('project', {})\"}],\"outcomes\":[{\"text\":\"The requirement's specifier is the file's [project] name.\",\"condition\":\"result == Dependency(tomllib.loads(self.path.read_text(encoding='utf-8'))['project']['name'])\"}],\"raises\":[\"UnreadableDependencyDeclarationError: when the file is absent\",\"MalformedDependencyDeclarationError: when the file is not valid TOML\",\"KeyError: when there is no [project] table or it has no name\"],\"effects\":[\"reads files\"]},{\"function\":\"DependencyDeclaration.dependencies\",\"purpose\":\"Reads the dependencies a pyproject.toml declares, both under [project] and in the basstler sibling-pins build hook.\",\"needs\":[{\"text\":\"The pyproject.toml has a [project] table.\",\"condition\":\"'project' in tomllib.loads(self.path.read_text(encoding='utf-8'))\"}],\"outcomes\":[{\"text\":\"The result holds the [project] dependencies followed by the sibling-pins hook's, each as written and in declared order.\",\"condition\":\"[dependency.specifier for dependency in result] == [*tomllib.loads(self.path.read_text(encoding='utf-8'))['project'].get('dependencies', []), *tomllib.loads(self.path.read_text(encoding='utf-8')).get('tool', {}).get('hatch', {}).get('metadata', {}).get('hooks', {}).get('basstler-sibling-pins', {}).get('dependencies', [])]\"}],\"raises\":[\"UnreadableDependencyDeclarationError: when the file is absent\",\"MalformedDependencyDeclarationError: when the file is not valid TOML\",\"KeyError: when there is no [project] table\"],\"effects\":[\"reads files\"]},{\"function\":\"DependencyDeclaration.requirements\",\"purpose\":\"Lists the package a pyproject.toml declares together with all its declared dependencies.\",\"needs\":[{\"text\":\"The pyproject.toml has a [project] table with a name.\",\"condition\":\"'name' in tomllib.loads(self.path.read_text(encoding='utf-8')).get('project', {})\"}],\"outcomes\":[{\"text\":\"The package itself comes first, followed by its declared dependencies in order.\",\"condition\":\"result == (self.project(), *self.dependencies())\"}],\"raises\":[\"UnreadableDependencyDeclarationError: when the file is absent\",\"MalformedDependencyDeclarationError: when the file is not valid TOML\",\"KeyError: when there is no [project] table or it has no name\"],\"effects\":[\"reads files\"]},{\"function\":\"WorkspaceDeclaration.requirements\",\"purpose\":\"Lists everything a source checkout needs to run basstler, following dependencies between the workspace's own packages.\",\"needs\":[],\"outcomes\":[{\"text\":\"The basstler distribution comes first and no requirement appears twice.\",\"condition\":\"result[0] == Dependency('basstler') and len(set(result)) == len(result)\"},{\"text\":\"Every dependency declared by the workspace's basstler package is included, a workspace package possibly by its bare name.\",\"condition\":\"all(dependency in result or Dependency(dependency.distribution_name) in result for path in (self.root / WorkspaceLocation.PACKAGES).glob(f'*/{WorkspaceLocation.METADATA}') if DependencyDeclaration(path).project().specifier == 'basstler' for dependency in DependencyDeclaration(path).dependencies())\"}],\"raises\":[\"UnreadableDependencyDeclarationError: when a matched declaration path is not a readable file\",\"MalformedDependencyDeclarationError: when a workspace declaration is not valid TOML\",\"KeyError: when a workspace declaration lacks a [project] table or name\"],\"effects\":[\"reads files\"]},{\"function\":\"WorkspaceDeclaration.reached\",\"purpose\":\"Adds a requirement, and transitively everything a workspace package declares, to a running list without duplicates or endless cycles.\",\"needs\":[{\"text\":\"Any workspace package already in found has been, or is being, expanded, because it is not expanded again.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned tuple matches the found list as extended in place.\",\"condition\":\"result == tuple(found)\"},{\"text\":\"The requirement is now in the list, a workspace package by its bare name and any other as written.\",\"condition\":\"(Dependency(requirement.distribution_name) if requirement.distribution_name in declarations else requirement) in result\"},{\"text\":\"A workspace package newly added is followed by what it declares, transitively.\",\"condition\":\"\"}],\"raises\":[\"UnreadableDependencyDeclarationError: when a declaration that has to be expanded is absent\",\"MalformedDependencyDeclarationError: when such a declaration is not valid TOML\",\"KeyError: when such a declaration has no [project] table\"],\"effects\":[\"reads files\",\"changes an argument\"]},{\"function\":\"main\",\"purpose\":\"Command-line entry point that reports which required packages are not installed, one specifier per line.\",\"needs\":[{\"text\":\"The command-line arguments are only those the command accepts, optionally --declaration with a pyproject.toml path.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"On success each missing requirement's specifier is logged and DependencyExitCode.SUCCESS is returned.\",\"condition\":\"\"},{\"text\":\"If the declaration is absent or not valid TOML, an error is logged and DependencyExitCode.UNREADABLE_DECLARATION is returned instead of raising.\",\"condition\":\"\"}],\"raises\":[\"SystemExit: when the arguments are invalid or help is requested\",\"KeyError: when a declaration lacks a required [project] table or name\"],\"effects\":[\"reads files\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "UnreadableDependencyDeclarationError.exit_code",
+     "purpose": "Gives the exit status a command should end with when a dependency declaration cannot be read.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is DependencyExitCode.UNREADABLE_DECLARATION, a non-zero code distinct from success.",
+       "condition": "result == DependencyExitCode.UNREADABLE_DECLARATION and result != DependencyExitCode.SUCCESS"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Dependency.distribution_name",
+     "purpose": "Extracts the bare package name from a requirement specifier, dropping version bounds, extras and environment markers.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The name is the specifier up to its first space, version operator, semicolon or opening bracket, with surrounding whitespace stripped.",
+       "condition": "result == re.split(r'[<>=!~;\\[ ]', self.specifier, maxsplit=1)[0].strip()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Dependency.is_basstler_distribution",
+     "purpose": "Tells whether a requirement is for basstler itself or one of its sibling basstler- packages.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when the distribution name, ignoring case, is 'basstler' or starts with 'basstler-'.",
+       "condition": "result == (self.distribution_name.lower() + '-').startswith('basstler-')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Dependency.is_missing",
+     "purpose": "Checks whether the package a requirement names is not installed in the current Python environment, ignoring its version.",
+     "needs": [
+      {
+       "text": "The specifier names a distribution, so the extracted name is not empty.",
+       "condition": "self.distribution_name != ''"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "True exactly when no installed distribution has that name under PEP 503 normalisation; version bounds are not checked.",
+       "condition": "result == (not any(re.sub(r'[-_.]+', '-', installed.metadata['Name'] or '').lower() == re.sub(r'[-_.]+', '-', self.distribution_name).lower() for installed in distributions()))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "RequirementSource.requirements",
+     "purpose": "Lists everything an environment needs to run a package: the package itself, followed by its dependencies, as defined by each kind of source.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a non-empty tuple of Dependency objects, since it always includes the package itself.",
+       "condition": "isinstance(result, tuple) and len(result) > 0 and all(isinstance(requirement, Dependency) for requirement in result)"
+      },
+      {
+       "text": "The package itself comes first and its dependencies follow.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UnreadableDependencyDeclarationError: when an implementation reading a declaration file cannot find it",
+      "MalformedDependencyDeclarationError: when an implementation reads a declaration that is not valid TOML"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "RequirementSource.missing",
+     "purpose": "Finds which of a package's requirements are not installed in the current environment.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds exactly the requirements of this source that are not installed, in the order the source lists them.",
+       "condition": "result == tuple(requirement for requirement in self.requirements() if requirement.is_missing)"
+      }
+     ],
+     "raises": [
+      "UnreadableDependencyDeclarationError: when a declaration file the source reads is absent",
+      "MalformedDependencyDeclarationError: when a declaration file the source reads is not valid TOML"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "RequirementSource.for_this_package",
+     "purpose": "Picks where to read basstler's own requirements from: the source checkout if running from one, otherwise the installed package metadata.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a WorkspaceDeclaration of the source tree when the meta-package's metadata file exists, else an InstalledDistribution named 'basstler'.",
+       "condition": "result == (WorkspaceDeclaration(PackageLocation.SOURCE_TREE.value) if PackageLocation.META_PACKAGE_METADATA.value.is_file() else InstalledDistribution('basstler'))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "InstalledDistribution.requirements",
+     "purpose": "Lists an installed package and the non-optional requirements its metadata states, following basstler sibling packages into their own requirements.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The distribution itself comes first and no requirement appears twice.",
+       "condition": "result[0] == Dependency(self.name) and len(set(result)) == len(result)"
+      },
+      {
+       "text": "Every requirement stated without an extra is included; a basstler one appears by its bare name, without version bounds.",
+       "condition": "all((Dependency(Dependency(specifier).distribution_name) if Dependency(specifier).is_basstler_distribution else Dependency(specifier)) in result for installed in list(distributions(name=self.name))[:1] for specifier in installed.requires or [] if RequirementMarker.EXTRA not in specifier)"
+      },
+      {
+       "text": "A distribution that is not installed yields only itself.",
+       "condition": "next(iter(distributions(name=self.name)), None) is not None or result == (Dependency(self.name),)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "DependencyDeclaration.project",
+     "purpose": "Reads the name of the package a pyproject.toml declares, as a requirement.",
+     "needs": [
+      {
+       "text": "The pyproject.toml has a [project] table with a name.",
+       "condition": "'name' in tomllib.loads(self.path.read_text(encoding='utf-8')).get('project', {})"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The requirement's specifier is the file's [project] name.",
+       "condition": "result == Dependency(tomllib.loads(self.path.read_text(encoding='utf-8'))['project']['name'])"
+      }
+     ],
+     "raises": [
+      "UnreadableDependencyDeclarationError: when the file is absent",
+      "MalformedDependencyDeclarationError: when the file is not valid TOML",
+      "KeyError: when there is no [project] table or it has no name"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "DependencyDeclaration.dependencies",
+     "purpose": "Reads the dependencies a pyproject.toml declares, both under [project] and in the basstler sibling-pins build hook.",
+     "needs": [
+      {
+       "text": "The pyproject.toml has a [project] table.",
+       "condition": "'project' in tomllib.loads(self.path.read_text(encoding='utf-8'))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result holds the [project] dependencies followed by the sibling-pins hook's, each as written and in declared order.",
+       "condition": "[dependency.specifier for dependency in result] == [*tomllib.loads(self.path.read_text(encoding='utf-8'))['project'].get('dependencies', []), *tomllib.loads(self.path.read_text(encoding='utf-8')).get('tool', {}).get('hatch', {}).get('metadata', {}).get('hooks', {}).get('basstler-sibling-pins', {}).get('dependencies', [])]"
+      }
+     ],
+     "raises": [
+      "UnreadableDependencyDeclarationError: when the file is absent",
+      "MalformedDependencyDeclarationError: when the file is not valid TOML",
+      "KeyError: when there is no [project] table"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "DependencyDeclaration.requirements",
+     "purpose": "Lists the package a pyproject.toml declares together with all its declared dependencies.",
+     "needs": [
+      {
+       "text": "The pyproject.toml has a [project] table with a name.",
+       "condition": "'name' in tomllib.loads(self.path.read_text(encoding='utf-8')).get('project', {})"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The package itself comes first, followed by its declared dependencies in order.",
+       "condition": "result == (self.project(), *self.dependencies())"
+      }
+     ],
+     "raises": [
+      "UnreadableDependencyDeclarationError: when the file is absent",
+      "MalformedDependencyDeclarationError: when the file is not valid TOML",
+      "KeyError: when there is no [project] table or it has no name"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "WorkspaceDeclaration.requirements",
+     "purpose": "Lists everything a source checkout needs to run basstler, following dependencies between the workspace's own packages.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The basstler distribution comes first and no requirement appears twice.",
+       "condition": "result[0] == Dependency('basstler') and len(set(result)) == len(result)"
+      },
+      {
+       "text": "Every dependency declared by the workspace's basstler package is included, a workspace package possibly by its bare name.",
+       "condition": "all(dependency in result or Dependency(dependency.distribution_name) in result for path in (self.root / WorkspaceLocation.PACKAGES).glob(f'*/{WorkspaceLocation.METADATA}') if DependencyDeclaration(path).project().specifier == 'basstler' for dependency in DependencyDeclaration(path).dependencies())"
+      }
+     ],
+     "raises": [
+      "UnreadableDependencyDeclarationError: when a matched declaration path is not a readable file",
+      "MalformedDependencyDeclarationError: when a workspace declaration is not valid TOML",
+      "KeyError: when a workspace declaration lacks a [project] table or name"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "WorkspaceDeclaration.reached",
+     "purpose": "Adds a requirement, and transitively everything a workspace package declares, to a running list without duplicates or endless cycles.",
+     "needs": [
+      {
+       "text": "Any workspace package already in found has been, or is being, expanded, because it is not expanded again.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned tuple matches the found list as extended in place.",
+       "condition": "result == tuple(found)"
+      },
+      {
+       "text": "The requirement is now in the list, a workspace package by its bare name and any other as written.",
+       "condition": "(Dependency(requirement.distribution_name) if requirement.distribution_name in declarations else requirement) in result"
+      },
+      {
+       "text": "A workspace package newly added is followed by what it declares, transitively.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UnreadableDependencyDeclarationError: when a declaration that has to be expanded is absent",
+      "MalformedDependencyDeclarationError: when such a declaration is not valid TOML",
+      "KeyError: when such a declaration has no [project] table"
+     ],
+     "effects": [
+      "reads files",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "main",
+     "purpose": "Command-line entry point that reports which required packages are not installed, one specifier per line.",
+     "needs": [
+      {
+       "text": "The command-line arguments are only those the command accepts, optionally --declaration with a pyproject.toml path.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "On success each missing requirement's specifier is logged and DependencyExitCode.SUCCESS is returned.",
+       "condition": ""
+      },
+      {
+       "text": "If the declaration is absent or not valid TOML, an error is logged and DependencyExitCode.UNREADABLE_DECLARATION is returned instead of raising.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SystemExit: when the arguments are invalid or help is requested",
+      "KeyError: when a declaration lacks a required [project] table or name"
+     ],
+     "effects": [
+      "reads files",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "UnreadableDependencyDeclarationError.exit_code",
+      "purpose": "Gives the exit status a command should end with when a dependency declaration cannot be read.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is DependencyExitCode.UNREADABLE_DECLARATION, a non-zero code distinct from success.",
+        "condition": "result == DependencyExitCode.UNREADABLE_DECLARATION and result != DependencyExitCode.SUCCESS"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Dependency.distribution_name",
+      "purpose": "Extracts the bare package name from a requirement specifier, dropping version bounds, extras and environment markers.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The name is the specifier up to its first space, version operator, semicolon or opening bracket, with surrounding whitespace stripped.",
+        "condition": "result == re.split(r'[<>=!~;\\[ ]', self.specifier, maxsplit=1)[0].strip()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Dependency.is_basstler_distribution",
+      "purpose": "Tells whether a requirement is for basstler itself or one of its sibling basstler- packages.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when the distribution name, ignoring case, is 'basstler' or starts with 'basstler-'.",
+        "condition": "result == (self.distribution_name.lower() + '-').startswith('basstler-')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Dependency.is_missing",
+      "purpose": "Checks whether the package a requirement names is not installed in the current Python environment, ignoring its version.",
+      "needs": [
+       {
+        "text": "The specifier names a distribution, so the extracted name is not empty.",
+        "condition": "self.distribution_name != ''"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "True exactly when no installed distribution has that name under PEP 503 normalisation; version bounds are not checked.",
+        "condition": "result == (not any(re.sub(r'[-_.]+', '-', installed.metadata['Name'] or '').lower() == re.sub(r'[-_.]+', '-', self.distribution_name).lower() for installed in distributions()))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "RequirementSource.requirements",
+      "purpose": "Lists everything an environment needs to run a package: the package itself, followed by its dependencies, as defined by each kind of source.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a non-empty tuple of Dependency objects, since it always includes the package itself.",
+        "condition": "isinstance(result, tuple) and len(result) > 0 and all(isinstance(requirement, Dependency) for requirement in result)"
+       },
+       {
+        "text": "The package itself comes first and its dependencies follow.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UnreadableDependencyDeclarationError: when an implementation reading a declaration file cannot find it",
+       "MalformedDependencyDeclarationError: when an implementation reads a declaration that is not valid TOML"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "RequirementSource.missing",
+      "purpose": "Finds which of a package's requirements are not installed in the current environment.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds exactly the requirements of this source that are not installed, in the order the source lists them.",
+        "condition": "result == tuple(requirement for requirement in self.requirements() if requirement.is_missing)"
+       }
+      ],
+      "raises": [
+       "UnreadableDependencyDeclarationError: when a declaration file the source reads is absent",
+       "MalformedDependencyDeclarationError: when a declaration file the source reads is not valid TOML"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "RequirementSource.for_this_package",
+      "purpose": "Picks where to read basstler's own requirements from: the source checkout if running from one, otherwise the installed package metadata.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a WorkspaceDeclaration of the source tree when the meta-package's metadata file exists, else an InstalledDistribution named 'basstler'.",
+        "condition": "result == (WorkspaceDeclaration(PackageLocation.SOURCE_TREE.value) if PackageLocation.META_PACKAGE_METADATA.value.is_file() else InstalledDistribution('basstler'))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "InstalledDistribution.requirements",
+      "purpose": "Lists an installed package and the non-optional requirements its metadata states, following basstler sibling packages into their own requirements.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The distribution itself comes first and no requirement appears twice.",
+        "condition": "result[0] == Dependency(self.name) and len(set(result)) == len(result)"
+       },
+       {
+        "text": "Every requirement stated without an extra is included; a basstler one appears by its bare name, without version bounds.",
+        "condition": "all((Dependency(Dependency(specifier).distribution_name) if Dependency(specifier).is_basstler_distribution else Dependency(specifier)) in result for installed in list(distributions(name=self.name))[:1] for specifier in installed.requires or [] if RequirementMarker.EXTRA not in specifier)"
+       },
+       {
+        "text": "A distribution that is not installed yields only itself.",
+        "condition": "next(iter(distributions(name=self.name)), None) is not None or result == (Dependency(self.name),)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "DependencyDeclaration.project",
+      "purpose": "Reads the name of the package a pyproject.toml declares, as a requirement.",
+      "needs": [
+       {
+        "text": "The pyproject.toml has a [project] table with a name.",
+        "condition": "'name' in tomllib.loads(self.path.read_text(encoding='utf-8')).get('project', {})"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The requirement's specifier is the file's [project] name.",
+        "condition": "result == Dependency(tomllib.loads(self.path.read_text(encoding='utf-8'))['project']['name'])"
+       }
+      ],
+      "raises": [
+       "UnreadableDependencyDeclarationError: when the file is absent",
+       "MalformedDependencyDeclarationError: when the file is not valid TOML",
+       "KeyError: when there is no [project] table or it has no name"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "DependencyDeclaration.dependencies",
+      "purpose": "Reads the dependencies a pyproject.toml declares, both under [project] and in the basstler sibling-pins build hook.",
+      "needs": [
+       {
+        "text": "The pyproject.toml has a [project] table.",
+        "condition": "'project' in tomllib.loads(self.path.read_text(encoding='utf-8'))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result holds the [project] dependencies followed by the sibling-pins hook's, each as written and in declared order.",
+        "condition": "[dependency.specifier for dependency in result] == [*tomllib.loads(self.path.read_text(encoding='utf-8'))['project'].get('dependencies', []), *tomllib.loads(self.path.read_text(encoding='utf-8')).get('tool', {}).get('hatch', {}).get('metadata', {}).get('hooks', {}).get('basstler-sibling-pins', {}).get('dependencies', [])]"
+       }
+      ],
+      "raises": [
+       "UnreadableDependencyDeclarationError: when the file is absent",
+       "MalformedDependencyDeclarationError: when the file is not valid TOML",
+       "KeyError: when there is no [project] table"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "DependencyDeclaration.requirements",
+      "purpose": "Lists the package a pyproject.toml declares together with all its declared dependencies.",
+      "needs": [
+       {
+        "text": "The pyproject.toml has a [project] table with a name.",
+        "condition": "'name' in tomllib.loads(self.path.read_text(encoding='utf-8')).get('project', {})"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The package itself comes first, followed by its declared dependencies in order.",
+        "condition": "result == (self.project(), *self.dependencies())"
+       }
+      ],
+      "raises": [
+       "UnreadableDependencyDeclarationError: when the file is absent",
+       "MalformedDependencyDeclarationError: when the file is not valid TOML",
+       "KeyError: when there is no [project] table or it has no name"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "WorkspaceDeclaration.requirements",
+      "purpose": "Lists everything a source checkout needs to run basstler, following dependencies between the workspace's own packages.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The basstler distribution comes first and no requirement appears twice.",
+        "condition": "result[0] == Dependency('basstler') and len(set(result)) == len(result)"
+       },
+       {
+        "text": "Every dependency declared by the workspace's basstler package is included, a workspace package possibly by its bare name.",
+        "condition": "all(dependency in result or Dependency(dependency.distribution_name) in result for path in (self.root / WorkspaceLocation.PACKAGES).glob(f'*/{WorkspaceLocation.METADATA}') if DependencyDeclaration(path).project().specifier == 'basstler' for dependency in DependencyDeclaration(path).dependencies())"
+       }
+      ],
+      "raises": [
+       "UnreadableDependencyDeclarationError: when a matched declaration path is not a readable file",
+       "MalformedDependencyDeclarationError: when a workspace declaration is not valid TOML",
+       "KeyError: when a workspace declaration lacks a [project] table or name"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "WorkspaceDeclaration.reached",
+      "purpose": "Adds a requirement, and transitively everything a workspace package declares, to a running list without duplicates or endless cycles.",
+      "needs": [
+       {
+        "text": "Any workspace package already in found has been, or is being, expanded, because it is not expanded again.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned tuple matches the found list as extended in place.",
+        "condition": "result == tuple(found)"
+       },
+       {
+        "text": "The requirement is now in the list, a workspace package by its bare name and any other as written.",
+        "condition": "(Dependency(requirement.distribution_name) if requirement.distribution_name in declarations else requirement) in result"
+       },
+       {
+        "text": "A workspace package newly added is followed by what it declares, transitively.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UnreadableDependencyDeclarationError: when a declaration that has to be expanded is absent",
+       "MalformedDependencyDeclarationError: when such a declaration is not valid TOML",
+       "KeyError: when such a declaration has no [project] table"
+      ],
+      "effects": [
+       "reads files",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "main",
+      "purpose": "Command-line entry point that reports which required packages are not installed, one specifier per line.",
+      "needs": [
+       {
+        "text": "The command-line arguments are only those the command accepts, optionally --declaration with a pyproject.toml path.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "On success each missing requirement's specifier is logged and DependencyExitCode.SUCCESS is returned.",
+        "condition": ""
+       },
+       {
+        "text": "If the declaration is absent or not valid TOML, an error is logged and DependencyExitCode.UNREADABLE_DECLARATION is returned instead of raising.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SystemExit: when the arguments are invalid or help is requested",
+       "KeyError: when a declaration lacks a required [project] table or name"
+      ],
+      "effects": [
+       "reads files",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 48.8
+}

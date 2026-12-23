@@ -1,0 +1,130 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 7643,
+  "duration_api_ms": 7597,
+  "total_cost_usd": 0.0190351,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2227,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 984,
+   "output_tokens_details": {
+    "thinking_tokens": 577
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2227,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 984,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2227,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2227
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"CommitTree.mentions\",\"purpose\":\"Tells you whether any file in a particular git commit contains a given name or literal string as a whole word.\",\"needs\":[{\"text\":\"The commit names a revision that exists in the checkout that git is run in.\",\"condition\":\"\"},{\"text\":\"The word is a single line, because git grep treats each line of a pattern as a separate alternative.\",\"condition\":\"\\\"\\\\n\\\" not in word\"}],\"outcomes\":[{\"text\":\"The result is True exactly when some line in the files of self.commit contains the word as a whole word, so an occurrence only inside a longer word does not count.\",\"condition\":\"\"},{\"text\":\"The word is matched literally and case-sensitively under git's default settings, not as a regular expression.\",\"condition\":\"\"},{\"text\":\"The files searched are those recorded in self.commit, not the current contents of the working tree.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: when the search itself fails, meaning git grep ends unsuccessfully for a reason other than finding no match, such as an unknown commit.\"],\"effects\":[\"runs a program\",\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "CommitTree.mentions",
+     "purpose": "Tells you whether any file in a particular git commit contains a given name or literal string as a whole word.",
+     "needs": [
+      {
+       "text": "The commit names a revision that exists in the checkout that git is run in.",
+       "condition": ""
+      },
+      {
+       "text": "The word is a single line, because git grep treats each line of a pattern as a separate alternative.",
+       "condition": "\"\\n\" not in word"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is True exactly when some line in the files of self.commit contains the word as a whole word, so an occurrence only inside a longer word does not count.",
+       "condition": ""
+      },
+      {
+       "text": "The word is matched literally and case-sensitively under git's default settings, not as a regular expression.",
+       "condition": ""
+      },
+      {
+       "text": "The files searched are those recorded in self.commit, not the current contents of the working tree.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when the search itself fails, meaning git grep ends unsuccessfully for a reason other than finding no match, such as an unknown commit."
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "CommitTree.mentions",
+      "purpose": "Tells you whether any file in a particular git commit contains a given name or literal string as a whole word.",
+      "needs": [
+       {
+        "text": "The commit names a revision that exists in the checkout that git is run in.",
+        "condition": ""
+       },
+       {
+        "text": "The word is a single line, because git grep treats each line of a pattern as a separate alternative.",
+        "condition": "\"\\n\" not in word"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is True exactly when some line in the files of self.commit contains the word as a whole word, so an occurrence only inside a longer word does not count.",
+        "condition": ""
+       },
+       {
+        "text": "The word is matched literally and case-sensitively under git's default settings, not as a regular expression.",
+        "condition": ""
+       },
+       {
+        "text": "The files searched are those recorded in self.commit, not the current contents of the working tree.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when the search itself fails, meaning git grep ends unsuccessfully for a reason other than finding no match, such as an unknown commit."
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 8.2
+}

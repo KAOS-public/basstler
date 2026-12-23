@@ -1,0 +1,516 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 45056,
+  "duration_api_ms": 44995,
+  "total_cost_usd": 0.12989509999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 14182,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7288,
+   "output_tokens_details": {
+    "thinking_tokens": 4306
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 14182,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7288,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 14182,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 14182
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"TextStringObject.get_encoded_bytes\",\"purpose\":\"Get the raw bytes that represent this PDF text string: the original bytes if known, otherwise a PDFDocEncoding or UTF-16 encoding of the text.\",\"needs\":[],\"outcomes\":[{\"text\":\"If the string was created from bytes, exactly those original bytes are returned.\",\"condition\":\"self._original_bytes is None or result == self._original_bytes\"},{\"text\":\"Without original bytes and when flagged as UTF-16, the text is encoded as UTF-16 with the stored byte order mark and matching byte order, or as UTF-16BE without a mark if no mark is stored.\",\"condition\":\"self._original_bytes is not None or not self.autodetect_utf16 or result == (self.utf16_bom if self.utf16_bom in (codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE) else b'') + self.encode('utf-16le' if self.utf16_bom == codecs.BOM_UTF16_LE else 'utf-16be')\"},{\"text\":\"Without original bytes and not flagged as UTF-16, text that PDFDocEncoding can represent is returned in PDFDocEncoding.\",\"condition\":\"self._original_bytes is not None or self.autodetect_utf16 or not set(self) <= set(_pdfdoc_encoding_rev) or result == bytes(map(_pdfdoc_encoding_rev.get, self))\"}],\"raises\":[\"UnicodeEncodeError: when the text must be encoded as UTF-16 and contains a lone surrogate\"],\"effects\":[]},{\"function\":\"TextStringObject.write_to_stream\",\"purpose\":\"Write this text string to a binary stream as a PDF literal string in parentheses, with special bytes escaped.\",\"needs\":[{\"text\":\"No encryption key is passed, because that parameter has been removed.\",\"condition\":\"encryption_key is None\"}],\"outcomes\":[{\"text\":\"The stream receives '(', then the encoded bytes with every byte other than ASCII letters, digits and space written as a three-digit octal escape, then ')'.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'(' + b''.join(bytes([b]) if bytes([b]).isalnum() or b == 32 else b'\\\\\\\\%03o' % b for b in self.get_encoded_bytes()) + b')')\"}],\"raises\":[\"DeprecationError: when encryption_key is not None\",\"UnicodeEncodeError: when the text must be encoded as UTF-16 and contains a lone surrogate\"],\"effects\":[\"changes an argument\",\"writes output\"]},{\"function\":\"NameObject.clone\",\"purpose\":\"Copy a PDF name object into another PDF writer.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a NameObject with the same name as this one.\",\"condition\":\"isinstance(result, NameObject) and result == self\"},{\"text\":\"If this object has an indirect_reference attribute, the returned copy is referenced in the destination writer.\",\"condition\":\"not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"NameObject.hash_bin\",\"purpose\":\"Get an integer hash of a PDF name, based on its type and text, used to detect modifications.\",\"needs\":[],\"outcomes\":[{\"text\":\"The hash combines the object's class with the name itself.\",\"condition\":\"result == hash((self.__class__, self))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NameObject.write_to_stream\",\"purpose\":\"Write this PDF name to a binary stream in its escaped file syntax.\",\"needs\":[{\"text\":\"No encryption key is passed, because that parameter has been removed.\",\"condition\":\"encryption_key is None\"},{\"text\":\"The name starts with a slash.\",\"condition\":\"self.startswith('/')\"}],\"outcomes\":[{\"text\":\"The stream receives the name with delimiters, whitespace, control and non-ASCII characters written as #XX escapes.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(self.renumber())\"}],\"raises\":[\"DeprecationError: when encryption_key is not None or the name does not start with '/'\",\"IndexError: when the name is empty\",\"UnicodeEncodeError: when the name contains a lone surrogate\"],\"effects\":[\"changes an argument\",\"writes output\"]},{\"function\":\"NameObject.renumber\",\"purpose\":\"Escape a PDF name into the bytes to put in a PDF file, replacing special and non-ASCII characters with #XX hex codes.\",\"needs\":[{\"text\":\"The name starts with a slash.\",\"condition\":\"self.startswith('/')\"}],\"outcomes\":[{\"text\":\"The result keeps the leading slash and contains only printable ASCII, with no whitespace and no further delimiter characters.\",\"condition\":\"result.startswith(b'/') and set(result).issubset(range(33, 127)) and set(result[1:]).isdisjoint(b'()<>[]{}/%')\"},{\"text\":\"Decoding the #XX escapes gives back the UTF-8 bytes of the name.\",\"condition\":\"NameObject.unnumber(result) == self.encode('utf-8')\"}],\"raises\":[\"DeprecationError: when the name does not start with '/'\",\"IndexError: when the name is empty\",\"UnicodeEncodeError: when the name contains a lone surrogate\"],\"effects\":[]},{\"function\":\"NameObject.surfix\",\"purpose\":\"Removed misspelled alias of NameObject.prefix that only raises an error telling callers to use prefix.\",\"needs\":[],\"outcomes\":[{\"text\":\"It never returns normally; use NameObject.prefix instead.\",\"condition\":\"False\"}],\"raises\":[\"DeprecationError: on every access\"],\"effects\":[]},{\"function\":\"NameObject.unnumber\",\"purpose\":\"Decode the #XX hex escapes in the raw bytes of a PDF name.\",\"needs\":[],\"outcomes\":[{\"text\":\"In well-formed input, each '#' followed by two hex digits is replaced by the single byte they encode, and input without '#' is returned unchanged.\",\"condition\":\"\"},{\"text\":\"Malformed escapes are not reliably preserved: a trailing '#' is removed, and bytes after an invalid escape can be altered.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NameObject.read_from_stream\",\"purpose\":\"Parse a PDF name such as /Type from a binary stream into a NameObject.\",\"needs\":[{\"text\":\"The stream is positioned at the slash that starts the name.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the name read, including its leading slash, with #XX escapes decoded and the bytes decoded using the first of CHARSETS that works.\",\"condition\":\"isinstance(result, NameObject) and result.startswith('/')\"},{\"text\":\"The stream is left at the first delimiter or whitespace after the name, or at the end of the data.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.tell() == len(stream.getvalue()) or NameObject.delimiter_pattern.match(stream.getvalue(), stream.tell()) is not None\"}],\"raises\":[\"PdfReadError: when the first byte is not '/', or when no charset in CHARSETS can decode the name and pdf.strict is true\"],\"effects\":[\"changes an argument\",\"writes output\"]},{\"function\":\"encode_pdfdocencoding\",\"purpose\":\"Convert a Python string to bytes in PDFDocEncoding.\",\"needs\":[{\"text\":\"Every character exists in PDFDocEncoding.\",\"condition\":\"set(unicode_string) <= set(_pdfdoc_encoding_rev)\"}],\"outcomes\":[{\"text\":\"Each character becomes the one byte that the PDFDocEncoding table assigns to it, in order.\",\"condition\":\"result == bytes(map(_pdfdoc_encoding_rev.get, unicode_string))\"}],\"raises\":[\"UnicodeEncodeError: when a character has no PDFDocEncoding byte\"],\"effects\":[]},{\"function\":\"is_null_or_none\",\"purpose\":\"Check whether a value is missing: Python None, a PDF null object, or a reference that resolves to nothing or to null.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when the value is None, or is a PDF object that resolves to None or a NullObject.\",\"condition\":\"result == (x is None or (isinstance(x, PdfObject) and isinstance(x.get_object(), (NullObject, type(None)))))\"}],\"raises\":[\"PdfReadError: when resolving an indirect reference fails in the underlying reader\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "TextStringObject.get_encoded_bytes",
+     "purpose": "Get the raw bytes that represent this PDF text string: the original bytes if known, otherwise a PDFDocEncoding or UTF-16 encoding of the text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "If the string was created from bytes, exactly those original bytes are returned.",
+       "condition": "self._original_bytes is None or result == self._original_bytes"
+      },
+      {
+       "text": "Without original bytes and when flagged as UTF-16, the text is encoded as UTF-16 with the stored byte order mark and matching byte order, or as UTF-16BE without a mark if no mark is stored.",
+       "condition": "self._original_bytes is not None or not self.autodetect_utf16 or result == (self.utf16_bom if self.utf16_bom in (codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE) else b'') + self.encode('utf-16le' if self.utf16_bom == codecs.BOM_UTF16_LE else 'utf-16be')"
+      },
+      {
+       "text": "Without original bytes and not flagged as UTF-16, text that PDFDocEncoding can represent is returned in PDFDocEncoding.",
+       "condition": "self._original_bytes is not None or self.autodetect_utf16 or not set(self) <= set(_pdfdoc_encoding_rev) or result == bytes(map(_pdfdoc_encoding_rev.get, self))"
+      }
+     ],
+     "raises": [
+      "UnicodeEncodeError: when the text must be encoded as UTF-16 and contains a lone surrogate"
+     ],
+     "effects": []
+    },
+    {
+     "function": "TextStringObject.write_to_stream",
+     "purpose": "Write this text string to a binary stream as a PDF literal string in parentheses, with special bytes escaped.",
+     "needs": [
+      {
+       "text": "No encryption key is passed, because that parameter has been removed.",
+       "condition": "encryption_key is None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The stream receives '(', then the encoded bytes with every byte other than ASCII letters, digits and space written as a three-digit octal escape, then ')'.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'(' + b''.join(bytes([b]) if bytes([b]).isalnum() or b == 32 else b'\\\\%03o' % b for b in self.get_encoded_bytes()) + b')')"
+      }
+     ],
+     "raises": [
+      "DeprecationError: when encryption_key is not None",
+      "UnicodeEncodeError: when the text must be encoded as UTF-16 and contains a lone surrogate"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "NameObject.clone",
+     "purpose": "Copy a PDF name object into another PDF writer.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a NameObject with the same name as this one.",
+       "condition": "isinstance(result, NameObject) and result == self"
+      },
+      {
+       "text": "If this object has an indirect_reference attribute, the returned copy is referenced in the destination writer.",
+       "condition": "not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "NameObject.hash_bin",
+     "purpose": "Get an integer hash of a PDF name, based on its type and text, used to detect modifications.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The hash combines the object's class with the name itself.",
+       "condition": "result == hash((self.__class__, self))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NameObject.write_to_stream",
+     "purpose": "Write this PDF name to a binary stream in its escaped file syntax.",
+     "needs": [
+      {
+       "text": "No encryption key is passed, because that parameter has been removed.",
+       "condition": "encryption_key is None"
+      },
+      {
+       "text": "The name starts with a slash.",
+       "condition": "self.startswith('/')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The stream receives the name with delimiters, whitespace, control and non-ASCII characters written as #XX escapes.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(self.renumber())"
+      }
+     ],
+     "raises": [
+      "DeprecationError: when encryption_key is not None or the name does not start with '/'",
+      "IndexError: when the name is empty",
+      "UnicodeEncodeError: when the name contains a lone surrogate"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "NameObject.renumber",
+     "purpose": "Escape a PDF name into the bytes to put in a PDF file, replacing special and non-ASCII characters with #XX hex codes.",
+     "needs": [
+      {
+       "text": "The name starts with a slash.",
+       "condition": "self.startswith('/')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result keeps the leading slash and contains only printable ASCII, with no whitespace and no further delimiter characters.",
+       "condition": "result.startswith(b'/') and set(result).issubset(range(33, 127)) and set(result[1:]).isdisjoint(b'()<>[]{}/%')"
+      },
+      {
+       "text": "Decoding the #XX escapes gives back the UTF-8 bytes of the name.",
+       "condition": "NameObject.unnumber(result) == self.encode('utf-8')"
+      }
+     ],
+     "raises": [
+      "DeprecationError: when the name does not start with '/'",
+      "IndexError: when the name is empty",
+      "UnicodeEncodeError: when the name contains a lone surrogate"
+     ],
+     "effects": []
+    },
+    {
+     "function": "NameObject.surfix",
+     "purpose": "Removed misspelled alias of NameObject.prefix that only raises an error telling callers to use prefix.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It never returns normally; use NameObject.prefix instead.",
+       "condition": "False"
+      }
+     ],
+     "raises": [
+      "DeprecationError: on every access"
+     ],
+     "effects": []
+    },
+    {
+     "function": "NameObject.unnumber",
+     "purpose": "Decode the #XX hex escapes in the raw bytes of a PDF name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "In well-formed input, each '#' followed by two hex digits is replaced by the single byte they encode, and input without '#' is returned unchanged.",
+       "condition": ""
+      },
+      {
+       "text": "Malformed escapes are not reliably preserved: a trailing '#' is removed, and bytes after an invalid escape can be altered.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NameObject.read_from_stream",
+     "purpose": "Parse a PDF name such as /Type from a binary stream into a NameObject.",
+     "needs": [
+      {
+       "text": "The stream is positioned at the slash that starts the name.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the name read, including its leading slash, with #XX escapes decoded and the bytes decoded using the first of CHARSETS that works.",
+       "condition": "isinstance(result, NameObject) and result.startswith('/')"
+      },
+      {
+       "text": "The stream is left at the first delimiter or whitespace after the name, or at the end of the data.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.tell() == len(stream.getvalue()) or NameObject.delimiter_pattern.match(stream.getvalue(), stream.tell()) is not None"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the first byte is not '/', or when no charset in CHARSETS can decode the name and pdf.strict is true"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "encode_pdfdocencoding",
+     "purpose": "Convert a Python string to bytes in PDFDocEncoding.",
+     "needs": [
+      {
+       "text": "Every character exists in PDFDocEncoding.",
+       "condition": "set(unicode_string) <= set(_pdfdoc_encoding_rev)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Each character becomes the one byte that the PDFDocEncoding table assigns to it, in order.",
+       "condition": "result == bytes(map(_pdfdoc_encoding_rev.get, unicode_string))"
+      }
+     ],
+     "raises": [
+      "UnicodeEncodeError: when a character has no PDFDocEncoding byte"
+     ],
+     "effects": []
+    },
+    {
+     "function": "is_null_or_none",
+     "purpose": "Check whether a value is missing: Python None, a PDF null object, or a reference that resolves to nothing or to null.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when the value is None, or is a PDF object that resolves to None or a NullObject.",
+       "condition": "result == (x is None or (isinstance(x, PdfObject) and isinstance(x.get_object(), (NullObject, type(None)))))"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when resolving an indirect reference fails in the underlying reader"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "TextStringObject.get_encoded_bytes",
+      "purpose": "Get the raw bytes that represent this PDF text string: the original bytes if known, otherwise a PDFDocEncoding or UTF-16 encoding of the text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "If the string was created from bytes, exactly those original bytes are returned.",
+        "condition": "self._original_bytes is None or result == self._original_bytes"
+       },
+       {
+        "text": "Without original bytes and when flagged as UTF-16, the text is encoded as UTF-16 with the stored byte order mark and matching byte order, or as UTF-16BE without a mark if no mark is stored.",
+        "condition": "self._original_bytes is not None or not self.autodetect_utf16 or result == (self.utf16_bom if self.utf16_bom in (codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE) else b'') + self.encode('utf-16le' if self.utf16_bom == codecs.BOM_UTF16_LE else 'utf-16be')"
+       },
+       {
+        "text": "Without original bytes and not flagged as UTF-16, text that PDFDocEncoding can represent is returned in PDFDocEncoding.",
+        "condition": "self._original_bytes is not None or self.autodetect_utf16 or not set(self) <= set(_pdfdoc_encoding_rev) or result == bytes(map(_pdfdoc_encoding_rev.get, self))"
+       }
+      ],
+      "raises": [
+       "UnicodeEncodeError: when the text must be encoded as UTF-16 and contains a lone surrogate"
+      ],
+      "effects": []
+     },
+     {
+      "function": "TextStringObject.write_to_stream",
+      "purpose": "Write this text string to a binary stream as a PDF literal string in parentheses, with special bytes escaped.",
+      "needs": [
+       {
+        "text": "No encryption key is passed, because that parameter has been removed.",
+        "condition": "encryption_key is None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The stream receives '(', then the encoded bytes with every byte other than ASCII letters, digits and space written as a three-digit octal escape, then ')'.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'(' + b''.join(bytes([b]) if bytes([b]).isalnum() or b == 32 else b'\\\\%03o' % b for b in self.get_encoded_bytes()) + b')')"
+       }
+      ],
+      "raises": [
+       "DeprecationError: when encryption_key is not None",
+       "UnicodeEncodeError: when the text must be encoded as UTF-16 and contains a lone surrogate"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "NameObject.clone",
+      "purpose": "Copy a PDF name object into another PDF writer.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a NameObject with the same name as this one.",
+        "condition": "isinstance(result, NameObject) and result == self"
+       },
+       {
+        "text": "If this object has an indirect_reference attribute, the returned copy is referenced in the destination writer.",
+        "condition": "not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "NameObject.hash_bin",
+      "purpose": "Get an integer hash of a PDF name, based on its type and text, used to detect modifications.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The hash combines the object's class with the name itself.",
+        "condition": "result == hash((self.__class__, self))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NameObject.write_to_stream",
+      "purpose": "Write this PDF name to a binary stream in its escaped file syntax.",
+      "needs": [
+       {
+        "text": "No encryption key is passed, because that parameter has been removed.",
+        "condition": "encryption_key is None"
+       },
+       {
+        "text": "The name starts with a slash.",
+        "condition": "self.startswith('/')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The stream receives the name with delimiters, whitespace, control and non-ASCII characters written as #XX escapes.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(self.renumber())"
+       }
+      ],
+      "raises": [
+       "DeprecationError: when encryption_key is not None or the name does not start with '/'",
+       "IndexError: when the name is empty",
+       "UnicodeEncodeError: when the name contains a lone surrogate"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "NameObject.renumber",
+      "purpose": "Escape a PDF name into the bytes to put in a PDF file, replacing special and non-ASCII characters with #XX hex codes.",
+      "needs": [
+       {
+        "text": "The name starts with a slash.",
+        "condition": "self.startswith('/')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result keeps the leading slash and contains only printable ASCII, with no whitespace and no further delimiter characters.",
+        "condition": "result.startswith(b'/') and set(result).issubset(range(33, 127)) and set(result[1:]).isdisjoint(b'()<>[]{}/%')"
+       },
+       {
+        "text": "Decoding the #XX escapes gives back the UTF-8 bytes of the name.",
+        "condition": "NameObject.unnumber(result) == self.encode('utf-8')"
+       }
+      ],
+      "raises": [
+       "DeprecationError: when the name does not start with '/'",
+       "IndexError: when the name is empty",
+       "UnicodeEncodeError: when the name contains a lone surrogate"
+      ],
+      "effects": []
+     },
+     {
+      "function": "NameObject.surfix",
+      "purpose": "Removed misspelled alias of NameObject.prefix that only raises an error telling callers to use prefix.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It never returns normally; use NameObject.prefix instead.",
+        "condition": "False"
+       }
+      ],
+      "raises": [
+       "DeprecationError: on every access"
+      ],
+      "effects": []
+     },
+     {
+      "function": "NameObject.unnumber",
+      "purpose": "Decode the #XX hex escapes in the raw bytes of a PDF name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "In well-formed input, each '#' followed by two hex digits is replaced by the single byte they encode, and input without '#' is returned unchanged.",
+        "condition": ""
+       },
+       {
+        "text": "Malformed escapes are not reliably preserved: a trailing '#' is removed, and bytes after an invalid escape can be altered.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NameObject.read_from_stream",
+      "purpose": "Parse a PDF name such as /Type from a binary stream into a NameObject.",
+      "needs": [
+       {
+        "text": "The stream is positioned at the slash that starts the name.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the name read, including its leading slash, with #XX escapes decoded and the bytes decoded using the first of CHARSETS that works.",
+        "condition": "isinstance(result, NameObject) and result.startswith('/')"
+       },
+       {
+        "text": "The stream is left at the first delimiter or whitespace after the name, or at the end of the data.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.tell() == len(stream.getvalue()) or NameObject.delimiter_pattern.match(stream.getvalue(), stream.tell()) is not None"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the first byte is not '/', or when no charset in CHARSETS can decode the name and pdf.strict is true"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "encode_pdfdocencoding",
+      "purpose": "Convert a Python string to bytes in PDFDocEncoding.",
+      "needs": [
+       {
+        "text": "Every character exists in PDFDocEncoding.",
+        "condition": "set(unicode_string) <= set(_pdfdoc_encoding_rev)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Each character becomes the one byte that the PDFDocEncoding table assigns to it, in order.",
+        "condition": "result == bytes(map(_pdfdoc_encoding_rev.get, unicode_string))"
+       }
+      ],
+      "raises": [
+       "UnicodeEncodeError: when a character has no PDFDocEncoding byte"
+      ],
+      "effects": []
+     },
+     {
+      "function": "is_null_or_none",
+      "purpose": "Check whether a value is missing: Python None, a PDF null object, or a reference that resolves to nothing or to null.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when the value is None, or is a PDF object that resolves to None or a NullObject.",
+        "condition": "result == (x is None or (isinstance(x, PdfObject) and isinstance(x.get_object(), (NullObject, type(None)))))"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when resolving an indirect reference fails in the underlying reader"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 45.7
+}

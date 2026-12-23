@@ -1,0 +1,158 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15397,
+  "duration_api_ms": 15340,
+  "total_cost_usd": 0.04654710000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5680,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2354,
+   "output_tokens_details": {
+    "thinking_tokens": 1435
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5680,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2354,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5680,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5680
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ItemClassifier.classify\",\"purpose\":\"Builds the page card for every item in a plan from live GitHub pull request data, updating each item's status, pull request details and warnings in place.\",\"needs\":[{\"text\":\"Each plan item has its own identifier, since cards are keyed by it.\",\"condition\":\"len({item.identifier for item in self.plan.items}) == len(self.plan.items)\"},{\"text\":\"Every item whose repository turns out to be unreadable has the refusal for that repository recorded in the live data's read failures.\",\"condition\":\"all(Repository.parse(item.repository or self.plan.default_repository) in self.live_pull_requests.read_failures for item in self.plan.items if item.live_state is LiveState.REPOSITORY_UNREADABLE)\"}],\"outcomes\":[{\"text\":\"The result holds one card for each plan item, keyed by the item's identifier and wrapping that same item.\",\"condition\":\"set(result) == {item.identifier for item in self.plan.items} and all(result[item.identifier].item is item for item in self.plan.items)\"},{\"text\":\"Every item whose pull request has merged is marked done and its card offers no action button.\",\"condition\":\"all(item.status is ItemStatus.DONE and result[item.identifier].action is None for item in self.plan.items if item.live_state is LiveState.MERGED)\"},{\"text\":\"Each item carries the live record of its own pull request, looked up by number in its repository or else the plan's default one, and None when it has no number or no record was read.\",\"condition\":\"all(item.pull_request_record is (None if item.pull_request_number is None else self.live_pull_requests.pull_requests_by_repository.get(item.repository or self.plan.default_repository, {}).get(str(item.pull_request_number))) for item in self.plan.items)\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"ItemClassifier.access_warning_of\",\"purpose\":\"Writes the warning shown on an item when the build is refused read access to its repository, saying that live state is missing, why, and how to grant the read token access.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message opens by saying the build cannot read the given repository, so the item shows no live state.\",\"condition\":\"result.startswith(f\\\"the build cannot read {repository}, so this item shows no live state: \\\")\"},{\"text\":\"The message ends with GitHub's error message from the refusal, followed by the instructions for giving the build access to a private repository.\",\"condition\":\"result.endswith(f\\\"{refusal.error_message()}; {PlanSiteSecret.private_repository_correction}\\\")\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ItemClassifier.classify",
+     "purpose": "Builds the page card for every item in a plan from live GitHub pull request data, updating each item's status, pull request details and warnings in place.",
+     "needs": [
+      {
+       "text": "Each plan item has its own identifier, since cards are keyed by it.",
+       "condition": "len({item.identifier for item in self.plan.items}) == len(self.plan.items)"
+      },
+      {
+       "text": "Every item whose repository turns out to be unreadable has the refusal for that repository recorded in the live data's read failures.",
+       "condition": "all(Repository.parse(item.repository or self.plan.default_repository) in self.live_pull_requests.read_failures for item in self.plan.items if item.live_state is LiveState.REPOSITORY_UNREADABLE)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result holds one card for each plan item, keyed by the item's identifier and wrapping that same item.",
+       "condition": "set(result) == {item.identifier for item in self.plan.items} and all(result[item.identifier].item is item for item in self.plan.items)"
+      },
+      {
+       "text": "Every item whose pull request has merged is marked done and its card offers no action button.",
+       "condition": "all(item.status is ItemStatus.DONE and result[item.identifier].action is None for item in self.plan.items if item.live_state is LiveState.MERGED)"
+      },
+      {
+       "text": "Each item carries the live record of its own pull request, looked up by number in its repository or else the plan's default one, and None when it has no number or no record was read.",
+       "condition": "all(item.pull_request_record is (None if item.pull_request_number is None else self.live_pull_requests.pull_requests_by_repository.get(item.repository or self.plan.default_repository, {}).get(str(item.pull_request_number))) for item in self.plan.items)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "ItemClassifier.access_warning_of",
+     "purpose": "Writes the warning shown on an item when the build is refused read access to its repository, saying that live state is missing, why, and how to grant the read token access.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message opens by saying the build cannot read the given repository, so the item shows no live state.",
+       "condition": "result.startswith(f\"the build cannot read {repository}, so this item shows no live state: \")"
+      },
+      {
+       "text": "The message ends with GitHub's error message from the refusal, followed by the instructions for giving the build access to a private repository.",
+       "condition": "result.endswith(f\"{refusal.error_message()}; {PlanSiteSecret.private_repository_correction}\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ItemClassifier.classify",
+      "purpose": "Builds the page card for every item in a plan from live GitHub pull request data, updating each item's status, pull request details and warnings in place.",
+      "needs": [
+       {
+        "text": "Each plan item has its own identifier, since cards are keyed by it.",
+        "condition": "len({item.identifier for item in self.plan.items}) == len(self.plan.items)"
+       },
+       {
+        "text": "Every item whose repository turns out to be unreadable has the refusal for that repository recorded in the live data's read failures.",
+        "condition": "all(Repository.parse(item.repository or self.plan.default_repository) in self.live_pull_requests.read_failures for item in self.plan.items if item.live_state is LiveState.REPOSITORY_UNREADABLE)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result holds one card for each plan item, keyed by the item's identifier and wrapping that same item.",
+        "condition": "set(result) == {item.identifier for item in self.plan.items} and all(result[item.identifier].item is item for item in self.plan.items)"
+       },
+       {
+        "text": "Every item whose pull request has merged is marked done and its card offers no action button.",
+        "condition": "all(item.status is ItemStatus.DONE and result[item.identifier].action is None for item in self.plan.items if item.live_state is LiveState.MERGED)"
+       },
+       {
+        "text": "Each item carries the live record of its own pull request, looked up by number in its repository or else the plan's default one, and None when it has no number or no record was read.",
+        "condition": "all(item.pull_request_record is (None if item.pull_request_number is None else self.live_pull_requests.pull_requests_by_repository.get(item.repository or self.plan.default_repository, {}).get(str(item.pull_request_number))) for item in self.plan.items)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "ItemClassifier.access_warning_of",
+      "purpose": "Writes the warning shown on an item when the build is refused read access to its repository, saying that live state is missing, why, and how to grant the read token access.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message opens by saying the build cannot read the given repository, so the item shows no live state.",
+        "condition": "result.startswith(f\"the build cannot read {repository}, so this item shows no live state: \")"
+       },
+       {
+        "text": "The message ends with GitHub's error message from the refusal, followed by the instructions for giving the build access to a private repository.",
+        "condition": "result.endswith(f\"{refusal.error_message()}; {PlanSiteSecret.private_repository_correction}\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 15.9
+}

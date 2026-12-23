@@ -1,0 +1,102 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 5619,
+  "duration_api_ms": 5519,
+  "total_cost_usd": 0.016637100000000002,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2055,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 813,
+   "output_tokens_details": {
+    "thinking_tokens": 295
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2055,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 813,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2055,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2055
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"DistributionFamily.includes_distribution\",\"purpose\":\"Tells you whether a package (distribution) name belongs to a project's family, meaning it is the project's own name or that name followed by a hyphen and a part, ignoring differences in case and in the use of hyphens, underscores and dots.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the normalized distribution name equals the normalized family name or starts with the normalized family name followed by a hyphen.\",\"condition\":\"result == (canonicalize_name(distribution_name) == canonicalize_name(self.family_name) or canonicalize_name(distribution_name).startswith(canonicalize_name(self.family_name) + '-'))\"},{\"text\":\"The family's own name, in any spelling that normalizes to the same name, is included.\",\"condition\":\"canonicalize_name(distribution_name) != canonicalize_name(self.family_name) or result is True\"},{\"text\":\"A name that only begins with the same characters, with no separator after the family name, is not included.\",\"condition\":\"not (canonicalize_name(distribution_name).startswith(canonicalize_name(self.family_name)) and canonicalize_name(distribution_name) != canonicalize_name(self.family_name) and not canonicalize_name(distribution_name).startswith(canonicalize_name(self.family_name) + '-')) or result is False\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "DistributionFamily.includes_distribution",
+     "purpose": "Tells you whether a package (distribution) name belongs to a project's family, meaning it is the project's own name or that name followed by a hyphen and a part, ignoring differences in case and in the use of hyphens, underscores and dots.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the normalized distribution name equals the normalized family name or starts with the normalized family name followed by a hyphen.",
+       "condition": "result == (canonicalize_name(distribution_name) == canonicalize_name(self.family_name) or canonicalize_name(distribution_name).startswith(canonicalize_name(self.family_name) + '-'))"
+      },
+      {
+       "text": "The family's own name, in any spelling that normalizes to the same name, is included.",
+       "condition": "canonicalize_name(distribution_name) != canonicalize_name(self.family_name) or result is True"
+      },
+      {
+       "text": "A name that only begins with the same characters, with no separator after the family name, is not included.",
+       "condition": "not (canonicalize_name(distribution_name).startswith(canonicalize_name(self.family_name)) and canonicalize_name(distribution_name) != canonicalize_name(self.family_name) and not canonicalize_name(distribution_name).startswith(canonicalize_name(self.family_name) + '-')) or result is False"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "DistributionFamily.includes_distribution",
+      "purpose": "Tells you whether a package (distribution) name belongs to a project's family, meaning it is the project's own name or that name followed by a hyphen and a part, ignoring differences in case and in the use of hyphens, underscores and dots.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the normalized distribution name equals the normalized family name or starts with the normalized family name followed by a hyphen.",
+        "condition": "result == (canonicalize_name(distribution_name) == canonicalize_name(self.family_name) or canonicalize_name(distribution_name).startswith(canonicalize_name(self.family_name) + '-'))"
+       },
+       {
+        "text": "The family's own name, in any spelling that normalizes to the same name, is included.",
+        "condition": "canonicalize_name(distribution_name) != canonicalize_name(self.family_name) or result is True"
+       },
+       {
+        "text": "A name that only begins with the same characters, with no separator after the family name, is not included.",
+        "condition": "not (canonicalize_name(distribution_name).startswith(canonicalize_name(self.family_name)) and canonicalize_name(distribution_name) != canonicalize_name(self.family_name) and not canonicalize_name(distribution_name).startswith(canonicalize_name(self.family_name) + '-')) or result is False"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 6.6
+}

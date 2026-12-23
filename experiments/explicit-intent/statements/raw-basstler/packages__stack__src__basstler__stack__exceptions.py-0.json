@@ -1,0 +1,612 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 20052,
+  "duration_api_ms": 20002,
+  "total_cost_usd": 0.05456509999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4382,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3675,
+   "output_tokens_details": {
+    "thinking_tokens": 627
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4382,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3675,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4382,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4382
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ForkRemoteNotFoundError.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when no git remote points at a fork of the upstream.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the one for unresolved remotes.\",\"condition\":\"result == StackExitCode.REMOTES_UNRESOLVED\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ForkRemoteNotFoundError.error_message\",\"purpose\":\"Describes the failure to find a fork remote because every git remote points at the upstream repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says no remote points at a fork and names the upstream repository as what every remote is.\",\"condition\":\"result == f\\\"no remote points at a fork: every remote is {self.upstream_repository}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ForkRemoteNotFoundError.suggest_correction\",\"purpose\":\"Tells the user how to fix a missing fork remote: add one or name the fork repository in stack.toml.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice names the fork repository setting and the stack.toml file.\",\"condition\":\"f\\\"{StackSetting.FORK_REPOSITORY}\\\" in result and \\\"stack.toml\\\" in result\"},{\"text\":\"The advice offers adding a remote for the fork.\",\"condition\":\"\\\"Add a remote for your fork\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OwnRemoteNotFoundError.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when no upstream is named and the clone's own remote is missing.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the one for unresolved remotes.\",\"condition\":\"result == StackExitCode.REMOTES_UNRESOLVED\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OwnRemoteNotFoundError.error_message\",\"purpose\":\"Describes the failure where no upstream is named and the clone lacks the remote it should follow instead.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message quotes the missing remote's name and says no upstream is named.\",\"condition\":\"f\\\"no remote '{self.remote_name}'\\\" in result and result.startswith(\\\"no upstream is named\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OwnRemoteNotFoundError.suggest_correction\",\"purpose\":\"Tells the user how to fix a missing own remote: add it, point the settings at another remote, or name the upstream.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says to add the remote of the expected name.\",\"condition\":\"f\\\"Add the remote '{self.remote_name}'\\\" in result\"},{\"text\":\"The advice names both the fork remote setting and the upstream repository setting.\",\"condition\":\"f\\\"{StackSetting.FORK_REMOTE}\\\" in result and f\\\"{StackSetting.UPSTREAM_REPOSITORY}\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"AmbiguousForkRemoteError.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when several git remotes could each be the fork.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the one for unresolved remotes.\",\"condition\":\"result == StackExitCode.REMOTES_UNRESOLVED\"}],\"raises\":[],\"effects\":[]},{\"function\":\"AmbiguousForkRemoteError.error_message\",\"purpose\":\"Describes an ambiguous fork by listing each candidate git remote with the repository it points at.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message lists every candidate as 'name -> repository', comma separated, in the order given.\",\"condition\":\"\\\", \\\".join(f\\\"{remote.name} -> {remote.repository}\\\" for remote in self.candidates) in result\"},{\"text\":\"The message says several remotes could be the fork.\",\"condition\":\"result.startswith(\\\"several remotes could be the fork (\\\") and result.endswith(\\\")\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"AmbiguousForkRemoteError.suggest_correction\",\"purpose\":\"Tells the user to settle which remote is the fork by setting the fork repository in stack.toml.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice names the fork repository setting and the stack.toml file.\",\"condition\":\"f\\\"{StackSetting.FORK_REPOSITORY}\\\" in result and \\\"stack.toml\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BoardUnavailable.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when the board export file is missing.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the one for an unavailable board.\",\"condition\":\"result == StackExitCode.BOARD_UNAVAILABLE\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BoardUnavailable.error_message\",\"purpose\":\"Says that the board export file was not found, naming the file without its directory.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message is the board file's base name followed by 'not found'.\",\"condition\":\"result == f\\\"{self.board.name} not found\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BoardUnavailable.suggest_correction\",\"purpose\":\"Tells the user which command exports the missing board file.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice gives the maintenance command that writes the board export, run with the BASSTLER_PYTHON interpreter.\",\"condition\":\"\\\"-m basstler.maintenance board --write\\\" in result and \\\"${BASSTLER_PYTHON}\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ContradictoryLabelWriteError.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when asked to both add and remove the same label.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the usage error status.\",\"condition\":\"result == StackExitCode.USAGE\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ContradictoryLabelWriteError.error_message\",\"purpose\":\"Describes a contradictory label change, listing the labels asked to be both added and removed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says these labels, comma separated in the order given, cannot be both added and removed.\",\"condition\":\"result.startswith(f\\\"cannot both add and remove {', '.join(self.labels)}: \\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ContradictoryLabelWriteError.suggest_correction\",\"purpose\":\"Tells the user to either add or remove each label, not both.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice asks for each label to be either added or removed.\",\"condition\":\"\\\"either added or removed\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionLinkTooLongError.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when a compare link is too long even without a description.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the usage error status.\",\"condition\":\"result == StackExitCode.USAGE\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionLinkTooLongError.error_message\",\"purpose\":\"Describes a branch's compare URL exceeding the character limit before any description is added.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the branch whose compare link is too long.\",\"condition\":\"result.startswith(f\\\"the compare link for {self.branch} is \\\")\"},{\"text\":\"The message states the link's length without a description and the character limit.\",\"condition\":\"f\\\" is {self.length_without_a_description} characters before its description\\\" in result and f\\\"over the {self.url_character_limit}-character limit\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionLinkTooLongError.suggest_correction\",\"purpose\":\"Tells the user to shorten the title so that the compare link fits.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to shorten the title.\",\"condition\":\"result == \\\"Shorten the title.\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BaseBranchScopeError.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when a stack is scoped to the upstream base branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the usage error status.\",\"condition\":\"result == StackExitCode.USAGE\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BaseBranchScopeError.error_message\",\"purpose\":\"Explains why the upstream base branch cannot be used to scope a stack: every branch is stacked on it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message quotes the named branch as the upstream base on which every branch is stacked.\",\"condition\":\"result == f\\\"'{self.upstream_base}' is the upstream base: every branch is stacked on it\\\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ForkRemoteNotFoundError.exit_code",
+     "purpose": "Gives the process exit status a command ends with when no git remote points at a fork of the upstream.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the one for unresolved remotes.",
+       "condition": "result == StackExitCode.REMOTES_UNRESOLVED"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ForkRemoteNotFoundError.error_message",
+     "purpose": "Describes the failure to find a fork remote because every git remote points at the upstream repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says no remote points at a fork and names the upstream repository as what every remote is.",
+       "condition": "result == f\"no remote points at a fork: every remote is {self.upstream_repository}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ForkRemoteNotFoundError.suggest_correction",
+     "purpose": "Tells the user how to fix a missing fork remote: add one or name the fork repository in stack.toml.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice names the fork repository setting and the stack.toml file.",
+       "condition": "f\"{StackSetting.FORK_REPOSITORY}\" in result and \"stack.toml\" in result"
+      },
+      {
+       "text": "The advice offers adding a remote for the fork.",
+       "condition": "\"Add a remote for your fork\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OwnRemoteNotFoundError.exit_code",
+     "purpose": "Gives the process exit status a command ends with when no upstream is named and the clone's own remote is missing.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the one for unresolved remotes.",
+       "condition": "result == StackExitCode.REMOTES_UNRESOLVED"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OwnRemoteNotFoundError.error_message",
+     "purpose": "Describes the failure where no upstream is named and the clone lacks the remote it should follow instead.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message quotes the missing remote's name and says no upstream is named.",
+       "condition": "f\"no remote '{self.remote_name}'\" in result and result.startswith(\"no upstream is named\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OwnRemoteNotFoundError.suggest_correction",
+     "purpose": "Tells the user how to fix a missing own remote: add it, point the settings at another remote, or name the upstream.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says to add the remote of the expected name.",
+       "condition": "f\"Add the remote '{self.remote_name}'\" in result"
+      },
+      {
+       "text": "The advice names both the fork remote setting and the upstream repository setting.",
+       "condition": "f\"{StackSetting.FORK_REMOTE}\" in result and f\"{StackSetting.UPSTREAM_REPOSITORY}\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "AmbiguousForkRemoteError.exit_code",
+     "purpose": "Gives the process exit status a command ends with when several git remotes could each be the fork.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the one for unresolved remotes.",
+       "condition": "result == StackExitCode.REMOTES_UNRESOLVED"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "AmbiguousForkRemoteError.error_message",
+     "purpose": "Describes an ambiguous fork by listing each candidate git remote with the repository it points at.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message lists every candidate as 'name -> repository', comma separated, in the order given.",
+       "condition": "\", \".join(f\"{remote.name} -> {remote.repository}\" for remote in self.candidates) in result"
+      },
+      {
+       "text": "The message says several remotes could be the fork.",
+       "condition": "result.startswith(\"several remotes could be the fork (\") and result.endswith(\")\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "AmbiguousForkRemoteError.suggest_correction",
+     "purpose": "Tells the user to settle which remote is the fork by setting the fork repository in stack.toml.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice names the fork repository setting and the stack.toml file.",
+       "condition": "f\"{StackSetting.FORK_REPOSITORY}\" in result and \"stack.toml\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BoardUnavailable.exit_code",
+     "purpose": "Gives the process exit status a command ends with when the board export file is missing.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the one for an unavailable board.",
+       "condition": "result == StackExitCode.BOARD_UNAVAILABLE"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BoardUnavailable.error_message",
+     "purpose": "Says that the board export file was not found, naming the file without its directory.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message is the board file's base name followed by 'not found'.",
+       "condition": "result == f\"{self.board.name} not found\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BoardUnavailable.suggest_correction",
+     "purpose": "Tells the user which command exports the missing board file.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice gives the maintenance command that writes the board export, run with the BASSTLER_PYTHON interpreter.",
+       "condition": "\"-m basstler.maintenance board --write\" in result and \"${BASSTLER_PYTHON}\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ContradictoryLabelWriteError.exit_code",
+     "purpose": "Gives the process exit status a command ends with when asked to both add and remove the same label.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the usage error status.",
+       "condition": "result == StackExitCode.USAGE"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ContradictoryLabelWriteError.error_message",
+     "purpose": "Describes a contradictory label change, listing the labels asked to be both added and removed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says these labels, comma separated in the order given, cannot be both added and removed.",
+       "condition": "result.startswith(f\"cannot both add and remove {', '.join(self.labels)}: \")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ContradictoryLabelWriteError.suggest_correction",
+     "purpose": "Tells the user to either add or remove each label, not both.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice asks for each label to be either added or removed.",
+       "condition": "\"either added or removed\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionLinkTooLongError.exit_code",
+     "purpose": "Gives the process exit status a command ends with when a compare link is too long even without a description.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the usage error status.",
+       "condition": "result == StackExitCode.USAGE"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionLinkTooLongError.error_message",
+     "purpose": "Describes a branch's compare URL exceeding the character limit before any description is added.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the branch whose compare link is too long.",
+       "condition": "result.startswith(f\"the compare link for {self.branch} is \")"
+      },
+      {
+       "text": "The message states the link's length without a description and the character limit.",
+       "condition": "f\" is {self.length_without_a_description} characters before its description\" in result and f\"over the {self.url_character_limit}-character limit\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionLinkTooLongError.suggest_correction",
+     "purpose": "Tells the user to shorten the title so that the compare link fits.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to shorten the title.",
+       "condition": "result == \"Shorten the title.\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BaseBranchScopeError.exit_code",
+     "purpose": "Gives the process exit status a command ends with when a stack is scoped to the upstream base branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the usage error status.",
+       "condition": "result == StackExitCode.USAGE"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BaseBranchScopeError.error_message",
+     "purpose": "Explains why the upstream base branch cannot be used to scope a stack: every branch is stacked on it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message quotes the named branch as the upstream base on which every branch is stacked.",
+       "condition": "result == f\"'{self.upstream_base}' is the upstream base: every branch is stacked on it\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ForkRemoteNotFoundError.exit_code",
+      "purpose": "Gives the process exit status a command ends with when no git remote points at a fork of the upstream.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the one for unresolved remotes.",
+        "condition": "result == StackExitCode.REMOTES_UNRESOLVED"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ForkRemoteNotFoundError.error_message",
+      "purpose": "Describes the failure to find a fork remote because every git remote points at the upstream repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says no remote points at a fork and names the upstream repository as what every remote is.",
+        "condition": "result == f\"no remote points at a fork: every remote is {self.upstream_repository}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ForkRemoteNotFoundError.suggest_correction",
+      "purpose": "Tells the user how to fix a missing fork remote: add one or name the fork repository in stack.toml.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice names the fork repository setting and the stack.toml file.",
+        "condition": "f\"{StackSetting.FORK_REPOSITORY}\" in result and \"stack.toml\" in result"
+       },
+       {
+        "text": "The advice offers adding a remote for the fork.",
+        "condition": "\"Add a remote for your fork\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OwnRemoteNotFoundError.exit_code",
+      "purpose": "Gives the process exit status a command ends with when no upstream is named and the clone's own remote is missing.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the one for unresolved remotes.",
+        "condition": "result == StackExitCode.REMOTES_UNRESOLVED"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OwnRemoteNotFoundError.error_message",
+      "purpose": "Describes the failure where no upstream is named and the clone lacks the remote it should follow instead.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message quotes the missing remote's name and says no upstream is named.",
+        "condition": "f\"no remote '{self.remote_name}'\" in result and result.startswith(\"no upstream is named\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OwnRemoteNotFoundError.suggest_correction",
+      "purpose": "Tells the user how to fix a missing own remote: add it, point the settings at another remote, or name the upstream.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says to add the remote of the expected name.",
+        "condition": "f\"Add the remote '{self.remote_name}'\" in result"
+       },
+       {
+        "text": "The advice names both the fork remote setting and the upstream repository setting.",
+        "condition": "f\"{StackSetting.FORK_REMOTE}\" in result and f\"{StackSetting.UPSTREAM_REPOSITORY}\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "AmbiguousForkRemoteError.exit_code",
+      "purpose": "Gives the process exit status a command ends with when several git remotes could each be the fork.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the one for unresolved remotes.",
+        "condition": "result == StackExitCode.REMOTES_UNRESOLVED"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "AmbiguousForkRemoteError.error_message",
+      "purpose": "Describes an ambiguous fork by listing each candidate git remote with the repository it points at.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message lists every candidate as 'name -> repository', comma separated, in the order given.",
+        "condition": "\", \".join(f\"{remote.name} -> {remote.repository}\" for remote in self.candidates) in result"
+       },
+       {
+        "text": "The message says several remotes could be the fork.",
+        "condition": "result.startswith(\"several remotes could be the fork (\") and result.endswith(\")\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "AmbiguousForkRemoteError.suggest_correction",
+      "purpose": "Tells the user to settle which remote is the fork by setting the fork repository in stack.toml.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice names the fork repository setting and the stack.toml file.",
+        "condition": "f\"{StackSetting.FORK_REPOSITORY}\" in result and \"stack.toml\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BoardUnavailable.exit_code",
+      "purpose": "Gives the process exit status a command ends with when the board export file is missing.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the one for an unavailable board.",
+        "condition": "result == StackExitCode.BOARD_UNAVAILABLE"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BoardUnavailable.error_message",
+      "purpose": "Says that the board export file was not found, naming the file without its directory.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message is the board file's base name followed by 'not found'.",
+        "condition": "result == f\"{self.board.name} not found\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BoardUnavailable.suggest_correction",
+      "purpose": "Tells the user which command exports the missing board file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice gives the maintenance command that writes the board export, run with the BASSTLER_PYTHON interpreter.",
+        "condition": "\"-m basstler.maintenance board --write\" in result and \"${BASSTLER_PYTHON}\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ContradictoryLabelWriteError.exit_code",
+      "purpose": "Gives the process exit status a command ends with when asked to both add and remove the same label.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the usage error status.",
+        "condition": "result == StackExitCode.USAGE"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ContradictoryLabelWriteError.error_message",
+      "purpose": "Describes a contradictory label change, listing the labels asked to be both added and removed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says these labels, comma separated in the order given, cannot be both added and removed.",
+        "condition": "result.startswith(f\"cannot both add and remove {', '.join(self.labels)}: \")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ContradictoryLabelWriteError.suggest_correction",
+      "purpose": "Tells the user to either add or remove each label, not both.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice asks for each label to be either added or removed.",
+        "condition": "\"either added or removed\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionLinkTooLongError.exit_code",
+      "purpose": "Gives the process exit status a command ends with when a compare link is too long even without a description.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the usage error status.",
+        "condition": "result == StackExitCode.USAGE"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionLinkTooLongError.error_message",
+      "purpose": "Describes a branch's compare URL exceeding the character limit before any description is added.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the branch whose compare link is too long.",
+        "condition": "result.startswith(f\"the compare link for {self.branch} is \")"
+       },
+       {
+        "text": "The message states the link's length without a description and the character limit.",
+        "condition": "f\" is {self.length_without_a_description} characters before its description\" in result and f\"over the {self.url_character_limit}-character limit\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionLinkTooLongError.suggest_correction",
+      "purpose": "Tells the user to shorten the title so that the compare link fits.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to shorten the title.",
+        "condition": "result == \"Shorten the title.\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BaseBranchScopeError.exit_code",
+      "purpose": "Gives the process exit status a command ends with when a stack is scoped to the upstream base branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the usage error status.",
+        "condition": "result == StackExitCode.USAGE"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BaseBranchScopeError.error_message",
+      "purpose": "Explains why the upstream base branch cannot be used to scope a stack: every branch is stacked on it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message quotes the named branch as the upstream base on which every branch is stacked.",
+        "condition": "result == f\"'{self.upstream_base}' is the upstream base: every branch is stacked on it\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 20.6
+}

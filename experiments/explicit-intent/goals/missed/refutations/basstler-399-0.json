@@ -1,0 +1,119 @@
+{
+ "finding": {
+  "added": "packages/core/src/basstler/package_map.py::RequirementSpecifier.distribution_name",
+  "existing": "packages/notes/src/basstler/setup/dependencies.py::Dependency.distribution_name",
+  "rating": "nearly",
+  "reason": "Both take a requirement specifier's text and return the distribution name without version bounds, extras or markers. The existing one splits at the first constraint character, while the new one matches REQUIREMENT_NAME. Core sits below notes, so the Dependency value type would have to move down into core to be shared. That module is stdlib-only, apart from its imports from core.",
+  "question": "Is there already a type wrapping a requirement specifier string that can tell me which distribution it names?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 14576,
+  "duration_api_ms": 14460,
+  "total_cost_usd": 0.2596328,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 27149,
+   "cache_read_input_tokens": 31684,
+   "output_tokens": 1804,
+   "output_tokens_details": {
+    "thinking_tokens": 323
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 27149,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 964,
+     "cache_read_input_tokens": 20800,
+     "cache_creation_input_tokens": 10911,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10911
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"Both functions do return the bare distribution name from a requirement specifier, but a careful maintainer would not say the new code should have called the existing one.\\n\\n1. Layering: Dependency lives in basstler-notes (Layer.NOTES = 5). The new code is in basstler-core (Layer.CORE = 1), in package_map.py, the module that defines the rule that a distribution depends only on its own layer or a lower one. Core cannot import Dependency.\\n\\n2. Sharing is not a small change: Dependency would have to move into core with its ConstraintStart enum, its is_missing check on the installed environment and its is_basstler_distribution check. It could not go into package_map.py, because that module imports rustworkx and pydantic, while setup/dependencies.py is documented as running before any install with only the standard library. A separate stdlib-only core module would be needed.\\n\\n3. The new method already reuses what the project had at the right layer. REQUIREMENT_NAME.match(...).group() is core's own idiom, already used in DistributionMetadata.requirement_names, in rules' package_boundaries.py and in the core tests. The method is a one-line accessor over that constant, not a rebuilt parser. The overlap between core's regex and notes' split predates the pull request.\\n\\n4. Behaviour differs at the edges: REQUIREMENT_NAME matches only a valid leading name, and tests pin that '-pydantic', '_name', '>=2' and '' do not match. Dependency splits at the first constraint character or space, so it returns '-pydantic', '_name' or an empty string for these. Swapping it in would loosen core's parsing.\\n\\nAt most, a later refactor could have notes use a shared stdlib-only helper in core, which is the opposite direction to the claim.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "Both functions do return the bare distribution name from a requirement specifier, but a careful maintainer would not say the new code should have called the existing one.\n\n1. Layering: Dependency lives in basstler-notes (Layer.NOTES = 5). The new code is in basstler-core (Layer.CORE = 1), in package_map.py, the module that defines the rule that a distribution depends only on its own layer or a lower one. Core cannot import Dependency.\n\n2. Sharing is not a small change: Dependency would have to move into core with its ConstraintStart enum, its is_missing check on the installed environment and its is_basstler_distribution check. It could not go into package_map.py, because that module imports rustworkx and pydantic, while setup/dependencies.py is documented as running before any install with only the standard library. A separate stdlib-only core module would be needed.\n\n3. The new method already reuses what the project had at the right layer. REQUIREMENT_NAME.match(...).group() is core's own idiom, already used in DistributionMetadata.requirement_names, in rules' package_boundaries.py and in the core tests. The method is a one-line accessor over that constant, not a rebuilt parser. The overlap between core's regex and notes' split predates the pull request.\n\n4. Behaviour differs at the edges: REQUIREMENT_NAME matches only a valid leading name, and tests pin that '-pydantic', '_name', '>=2' and '' do not match. Dependency splits at the first constraint character or space, so it returns '-pydantic', '_name' or an empty string for these. Swapping it in would loosen core's parsing.\n\nAt most, a later refactor could have notes use a shared stdlib-only helper in core, which is the opposite direction to the claim."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-399/packages/notes/src/basstler/setup/dependencies.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "distribution_name|REQUIREMENT_NAME|RequirementSpecifier|package_map|CONSTRAINT|requires\\(|packaging",
+    "output_mode": "content",
+    "glob": "*.{py,toml,md}"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/core/**/*.{py,toml}"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-399/packages/core/src/basstler/package_map.py",
+    "offset": 1,
+    "limit": 640
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-399/packages/rules/src/basstler/code_rules/package_boundaries.py",
+    "offset": 215,
+    "limit": 100
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "specifier",
+    "path": "packages/core/tests/test_package_map.py",
+    "output_mode": "content",
+    "context": 12
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-399/packages/notes/tests/setup/test_dependencies.py",
+    "limit": 110
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "Both functions do return the bare distribution name from a requirement specifier, but a careful maintainer would not say the new code should have called the existing one.\n\n1. Layering: Dependency lives in basstler-notes (Layer.NOTES = 5). The new code is in basstler-core (Layer.CORE = 1), in package_map.py, the module that defines the rule that a distribution depends only on its own layer or a lower one. Core cannot import Dependency.\n\n2. Sharing is not a small change: Dependency would have to move into core with its ConstraintStart enum, its is_missing check on the installed environment and its is_basstler_distribution check. It could not go into package_map.py, because that module imports rustworkx and pydantic, while setup/dependencies.py is documented as running before any install with only the standard library. A separate stdlib-only core module would be needed.\n\n3. The new method already reuses what the project had at the right layer. REQUIREMENT_NAME.match(...).group() is core's own idiom, already used in DistributionMetadata.requirement_names, in rules' package_boundaries.py and in the core tests. The method is a one-line accessor over that constant, not a rebuilt parser. The overlap between core's regex and notes' split predates the pull request.\n\n4. Behaviour differs at the edges: REQUIREMENT_NAME matches only a valid leading name, and tests pin that '-pydantic', '_name', '>=2' and '' do not match. Dependency splits at the first constraint character or space, so it returns '-pydantic', '_name' or an empty string for these. Swapping it in would loosen core's parsing.\n\nAt most, a later refactor could have notes use a shared stdlib-only helper in core, which is the opposite direction to the claim."
+   }
+  }
+ ],
+ "seconds": 15.5
+}

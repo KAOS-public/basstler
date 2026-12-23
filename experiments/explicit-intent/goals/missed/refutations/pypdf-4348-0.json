@@ -1,0 +1,91 @@
+{
+ "finding": {
+  "added": "pypdf/generic/_utils.py::_create_unicode_string_object",
+  "existing": "pypdf/generic/_base.py::TextStringObject.__new__",
+  "rating": "nearly",
+  "reason": "For data with a UTF-16 BOM, TextStringObject(data) already decodes it and sets _original_bytes, autodetect_utf16 and utf16_bom. The difference is that on invalid UTF-16 it logs a warning and truncates instead of raising UnicodeDecodeError, so sharing it would need something like a strict-decoding option. This repeated block was already in create_string_object before the pull request.",
+  "question": "Can the text string class itself turn BOM-prefixed bytes into a decoded string with the right encoding metadata?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 8633,
+  "duration_api_ms": 8580,
+  "total_cost_usd": 0.1151074,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 11500,
+   "cache_read_input_tokens": 11457,
+   "output_tokens": 1040,
+   "output_tokens_details": {
+    "thinking_tokens": 80
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 11500,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 612,
+     "cache_read_input_tokens": 6895,
+     "cache_creation_input_tokens": 9167,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9167
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The overlap is limited to one of the helper's four branches, the UTF-16 BOM case. The PR's purpose is UTF-8 BOM decoding with a fallback to PDFDocEncoding. TextStringObject.__new__ (_base.py:646-681) does not do that: it decodes non-UTF-16 bytes as charmap. It also lacks the BOM-less UTF-16BE/LE null-byte heuristics.\\n\\nEven in the BOM branch the error contract differs. __new__ catches UnicodeDecodeError, logs a warning and returns a truncated string. create_string_object (_utils.py:178-205) relies on that exception to fall back to ByteStringObject, which preserves binary data that merely starts with FF FE or FE FF. Passing the bytes to the constructor would turn such data into truncated text. Avoiding that needs a strict-decoding option on a public str subclass's constructor, just to save about three lines in one branch.\\n\\nThe two do different jobs: one is a lenient object constructor, the other is a strict encoding detector that returns None or raises so the caller can choose another type. The helper already uses the TextStringObject constructor to build its results. The UTF-16 code was already in create_string_object (_utils.py:179-196) and appears to have been moved into the helper, not newly rebuilt. A careful maintainer would not say this function should have been replaced by a call to __new__.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The overlap is limited to one of the helper's four branches, the UTF-16 BOM case. The PR's purpose is UTF-8 BOM decoding with a fallback to PDFDocEncoding. TextStringObject.__new__ (_base.py:646-681) does not do that: it decodes non-UTF-16 bytes as charmap. It also lacks the BOM-less UTF-16BE/LE null-byte heuristics.\n\nEven in the BOM branch the error contract differs. __new__ catches UnicodeDecodeError, logs a warning and returns a truncated string. create_string_object (_utils.py:178-205) relies on that exception to fall back to ByteStringObject, which preserves binary data that merely starts with FF FE or FE FF. Passing the bytes to the constructor would turn such data into truncated text. Avoiding that needs a strict-decoding option on a public str subclass's constructor, just to save about three lines in one branch.\n\nThe two do different jobs: one is a lenient object constructor, the other is a strict encoding detector that returns None or raises so the caller can choose another type. The helper already uses the TextStringObject constructor to build its results. The UTF-16 code was already in create_string_object (_utils.py:179-196) and appears to have been moved into the helper, not newly rebuilt. A careful maintainer would not say this function should have been replaced by a call to __new__."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4348/pypdf/generic/_utils.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class TextStringObject",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4348/pypdf/generic/_base.py",
+    "output_mode": "content",
+    "-A": 150
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "TextStringObject\\(|utf16_bom|autodetect_utf16",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4348",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The overlap is limited to one of the helper's four branches, the UTF-16 BOM case. The PR's purpose is UTF-8 BOM decoding with a fallback to PDFDocEncoding. TextStringObject.__new__ (_base.py:646-681) does not do that: it decodes non-UTF-16 bytes as charmap. It also lacks the BOM-less UTF-16BE/LE null-byte heuristics.\n\nEven in the BOM branch the error contract differs. __new__ catches UnicodeDecodeError, logs a warning and returns a truncated string. create_string_object (_utils.py:178-205) relies on that exception to fall back to ByteStringObject, which preserves binary data that merely starts with FF FE or FE FF. Passing the bytes to the constructor would turn such data into truncated text. Avoiding that needs a strict-decoding option on a public str subclass's constructor, just to save about three lines in one branch.\n\nThe two do different jobs: one is a lenient object constructor, the other is a strict encoding detector that returns None or raises so the caller can choose another type. The helper already uses the TextStringObject constructor to build its results. The UTF-16 code was already in create_string_object (_utils.py:179-196) and appears to have been moved into the helper, not newly rebuilt. A careful maintainer would not say this function should have been replaced by a call to __new__."
+   }
+  }
+ ],
+ "seconds": 9.2
+}

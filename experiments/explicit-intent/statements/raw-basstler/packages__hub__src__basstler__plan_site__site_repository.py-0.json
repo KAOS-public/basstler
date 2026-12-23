@@ -1,0 +1,326 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 23323,
+  "duration_api_ms": 23270,
+  "total_cost_usd": 0.05512709999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3620,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4036,
+   "output_tokens_details": {
+    "thinking_tokens": 1806
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3620,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4036,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3620,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3620
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SiteRepository.default_for\",\"purpose\":\"Gives the default repository for a user's plan website: one with the given name (\\\"plans\\\" unless stated) under the same owner as the repository holding the notes.\",\"needs\":[],\"outcomes\":[{\"text\":\"The site repository has the notes repository's owner and the requested name.\",\"condition\":\"result.repository == Repository(notes_repository.owner, name)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SiteRepository.from_site_url\",\"purpose\":\"Works out which GitHub repository serves a website from its GitHub Pages address, or gives None if the address is not on GitHub Pages.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None exactly when the address has no host ending in the GitHub Pages suffix.\",\"condition\":\"(result is None) == (not (urlsplit(site_url).hostname or '').endswith(PAGES_HOST_SUFFIX))\"},{\"text\":\"For a Pages address, the owner is the lower-cased host without the Pages suffix.\",\"condition\":\"result is None or result.repository.owner == urlsplit(site_url).hostname.removesuffix(PAGES_HOST_SUFFIX)\"},{\"text\":\"For a Pages address, the repository name is the path without its outer slashes, or the host itself when that leaves nothing.\",\"condition\":\"result is None or result.repository.name == (urlsplit(site_url).path.strip('/') or urlsplit(site_url).hostname)\"}],\"raises\":[\"ValueError: when the address is too malformed for urlsplit to parse, such as one with an unclosed IPv6 bracket\"],\"effects\":[]},{\"function\":\"SiteRepository.from_dispatch_workflow\",\"purpose\":\"Reads the text of a GitHub Actions dispatch workflow and finds which site repository it starts the plan website build in.\",\"needs\":[{\"text\":\"The workflow has a dispatch job with exactly one step.\",\"condition\":\"len(WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.DISPATCH].steps) == 1\"},{\"text\":\"That step's command names a repository after the GitHub command line repository option.\",\"condition\":\"GitHubCommandLineOption.REPOSITORY in shlex.split(WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.DISPATCH].steps[0].command)[:-1]\"}],\"outcomes\":[{\"text\":\"The site repository is the one written right after the repository option in the dispatch step's command.\",\"condition\":\"result.repository == (lambda words: Repository.parse(words[words.index(GitHubCommandLineOption.REPOSITORY) + 1]))(shlex.split(WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.DISPATCH].steps[0].command))\"}],\"raises\":[\"KeyError: when the workflow has no dispatch job\",\"ValueError: when the dispatch job does not have exactly one step, the command has unbalanced quotes, or it lacks the repository option\",\"IndexError: when the repository option is the last word of the command\"],\"effects\":[]},{\"function\":\"SiteRepository.recorded_on\",\"purpose\":\"Finds which site repository a notes branch already records for its plan website, or gives None if it records none.\",\"needs\":[],\"outcomes\":[{\"text\":\"If the branch has a dispatch workflow, the result is the repository that workflow starts the build in, whatever the hub file says.\",\"condition\":\"\"},{\"text\":\"Without a dispatch workflow, the result is the repository serving the site address named in the branch's hub file.\",\"condition\":\"\"},{\"text\":\"Without a dispatch workflow, the result is None when there is no hub, the hub names no site address, or the address is not on GitHub Pages.\",\"condition\":\"\"}],\"raises\":[\"KeyError: when the branch's dispatch workflow has no dispatch job\",\"ValueError: when the branch's dispatch workflow or the hub's site address is malformed in a way that cannot be parsed\",\"IndexError: when the repository option is the last word of the dispatch command\"],\"effects\":[\"runs a program\",\"uses the network\"]},{\"function\":\"SiteRepository.token_form_url\",\"purpose\":\"Gives a link to GitHub's fine-grained personal access token form, pre-filled for a token that can start the plan website build.\",\"needs\":[],\"outcomes\":[{\"text\":\"The link is the token form filled in with the given token name, a description naming this site repository, its owner, and write permission on Actions; no repository is selected in it.\",\"condition\":\"result == token_form.FineGrainedTokenForm(token_name, f'Starts the plan site build in {self.repository.full_name}', self.repository.owner, {token_form.RepositoryPermission.ACTIONS: PermissionLevel.WRITE}).url\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SiteRepository.token_use\",\"purpose\":\"Describes the access token that starts the plan website build: what it can reach, what permission it has, and which repositories store it as a secret.\",\"needs\":[],\"outcomes\":[{\"text\":\"The description says the token has write permission on Actions in this site repository only, and is stored under the plan site token secret in the given repositories.\",\"condition\":\"result == token_form.TokenUse(f'starts the plan site build in {self.repository.full_name}', (self.repository,), {token_form.RepositoryPermission.ACTIONS: PermissionLevel.WRITE}, PlanSiteSecret.TOKEN, tuple(stored_on))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SiteRepository.site_url\",\"purpose\":\"Gives the web address where GitHub Pages serves this repository's website.\",\"needs\":[],\"outcomes\":[{\"text\":\"For the owner's main Pages repository (named after the Pages host, ignoring case), the address is the root of that host.\",\"condition\":\"self.repository.name.lower() != f'{self.repository.owner.lower()}{PAGES_HOST_SUFFIX}' or result == f'https://{self.repository.owner.lower()}{PAGES_HOST_SUFFIX}/'\"},{\"text\":\"For any other repository, the address is the lower-cased owner's Pages host followed by the repository name as written.\",\"condition\":\"self.repository.name.lower() == f'{self.repository.owner.lower()}{PAGES_HOST_SUFFIX}' or result == f'https://{self.repository.owner.lower()}{PAGES_HOST_SUFFIX}/{self.repository.name}/'\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SiteRepository.default_for",
+     "purpose": "Gives the default repository for a user's plan website: one with the given name (\"plans\" unless stated) under the same owner as the repository holding the notes.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The site repository has the notes repository's owner and the requested name.",
+       "condition": "result.repository == Repository(notes_repository.owner, name)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SiteRepository.from_site_url",
+     "purpose": "Works out which GitHub repository serves a website from its GitHub Pages address, or gives None if the address is not on GitHub Pages.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when the address has no host ending in the GitHub Pages suffix.",
+       "condition": "(result is None) == (not (urlsplit(site_url).hostname or '').endswith(PAGES_HOST_SUFFIX))"
+      },
+      {
+       "text": "For a Pages address, the owner is the lower-cased host without the Pages suffix.",
+       "condition": "result is None or result.repository.owner == urlsplit(site_url).hostname.removesuffix(PAGES_HOST_SUFFIX)"
+      },
+      {
+       "text": "For a Pages address, the repository name is the path without its outer slashes, or the host itself when that leaves nothing.",
+       "condition": "result is None or result.repository.name == (urlsplit(site_url).path.strip('/') or urlsplit(site_url).hostname)"
+      }
+     ],
+     "raises": [
+      "ValueError: when the address is too malformed for urlsplit to parse, such as one with an unclosed IPv6 bracket"
+     ],
+     "effects": []
+    },
+    {
+     "function": "SiteRepository.from_dispatch_workflow",
+     "purpose": "Reads the text of a GitHub Actions dispatch workflow and finds which site repository it starts the plan website build in.",
+     "needs": [
+      {
+       "text": "The workflow has a dispatch job with exactly one step.",
+       "condition": "len(WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.DISPATCH].steps) == 1"
+      },
+      {
+       "text": "That step's command names a repository after the GitHub command line repository option.",
+       "condition": "GitHubCommandLineOption.REPOSITORY in shlex.split(WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.DISPATCH].steps[0].command)[:-1]"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The site repository is the one written right after the repository option in the dispatch step's command.",
+       "condition": "result.repository == (lambda words: Repository.parse(words[words.index(GitHubCommandLineOption.REPOSITORY) + 1]))(shlex.split(WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.DISPATCH].steps[0].command))"
+      }
+     ],
+     "raises": [
+      "KeyError: when the workflow has no dispatch job",
+      "ValueError: when the dispatch job does not have exactly one step, the command has unbalanced quotes, or it lacks the repository option",
+      "IndexError: when the repository option is the last word of the command"
+     ],
+     "effects": []
+    },
+    {
+     "function": "SiteRepository.recorded_on",
+     "purpose": "Finds which site repository a notes branch already records for its plan website, or gives None if it records none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "If the branch has a dispatch workflow, the result is the repository that workflow starts the build in, whatever the hub file says.",
+       "condition": ""
+      },
+      {
+       "text": "Without a dispatch workflow, the result is the repository serving the site address named in the branch's hub file.",
+       "condition": ""
+      },
+      {
+       "text": "Without a dispatch workflow, the result is None when there is no hub, the hub names no site address, or the address is not on GitHub Pages.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "KeyError: when the branch's dispatch workflow has no dispatch job",
+      "ValueError: when the branch's dispatch workflow or the hub's site address is malformed in a way that cannot be parsed",
+      "IndexError: when the repository option is the last word of the dispatch command"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "SiteRepository.token_form_url",
+     "purpose": "Gives a link to GitHub's fine-grained personal access token form, pre-filled for a token that can start the plan website build.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The link is the token form filled in with the given token name, a description naming this site repository, its owner, and write permission on Actions; no repository is selected in it.",
+       "condition": "result == token_form.FineGrainedTokenForm(token_name, f'Starts the plan site build in {self.repository.full_name}', self.repository.owner, {token_form.RepositoryPermission.ACTIONS: PermissionLevel.WRITE}).url"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SiteRepository.token_use",
+     "purpose": "Describes the access token that starts the plan website build: what it can reach, what permission it has, and which repositories store it as a secret.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The description says the token has write permission on Actions in this site repository only, and is stored under the plan site token secret in the given repositories.",
+       "condition": "result == token_form.TokenUse(f'starts the plan site build in {self.repository.full_name}', (self.repository,), {token_form.RepositoryPermission.ACTIONS: PermissionLevel.WRITE}, PlanSiteSecret.TOKEN, tuple(stored_on))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SiteRepository.site_url",
+     "purpose": "Gives the web address where GitHub Pages serves this repository's website.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "For the owner's main Pages repository (named after the Pages host, ignoring case), the address is the root of that host.",
+       "condition": "self.repository.name.lower() != f'{self.repository.owner.lower()}{PAGES_HOST_SUFFIX}' or result == f'https://{self.repository.owner.lower()}{PAGES_HOST_SUFFIX}/'"
+      },
+      {
+       "text": "For any other repository, the address is the lower-cased owner's Pages host followed by the repository name as written.",
+       "condition": "self.repository.name.lower() == f'{self.repository.owner.lower()}{PAGES_HOST_SUFFIX}' or result == f'https://{self.repository.owner.lower()}{PAGES_HOST_SUFFIX}/{self.repository.name}/'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SiteRepository.default_for",
+      "purpose": "Gives the default repository for a user's plan website: one with the given name (\"plans\" unless stated) under the same owner as the repository holding the notes.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The site repository has the notes repository's owner and the requested name.",
+        "condition": "result.repository == Repository(notes_repository.owner, name)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SiteRepository.from_site_url",
+      "purpose": "Works out which GitHub repository serves a website from its GitHub Pages address, or gives None if the address is not on GitHub Pages.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when the address has no host ending in the GitHub Pages suffix.",
+        "condition": "(result is None) == (not (urlsplit(site_url).hostname or '').endswith(PAGES_HOST_SUFFIX))"
+       },
+       {
+        "text": "For a Pages address, the owner is the lower-cased host without the Pages suffix.",
+        "condition": "result is None or result.repository.owner == urlsplit(site_url).hostname.removesuffix(PAGES_HOST_SUFFIX)"
+       },
+       {
+        "text": "For a Pages address, the repository name is the path without its outer slashes, or the host itself when that leaves nothing.",
+        "condition": "result is None or result.repository.name == (urlsplit(site_url).path.strip('/') or urlsplit(site_url).hostname)"
+       }
+      ],
+      "raises": [
+       "ValueError: when the address is too malformed for urlsplit to parse, such as one with an unclosed IPv6 bracket"
+      ],
+      "effects": []
+     },
+     {
+      "function": "SiteRepository.from_dispatch_workflow",
+      "purpose": "Reads the text of a GitHub Actions dispatch workflow and finds which site repository it starts the plan website build in.",
+      "needs": [
+       {
+        "text": "The workflow has a dispatch job with exactly one step.",
+        "condition": "len(WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.DISPATCH].steps) == 1"
+       },
+       {
+        "text": "That step's command names a repository after the GitHub command line repository option.",
+        "condition": "GitHubCommandLineOption.REPOSITORY in shlex.split(WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.DISPATCH].steps[0].command)[:-1]"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The site repository is the one written right after the repository option in the dispatch step's command.",
+        "condition": "result.repository == (lambda words: Repository.parse(words[words.index(GitHubCommandLineOption.REPOSITORY) + 1]))(shlex.split(WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.DISPATCH].steps[0].command))"
+       }
+      ],
+      "raises": [
+       "KeyError: when the workflow has no dispatch job",
+       "ValueError: when the dispatch job does not have exactly one step, the command has unbalanced quotes, or it lacks the repository option",
+       "IndexError: when the repository option is the last word of the command"
+      ],
+      "effects": []
+     },
+     {
+      "function": "SiteRepository.recorded_on",
+      "purpose": "Finds which site repository a notes branch already records for its plan website, or gives None if it records none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "If the branch has a dispatch workflow, the result is the repository that workflow starts the build in, whatever the hub file says.",
+        "condition": ""
+       },
+       {
+        "text": "Without a dispatch workflow, the result is the repository serving the site address named in the branch's hub file.",
+        "condition": ""
+       },
+       {
+        "text": "Without a dispatch workflow, the result is None when there is no hub, the hub names no site address, or the address is not on GitHub Pages.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "KeyError: when the branch's dispatch workflow has no dispatch job",
+       "ValueError: when the branch's dispatch workflow or the hub's site address is malformed in a way that cannot be parsed",
+       "IndexError: when the repository option is the last word of the dispatch command"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "SiteRepository.token_form_url",
+      "purpose": "Gives a link to GitHub's fine-grained personal access token form, pre-filled for a token that can start the plan website build.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The link is the token form filled in with the given token name, a description naming this site repository, its owner, and write permission on Actions; no repository is selected in it.",
+        "condition": "result == token_form.FineGrainedTokenForm(token_name, f'Starts the plan site build in {self.repository.full_name}', self.repository.owner, {token_form.RepositoryPermission.ACTIONS: PermissionLevel.WRITE}).url"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SiteRepository.token_use",
+      "purpose": "Describes the access token that starts the plan website build: what it can reach, what permission it has, and which repositories store it as a secret.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The description says the token has write permission on Actions in this site repository only, and is stored under the plan site token secret in the given repositories.",
+        "condition": "result == token_form.TokenUse(f'starts the plan site build in {self.repository.full_name}', (self.repository,), {token_form.RepositoryPermission.ACTIONS: PermissionLevel.WRITE}, PlanSiteSecret.TOKEN, tuple(stored_on))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SiteRepository.site_url",
+      "purpose": "Gives the web address where GitHub Pages serves this repository's website.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "For the owner's main Pages repository (named after the Pages host, ignoring case), the address is the root of that host.",
+        "condition": "self.repository.name.lower() != f'{self.repository.owner.lower()}{PAGES_HOST_SUFFIX}' or result == f'https://{self.repository.owner.lower()}{PAGES_HOST_SUFFIX}/'"
+       },
+       {
+        "text": "For any other repository, the address is the lower-cased owner's Pages host followed by the repository name as written.",
+        "condition": "self.repository.name.lower() == f'{self.repository.owner.lower()}{PAGES_HOST_SUFFIX}' or result == f'https://{self.repository.owner.lower()}{PAGES_HOST_SUFFIX}/{self.repository.name}/'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 23.8
+}

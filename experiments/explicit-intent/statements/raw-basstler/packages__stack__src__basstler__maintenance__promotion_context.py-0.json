@@ -1,0 +1,352 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 21339,
+  "duration_api_ms": 21303,
+  "total_cost_usd": 0.0525331,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3974,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3635,
+   "output_tokens_details": {
+    "thinking_tokens": 1525
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3974,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3635,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3974,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3974
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ChangeSize.from_file_changes\",\"purpose\":\"Summarises how big a change is from its per-file changes: the number of files, total lines added and removed, and the files with the most changed lines.\",\"needs\":[{\"text\":\"The limit on how many of the largest files to name is not negative (a negative one would slice from the end instead).\",\"condition\":\"file_limit >= 0\"}],\"outcomes\":[{\"text\":\"The file count and the added and removed line totals cover every given file, not only the ones named.\",\"condition\":\"result.files_changed == len(changes) and result.insertions == sum(change.insertions for change in changes) and result.deletions == sum(change.deletions for change in changes)\"},{\"text\":\"The named files are at most file_limit of the given ones with the most changed lines, largest first, with ties kept in their given order.\",\"condition\":\"result.largest_files == tuple(sorted(changes, key=lambda change: -change.changed_lines)[:file_limit])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionContextReader.truncation_marker\",\"purpose\":\"Gives the suffix appended to a pull request description to show that it was cut short.\",\"needs\":[],\"outcomes\":[{\"text\":\"The marker is a space followed by three dots in square brackets.\",\"condition\":\"result == \\\" [...]\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionContextReader.read\",\"purpose\":\"Gathers, for every branch in the stack still awaiting its upstream link, the material its upstream pull request summary is written from.\",\"needs\":[{\"text\":\"Every branch awaiting its upstream link has a fork pull request number.\",\"condition\":\"all(branch.pull_request_number is not None for branch in self.stack.awaiting_promotion_link())\"},{\"text\":\"The checkout holds the fork and upstream references each of those branches is compared in.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"There is exactly one context per branch awaiting its upstream link, in the order the stack lists them (dependency order).\",\"condition\":\"[context.branch for context in result] == [branch.name for branch in self.stack.awaiting_promotion_link()]\"},{\"text\":\"Each context is keyed by its own branch's fork pull request number.\",\"condition\":\"[context.pull_request_number for context in result] == [branch.pull_request_number for branch in self.stack.awaiting_promotion_link()]\"}],\"raises\":[\"IndexError: a description longer than description_limit has only whitespace within that limit\"],\"effects\":[\"runs a program\",\"uses the network\"]},{\"function\":\"PromotionContextReader.compared_with\",\"purpose\":\"Finds the base git reference to diff a stacked branch against: its parent on the fork, or the upstream base branch if the parent has already landed upstream.\",\"needs\":[],\"outcomes\":[{\"text\":\"The reference is the upstream base when the branch's parent has landed upstream, and otherwise the parent's reference on the fork.\",\"condition\":\"result == (self.stack.configuration.upstream_base_reference if self.stack.has_landed_upstream(branch.parent) else self.stack.configuration.reference_on_fork(branch.parent))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionContextReader.context_of\",\"purpose\":\"Collects what is needed to write one branch's upstream pull request summary: the fork pull request's title and description, the branch's commit subjects and how much it changes.\",\"needs\":[{\"text\":\"The branch has a fork pull request number.\",\"condition\":\"branch.pull_request_number is not None\"},{\"text\":\"The checkout holds the branch's reference on the fork and the reference it is compared with.\",\"condition\":\"\"},{\"text\":\"The commit, file and description limits are not negative.\",\"condition\":\"self.commit_limit >= 0 and self.file_limit >= 0 and self.description_limit >= 0\"}],\"outcomes\":[{\"text\":\"The context names the given branch and its pull request number, and is measured against the parent on the fork, or the upstream base once the parent has landed.\",\"condition\":\"result.branch == branch.name and result.pull_request_number == branch.pull_request_number and result.compared_with == self.compared_with(branch)\"},{\"text\":\"At most commit_limit non-merge commit subjects are listed (the oldest ones), and further commits are only counted, which happens only when the list is full.\",\"condition\":\"len(result.commit_subjects) <= self.commit_limit and result.commits_not_listed >= 0 and (result.commits_not_listed == 0 or len(result.commit_subjects) == self.commit_limit)\"},{\"text\":\"The context stays bounded: the description is cut to description_limit plus the marker, and only file_limit of the changed files are named.\",\"condition\":\"len(result.description) <= self.description_limit + len(self.truncation_marker) and len(result.change_size.largest_files) == min(result.change_size.files_changed, self.file_limit)\"}],\"raises\":[\"IndexError: the description is longer than description_limit and has only whitespace within that limit\"],\"effects\":[\"runs a program\",\"uses the network\"]},{\"function\":\"PromotionContextReader.shortened\",\"purpose\":\"Truncates a long pull request description at a word boundary and marks it as cut, leaving a short one unchanged.\",\"needs\":[{\"text\":\"The description limit is not negative.\",\"condition\":\"self.description_limit >= 0\"},{\"text\":\"A description over the limit has some non-whitespace character within the limit.\",\"condition\":\"len(description) <= self.description_limit or bool(description[:self.description_limit].strip())\"}],\"outcomes\":[{\"text\":\"A description no longer than description_limit is returned unchanged.\",\"condition\":\"len(description) > self.description_limit or result == description\"},{\"text\":\"A longer description becomes a prefix of itself, no longer than description_limit, followed by the truncation marker. The last word within the limit is dropped, even if complete, unless it is the only one.\",\"condition\":\"len(description) <= self.description_limit or (result.endswith(self.truncation_marker) and description.startswith(result[:-len(self.truncation_marker)]) and len(result) - len(self.truncation_marker) <= self.description_limit)\"}],\"raises\":[\"IndexError: the description is longer than description_limit and has only whitespace within that limit, or the limit is 0\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ChangeSize.from_file_changes",
+     "purpose": "Summarises how big a change is from its per-file changes: the number of files, total lines added and removed, and the files with the most changed lines.",
+     "needs": [
+      {
+       "text": "The limit on how many of the largest files to name is not negative (a negative one would slice from the end instead).",
+       "condition": "file_limit >= 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The file count and the added and removed line totals cover every given file, not only the ones named.",
+       "condition": "result.files_changed == len(changes) and result.insertions == sum(change.insertions for change in changes) and result.deletions == sum(change.deletions for change in changes)"
+      },
+      {
+       "text": "The named files are at most file_limit of the given ones with the most changed lines, largest first, with ties kept in their given order.",
+       "condition": "result.largest_files == tuple(sorted(changes, key=lambda change: -change.changed_lines)[:file_limit])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionContextReader.truncation_marker",
+     "purpose": "Gives the suffix appended to a pull request description to show that it was cut short.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The marker is a space followed by three dots in square brackets.",
+       "condition": "result == \" [...]\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionContextReader.read",
+     "purpose": "Gathers, for every branch in the stack still awaiting its upstream link, the material its upstream pull request summary is written from.",
+     "needs": [
+      {
+       "text": "Every branch awaiting its upstream link has a fork pull request number.",
+       "condition": "all(branch.pull_request_number is not None for branch in self.stack.awaiting_promotion_link())"
+      },
+      {
+       "text": "The checkout holds the fork and upstream references each of those branches is compared in.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is exactly one context per branch awaiting its upstream link, in the order the stack lists them (dependency order).",
+       "condition": "[context.branch for context in result] == [branch.name for branch in self.stack.awaiting_promotion_link()]"
+      },
+      {
+       "text": "Each context is keyed by its own branch's fork pull request number.",
+       "condition": "[context.pull_request_number for context in result] == [branch.pull_request_number for branch in self.stack.awaiting_promotion_link()]"
+      }
+     ],
+     "raises": [
+      "IndexError: a description longer than description_limit has only whitespace within that limit"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PromotionContextReader.compared_with",
+     "purpose": "Finds the base git reference to diff a stacked branch against: its parent on the fork, or the upstream base branch if the parent has already landed upstream.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The reference is the upstream base when the branch's parent has landed upstream, and otherwise the parent's reference on the fork.",
+       "condition": "result == (self.stack.configuration.upstream_base_reference if self.stack.has_landed_upstream(branch.parent) else self.stack.configuration.reference_on_fork(branch.parent))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionContextReader.context_of",
+     "purpose": "Collects what is needed to write one branch's upstream pull request summary: the fork pull request's title and description, the branch's commit subjects and how much it changes.",
+     "needs": [
+      {
+       "text": "The branch has a fork pull request number.",
+       "condition": "branch.pull_request_number is not None"
+      },
+      {
+       "text": "The checkout holds the branch's reference on the fork and the reference it is compared with.",
+       "condition": ""
+      },
+      {
+       "text": "The commit, file and description limits are not negative.",
+       "condition": "self.commit_limit >= 0 and self.file_limit >= 0 and self.description_limit >= 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The context names the given branch and its pull request number, and is measured against the parent on the fork, or the upstream base once the parent has landed.",
+       "condition": "result.branch == branch.name and result.pull_request_number == branch.pull_request_number and result.compared_with == self.compared_with(branch)"
+      },
+      {
+       "text": "At most commit_limit non-merge commit subjects are listed (the oldest ones), and further commits are only counted, which happens only when the list is full.",
+       "condition": "len(result.commit_subjects) <= self.commit_limit and result.commits_not_listed >= 0 and (result.commits_not_listed == 0 or len(result.commit_subjects) == self.commit_limit)"
+      },
+      {
+       "text": "The context stays bounded: the description is cut to description_limit plus the marker, and only file_limit of the changed files are named.",
+       "condition": "len(result.description) <= self.description_limit + len(self.truncation_marker) and len(result.change_size.largest_files) == min(result.change_size.files_changed, self.file_limit)"
+      }
+     ],
+     "raises": [
+      "IndexError: the description is longer than description_limit and has only whitespace within that limit"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PromotionContextReader.shortened",
+     "purpose": "Truncates a long pull request description at a word boundary and marks it as cut, leaving a short one unchanged.",
+     "needs": [
+      {
+       "text": "The description limit is not negative.",
+       "condition": "self.description_limit >= 0"
+      },
+      {
+       "text": "A description over the limit has some non-whitespace character within the limit.",
+       "condition": "len(description) <= self.description_limit or bool(description[:self.description_limit].strip())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A description no longer than description_limit is returned unchanged.",
+       "condition": "len(description) > self.description_limit or result == description"
+      },
+      {
+       "text": "A longer description becomes a prefix of itself, no longer than description_limit, followed by the truncation marker. The last word within the limit is dropped, even if complete, unless it is the only one.",
+       "condition": "len(description) <= self.description_limit or (result.endswith(self.truncation_marker) and description.startswith(result[:-len(self.truncation_marker)]) and len(result) - len(self.truncation_marker) <= self.description_limit)"
+      }
+     ],
+     "raises": [
+      "IndexError: the description is longer than description_limit and has only whitespace within that limit, or the limit is 0"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ChangeSize.from_file_changes",
+      "purpose": "Summarises how big a change is from its per-file changes: the number of files, total lines added and removed, and the files with the most changed lines.",
+      "needs": [
+       {
+        "text": "The limit on how many of the largest files to name is not negative (a negative one would slice from the end instead).",
+        "condition": "file_limit >= 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The file count and the added and removed line totals cover every given file, not only the ones named.",
+        "condition": "result.files_changed == len(changes) and result.insertions == sum(change.insertions for change in changes) and result.deletions == sum(change.deletions for change in changes)"
+       },
+       {
+        "text": "The named files are at most file_limit of the given ones with the most changed lines, largest first, with ties kept in their given order.",
+        "condition": "result.largest_files == tuple(sorted(changes, key=lambda change: -change.changed_lines)[:file_limit])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionContextReader.truncation_marker",
+      "purpose": "Gives the suffix appended to a pull request description to show that it was cut short.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The marker is a space followed by three dots in square brackets.",
+        "condition": "result == \" [...]\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionContextReader.read",
+      "purpose": "Gathers, for every branch in the stack still awaiting its upstream link, the material its upstream pull request summary is written from.",
+      "needs": [
+       {
+        "text": "Every branch awaiting its upstream link has a fork pull request number.",
+        "condition": "all(branch.pull_request_number is not None for branch in self.stack.awaiting_promotion_link())"
+       },
+       {
+        "text": "The checkout holds the fork and upstream references each of those branches is compared in.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is exactly one context per branch awaiting its upstream link, in the order the stack lists them (dependency order).",
+        "condition": "[context.branch for context in result] == [branch.name for branch in self.stack.awaiting_promotion_link()]"
+       },
+       {
+        "text": "Each context is keyed by its own branch's fork pull request number.",
+        "condition": "[context.pull_request_number for context in result] == [branch.pull_request_number for branch in self.stack.awaiting_promotion_link()]"
+       }
+      ],
+      "raises": [
+       "IndexError: a description longer than description_limit has only whitespace within that limit"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PromotionContextReader.compared_with",
+      "purpose": "Finds the base git reference to diff a stacked branch against: its parent on the fork, or the upstream base branch if the parent has already landed upstream.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The reference is the upstream base when the branch's parent has landed upstream, and otherwise the parent's reference on the fork.",
+        "condition": "result == (self.stack.configuration.upstream_base_reference if self.stack.has_landed_upstream(branch.parent) else self.stack.configuration.reference_on_fork(branch.parent))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionContextReader.context_of",
+      "purpose": "Collects what is needed to write one branch's upstream pull request summary: the fork pull request's title and description, the branch's commit subjects and how much it changes.",
+      "needs": [
+       {
+        "text": "The branch has a fork pull request number.",
+        "condition": "branch.pull_request_number is not None"
+       },
+       {
+        "text": "The checkout holds the branch's reference on the fork and the reference it is compared with.",
+        "condition": ""
+       },
+       {
+        "text": "The commit, file and description limits are not negative.",
+        "condition": "self.commit_limit >= 0 and self.file_limit >= 0 and self.description_limit >= 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The context names the given branch and its pull request number, and is measured against the parent on the fork, or the upstream base once the parent has landed.",
+        "condition": "result.branch == branch.name and result.pull_request_number == branch.pull_request_number and result.compared_with == self.compared_with(branch)"
+       },
+       {
+        "text": "At most commit_limit non-merge commit subjects are listed (the oldest ones), and further commits are only counted, which happens only when the list is full.",
+        "condition": "len(result.commit_subjects) <= self.commit_limit and result.commits_not_listed >= 0 and (result.commits_not_listed == 0 or len(result.commit_subjects) == self.commit_limit)"
+       },
+       {
+        "text": "The context stays bounded: the description is cut to description_limit plus the marker, and only file_limit of the changed files are named.",
+        "condition": "len(result.description) <= self.description_limit + len(self.truncation_marker) and len(result.change_size.largest_files) == min(result.change_size.files_changed, self.file_limit)"
+       }
+      ],
+      "raises": [
+       "IndexError: the description is longer than description_limit and has only whitespace within that limit"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PromotionContextReader.shortened",
+      "purpose": "Truncates a long pull request description at a word boundary and marks it as cut, leaving a short one unchanged.",
+      "needs": [
+       {
+        "text": "The description limit is not negative.",
+        "condition": "self.description_limit >= 0"
+       },
+       {
+        "text": "A description over the limit has some non-whitespace character within the limit.",
+        "condition": "len(description) <= self.description_limit or bool(description[:self.description_limit].strip())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A description no longer than description_limit is returned unchanged.",
+        "condition": "len(description) > self.description_limit or result == description"
+       },
+       {
+        "text": "A longer description becomes a prefix of itself, no longer than description_limit, followed by the truncation marker. The last word within the limit is dropped, even if complete, unless it is the only one.",
+        "condition": "len(description) <= self.description_limit or (result.endswith(self.truncation_marker) and description.startswith(result[:-len(self.truncation_marker)]) and len(result) - len(self.truncation_marker) <= self.description_limit)"
+       }
+      ],
+      "raises": [
+       "IndexError: the description is longer than description_limit and has only whitespace within that limit, or the limit is 0"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 21.8
+}

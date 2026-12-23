@@ -1,0 +1,104 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3489,
+  "duration_api_ms": 3448,
+  "total_cost_usd": 0.0130271,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2010,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 470,
+   "output_tokens_details": {
+    "thinking_tokens": 196
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2010,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 470,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2010,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2010
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PermissionLevel.broadest\",\"purpose\":\"Combines the read or write access levels that several jobs need on one permission into the single level that satisfies all of them.\",\"needs\":[{\"text\":\"At least one level is given.\",\"condition\":\"len(levels) > 0\"}],\"outcomes\":[{\"text\":\"The result is write exactly when at least one of the given levels is write; otherwise it is read.\",\"condition\":\"(result == PermissionLevel.WRITE) == (PermissionLevel.WRITE in levels)\"},{\"text\":\"The result is one of the levels that were given, never a level nobody asked for.\",\"condition\":\"result in levels\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PermissionLevel.broadest",
+     "purpose": "Combines the read or write access levels that several jobs need on one permission into the single level that satisfies all of them.",
+     "needs": [
+      {
+       "text": "At least one level is given.",
+       "condition": "len(levels) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is write exactly when at least one of the given levels is write; otherwise it is read.",
+       "condition": "(result == PermissionLevel.WRITE) == (PermissionLevel.WRITE in levels)"
+      },
+      {
+       "text": "The result is one of the levels that were given, never a level nobody asked for.",
+       "condition": "result in levels"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PermissionLevel.broadest",
+      "purpose": "Combines the read or write access levels that several jobs need on one permission into the single level that satisfies all of them.",
+      "needs": [
+       {
+        "text": "At least one level is given.",
+        "condition": "len(levels) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is write exactly when at least one of the given levels is write; otherwise it is read.",
+        "condition": "(result == PermissionLevel.WRITE) == (PermissionLevel.WRITE in levels)"
+       },
+       {
+        "text": "The result is one of the levels that were given, never a level nobody asked for.",
+        "condition": "result in levels"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 4.0
+}

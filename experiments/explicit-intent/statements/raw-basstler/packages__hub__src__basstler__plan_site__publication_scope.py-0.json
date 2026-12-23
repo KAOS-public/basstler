@@ -1,0 +1,158 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 7490,
+  "duration_api_ms": 7445,
+  "total_cost_usd": 0.0211711,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2426,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1118,
+   "output_tokens_details": {
+    "thinking_tokens": 497
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2426,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1118,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2426,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2426
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PublicationScope.exclusion_of\",\"purpose\":\"Asks a site build's publication policy whether a repository listed in the hub file should be left out, and why, before its notes are fetched.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is None when the build publishes the repository, and otherwise a non-empty string giving the reason it is left out.\",\"condition\":\"result is None or (isinstance(result, str) and bool(result))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PublicRepositoriesOnly.exclusion_of\",\"purpose\":\"Checks with GitHub whether a repository is public, and gives the reason to leave it out of the published site if it is not, even when the build's token can read it.\",\"needs\":[],\"outcomes\":[{\"text\":\"A repository that GitHub reports as public is not excluded (the answer is None).\",\"condition\":\"\"},{\"text\":\"An exclusion reason names the repository's visibility and says that the site publishes only public repositories.\",\"condition\":\"result is None or (result.startswith('its visibility is ') and result.endswith(', and the site publishes only public repositories'))\"},{\"text\":\"A repository is never excluded with public given as its visibility.\",\"condition\":\"result is None or not result.startswith(f'its visibility is {RepositoryVisibility.PUBLIC},')\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"EveryRepository.exclusion_of\",\"purpose\":\"Lets a build publish any listed repository, including private ones, for a site served only by this computer.\",\"needs\":[],\"outcomes\":[{\"text\":\"No repository is ever excluded, whatever its visibility: the answer is always None.\",\"condition\":\"result is None\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PublicationScope.exclusion_of",
+     "purpose": "Asks a site build's publication policy whether a repository listed in the hub file should be left out, and why, before its notes are fetched.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is None when the build publishes the repository, and otherwise a non-empty string giving the reason it is left out.",
+       "condition": "result is None or (isinstance(result, str) and bool(result))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PublicRepositoriesOnly.exclusion_of",
+     "purpose": "Checks with GitHub whether a repository is public, and gives the reason to leave it out of the published site if it is not, even when the build's token can read it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A repository that GitHub reports as public is not excluded (the answer is None).",
+       "condition": ""
+      },
+      {
+       "text": "An exclusion reason names the repository's visibility and says that the site publishes only public repositories.",
+       "condition": "result is None or (result.startswith('its visibility is ') and result.endswith(', and the site publishes only public repositories'))"
+      },
+      {
+       "text": "A repository is never excluded with public given as its visibility.",
+       "condition": "result is None or not result.startswith(f'its visibility is {RepositoryVisibility.PUBLIC},')"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "EveryRepository.exclusion_of",
+     "purpose": "Lets a build publish any listed repository, including private ones, for a site served only by this computer.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "No repository is ever excluded, whatever its visibility: the answer is always None.",
+       "condition": "result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PublicationScope.exclusion_of",
+      "purpose": "Asks a site build's publication policy whether a repository listed in the hub file should be left out, and why, before its notes are fetched.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is None when the build publishes the repository, and otherwise a non-empty string giving the reason it is left out.",
+        "condition": "result is None or (isinstance(result, str) and bool(result))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PublicRepositoriesOnly.exclusion_of",
+      "purpose": "Checks with GitHub whether a repository is public, and gives the reason to leave it out of the published site if it is not, even when the build's token can read it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A repository that GitHub reports as public is not excluded (the answer is None).",
+        "condition": ""
+       },
+       {
+        "text": "An exclusion reason names the repository's visibility and says that the site publishes only public repositories.",
+        "condition": "result is None or (result.startswith('its visibility is ') and result.endswith(', and the site publishes only public repositories'))"
+       },
+       {
+        "text": "A repository is never excluded with public given as its visibility.",
+        "condition": "result is None or not result.startswith(f'its visibility is {RepositoryVisibility.PUBLIC},')"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "EveryRepository.exclusion_of",
+      "purpose": "Lets a build publish any listed repository, including private ones, for a site served only by this computer.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "No repository is ever excluded, whatever its visibility: the answer is always None.",
+        "condition": "result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 8.0
+}

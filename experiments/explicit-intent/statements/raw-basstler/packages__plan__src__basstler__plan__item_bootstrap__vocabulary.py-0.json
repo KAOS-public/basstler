@@ -1,0 +1,120 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 6979,
+  "duration_api_ms": 6942,
+  "total_cost_usd": 0.029085099999999996,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4742,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 983,
+   "output_tokens_details": {
+    "thinking_tokens": 491
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4742,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 983,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4742,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4742
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ManifestLinePattern.matches\",\"purpose\":\"Tells whether a raw plan.yaml line begins with what a chosen pattern looks for, such as the start of an item block, a list entry, a top-level key or a key with a multi-line value.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when this member's regular expression matches starting at the first character of the line; a match found only later in the line does not count.\",\"condition\":\"result == (self.value.match(line) is not None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BlockScalarStyle.paragraph_separator\",\"purpose\":\"Gives the compiled regular expression that splits an already-parsed YAML block scalar into paragraphs, according to whether it was written literal (|) or folded (>).\",\"needs\":[],\"outcomes\":[{\"text\":\"For the literal style, the result is the shared prose paragraph-break pattern.\",\"condition\":\"self is not BlockScalarStyle.LITERAL or result == Prose.paragraph_break\"},{\"text\":\"For the folded style, any run of one or more newlines separates two paragraphs.\",\"condition\":\"self is not BlockScalarStyle.FOLDED or result.split('one\\\\ntwo\\\\n\\\\nthree') == ['one', 'two', 'three']\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ManifestLinePattern.matches",
+     "purpose": "Tells whether a raw plan.yaml line begins with what a chosen pattern looks for, such as the start of an item block, a list entry, a top-level key or a key with a multi-line value.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when this member's regular expression matches starting at the first character of the line; a match found only later in the line does not count.",
+       "condition": "result == (self.value.match(line) is not None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BlockScalarStyle.paragraph_separator",
+     "purpose": "Gives the compiled regular expression that splits an already-parsed YAML block scalar into paragraphs, according to whether it was written literal (|) or folded (>).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "For the literal style, the result is the shared prose paragraph-break pattern.",
+       "condition": "self is not BlockScalarStyle.LITERAL or result == Prose.paragraph_break"
+      },
+      {
+       "text": "For the folded style, any run of one or more newlines separates two paragraphs.",
+       "condition": "self is not BlockScalarStyle.FOLDED or result.split('one\\ntwo\\n\\nthree') == ['one', 'two', 'three']"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ManifestLinePattern.matches",
+      "purpose": "Tells whether a raw plan.yaml line begins with what a chosen pattern looks for, such as the start of an item block, a list entry, a top-level key or a key with a multi-line value.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when this member's regular expression matches starting at the first character of the line; a match found only later in the line does not count.",
+        "condition": "result == (self.value.match(line) is not None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BlockScalarStyle.paragraph_separator",
+      "purpose": "Gives the compiled regular expression that splits an already-parsed YAML block scalar into paragraphs, according to whether it was written literal (|) or folded (>).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "For the literal style, the result is the shared prose paragraph-break pattern.",
+        "condition": "self is not BlockScalarStyle.LITERAL or result == Prose.paragraph_break"
+       },
+       {
+        "text": "For the folded style, any run of one or more newlines separates two paragraphs.",
+        "condition": "self is not BlockScalarStyle.FOLDED or result.split('one\\ntwo\\n\\nthree') == ['one', 'two', 'three']"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.5
+}

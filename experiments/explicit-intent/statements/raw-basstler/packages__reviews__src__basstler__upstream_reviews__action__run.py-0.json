@@ -1,0 +1,220 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 12568,
+  "duration_api_ms": 12522,
+  "total_cost_usd": 0.0311791,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2708,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2006,
+   "output_tokens_details": {
+    "thinking_tokens": 1040
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2708,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2006,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2708,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2708
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ActionRun.answer\",\"purpose\":\"Reads the request a session pushed to its branch and fetches the matching information from the upstream GitHub repository (either its open pull requests or another upstream read), returning the answer without committing or pushing it.\",\"needs\":[{\"text\":\"The request file exists.\",\"condition\":\"self.request_file.is_file()\"},{\"text\":\"The request file holds a JSON object describing the request.\",\"condition\":\"isinstance(json.loads(TextFile(self.request_file).read()), dict)\"},{\"text\":\"The environment provides what is needed to access GitHub, such as the runner's credential.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is an open-pull-requests answer exactly when the pushed request is of the open-pull-requests kind; otherwise it is the recorded result of an upstream read request.\",\"condition\":\"isinstance(result, OpenPullRequestsAnswer) == (ActionRequest.kind_of(json.loads(TextFile(self.request_file).read())) is ActionRequestKind.OPEN_PULL_REQUESTS)\"},{\"text\":\"The answer is built from the request parsed out of the request file, read with the GitHub repository access for open pull requests and with the GitHub command line client for other reads.\",\"condition\":\"\"}],\"raises\":[\"FileNotFoundError: when the request file does not exist\",\"json.JSONDecodeError: when the request file is not valid JSON\"],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\"]},{\"function\":\"ActionRun.publish_answer\",\"purpose\":\"Answers the pushed upstream request and commits and pushes that answer to the request's branch on the fork, returning the pushed commit.\",\"needs\":[{\"text\":\"The request file exists.\",\"condition\":\"self.request_file.is_file()\"},{\"text\":\"The request file holds a JSON object describing the request.\",\"condition\":\"isinstance(json.loads(TextFile(self.request_file).read()), dict)\"},{\"text\":\"The git runner works in a checkout of the request's branch, and the named remote is the fork, which accepts pushes.\",\"condition\":\"\"},{\"text\":\"The environment provides what is needed to access GitHub, such as the runner's credential.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The fork's branch for the answered request's identifier has a new pushed commit that writes the answer as the action's result file, and the returned value is that commit.\",\"condition\":\"\"},{\"text\":\"The commit message is the request commit message for \\\"Answer\\\" and the request's identifier.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: when the fork refuses the push\",\"FileNotFoundError: when the request file does not exist\",\"json.JSONDecodeError: when the request file is not valid JSON\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ActionRun.answer",
+     "purpose": "Reads the request a session pushed to its branch and fetches the matching information from the upstream GitHub repository (either its open pull requests or another upstream read), returning the answer without committing or pushing it.",
+     "needs": [
+      {
+       "text": "The request file exists.",
+       "condition": "self.request_file.is_file()"
+      },
+      {
+       "text": "The request file holds a JSON object describing the request.",
+       "condition": "isinstance(json.loads(TextFile(self.request_file).read()), dict)"
+      },
+      {
+       "text": "The environment provides what is needed to access GitHub, such as the runner's credential.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is an open-pull-requests answer exactly when the pushed request is of the open-pull-requests kind; otherwise it is the recorded result of an upstream read request.",
+       "condition": "isinstance(result, OpenPullRequestsAnswer) == (ActionRequest.kind_of(json.loads(TextFile(self.request_file).read())) is ActionRequestKind.OPEN_PULL_REQUESTS)"
+      },
+      {
+       "text": "The answer is built from the request parsed out of the request file, read with the GitHub repository access for open pull requests and with the GitHub command line client for other reads.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the request file does not exist",
+      "json.JSONDecodeError: when the request file is not valid JSON"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "ActionRun.publish_answer",
+     "purpose": "Answers the pushed upstream request and commits and pushes that answer to the request's branch on the fork, returning the pushed commit.",
+     "needs": [
+      {
+       "text": "The request file exists.",
+       "condition": "self.request_file.is_file()"
+      },
+      {
+       "text": "The request file holds a JSON object describing the request.",
+       "condition": "isinstance(json.loads(TextFile(self.request_file).read()), dict)"
+      },
+      {
+       "text": "The git runner works in a checkout of the request's branch, and the named remote is the fork, which accepts pushes.",
+       "condition": ""
+      },
+      {
+       "text": "The environment provides what is needed to access GitHub, such as the runner's credential.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The fork's branch for the answered request's identifier has a new pushed commit that writes the answer as the action's result file, and the returned value is that commit.",
+       "condition": ""
+      },
+      {
+       "text": "The commit message is the request commit message for \"Answer\" and the request's identifier.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when the fork refuses the push",
+      "FileNotFoundError: when the request file does not exist",
+      "json.JSONDecodeError: when the request file is not valid JSON"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ActionRun.answer",
+      "purpose": "Reads the request a session pushed to its branch and fetches the matching information from the upstream GitHub repository (either its open pull requests or another upstream read), returning the answer without committing or pushing it.",
+      "needs": [
+       {
+        "text": "The request file exists.",
+        "condition": "self.request_file.is_file()"
+       },
+       {
+        "text": "The request file holds a JSON object describing the request.",
+        "condition": "isinstance(json.loads(TextFile(self.request_file).read()), dict)"
+       },
+       {
+        "text": "The environment provides what is needed to access GitHub, such as the runner's credential.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is an open-pull-requests answer exactly when the pushed request is of the open-pull-requests kind; otherwise it is the recorded result of an upstream read request.",
+        "condition": "isinstance(result, OpenPullRequestsAnswer) == (ActionRequest.kind_of(json.loads(TextFile(self.request_file).read())) is ActionRequestKind.OPEN_PULL_REQUESTS)"
+       },
+       {
+        "text": "The answer is built from the request parsed out of the request file, read with the GitHub repository access for open pull requests and with the GitHub command line client for other reads.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the request file does not exist",
+       "json.JSONDecodeError: when the request file is not valid JSON"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "ActionRun.publish_answer",
+      "purpose": "Answers the pushed upstream request and commits and pushes that answer to the request's branch on the fork, returning the pushed commit.",
+      "needs": [
+       {
+        "text": "The request file exists.",
+        "condition": "self.request_file.is_file()"
+       },
+       {
+        "text": "The request file holds a JSON object describing the request.",
+        "condition": "isinstance(json.loads(TextFile(self.request_file).read()), dict)"
+       },
+       {
+        "text": "The git runner works in a checkout of the request's branch, and the named remote is the fork, which accepts pushes.",
+        "condition": ""
+       },
+       {
+        "text": "The environment provides what is needed to access GitHub, such as the runner's credential.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The fork's branch for the answered request's identifier has a new pushed commit that writes the answer as the action's result file, and the returned value is that commit.",
+        "condition": ""
+       },
+       {
+        "text": "The commit message is the request commit message for \"Answer\" and the request's identifier.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when the fork refuses the push",
+       "FileNotFoundError: when the request file does not exist",
+       "json.JSONDecodeError: when the request file is not valid JSON"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 13.1
+}

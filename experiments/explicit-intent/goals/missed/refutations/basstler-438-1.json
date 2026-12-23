@@ -1,0 +1,149 @@
+{
+ "finding": {
+  "added": "packages/plan/src/basstler/plan/handover.py::PlanHandover.record_on_notes_branch",
+  "existing": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py::ManifestText.with_top_level_field",
+  "rating": "nearly",
+  "reason": "The added loop sets one top-level manifest key before saving, by parsing and re-serializing the whole manifest. with_top_level_field already does that edit on the raw text, as TrackingIssue.open_and_record does before documents.save. It handles only scalar values, so it would need to render and replace a multi-line section for the handover mapping.",
+  "question": "How does other code set a single top-level field in a saved plan manifest without rewriting the whole file?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 13,
+  "duration_ms": 23253,
+  "duration_api_ms": 23063,
+  "total_cost_usd": 0.5264274,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 56909,
+   "cache_read_input_tokens": 71917,
+   "output_tokens": 2837,
+   "output_tokens_details": {
+    "thinking_tokens": 731
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 56909,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 790,
+     "cache_read_input_tokens": 41908,
+     "cache_creation_input_tokens": 19563,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 19563
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":true,\"reason\":\"I tried to refute the claim and could not.\\n\\n**Same job.** The added loop loads PlanDocuments, sets one top-level manifest key and calls documents.save. TrackingIssue.open_and_record does the same sequence, and it uses ManifestText.with_top_level_field for the edit.\\n\\n**Project convention.** PlanDocuments.manifest_text is documented as \\\"patched by line rather than re-serialized\\\". ManifestText exists so that comments, wrapping and quoting survive an edit. The new code parses and re-dumps the whole manifest, which loses these.\\n\\n**Layering.** This is not an obstacle. handover.py already imports from item_bootstrap, and tracking_issue.py and merge.py import ManifestText.\\n\\n**Size of the change.** It is small:\\n- render_scalar runs yaml.safe_dump({key: value}) in block style, so a mapping already renders as a valid multi-line section, and the insert path works as it stands.\\n- Only the replace path needs changing. It replaces just the key's first line, but top_level_section already returns the full range to replace.\\n- The caller must also pass a `following` key, such as DEFAULT_REPOSITORY, which plans are expected to set.\\n\\n**Best counterargument.** The `PlanManifest({**content, key: value})` idiom is common in handover.py and model.py. Those uses mostly rewrite the items or build in-memory copies for export, not a single-key edit of a stored plan through PlanDocuments.save.\\n\\nThe recorded data would be the same, and the stored text would be better preserved. I read only the pre-merge source, so the shape of record.manifest_entry is inferred from the reviewer's description of it as a mapping.\"}",
+  "structured_output": {
+   "claim_holds": true,
+   "reason": "I tried to refute the claim and could not.\n\n**Same job.** The added loop loads PlanDocuments, sets one top-level manifest key and calls documents.save. TrackingIssue.open_and_record does the same sequence, and it uses ManifestText.with_top_level_field for the edit.\n\n**Project convention.** PlanDocuments.manifest_text is documented as \"patched by line rather than re-serialized\". ManifestText exists so that comments, wrapping and quoting survive an edit. The new code parses and re-dumps the whole manifest, which loses these.\n\n**Layering.** This is not an obstacle. handover.py already imports from item_bootstrap, and tracking_issue.py and merge.py import ManifestText.\n\n**Size of the change.** It is small:\n- render_scalar runs yaml.safe_dump({key: value}) in block style, so a mapping already renders as a valid multi-line section, and the insert path works as it stands.\n- Only the replace path needs changing. It replaces just the key's first line, but top_level_section already returns the full range to replace.\n- The caller must also pass a `following` key, such as DEFAULT_REPOSITORY, which plans are expected to set.\n\n**Best counterargument.** The `PlanManifest({**content, key: value})` idiom is common in handover.py and model.py. Those uses mostly rewrite the items or build in-memory copies for export, not a single-key edit of a stored plan through PlanDocuments.save.\n\nThe recorded data would be the same, and the stored text would be better preserved. I read only the pre-merge source, so the shape of record.manifest_entry is inferred from the reviewer's description of it as a mapping."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-438/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ManifestText\\b|with_top_level_field|PlanManifest\\(|def text|safe_dump|yaml\\.dump",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-438/packages",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-438/packages/plan/src/basstler/plan/handover.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-438/packages/plan/src/basstler/plan/model.py",
+    "offset": 260,
+    "limit": 390
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-438/packages/plan/src/basstler/plan/model.py",
+    "offset": 990,
+    "limit": 320
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-438/packages/plan/src/basstler/plan/tracking_issue.py",
+    "offset": 120
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\\.text\\b.*roadmap|\\.write\\(manifest|manifest\\.text\\b|byte for|comments",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-438/packages/plan",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-438/packages/plan/src/basstler/plan/item_bootstrap/documents.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-438/packages/plan/src/basstler/plan/save_staging.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\\.write\\(manifest_path\\)|released\\.write",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-438/packages/plan/src",
+    "output_mode": "content",
+    "context": 22
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "TOP_LEVEL_KEY",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-438/packages/plan/src",
+    "output_mode": "content",
+    "context": 10
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": true,
+    "reason": "I tried to refute the claim and could not.\n\n**Same job.** The added loop loads PlanDocuments, sets one top-level manifest key and calls documents.save. TrackingIssue.open_and_record does the same sequence, and it uses ManifestText.with_top_level_field for the edit.\n\n**Project convention.** PlanDocuments.manifest_text is documented as \"patched by line rather than re-serialized\". ManifestText exists so that comments, wrapping and quoting survive an edit. The new code parses and re-dumps the whole manifest, which loses these.\n\n**Layering.** This is not an obstacle. handover.py already imports from item_bootstrap, and tracking_issue.py and merge.py import ManifestText.\n\n**Size of the change.** It is small:\n- render_scalar runs yaml.safe_dump({key: value}) in block style, so a mapping already renders as a valid multi-line section, and the insert path works as it stands.\n- Only the replace path needs changing. It replaces just the key's first line, but top_level_section already returns the full range to replace.\n- The caller must also pass a `following` key, such as DEFAULT_REPOSITORY, which plans are expected to set.\n\n**Best counterargument.** The `PlanManifest({**content, key: value})` idiom is common in handover.py and model.py. Those uses mostly rewrite the items or build in-memory copies for export, not a single-key edit of a stored plan through PlanDocuments.save.\n\nThe recorded data would be the same, and the stored text would be better preserved. I read only the pre-merge source, so the shape of record.manifest_entry is inferred from the reviewer's description of it as a mapping."
+   }
+  }
+ ],
+ "seconds": 23.9
+}

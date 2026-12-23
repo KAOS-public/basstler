@@ -1,0 +1,85 @@
+{
+ "finding": {
+  "added": "packages/git/src/basstler/git/commands.py::GitCommandRunner.read_file_at",
+  "existing": "packages/git/src/basstler/git/commands.py::GitCommandRunner.file_at",
+  "rating": "nearly",
+  "reason": "Both run git show on commit:path and return the text, or None for a missing file. They differ only in that read_file_at raises when git cannot read the commit or file, which a strictness parameter on file_at could have covered.",
+  "question": "Is there already a method that reads a file's text at a given commit?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 8740,
+  "duration_api_ms": 8677,
+  "total_cost_usd": 0.07575459999999999,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 6767,
+   "cache_read_input_tokens": 10913,
+   "output_tokens": 971,
+   "output_tokens_details": {
+    "thinking_tokens": 258
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6767,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 685,
+     "cache_read_input_tokens": 6351,
+     "cache_creation_input_tokens": 4978,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4978
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"file_at runs `attempt(\\\"show\\\", ...)` and turns every git failure into None: an unresolvable commit, an unreadable object or a missing file. read_file_at exists to separate those cases. It first calls paths_at, which raises GitCommandFailed if the commit does not resolve, returns None only when the file is really absent, and then uses run, which raises. Calling file_at as it stands would lose the behaviour the pull request wanted, even after the paths_at check, because an unreadable file would still come back as None. Making file_at itself strict would change the contract for its many existing callers. A strictness flag would put two separate bodies behind a boolean: a single attempt, versus ls-tree followed by a raising run. The only shared logic is the one-line `git show commit:path` call. The new method already reuses the class's helpers paths_at and run, and its docstring names file_at and states the difference. It is a deliberate strict sibling in the same class, much like the existing attempt/run pair, not an accidental rebuild. The flag is a possible style choice, but not something a careful maintainer would say should have been done.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "file_at runs `attempt(\"show\", ...)` and turns every git failure into None: an unresolvable commit, an unreadable object or a missing file. read_file_at exists to separate those cases. It first calls paths_at, which raises GitCommandFailed if the commit does not resolve, returns None only when the file is really absent, and then uses run, which raises. Calling file_at as it stands would lose the behaviour the pull request wanted, even after the paths_at check, because an unreadable file would still come back as None. Making file_at itself strict would change the contract for its many existing callers. A strictness flag would put two separate bodies behind a boolean: a single attempt, versus ls-tree followed by a raising run. The only shared logic is the one-line `git show commit:path` call. The new method already reuses the class's helpers paths_at and run, and its docstring names file_at and states the difference. It is a deliberate strict sibling in the same class, much like the existing attempt/run pair, not an accidental rebuild. The flag is a possible style choice, but not something a careful maintainer would say should have been done."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "file_at\\b|paths_at\\b",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (file_at|paths_at|run|attempt|succeeds|try_run)\\b",
+    "path": "packages/git/src/basstler/git/commands.py",
+    "output_mode": "content",
+    "-B": 3,
+    "-A": 45
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "file_at runs `attempt(\"show\", ...)` and turns every git failure into None: an unresolvable commit, an unreadable object or a missing file. read_file_at exists to separate those cases. It first calls paths_at, which raises GitCommandFailed if the commit does not resolve, returns None only when the file is really absent, and then uses run, which raises. Calling file_at as it stands would lose the behaviour the pull request wanted, even after the paths_at check, because an unreadable file would still come back as None. Making file_at itself strict would change the contract for its many existing callers. A strictness flag would put two separate bodies behind a boolean: a single attempt, versus ls-tree followed by a raising run. The only shared logic is the one-line `git show commit:path` call. The new method already reuses the class's helpers paths_at and run, and its docstring names file_at and states the difference. It is a deliberate strict sibling in the same class, much like the existing attempt/run pair, not an accidental rebuild. The flag is a possible style choice, but not something a careful maintainer would say should have been done."
+   }
+  }
+ ],
+ "seconds": 9.3
+}

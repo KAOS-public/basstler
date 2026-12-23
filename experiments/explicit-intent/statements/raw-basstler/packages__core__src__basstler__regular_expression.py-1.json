@@ -1,0 +1,570 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 17577,
+  "duration_api_ms": 17517,
+  "total_cost_usd": 0.0653291,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8263,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3199,
+   "output_tokens_details": {
+    "thinking_tokens": 886
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8263,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3199,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 8263,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8263
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RegularExpression.source_of\",\"purpose\":\"Turns either a pattern part or plain text into regular expression source, escaping plain text so it matches only itself.\",\"needs\":[],\"outcomes\":[{\"text\":\"A pattern part gives its own pattern text unchanged, and any other text is returned regex-escaped.\",\"condition\":\"result == (str(piece) if isinstance(piece, PatternPart) else re.escape(piece))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EnclosedPattern.opening\",\"purpose\":\"Declares the opening delimiter that comes before the content of an enclosed pattern, which each concrete subclass supplies.\",\"needs\":[],\"outcomes\":[{\"text\":\"An overriding subclass gives a pattern part, or text to be matched as written, which is placed before the content.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EnclosedPattern.closing\",\"purpose\":\"Declares the closing delimiter that comes after the content of an enclosed pattern, which each concrete subclass supplies.\",\"needs\":[],\"outcomes\":[{\"text\":\"An overriding subclass gives a pattern part, or text to be matched as written, which is placed after the content.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SingleQuoted.opening\",\"purpose\":\"Gives the opening delimiter for matching single-quoted text.\",\"needs\":[],\"outcomes\":[{\"text\":\"The delimiter is one single quote character.\",\"condition\":\"result == \\\"'\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SingleQuoted.closing\",\"purpose\":\"Gives the closing delimiter for matching single-quoted text.\",\"needs\":[],\"outcomes\":[{\"text\":\"The delimiter is one single quote character.\",\"condition\":\"result == \\\"'\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DoubleQuoted.opening\",\"purpose\":\"Gives the opening delimiter for matching double-quoted text.\",\"needs\":[],\"outcomes\":[{\"text\":\"The delimiter is one double quote character.\",\"condition\":\"result == '\\\"'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DoubleQuoted.closing\",\"purpose\":\"Gives the closing delimiter for matching double-quoted text.\",\"needs\":[],\"outcomes\":[{\"text\":\"The delimiter is one double quote character.\",\"condition\":\"result == '\\\"'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BacktickQuoted.opening\",\"purpose\":\"Gives the opening delimiter for matching Markdown inline code between backticks.\",\"needs\":[],\"outcomes\":[{\"text\":\"The delimiter is one backtick.\",\"condition\":\"result == \\\"`\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BacktickQuoted.closing\",\"purpose\":\"Gives the closing delimiter for matching Markdown inline code between backticks.\",\"needs\":[],\"outcomes\":[{\"text\":\"The delimiter is one backtick.\",\"condition\":\"result == \\\"`\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkupTag.opening\",\"purpose\":\"Gives the opening delimiter for matching an HTML tag or angle-bracket placeholder.\",\"needs\":[],\"outcomes\":[{\"text\":\"The delimiter is a left angle bracket.\",\"condition\":\"result == \\\"<\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkupTag.closing\",\"purpose\":\"Gives the closing delimiter for matching an HTML tag or angle-bracket placeholder.\",\"needs\":[],\"outcomes\":[{\"text\":\"The delimiter is a right angle bracket.\",\"condition\":\"result == \\\">\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkupClosingTag.opening\",\"purpose\":\"Gives the opening delimiter for matching a closing HTML tag.\",\"needs\":[],\"outcomes\":[{\"text\":\"The delimiter is a left angle bracket followed by a slash.\",\"condition\":\"result == \\\"</\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkupClosingTag.closing\",\"purpose\":\"Gives the closing delimiter for matching a closing HTML tag.\",\"needs\":[],\"outcomes\":[{\"text\":\"The delimiter is a right angle bracket.\",\"condition\":\"result == \\\">\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkupElement.opening\",\"purpose\":\"Builds the pattern for the opening tag of an HTML element, including its attributes if it has any.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a tag pattern.\",\"condition\":\"isinstance(result, MarkupTag)\"},{\"text\":\"The tag holds the escaped element name, followed by one space and the attributes pattern only when attributes are set.\",\"condition\":\"result.content.source == re.escape(self.tag_name) + ('' if self.attributes is None else str(Separator.SPACE) + str(self.attributes))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkupElement.closing\",\"purpose\":\"Builds the pattern for the closing tag of an HTML element.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a closing tag pattern.\",\"condition\":\"isinstance(result, MarkupClosingTag)\"},{\"text\":\"The closing tag holds only the escaped element name, without attributes.\",\"condition\":\"result.content.source == re.escape(self.tag_name)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HtmlComment.opening\",\"purpose\":\"Gives the opening delimiter for matching an HTML comment.\",\"needs\":[],\"outcomes\":[{\"text\":\"The delimiter is the HTML comment start marker.\",\"condition\":\"result == \\\"<!--\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HtmlComment.closing\",\"purpose\":\"Gives the closing delimiter for matching an HTML comment.\",\"needs\":[],\"outcomes\":[{\"text\":\"The delimiter is the HTML comment end marker.\",\"condition\":\"result == \\\"-->\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CodeFence.opening\",\"purpose\":\"Gives the opening line of a Markdown fenced code block in the pattern's language.\",\"needs\":[],\"outcomes\":[{\"text\":\"The delimiter is the language's opening fence followed by a line break.\",\"condition\":\"result == f\\\"{self.language.opening_fence}\\\\n\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CodeFence.closing\",\"purpose\":\"Gives the closing fence of a Markdown fenced code block.\",\"needs\":[],\"outcomes\":[{\"text\":\"The delimiter is the plain code block fence, the same for every language.\",\"condition\":\"result == CodeBlockLanguage.fence\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RegularExpression.source_of",
+     "purpose": "Turns either a pattern part or plain text into regular expression source, escaping plain text so it matches only itself.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A pattern part gives its own pattern text unchanged, and any other text is returned regex-escaped.",
+       "condition": "result == (str(piece) if isinstance(piece, PatternPart) else re.escape(piece))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EnclosedPattern.opening",
+     "purpose": "Declares the opening delimiter that comes before the content of an enclosed pattern, which each concrete subclass supplies.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An overriding subclass gives a pattern part, or text to be matched as written, which is placed before the content.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EnclosedPattern.closing",
+     "purpose": "Declares the closing delimiter that comes after the content of an enclosed pattern, which each concrete subclass supplies.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An overriding subclass gives a pattern part, or text to be matched as written, which is placed after the content.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SingleQuoted.opening",
+     "purpose": "Gives the opening delimiter for matching single-quoted text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The delimiter is one single quote character.",
+       "condition": "result == \"'\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SingleQuoted.closing",
+     "purpose": "Gives the closing delimiter for matching single-quoted text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The delimiter is one single quote character.",
+       "condition": "result == \"'\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DoubleQuoted.opening",
+     "purpose": "Gives the opening delimiter for matching double-quoted text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The delimiter is one double quote character.",
+       "condition": "result == '\"'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DoubleQuoted.closing",
+     "purpose": "Gives the closing delimiter for matching double-quoted text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The delimiter is one double quote character.",
+       "condition": "result == '\"'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BacktickQuoted.opening",
+     "purpose": "Gives the opening delimiter for matching Markdown inline code between backticks.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The delimiter is one backtick.",
+       "condition": "result == \"`\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BacktickQuoted.closing",
+     "purpose": "Gives the closing delimiter for matching Markdown inline code between backticks.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The delimiter is one backtick.",
+       "condition": "result == \"`\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkupTag.opening",
+     "purpose": "Gives the opening delimiter for matching an HTML tag or angle-bracket placeholder.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The delimiter is a left angle bracket.",
+       "condition": "result == \"<\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkupTag.closing",
+     "purpose": "Gives the closing delimiter for matching an HTML tag or angle-bracket placeholder.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The delimiter is a right angle bracket.",
+       "condition": "result == \">\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkupClosingTag.opening",
+     "purpose": "Gives the opening delimiter for matching a closing HTML tag.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The delimiter is a left angle bracket followed by a slash.",
+       "condition": "result == \"</\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkupClosingTag.closing",
+     "purpose": "Gives the closing delimiter for matching a closing HTML tag.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The delimiter is a right angle bracket.",
+       "condition": "result == \">\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkupElement.opening",
+     "purpose": "Builds the pattern for the opening tag of an HTML element, including its attributes if it has any.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a tag pattern.",
+       "condition": "isinstance(result, MarkupTag)"
+      },
+      {
+       "text": "The tag holds the escaped element name, followed by one space and the attributes pattern only when attributes are set.",
+       "condition": "result.content.source == re.escape(self.tag_name) + ('' if self.attributes is None else str(Separator.SPACE) + str(self.attributes))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkupElement.closing",
+     "purpose": "Builds the pattern for the closing tag of an HTML element.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a closing tag pattern.",
+       "condition": "isinstance(result, MarkupClosingTag)"
+      },
+      {
+       "text": "The closing tag holds only the escaped element name, without attributes.",
+       "condition": "result.content.source == re.escape(self.tag_name)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HtmlComment.opening",
+     "purpose": "Gives the opening delimiter for matching an HTML comment.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The delimiter is the HTML comment start marker.",
+       "condition": "result == \"<!--\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HtmlComment.closing",
+     "purpose": "Gives the closing delimiter for matching an HTML comment.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The delimiter is the HTML comment end marker.",
+       "condition": "result == \"-->\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CodeFence.opening",
+     "purpose": "Gives the opening line of a Markdown fenced code block in the pattern's language.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The delimiter is the language's opening fence followed by a line break.",
+       "condition": "result == f\"{self.language.opening_fence}\\n\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CodeFence.closing",
+     "purpose": "Gives the closing fence of a Markdown fenced code block.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The delimiter is the plain code block fence, the same for every language.",
+       "condition": "result == CodeBlockLanguage.fence"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RegularExpression.source_of",
+      "purpose": "Turns either a pattern part or plain text into regular expression source, escaping plain text so it matches only itself.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A pattern part gives its own pattern text unchanged, and any other text is returned regex-escaped.",
+        "condition": "result == (str(piece) if isinstance(piece, PatternPart) else re.escape(piece))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EnclosedPattern.opening",
+      "purpose": "Declares the opening delimiter that comes before the content of an enclosed pattern, which each concrete subclass supplies.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An overriding subclass gives a pattern part, or text to be matched as written, which is placed before the content.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EnclosedPattern.closing",
+      "purpose": "Declares the closing delimiter that comes after the content of an enclosed pattern, which each concrete subclass supplies.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An overriding subclass gives a pattern part, or text to be matched as written, which is placed after the content.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SingleQuoted.opening",
+      "purpose": "Gives the opening delimiter for matching single-quoted text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The delimiter is one single quote character.",
+        "condition": "result == \"'\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SingleQuoted.closing",
+      "purpose": "Gives the closing delimiter for matching single-quoted text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The delimiter is one single quote character.",
+        "condition": "result == \"'\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DoubleQuoted.opening",
+      "purpose": "Gives the opening delimiter for matching double-quoted text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The delimiter is one double quote character.",
+        "condition": "result == '\"'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DoubleQuoted.closing",
+      "purpose": "Gives the closing delimiter for matching double-quoted text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The delimiter is one double quote character.",
+        "condition": "result == '\"'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BacktickQuoted.opening",
+      "purpose": "Gives the opening delimiter for matching Markdown inline code between backticks.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The delimiter is one backtick.",
+        "condition": "result == \"`\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BacktickQuoted.closing",
+      "purpose": "Gives the closing delimiter for matching Markdown inline code between backticks.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The delimiter is one backtick.",
+        "condition": "result == \"`\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkupTag.opening",
+      "purpose": "Gives the opening delimiter for matching an HTML tag or angle-bracket placeholder.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The delimiter is a left angle bracket.",
+        "condition": "result == \"<\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkupTag.closing",
+      "purpose": "Gives the closing delimiter for matching an HTML tag or angle-bracket placeholder.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The delimiter is a right angle bracket.",
+        "condition": "result == \">\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkupClosingTag.opening",
+      "purpose": "Gives the opening delimiter for matching a closing HTML tag.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The delimiter is a left angle bracket followed by a slash.",
+        "condition": "result == \"</\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkupClosingTag.closing",
+      "purpose": "Gives the closing delimiter for matching a closing HTML tag.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The delimiter is a right angle bracket.",
+        "condition": "result == \">\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkupElement.opening",
+      "purpose": "Builds the pattern for the opening tag of an HTML element, including its attributes if it has any.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a tag pattern.",
+        "condition": "isinstance(result, MarkupTag)"
+       },
+       {
+        "text": "The tag holds the escaped element name, followed by one space and the attributes pattern only when attributes are set.",
+        "condition": "result.content.source == re.escape(self.tag_name) + ('' if self.attributes is None else str(Separator.SPACE) + str(self.attributes))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkupElement.closing",
+      "purpose": "Builds the pattern for the closing tag of an HTML element.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a closing tag pattern.",
+        "condition": "isinstance(result, MarkupClosingTag)"
+       },
+       {
+        "text": "The closing tag holds only the escaped element name, without attributes.",
+        "condition": "result.content.source == re.escape(self.tag_name)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HtmlComment.opening",
+      "purpose": "Gives the opening delimiter for matching an HTML comment.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The delimiter is the HTML comment start marker.",
+        "condition": "result == \"<!--\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HtmlComment.closing",
+      "purpose": "Gives the closing delimiter for matching an HTML comment.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The delimiter is the HTML comment end marker.",
+        "condition": "result == \"-->\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CodeFence.opening",
+      "purpose": "Gives the opening line of a Markdown fenced code block in the pattern's language.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The delimiter is the language's opening fence followed by a line break.",
+        "condition": "result == f\"{self.language.opening_fence}\\n\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CodeFence.closing",
+      "purpose": "Gives the closing fence of a Markdown fenced code block.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The delimiter is the plain code block fence, the same for every language.",
+        "condition": "result == CodeBlockLanguage.fence"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 18.1
+}

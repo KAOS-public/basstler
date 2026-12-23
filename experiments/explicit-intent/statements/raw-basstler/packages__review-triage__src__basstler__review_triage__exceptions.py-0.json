@@ -1,0 +1,316 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 12583,
+  "duration_api_ms": 12530,
+  "total_cost_usd": 0.0355171,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3315,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2197,
+   "output_tokens_details": {
+    "thinking_tokens": 544
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3315,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2197,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3315,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3315
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"MarkingRoutes.readme_url\",\"purpose\":\"Get the web address of the review-triage README that describes both ways of marking a pull request's files as viewed, readable from any terminal.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the URL of the review-triage README file on the default branch of the basstler project's repository.\",\"condition\":\"result == BasstlerProject.repository.file_url(BasstlerProject.default_branch, ReviewTriageRepositoryLocation.README.as_posix())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkingRoutes.instructions\",\"purpose\":\"Get help text explaining how to mark pull request files as viewed, either with the gh-authenticated command on your own computer or through a repository's GitHub Actions.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text names the command that marks files viewed from a terminal, followed by a <number> placeholder for the pull request.\",\"condition\":\"f\\\"{ReviewTriageCommand.MARK_VIEWED.invocation} <number>\\\" in result\"},{\"text\":\"The text names the command that sets up marking through a repository's Actions.\",\"condition\":\"ReviewTriageCommand.SET_UP_MARK_VIEWED.invocation in result\"},{\"text\":\"The text ends with the address of the README describing both routes.\",\"condition\":\"result.endswith(cls.readme_url)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkViewedWorkflowRefused.error_message\",\"purpose\":\"Get the error text saying that GitHub refused to start a repository's mark-viewed workflow, and why.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the repository whose workflow could not be started.\",\"condition\":\"f\\\"mark-viewed workflow of {self.workflow_repository.full_name}: \\\" in result\"},{\"text\":\"The message ends with the reason GitHub gave.\",\"condition\":\"result.endswith(self.reason)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkViewedWorkflowRefused.suggest_correction\",\"purpose\":\"Get advice on how to mark files as viewed after GitHub refused to start the mark-viewed workflow.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is the standard instructions for both ways of marking files viewed.\",\"condition\":\"result == MarkingRoutes.instructions\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FilesNotMarkedViewed.error_message\",\"purpose\":\"Get the error text saying that no file of a pull request was marked viewed, with why both the direct attempt and the GitHub Actions fallback failed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message begins by saying that no file of the pull request, identified by its URL, was marked viewed.\",\"condition\":\"result.startswith(f\\\"No file of {self.pull_request.url} was marked viewed.\\\")\"},{\"text\":\"The message gives the reason marking directly failed or was not tried.\",\"condition\":\"f\\\"Directly: {self.direct_refusal}.\\\" in result\"},{\"text\":\"The message gives the workflow repository's name and why starting its workflow failed.\",\"condition\":\"f\\\"Through {self.workflow_repository.full_name}'s Actions: {self.workflow_refusal}.\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FilesNotMarkedViewed.suggest_correction\",\"purpose\":\"Get advice on how to mark files as viewed after both the direct attempt and the GitHub Actions route failed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is the standard instructions for both ways of marking files viewed.\",\"condition\":\"result == MarkingRoutes.instructions\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestHeadMoved.error_message\",\"purpose\":\"Get the error text saying that a pull request got a new head commit after its files were triaged, so nothing was marked viewed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the pull request number and says it moved from the triaged commit to the current head commit.\",\"condition\":\"f\\\"Pull request {self.number} moved from {self.triaged_commit} to {self.head_commit} \\\" in result\"},{\"text\":\"The message states that nothing was marked viewed.\",\"condition\":\"\\\"nothing was marked viewed\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestHeadMoved.suggest_correction\",\"purpose\":\"Get advice on what to do when a pull request's head moved after triage: run mark-viewed again.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to run mark-viewed again so that the new head commit is triaged.\",\"condition\":\"\\\"mark-viewed again\\\" in result and \\\"new head commit\\\" in result\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "MarkingRoutes.readme_url",
+     "purpose": "Get the web address of the review-triage README that describes both ways of marking a pull request's files as viewed, readable from any terminal.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the URL of the review-triage README file on the default branch of the basstler project's repository.",
+       "condition": "result == BasstlerProject.repository.file_url(BasstlerProject.default_branch, ReviewTriageRepositoryLocation.README.as_posix())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkingRoutes.instructions",
+     "purpose": "Get help text explaining how to mark pull request files as viewed, either with the gh-authenticated command on your own computer or through a repository's GitHub Actions.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text names the command that marks files viewed from a terminal, followed by a <number> placeholder for the pull request.",
+       "condition": "f\"{ReviewTriageCommand.MARK_VIEWED.invocation} <number>\" in result"
+      },
+      {
+       "text": "The text names the command that sets up marking through a repository's Actions.",
+       "condition": "ReviewTriageCommand.SET_UP_MARK_VIEWED.invocation in result"
+      },
+      {
+       "text": "The text ends with the address of the README describing both routes.",
+       "condition": "result.endswith(cls.readme_url)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkViewedWorkflowRefused.error_message",
+     "purpose": "Get the error text saying that GitHub refused to start a repository's mark-viewed workflow, and why.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the repository whose workflow could not be started.",
+       "condition": "f\"mark-viewed workflow of {self.workflow_repository.full_name}: \" in result"
+      },
+      {
+       "text": "The message ends with the reason GitHub gave.",
+       "condition": "result.endswith(self.reason)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkViewedWorkflowRefused.suggest_correction",
+     "purpose": "Get advice on how to mark files as viewed after GitHub refused to start the mark-viewed workflow.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is the standard instructions for both ways of marking files viewed.",
+       "condition": "result == MarkingRoutes.instructions"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FilesNotMarkedViewed.error_message",
+     "purpose": "Get the error text saying that no file of a pull request was marked viewed, with why both the direct attempt and the GitHub Actions fallback failed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message begins by saying that no file of the pull request, identified by its URL, was marked viewed.",
+       "condition": "result.startswith(f\"No file of {self.pull_request.url} was marked viewed.\")"
+      },
+      {
+       "text": "The message gives the reason marking directly failed or was not tried.",
+       "condition": "f\"Directly: {self.direct_refusal}.\" in result"
+      },
+      {
+       "text": "The message gives the workflow repository's name and why starting its workflow failed.",
+       "condition": "f\"Through {self.workflow_repository.full_name}'s Actions: {self.workflow_refusal}.\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FilesNotMarkedViewed.suggest_correction",
+     "purpose": "Get advice on how to mark files as viewed after both the direct attempt and the GitHub Actions route failed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is the standard instructions for both ways of marking files viewed.",
+       "condition": "result == MarkingRoutes.instructions"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestHeadMoved.error_message",
+     "purpose": "Get the error text saying that a pull request got a new head commit after its files were triaged, so nothing was marked viewed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the pull request number and says it moved from the triaged commit to the current head commit.",
+       "condition": "f\"Pull request {self.number} moved from {self.triaged_commit} to {self.head_commit} \" in result"
+      },
+      {
+       "text": "The message states that nothing was marked viewed.",
+       "condition": "\"nothing was marked viewed\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestHeadMoved.suggest_correction",
+     "purpose": "Get advice on what to do when a pull request's head moved after triage: run mark-viewed again.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to run mark-viewed again so that the new head commit is triaged.",
+       "condition": "\"mark-viewed again\" in result and \"new head commit\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "MarkingRoutes.readme_url",
+      "purpose": "Get the web address of the review-triage README that describes both ways of marking a pull request's files as viewed, readable from any terminal.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the URL of the review-triage README file on the default branch of the basstler project's repository.",
+        "condition": "result == BasstlerProject.repository.file_url(BasstlerProject.default_branch, ReviewTriageRepositoryLocation.README.as_posix())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkingRoutes.instructions",
+      "purpose": "Get help text explaining how to mark pull request files as viewed, either with the gh-authenticated command on your own computer or through a repository's GitHub Actions.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text names the command that marks files viewed from a terminal, followed by a <number> placeholder for the pull request.",
+        "condition": "f\"{ReviewTriageCommand.MARK_VIEWED.invocation} <number>\" in result"
+       },
+       {
+        "text": "The text names the command that sets up marking through a repository's Actions.",
+        "condition": "ReviewTriageCommand.SET_UP_MARK_VIEWED.invocation in result"
+       },
+       {
+        "text": "The text ends with the address of the README describing both routes.",
+        "condition": "result.endswith(cls.readme_url)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkViewedWorkflowRefused.error_message",
+      "purpose": "Get the error text saying that GitHub refused to start a repository's mark-viewed workflow, and why.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the repository whose workflow could not be started.",
+        "condition": "f\"mark-viewed workflow of {self.workflow_repository.full_name}: \" in result"
+       },
+       {
+        "text": "The message ends with the reason GitHub gave.",
+        "condition": "result.endswith(self.reason)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkViewedWorkflowRefused.suggest_correction",
+      "purpose": "Get advice on how to mark files as viewed after GitHub refused to start the mark-viewed workflow.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is the standard instructions for both ways of marking files viewed.",
+        "condition": "result == MarkingRoutes.instructions"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FilesNotMarkedViewed.error_message",
+      "purpose": "Get the error text saying that no file of a pull request was marked viewed, with why both the direct attempt and the GitHub Actions fallback failed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message begins by saying that no file of the pull request, identified by its URL, was marked viewed.",
+        "condition": "result.startswith(f\"No file of {self.pull_request.url} was marked viewed.\")"
+       },
+       {
+        "text": "The message gives the reason marking directly failed or was not tried.",
+        "condition": "f\"Directly: {self.direct_refusal}.\" in result"
+       },
+       {
+        "text": "The message gives the workflow repository's name and why starting its workflow failed.",
+        "condition": "f\"Through {self.workflow_repository.full_name}'s Actions: {self.workflow_refusal}.\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FilesNotMarkedViewed.suggest_correction",
+      "purpose": "Get advice on how to mark files as viewed after both the direct attempt and the GitHub Actions route failed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is the standard instructions for both ways of marking files viewed.",
+        "condition": "result == MarkingRoutes.instructions"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestHeadMoved.error_message",
+      "purpose": "Get the error text saying that a pull request got a new head commit after its files were triaged, so nothing was marked viewed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the pull request number and says it moved from the triaged commit to the current head commit.",
+        "condition": "f\"Pull request {self.number} moved from {self.triaged_commit} to {self.head_commit} \" in result"
+       },
+       {
+        "text": "The message states that nothing was marked viewed.",
+        "condition": "\"nothing was marked viewed\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestHeadMoved.suggest_correction",
+      "purpose": "Get advice on what to do when a pull request's head moved after triage: run mark-viewed again.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to run mark-viewed again so that the new head commit is triaged.",
+        "condition": "\"mark-viewed again\" in result and \"new head commit\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 13.0
+}

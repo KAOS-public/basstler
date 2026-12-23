@@ -1,0 +1,518 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 48213,
+  "duration_api_ms": 48169,
+  "total_cost_usd": 0.0938291,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4723,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7465,
+   "output_tokens_details": {
+    "thinking_tokens": 4426
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4723,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7465,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4723,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4723
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ImportRoots.module_name\",\"purpose\":\"Converts a Python file's path within a source tree into the dotted module name used to import it, based on the tree's import root directories.\",\"needs\":[{\"text\":\"The path is relative to the tree's root.\",\"condition\":\"not path.is_absolute()\"}],\"outcomes\":[{\"text\":\"The result is None exactly when the file does not have the .py suffix or lies under none of the import root directories.\",\"condition\":\"(result is None) == (path.suffix != '.py' or not any(map(path.is_relative_to, self.directories)))\"},{\"text\":\"Otherwise the name is the path below the deepest import root holding the file, without the suffix, joined with dots, and with a final __init__ dropped so that a package is named after its directory.\",\"condition\":\"result is None or result == '.'.join((lambda parts: parts[:-1] if parts[-1] == '__init__' else parts)(path.relative_to(max(filter(path.is_relative_to, self.directories), key=lambda directory: len(directory.parts))).with_suffix('').parts))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ModuleLocation.base_of\",\"purpose\":\"Resolves which module a 'from ... import' statement imports from, turning a relative import into an absolute dotted name as seen from a given importing module name.\",\"needs\":[{\"text\":\"The importer name is this module's dotted name from before or after the relocation.\",\"condition\":\"importer_name in (self.old_name, self.new_name)\"},{\"text\":\"A relative import does not climb above the importer's top-level package.\",\"condition\":\"not statement.relative or len(statement.relative) <= len(importer_name.split('.')) - (not self.is_package)\"}],\"outcomes\":[{\"text\":\"For an absolute import, the result is the module name exactly as written, whatever the importer is.\",\"condition\":\"bool(statement.relative) or result == (get_full_name_for_node(statement.module) if statement.module else '')\"},{\"text\":\"For a relative import, the result is the importer's package (the importer itself if it is a package), minus one trailing part for each leading dot after the first, followed by any written module name.\",\"condition\":\"not statement.relative or result == '.'.join([*importer_name.split('.')[:len(importer_name.split('.')) - (not self.is_package) - len(statement.relative) + 1], *([get_full_name_for_node(statement.module)] if statement.module else [])])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ModuleRelocation.apply\",\"purpose\":\"Moves or renames files in a source tree and updates the imports the moves would break, as one applied action.\",\"needs\":[{\"text\":\"Every file to be moved is in the tree before the call.\",\"condition\":\"\"},{\"text\":\"Every Python module under the import roots is valid UTF-8 and parses as Python.\",\"condition\":\"\"},{\"text\":\"Every plain 'import x' of a module whose name changes has an 'as' alias.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Every move's destination is a file of the tree.\",\"condition\":\"{move.destination for move in self.moves} <= set(target.files)\"},{\"text\":\"No moved file remains at its old path, unless another move puts a file there.\",\"condition\":\"not (({move.source for move in self.moves} - {move.destination for move in self.moves}) & set(target.files))\"},{\"text\":\"'from' imports whose written module would no longer reach the moved target become absolute imports of its new name, and aliased plain imports of moved modules name the new module.\",\"condition\":\"\"}],\"raises\":[\"UnrewritableImportError: when a plain import without an alias names a module whose dotted name changes\",\"UnicodeDecodeError: when a module under the import roots is not valid UTF-8\",\"libcst.ParserSyntaxError: when a module under the import roots is not valid Python\"],\"effects\":[\"reads files\",\"writes files\",\"changes an argument\"]},{\"function\":\"ModuleRelocation.destinations\",\"purpose\":\"Gives a lookup from each moved file's old path to its new path.\",\"needs\":[],\"outcomes\":[{\"text\":\"The mapping has one entry per moved source path, giving that move's destination, and nothing for files that are not moved.\",\"condition\":\"result == dict((move.source, move.destination) for move in self.moves)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ModuleRelocation.locations\",\"purpose\":\"Maps every module of a source tree from its current dotted name to its dotted name after the planned file moves, noting whether it is a package.\",\"needs\":[{\"text\":\"No two files of the tree have the same module name, or one entry would overwrite the other.\",\"condition\":\"(lambda names: len(names) == len(set(names)))([name for name in map(self.import_roots.module_name, tree.files) if name is not None])\"}],\"outcomes\":[{\"text\":\"There is an entry, keyed by the old name, for exactly those files that are importable modules both at their current path and at their path after the moves.\",\"condition\":\"set(result) == {self.import_roots.module_name(path) for path in tree.files if self.import_roots.module_name(path) is not None and self.import_roots.module_name(self.destinations.get(path, path)) is not None}\"},{\"text\":\"Each entry holds the module's old name, the name it has at its destination (unchanged if not moved), and whether its file is an __init__.py.\",\"condition\":\"all(result.get(self.import_roots.module_name(path)) == ModuleLocation(self.import_roots.module_name(path), self.import_roots.module_name(self.destinations.get(path, path)), path.name == '__init__.py') for path in tree.files if self.import_roots.module_name(path) is not None and self.import_roots.module_name(self.destinations.get(path, path)) is not None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ModuleRelocation.import_rewrites\",\"purpose\":\"Lists the source edits needed across a whole tree to fix the imports that the planned file moves would break, without performing them.\",\"needs\":[{\"text\":\"The tree is as it was before the moves.\",\"condition\":\"\"},{\"text\":\"Every module under the import roots is valid UTF-8 and parses as Python.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Yields one edit for each module with at least one broken import, addressed to the module's path after the moves; modules needing no change get none.\",\"condition\":\"\"},{\"text\":\"Within each edit, the import replacements are ordered from the end of the file to the start.\",\"condition\":\"\"}],\"raises\":[\"UnrewritableImportError: while iterating, when a plain import without an alias names a module whose dotted name changes\",\"UnicodeDecodeError: while iterating, when a module is not valid UTF-8\",\"libcst.ParserSyntaxError: while iterating, when a module is not valid Python\"],\"effects\":[]},{\"function\":\"ImportRewriter.replacements\",\"purpose\":\"Finds every import statement in one module that a relocation would break and yields the replacement statement for each.\",\"needs\":[{\"text\":\"The parsed module is as it was before the relocation.\",\"condition\":\"\"},{\"text\":\"The known module locations are keyed by their names from before the relocation.\",\"condition\":\"all(name == location.old_name for name, location in self.locations.items())\"}],\"outcomes\":[{\"text\":\"Yields a replacement for each broken 'from' import and plain import found anywhere in the module, and nothing for imports that still work or that refer to modules outside the known locations.\",\"condition\":\"\"}],\"raises\":[\"UnrewritableImportError: while iterating, when a plain import without an alias names a module whose dotted name changes\"],\"effects\":[]},{\"function\":\"ImportRewriter.from_import_replacements\",\"purpose\":\"Rewrites a single 'from ... import' statement as an absolute import when a module move means it no longer reaches the module it imported from.\",\"needs\":[{\"text\":\"The statement belongs to the module at its pre-relocation position, and the location is where it lies.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Yields nothing if the module imported from is not a known module, or if the statement as written, read from the importer's new name, still resolves to that module's new name.\",\"condition\":\"\"},{\"text\":\"Otherwise yields one replacement at the given location whose statement imports the same names from the module's new dotted name, with no leading dots.\",\"condition\":\"\"},{\"text\":\"Only the module after 'from' is checked: an imported name that is itself a moved submodule does not on its own cause a rewrite.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ImportRewriter.import_replacements\",\"purpose\":\"Updates a single plain 'import x as y' statement so that it names the new location of any moved module.\",\"needs\":[{\"text\":\"The location is where the statement lies in the module.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Yields nothing if none of the imported names is a known module whose dotted name changes.\",\"condition\":\"\"},{\"text\":\"Otherwise yields one replacement at the given location in which each renamed module has its new name under the same alias, and the other names are unchanged.\",\"condition\":\"\"}],\"raises\":[\"UnrewritableImportError: while iterating, when a module whose dotted name changes is imported without an alias\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ImportRoots.module_name",
+     "purpose": "Converts a Python file's path within a source tree into the dotted module name used to import it, based on the tree's import root directories.",
+     "needs": [
+      {
+       "text": "The path is relative to the tree's root.",
+       "condition": "not path.is_absolute()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when the file does not have the .py suffix or lies under none of the import root directories.",
+       "condition": "(result is None) == (path.suffix != '.py' or not any(map(path.is_relative_to, self.directories)))"
+      },
+      {
+       "text": "Otherwise the name is the path below the deepest import root holding the file, without the suffix, joined with dots, and with a final __init__ dropped so that a package is named after its directory.",
+       "condition": "result is None or result == '.'.join((lambda parts: parts[:-1] if parts[-1] == '__init__' else parts)(path.relative_to(max(filter(path.is_relative_to, self.directories), key=lambda directory: len(directory.parts))).with_suffix('').parts))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ModuleLocation.base_of",
+     "purpose": "Resolves which module a 'from ... import' statement imports from, turning a relative import into an absolute dotted name as seen from a given importing module name.",
+     "needs": [
+      {
+       "text": "The importer name is this module's dotted name from before or after the relocation.",
+       "condition": "importer_name in (self.old_name, self.new_name)"
+      },
+      {
+       "text": "A relative import does not climb above the importer's top-level package.",
+       "condition": "not statement.relative or len(statement.relative) <= len(importer_name.split('.')) - (not self.is_package)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "For an absolute import, the result is the module name exactly as written, whatever the importer is.",
+       "condition": "bool(statement.relative) or result == (get_full_name_for_node(statement.module) if statement.module else '')"
+      },
+      {
+       "text": "For a relative import, the result is the importer's package (the importer itself if it is a package), minus one trailing part for each leading dot after the first, followed by any written module name.",
+       "condition": "not statement.relative or result == '.'.join([*importer_name.split('.')[:len(importer_name.split('.')) - (not self.is_package) - len(statement.relative) + 1], *([get_full_name_for_node(statement.module)] if statement.module else [])])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ModuleRelocation.apply",
+     "purpose": "Moves or renames files in a source tree and updates the imports the moves would break, as one applied action.",
+     "needs": [
+      {
+       "text": "Every file to be moved is in the tree before the call.",
+       "condition": ""
+      },
+      {
+       "text": "Every Python module under the import roots is valid UTF-8 and parses as Python.",
+       "condition": ""
+      },
+      {
+       "text": "Every plain 'import x' of a module whose name changes has an 'as' alias.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every move's destination is a file of the tree.",
+       "condition": "{move.destination for move in self.moves} <= set(target.files)"
+      },
+      {
+       "text": "No moved file remains at its old path, unless another move puts a file there.",
+       "condition": "not (({move.source for move in self.moves} - {move.destination for move in self.moves}) & set(target.files))"
+      },
+      {
+       "text": "'from' imports whose written module would no longer reach the moved target become absolute imports of its new name, and aliased plain imports of moved modules name the new module.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UnrewritableImportError: when a plain import without an alias names a module whose dotted name changes",
+      "UnicodeDecodeError: when a module under the import roots is not valid UTF-8",
+      "libcst.ParserSyntaxError: when a module under the import roots is not valid Python"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "ModuleRelocation.destinations",
+     "purpose": "Gives a lookup from each moved file's old path to its new path.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The mapping has one entry per moved source path, giving that move's destination, and nothing for files that are not moved.",
+       "condition": "result == dict((move.source, move.destination) for move in self.moves)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ModuleRelocation.locations",
+     "purpose": "Maps every module of a source tree from its current dotted name to its dotted name after the planned file moves, noting whether it is a package.",
+     "needs": [
+      {
+       "text": "No two files of the tree have the same module name, or one entry would overwrite the other.",
+       "condition": "(lambda names: len(names) == len(set(names)))([name for name in map(self.import_roots.module_name, tree.files) if name is not None])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is an entry, keyed by the old name, for exactly those files that are importable modules both at their current path and at their path after the moves.",
+       "condition": "set(result) == {self.import_roots.module_name(path) for path in tree.files if self.import_roots.module_name(path) is not None and self.import_roots.module_name(self.destinations.get(path, path)) is not None}"
+      },
+      {
+       "text": "Each entry holds the module's old name, the name it has at its destination (unchanged if not moved), and whether its file is an __init__.py.",
+       "condition": "all(result.get(self.import_roots.module_name(path)) == ModuleLocation(self.import_roots.module_name(path), self.import_roots.module_name(self.destinations.get(path, path)), path.name == '__init__.py') for path in tree.files if self.import_roots.module_name(path) is not None and self.import_roots.module_name(self.destinations.get(path, path)) is not None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ModuleRelocation.import_rewrites",
+     "purpose": "Lists the source edits needed across a whole tree to fix the imports that the planned file moves would break, without performing them.",
+     "needs": [
+      {
+       "text": "The tree is as it was before the moves.",
+       "condition": ""
+      },
+      {
+       "text": "Every module under the import roots is valid UTF-8 and parses as Python.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Yields one edit for each module with at least one broken import, addressed to the module's path after the moves; modules needing no change get none.",
+       "condition": ""
+      },
+      {
+       "text": "Within each edit, the import replacements are ordered from the end of the file to the start.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UnrewritableImportError: while iterating, when a plain import without an alias names a module whose dotted name changes",
+      "UnicodeDecodeError: while iterating, when a module is not valid UTF-8",
+      "libcst.ParserSyntaxError: while iterating, when a module is not valid Python"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ImportRewriter.replacements",
+     "purpose": "Finds every import statement in one module that a relocation would break and yields the replacement statement for each.",
+     "needs": [
+      {
+       "text": "The parsed module is as it was before the relocation.",
+       "condition": ""
+      },
+      {
+       "text": "The known module locations are keyed by their names from before the relocation.",
+       "condition": "all(name == location.old_name for name, location in self.locations.items())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Yields a replacement for each broken 'from' import and plain import found anywhere in the module, and nothing for imports that still work or that refer to modules outside the known locations.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UnrewritableImportError: while iterating, when a plain import without an alias names a module whose dotted name changes"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ImportRewriter.from_import_replacements",
+     "purpose": "Rewrites a single 'from ... import' statement as an absolute import when a module move means it no longer reaches the module it imported from.",
+     "needs": [
+      {
+       "text": "The statement belongs to the module at its pre-relocation position, and the location is where it lies.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Yields nothing if the module imported from is not a known module, or if the statement as written, read from the importer's new name, still resolves to that module's new name.",
+       "condition": ""
+      },
+      {
+       "text": "Otherwise yields one replacement at the given location whose statement imports the same names from the module's new dotted name, with no leading dots.",
+       "condition": ""
+      },
+      {
+       "text": "Only the module after 'from' is checked: an imported name that is itself a moved submodule does not on its own cause a rewrite.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ImportRewriter.import_replacements",
+     "purpose": "Updates a single plain 'import x as y' statement so that it names the new location of any moved module.",
+     "needs": [
+      {
+       "text": "The location is where the statement lies in the module.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Yields nothing if none of the imported names is a known module whose dotted name changes.",
+       "condition": ""
+      },
+      {
+       "text": "Otherwise yields one replacement at the given location in which each renamed module has its new name under the same alias, and the other names are unchanged.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UnrewritableImportError: while iterating, when a module whose dotted name changes is imported without an alias"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ImportRoots.module_name",
+      "purpose": "Converts a Python file's path within a source tree into the dotted module name used to import it, based on the tree's import root directories.",
+      "needs": [
+       {
+        "text": "The path is relative to the tree's root.",
+        "condition": "not path.is_absolute()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when the file does not have the .py suffix or lies under none of the import root directories.",
+        "condition": "(result is None) == (path.suffix != '.py' or not any(map(path.is_relative_to, self.directories)))"
+       },
+       {
+        "text": "Otherwise the name is the path below the deepest import root holding the file, without the suffix, joined with dots, and with a final __init__ dropped so that a package is named after its directory.",
+        "condition": "result is None or result == '.'.join((lambda parts: parts[:-1] if parts[-1] == '__init__' else parts)(path.relative_to(max(filter(path.is_relative_to, self.directories), key=lambda directory: len(directory.parts))).with_suffix('').parts))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ModuleLocation.base_of",
+      "purpose": "Resolves which module a 'from ... import' statement imports from, turning a relative import into an absolute dotted name as seen from a given importing module name.",
+      "needs": [
+       {
+        "text": "The importer name is this module's dotted name from before or after the relocation.",
+        "condition": "importer_name in (self.old_name, self.new_name)"
+       },
+       {
+        "text": "A relative import does not climb above the importer's top-level package.",
+        "condition": "not statement.relative or len(statement.relative) <= len(importer_name.split('.')) - (not self.is_package)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "For an absolute import, the result is the module name exactly as written, whatever the importer is.",
+        "condition": "bool(statement.relative) or result == (get_full_name_for_node(statement.module) if statement.module else '')"
+       },
+       {
+        "text": "For a relative import, the result is the importer's package (the importer itself if it is a package), minus one trailing part for each leading dot after the first, followed by any written module name.",
+        "condition": "not statement.relative or result == '.'.join([*importer_name.split('.')[:len(importer_name.split('.')) - (not self.is_package) - len(statement.relative) + 1], *([get_full_name_for_node(statement.module)] if statement.module else [])])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ModuleRelocation.apply",
+      "purpose": "Moves or renames files in a source tree and updates the imports the moves would break, as one applied action.",
+      "needs": [
+       {
+        "text": "Every file to be moved is in the tree before the call.",
+        "condition": ""
+       },
+       {
+        "text": "Every Python module under the import roots is valid UTF-8 and parses as Python.",
+        "condition": ""
+       },
+       {
+        "text": "Every plain 'import x' of a module whose name changes has an 'as' alias.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every move's destination is a file of the tree.",
+        "condition": "{move.destination for move in self.moves} <= set(target.files)"
+       },
+       {
+        "text": "No moved file remains at its old path, unless another move puts a file there.",
+        "condition": "not (({move.source for move in self.moves} - {move.destination for move in self.moves}) & set(target.files))"
+       },
+       {
+        "text": "'from' imports whose written module would no longer reach the moved target become absolute imports of its new name, and aliased plain imports of moved modules name the new module.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UnrewritableImportError: when a plain import without an alias names a module whose dotted name changes",
+       "UnicodeDecodeError: when a module under the import roots is not valid UTF-8",
+       "libcst.ParserSyntaxError: when a module under the import roots is not valid Python"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "ModuleRelocation.destinations",
+      "purpose": "Gives a lookup from each moved file's old path to its new path.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The mapping has one entry per moved source path, giving that move's destination, and nothing for files that are not moved.",
+        "condition": "result == dict((move.source, move.destination) for move in self.moves)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ModuleRelocation.locations",
+      "purpose": "Maps every module of a source tree from its current dotted name to its dotted name after the planned file moves, noting whether it is a package.",
+      "needs": [
+       {
+        "text": "No two files of the tree have the same module name, or one entry would overwrite the other.",
+        "condition": "(lambda names: len(names) == len(set(names)))([name for name in map(self.import_roots.module_name, tree.files) if name is not None])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is an entry, keyed by the old name, for exactly those files that are importable modules both at their current path and at their path after the moves.",
+        "condition": "set(result) == {self.import_roots.module_name(path) for path in tree.files if self.import_roots.module_name(path) is not None and self.import_roots.module_name(self.destinations.get(path, path)) is not None}"
+       },
+       {
+        "text": "Each entry holds the module's old name, the name it has at its destination (unchanged if not moved), and whether its file is an __init__.py.",
+        "condition": "all(result.get(self.import_roots.module_name(path)) == ModuleLocation(self.import_roots.module_name(path), self.import_roots.module_name(self.destinations.get(path, path)), path.name == '__init__.py') for path in tree.files if self.import_roots.module_name(path) is not None and self.import_roots.module_name(self.destinations.get(path, path)) is not None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ModuleRelocation.import_rewrites",
+      "purpose": "Lists the source edits needed across a whole tree to fix the imports that the planned file moves would break, without performing them.",
+      "needs": [
+       {
+        "text": "The tree is as it was before the moves.",
+        "condition": ""
+       },
+       {
+        "text": "Every module under the import roots is valid UTF-8 and parses as Python.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Yields one edit for each module with at least one broken import, addressed to the module's path after the moves; modules needing no change get none.",
+        "condition": ""
+       },
+       {
+        "text": "Within each edit, the import replacements are ordered from the end of the file to the start.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UnrewritableImportError: while iterating, when a plain import without an alias names a module whose dotted name changes",
+       "UnicodeDecodeError: while iterating, when a module is not valid UTF-8",
+       "libcst.ParserSyntaxError: while iterating, when a module is not valid Python"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ImportRewriter.replacements",
+      "purpose": "Finds every import statement in one module that a relocation would break and yields the replacement statement for each.",
+      "needs": [
+       {
+        "text": "The parsed module is as it was before the relocation.",
+        "condition": ""
+       },
+       {
+        "text": "The known module locations are keyed by their names from before the relocation.",
+        "condition": "all(name == location.old_name for name, location in self.locations.items())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Yields a replacement for each broken 'from' import and plain import found anywhere in the module, and nothing for imports that still work or that refer to modules outside the known locations.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UnrewritableImportError: while iterating, when a plain import without an alias names a module whose dotted name changes"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ImportRewriter.from_import_replacements",
+      "purpose": "Rewrites a single 'from ... import' statement as an absolute import when a module move means it no longer reaches the module it imported from.",
+      "needs": [
+       {
+        "text": "The statement belongs to the module at its pre-relocation position, and the location is where it lies.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Yields nothing if the module imported from is not a known module, or if the statement as written, read from the importer's new name, still resolves to that module's new name.",
+        "condition": ""
+       },
+       {
+        "text": "Otherwise yields one replacement at the given location whose statement imports the same names from the module's new dotted name, with no leading dots.",
+        "condition": ""
+       },
+       {
+        "text": "Only the module after 'from' is checked: an imported name that is itself a moved submodule does not on its own cause a rewrite.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ImportRewriter.import_replacements",
+      "purpose": "Updates a single plain 'import x as y' statement so that it names the new location of any moved module.",
+      "needs": [
+       {
+        "text": "The location is where the statement lies in the module.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Yields nothing if none of the imported names is a known module whose dotted name changes.",
+        "condition": ""
+       },
+       {
+        "text": "Otherwise yields one replacement at the given location in which each renamed module has its new name under the same alias, and the other names are unchanged.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UnrewritableImportError: while iterating, when a module whose dotted name changes is imported without an alias"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 48.8
+}

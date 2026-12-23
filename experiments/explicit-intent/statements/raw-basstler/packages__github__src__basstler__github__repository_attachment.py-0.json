@@ -1,0 +1,102 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 4889,
+  "duration_api_ms": 4842,
+  "total_cost_usd": 0.0183691,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2533,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 795,
+   "output_tokens_details": {
+    "thinking_tokens": 265
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2533,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 795,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2533,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2533
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RepositoryAttachment.instruction\",\"purpose\":\"Gives the text telling a Claude Code cloud session how to attach a GitHub repository it cannot access, which command to run afterwards, and how to ask the user for permission if the attach is refused.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text opens by naming the repository and asks for the attach tool to be called with that repository's owner and name and with push access.\",\"condition\":\"result.startswith(f\\\"Attach {self.repository.full_name} to this session: call {CloudSessionTool.ATTACH_REPOSITORY} with owner {self.repository.owner}, repo {self.repository.name} and access push, \\\")\"},{\"text\":\"The text says to run the retry command after attaching, and to skip both the clone and the call that registers a repository root.\",\"condition\":\"f\\\"then run {self.retry_command}. \\\" in result and f\\\"skip the clone and the {CloudSessionTool.REGISTER_REPOSITORY_ROOT} call\\\" in result\"},{\"text\":\"If the attach is refused, the text says to ask the user with the recommended option listed first, and it ends with the benefit of attaching.\",\"condition\":\"f\\\"ask the user with {BuiltInTool.ASK_USER} to allow it, with \\\\\\\"{self.recommended_option}\\\\\\\" as the first option: \\\" in result and result.endswith(f\\\"{self.benefit}.\\\")\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RepositoryAttachment.instruction",
+     "purpose": "Gives the text telling a Claude Code cloud session how to attach a GitHub repository it cannot access, which command to run afterwards, and how to ask the user for permission if the attach is refused.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text opens by naming the repository and asks for the attach tool to be called with that repository's owner and name and with push access.",
+       "condition": "result.startswith(f\"Attach {self.repository.full_name} to this session: call {CloudSessionTool.ATTACH_REPOSITORY} with owner {self.repository.owner}, repo {self.repository.name} and access push, \")"
+      },
+      {
+       "text": "The text says to run the retry command after attaching, and to skip both the clone and the call that registers a repository root.",
+       "condition": "f\"then run {self.retry_command}. \" in result and f\"skip the clone and the {CloudSessionTool.REGISTER_REPOSITORY_ROOT} call\" in result"
+      },
+      {
+       "text": "If the attach is refused, the text says to ask the user with the recommended option listed first, and it ends with the benefit of attaching.",
+       "condition": "f\"ask the user with {BuiltInTool.ASK_USER} to allow it, with \\\"{self.recommended_option}\\\" as the first option: \" in result and result.endswith(f\"{self.benefit}.\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RepositoryAttachment.instruction",
+      "purpose": "Gives the text telling a Claude Code cloud session how to attach a GitHub repository it cannot access, which command to run afterwards, and how to ask the user for permission if the attach is refused.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text opens by naming the repository and asks for the attach tool to be called with that repository's owner and name and with push access.",
+        "condition": "result.startswith(f\"Attach {self.repository.full_name} to this session: call {CloudSessionTool.ATTACH_REPOSITORY} with owner {self.repository.owner}, repo {self.repository.name} and access push, \")"
+       },
+       {
+        "text": "The text says to run the retry command after attaching, and to skip both the clone and the call that registers a repository root.",
+        "condition": "f\"then run {self.retry_command}. \" in result and f\"skip the clone and the {CloudSessionTool.REGISTER_REPOSITORY_ROOT} call\" in result"
+       },
+       {
+        "text": "If the attach is refused, the text says to ask the user with the recommended option listed first, and it ends with the benefit of attaching.",
+        "condition": "f\"ask the user with {BuiltInTool.ASK_USER} to allow it, with \\\"{self.recommended_option}\\\" as the first option: \" in result and result.endswith(f\"{self.benefit}.\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 5.5
+}

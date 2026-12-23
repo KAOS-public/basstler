@@ -1,0 +1,306 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 17768,
+  "duration_api_ms": 17728,
+  "total_cost_usd": 0.042727100000000004,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3135,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2990,
+   "output_tokens_details": {
+    "thinking_tokens": 1427
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3135,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2990,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3135,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3135
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"FileMove.apply\",\"purpose\":\"Gives a new source tree with one file moved or renamed to an unused path, keeping its content and executable flag, together with the action that moves it back.\",\"needs\":[{\"text\":\"The tree holds a file at the source path.\",\"condition\":\"self.source in target.files\"},{\"text\":\"The tree holds no file at the destination path.\",\"condition\":\"self.destination not in target.files\"}],\"outcomes\":[{\"text\":\"The new tree has the same files as the old one, except that the source file's content is now at the destination and no longer at the source.\",\"condition\":\"dict(result.result.files) == {**{p: c for p, c in target.files.items() if p != self.source}, self.destination: target.files[self.source]}\"},{\"text\":\"The destination is executable exactly when the source was.\",\"condition\":\"(self.destination in result.result.executable) == (self.source in target.executable)\"},{\"text\":\"The inverse moves the file from the destination back to the source.\",\"condition\":\"result.inverse == FileMove(self.destination, self.source)\"}],\"raises\":[\"FileActionTargetError: when the source is not in the tree, or the destination already is\"],\"effects\":[]},{\"function\":\"FileCreation.apply\",\"purpose\":\"Gives a new source tree with a new file of the given content, optionally executable, added at an unused path, together with the action that deletes it again.\",\"needs\":[{\"text\":\"The tree holds no file at the path.\",\"condition\":\"self.path not in target.files\"}],\"outcomes\":[{\"text\":\"The new tree has all the old files plus one at the path holding the given content.\",\"condition\":\"dict(result.result.files) == {**target.files, self.path: self.content}\"},{\"text\":\"The new file is executable exactly when executability was asked for.\",\"condition\":\"(self.path in result.result.executable) == self.is_executable\"},{\"text\":\"The inverse deletes the file at the path, provided it still holds the given content.\",\"condition\":\"result.inverse == FileDeletion(self.path, self.content)\"}],\"raises\":[\"FileActionTargetError: when the tree already holds a file at the path\"],\"effects\":[]},{\"function\":\"FileDeletion.apply\",\"purpose\":\"Gives a new source tree with a file removed, only if it holds exactly the expected content, together with the action that recreates it.\",\"needs\":[{\"text\":\"The tree holds a file at the path with exactly the named content.\",\"condition\":\"target.files.get(self.path) == self.content\"}],\"outcomes\":[{\"text\":\"The new tree has all the old files except the one at the path.\",\"condition\":\"dict(result.result.files) == {p: c for p, c in target.files.items() if p != self.path}\"},{\"text\":\"The inverse creates the file again with the same content and the executable flag it had.\",\"condition\":\"result.inverse == FileCreation(self.path, self.content, self.path in target.executable)\"}],\"raises\":[\"FileActionTargetError: when there is no file at the path, or its content differs from the named content\"],\"effects\":[]},{\"function\":\"ModuleEdit.apply\",\"purpose\":\"Gives a new source tree in which a code transformation has been applied to one Python module file, together with the edit that undoes it.\",\"needs\":[{\"text\":\"The tree holds a file at the path.\",\"condition\":\"self.path in target.files\"},{\"text\":\"The file is valid UTF-8.\",\"condition\":\"target.files[self.path].decode('utf-8', errors='replace').encode('utf-8') == target.files[self.path]\"},{\"text\":\"The file parses as a Python module.\",\"condition\":\"isinstance(libcst.parse_module(target.files[self.path].decode('utf-8')), libcst.Module)\"}],\"outcomes\":[{\"text\":\"The file at the path holds the UTF-8 encoded code that the module action produces from the old file.\",\"condition\":\"result.result.files[self.path] == self.action.apply(libcst.parse_module(target.files[self.path].decode('utf-8'))).result.code.encode('utf-8')\"},{\"text\":\"All other files of the tree are unchanged.\",\"condition\":\"{p: c for p, c in result.result.files.items() if p != self.path} == {p: c for p, c in target.files.items() if p != self.path}\"},{\"text\":\"The inverse is an edit of the same module path.\",\"condition\":\"isinstance(result.inverse, ModuleEdit) and result.inverse.path == self.path\"}],\"raises\":[\"FileActionTargetError: when there is no file at the path\",\"UnicodeDecodeError: when the file is not valid UTF-8\",\"libcst.ParserSyntaxError: when the file does not parse as Python\",\"Any error of the module action: when that action cannot be applied to the parsed module\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "FileMove.apply",
+     "purpose": "Gives a new source tree with one file moved or renamed to an unused path, keeping its content and executable flag, together with the action that moves it back.",
+     "needs": [
+      {
+       "text": "The tree holds a file at the source path.",
+       "condition": "self.source in target.files"
+      },
+      {
+       "text": "The tree holds no file at the destination path.",
+       "condition": "self.destination not in target.files"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The new tree has the same files as the old one, except that the source file's content is now at the destination and no longer at the source.",
+       "condition": "dict(result.result.files) == {**{p: c for p, c in target.files.items() if p != self.source}, self.destination: target.files[self.source]}"
+      },
+      {
+       "text": "The destination is executable exactly when the source was.",
+       "condition": "(self.destination in result.result.executable) == (self.source in target.executable)"
+      },
+      {
+       "text": "The inverse moves the file from the destination back to the source.",
+       "condition": "result.inverse == FileMove(self.destination, self.source)"
+      }
+     ],
+     "raises": [
+      "FileActionTargetError: when the source is not in the tree, or the destination already is"
+     ],
+     "effects": []
+    },
+    {
+     "function": "FileCreation.apply",
+     "purpose": "Gives a new source tree with a new file of the given content, optionally executable, added at an unused path, together with the action that deletes it again.",
+     "needs": [
+      {
+       "text": "The tree holds no file at the path.",
+       "condition": "self.path not in target.files"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The new tree has all the old files plus one at the path holding the given content.",
+       "condition": "dict(result.result.files) == {**target.files, self.path: self.content}"
+      },
+      {
+       "text": "The new file is executable exactly when executability was asked for.",
+       "condition": "(self.path in result.result.executable) == self.is_executable"
+      },
+      {
+       "text": "The inverse deletes the file at the path, provided it still holds the given content.",
+       "condition": "result.inverse == FileDeletion(self.path, self.content)"
+      }
+     ],
+     "raises": [
+      "FileActionTargetError: when the tree already holds a file at the path"
+     ],
+     "effects": []
+    },
+    {
+     "function": "FileDeletion.apply",
+     "purpose": "Gives a new source tree with a file removed, only if it holds exactly the expected content, together with the action that recreates it.",
+     "needs": [
+      {
+       "text": "The tree holds a file at the path with exactly the named content.",
+       "condition": "target.files.get(self.path) == self.content"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The new tree has all the old files except the one at the path.",
+       "condition": "dict(result.result.files) == {p: c for p, c in target.files.items() if p != self.path}"
+      },
+      {
+       "text": "The inverse creates the file again with the same content and the executable flag it had.",
+       "condition": "result.inverse == FileCreation(self.path, self.content, self.path in target.executable)"
+      }
+     ],
+     "raises": [
+      "FileActionTargetError: when there is no file at the path, or its content differs from the named content"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ModuleEdit.apply",
+     "purpose": "Gives a new source tree in which a code transformation has been applied to one Python module file, together with the edit that undoes it.",
+     "needs": [
+      {
+       "text": "The tree holds a file at the path.",
+       "condition": "self.path in target.files"
+      },
+      {
+       "text": "The file is valid UTF-8.",
+       "condition": "target.files[self.path].decode('utf-8', errors='replace').encode('utf-8') == target.files[self.path]"
+      },
+      {
+       "text": "The file parses as a Python module.",
+       "condition": "isinstance(libcst.parse_module(target.files[self.path].decode('utf-8')), libcst.Module)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The file at the path holds the UTF-8 encoded code that the module action produces from the old file.",
+       "condition": "result.result.files[self.path] == self.action.apply(libcst.parse_module(target.files[self.path].decode('utf-8'))).result.code.encode('utf-8')"
+      },
+      {
+       "text": "All other files of the tree are unchanged.",
+       "condition": "{p: c for p, c in result.result.files.items() if p != self.path} == {p: c for p, c in target.files.items() if p != self.path}"
+      },
+      {
+       "text": "The inverse is an edit of the same module path.",
+       "condition": "isinstance(result.inverse, ModuleEdit) and result.inverse.path == self.path"
+      }
+     ],
+     "raises": [
+      "FileActionTargetError: when there is no file at the path",
+      "UnicodeDecodeError: when the file is not valid UTF-8",
+      "libcst.ParserSyntaxError: when the file does not parse as Python",
+      "Any error of the module action: when that action cannot be applied to the parsed module"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "FileMove.apply",
+      "purpose": "Gives a new source tree with one file moved or renamed to an unused path, keeping its content and executable flag, together with the action that moves it back.",
+      "needs": [
+       {
+        "text": "The tree holds a file at the source path.",
+        "condition": "self.source in target.files"
+       },
+       {
+        "text": "The tree holds no file at the destination path.",
+        "condition": "self.destination not in target.files"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The new tree has the same files as the old one, except that the source file's content is now at the destination and no longer at the source.",
+        "condition": "dict(result.result.files) == {**{p: c for p, c in target.files.items() if p != self.source}, self.destination: target.files[self.source]}"
+       },
+       {
+        "text": "The destination is executable exactly when the source was.",
+        "condition": "(self.destination in result.result.executable) == (self.source in target.executable)"
+       },
+       {
+        "text": "The inverse moves the file from the destination back to the source.",
+        "condition": "result.inverse == FileMove(self.destination, self.source)"
+       }
+      ],
+      "raises": [
+       "FileActionTargetError: when the source is not in the tree, or the destination already is"
+      ],
+      "effects": []
+     },
+     {
+      "function": "FileCreation.apply",
+      "purpose": "Gives a new source tree with a new file of the given content, optionally executable, added at an unused path, together with the action that deletes it again.",
+      "needs": [
+       {
+        "text": "The tree holds no file at the path.",
+        "condition": "self.path not in target.files"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The new tree has all the old files plus one at the path holding the given content.",
+        "condition": "dict(result.result.files) == {**target.files, self.path: self.content}"
+       },
+       {
+        "text": "The new file is executable exactly when executability was asked for.",
+        "condition": "(self.path in result.result.executable) == self.is_executable"
+       },
+       {
+        "text": "The inverse deletes the file at the path, provided it still holds the given content.",
+        "condition": "result.inverse == FileDeletion(self.path, self.content)"
+       }
+      ],
+      "raises": [
+       "FileActionTargetError: when the tree already holds a file at the path"
+      ],
+      "effects": []
+     },
+     {
+      "function": "FileDeletion.apply",
+      "purpose": "Gives a new source tree with a file removed, only if it holds exactly the expected content, together with the action that recreates it.",
+      "needs": [
+       {
+        "text": "The tree holds a file at the path with exactly the named content.",
+        "condition": "target.files.get(self.path) == self.content"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The new tree has all the old files except the one at the path.",
+        "condition": "dict(result.result.files) == {p: c for p, c in target.files.items() if p != self.path}"
+       },
+       {
+        "text": "The inverse creates the file again with the same content and the executable flag it had.",
+        "condition": "result.inverse == FileCreation(self.path, self.content, self.path in target.executable)"
+       }
+      ],
+      "raises": [
+       "FileActionTargetError: when there is no file at the path, or its content differs from the named content"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ModuleEdit.apply",
+      "purpose": "Gives a new source tree in which a code transformation has been applied to one Python module file, together with the edit that undoes it.",
+      "needs": [
+       {
+        "text": "The tree holds a file at the path.",
+        "condition": "self.path in target.files"
+       },
+       {
+        "text": "The file is valid UTF-8.",
+        "condition": "target.files[self.path].decode('utf-8', errors='replace').encode('utf-8') == target.files[self.path]"
+       },
+       {
+        "text": "The file parses as a Python module.",
+        "condition": "isinstance(libcst.parse_module(target.files[self.path].decode('utf-8')), libcst.Module)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The file at the path holds the UTF-8 encoded code that the module action produces from the old file.",
+        "condition": "result.result.files[self.path] == self.action.apply(libcst.parse_module(target.files[self.path].decode('utf-8'))).result.code.encode('utf-8')"
+       },
+       {
+        "text": "All other files of the tree are unchanged.",
+        "condition": "{p: c for p, c in result.result.files.items() if p != self.path} == {p: c for p, c in target.files.items() if p != self.path}"
+       },
+       {
+        "text": "The inverse is an edit of the same module path.",
+        "condition": "isinstance(result.inverse, ModuleEdit) and result.inverse.path == self.path"
+       }
+      ],
+      "raises": [
+       "FileActionTargetError: when there is no file at the path",
+       "UnicodeDecodeError: when the file is not valid UTF-8",
+       "libcst.ParserSyntaxError: when the file does not parse as Python",
+       "Any error of the module action: when that action cannot be applied to the parsed module"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 18.3
+}

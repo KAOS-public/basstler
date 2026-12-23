@@ -1,0 +1,286 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 13378,
+  "duration_api_ms": 13336,
+  "total_cost_usd": 0.0423191,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5013,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2198,
+   "output_tokens_details": {
+    "thinking_tokens": 870
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5013,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2198,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5013,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5013
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"CheckResult.succeeded\",\"purpose\":\"Tells whether a single CI check or commit status on a pull request passed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the check's outcome is SUCCESS; every other outcome gives false.\",\"condition\":\"result == (self.outcome is CheckOutcome.SUCCESS)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CheckStatus.over\",\"purpose\":\"Builds one overall CI status, with a combined pass/fail verdict, from a list of individually read checks.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is no status (None) exactly when the list of checks is empty.\",\"condition\":\"(result is None) == (not results)\"},{\"text\":\"For a non-empty list, the verdict is the one CombinedCheckState computes from the outcomes of all the checks.\",\"condition\":\"result is None or result.state == CombinedCheckState.over([check.outcome for check in results])\"},{\"text\":\"For a non-empty list, the status holds the given checks in the order given.\",\"condition\":\"result is None or list(result.results) == list(results)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CheckStatus.unsuccessful\",\"purpose\":\"Lists the checks on a pull request that did not pass, including any that are still pending.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds every check whose outcome is not SUCCESS, and no others, in their original order.\",\"condition\":\"result == [check for check in self.results if check.outcome is not CheckOutcome.SUCCESS]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequest.checks\",\"purpose\":\"Gets the CI checks reported against a pull request's head commit.\",\"needs\":[],\"outcomes\":[{\"text\":\"When the pull request carries commits, the result is the checks of the last one listed.\",\"condition\":\"not self.commits or result is self.commits[-1].commit.checks\"},{\"text\":\"When the pull request carries no commits, the result is None.\",\"condition\":\"bool(self.commits) or result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamPullRequestSnapshot.assemble\",\"purpose\":\"Combines a parsed pull request with the review threads and reviews gathered from all its pages into one snapshot for reporting.\",\"needs\":[],\"outcomes\":[{\"text\":\"The snapshot takes its pull request reference and title from the given pull request.\",\"condition\":\"result.reference == pull_request.reference and result.title == pull_request.title\"},{\"text\":\"The snapshot holds the very thread and review lists passed in, not only those on the pull request's own page.\",\"condition\":\"result.threads is threads and result.reviews is reviews\"},{\"text\":\"The snapshot's checks are those of the pull request's head commit, or None when nothing has reported.\",\"condition\":\"result.checks == pull_request.checks\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamPullRequestSnapshot.unresolved_threads\",\"purpose\":\"Lists the review threads on a pull request that are still unresolved and need action.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds every thread not marked resolved, and no others, in their original order.\",\"condition\":\"result == [thread for thread in self.threads if not thread.is_resolved]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamPullRequestSnapshot.thread\",\"purpose\":\"Finds a pull request review thread by its GraphQL node identifier.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the first thread in the snapshot that carries the requested identifier.\",\"condition\":\"result is next(thread for thread in self.threads if thread.identifier == identifier)\"}],\"raises\":[\"KeyError: when no thread in the snapshot carries the identifier\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "CheckResult.succeeded",
+     "purpose": "Tells whether a single CI check or commit status on a pull request passed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the check's outcome is SUCCESS; every other outcome gives false.",
+       "condition": "result == (self.outcome is CheckOutcome.SUCCESS)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CheckStatus.over",
+     "purpose": "Builds one overall CI status, with a combined pass/fail verdict, from a list of individually read checks.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is no status (None) exactly when the list of checks is empty.",
+       "condition": "(result is None) == (not results)"
+      },
+      {
+       "text": "For a non-empty list, the verdict is the one CombinedCheckState computes from the outcomes of all the checks.",
+       "condition": "result is None or result.state == CombinedCheckState.over([check.outcome for check in results])"
+      },
+      {
+       "text": "For a non-empty list, the status holds the given checks in the order given.",
+       "condition": "result is None or list(result.results) == list(results)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CheckStatus.unsuccessful",
+     "purpose": "Lists the checks on a pull request that did not pass, including any that are still pending.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds every check whose outcome is not SUCCESS, and no others, in their original order.",
+       "condition": "result == [check for check in self.results if check.outcome is not CheckOutcome.SUCCESS]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequest.checks",
+     "purpose": "Gets the CI checks reported against a pull request's head commit.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When the pull request carries commits, the result is the checks of the last one listed.",
+       "condition": "not self.commits or result is self.commits[-1].commit.checks"
+      },
+      {
+       "text": "When the pull request carries no commits, the result is None.",
+       "condition": "bool(self.commits) or result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamPullRequestSnapshot.assemble",
+     "purpose": "Combines a parsed pull request with the review threads and reviews gathered from all its pages into one snapshot for reporting.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The snapshot takes its pull request reference and title from the given pull request.",
+       "condition": "result.reference == pull_request.reference and result.title == pull_request.title"
+      },
+      {
+       "text": "The snapshot holds the very thread and review lists passed in, not only those on the pull request's own page.",
+       "condition": "result.threads is threads and result.reviews is reviews"
+      },
+      {
+       "text": "The snapshot's checks are those of the pull request's head commit, or None when nothing has reported.",
+       "condition": "result.checks == pull_request.checks"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamPullRequestSnapshot.unresolved_threads",
+     "purpose": "Lists the review threads on a pull request that are still unresolved and need action.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds every thread not marked resolved, and no others, in their original order.",
+       "condition": "result == [thread for thread in self.threads if not thread.is_resolved]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamPullRequestSnapshot.thread",
+     "purpose": "Finds a pull request review thread by its GraphQL node identifier.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the first thread in the snapshot that carries the requested identifier.",
+       "condition": "result is next(thread for thread in self.threads if thread.identifier == identifier)"
+      }
+     ],
+     "raises": [
+      "KeyError: when no thread in the snapshot carries the identifier"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "CheckResult.succeeded",
+      "purpose": "Tells whether a single CI check or commit status on a pull request passed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the check's outcome is SUCCESS; every other outcome gives false.",
+        "condition": "result == (self.outcome is CheckOutcome.SUCCESS)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CheckStatus.over",
+      "purpose": "Builds one overall CI status, with a combined pass/fail verdict, from a list of individually read checks.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is no status (None) exactly when the list of checks is empty.",
+        "condition": "(result is None) == (not results)"
+       },
+       {
+        "text": "For a non-empty list, the verdict is the one CombinedCheckState computes from the outcomes of all the checks.",
+        "condition": "result is None or result.state == CombinedCheckState.over([check.outcome for check in results])"
+       },
+       {
+        "text": "For a non-empty list, the status holds the given checks in the order given.",
+        "condition": "result is None or list(result.results) == list(results)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CheckStatus.unsuccessful",
+      "purpose": "Lists the checks on a pull request that did not pass, including any that are still pending.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds every check whose outcome is not SUCCESS, and no others, in their original order.",
+        "condition": "result == [check for check in self.results if check.outcome is not CheckOutcome.SUCCESS]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequest.checks",
+      "purpose": "Gets the CI checks reported against a pull request's head commit.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When the pull request carries commits, the result is the checks of the last one listed.",
+        "condition": "not self.commits or result is self.commits[-1].commit.checks"
+       },
+       {
+        "text": "When the pull request carries no commits, the result is None.",
+        "condition": "bool(self.commits) or result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamPullRequestSnapshot.assemble",
+      "purpose": "Combines a parsed pull request with the review threads and reviews gathered from all its pages into one snapshot for reporting.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The snapshot takes its pull request reference and title from the given pull request.",
+        "condition": "result.reference == pull_request.reference and result.title == pull_request.title"
+       },
+       {
+        "text": "The snapshot holds the very thread and review lists passed in, not only those on the pull request's own page.",
+        "condition": "result.threads is threads and result.reviews is reviews"
+       },
+       {
+        "text": "The snapshot's checks are those of the pull request's head commit, or None when nothing has reported.",
+        "condition": "result.checks == pull_request.checks"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamPullRequestSnapshot.unresolved_threads",
+      "purpose": "Lists the review threads on a pull request that are still unresolved and need action.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds every thread not marked resolved, and no others, in their original order.",
+        "condition": "result == [thread for thread in self.threads if not thread.is_resolved]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamPullRequestSnapshot.thread",
+      "purpose": "Finds a pull request review thread by its GraphQL node identifier.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the first thread in the snapshot that carries the requested identifier.",
+        "condition": "result is next(thread for thread in self.threads if thread.identifier == identifier)"
+       }
+      ],
+      "raises": [
+       "KeyError: when no thread in the snapshot carries the identifier"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 13.9
+}

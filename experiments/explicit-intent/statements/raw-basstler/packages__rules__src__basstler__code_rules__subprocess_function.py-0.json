@@ -1,0 +1,94 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 5719,
+  "duration_api_ms": 5670,
+  "total_cost_usd": 0.0161911,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2006,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 788,
+   "output_tokens_details": {
+    "thinking_tokens": 481
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2006,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 788,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2006,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2006
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SubprocessFunction.matcher\",\"purpose\":\"Gives a LibCST matcher that code checkers can use to find references to functions of Python's subprocess module, however the checked file imports them.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the metadata-based matcher that ReferenceTo builds for the module name 'subprocess', using the same metadata provider.\",\"condition\":\"isinstance(result, matchers.MatchMetadataIfTrue) and result.key == ReferenceTo(subprocess.__name__).matcher.key\"},{\"text\":\"The matcher accepts a reference to a function of subprocess whichever way the file imports it, such as through the module name, an alias or a from-import.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SubprocessFunction.matcher",
+     "purpose": "Gives a LibCST matcher that code checkers can use to find references to functions of Python's subprocess module, however the checked file imports them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the metadata-based matcher that ReferenceTo builds for the module name 'subprocess', using the same metadata provider.",
+       "condition": "isinstance(result, matchers.MatchMetadataIfTrue) and result.key == ReferenceTo(subprocess.__name__).matcher.key"
+      },
+      {
+       "text": "The matcher accepts a reference to a function of subprocess whichever way the file imports it, such as through the module name, an alias or a from-import.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SubprocessFunction.matcher",
+      "purpose": "Gives a LibCST matcher that code checkers can use to find references to functions of Python's subprocess module, however the checked file imports them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the metadata-based matcher that ReferenceTo builds for the module name 'subprocess', using the same metadata provider.",
+        "condition": "isinstance(result, matchers.MatchMetadataIfTrue) and result.key == ReferenceTo(subprocess.__name__).matcher.key"
+       },
+       {
+        "text": "The matcher accepts a reference to a function of subprocess whichever way the file imports it, such as through the module name, an alias or a from-import.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 6.2
+}

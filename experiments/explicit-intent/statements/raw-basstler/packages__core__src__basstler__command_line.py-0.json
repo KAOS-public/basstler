@@ -1,0 +1,210 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 12880,
+  "duration_api_ms": 12783,
+  "total_cost_usd": 0.030233100000000006,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2749,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1895,
+   "output_tokens_details": {
+    "thinking_tokens": 1015
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2749,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1895,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2749,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2749
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Command.every_command\",\"purpose\":\"Discovers and instantiates all the commands of a command-line tool, one for each direct subclass of the tool's base command class, in the order they are defined.\",\"needs\":[{\"text\":\"It is asked of a tool's own command base class, not of Command itself.\",\"condition\":\"cls is not Command\"},{\"text\":\"Every direct subclass is concrete, with no abstract member such as the description left unimplemented.\",\"condition\":\"all(not getattr(subclass, '__abstractmethods__', None) for subclass in cls.__subclasses__())\"},{\"text\":\"Every direct subclass can be constructed with no arguments.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result holds one instance of each direct subclass known at the first call for this class, in definition order. Indirect subclasses are not included, and subclasses defined after that first call are not added.\",\"condition\":\"tuple(type(command) for command in result) == tuple(cls.__subclasses__())[:len(result)]\"},{\"text\":\"The result is cached per class, so later calls on the same class return the same tuple of the same instances.\",\"condition\":\"\"}],\"raises\":[\"TypeError: when a direct subclass is abstract or its constructor requires arguments\"],\"effects\":[]},{\"function\":\"Command.invoked_as\",\"purpose\":\"Gives the name a user types on the command line to run a command, derived from its class name as lower-case hyphenated words without the trailing 'Command'.\",\"needs\":[],\"outcomes\":[{\"text\":\"The name is the class name without its trailing 'Command', ignoring case and the hyphens between words.\",\"condition\":\"result.replace('-', '') == cls.__name__.removesuffix('Command').lower()\"},{\"text\":\"The name is all lower case.\",\"condition\":\"result == result.lower()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Command.description\",\"purpose\":\"Gives the help text saying what a command does, as shown by --help; each concrete command class must supply its own.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the command class's own explanation of what it does, available from the class before any instance is constructed.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Command.declare_arguments\",\"purpose\":\"A hook where a command adds its own command-line flags to its subparser; by default it adds none.\",\"needs\":[],\"outcomes\":[{\"text\":\"This base implementation leaves the parser unchanged, so a command that does not override it has no flags of its own.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Command.every_command",
+     "purpose": "Discovers and instantiates all the commands of a command-line tool, one for each direct subclass of the tool's base command class, in the order they are defined.",
+     "needs": [
+      {
+       "text": "It is asked of a tool's own command base class, not of Command itself.",
+       "condition": "cls is not Command"
+      },
+      {
+       "text": "Every direct subclass is concrete, with no abstract member such as the description left unimplemented.",
+       "condition": "all(not getattr(subclass, '__abstractmethods__', None) for subclass in cls.__subclasses__())"
+      },
+      {
+       "text": "Every direct subclass can be constructed with no arguments.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result holds one instance of each direct subclass known at the first call for this class, in definition order. Indirect subclasses are not included, and subclasses defined after that first call are not added.",
+       "condition": "tuple(type(command) for command in result) == tuple(cls.__subclasses__())[:len(result)]"
+      },
+      {
+       "text": "The result is cached per class, so later calls on the same class return the same tuple of the same instances.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "TypeError: when a direct subclass is abstract or its constructor requires arguments"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Command.invoked_as",
+     "purpose": "Gives the name a user types on the command line to run a command, derived from its class name as lower-case hyphenated words without the trailing 'Command'.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The name is the class name without its trailing 'Command', ignoring case and the hyphens between words.",
+       "condition": "result.replace('-', '') == cls.__name__.removesuffix('Command').lower()"
+      },
+      {
+       "text": "The name is all lower case.",
+       "condition": "result == result.lower()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Command.description",
+     "purpose": "Gives the help text saying what a command does, as shown by --help; each concrete command class must supply its own.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the command class's own explanation of what it does, available from the class before any instance is constructed.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Command.declare_arguments",
+     "purpose": "A hook where a command adds its own command-line flags to its subparser; by default it adds none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "This base implementation leaves the parser unchanged, so a command that does not override it has no flags of its own.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Command.every_command",
+      "purpose": "Discovers and instantiates all the commands of a command-line tool, one for each direct subclass of the tool's base command class, in the order they are defined.",
+      "needs": [
+       {
+        "text": "It is asked of a tool's own command base class, not of Command itself.",
+        "condition": "cls is not Command"
+       },
+       {
+        "text": "Every direct subclass is concrete, with no abstract member such as the description left unimplemented.",
+        "condition": "all(not getattr(subclass, '__abstractmethods__', None) for subclass in cls.__subclasses__())"
+       },
+       {
+        "text": "Every direct subclass can be constructed with no arguments.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result holds one instance of each direct subclass known at the first call for this class, in definition order. Indirect subclasses are not included, and subclasses defined after that first call are not added.",
+        "condition": "tuple(type(command) for command in result) == tuple(cls.__subclasses__())[:len(result)]"
+       },
+       {
+        "text": "The result is cached per class, so later calls on the same class return the same tuple of the same instances.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "TypeError: when a direct subclass is abstract or its constructor requires arguments"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Command.invoked_as",
+      "purpose": "Gives the name a user types on the command line to run a command, derived from its class name as lower-case hyphenated words without the trailing 'Command'.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The name is the class name without its trailing 'Command', ignoring case and the hyphens between words.",
+        "condition": "result.replace('-', '') == cls.__name__.removesuffix('Command').lower()"
+       },
+       {
+        "text": "The name is all lower case.",
+        "condition": "result == result.lower()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Command.description",
+      "purpose": "Gives the help text saying what a command does, as shown by --help; each concrete command class must supply its own.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the command class's own explanation of what it does, available from the class before any instance is constructed.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Command.declare_arguments",
+      "purpose": "A hook where a command adds its own command-line flags to its subparser; by default it adds none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "This base implementation leaves the parser unchanged, so a command that does not override it has no flags of its own.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 13.9
+}

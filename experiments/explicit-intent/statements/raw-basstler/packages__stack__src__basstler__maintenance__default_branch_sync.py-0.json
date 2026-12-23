@@ -1,0 +1,716 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 43159,
+  "duration_api_ms": 43120,
+  "total_cost_usd": 0.1063631,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7729,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7516,
+   "output_tokens_details": {
+    "thinking_tokens": 3151
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7729,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7516,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7729,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7729
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"BaseOutcome.carries_upstream_tip\",\"purpose\":\"Tells whether a sync outcome means the local base branch ended up at the upstream's latest commit.\",\"needs\":[],\"outcomes\":[{\"text\":\"True only for the current and fast-forwarded outcomes, and false for not synced, unreachable, diverged and refused update.\",\"condition\":\"result == (self.value in ('current', 'fast-forwarded'))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DefaultBranchReport.outcome_line\",\"purpose\":\"Gives a one-line human-readable summary of what happened to the local base branch when syncing it with upstream.\",\"needs\":[],\"outcomes\":[{\"text\":\"When nothing was synced, the line is 'not synced - ' followed by the recorded reason.\",\"condition\":\"self.outcome != BaseOutcome.NOT_SYNCED or result == f'not synced - {self.reason}'\"},{\"text\":\"For every other outcome, the line starts with the quoted base branch name.\",\"condition\":\"self.outcome == BaseOutcome.NOT_SYNCED or result.startswith(f\\\"'{self.base_branch}' \\\")\"},{\"text\":\"After a fast-forward, the line says how many commits the base moved and to which upstream.\",\"condition\":\"self.outcome != BaseOutcome.FAST_FORWARDED or result == f\\\"'{self.base_branch}' fast-forwarded {self.commits_behind} commit(s) to {self.upstream}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DefaultBranchReport.follow_up_rows\",\"purpose\":\"Lists the notes and remaining actions after a base branch sync, about the fork's copy and the checked-out branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is at most one row about the fork (for a push, a refusal, or no named upstream while the base is up to date), plus one if the checked-out branch was fast-forwarded and one if it is still behind.\",\"condition\":\"len(result) == int(self.fork_fast_forward in (FastForwardOutcome.PUSHED, FastForwardOutcome.PUSH_REFUSED, FastForwardOutcome.REFUSED_WIDER_VISIBILITY, FastForwardOutcome.REFUSED_NOT_FAST_FORWARD) or (self.fork_fast_forward is None and self.outcome in (BaseOutcome.CURRENT, BaseOutcome.FAST_FORWARDED))) + int(bool(self.checked_out_branch_fast_forwarded)) + int(bool(self.checked_out_branch_behind))\"},{\"text\":\"When the checked-out branch is still behind, the last row says by how many commits and tells the reader to merge or rebase.\",\"condition\":\"not self.checked_out_branch_behind or result[-1] == f\\\"this branch is {self.checked_out_branch_behind} commit(s) behind '{self.base_branch}' - merge or rebase it before planning on a stale base\\\"\"},{\"text\":\"When the base was pushed to the fork, the first row says so and names the fork remote.\",\"condition\":\"self.fork_fast_forward != FastForwardOutcome.PUSHED or result[0] == f\\\"pushed it to '{self.fork_remote}', which was behind\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DefaultBranchReport.render\",\"purpose\":\"Formats a base branch sync report as printable multi-line text.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text is the outcome line followed by each follow-up row on its own line, indented by four spaces.\",\"condition\":\"result == '\\\\n'.join([self.outcome_line, *(f'{FOLLOW_UP_ROW_INDENT}{row}' for row in self.follow_up_rows)])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BaseSource.publishes_to_fork\",\"purpose\":\"Tells whether the fork is separate from the upstream and so also needs its base branch updated.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when an upstream repository is named.\",\"condition\":\"result == (self.upstream_repository is not None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BaseSource.from_configuration\",\"purpose\":\"Works out from the stacked-PR configuration where to fetch the base branch from and which fork to publish it to.\",\"needs\":[],\"outcomes\":[{\"text\":\"The base branch, fetch location and tracking remote are the configuration's upstream base, location and remote.\",\"condition\":\"(result.base_branch, result.location, result.remote_name) == (configuration.upstream_base, configuration.upstream_location, configuration.upstream_remote)\"},{\"text\":\"The name is the upstream repository's full name, or the fork's when no upstream is named.\",\"condition\":\"result.name == (configuration.upstream_repository or configuration.fork_repository).full_name\"},{\"text\":\"The fork remote, fork repository and upstream repository are copied from the configuration.\",\"condition\":\"(result.fork_remote, result.fork_repository, result.upstream_repository) == (configuration.fork_remote, configuration.fork_repository, configuration.upstream_repository)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DefaultBranchSync.catch_up_checkout\",\"purpose\":\"Syncs a clone's base branch (and the fork's copy) with the upstream and returns a report, turning configuration and git command failures into a 'not synced' result instead of raising.\",\"needs\":[{\"text\":\"The project root is the current working directory, because the configuration is resolved from it.\",\"condition\":\"project_root.resolve() == Path.cwd().resolve()\"}],\"outcomes\":[{\"text\":\"A caught configuration or command failure gives a not-synced report with no base branch and no fork result.\",\"condition\":\"result.outcome != BaseOutcome.NOT_SYNCED or (result.base_branch == '' and result.fork_fast_forward is None)\"},{\"text\":\"Any other outcome names the base branch that was caught up.\",\"condition\":\"result.outcome == BaseOutcome.NOT_SYNCED or bool(result.base_branch)\"}],\"raises\":[],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"DefaultBranchSync.base_branch\",\"purpose\":\"Gives the name of the branch every session starts from.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is the base branch of the sync's source.\",\"condition\":\"result == self.source.base_branch\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DefaultBranchSync.upstream_tracking_reference\",\"purpose\":\"Gives the full git remote-tracking ref under which the upstream's base branch is stored after fetching.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is refs/remotes/ followed by the source's remote name and base branch.\",\"condition\":\"result == f'refs/remotes/{self.source.remote_name}/{self.source.base_branch}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DefaultBranchSync.local_reference\",\"purpose\":\"Gives the full git ref of this clone's local base branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is refs/heads/ followed by the source's base branch.\",\"condition\":\"result == f'refs/heads/{self.source.base_branch}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DefaultBranchSync.report\",\"purpose\":\"Builds a sync report for a given outcome, pre-filled with this sync's base branch, upstream name and fork remote.\",\"needs\":[{\"text\":\"The extra details are report fields other than the outcome, base branch, upstream and fork remote.\",\"condition\":\"set(details) <= set(DefaultBranchReport.__dataclass_fields__) - {'outcome', 'base_branch', 'upstream', 'fork_remote'}\"}],\"outcomes\":[{\"text\":\"The report carries the given outcome and takes its base branch, upstream and fork remote from the source.\",\"condition\":\"(result.outcome, result.base_branch, result.upstream, result.fork_remote) == (outcome, self.source.base_branch, self.source.name, self.source.fork_remote)\"},{\"text\":\"Every extra detail appears unchanged on the report.\",\"condition\":\"details.items() <= vars(result).items()\"}],\"raises\":[\"TypeError: when a detail is not a report field or repeats one that is already filled in\"],\"effects\":[]},{\"function\":\"DefaultBranchSync.run\",\"purpose\":\"Fetches the upstream, fast-forwards the local base branch without ever force-pushing, updates the fork's copy and the checked-out branch, and reports what was done.\",\"needs\":[],\"outcomes\":[{\"text\":\"The report is for this source's base branch and upstream, and is never 'not synced'.\",\"condition\":\"(result.base_branch, result.upstream) == (self.source.base_branch, self.source.name) and result.outcome != BaseOutcome.NOT_SYNCED\"},{\"text\":\"A fork result is present only when the base ended at the upstream's tip and a separate upstream is named.\",\"condition\":\"(result.fork_fast_forward is not None) == (result.outcome.carries_upstream_tip and self.source.upstream_repository is not None)\"},{\"text\":\"The outcome is fast-forwarded exactly when an existing local base was behind and was moved; a newly created local base counts as current.\",\"condition\":\"(result.outcome == BaseOutcome.FAST_FORWARDED) == (result.commits_behind > 0)\"}],\"raises\":[\"CommandFailure: when a git command that must succeed, such as resolving a commit or counting commits, fails\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"DefaultBranchSync.catch_up_checked_out_branch\",\"purpose\":\"Fast-forwards the currently checked-out branch onto the base if it has no commits of its own, otherwise reports how many commits it is behind.\",\"needs\":[{\"text\":\"The base tip is a commit present in this clone.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result holds either only the behind count, or the branch name with either the number of commits fast-forwarded or the number still behind.\",\"condition\":\"set(result) in ({'checked_out_branch_behind'}, {'checked_out_branch', 'checked_out_branch_fast_forwarded'}, {'checked_out_branch', 'checked_out_branch_behind'})\"},{\"text\":\"A branch is named only when it is not the base, not a detached HEAD, and was behind the base.\",\"condition\":\"'checked_out_branch' not in result or (result['checked_out_branch'] not in ('', self.source.base_branch) and result.get('checked_out_branch_fast_forwarded', result.get('checked_out_branch_behind', 0)) > 0)\"}],\"raises\":[\"CommandFailure: when counting commits behind or resolving HEAD fails\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\"]},{\"function\":\"DefaultBranchSync.move_local_base\",\"purpose\":\"Moves the local base branch forward to a given upstream commit, whether or not that branch is checked out, and says whether git allowed it.\",\"needs\":[{\"text\":\"The upstream tip descends from the local tip, since the ref update used when the base is not checked out does not check this itself.\",\"condition\":\"\"},{\"text\":\"The local tip is where the base currently points, or None if the clone has no local base.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"When true is returned for a tip that descends from the old one, the local base points at the upstream tip.\",\"condition\":\"\"},{\"text\":\"False is returned when git refuses the merge or ref update, for instance because local changes would be overwritten.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"writes files\",\"runs a program\"]},{\"function\":\"DefaultBranchSync.publish_to_fork\",\"purpose\":\"Fast-forwards the fork's copy of the base branch to the fetched upstream tip, subject to a repository visibility check, and returns what happened.\",\"needs\":[{\"text\":\"The upstream's base has already been fetched into its tracking ref.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"None is returned exactly when no separate upstream is named, so there is no separate fork to update.\",\"condition\":\"(result is None) == (self.source.upstream_repository is None)\"},{\"text\":\"A refused push is returned as an outcome and is not forced.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"main\",\"purpose\":\"Command-line entry point that syncs the current checkout's base branch with its upstream and prints the report.\",\"needs\":[],\"outcomes\":[{\"text\":\"The exit code is 0 whatever the sync outcome.\",\"condition\":\"result == 0\"},{\"text\":\"The rendered sync report is printed to standard output.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "BaseOutcome.carries_upstream_tip",
+     "purpose": "Tells whether a sync outcome means the local base branch ended up at the upstream's latest commit.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True only for the current and fast-forwarded outcomes, and false for not synced, unreachable, diverged and refused update.",
+       "condition": "result == (self.value in ('current', 'fast-forwarded'))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DefaultBranchReport.outcome_line",
+     "purpose": "Gives a one-line human-readable summary of what happened to the local base branch when syncing it with upstream.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When nothing was synced, the line is 'not synced - ' followed by the recorded reason.",
+       "condition": "self.outcome != BaseOutcome.NOT_SYNCED or result == f'not synced - {self.reason}'"
+      },
+      {
+       "text": "For every other outcome, the line starts with the quoted base branch name.",
+       "condition": "self.outcome == BaseOutcome.NOT_SYNCED or result.startswith(f\"'{self.base_branch}' \")"
+      },
+      {
+       "text": "After a fast-forward, the line says how many commits the base moved and to which upstream.",
+       "condition": "self.outcome != BaseOutcome.FAST_FORWARDED or result == f\"'{self.base_branch}' fast-forwarded {self.commits_behind} commit(s) to {self.upstream}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DefaultBranchReport.follow_up_rows",
+     "purpose": "Lists the notes and remaining actions after a base branch sync, about the fork's copy and the checked-out branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is at most one row about the fork (for a push, a refusal, or no named upstream while the base is up to date), plus one if the checked-out branch was fast-forwarded and one if it is still behind.",
+       "condition": "len(result) == int(self.fork_fast_forward in (FastForwardOutcome.PUSHED, FastForwardOutcome.PUSH_REFUSED, FastForwardOutcome.REFUSED_WIDER_VISIBILITY, FastForwardOutcome.REFUSED_NOT_FAST_FORWARD) or (self.fork_fast_forward is None and self.outcome in (BaseOutcome.CURRENT, BaseOutcome.FAST_FORWARDED))) + int(bool(self.checked_out_branch_fast_forwarded)) + int(bool(self.checked_out_branch_behind))"
+      },
+      {
+       "text": "When the checked-out branch is still behind, the last row says by how many commits and tells the reader to merge or rebase.",
+       "condition": "not self.checked_out_branch_behind or result[-1] == f\"this branch is {self.checked_out_branch_behind} commit(s) behind '{self.base_branch}' - merge or rebase it before planning on a stale base\""
+      },
+      {
+       "text": "When the base was pushed to the fork, the first row says so and names the fork remote.",
+       "condition": "self.fork_fast_forward != FastForwardOutcome.PUSHED or result[0] == f\"pushed it to '{self.fork_remote}', which was behind\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DefaultBranchReport.render",
+     "purpose": "Formats a base branch sync report as printable multi-line text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text is the outcome line followed by each follow-up row on its own line, indented by four spaces.",
+       "condition": "result == '\\n'.join([self.outcome_line, *(f'{FOLLOW_UP_ROW_INDENT}{row}' for row in self.follow_up_rows)])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BaseSource.publishes_to_fork",
+     "purpose": "Tells whether the fork is separate from the upstream and so also needs its base branch updated.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when an upstream repository is named.",
+       "condition": "result == (self.upstream_repository is not None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BaseSource.from_configuration",
+     "purpose": "Works out from the stacked-PR configuration where to fetch the base branch from and which fork to publish it to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The base branch, fetch location and tracking remote are the configuration's upstream base, location and remote.",
+       "condition": "(result.base_branch, result.location, result.remote_name) == (configuration.upstream_base, configuration.upstream_location, configuration.upstream_remote)"
+      },
+      {
+       "text": "The name is the upstream repository's full name, or the fork's when no upstream is named.",
+       "condition": "result.name == (configuration.upstream_repository or configuration.fork_repository).full_name"
+      },
+      {
+       "text": "The fork remote, fork repository and upstream repository are copied from the configuration.",
+       "condition": "(result.fork_remote, result.fork_repository, result.upstream_repository) == (configuration.fork_remote, configuration.fork_repository, configuration.upstream_repository)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DefaultBranchSync.catch_up_checkout",
+     "purpose": "Syncs a clone's base branch (and the fork's copy) with the upstream and returns a report, turning configuration and git command failures into a 'not synced' result instead of raising.",
+     "needs": [
+      {
+       "text": "The project root is the current working directory, because the configuration is resolved from it.",
+       "condition": "project_root.resolve() == Path.cwd().resolve()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A caught configuration or command failure gives a not-synced report with no base branch and no fork result.",
+       "condition": "result.outcome != BaseOutcome.NOT_SYNCED or (result.base_branch == '' and result.fork_fast_forward is None)"
+      },
+      {
+       "text": "Any other outcome names the base branch that was caught up.",
+       "condition": "result.outcome == BaseOutcome.NOT_SYNCED or bool(result.base_branch)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "DefaultBranchSync.base_branch",
+     "purpose": "Gives the name of the branch every session starts from.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is the base branch of the sync's source.",
+       "condition": "result == self.source.base_branch"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DefaultBranchSync.upstream_tracking_reference",
+     "purpose": "Gives the full git remote-tracking ref under which the upstream's base branch is stored after fetching.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is refs/remotes/ followed by the source's remote name and base branch.",
+       "condition": "result == f'refs/remotes/{self.source.remote_name}/{self.source.base_branch}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DefaultBranchSync.local_reference",
+     "purpose": "Gives the full git ref of this clone's local base branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is refs/heads/ followed by the source's base branch.",
+       "condition": "result == f'refs/heads/{self.source.base_branch}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DefaultBranchSync.report",
+     "purpose": "Builds a sync report for a given outcome, pre-filled with this sync's base branch, upstream name and fork remote.",
+     "needs": [
+      {
+       "text": "The extra details are report fields other than the outcome, base branch, upstream and fork remote.",
+       "condition": "set(details) <= set(DefaultBranchReport.__dataclass_fields__) - {'outcome', 'base_branch', 'upstream', 'fork_remote'}"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The report carries the given outcome and takes its base branch, upstream and fork remote from the source.",
+       "condition": "(result.outcome, result.base_branch, result.upstream, result.fork_remote) == (outcome, self.source.base_branch, self.source.name, self.source.fork_remote)"
+      },
+      {
+       "text": "Every extra detail appears unchanged on the report.",
+       "condition": "details.items() <= vars(result).items()"
+      }
+     ],
+     "raises": [
+      "TypeError: when a detail is not a report field or repeats one that is already filled in"
+     ],
+     "effects": []
+    },
+    {
+     "function": "DefaultBranchSync.run",
+     "purpose": "Fetches the upstream, fast-forwards the local base branch without ever force-pushing, updates the fork's copy and the checked-out branch, and reports what was done.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The report is for this source's base branch and upstream, and is never 'not synced'.",
+       "condition": "(result.base_branch, result.upstream) == (self.source.base_branch, self.source.name) and result.outcome != BaseOutcome.NOT_SYNCED"
+      },
+      {
+       "text": "A fork result is present only when the base ended at the upstream's tip and a separate upstream is named.",
+       "condition": "(result.fork_fast_forward is not None) == (result.outcome.carries_upstream_tip and self.source.upstream_repository is not None)"
+      },
+      {
+       "text": "The outcome is fast-forwarded exactly when an existing local base was behind and was moved; a newly created local base counts as current.",
+       "condition": "(result.outcome == BaseOutcome.FAST_FORWARDED) == (result.commits_behind > 0)"
+      }
+     ],
+     "raises": [
+      "CommandFailure: when a git command that must succeed, such as resolving a commit or counting commits, fails"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "DefaultBranchSync.catch_up_checked_out_branch",
+     "purpose": "Fast-forwards the currently checked-out branch onto the base if it has no commits of its own, otherwise reports how many commits it is behind.",
+     "needs": [
+      {
+       "text": "The base tip is a commit present in this clone.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result holds either only the behind count, or the branch name with either the number of commits fast-forwarded or the number still behind.",
+       "condition": "set(result) in ({'checked_out_branch_behind'}, {'checked_out_branch', 'checked_out_branch_fast_forwarded'}, {'checked_out_branch', 'checked_out_branch_behind'})"
+      },
+      {
+       "text": "A branch is named only when it is not the base, not a detached HEAD, and was behind the base.",
+       "condition": "'checked_out_branch' not in result or (result['checked_out_branch'] not in ('', self.source.base_branch) and result.get('checked_out_branch_fast_forwarded', result.get('checked_out_branch_behind', 0)) > 0)"
+      }
+     ],
+     "raises": [
+      "CommandFailure: when counting commits behind or resolving HEAD fails"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "DefaultBranchSync.move_local_base",
+     "purpose": "Moves the local base branch forward to a given upstream commit, whether or not that branch is checked out, and says whether git allowed it.",
+     "needs": [
+      {
+       "text": "The upstream tip descends from the local tip, since the ref update used when the base is not checked out does not check this itself.",
+       "condition": ""
+      },
+      {
+       "text": "The local tip is where the base currently points, or None if the clone has no local base.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When true is returned for a tip that descends from the old one, the local base points at the upstream tip.",
+       "condition": ""
+      },
+      {
+       "text": "False is returned when git refuses the merge or ref update, for instance because local changes would be overwritten.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "DefaultBranchSync.publish_to_fork",
+     "purpose": "Fast-forwards the fork's copy of the base branch to the fetched upstream tip, subject to a repository visibility check, and returns what happened.",
+     "needs": [
+      {
+       "text": "The upstream's base has already been fetched into its tracking ref.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "None is returned exactly when no separate upstream is named, so there is no separate fork to update.",
+       "condition": "(result is None) == (self.source.upstream_repository is None)"
+      },
+      {
+       "text": "A refused push is returned as an outcome and is not forced.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "main",
+     "purpose": "Command-line entry point that syncs the current checkout's base branch with its upstream and prints the report.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The exit code is 0 whatever the sync outcome.",
+       "condition": "result == 0"
+      },
+      {
+       "text": "The rendered sync report is printed to standard output.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "BaseOutcome.carries_upstream_tip",
+      "purpose": "Tells whether a sync outcome means the local base branch ended up at the upstream's latest commit.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True only for the current and fast-forwarded outcomes, and false for not synced, unreachable, diverged and refused update.",
+        "condition": "result == (self.value in ('current', 'fast-forwarded'))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DefaultBranchReport.outcome_line",
+      "purpose": "Gives a one-line human-readable summary of what happened to the local base branch when syncing it with upstream.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When nothing was synced, the line is 'not synced - ' followed by the recorded reason.",
+        "condition": "self.outcome != BaseOutcome.NOT_SYNCED or result == f'not synced - {self.reason}'"
+       },
+       {
+        "text": "For every other outcome, the line starts with the quoted base branch name.",
+        "condition": "self.outcome == BaseOutcome.NOT_SYNCED or result.startswith(f\"'{self.base_branch}' \")"
+       },
+       {
+        "text": "After a fast-forward, the line says how many commits the base moved and to which upstream.",
+        "condition": "self.outcome != BaseOutcome.FAST_FORWARDED or result == f\"'{self.base_branch}' fast-forwarded {self.commits_behind} commit(s) to {self.upstream}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DefaultBranchReport.follow_up_rows",
+      "purpose": "Lists the notes and remaining actions after a base branch sync, about the fork's copy and the checked-out branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is at most one row about the fork (for a push, a refusal, or no named upstream while the base is up to date), plus one if the checked-out branch was fast-forwarded and one if it is still behind.",
+        "condition": "len(result) == int(self.fork_fast_forward in (FastForwardOutcome.PUSHED, FastForwardOutcome.PUSH_REFUSED, FastForwardOutcome.REFUSED_WIDER_VISIBILITY, FastForwardOutcome.REFUSED_NOT_FAST_FORWARD) or (self.fork_fast_forward is None and self.outcome in (BaseOutcome.CURRENT, BaseOutcome.FAST_FORWARDED))) + int(bool(self.checked_out_branch_fast_forwarded)) + int(bool(self.checked_out_branch_behind))"
+       },
+       {
+        "text": "When the checked-out branch is still behind, the last row says by how many commits and tells the reader to merge or rebase.",
+        "condition": "not self.checked_out_branch_behind or result[-1] == f\"this branch is {self.checked_out_branch_behind} commit(s) behind '{self.base_branch}' - merge or rebase it before planning on a stale base\""
+       },
+       {
+        "text": "When the base was pushed to the fork, the first row says so and names the fork remote.",
+        "condition": "self.fork_fast_forward != FastForwardOutcome.PUSHED or result[0] == f\"pushed it to '{self.fork_remote}', which was behind\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DefaultBranchReport.render",
+      "purpose": "Formats a base branch sync report as printable multi-line text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text is the outcome line followed by each follow-up row on its own line, indented by four spaces.",
+        "condition": "result == '\\n'.join([self.outcome_line, *(f'{FOLLOW_UP_ROW_INDENT}{row}' for row in self.follow_up_rows)])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BaseSource.publishes_to_fork",
+      "purpose": "Tells whether the fork is separate from the upstream and so also needs its base branch updated.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when an upstream repository is named.",
+        "condition": "result == (self.upstream_repository is not None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BaseSource.from_configuration",
+      "purpose": "Works out from the stacked-PR configuration where to fetch the base branch from and which fork to publish it to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The base branch, fetch location and tracking remote are the configuration's upstream base, location and remote.",
+        "condition": "(result.base_branch, result.location, result.remote_name) == (configuration.upstream_base, configuration.upstream_location, configuration.upstream_remote)"
+       },
+       {
+        "text": "The name is the upstream repository's full name, or the fork's when no upstream is named.",
+        "condition": "result.name == (configuration.upstream_repository or configuration.fork_repository).full_name"
+       },
+       {
+        "text": "The fork remote, fork repository and upstream repository are copied from the configuration.",
+        "condition": "(result.fork_remote, result.fork_repository, result.upstream_repository) == (configuration.fork_remote, configuration.fork_repository, configuration.upstream_repository)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DefaultBranchSync.catch_up_checkout",
+      "purpose": "Syncs a clone's base branch (and the fork's copy) with the upstream and returns a report, turning configuration and git command failures into a 'not synced' result instead of raising.",
+      "needs": [
+       {
+        "text": "The project root is the current working directory, because the configuration is resolved from it.",
+        "condition": "project_root.resolve() == Path.cwd().resolve()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A caught configuration or command failure gives a not-synced report with no base branch and no fork result.",
+        "condition": "result.outcome != BaseOutcome.NOT_SYNCED or (result.base_branch == '' and result.fork_fast_forward is None)"
+       },
+       {
+        "text": "Any other outcome names the base branch that was caught up.",
+        "condition": "result.outcome == BaseOutcome.NOT_SYNCED or bool(result.base_branch)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "DefaultBranchSync.base_branch",
+      "purpose": "Gives the name of the branch every session starts from.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is the base branch of the sync's source.",
+        "condition": "result == self.source.base_branch"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DefaultBranchSync.upstream_tracking_reference",
+      "purpose": "Gives the full git remote-tracking ref under which the upstream's base branch is stored after fetching.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is refs/remotes/ followed by the source's remote name and base branch.",
+        "condition": "result == f'refs/remotes/{self.source.remote_name}/{self.source.base_branch}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DefaultBranchSync.local_reference",
+      "purpose": "Gives the full git ref of this clone's local base branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is refs/heads/ followed by the source's base branch.",
+        "condition": "result == f'refs/heads/{self.source.base_branch}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DefaultBranchSync.report",
+      "purpose": "Builds a sync report for a given outcome, pre-filled with this sync's base branch, upstream name and fork remote.",
+      "needs": [
+       {
+        "text": "The extra details are report fields other than the outcome, base branch, upstream and fork remote.",
+        "condition": "set(details) <= set(DefaultBranchReport.__dataclass_fields__) - {'outcome', 'base_branch', 'upstream', 'fork_remote'}"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The report carries the given outcome and takes its base branch, upstream and fork remote from the source.",
+        "condition": "(result.outcome, result.base_branch, result.upstream, result.fork_remote) == (outcome, self.source.base_branch, self.source.name, self.source.fork_remote)"
+       },
+       {
+        "text": "Every extra detail appears unchanged on the report.",
+        "condition": "details.items() <= vars(result).items()"
+       }
+      ],
+      "raises": [
+       "TypeError: when a detail is not a report field or repeats one that is already filled in"
+      ],
+      "effects": []
+     },
+     {
+      "function": "DefaultBranchSync.run",
+      "purpose": "Fetches the upstream, fast-forwards the local base branch without ever force-pushing, updates the fork's copy and the checked-out branch, and reports what was done.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The report is for this source's base branch and upstream, and is never 'not synced'.",
+        "condition": "(result.base_branch, result.upstream) == (self.source.base_branch, self.source.name) and result.outcome != BaseOutcome.NOT_SYNCED"
+       },
+       {
+        "text": "A fork result is present only when the base ended at the upstream's tip and a separate upstream is named.",
+        "condition": "(result.fork_fast_forward is not None) == (result.outcome.carries_upstream_tip and self.source.upstream_repository is not None)"
+       },
+       {
+        "text": "The outcome is fast-forwarded exactly when an existing local base was behind and was moved; a newly created local base counts as current.",
+        "condition": "(result.outcome == BaseOutcome.FAST_FORWARDED) == (result.commits_behind > 0)"
+       }
+      ],
+      "raises": [
+       "CommandFailure: when a git command that must succeed, such as resolving a commit or counting commits, fails"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "DefaultBranchSync.catch_up_checked_out_branch",
+      "purpose": "Fast-forwards the currently checked-out branch onto the base if it has no commits of its own, otherwise reports how many commits it is behind.",
+      "needs": [
+       {
+        "text": "The base tip is a commit present in this clone.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result holds either only the behind count, or the branch name with either the number of commits fast-forwarded or the number still behind.",
+        "condition": "set(result) in ({'checked_out_branch_behind'}, {'checked_out_branch', 'checked_out_branch_fast_forwarded'}, {'checked_out_branch', 'checked_out_branch_behind'})"
+       },
+       {
+        "text": "A branch is named only when it is not the base, not a detached HEAD, and was behind the base.",
+        "condition": "'checked_out_branch' not in result or (result['checked_out_branch'] not in ('', self.source.base_branch) and result.get('checked_out_branch_fast_forwarded', result.get('checked_out_branch_behind', 0)) > 0)"
+       }
+      ],
+      "raises": [
+       "CommandFailure: when counting commits behind or resolving HEAD fails"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "DefaultBranchSync.move_local_base",
+      "purpose": "Moves the local base branch forward to a given upstream commit, whether or not that branch is checked out, and says whether git allowed it.",
+      "needs": [
+       {
+        "text": "The upstream tip descends from the local tip, since the ref update used when the base is not checked out does not check this itself.",
+        "condition": ""
+       },
+       {
+        "text": "The local tip is where the base currently points, or None if the clone has no local base.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When true is returned for a tip that descends from the old one, the local base points at the upstream tip.",
+        "condition": ""
+       },
+       {
+        "text": "False is returned when git refuses the merge or ref update, for instance because local changes would be overwritten.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "DefaultBranchSync.publish_to_fork",
+      "purpose": "Fast-forwards the fork's copy of the base branch to the fetched upstream tip, subject to a repository visibility check, and returns what happened.",
+      "needs": [
+       {
+        "text": "The upstream's base has already been fetched into its tracking ref.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "None is returned exactly when no separate upstream is named, so there is no separate fork to update.",
+        "condition": "(result is None) == (self.source.upstream_repository is None)"
+       },
+       {
+        "text": "A refused push is returned as an outcome and is not forced.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "main",
+      "purpose": "Command-line entry point that syncs the current checkout's base branch with its upstream and prints the report.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The exit code is 0 whatever the sync outcome.",
+        "condition": "result == 0"
+       },
+       {
+        "text": "The rendered sync report is printed to standard output.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 43.7
+}

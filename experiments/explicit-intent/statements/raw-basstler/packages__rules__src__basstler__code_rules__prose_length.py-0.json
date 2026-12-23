@@ -1,0 +1,452 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 29992,
+  "duration_api_ms": 29941,
+  "total_cost_usd": 0.06957909999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4873,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4980,
+   "output_tokens_details": {
+    "thinking_tokens": 2411
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4873,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4980,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4873,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4873
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SourceProse.field_list_item\",\"purpose\":\"Gives a compiled regular expression that recognises a reStructuredText field line such as ':param name:', which marks where a docstring's field list starts.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pattern matches the leading ':...:' marker of a field line, and only the marker.\",\"condition\":\"result.match(\\\":param name: The name.\\\")[0] == \\\":param name:\\\"\"},{\"text\":\"The pattern does not match ordinary text, an indented field, or a colon followed by a space.\",\"condition\":\"not any(map(result.match, (\\\"See :class:`X`.\\\", \\\"  :param x: y\\\", \\\": not a field:\\\")))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SourceProse.tool_directive\",\"purpose\":\"Gives a compiled regular expression that tells comments meant for tools (noqa, type:, pragma, fmt:, ruff:, shebang, encoding) apart from comments meant for readers.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pattern matches a comment that starts with any tool directive, with or without spaces after the '#'.\",\"condition\":\"(lambda pattern: all(pattern.match(\\\"#\\\" + directive) and pattern.match(\\\"#  \\\" + directive) for directive in ToolDirective))(result)\"},{\"text\":\"The pattern does not match a comment that only mentions a directive later in its text.\",\"condition\":\"result.match(\\\"# the noqa rule\\\") is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SourceProse.blocks\",\"purpose\":\"Lists all the docstrings and comment blocks of a Python source, each with its line range and number of prose lines.\",\"needs\":[{\"text\":\"The source is syntactically valid Python.\",\"condition\":\"libcst.parse_module(self.source) is not None\"}],\"outcomes\":[{\"text\":\"The list holds every docstring block followed by every comment block of the source.\",\"condition\":\"result == [*self.docstrings(), *self.comment_blocks()]\"}],\"raises\":[\"libcst.ParserSyntaxError: when the source cannot be parsed as Python\"],\"effects\":[]},{\"function\":\"SourceProse.docstrings\",\"purpose\":\"Finds every module, class, function and attribute docstring in a Python source and measures its prose length.\",\"needs\":[{\"text\":\"The source is syntactically valid Python.\",\"condition\":\"libcst.parse_module(self.source) is not None\"}],\"outcomes\":[{\"text\":\"It yields a docstring block for the module and for each class and function, nested ones included, that has a docstring.\",\"condition\":\"\"},{\"text\":\"It also yields each string directly below an assignment in a module or class body as an attribute docstring, but not one in a function body.\",\"condition\":\"\"}],\"raises\":[\"libcst.ParserSyntaxError: when iterated, if the source cannot be parsed as Python\"],\"effects\":[]},{\"function\":\"SourceProse.docstrings_of_body\",\"purpose\":\"Finds the docstrings written directly in one module, class or function body, without descending into nested definitions.\",\"needs\":[{\"text\":\"The owner is a module, class or function node.\",\"condition\":\"isinstance(owner, libcst.Module | libcst.ClassDef | libcst.FunctionDef)\"},{\"text\":\"The module has a source position for every string statement of the body.\",\"condition\":\"all(map(module.positions.__contains__, filter(BodySyntax.is_string, body.statements)))\"}],\"outcomes\":[{\"text\":\"It yields a measured block for a string that is the body's first statement.\",\"condition\":\"\"},{\"text\":\"For a module or class owner only, it also yields a block for each string directly following a plain or annotated assignment.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SourceProse.docstring_block\",\"purpose\":\"Measures one docstring, giving its line range and how many lines of prose it has, not counting blank lines, indented blocks, doctest examples or the field list.\",\"needs\":[{\"text\":\"The statement is a bare string literal.\",\"condition\":\"isinstance(statement.value, libcst.SimpleString | libcst.ConcatenatedString)\"}],\"outcomes\":[{\"text\":\"The result is a docstring block spanning the lines of the given location.\",\"condition\":\"result.kind is ProseKind.DOCSTRING and (result.first_line, result.last_line) == (location.start.line, location.end.line)\"},{\"text\":\"The prose count is the number of non-blank, unindented lines of the cleaned docstring before its first field, leaving out each example from its '>>>' to the next blank line.\",\"condition\":\"result.prose_lines == (lambda lines: sum(1 for i, line in enumerate(lines) if line.strip() and not line[0].isspace() and not any(lines[j].startswith(\\\">>>\\\") and all(part.strip() for part in lines[j:i + 1]) for j in range(i + 1))))((lambda every: every[:next((n for n, text in enumerate(every) if SourceProse.field_list_item.match(text)), len(every))])(inspect.cleandoc(ExpressionSyntax(statement.value).literal_text or \\\"\\\").splitlines()))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SourceProse.comment_blocks\",\"purpose\":\"Finds the runs of consecutive full-line comments in a Python source and counts the lines in each.\",\"needs\":[{\"text\":\"The source can be tokenized as Python.\",\"condition\":\"bool(list(tokenize.generate_tokens(io.StringIO(self.source).readline)))\"}],\"outcomes\":[{\"text\":\"It yields one comment block for each run of consecutive lines holding only a comment, in source order, with a prose count equal to the run's length.\",\"condition\":\"\"},{\"text\":\"Trailing comments, '# %%' section headers and tool directives are left out, so a header or directive line splits a run.\",\"condition\":\"\"}],\"raises\":[\"tokenize.TokenError: when iterated, if the source ends inside an unclosed bracket or string\",\"SyntaxError: when iterated, if the tokenizer rejects the source, such as for inconsistent indentation\"],\"effects\":[]},{\"function\":\"ProseLengthChecker.limit_for\",\"purpose\":\"Tells the maximum number of prose lines this checker allows for a docstring or for a comment block.\",\"needs\":[],\"outcomes\":[{\"text\":\"A docstring gets the checker's docstring limit and any other kind gets its comment limit.\",\"condition\":\"result == (self.docstring_lines if kind is ProseKind.DOCSTRING else self.comment_lines)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProseLengthChecker.violations\",\"purpose\":\"Lints a Python file for docstrings and comment blocks that are too long, reporting each one with its line range.\",\"needs\":[{\"text\":\"The path names an existing file.\",\"condition\":\"path.is_file()\"},{\"text\":\"The file holds syntactically valid Python.\",\"condition\":\"libcst.parse_module(TextFile(path).read()) is not None\"}],\"outcomes\":[{\"text\":\"It yields one violation for each docstring or comment block with more prose lines than the limit for its kind, and none for blocks at or under the limit.\",\"condition\":\"\"},{\"text\":\"Each violation carries the path, the block's first and last lines, and a message giving its kind, prose line count and limit.\",\"condition\":\"\"}],\"raises\":[\"FileNotFoundError: when iterated, if the file does not exist\",\"UnicodeDecodeError: when iterated, if the file's bytes cannot be decoded as text\",\"libcst.ParserSyntaxError: when iterated, if the file cannot be parsed as Python\"],\"effects\":[\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SourceProse.field_list_item",
+     "purpose": "Gives a compiled regular expression that recognises a reStructuredText field line such as ':param name:', which marks where a docstring's field list starts.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pattern matches the leading ':...:' marker of a field line, and only the marker.",
+       "condition": "result.match(\":param name: The name.\")[0] == \":param name:\""
+      },
+      {
+       "text": "The pattern does not match ordinary text, an indented field, or a colon followed by a space.",
+       "condition": "not any(map(result.match, (\"See :class:`X`.\", \"  :param x: y\", \": not a field:\")))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SourceProse.tool_directive",
+     "purpose": "Gives a compiled regular expression that tells comments meant for tools (noqa, type:, pragma, fmt:, ruff:, shebang, encoding) apart from comments meant for readers.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pattern matches a comment that starts with any tool directive, with or without spaces after the '#'.",
+       "condition": "(lambda pattern: all(pattern.match(\"#\" + directive) and pattern.match(\"#  \" + directive) for directive in ToolDirective))(result)"
+      },
+      {
+       "text": "The pattern does not match a comment that only mentions a directive later in its text.",
+       "condition": "result.match(\"# the noqa rule\") is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SourceProse.blocks",
+     "purpose": "Lists all the docstrings and comment blocks of a Python source, each with its line range and number of prose lines.",
+     "needs": [
+      {
+       "text": "The source is syntactically valid Python.",
+       "condition": "libcst.parse_module(self.source) is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The list holds every docstring block followed by every comment block of the source.",
+       "condition": "result == [*self.docstrings(), *self.comment_blocks()]"
+      }
+     ],
+     "raises": [
+      "libcst.ParserSyntaxError: when the source cannot be parsed as Python"
+     ],
+     "effects": []
+    },
+    {
+     "function": "SourceProse.docstrings",
+     "purpose": "Finds every module, class, function and attribute docstring in a Python source and measures its prose length.",
+     "needs": [
+      {
+       "text": "The source is syntactically valid Python.",
+       "condition": "libcst.parse_module(self.source) is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "It yields a docstring block for the module and for each class and function, nested ones included, that has a docstring.",
+       "condition": ""
+      },
+      {
+       "text": "It also yields each string directly below an assignment in a module or class body as an attribute docstring, but not one in a function body.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "libcst.ParserSyntaxError: when iterated, if the source cannot be parsed as Python"
+     ],
+     "effects": []
+    },
+    {
+     "function": "SourceProse.docstrings_of_body",
+     "purpose": "Finds the docstrings written directly in one module, class or function body, without descending into nested definitions.",
+     "needs": [
+      {
+       "text": "The owner is a module, class or function node.",
+       "condition": "isinstance(owner, libcst.Module | libcst.ClassDef | libcst.FunctionDef)"
+      },
+      {
+       "text": "The module has a source position for every string statement of the body.",
+       "condition": "all(map(module.positions.__contains__, filter(BodySyntax.is_string, body.statements)))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "It yields a measured block for a string that is the body's first statement.",
+       "condition": ""
+      },
+      {
+       "text": "For a module or class owner only, it also yields a block for each string directly following a plain or annotated assignment.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SourceProse.docstring_block",
+     "purpose": "Measures one docstring, giving its line range and how many lines of prose it has, not counting blank lines, indented blocks, doctest examples or the field list.",
+     "needs": [
+      {
+       "text": "The statement is a bare string literal.",
+       "condition": "isinstance(statement.value, libcst.SimpleString | libcst.ConcatenatedString)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a docstring block spanning the lines of the given location.",
+       "condition": "result.kind is ProseKind.DOCSTRING and (result.first_line, result.last_line) == (location.start.line, location.end.line)"
+      },
+      {
+       "text": "The prose count is the number of non-blank, unindented lines of the cleaned docstring before its first field, leaving out each example from its '>>>' to the next blank line.",
+       "condition": "result.prose_lines == (lambda lines: sum(1 for i, line in enumerate(lines) if line.strip() and not line[0].isspace() and not any(lines[j].startswith(\">>>\") and all(part.strip() for part in lines[j:i + 1]) for j in range(i + 1))))((lambda every: every[:next((n for n, text in enumerate(every) if SourceProse.field_list_item.match(text)), len(every))])(inspect.cleandoc(ExpressionSyntax(statement.value).literal_text or \"\").splitlines()))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SourceProse.comment_blocks",
+     "purpose": "Finds the runs of consecutive full-line comments in a Python source and counts the lines in each.",
+     "needs": [
+      {
+       "text": "The source can be tokenized as Python.",
+       "condition": "bool(list(tokenize.generate_tokens(io.StringIO(self.source).readline)))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "It yields one comment block for each run of consecutive lines holding only a comment, in source order, with a prose count equal to the run's length.",
+       "condition": ""
+      },
+      {
+       "text": "Trailing comments, '# %%' section headers and tool directives are left out, so a header or directive line splits a run.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "tokenize.TokenError: when iterated, if the source ends inside an unclosed bracket or string",
+      "SyntaxError: when iterated, if the tokenizer rejects the source, such as for inconsistent indentation"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ProseLengthChecker.limit_for",
+     "purpose": "Tells the maximum number of prose lines this checker allows for a docstring or for a comment block.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A docstring gets the checker's docstring limit and any other kind gets its comment limit.",
+       "condition": "result == (self.docstring_lines if kind is ProseKind.DOCSTRING else self.comment_lines)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProseLengthChecker.violations",
+     "purpose": "Lints a Python file for docstrings and comment blocks that are too long, reporting each one with its line range.",
+     "needs": [
+      {
+       "text": "The path names an existing file.",
+       "condition": "path.is_file()"
+      },
+      {
+       "text": "The file holds syntactically valid Python.",
+       "condition": "libcst.parse_module(TextFile(path).read()) is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "It yields one violation for each docstring or comment block with more prose lines than the limit for its kind, and none for blocks at or under the limit.",
+       "condition": ""
+      },
+      {
+       "text": "Each violation carries the path, the block's first and last lines, and a message giving its kind, prose line count and limit.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when iterated, if the file does not exist",
+      "UnicodeDecodeError: when iterated, if the file's bytes cannot be decoded as text",
+      "libcst.ParserSyntaxError: when iterated, if the file cannot be parsed as Python"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SourceProse.field_list_item",
+      "purpose": "Gives a compiled regular expression that recognises a reStructuredText field line such as ':param name:', which marks where a docstring's field list starts.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pattern matches the leading ':...:' marker of a field line, and only the marker.",
+        "condition": "result.match(\":param name: The name.\")[0] == \":param name:\""
+       },
+       {
+        "text": "The pattern does not match ordinary text, an indented field, or a colon followed by a space.",
+        "condition": "not any(map(result.match, (\"See :class:`X`.\", \"  :param x: y\", \": not a field:\")))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SourceProse.tool_directive",
+      "purpose": "Gives a compiled regular expression that tells comments meant for tools (noqa, type:, pragma, fmt:, ruff:, shebang, encoding) apart from comments meant for readers.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pattern matches a comment that starts with any tool directive, with or without spaces after the '#'.",
+        "condition": "(lambda pattern: all(pattern.match(\"#\" + directive) and pattern.match(\"#  \" + directive) for directive in ToolDirective))(result)"
+       },
+       {
+        "text": "The pattern does not match a comment that only mentions a directive later in its text.",
+        "condition": "result.match(\"# the noqa rule\") is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SourceProse.blocks",
+      "purpose": "Lists all the docstrings and comment blocks of a Python source, each with its line range and number of prose lines.",
+      "needs": [
+       {
+        "text": "The source is syntactically valid Python.",
+        "condition": "libcst.parse_module(self.source) is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The list holds every docstring block followed by every comment block of the source.",
+        "condition": "result == [*self.docstrings(), *self.comment_blocks()]"
+       }
+      ],
+      "raises": [
+       "libcst.ParserSyntaxError: when the source cannot be parsed as Python"
+      ],
+      "effects": []
+     },
+     {
+      "function": "SourceProse.docstrings",
+      "purpose": "Finds every module, class, function and attribute docstring in a Python source and measures its prose length.",
+      "needs": [
+       {
+        "text": "The source is syntactically valid Python.",
+        "condition": "libcst.parse_module(self.source) is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "It yields a docstring block for the module and for each class and function, nested ones included, that has a docstring.",
+        "condition": ""
+       },
+       {
+        "text": "It also yields each string directly below an assignment in a module or class body as an attribute docstring, but not one in a function body.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "libcst.ParserSyntaxError: when iterated, if the source cannot be parsed as Python"
+      ],
+      "effects": []
+     },
+     {
+      "function": "SourceProse.docstrings_of_body",
+      "purpose": "Finds the docstrings written directly in one module, class or function body, without descending into nested definitions.",
+      "needs": [
+       {
+        "text": "The owner is a module, class or function node.",
+        "condition": "isinstance(owner, libcst.Module | libcst.ClassDef | libcst.FunctionDef)"
+       },
+       {
+        "text": "The module has a source position for every string statement of the body.",
+        "condition": "all(map(module.positions.__contains__, filter(BodySyntax.is_string, body.statements)))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "It yields a measured block for a string that is the body's first statement.",
+        "condition": ""
+       },
+       {
+        "text": "For a module or class owner only, it also yields a block for each string directly following a plain or annotated assignment.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SourceProse.docstring_block",
+      "purpose": "Measures one docstring, giving its line range and how many lines of prose it has, not counting blank lines, indented blocks, doctest examples or the field list.",
+      "needs": [
+       {
+        "text": "The statement is a bare string literal.",
+        "condition": "isinstance(statement.value, libcst.SimpleString | libcst.ConcatenatedString)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a docstring block spanning the lines of the given location.",
+        "condition": "result.kind is ProseKind.DOCSTRING and (result.first_line, result.last_line) == (location.start.line, location.end.line)"
+       },
+       {
+        "text": "The prose count is the number of non-blank, unindented lines of the cleaned docstring before its first field, leaving out each example from its '>>>' to the next blank line.",
+        "condition": "result.prose_lines == (lambda lines: sum(1 for i, line in enumerate(lines) if line.strip() and not line[0].isspace() and not any(lines[j].startswith(\">>>\") and all(part.strip() for part in lines[j:i + 1]) for j in range(i + 1))))((lambda every: every[:next((n for n, text in enumerate(every) if SourceProse.field_list_item.match(text)), len(every))])(inspect.cleandoc(ExpressionSyntax(statement.value).literal_text or \"\").splitlines()))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SourceProse.comment_blocks",
+      "purpose": "Finds the runs of consecutive full-line comments in a Python source and counts the lines in each.",
+      "needs": [
+       {
+        "text": "The source can be tokenized as Python.",
+        "condition": "bool(list(tokenize.generate_tokens(io.StringIO(self.source).readline)))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "It yields one comment block for each run of consecutive lines holding only a comment, in source order, with a prose count equal to the run's length.",
+        "condition": ""
+       },
+       {
+        "text": "Trailing comments, '# %%' section headers and tool directives are left out, so a header or directive line splits a run.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "tokenize.TokenError: when iterated, if the source ends inside an unclosed bracket or string",
+       "SyntaxError: when iterated, if the tokenizer rejects the source, such as for inconsistent indentation"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ProseLengthChecker.limit_for",
+      "purpose": "Tells the maximum number of prose lines this checker allows for a docstring or for a comment block.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A docstring gets the checker's docstring limit and any other kind gets its comment limit.",
+        "condition": "result == (self.docstring_lines if kind is ProseKind.DOCSTRING else self.comment_lines)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProseLengthChecker.violations",
+      "purpose": "Lints a Python file for docstrings and comment blocks that are too long, reporting each one with its line range.",
+      "needs": [
+       {
+        "text": "The path names an existing file.",
+        "condition": "path.is_file()"
+       },
+       {
+        "text": "The file holds syntactically valid Python.",
+        "condition": "libcst.parse_module(TextFile(path).read()) is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "It yields one violation for each docstring or comment block with more prose lines than the limit for its kind, and none for blocks at or under the limit.",
+        "condition": ""
+       },
+       {
+        "text": "Each violation carries the path, the block's first and last lines, and a message giving its kind, prose line count and limit.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when iterated, if the file does not exist",
+       "UnicodeDecodeError: when iterated, if the file's bytes cannot be decoded as text",
+       "libcst.ParserSyntaxError: when iterated, if the file cannot be parsed as Python"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 30.5
+}

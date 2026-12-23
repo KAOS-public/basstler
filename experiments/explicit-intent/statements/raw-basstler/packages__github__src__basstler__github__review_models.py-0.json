@@ -1,0 +1,206 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 9071,
+  "duration_api_ms": 9023,
+  "total_cost_usd": 0.0305551,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3937,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1452,
+   "output_tokens_details": {
+    "thinking_tokens": 521
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3937,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1452,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3937,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3937
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Author.unknown_login\",\"purpose\":\"Gives the placeholder login used as the author name when a comment or review belongs to a deleted or missing GitHub account.\",\"needs\":[],\"outcomes\":[{\"text\":\"The placeholder is the fixed text \\\"(unknown)\\\".\",\"condition\":\"result == \\\"(unknown)\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Author.read_deleted_account\",\"purpose\":\"Replaces the null author that GitHub reports for a deleted account with a placeholder author object before validation.\",\"needs\":[],\"outcomes\":[{\"text\":\"When the input is None, the result is a dictionary whose only entry is the login set to the unknown-account placeholder.\",\"condition\":\"data is not None or result == {\\\"login\\\": cls.unknown_login}\"},{\"text\":\"Any input other than None is returned as the very same object, without being validated or changed.\",\"condition\":\"data is None or result is data\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ReviewThread.location\",\"purpose\":\"Formats where a review thread is attached in the diff as \\\"path:line\\\", or only the file path when the thread has no line number.\",\"needs\":[],\"outcomes\":[{\"text\":\"When the thread has a line number, the result is the path, a colon and that line number.\",\"condition\":\"self.line is None or result == f\\\"{self.path}:{self.line}\\\"\"},{\"text\":\"When the line is None, the result is just the path; this depends on the line being absent, not on the outdated flag.\",\"condition\":\"self.line is not None or result == self.path\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ReviewThread.markers\",\"purpose\":\"Lists the status labels (resolved, outdated) to show for a review thread in a report.\",\"needs\":[],\"outcomes\":[{\"text\":\"The list holds the resolved marker if the thread is resolved and the outdated marker if it is outdated, in that order, and nothing else.\",\"condition\":\"result == [marker for marker, present in ((ThreadMarker.RESOLVED, self.is_resolved), (ThreadMarker.OUTDATED, self.is_outdated)) if present]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Review.says_something\",\"purpose\":\"Tells whether a submitted review is worth showing because it has summary text or a verdict, rather than being the empty comment review GitHub creates for a thread reply.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the body has non-whitespace text or the review state is something other than COMMENTED.\",\"condition\":\"result == (bool(self.body.strip()) or self.state is not ReviewState.COMMENTED)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Author.unknown_login",
+     "purpose": "Gives the placeholder login used as the author name when a comment or review belongs to a deleted or missing GitHub account.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The placeholder is the fixed text \"(unknown)\".",
+       "condition": "result == \"(unknown)\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Author.read_deleted_account",
+     "purpose": "Replaces the null author that GitHub reports for a deleted account with a placeholder author object before validation.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When the input is None, the result is a dictionary whose only entry is the login set to the unknown-account placeholder.",
+       "condition": "data is not None or result == {\"login\": cls.unknown_login}"
+      },
+      {
+       "text": "Any input other than None is returned as the very same object, without being validated or changed.",
+       "condition": "data is None or result is data"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ReviewThread.location",
+     "purpose": "Formats where a review thread is attached in the diff as \"path:line\", or only the file path when the thread has no line number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When the thread has a line number, the result is the path, a colon and that line number.",
+       "condition": "self.line is None or result == f\"{self.path}:{self.line}\""
+      },
+      {
+       "text": "When the line is None, the result is just the path; this depends on the line being absent, not on the outdated flag.",
+       "condition": "self.line is not None or result == self.path"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ReviewThread.markers",
+     "purpose": "Lists the status labels (resolved, outdated) to show for a review thread in a report.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The list holds the resolved marker if the thread is resolved and the outdated marker if it is outdated, in that order, and nothing else.",
+       "condition": "result == [marker for marker, present in ((ThreadMarker.RESOLVED, self.is_resolved), (ThreadMarker.OUTDATED, self.is_outdated)) if present]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Review.says_something",
+     "purpose": "Tells whether a submitted review is worth showing because it has summary text or a verdict, rather than being the empty comment review GitHub creates for a thread reply.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the body has non-whitespace text or the review state is something other than COMMENTED.",
+       "condition": "result == (bool(self.body.strip()) or self.state is not ReviewState.COMMENTED)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Author.unknown_login",
+      "purpose": "Gives the placeholder login used as the author name when a comment or review belongs to a deleted or missing GitHub account.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The placeholder is the fixed text \"(unknown)\".",
+        "condition": "result == \"(unknown)\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Author.read_deleted_account",
+      "purpose": "Replaces the null author that GitHub reports for a deleted account with a placeholder author object before validation.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When the input is None, the result is a dictionary whose only entry is the login set to the unknown-account placeholder.",
+        "condition": "data is not None or result == {\"login\": cls.unknown_login}"
+       },
+       {
+        "text": "Any input other than None is returned as the very same object, without being validated or changed.",
+        "condition": "data is None or result is data"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ReviewThread.location",
+      "purpose": "Formats where a review thread is attached in the diff as \"path:line\", or only the file path when the thread has no line number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When the thread has a line number, the result is the path, a colon and that line number.",
+        "condition": "self.line is None or result == f\"{self.path}:{self.line}\""
+       },
+       {
+        "text": "When the line is None, the result is just the path; this depends on the line being absent, not on the outdated flag.",
+        "condition": "self.line is not None or result == self.path"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ReviewThread.markers",
+      "purpose": "Lists the status labels (resolved, outdated) to show for a review thread in a report.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The list holds the resolved marker if the thread is resolved and the outdated marker if it is outdated, in that order, and nothing else.",
+        "condition": "result == [marker for marker, present in ((ThreadMarker.RESOLVED, self.is_resolved), (ThreadMarker.OUTDATED, self.is_outdated)) if present]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Review.says_something",
+      "purpose": "Tells whether a submitted review is worth showing because it has summary text or a verdict, rather than being the empty comment review GitHub creates for a thread reply.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the body has non-whitespace text or the review state is something other than COMMENTED.",
+        "condition": "result == (bool(self.body.strip()) or self.state is not ReviewState.COMMENTED)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 9.6
+}

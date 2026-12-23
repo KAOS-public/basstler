@@ -1,0 +1,98 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 7012,
+  "duration_api_ms": 6968,
+  "total_cost_usd": 0.0426991,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8093,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1004,
+   "output_tokens_details": {
+    "thinking_tokens": 555
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8093,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1004,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 8093,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8093
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"FinishSummary.skipped\",\"purpose\":\"Lists as markdown bullet lines every pull request the maintenance pass skipped (left alone), each with a link, its head branch, why it was skipped and which repository the head lives in.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is exactly one entry for each skipped pull request in the report; the list is not truncated to the per-section limit.\",\"condition\":\"len(result) == len(self.report.skipped)\"},{\"text\":\"Each entry, in the report's order, is a bullet with the pull request's link, its head in backticks, the reason it was skipped, and in parentheses its head repository, or 'deleted' when it has none.\",\"condition\":\"all(line == f\\\"- {self.pull_request_link(item.pull_request.number)} `{item.pull_request.head}`: {item.reason} ({item.pull_request.head_repository or 'deleted'})\\\" for line, item in zip(result, self.report.skipped, strict=True))\"}],\"raises\":[\"MarkdownLinkTargetError: when the fork repository's URL for a skipped pull request is not a valid markdown link target (not a web URL or anchor, or containing whitespace)\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "FinishSummary.skipped",
+     "purpose": "Lists as markdown bullet lines every pull request the maintenance pass skipped (left alone), each with a link, its head branch, why it was skipped and which repository the head lives in.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is exactly one entry for each skipped pull request in the report; the list is not truncated to the per-section limit.",
+       "condition": "len(result) == len(self.report.skipped)"
+      },
+      {
+       "text": "Each entry, in the report's order, is a bullet with the pull request's link, its head in backticks, the reason it was skipped, and in parentheses its head repository, or 'deleted' when it has none.",
+       "condition": "all(line == f\"- {self.pull_request_link(item.pull_request.number)} `{item.pull_request.head}`: {item.reason} ({item.pull_request.head_repository or 'deleted'})\" for line, item in zip(result, self.report.skipped, strict=True))"
+      }
+     ],
+     "raises": [
+      "MarkdownLinkTargetError: when the fork repository's URL for a skipped pull request is not a valid markdown link target (not a web URL or anchor, or containing whitespace)"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "FinishSummary.skipped",
+      "purpose": "Lists as markdown bullet lines every pull request the maintenance pass skipped (left alone), each with a link, its head branch, why it was skipped and which repository the head lives in.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is exactly one entry for each skipped pull request in the report; the list is not truncated to the per-section limit.",
+        "condition": "len(result) == len(self.report.skipped)"
+       },
+       {
+        "text": "Each entry, in the report's order, is a bullet with the pull request's link, its head in backticks, the reason it was skipped, and in parentheses its head repository, or 'deleted' when it has none.",
+        "condition": "all(line == f\"- {self.pull_request_link(item.pull_request.number)} `{item.pull_request.head}`: {item.reason} ({item.pull_request.head_repository or 'deleted'})\" for line, item in zip(result, self.report.skipped, strict=True))"
+       }
+      ],
+      "raises": [
+       "MarkdownLinkTargetError: when the fork repository's URL for a skipped pull request is not a valid markdown link target (not a web URL or anchor, or containing whitespace)"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.5
+}

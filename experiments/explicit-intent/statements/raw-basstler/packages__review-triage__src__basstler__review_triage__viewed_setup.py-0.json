@@ -1,0 +1,928 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 47795,
+  "duration_api_ms": 47744,
+  "total_cost_usd": 0.1260871,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 9440,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 8804,
+   "output_tokens_details": {
+    "thinking_tokens": 3049
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9440,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 8804,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 9440,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9440
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"MarkViewedSetup.template\",\"purpose\":\"Gives the name of the template that renders the report of setting up automatic marking of pull request files as viewed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the file name of the mark-viewed setup report template.\",\"condition\":\"result == ReviewTriageLocation.MARK_VIEWED_SETUP_TEMPLATE.name\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkViewedSetup.caller_workflow\",\"purpose\":\"Gives the text of the GitHub Actions workflow to install on a repository so that it marks pull requests' mechanical files as viewed by calling basstler's reusable workflow.\",\"needs\":[],\"outcomes\":[{\"text\":\"The workflow text refers to the reusable workflow by the reference suited to the workflow repository.\",\"condition\":\"self.reusable_workflow in result\"},{\"text\":\"The workflow text names the secret holding the viewer's token.\",\"condition\":\"f\\\"{ReviewTriageSecret.VIEWER_TOKEN}\\\" in result\"},{\"text\":\"The workflow text ends with a newline, ready to be committed as a file.\",\"condition\":\"result.endswith(\\\"\\\\n\\\")\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"MarkViewedSetup.reusable_workflow\",\"purpose\":\"Gives the reference a caller workflow uses to name basstler's reusable mark-viewed workflow, as a local path on basstler's own repository and as a pinned remote path elsewhere.\",\"needs\":[],\"outcomes\":[{\"text\":\"On basstler's own repository, the result is the local reference to the reusable workflow file, with no branch or tag.\",\"condition\":\"self.workflow_repository != BasstlerProject.repository or result == f\\\"{Workflow.local_reference_prefix}{ReviewTriageWorkflowLocation.REUSABLE_MARK_VIEWED.name}\\\"\"},{\"text\":\"On any other repository, the result names basstler's repository, the workflow's path and the chosen branch or tag.\",\"condition\":\"self.workflow_repository == BasstlerProject.repository or result == f\\\"{BasstlerProject.repository.full_name}/{ReviewTriageWorkflowLocation.REUSABLE_MARK_VIEWED.as_posix()}@{self.branch_or_tag}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkViewedSetup.run\",\"purpose\":\"Sets up a GitHub repository's Actions to mark pull requests' mechanical files as viewed, doing every step it can and returning a Markdown report that includes the steps left to the user.\",\"needs\":[],\"outcomes\":[{\"text\":\"At least the workflow installation, Actions enablement and token steps have been recorded.\",\"condition\":\"len(self.steps) >= 3\"},{\"text\":\"The last recorded step is the one about storing the token.\",\"condition\":\"self.steps[-1].description == self.secret_description\"},{\"text\":\"The returned report describes every recorded step.\",\"condition\":\"all(step.description in result for step in self.steps)\"}],\"raises\":[\"MarkViewedWorkflowRefused: when the workflow repository cannot be read\"],\"effects\":[\"reads files\",\"uses the network\",\"changes its object\"]},{\"function\":\"MarkViewedSetup.install_workflow\",\"purpose\":\"Makes sure the mark-viewed workflow is on a repository's default branch, by finding it there, fast-forwarding a fork to its parent that has it, or proposing it in a pull request.\",\"needs\":[{\"text\":\"The details describe the workflow repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The last recorded step is about the mark-viewed workflow on the repository's default branch.\",\"condition\":\"self.steps[-1].description == f\\\"the {WorkflowLocation.MARK_VIEWED.name} workflow on {self.workflow_repository.full_name}'s {details.default_branch.name}\\\"\"},{\"text\":\"When the result is false, meaning the default branch has no version of the workflow, the step is not recorded as done or already in place.\",\"condition\":\"result or self.steps[-1].state not in (SetupState.DONE, SetupState.ALREADY_DONE)\"}],\"raises\":[],\"effects\":[\"reads files\",\"uses the network\",\"changes its object\"]},{\"function\":\"MarkViewedSetup.holds_workflow\",\"purpose\":\"Tells whether the default branch of a repository's parent already contains exactly the mark-viewed caller workflow that would be installed.\",\"needs\":[{\"text\":\"The branch is the default branch of the workflow repository's parent.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is true only if the workflow file on that branch exists and its text equals the current caller workflow; an older or edited version gives false.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"uses the network\"]},{\"function\":\"MarkViewedSetup.fast_forward_fork\",\"purpose\":\"Fast-forwards a fork's default branch to its parent's so the fork receives the mark-viewed workflow, leaving a manual sync to the user if that cannot be done.\",\"needs\":[{\"text\":\"The given branch is the default branch of the fork's parent.\",\"condition\":\"details.parent_default_branch == parent_default_branch\"},{\"text\":\"The parent's default branch already holds the caller workflow.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is true exactly when the last recorded step, under the given description, is done.\",\"condition\":\"self.steps[-1].description == description and result == (self.steps[-1].state == SetupState.DONE)\"},{\"text\":\"When the fork was not moved, the step is unreadable or refused and a manual step is left to the user.\",\"condition\":\"result or (self.steps[-1].state in (SetupState.UNREADABLE, SetupState.REFUSED) and len(self.user_steps) > 0)\"}],\"raises\":[],\"effects\":[\"uses the network\",\"changes its object\"]},{\"function\":\"MarkViewedSetup.workflow_commit\",\"purpose\":\"Builds the file commit that puts the mark-viewed caller workflow on a given branch, without sending it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result commits the current caller workflow text at the mark-viewed workflow path on the given branch.\",\"condition\":\"result == FileCommit(branch, WorkflowLocation.MARK_VIEWED.as_posix(), self.caller_workflow, \\\"Mark pull requests' mechanical files viewed from Actions\\\")\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"MarkViewedSetup.proposal_repository\",\"purpose\":\"Picks which repository the mark-viewed workflow pull request should target: a fork's parent, otherwise the workflow repository itself.\",\"needs\":[{\"text\":\"The details describe the workflow repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the parent's repository when there is a parent default branch, else the workflow repository.\",\"condition\":\"result == (self.workflow_repository if details.parent_default_branch is None else details.parent_default_branch.repository)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkViewedSetup.workflow_proposal\",\"purpose\":\"Builds the not-yet-sent pull request proposal that adds the mark-viewed workflow from a dedicated branch to the default branch of the repository or its fork parent.\",\"needs\":[{\"text\":\"The details describe the workflow repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The commit is the caller workflow on the mark-viewed proposal branch of the workflow repository.\",\"condition\":\"result.commit == self.workflow_commit(Branch(self.workflow_repository, ProposalBranch.MARK_VIEWED))\"},{\"text\":\"The base is the branch, on the proposal repository, named like the workflow repository's default branch.\",\"condition\":\"result.base == Branch(self.proposal_repository(details), details.default_branch.name)\"},{\"text\":\"The description states which basstler branch or tag the workflow runs.\",\"condition\":\"f\\\"({self.branch_or_tag})\\\" in result.description\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"MarkViewedSetup.report_proposal\",\"purpose\":\"Records the result of proposing the workflow as a setup step: merge the pull request, open it from a form, or refused.\",\"needs\":[],\"outcomes\":[{\"text\":\"The recorded step is refused when there is neither a form URL nor a pull request, and left to the user otherwise.\",\"condition\":\"self.steps[-1].description == description and self.steps[-1].state == (SetupState.REFUSED if not outcome.form_url and outcome.pull_request is None else SetupState.LEFT_TO_USER)\"},{\"text\":\"When not refused, the user is left to open the pull request from its form if there is a form URL, else to merge it.\",\"condition\":\"(not outcome.form_url and outcome.pull_request is None) or isinstance(self.user_steps[-1], OpenPullRequestFromForm if outcome.form_url else MergePullRequest)\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"MarkViewedSetup.report_open_proposal\",\"purpose\":\"Records an open pull request that adds the workflow as a step the user finishes by merging it.\",\"needs\":[{\"text\":\"The proposal outcome has a pull request.\",\"condition\":\"outcome.pull_request is not None\"}],\"outcomes\":[{\"text\":\"The recorded step is left to the user and its reason gives the pull request's address.\",\"condition\":\"self.steps[-1].description == description and self.steps[-1].state == SetupState.LEFT_TO_USER and f\\\"{outcome.pull_request.page_url}\\\" in self.steps[-1].reason\"},{\"text\":\"The user is left to merge that pull request.\",\"condition\":\"self.user_steps[-1] == MergePullRequest(outcome.pull_request.page_url, change)\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"MarkViewedSetup.enable_actions\",\"purpose\":\"Turns on GitHub Actions for a fork where they are off, or tells the user to allow them on a repository that is not a fork or when that fails.\",\"needs\":[{\"text\":\"The details describe the workflow repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The last recorded step is about Actions on the workflow repository.\",\"condition\":\"self.steps[-1].description == f\\\"Actions on {self.workflow_repository.full_name}\\\"\"},{\"text\":\"A repository that is not a fork is never changed.\",\"condition\":\"details.is_fork or self.steps[-1].state not in (SetupState.DONE, SetupState.REFUSED)\"},{\"text\":\"Unless Actions are now or were already on, a manual step is left to the user.\",\"condition\":\"self.steps[-1].state in (SetupState.DONE, SetupState.ALREADY_DONE) or len(self.user_steps) > 0\"}],\"raises\":[],\"effects\":[\"uses the network\",\"changes its object\"]},{\"function\":\"MarkViewedSetup.enable_workflow\",\"purpose\":\"Enables the disabled mark-viewed workflow on a fork, or leaves enabling it to the user on a repository that is not a fork.\",\"needs\":[{\"text\":\"The workflow is already on the workflow repository's default branch.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The last recorded step is about the mark-viewed workflow being enabled.\",\"condition\":\"self.steps[-1].description == f\\\"the {WorkflowLocation.MARK_VIEWED.name} workflow enabled\\\"\"},{\"text\":\"A repository that is not a fork is never changed.\",\"condition\":\"details.is_fork or self.steps[-1].state not in (SetupState.DONE, SetupState.REFUSED)\"},{\"text\":\"When enabling is refused or left to the user, the manual enabling step is added.\",\"condition\":\"self.steps[-1].state not in (SetupState.REFUSED, SetupState.LEFT_TO_USER) or self.user_steps[-1] == WorkflowEnabling(self.workflow_repository, WorkflowLocation.MARK_VIEWED).manual_step\"}],\"raises\":[],\"effects\":[\"uses the network\",\"changes its object\"]},{\"function\":\"MarkViewedSetup.change_setting\",\"purpose\":\"Applies a repository setting change only if the repository is a fork, otherwise or on refusal leaving the manual step to the user.\",\"needs\":[{\"text\":\"The details and the write are for the workflow repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"On a repository that is not a fork, the step is left to the user with the given reason.\",\"condition\":\"details.is_fork or (self.steps[-1] == SetupStep(description, SetupState.LEFT_TO_USER, reason_left) and self.user_steps[-1] == write.manual_step)\"},{\"text\":\"On a fork, the recorded step is either done or refused.\",\"condition\":\"not details.is_fork or (self.steps[-1].description == description and self.steps[-1].state in (SetupState.DONE, SetupState.REFUSED))\"},{\"text\":\"When the change is refused, the manual step is left to the user.\",\"condition\":\"self.steps[-1].state != SetupState.REFUSED or self.user_steps[-1] == write.manual_step\"}],\"raises\":[],\"effects\":[\"uses the network\",\"changes its object\"]},{\"function\":\"MarkViewedSetup.check_secret\",\"purpose\":\"Checks whether the repository already stores the viewer token secret and, if it is missing or unreadable, tells the user to create and store it.\",\"needs\":[{\"text\":\"The details describe the workflow repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The last recorded step is about the token secret: already in place, left to the user or unreadable.\",\"condition\":\"self.steps[-1].description == self.secret_description and self.steps[-1].state in (SetupState.ALREADY_DONE, SetupState.LEFT_TO_USER, SetupState.UNREADABLE)\"},{\"text\":\"Unless the secret is already there, creating and storing the token are added to the user's steps, marked as possibly done when the secret could not be read.\",\"condition\":\"self.steps[-1].state == SetupState.ALREADY_DONE or tuple(self.user_steps[-2:]) == self.token_steps(details, may_be_done=self.steps[-1].state == SetupState.UNREADABLE)\"}],\"raises\":[],\"effects\":[\"uses the network\",\"changes its object\"]},{\"function\":\"MarkViewedSetup.secret_description\",\"purpose\":\"Gives the human-readable description of the setup step that stores the viewer token on the workflow repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The description names the token secret and the workflow repository.\",\"condition\":\"result == f\\\"{ReviewTriageSecret.VIEWER_TOKEN} stored on {self.workflow_repository.full_name}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkViewedSetup.token_left\",\"purpose\":\"Tells whether the setup left the user to create and store the viewer token.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when a recorded token step is in a state other than already in place, so it is false before any run.\",\"condition\":\"result == any(step.description == self.secret_description and step.state != SetupState.ALREADY_DONE for step in self.steps)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkViewedSetup.token_use\",\"purpose\":\"Describes the GitHub token needed to mark files viewed: which repository it reaches, with what permissions, and where it is stored as a secret.\",\"needs\":[{\"text\":\"The details describe the workflow repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The token needs pull request write and contents read on the target repository and is stored as the viewer token secret on the workflow repository.\",\"condition\":\"result == TokenUse(f\\\"marks mechanical files of {self.target_repository(details).full_name}'s pull requests viewed\\\", (self.target_repository(details),), {RepositoryPermission.PULL_REQUESTS: PermissionLevel.WRITE, RepositoryPermission.CONTENTS: PermissionLevel.READ}, ReviewTriageSecret.VIEWER_TOKEN, (self.workflow_repository,))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkViewedSetup.token_steps\",\"purpose\":\"Gives the two manual steps for the user to create the viewer token, shared with other basstler jobs where possible, and store it as a repository secret.\",\"needs\":[{\"text\":\"The details describe the workflow repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result creates and then stores one token combining this use with the shareable other uses, both steps carrying the may-be-done flag.\",\"condition\":\"result == (CreateToken(SharedToken.from_requested_use(BasstlerProject.name, self.token_use(details), self.shared_uses), may_be_done), StoreToken(SharedToken.from_requested_use(BasstlerProject.name, self.token_use(details), self.shared_uses), may_be_done))\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "MarkViewedSetup.template",
+     "purpose": "Gives the name of the template that renders the report of setting up automatic marking of pull request files as viewed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the file name of the mark-viewed setup report template.",
+       "condition": "result == ReviewTriageLocation.MARK_VIEWED_SETUP_TEMPLATE.name"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkViewedSetup.caller_workflow",
+     "purpose": "Gives the text of the GitHub Actions workflow to install on a repository so that it marks pull requests' mechanical files as viewed by calling basstler's reusable workflow.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The workflow text refers to the reusable workflow by the reference suited to the workflow repository.",
+       "condition": "self.reusable_workflow in result"
+      },
+      {
+       "text": "The workflow text names the secret holding the viewer's token.",
+       "condition": "f\"{ReviewTriageSecret.VIEWER_TOKEN}\" in result"
+      },
+      {
+       "text": "The workflow text ends with a newline, ready to be committed as a file.",
+       "condition": "result.endswith(\"\\n\")"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "MarkViewedSetup.reusable_workflow",
+     "purpose": "Gives the reference a caller workflow uses to name basstler's reusable mark-viewed workflow, as a local path on basstler's own repository and as a pinned remote path elsewhere.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "On basstler's own repository, the result is the local reference to the reusable workflow file, with no branch or tag.",
+       "condition": "self.workflow_repository != BasstlerProject.repository or result == f\"{Workflow.local_reference_prefix}{ReviewTriageWorkflowLocation.REUSABLE_MARK_VIEWED.name}\""
+      },
+      {
+       "text": "On any other repository, the result names basstler's repository, the workflow's path and the chosen branch or tag.",
+       "condition": "self.workflow_repository == BasstlerProject.repository or result == f\"{BasstlerProject.repository.full_name}/{ReviewTriageWorkflowLocation.REUSABLE_MARK_VIEWED.as_posix()}@{self.branch_or_tag}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkViewedSetup.run",
+     "purpose": "Sets up a GitHub repository's Actions to mark pull requests' mechanical files as viewed, doing every step it can and returning a Markdown report that includes the steps left to the user.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "At least the workflow installation, Actions enablement and token steps have been recorded.",
+       "condition": "len(self.steps) >= 3"
+      },
+      {
+       "text": "The last recorded step is the one about storing the token.",
+       "condition": "self.steps[-1].description == self.secret_description"
+      },
+      {
+       "text": "The returned report describes every recorded step.",
+       "condition": "all(step.description in result for step in self.steps)"
+      }
+     ],
+     "raises": [
+      "MarkViewedWorkflowRefused: when the workflow repository cannot be read"
+     ],
+     "effects": [
+      "reads files",
+      "uses the network",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "MarkViewedSetup.install_workflow",
+     "purpose": "Makes sure the mark-viewed workflow is on a repository's default branch, by finding it there, fast-forwarding a fork to its parent that has it, or proposing it in a pull request.",
+     "needs": [
+      {
+       "text": "The details describe the workflow repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The last recorded step is about the mark-viewed workflow on the repository's default branch.",
+       "condition": "self.steps[-1].description == f\"the {WorkflowLocation.MARK_VIEWED.name} workflow on {self.workflow_repository.full_name}'s {details.default_branch.name}\""
+      },
+      {
+       "text": "When the result is false, meaning the default branch has no version of the workflow, the step is not recorded as done or already in place.",
+       "condition": "result or self.steps[-1].state not in (SetupState.DONE, SetupState.ALREADY_DONE)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "uses the network",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "MarkViewedSetup.holds_workflow",
+     "purpose": "Tells whether the default branch of a repository's parent already contains exactly the mark-viewed caller workflow that would be installed.",
+     "needs": [
+      {
+       "text": "The branch is the default branch of the workflow repository's parent.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is true only if the workflow file on that branch exists and its text equals the current caller workflow; an older or edited version gives false.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "MarkViewedSetup.fast_forward_fork",
+     "purpose": "Fast-forwards a fork's default branch to its parent's so the fork receives the mark-viewed workflow, leaving a manual sync to the user if that cannot be done.",
+     "needs": [
+      {
+       "text": "The given branch is the default branch of the fork's parent.",
+       "condition": "details.parent_default_branch == parent_default_branch"
+      },
+      {
+       "text": "The parent's default branch already holds the caller workflow.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the last recorded step, under the given description, is done.",
+       "condition": "self.steps[-1].description == description and result == (self.steps[-1].state == SetupState.DONE)"
+      },
+      {
+       "text": "When the fork was not moved, the step is unreadable or refused and a manual step is left to the user.",
+       "condition": "result or (self.steps[-1].state in (SetupState.UNREADABLE, SetupState.REFUSED) and len(self.user_steps) > 0)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "MarkViewedSetup.workflow_commit",
+     "purpose": "Builds the file commit that puts the mark-viewed caller workflow on a given branch, without sending it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result commits the current caller workflow text at the mark-viewed workflow path on the given branch.",
+       "condition": "result == FileCommit(branch, WorkflowLocation.MARK_VIEWED.as_posix(), self.caller_workflow, \"Mark pull requests' mechanical files viewed from Actions\")"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "MarkViewedSetup.proposal_repository",
+     "purpose": "Picks which repository the mark-viewed workflow pull request should target: a fork's parent, otherwise the workflow repository itself.",
+     "needs": [
+      {
+       "text": "The details describe the workflow repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the parent's repository when there is a parent default branch, else the workflow repository.",
+       "condition": "result == (self.workflow_repository if details.parent_default_branch is None else details.parent_default_branch.repository)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkViewedSetup.workflow_proposal",
+     "purpose": "Builds the not-yet-sent pull request proposal that adds the mark-viewed workflow from a dedicated branch to the default branch of the repository or its fork parent.",
+     "needs": [
+      {
+       "text": "The details describe the workflow repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The commit is the caller workflow on the mark-viewed proposal branch of the workflow repository.",
+       "condition": "result.commit == self.workflow_commit(Branch(self.workflow_repository, ProposalBranch.MARK_VIEWED))"
+      },
+      {
+       "text": "The base is the branch, on the proposal repository, named like the workflow repository's default branch.",
+       "condition": "result.base == Branch(self.proposal_repository(details), details.default_branch.name)"
+      },
+      {
+       "text": "The description states which basstler branch or tag the workflow runs.",
+       "condition": "f\"({self.branch_or_tag})\" in result.description"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "MarkViewedSetup.report_proposal",
+     "purpose": "Records the result of proposing the workflow as a setup step: merge the pull request, open it from a form, or refused.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The recorded step is refused when there is neither a form URL nor a pull request, and left to the user otherwise.",
+       "condition": "self.steps[-1].description == description and self.steps[-1].state == (SetupState.REFUSED if not outcome.form_url and outcome.pull_request is None else SetupState.LEFT_TO_USER)"
+      },
+      {
+       "text": "When not refused, the user is left to open the pull request from its form if there is a form URL, else to merge it.",
+       "condition": "(not outcome.form_url and outcome.pull_request is None) or isinstance(self.user_steps[-1], OpenPullRequestFromForm if outcome.form_url else MergePullRequest)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "MarkViewedSetup.report_open_proposal",
+     "purpose": "Records an open pull request that adds the workflow as a step the user finishes by merging it.",
+     "needs": [
+      {
+       "text": "The proposal outcome has a pull request.",
+       "condition": "outcome.pull_request is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The recorded step is left to the user and its reason gives the pull request's address.",
+       "condition": "self.steps[-1].description == description and self.steps[-1].state == SetupState.LEFT_TO_USER and f\"{outcome.pull_request.page_url}\" in self.steps[-1].reason"
+      },
+      {
+       "text": "The user is left to merge that pull request.",
+       "condition": "self.user_steps[-1] == MergePullRequest(outcome.pull_request.page_url, change)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "MarkViewedSetup.enable_actions",
+     "purpose": "Turns on GitHub Actions for a fork where they are off, or tells the user to allow them on a repository that is not a fork or when that fails.",
+     "needs": [
+      {
+       "text": "The details describe the workflow repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The last recorded step is about Actions on the workflow repository.",
+       "condition": "self.steps[-1].description == f\"Actions on {self.workflow_repository.full_name}\""
+      },
+      {
+       "text": "A repository that is not a fork is never changed.",
+       "condition": "details.is_fork or self.steps[-1].state not in (SetupState.DONE, SetupState.REFUSED)"
+      },
+      {
+       "text": "Unless Actions are now or were already on, a manual step is left to the user.",
+       "condition": "self.steps[-1].state in (SetupState.DONE, SetupState.ALREADY_DONE) or len(self.user_steps) > 0"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "MarkViewedSetup.enable_workflow",
+     "purpose": "Enables the disabled mark-viewed workflow on a fork, or leaves enabling it to the user on a repository that is not a fork.",
+     "needs": [
+      {
+       "text": "The workflow is already on the workflow repository's default branch.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The last recorded step is about the mark-viewed workflow being enabled.",
+       "condition": "self.steps[-1].description == f\"the {WorkflowLocation.MARK_VIEWED.name} workflow enabled\""
+      },
+      {
+       "text": "A repository that is not a fork is never changed.",
+       "condition": "details.is_fork or self.steps[-1].state not in (SetupState.DONE, SetupState.REFUSED)"
+      },
+      {
+       "text": "When enabling is refused or left to the user, the manual enabling step is added.",
+       "condition": "self.steps[-1].state not in (SetupState.REFUSED, SetupState.LEFT_TO_USER) or self.user_steps[-1] == WorkflowEnabling(self.workflow_repository, WorkflowLocation.MARK_VIEWED).manual_step"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "MarkViewedSetup.change_setting",
+     "purpose": "Applies a repository setting change only if the repository is a fork, otherwise or on refusal leaving the manual step to the user.",
+     "needs": [
+      {
+       "text": "The details and the write are for the workflow repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "On a repository that is not a fork, the step is left to the user with the given reason.",
+       "condition": "details.is_fork or (self.steps[-1] == SetupStep(description, SetupState.LEFT_TO_USER, reason_left) and self.user_steps[-1] == write.manual_step)"
+      },
+      {
+       "text": "On a fork, the recorded step is either done or refused.",
+       "condition": "not details.is_fork or (self.steps[-1].description == description and self.steps[-1].state in (SetupState.DONE, SetupState.REFUSED))"
+      },
+      {
+       "text": "When the change is refused, the manual step is left to the user.",
+       "condition": "self.steps[-1].state != SetupState.REFUSED or self.user_steps[-1] == write.manual_step"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "MarkViewedSetup.check_secret",
+     "purpose": "Checks whether the repository already stores the viewer token secret and, if it is missing or unreadable, tells the user to create and store it.",
+     "needs": [
+      {
+       "text": "The details describe the workflow repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The last recorded step is about the token secret: already in place, left to the user or unreadable.",
+       "condition": "self.steps[-1].description == self.secret_description and self.steps[-1].state in (SetupState.ALREADY_DONE, SetupState.LEFT_TO_USER, SetupState.UNREADABLE)"
+      },
+      {
+       "text": "Unless the secret is already there, creating and storing the token are added to the user's steps, marked as possibly done when the secret could not be read.",
+       "condition": "self.steps[-1].state == SetupState.ALREADY_DONE or tuple(self.user_steps[-2:]) == self.token_steps(details, may_be_done=self.steps[-1].state == SetupState.UNREADABLE)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "MarkViewedSetup.secret_description",
+     "purpose": "Gives the human-readable description of the setup step that stores the viewer token on the workflow repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The description names the token secret and the workflow repository.",
+       "condition": "result == f\"{ReviewTriageSecret.VIEWER_TOKEN} stored on {self.workflow_repository.full_name}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkViewedSetup.token_left",
+     "purpose": "Tells whether the setup left the user to create and store the viewer token.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when a recorded token step is in a state other than already in place, so it is false before any run.",
+       "condition": "result == any(step.description == self.secret_description and step.state != SetupState.ALREADY_DONE for step in self.steps)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkViewedSetup.token_use",
+     "purpose": "Describes the GitHub token needed to mark files viewed: which repository it reaches, with what permissions, and where it is stored as a secret.",
+     "needs": [
+      {
+       "text": "The details describe the workflow repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The token needs pull request write and contents read on the target repository and is stored as the viewer token secret on the workflow repository.",
+       "condition": "result == TokenUse(f\"marks mechanical files of {self.target_repository(details).full_name}'s pull requests viewed\", (self.target_repository(details),), {RepositoryPermission.PULL_REQUESTS: PermissionLevel.WRITE, RepositoryPermission.CONTENTS: PermissionLevel.READ}, ReviewTriageSecret.VIEWER_TOKEN, (self.workflow_repository,))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkViewedSetup.token_steps",
+     "purpose": "Gives the two manual steps for the user to create the viewer token, shared with other basstler jobs where possible, and store it as a repository secret.",
+     "needs": [
+      {
+       "text": "The details describe the workflow repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result creates and then stores one token combining this use with the shareable other uses, both steps carrying the may-be-done flag.",
+       "condition": "result == (CreateToken(SharedToken.from_requested_use(BasstlerProject.name, self.token_use(details), self.shared_uses), may_be_done), StoreToken(SharedToken.from_requested_use(BasstlerProject.name, self.token_use(details), self.shared_uses), may_be_done))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "MarkViewedSetup.template",
+      "purpose": "Gives the name of the template that renders the report of setting up automatic marking of pull request files as viewed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the file name of the mark-viewed setup report template.",
+        "condition": "result == ReviewTriageLocation.MARK_VIEWED_SETUP_TEMPLATE.name"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkViewedSetup.caller_workflow",
+      "purpose": "Gives the text of the GitHub Actions workflow to install on a repository so that it marks pull requests' mechanical files as viewed by calling basstler's reusable workflow.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The workflow text refers to the reusable workflow by the reference suited to the workflow repository.",
+        "condition": "self.reusable_workflow in result"
+       },
+       {
+        "text": "The workflow text names the secret holding the viewer's token.",
+        "condition": "f\"{ReviewTriageSecret.VIEWER_TOKEN}\" in result"
+       },
+       {
+        "text": "The workflow text ends with a newline, ready to be committed as a file.",
+        "condition": "result.endswith(\"\\n\")"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "MarkViewedSetup.reusable_workflow",
+      "purpose": "Gives the reference a caller workflow uses to name basstler's reusable mark-viewed workflow, as a local path on basstler's own repository and as a pinned remote path elsewhere.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "On basstler's own repository, the result is the local reference to the reusable workflow file, with no branch or tag.",
+        "condition": "self.workflow_repository != BasstlerProject.repository or result == f\"{Workflow.local_reference_prefix}{ReviewTriageWorkflowLocation.REUSABLE_MARK_VIEWED.name}\""
+       },
+       {
+        "text": "On any other repository, the result names basstler's repository, the workflow's path and the chosen branch or tag.",
+        "condition": "self.workflow_repository == BasstlerProject.repository or result == f\"{BasstlerProject.repository.full_name}/{ReviewTriageWorkflowLocation.REUSABLE_MARK_VIEWED.as_posix()}@{self.branch_or_tag}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkViewedSetup.run",
+      "purpose": "Sets up a GitHub repository's Actions to mark pull requests' mechanical files as viewed, doing every step it can and returning a Markdown report that includes the steps left to the user.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "At least the workflow installation, Actions enablement and token steps have been recorded.",
+        "condition": "len(self.steps) >= 3"
+       },
+       {
+        "text": "The last recorded step is the one about storing the token.",
+        "condition": "self.steps[-1].description == self.secret_description"
+       },
+       {
+        "text": "The returned report describes every recorded step.",
+        "condition": "all(step.description in result for step in self.steps)"
+       }
+      ],
+      "raises": [
+       "MarkViewedWorkflowRefused: when the workflow repository cannot be read"
+      ],
+      "effects": [
+       "reads files",
+       "uses the network",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "MarkViewedSetup.install_workflow",
+      "purpose": "Makes sure the mark-viewed workflow is on a repository's default branch, by finding it there, fast-forwarding a fork to its parent that has it, or proposing it in a pull request.",
+      "needs": [
+       {
+        "text": "The details describe the workflow repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The last recorded step is about the mark-viewed workflow on the repository's default branch.",
+        "condition": "self.steps[-1].description == f\"the {WorkflowLocation.MARK_VIEWED.name} workflow on {self.workflow_repository.full_name}'s {details.default_branch.name}\""
+       },
+       {
+        "text": "When the result is false, meaning the default branch has no version of the workflow, the step is not recorded as done or already in place.",
+        "condition": "result or self.steps[-1].state not in (SetupState.DONE, SetupState.ALREADY_DONE)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "uses the network",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "MarkViewedSetup.holds_workflow",
+      "purpose": "Tells whether the default branch of a repository's parent already contains exactly the mark-viewed caller workflow that would be installed.",
+      "needs": [
+       {
+        "text": "The branch is the default branch of the workflow repository's parent.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is true only if the workflow file on that branch exists and its text equals the current caller workflow; an older or edited version gives false.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "MarkViewedSetup.fast_forward_fork",
+      "purpose": "Fast-forwards a fork's default branch to its parent's so the fork receives the mark-viewed workflow, leaving a manual sync to the user if that cannot be done.",
+      "needs": [
+       {
+        "text": "The given branch is the default branch of the fork's parent.",
+        "condition": "details.parent_default_branch == parent_default_branch"
+       },
+       {
+        "text": "The parent's default branch already holds the caller workflow.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the last recorded step, under the given description, is done.",
+        "condition": "self.steps[-1].description == description and result == (self.steps[-1].state == SetupState.DONE)"
+       },
+       {
+        "text": "When the fork was not moved, the step is unreadable or refused and a manual step is left to the user.",
+        "condition": "result or (self.steps[-1].state in (SetupState.UNREADABLE, SetupState.REFUSED) and len(self.user_steps) > 0)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "MarkViewedSetup.workflow_commit",
+      "purpose": "Builds the file commit that puts the mark-viewed caller workflow on a given branch, without sending it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result commits the current caller workflow text at the mark-viewed workflow path on the given branch.",
+        "condition": "result == FileCommit(branch, WorkflowLocation.MARK_VIEWED.as_posix(), self.caller_workflow, \"Mark pull requests' mechanical files viewed from Actions\")"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "MarkViewedSetup.proposal_repository",
+      "purpose": "Picks which repository the mark-viewed workflow pull request should target: a fork's parent, otherwise the workflow repository itself.",
+      "needs": [
+       {
+        "text": "The details describe the workflow repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the parent's repository when there is a parent default branch, else the workflow repository.",
+        "condition": "result == (self.workflow_repository if details.parent_default_branch is None else details.parent_default_branch.repository)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkViewedSetup.workflow_proposal",
+      "purpose": "Builds the not-yet-sent pull request proposal that adds the mark-viewed workflow from a dedicated branch to the default branch of the repository or its fork parent.",
+      "needs": [
+       {
+        "text": "The details describe the workflow repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The commit is the caller workflow on the mark-viewed proposal branch of the workflow repository.",
+        "condition": "result.commit == self.workflow_commit(Branch(self.workflow_repository, ProposalBranch.MARK_VIEWED))"
+       },
+       {
+        "text": "The base is the branch, on the proposal repository, named like the workflow repository's default branch.",
+        "condition": "result.base == Branch(self.proposal_repository(details), details.default_branch.name)"
+       },
+       {
+        "text": "The description states which basstler branch or tag the workflow runs.",
+        "condition": "f\"({self.branch_or_tag})\" in result.description"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "MarkViewedSetup.report_proposal",
+      "purpose": "Records the result of proposing the workflow as a setup step: merge the pull request, open it from a form, or refused.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The recorded step is refused when there is neither a form URL nor a pull request, and left to the user otherwise.",
+        "condition": "self.steps[-1].description == description and self.steps[-1].state == (SetupState.REFUSED if not outcome.form_url and outcome.pull_request is None else SetupState.LEFT_TO_USER)"
+       },
+       {
+        "text": "When not refused, the user is left to open the pull request from its form if there is a form URL, else to merge it.",
+        "condition": "(not outcome.form_url and outcome.pull_request is None) or isinstance(self.user_steps[-1], OpenPullRequestFromForm if outcome.form_url else MergePullRequest)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "MarkViewedSetup.report_open_proposal",
+      "purpose": "Records an open pull request that adds the workflow as a step the user finishes by merging it.",
+      "needs": [
+       {
+        "text": "The proposal outcome has a pull request.",
+        "condition": "outcome.pull_request is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The recorded step is left to the user and its reason gives the pull request's address.",
+        "condition": "self.steps[-1].description == description and self.steps[-1].state == SetupState.LEFT_TO_USER and f\"{outcome.pull_request.page_url}\" in self.steps[-1].reason"
+       },
+       {
+        "text": "The user is left to merge that pull request.",
+        "condition": "self.user_steps[-1] == MergePullRequest(outcome.pull_request.page_url, change)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "MarkViewedSetup.enable_actions",
+      "purpose": "Turns on GitHub Actions for a fork where they are off, or tells the user to allow them on a repository that is not a fork or when that fails.",
+      "needs": [
+       {
+        "text": "The details describe the workflow repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The last recorded step is about Actions on the workflow repository.",
+        "condition": "self.steps[-1].description == f\"Actions on {self.workflow_repository.full_name}\""
+       },
+       {
+        "text": "A repository that is not a fork is never changed.",
+        "condition": "details.is_fork or self.steps[-1].state not in (SetupState.DONE, SetupState.REFUSED)"
+       },
+       {
+        "text": "Unless Actions are now or were already on, a manual step is left to the user.",
+        "condition": "self.steps[-1].state in (SetupState.DONE, SetupState.ALREADY_DONE) or len(self.user_steps) > 0"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "MarkViewedSetup.enable_workflow",
+      "purpose": "Enables the disabled mark-viewed workflow on a fork, or leaves enabling it to the user on a repository that is not a fork.",
+      "needs": [
+       {
+        "text": "The workflow is already on the workflow repository's default branch.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The last recorded step is about the mark-viewed workflow being enabled.",
+        "condition": "self.steps[-1].description == f\"the {WorkflowLocation.MARK_VIEWED.name} workflow enabled\""
+       },
+       {
+        "text": "A repository that is not a fork is never changed.",
+        "condition": "details.is_fork or self.steps[-1].state not in (SetupState.DONE, SetupState.REFUSED)"
+       },
+       {
+        "text": "When enabling is refused or left to the user, the manual enabling step is added.",
+        "condition": "self.steps[-1].state not in (SetupState.REFUSED, SetupState.LEFT_TO_USER) or self.user_steps[-1] == WorkflowEnabling(self.workflow_repository, WorkflowLocation.MARK_VIEWED).manual_step"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "MarkViewedSetup.change_setting",
+      "purpose": "Applies a repository setting change only if the repository is a fork, otherwise or on refusal leaving the manual step to the user.",
+      "needs": [
+       {
+        "text": "The details and the write are for the workflow repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "On a repository that is not a fork, the step is left to the user with the given reason.",
+        "condition": "details.is_fork or (self.steps[-1] == SetupStep(description, SetupState.LEFT_TO_USER, reason_left) and self.user_steps[-1] == write.manual_step)"
+       },
+       {
+        "text": "On a fork, the recorded step is either done or refused.",
+        "condition": "not details.is_fork or (self.steps[-1].description == description and self.steps[-1].state in (SetupState.DONE, SetupState.REFUSED))"
+       },
+       {
+        "text": "When the change is refused, the manual step is left to the user.",
+        "condition": "self.steps[-1].state != SetupState.REFUSED or self.user_steps[-1] == write.manual_step"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "MarkViewedSetup.check_secret",
+      "purpose": "Checks whether the repository already stores the viewer token secret and, if it is missing or unreadable, tells the user to create and store it.",
+      "needs": [
+       {
+        "text": "The details describe the workflow repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The last recorded step is about the token secret: already in place, left to the user or unreadable.",
+        "condition": "self.steps[-1].description == self.secret_description and self.steps[-1].state in (SetupState.ALREADY_DONE, SetupState.LEFT_TO_USER, SetupState.UNREADABLE)"
+       },
+       {
+        "text": "Unless the secret is already there, creating and storing the token are added to the user's steps, marked as possibly done when the secret could not be read.",
+        "condition": "self.steps[-1].state == SetupState.ALREADY_DONE or tuple(self.user_steps[-2:]) == self.token_steps(details, may_be_done=self.steps[-1].state == SetupState.UNREADABLE)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "MarkViewedSetup.secret_description",
+      "purpose": "Gives the human-readable description of the setup step that stores the viewer token on the workflow repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The description names the token secret and the workflow repository.",
+        "condition": "result == f\"{ReviewTriageSecret.VIEWER_TOKEN} stored on {self.workflow_repository.full_name}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkViewedSetup.token_left",
+      "purpose": "Tells whether the setup left the user to create and store the viewer token.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when a recorded token step is in a state other than already in place, so it is false before any run.",
+        "condition": "result == any(step.description == self.secret_description and step.state != SetupState.ALREADY_DONE for step in self.steps)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkViewedSetup.token_use",
+      "purpose": "Describes the GitHub token needed to mark files viewed: which repository it reaches, with what permissions, and where it is stored as a secret.",
+      "needs": [
+       {
+        "text": "The details describe the workflow repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The token needs pull request write and contents read on the target repository and is stored as the viewer token secret on the workflow repository.",
+        "condition": "result == TokenUse(f\"marks mechanical files of {self.target_repository(details).full_name}'s pull requests viewed\", (self.target_repository(details),), {RepositoryPermission.PULL_REQUESTS: PermissionLevel.WRITE, RepositoryPermission.CONTENTS: PermissionLevel.READ}, ReviewTriageSecret.VIEWER_TOKEN, (self.workflow_repository,))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkViewedSetup.token_steps",
+      "purpose": "Gives the two manual steps for the user to create the viewer token, shared with other basstler jobs where possible, and store it as a repository secret.",
+      "needs": [
+       {
+        "text": "The details describe the workflow repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result creates and then stores one token combining this use with the shareable other uses, both steps carrying the may-be-done flag.",
+        "condition": "result == (CreateToken(SharedToken.from_requested_use(BasstlerProject.name, self.token_use(details), self.shared_uses), may_be_done), StoreToken(SharedToken.from_requested_use(BasstlerProject.name, self.token_use(details), self.shared_uses), may_be_done))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 48.2
+}

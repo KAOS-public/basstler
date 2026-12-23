@@ -1,0 +1,81 @@
+{
+ "finding": {
+  "added": "packages/github/src/basstler/github/pull_request_source.py::GitHubPullRequestSource.read_on_its_own",
+  "existing": "packages/github/src/basstler/github/pull_request_source.py::GitHubPullRequestSource.mergeable_state",
+  "rating": "nearly",
+  "reason": "mergeable_state already reads one pull request with read_if_present on its pull_request_path and parses it with PullRequestRecord.from_api, then returns one field. Returning the cached record would let both the mergeable state and the changed line count use one read. listed_or_read repeats the same read. The pull request may have extracted this from mergeable_state; only the pre-merge source was available.",
+  "question": "Is there already code that reads a single pull request on its own to get what a listing leaves out?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 10390,
+  "duration_api_ms": 10282,
+  "total_cost_usd": 0.109343,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 10907,
+   "cache_read_input_tokens": 11055,
+   "output_tokens": 993,
+   "output_tokens_details": {
+    "thinking_tokens": 240
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10907,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 779,
+     "cache_read_input_tokens": 6493,
+     "cache_creation_input_tokens": 8976,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8976
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The overlap is real but small. mergeable_state (pull_request_source.py:275-286) does the same read_if_present on pull_request_path, followed by PullRequestRecord.from_api. However, it returns only a MergeableState | None and discards the record. It also returns None both when the pull request cannot be read and when GitHub reports no mergeable state. read_on_its_own returns the whole record, tells an unreadable pull request apart from a missing field, and remembers the answer (including None) in own_reads so it is asked once. It therefore cannot get what it needs by calling mergeable_state.\\n\\nThe 'small change' needed would be to make mergeable_state return a cached full record. That changes its return type, contract and name, and amounts to extracting read_on_its_own. The sensible dependency runs the other way: mergeable_state should call the new helper and take one field. The 'asked once' cache suggests the helper was made for that kind of sharing, though the pre-merge source cannot confirm that mergeable_state was rewritten to use it.\\n\\nlisted_or_read (343-363) is not a substitute either. It prefers the bulk listing and stores into pull_requests, so it can return a listed record, which leaves out the fields that only an individual read gives. The shared primitives, read_if_present and from_api, are already reused by the new code. At most, a maintainer would ask for mergeable_state to delegate to the new function, not for the new function to call mergeable_state.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The overlap is real but small. mergeable_state (pull_request_source.py:275-286) does the same read_if_present on pull_request_path, followed by PullRequestRecord.from_api. However, it returns only a MergeableState | None and discards the record. It also returns None both when the pull request cannot be read and when GitHub reports no mergeable state. read_on_its_own returns the whole record, tells an unreadable pull request apart from a missing field, and remembers the answer (including None) in own_reads so it is asked once. It therefore cannot get what it needs by calling mergeable_state.\n\nThe 'small change' needed would be to make mergeable_state return a cached full record. That changes its return type, contract and name, and amounts to extracting read_on_its_own. The sensible dependency runs the other way: mergeable_state should call the new helper and take one field. The 'asked once' cache suggests the helper was made for that kind of sharing, though the pre-merge source cannot confirm that mergeable_state was rewritten to use it.\n\nlisted_or_read (343-363) is not a substitute either. It prefers the bulk listing and stores into pull_requests, so it can return a listed record, which leaves out the fields that only an individual read gives. The shared primitives, read_if_present and from_api, are already reused by the new code. At most, a maintainer would ask for mergeable_state to delegate to the new function, not for the new function to call mergeable_state."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/github/src/basstler/github/pull_request_source.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "mergeable_state|listed_or_read|changed_line|additions",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The overlap is real but small. mergeable_state (pull_request_source.py:275-286) does the same read_if_present on pull_request_path, followed by PullRequestRecord.from_api. However, it returns only a MergeableState | None and discards the record. It also returns None both when the pull request cannot be read and when GitHub reports no mergeable state. read_on_its_own returns the whole record, tells an unreadable pull request apart from a missing field, and remembers the answer (including None) in own_reads so it is asked once. It therefore cannot get what it needs by calling mergeable_state.\n\nThe 'small change' needed would be to make mergeable_state return a cached full record. That changes its return type, contract and name, and amounts to extracting read_on_its_own. The sensible dependency runs the other way: mergeable_state should call the new helper and take one field. The 'asked once' cache suggests the helper was made for that kind of sharing, though the pre-merge source cannot confirm that mergeable_state was rewritten to use it.\n\nlisted_or_read (343-363) is not a substitute either. It prefers the bulk listing and stores into pull_requests, so it can return a listed record, which leaves out the fields that only an individual read gives. The shared primitives, read_if_present and from_api, are already reused by the new code. At most, a maintainer would ask for mergeable_state to delegate to the new function, not for the new function to call mergeable_state."
+   }
+  }
+ ],
+ "seconds": 11.1
+}

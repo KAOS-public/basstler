@@ -1,0 +1,196 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 6473,
+  "duration_api_ms": 6439,
+  "total_cost_usd": 0.020199099999999998,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2338,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1056,
+   "output_tokens_details": {
+    "thinking_tokens": 246
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2338,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1056,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2338,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2338
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ComponentNotInPlaybook.error_message\",\"purpose\":\"Gives the error text saying which component could not be left out of a playbook because the playbook does not hold it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the missing component by its repr.\",\"condition\":\"repr(self.component) in result\"},{\"text\":\"The message says the playbook holds no such component, so it cannot be left out.\",\"condition\":\"result == f\\\"the playbook holds no {self.component!r}, so it cannot be left out\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ComponentNotInPlaybook.suggest_correction\",\"purpose\":\"Gives advice on fixing an attempt to leave out a component that a playbook does not hold.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says to leave out only components that the playbook holds.\",\"condition\":\"result.startswith('Leave out only components the playbook holds')\"},{\"text\":\"The advice points to Playbook.components as the way to list the held components.\",\"condition\":\"'Playbook.components' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlaybookNotDeclared.error_message\",\"purpose\":\"Gives the error text saying that a project's playbook module does not declare a playbook under the expected variable name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message states that the module at the path declares no Playbook with the expected variable name.\",\"condition\":\"result == f\\\"{self.path} declares no Playbook named {self.variable}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlaybookNotDeclared.suggest_correction\",\"purpose\":\"Gives advice on fixing a project playbook module that declares no playbook: assign one to the expected variable, or delete the file to use the default.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice shows an example assigning DefaultPlaybook() to the expected variable name.\",\"condition\":\"f\\\"{self.variable} = DefaultPlaybook()\\\" in result\"},{\"text\":\"The advice names the module file in which to make the assignment.\",\"condition\":\"f\\\"in {self.path}\\\" in result\"},{\"text\":\"The advice offers deleting the file to fall back to the default playbook.\",\"condition\":\"'delete the file to use the default playbook' in result\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ComponentNotInPlaybook.error_message",
+     "purpose": "Gives the error text saying which component could not be left out of a playbook because the playbook does not hold it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the missing component by its repr.",
+       "condition": "repr(self.component) in result"
+      },
+      {
+       "text": "The message says the playbook holds no such component, so it cannot be left out.",
+       "condition": "result == f\"the playbook holds no {self.component!r}, so it cannot be left out\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ComponentNotInPlaybook.suggest_correction",
+     "purpose": "Gives advice on fixing an attempt to leave out a component that a playbook does not hold.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says to leave out only components that the playbook holds.",
+       "condition": "result.startswith('Leave out only components the playbook holds')"
+      },
+      {
+       "text": "The advice points to Playbook.components as the way to list the held components.",
+       "condition": "'Playbook.components' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlaybookNotDeclared.error_message",
+     "purpose": "Gives the error text saying that a project's playbook module does not declare a playbook under the expected variable name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message states that the module at the path declares no Playbook with the expected variable name.",
+       "condition": "result == f\"{self.path} declares no Playbook named {self.variable}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlaybookNotDeclared.suggest_correction",
+     "purpose": "Gives advice on fixing a project playbook module that declares no playbook: assign one to the expected variable, or delete the file to use the default.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice shows an example assigning DefaultPlaybook() to the expected variable name.",
+       "condition": "f\"{self.variable} = DefaultPlaybook()\" in result"
+      },
+      {
+       "text": "The advice names the module file in which to make the assignment.",
+       "condition": "f\"in {self.path}\" in result"
+      },
+      {
+       "text": "The advice offers deleting the file to fall back to the default playbook.",
+       "condition": "'delete the file to use the default playbook' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ComponentNotInPlaybook.error_message",
+      "purpose": "Gives the error text saying which component could not be left out of a playbook because the playbook does not hold it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the missing component by its repr.",
+        "condition": "repr(self.component) in result"
+       },
+       {
+        "text": "The message says the playbook holds no such component, so it cannot be left out.",
+        "condition": "result == f\"the playbook holds no {self.component!r}, so it cannot be left out\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ComponentNotInPlaybook.suggest_correction",
+      "purpose": "Gives advice on fixing an attempt to leave out a component that a playbook does not hold.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says to leave out only components that the playbook holds.",
+        "condition": "result.startswith('Leave out only components the playbook holds')"
+       },
+       {
+        "text": "The advice points to Playbook.components as the way to list the held components.",
+        "condition": "'Playbook.components' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlaybookNotDeclared.error_message",
+      "purpose": "Gives the error text saying that a project's playbook module does not declare a playbook under the expected variable name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message states that the module at the path declares no Playbook with the expected variable name.",
+        "condition": "result == f\"{self.path} declares no Playbook named {self.variable}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlaybookNotDeclared.suggest_correction",
+      "purpose": "Gives advice on fixing a project playbook module that declares no playbook: assign one to the expected variable, or delete the file to use the default.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice shows an example assigning DefaultPlaybook() to the expected variable name.",
+        "condition": "f\"{self.variable} = DefaultPlaybook()\" in result"
+       },
+       {
+        "text": "The advice names the module file in which to make the assignment.",
+        "condition": "f\"in {self.path}\" in result"
+       },
+       {
+        "text": "The advice offers deleting the file to fall back to the default playbook.",
+        "condition": "'delete the file to use the default playbook' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.0
+}

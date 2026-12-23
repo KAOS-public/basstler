@@ -1,0 +1,686 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 40180,
+  "duration_api_ms": 40127,
+  "total_cost_usd": 0.0957891,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6103,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7109,
+   "output_tokens_details": {
+    "thinking_tokens": 3051
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6103,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7109,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 6103,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6103
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RecordedFields.names\",\"purpose\":\"Lists every JSON field name that any REST response model reads, so a recording can keep only those fields of GitHub's responses.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the union of the keys read by every direct subclass of RestResponse.\",\"condition\":\"result == frozenset().union(*(response.read_keys for response in RestResponse.__subclasses__()))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RecordedRestResponse.from_json\",\"purpose\":\"Parses one recorded GitHub REST response (its request path and body) from a decoded JSON dictionary.\",\"needs\":[{\"text\":\"The dictionary has both the path key and the body key.\",\"condition\":\"HelperJSONKey.PATH in data and HelperJSONKey.BODY in data\"}],\"outcomes\":[{\"text\":\"The record holds the dictionary's path and its body object unchanged.\",\"condition\":\"result.path == data[HelperJSONKey.PATH] and result.body is data[HelperJSONKey.BODY]\"}],\"raises\":[\"KeyError: when the path or body key is missing\"],\"effects\":[]},{\"function\":\"RecordedJobLog.line_limit\",\"purpose\":\"Gives the maximum number of trailing lines of a CI job's log that a recording keeps.\",\"needs\":[],\"outcomes\":[{\"text\":\"The limit is 2000 lines.\",\"condition\":\"result == 2000\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RecordedJobLog.from_json\",\"purpose\":\"Parses one recorded GitHub Actions job log (job number and log tail) from a decoded JSON dictionary.\",\"needs\":[{\"text\":\"The dictionary has both the job key and the log key.\",\"condition\":\"HelperJSONKey.JOB in data and HelperJSONKey.LOG in data\"}],\"outcomes\":[{\"text\":\"The record holds the dictionary's job and log values.\",\"condition\":\"result.job == data[HelperJSONKey.JOB] and result.log == data[HelperJSONKey.LOG]\"}],\"raises\":[\"KeyError: when the job or log key is missing\"],\"effects\":[]},{\"function\":\"HelperRecording.size_limit\",\"purpose\":\"Gives the largest number of bytes a decompressed helper recording may take, as a guard against exhausting memory.\",\"needs\":[],\"outcomes\":[{\"text\":\"The limit is 64 MiB.\",\"condition\":\"result == 64 * 1024 * 1024\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HelperRecording.from_json\",\"purpose\":\"Parses a whole helper recording (request identifier, REST responses and job logs) from a decoded JSON dictionary.\",\"needs\":[{\"text\":\"The dictionary has the request identifier, responses and job logs keys.\",\"condition\":\"HelperJSONKey.REQUEST_IDENTIFIER in data and HelperJSONKey.RESPONSES in data and HelperJSONKey.JOB_LOGS in data\"}],\"outcomes\":[{\"text\":\"The recording answers the request identifier named in the dictionary.\",\"condition\":\"result.request_identifier == data[HelperJSONKey.REQUEST_IDENTIFIER]\"},{\"text\":\"The responses are parsed from the dictionary's response entries in the same order.\",\"condition\":\"[response.path for response in result.responses] == [entry[HelperJSONKey.PATH] for entry in data[HelperJSONKey.RESPONSES]]\"},{\"text\":\"The job logs are parsed from the dictionary's job log entries in the same order.\",\"condition\":\"[(log.job, log.log) for log in result.job_logs] == [(entry[HelperJSONKey.JOB], entry[HelperJSONKey.LOG]) for entry in data[HelperJSONKey.JOB_LOGS]]\"}],\"raises\":[\"KeyError: when a required key is missing from the dictionary or one of its entries\",\"TypeError: when the data or an entry has the wrong shape\"],\"effects\":[]},{\"function\":\"HelperRecording.assemble\",\"purpose\":\"Reassembles the helper's split, compressed, base64-encoded output chunks back into the recording for a given request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The recording answers the requested identifier.\",\"condition\":\"result.request_identifier == request_identifier\"},{\"text\":\"Every chunk position from 1 to the first chunk's count was present, in any order and possibly repeated.\",\"condition\":\"bool(chunks) and set(range(1, chunks[0].count + 1)) <= set(map(lambda chunk: chunk.index, chunks))\"},{\"text\":\"The recording is what the chunk texts, joined in index order with the last repeat winning, decode to.\",\"condition\":\"result == cls.from_json(json.loads(zlib.decompressobj().decompress(base64.b64decode(''.join(map({chunk.index: chunk.text for chunk in chunks}.__getitem__, range(1, chunks[0].count + 1))), validate=True), cls.size_limit)))\"}],\"raises\":[\"HelperOutputMissing: when no chunk is given\",\"HelperOutputIncomplete: when some positions up to the count have no chunk\",\"HelperOutputUnreadable: when the chunks do not decode into a recording, exceed the size limit, or answer a different request\"],\"effects\":[]},{\"function\":\"HelperRecording.report\",\"purpose\":\"Renders the markdown report of an upstream pull request's reviews offline from what the helper recorded, without calling GitHub.\",\"needs\":[{\"text\":\"The recording holds every REST response and job log that the report for this request reads.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the report the request renders when its reader and job log reader are answered from this recording.\",\"condition\":\"result == request.report(RestPullRequestReader(ReplayingClient(self), request.upstream, request.fork_owner), ReplayingClient(self), include_resolved)\"}],\"raises\":[\"HelperResponseMissing: when the report needs a path or job log the helper did not record\"],\"effects\":[]},{\"function\":\"HelperChunk.marker\",\"purpose\":\"Gives the prefix that starts every output chunk line of a given request, used to find that request's chunks in text.\",\"needs\":[],\"outcomes\":[{\"text\":\"The marker is the fixed upstream reviews prefix followed by the request identifier.\",\"condition\":\"result == f'BASSTLER-UPSTREAM-REVIEWS-{request_identifier}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HelperChunk.pattern\",\"purpose\":\"Builds the compiled regular expression that finds one request's output chunks, with their index, count and base64 text, wherever they are quoted.\",\"needs\":[],\"outcomes\":[{\"text\":\"It matches a marker followed by index, count and base64 text, capturing each of the three by name.\",\"condition\":\"result.search('> ' + cls.marker(request_identifier) + '-2-3:QU+/=').groupdict() == {'index': '2', 'count': '3', 'text': 'QU+/='}\"},{\"text\":\"It does not match a chunk of a request whose identifier merely starts with this one.\",\"condition\":\"result.search(cls.marker(request_identifier + 'x') + '-1-1:QUJD') is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HelperChunk.found_in\",\"purpose\":\"Extracts all of a request's output chunks quoted anywhere in a piece of text.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one chunk for each match of the request's pattern, in text order with repeats kept, holding the matched index, count and text.\",\"condition\":\"[(chunk.index, chunk.count, chunk.text) for chunk in result] == [(int(match[ChunkGroup.INDEX]), int(match[ChunkGroup.COUNT]), match[ChunkGroup.TEXT]) for match in cls.pattern(request_identifier).finditer(text)]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ReplayingClient.get\",\"purpose\":\"Answers a GitHub REST GET for a path from the helper's recording instead of the network.\",\"needs\":[{\"text\":\"The recording holds a response for exactly this path.\",\"condition\":\"path in map(lambda response: response.path, self.recording.responses)\"}],\"outcomes\":[{\"text\":\"The result is the body of the first recorded response with this path.\",\"condition\":\"result is self.recording.responses[list(map(lambda response: response.path, self.recording.responses)).index(path)].body\"}],\"raises\":[\"HelperResponseMissing: when no response was recorded for the path\"],\"effects\":[]},{\"function\":\"ReplayingClient.get_pages\",\"purpose\":\"Answers a paged GitHub REST read from the helper's recording, returning all recorded pages' items without using the network.\",\"needs\":[{\"text\":\"The recording holds a response for exactly this path.\",\"condition\":\"path in map(lambda response: response.path, self.recording.responses)\"}],\"outcomes\":[{\"text\":\"The result is the body of the first recorded response with this path, as recorded.\",\"condition\":\"result is self.recording.responses[list(map(lambda response: response.path, self.recording.responses)).index(path)].body\"}],\"raises\":[\"HelperResponseMissing: when no response was recorded for the path\"],\"effects\":[]},{\"function\":\"ReplayingClient.read_job_log\",\"purpose\":\"Gets the recorded tail of a GitHub Actions job's log from the helper's recording instead of downloading it.\",\"needs\":[{\"text\":\"The recording holds a log for this job.\",\"condition\":\"job_identifier in map(lambda log: log.job, self.recording.job_logs)\"}],\"outcomes\":[{\"text\":\"The result is the first recorded log for this job number; the repository does not affect which log is chosen.\",\"condition\":\"result == self.recording.job_logs[list(map(lambda log: log.job, self.recording.job_logs)).index(job_identifier)].log\"}],\"raises\":[\"HelperResponseMissing: when no log was recorded for the job\"],\"effects\":[]},{\"function\":\"SessionTranscript.current\",\"purpose\":\"Locates the transcript of the Claude Code session that is running this code.\",\"needs\":[],\"outcomes\":[{\"text\":\"The session identifier comes from the Claude Code environment variable, or is empty when that is unset.\",\"condition\":\"result.session_identifier == (ClaudeCodeVariable.SESSION_IDENTIFIER.read() or '')\"},{\"text\":\"The configuration directory is Claude Code's state directory.\",\"condition\":\"result.configuration_directory == ClaudeCodeStateLocation.state_directory()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SessionTranscript.files\",\"purpose\":\"Finds the JSONL transcript files of a Claude Code session across every project directory it has run in.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every file is named after the session identifier and sits one project directory below the projects folder.\",\"condition\":\"set(map(lambda path: (path.name, path.parent.parent), result)) <= {(f'{self.session_identifier}.jsonl', self.configuration_directory / ClaudeCodeStateLocation.PROJECTS)}\"},{\"text\":\"The files are in sorted order.\",\"condition\":\"result == sorted(result)\"},{\"text\":\"Without a session identifier there are no files.\",\"condition\":\"bool(self.session_identifier) or result == []\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"SessionTranscript.chunks\",\"purpose\":\"Collects every chunk of a request's helper output that appears in this session's transcript files.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the chunks found in each transcript file, concatenated in file order with repeats kept.\",\"condition\":\"result == sum(map(HelperChunk.found_in, [request_identifier] * len(self.files), map(lambda path: path.read_text(errors='replace', encoding='utf-8'), self.files)), [])\"}],\"raises\":[\"OSError: when a transcript file cannot be read\"],\"effects\":[\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RecordedFields.names",
+     "purpose": "Lists every JSON field name that any REST response model reads, so a recording can keep only those fields of GitHub's responses.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the union of the keys read by every direct subclass of RestResponse.",
+       "condition": "result == frozenset().union(*(response.read_keys for response in RestResponse.__subclasses__()))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RecordedRestResponse.from_json",
+     "purpose": "Parses one recorded GitHub REST response (its request path and body) from a decoded JSON dictionary.",
+     "needs": [
+      {
+       "text": "The dictionary has both the path key and the body key.",
+       "condition": "HelperJSONKey.PATH in data and HelperJSONKey.BODY in data"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The record holds the dictionary's path and its body object unchanged.",
+       "condition": "result.path == data[HelperJSONKey.PATH] and result.body is data[HelperJSONKey.BODY]"
+      }
+     ],
+     "raises": [
+      "KeyError: when the path or body key is missing"
+     ],
+     "effects": []
+    },
+    {
+     "function": "RecordedJobLog.line_limit",
+     "purpose": "Gives the maximum number of trailing lines of a CI job's log that a recording keeps.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The limit is 2000 lines.",
+       "condition": "result == 2000"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RecordedJobLog.from_json",
+     "purpose": "Parses one recorded GitHub Actions job log (job number and log tail) from a decoded JSON dictionary.",
+     "needs": [
+      {
+       "text": "The dictionary has both the job key and the log key.",
+       "condition": "HelperJSONKey.JOB in data and HelperJSONKey.LOG in data"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The record holds the dictionary's job and log values.",
+       "condition": "result.job == data[HelperJSONKey.JOB] and result.log == data[HelperJSONKey.LOG]"
+      }
+     ],
+     "raises": [
+      "KeyError: when the job or log key is missing"
+     ],
+     "effects": []
+    },
+    {
+     "function": "HelperRecording.size_limit",
+     "purpose": "Gives the largest number of bytes a decompressed helper recording may take, as a guard against exhausting memory.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The limit is 64 MiB.",
+       "condition": "result == 64 * 1024 * 1024"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HelperRecording.from_json",
+     "purpose": "Parses a whole helper recording (request identifier, REST responses and job logs) from a decoded JSON dictionary.",
+     "needs": [
+      {
+       "text": "The dictionary has the request identifier, responses and job logs keys.",
+       "condition": "HelperJSONKey.REQUEST_IDENTIFIER in data and HelperJSONKey.RESPONSES in data and HelperJSONKey.JOB_LOGS in data"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The recording answers the request identifier named in the dictionary.",
+       "condition": "result.request_identifier == data[HelperJSONKey.REQUEST_IDENTIFIER]"
+      },
+      {
+       "text": "The responses are parsed from the dictionary's response entries in the same order.",
+       "condition": "[response.path for response in result.responses] == [entry[HelperJSONKey.PATH] for entry in data[HelperJSONKey.RESPONSES]]"
+      },
+      {
+       "text": "The job logs are parsed from the dictionary's job log entries in the same order.",
+       "condition": "[(log.job, log.log) for log in result.job_logs] == [(entry[HelperJSONKey.JOB], entry[HelperJSONKey.LOG]) for entry in data[HelperJSONKey.JOB_LOGS]]"
+      }
+     ],
+     "raises": [
+      "KeyError: when a required key is missing from the dictionary or one of its entries",
+      "TypeError: when the data or an entry has the wrong shape"
+     ],
+     "effects": []
+    },
+    {
+     "function": "HelperRecording.assemble",
+     "purpose": "Reassembles the helper's split, compressed, base64-encoded output chunks back into the recording for a given request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The recording answers the requested identifier.",
+       "condition": "result.request_identifier == request_identifier"
+      },
+      {
+       "text": "Every chunk position from 1 to the first chunk's count was present, in any order and possibly repeated.",
+       "condition": "bool(chunks) and set(range(1, chunks[0].count + 1)) <= set(map(lambda chunk: chunk.index, chunks))"
+      },
+      {
+       "text": "The recording is what the chunk texts, joined in index order with the last repeat winning, decode to.",
+       "condition": "result == cls.from_json(json.loads(zlib.decompressobj().decompress(base64.b64decode(''.join(map({chunk.index: chunk.text for chunk in chunks}.__getitem__, range(1, chunks[0].count + 1))), validate=True), cls.size_limit)))"
+      }
+     ],
+     "raises": [
+      "HelperOutputMissing: when no chunk is given",
+      "HelperOutputIncomplete: when some positions up to the count have no chunk",
+      "HelperOutputUnreadable: when the chunks do not decode into a recording, exceed the size limit, or answer a different request"
+     ],
+     "effects": []
+    },
+    {
+     "function": "HelperRecording.report",
+     "purpose": "Renders the markdown report of an upstream pull request's reviews offline from what the helper recorded, without calling GitHub.",
+     "needs": [
+      {
+       "text": "The recording holds every REST response and job log that the report for this request reads.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the report the request renders when its reader and job log reader are answered from this recording.",
+       "condition": "result == request.report(RestPullRequestReader(ReplayingClient(self), request.upstream, request.fork_owner), ReplayingClient(self), include_resolved)"
+      }
+     ],
+     "raises": [
+      "HelperResponseMissing: when the report needs a path or job log the helper did not record"
+     ],
+     "effects": []
+    },
+    {
+     "function": "HelperChunk.marker",
+     "purpose": "Gives the prefix that starts every output chunk line of a given request, used to find that request's chunks in text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The marker is the fixed upstream reviews prefix followed by the request identifier.",
+       "condition": "result == f'BASSTLER-UPSTREAM-REVIEWS-{request_identifier}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HelperChunk.pattern",
+     "purpose": "Builds the compiled regular expression that finds one request's output chunks, with their index, count and base64 text, wherever they are quoted.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It matches a marker followed by index, count and base64 text, capturing each of the three by name.",
+       "condition": "result.search('> ' + cls.marker(request_identifier) + '-2-3:QU+/=').groupdict() == {'index': '2', 'count': '3', 'text': 'QU+/='}"
+      },
+      {
+       "text": "It does not match a chunk of a request whose identifier merely starts with this one.",
+       "condition": "result.search(cls.marker(request_identifier + 'x') + '-1-1:QUJD') is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HelperChunk.found_in",
+     "purpose": "Extracts all of a request's output chunks quoted anywhere in a piece of text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one chunk for each match of the request's pattern, in text order with repeats kept, holding the matched index, count and text.",
+       "condition": "[(chunk.index, chunk.count, chunk.text) for chunk in result] == [(int(match[ChunkGroup.INDEX]), int(match[ChunkGroup.COUNT]), match[ChunkGroup.TEXT]) for match in cls.pattern(request_identifier).finditer(text)]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ReplayingClient.get",
+     "purpose": "Answers a GitHub REST GET for a path from the helper's recording instead of the network.",
+     "needs": [
+      {
+       "text": "The recording holds a response for exactly this path.",
+       "condition": "path in map(lambda response: response.path, self.recording.responses)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the body of the first recorded response with this path.",
+       "condition": "result is self.recording.responses[list(map(lambda response: response.path, self.recording.responses)).index(path)].body"
+      }
+     ],
+     "raises": [
+      "HelperResponseMissing: when no response was recorded for the path"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ReplayingClient.get_pages",
+     "purpose": "Answers a paged GitHub REST read from the helper's recording, returning all recorded pages' items without using the network.",
+     "needs": [
+      {
+       "text": "The recording holds a response for exactly this path.",
+       "condition": "path in map(lambda response: response.path, self.recording.responses)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the body of the first recorded response with this path, as recorded.",
+       "condition": "result is self.recording.responses[list(map(lambda response: response.path, self.recording.responses)).index(path)].body"
+      }
+     ],
+     "raises": [
+      "HelperResponseMissing: when no response was recorded for the path"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ReplayingClient.read_job_log",
+     "purpose": "Gets the recorded tail of a GitHub Actions job's log from the helper's recording instead of downloading it.",
+     "needs": [
+      {
+       "text": "The recording holds a log for this job.",
+       "condition": "job_identifier in map(lambda log: log.job, self.recording.job_logs)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the first recorded log for this job number; the repository does not affect which log is chosen.",
+       "condition": "result == self.recording.job_logs[list(map(lambda log: log.job, self.recording.job_logs)).index(job_identifier)].log"
+      }
+     ],
+     "raises": [
+      "HelperResponseMissing: when no log was recorded for the job"
+     ],
+     "effects": []
+    },
+    {
+     "function": "SessionTranscript.current",
+     "purpose": "Locates the transcript of the Claude Code session that is running this code.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The session identifier comes from the Claude Code environment variable, or is empty when that is unset.",
+       "condition": "result.session_identifier == (ClaudeCodeVariable.SESSION_IDENTIFIER.read() or '')"
+      },
+      {
+       "text": "The configuration directory is Claude Code's state directory.",
+       "condition": "result.configuration_directory == ClaudeCodeStateLocation.state_directory()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SessionTranscript.files",
+     "purpose": "Finds the JSONL transcript files of a Claude Code session across every project directory it has run in.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every file is named after the session identifier and sits one project directory below the projects folder.",
+       "condition": "set(map(lambda path: (path.name, path.parent.parent), result)) <= {(f'{self.session_identifier}.jsonl', self.configuration_directory / ClaudeCodeStateLocation.PROJECTS)}"
+      },
+      {
+       "text": "The files are in sorted order.",
+       "condition": "result == sorted(result)"
+      },
+      {
+       "text": "Without a session identifier there are no files.",
+       "condition": "bool(self.session_identifier) or result == []"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "SessionTranscript.chunks",
+     "purpose": "Collects every chunk of a request's helper output that appears in this session's transcript files.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the chunks found in each transcript file, concatenated in file order with repeats kept.",
+       "condition": "result == sum(map(HelperChunk.found_in, [request_identifier] * len(self.files), map(lambda path: path.read_text(errors='replace', encoding='utf-8'), self.files)), [])"
+      }
+     ],
+     "raises": [
+      "OSError: when a transcript file cannot be read"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RecordedFields.names",
+      "purpose": "Lists every JSON field name that any REST response model reads, so a recording can keep only those fields of GitHub's responses.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the union of the keys read by every direct subclass of RestResponse.",
+        "condition": "result == frozenset().union(*(response.read_keys for response in RestResponse.__subclasses__()))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RecordedRestResponse.from_json",
+      "purpose": "Parses one recorded GitHub REST response (its request path and body) from a decoded JSON dictionary.",
+      "needs": [
+       {
+        "text": "The dictionary has both the path key and the body key.",
+        "condition": "HelperJSONKey.PATH in data and HelperJSONKey.BODY in data"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The record holds the dictionary's path and its body object unchanged.",
+        "condition": "result.path == data[HelperJSONKey.PATH] and result.body is data[HelperJSONKey.BODY]"
+       }
+      ],
+      "raises": [
+       "KeyError: when the path or body key is missing"
+      ],
+      "effects": []
+     },
+     {
+      "function": "RecordedJobLog.line_limit",
+      "purpose": "Gives the maximum number of trailing lines of a CI job's log that a recording keeps.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The limit is 2000 lines.",
+        "condition": "result == 2000"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RecordedJobLog.from_json",
+      "purpose": "Parses one recorded GitHub Actions job log (job number and log tail) from a decoded JSON dictionary.",
+      "needs": [
+       {
+        "text": "The dictionary has both the job key and the log key.",
+        "condition": "HelperJSONKey.JOB in data and HelperJSONKey.LOG in data"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The record holds the dictionary's job and log values.",
+        "condition": "result.job == data[HelperJSONKey.JOB] and result.log == data[HelperJSONKey.LOG]"
+       }
+      ],
+      "raises": [
+       "KeyError: when the job or log key is missing"
+      ],
+      "effects": []
+     },
+     {
+      "function": "HelperRecording.size_limit",
+      "purpose": "Gives the largest number of bytes a decompressed helper recording may take, as a guard against exhausting memory.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The limit is 64 MiB.",
+        "condition": "result == 64 * 1024 * 1024"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HelperRecording.from_json",
+      "purpose": "Parses a whole helper recording (request identifier, REST responses and job logs) from a decoded JSON dictionary.",
+      "needs": [
+       {
+        "text": "The dictionary has the request identifier, responses and job logs keys.",
+        "condition": "HelperJSONKey.REQUEST_IDENTIFIER in data and HelperJSONKey.RESPONSES in data and HelperJSONKey.JOB_LOGS in data"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The recording answers the request identifier named in the dictionary.",
+        "condition": "result.request_identifier == data[HelperJSONKey.REQUEST_IDENTIFIER]"
+       },
+       {
+        "text": "The responses are parsed from the dictionary's response entries in the same order.",
+        "condition": "[response.path for response in result.responses] == [entry[HelperJSONKey.PATH] for entry in data[HelperJSONKey.RESPONSES]]"
+       },
+       {
+        "text": "The job logs are parsed from the dictionary's job log entries in the same order.",
+        "condition": "[(log.job, log.log) for log in result.job_logs] == [(entry[HelperJSONKey.JOB], entry[HelperJSONKey.LOG]) for entry in data[HelperJSONKey.JOB_LOGS]]"
+       }
+      ],
+      "raises": [
+       "KeyError: when a required key is missing from the dictionary or one of its entries",
+       "TypeError: when the data or an entry has the wrong shape"
+      ],
+      "effects": []
+     },
+     {
+      "function": "HelperRecording.assemble",
+      "purpose": "Reassembles the helper's split, compressed, base64-encoded output chunks back into the recording for a given request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The recording answers the requested identifier.",
+        "condition": "result.request_identifier == request_identifier"
+       },
+       {
+        "text": "Every chunk position from 1 to the first chunk's count was present, in any order and possibly repeated.",
+        "condition": "bool(chunks) and set(range(1, chunks[0].count + 1)) <= set(map(lambda chunk: chunk.index, chunks))"
+       },
+       {
+        "text": "The recording is what the chunk texts, joined in index order with the last repeat winning, decode to.",
+        "condition": "result == cls.from_json(json.loads(zlib.decompressobj().decompress(base64.b64decode(''.join(map({chunk.index: chunk.text for chunk in chunks}.__getitem__, range(1, chunks[0].count + 1))), validate=True), cls.size_limit)))"
+       }
+      ],
+      "raises": [
+       "HelperOutputMissing: when no chunk is given",
+       "HelperOutputIncomplete: when some positions up to the count have no chunk",
+       "HelperOutputUnreadable: when the chunks do not decode into a recording, exceed the size limit, or answer a different request"
+      ],
+      "effects": []
+     },
+     {
+      "function": "HelperRecording.report",
+      "purpose": "Renders the markdown report of an upstream pull request's reviews offline from what the helper recorded, without calling GitHub.",
+      "needs": [
+       {
+        "text": "The recording holds every REST response and job log that the report for this request reads.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the report the request renders when its reader and job log reader are answered from this recording.",
+        "condition": "result == request.report(RestPullRequestReader(ReplayingClient(self), request.upstream, request.fork_owner), ReplayingClient(self), include_resolved)"
+       }
+      ],
+      "raises": [
+       "HelperResponseMissing: when the report needs a path or job log the helper did not record"
+      ],
+      "effects": []
+     },
+     {
+      "function": "HelperChunk.marker",
+      "purpose": "Gives the prefix that starts every output chunk line of a given request, used to find that request's chunks in text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The marker is the fixed upstream reviews prefix followed by the request identifier.",
+        "condition": "result == f'BASSTLER-UPSTREAM-REVIEWS-{request_identifier}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HelperChunk.pattern",
+      "purpose": "Builds the compiled regular expression that finds one request's output chunks, with their index, count and base64 text, wherever they are quoted.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It matches a marker followed by index, count and base64 text, capturing each of the three by name.",
+        "condition": "result.search('> ' + cls.marker(request_identifier) + '-2-3:QU+/=').groupdict() == {'index': '2', 'count': '3', 'text': 'QU+/='}"
+       },
+       {
+        "text": "It does not match a chunk of a request whose identifier merely starts with this one.",
+        "condition": "result.search(cls.marker(request_identifier + 'x') + '-1-1:QUJD') is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HelperChunk.found_in",
+      "purpose": "Extracts all of a request's output chunks quoted anywhere in a piece of text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one chunk for each match of the request's pattern, in text order with repeats kept, holding the matched index, count and text.",
+        "condition": "[(chunk.index, chunk.count, chunk.text) for chunk in result] == [(int(match[ChunkGroup.INDEX]), int(match[ChunkGroup.COUNT]), match[ChunkGroup.TEXT]) for match in cls.pattern(request_identifier).finditer(text)]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ReplayingClient.get",
+      "purpose": "Answers a GitHub REST GET for a path from the helper's recording instead of the network.",
+      "needs": [
+       {
+        "text": "The recording holds a response for exactly this path.",
+        "condition": "path in map(lambda response: response.path, self.recording.responses)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the body of the first recorded response with this path.",
+        "condition": "result is self.recording.responses[list(map(lambda response: response.path, self.recording.responses)).index(path)].body"
+       }
+      ],
+      "raises": [
+       "HelperResponseMissing: when no response was recorded for the path"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ReplayingClient.get_pages",
+      "purpose": "Answers a paged GitHub REST read from the helper's recording, returning all recorded pages' items without using the network.",
+      "needs": [
+       {
+        "text": "The recording holds a response for exactly this path.",
+        "condition": "path in map(lambda response: response.path, self.recording.responses)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the body of the first recorded response with this path, as recorded.",
+        "condition": "result is self.recording.responses[list(map(lambda response: response.path, self.recording.responses)).index(path)].body"
+       }
+      ],
+      "raises": [
+       "HelperResponseMissing: when no response was recorded for the path"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ReplayingClient.read_job_log",
+      "purpose": "Gets the recorded tail of a GitHub Actions job's log from the helper's recording instead of downloading it.",
+      "needs": [
+       {
+        "text": "The recording holds a log for this job.",
+        "condition": "job_identifier in map(lambda log: log.job, self.recording.job_logs)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the first recorded log for this job number; the repository does not affect which log is chosen.",
+        "condition": "result == self.recording.job_logs[list(map(lambda log: log.job, self.recording.job_logs)).index(job_identifier)].log"
+       }
+      ],
+      "raises": [
+       "HelperResponseMissing: when no log was recorded for the job"
+      ],
+      "effects": []
+     },
+     {
+      "function": "SessionTranscript.current",
+      "purpose": "Locates the transcript of the Claude Code session that is running this code.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The session identifier comes from the Claude Code environment variable, or is empty when that is unset.",
+        "condition": "result.session_identifier == (ClaudeCodeVariable.SESSION_IDENTIFIER.read() or '')"
+       },
+       {
+        "text": "The configuration directory is Claude Code's state directory.",
+        "condition": "result.configuration_directory == ClaudeCodeStateLocation.state_directory()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SessionTranscript.files",
+      "purpose": "Finds the JSONL transcript files of a Claude Code session across every project directory it has run in.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every file is named after the session identifier and sits one project directory below the projects folder.",
+        "condition": "set(map(lambda path: (path.name, path.parent.parent), result)) <= {(f'{self.session_identifier}.jsonl', self.configuration_directory / ClaudeCodeStateLocation.PROJECTS)}"
+       },
+       {
+        "text": "The files are in sorted order.",
+        "condition": "result == sorted(result)"
+       },
+       {
+        "text": "Without a session identifier there are no files.",
+        "condition": "bool(self.session_identifier) or result == []"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "SessionTranscript.chunks",
+      "purpose": "Collects every chunk of a request's helper output that appears in this session's transcript files.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the chunks found in each transcript file, concatenated in file order with repeats kept.",
+        "condition": "result == sum(map(HelperChunk.found_in, [request_identifier] * len(self.files), map(lambda path: path.read_text(errors='replace', encoding='utf-8'), self.files)), [])"
+       }
+      ],
+      "raises": [
+       "OSError: when a transcript file cannot be read"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 40.7
+}

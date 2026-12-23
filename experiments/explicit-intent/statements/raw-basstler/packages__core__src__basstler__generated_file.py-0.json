@@ -1,0 +1,196 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 9166,
+  "duration_api_ms": 9119,
+  "total_cost_usd": 0.022695100000000003,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2132,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1388,
+   "output_tokens_details": {
+    "thinking_tokens": 658
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2132,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1388,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2132,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2132
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"GeneratedFile.path\",\"purpose\":\"Gives the location on disk of a program-generated file, whether or not that file exists yet; each subclass decides where it is.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the path where this object's generated text belongs, and the file need not exist there.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GeneratedFile.text\",\"purpose\":\"Gives the complete contents that the program says a generated file must hold; each subclass builds it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the whole text the file at the object's path must hold, not necessarily what is on disk now.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GeneratedFile.is_current\",\"purpose\":\"Checks whether a generated file on disk is up to date, meaning it exists and its contents match what the program would generate, without changing it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the object's path is an existing file whose contents, as read by TextFile, equal the object's text.\",\"condition\":\"result == (self.path.is_file() and TextFile(self.path).read() == self.text)\"},{\"text\":\"If there is no file at the path (nothing there, or a directory), the result is false rather than an error.\",\"condition\":\"self.path.is_file() or result is False\"}],\"raises\":[\"OSError: when the file exists but cannot be read\"],\"effects\":[\"reads files\"]},{\"function\":\"GeneratedFile.write\",\"purpose\":\"Creates or regenerates a generated file on disk by overwriting its whole contents with the text the program builds, discarding any manual edits.\",\"needs\":[],\"outcomes\":[{\"text\":\"A file exists at the object's path.\",\"condition\":\"self.path.is_file()\"},{\"text\":\"The file's contents, as read by TextFile, are exactly the object's text, with nothing kept from what it held before.\",\"condition\":\"TextFile(self.path).read() == self.text\"}],\"raises\":[\"OSError: when the file cannot be written at the path\"],\"effects\":[\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "GeneratedFile.path",
+     "purpose": "Gives the location on disk of a program-generated file, whether or not that file exists yet; each subclass decides where it is.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the path where this object's generated text belongs, and the file need not exist there.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GeneratedFile.text",
+     "purpose": "Gives the complete contents that the program says a generated file must hold; each subclass builds it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the whole text the file at the object's path must hold, not necessarily what is on disk now.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GeneratedFile.is_current",
+     "purpose": "Checks whether a generated file on disk is up to date, meaning it exists and its contents match what the program would generate, without changing it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the object's path is an existing file whose contents, as read by TextFile, equal the object's text.",
+       "condition": "result == (self.path.is_file() and TextFile(self.path).read() == self.text)"
+      },
+      {
+       "text": "If there is no file at the path (nothing there, or a directory), the result is false rather than an error.",
+       "condition": "self.path.is_file() or result is False"
+      }
+     ],
+     "raises": [
+      "OSError: when the file exists but cannot be read"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "GeneratedFile.write",
+     "purpose": "Creates or regenerates a generated file on disk by overwriting its whole contents with the text the program builds, discarding any manual edits.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A file exists at the object's path.",
+       "condition": "self.path.is_file()"
+      },
+      {
+       "text": "The file's contents, as read by TextFile, are exactly the object's text, with nothing kept from what it held before.",
+       "condition": "TextFile(self.path).read() == self.text"
+      }
+     ],
+     "raises": [
+      "OSError: when the file cannot be written at the path"
+     ],
+     "effects": [
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "GeneratedFile.path",
+      "purpose": "Gives the location on disk of a program-generated file, whether or not that file exists yet; each subclass decides where it is.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the path where this object's generated text belongs, and the file need not exist there.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GeneratedFile.text",
+      "purpose": "Gives the complete contents that the program says a generated file must hold; each subclass builds it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the whole text the file at the object's path must hold, not necessarily what is on disk now.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GeneratedFile.is_current",
+      "purpose": "Checks whether a generated file on disk is up to date, meaning it exists and its contents match what the program would generate, without changing it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the object's path is an existing file whose contents, as read by TextFile, equal the object's text.",
+        "condition": "result == (self.path.is_file() and TextFile(self.path).read() == self.text)"
+       },
+       {
+        "text": "If there is no file at the path (nothing there, or a directory), the result is false rather than an error.",
+        "condition": "self.path.is_file() or result is False"
+       }
+      ],
+      "raises": [
+       "OSError: when the file exists but cannot be read"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "GeneratedFile.write",
+      "purpose": "Creates or regenerates a generated file on disk by overwriting its whole contents with the text the program builds, discarding any manual edits.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A file exists at the object's path.",
+        "condition": "self.path.is_file()"
+       },
+       {
+        "text": "The file's contents, as read by TextFile, are exactly the object's text, with nothing kept from what it held before.",
+        "condition": "TextFile(self.path).read() == self.text"
+       }
+      ],
+      "raises": [
+       "OSError: when the file cannot be written at the path"
+      ],
+      "effects": [
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 9.8
+}

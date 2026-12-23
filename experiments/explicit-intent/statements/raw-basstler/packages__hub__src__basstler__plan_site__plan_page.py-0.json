@@ -1,0 +1,142 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 8778,
+  "duration_api_ms": 8730,
+  "total_cost_usd": 0.0296571,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4080,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1305,
+   "output_tokens_details": {
+    "thinking_tokens": 703
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4080,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1305,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4080,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4080
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PlanPage.template\",\"purpose\":\"Gives the name of the site template used to render a single plan's web page.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the name of the site's plan page template, not one of its script templates.\",\"condition\":\"result == SiteTemplate.PLAN.name\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanPage.render\",\"purpose\":\"Builds the HTML web page for one plan, showing its waves, item cards with pull request and CI state, and next steps, and returns it with the plan overview, the cards and the handover button.\",\"needs\":[{\"text\":\"The plan's default repository is text that can be parsed as a repository.\",\"condition\":\"Repository.parse(self.plan.default_repository) is not None\"}],\"outcomes\":[{\"text\":\"The returned cards are keyed by item id, one for each item of the plan.\",\"condition\":\"set(result.cards_by_identifier) == {item.id for item in self.plan.items}\"},{\"text\":\"The handover button names this plan first, followed by the plans it depends on, in the plan's default repository.\",\"condition\":\"result.handover_button.plan_identifiers == (self.plan.id, *self.dependencies.collect_plans_depended_on()) and result.handover_button.plan_repository == Repository.parse(self.plan.default_repository)\"},{\"text\":\"The returned overview's status counts are those of the plan with its next steps resolved through its dependencies.\",\"condition\":\"result.overview.status_counts == PlanOverview.of_plan(self.plan, NextSteps.of_plan(self.plan, self.dependencies)).status_counts\"}],\"raises\":[],\"effects\":[\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PlanPage.template",
+     "purpose": "Gives the name of the site template used to render a single plan's web page.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the name of the site's plan page template, not one of its script templates.",
+       "condition": "result == SiteTemplate.PLAN.name"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanPage.render",
+     "purpose": "Builds the HTML web page for one plan, showing its waves, item cards with pull request and CI state, and next steps, and returns it with the plan overview, the cards and the handover button.",
+     "needs": [
+      {
+       "text": "The plan's default repository is text that can be parsed as a repository.",
+       "condition": "Repository.parse(self.plan.default_repository) is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned cards are keyed by item id, one for each item of the plan.",
+       "condition": "set(result.cards_by_identifier) == {item.id for item in self.plan.items}"
+      },
+      {
+       "text": "The handover button names this plan first, followed by the plans it depends on, in the plan's default repository.",
+       "condition": "result.handover_button.plan_identifiers == (self.plan.id, *self.dependencies.collect_plans_depended_on()) and result.handover_button.plan_repository == Repository.parse(self.plan.default_repository)"
+      },
+      {
+       "text": "The returned overview's status counts are those of the plan with its next steps resolved through its dependencies.",
+       "condition": "result.overview.status_counts == PlanOverview.of_plan(self.plan, NextSteps.of_plan(self.plan, self.dependencies)).status_counts"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PlanPage.template",
+      "purpose": "Gives the name of the site template used to render a single plan's web page.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the name of the site's plan page template, not one of its script templates.",
+        "condition": "result == SiteTemplate.PLAN.name"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanPage.render",
+      "purpose": "Builds the HTML web page for one plan, showing its waves, item cards with pull request and CI state, and next steps, and returns it with the plan overview, the cards and the handover button.",
+      "needs": [
+       {
+        "text": "The plan's default repository is text that can be parsed as a repository.",
+        "condition": "Repository.parse(self.plan.default_repository) is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned cards are keyed by item id, one for each item of the plan.",
+        "condition": "set(result.cards_by_identifier) == {item.id for item in self.plan.items}"
+       },
+       {
+        "text": "The handover button names this plan first, followed by the plans it depends on, in the plan's default repository.",
+        "condition": "result.handover_button.plan_identifiers == (self.plan.id, *self.dependencies.collect_plans_depended_on()) and result.handover_button.plan_repository == Repository.parse(self.plan.default_repository)"
+       },
+       {
+        "text": "The returned overview's status counts are those of the plan with its next steps resolved through its dependencies.",
+        "condition": "result.overview.status_counts == PlanOverview.of_plan(self.plan, NextSteps.of_plan(self.plan, self.dependencies)).status_counts"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 9.3
+}

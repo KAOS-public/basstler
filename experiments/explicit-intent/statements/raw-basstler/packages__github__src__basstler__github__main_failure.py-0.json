@@ -1,0 +1,562 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 28401,
+  "duration_api_ms": 28350,
+  "total_cost_usd": 0.0698111,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5286,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4838,
+   "output_tokens_details": {
+    "thinking_tokens": 1947
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5286,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4838,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5286,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5286
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"TestsRunVerdict.from_run_check\",\"purpose\":\"Classifies how a CI run or job ended as meaning the default branch's tests are failing, passing, or neither.\",\"needs\":[],\"outcomes\":[{\"text\":\"The verdict is FAILING exactly when the outcome is a failure, a timeout or a startup failure.\",\"condition\":\"(result is TestsRunVerdict.FAILING) == (outcome in {CheckOutcome.FAILURE, CheckOutcome.TIMED_OUT, CheckOutcome.STARTUP_FAILURE})\"},{\"text\":\"The verdict is PASSING exactly when the outcome is success.\",\"condition\":\"(result is TestsRunVerdict.PASSING) == (outcome is CheckOutcome.SUCCESS)\"},{\"text\":\"Every other outcome, such as cancelled or skipped, is UNDECIDED.\",\"condition\":\"(result is TestsRunVerdict.UNDECIDED) == (outcome not in {CheckOutcome.SUCCESS, CheckOutcome.FAILURE, CheckOutcome.TIMED_OUT, CheckOutcome.STARTUP_FAILURE})\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FinishedRun.read\",\"purpose\":\"Builds a record of a finished test run, fetching from GitHub the names of the jobs that failed if the run failed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The record holds the given repository and workflow run.\",\"condition\":\"result.repository == repository and result.workflow_run == workflow_run\"},{\"text\":\"A run that did not fail has no failed jobs listed.\",\"condition\":\"TestsRunVerdict.from_run_check(workflow_run.outcome) is TestsRunVerdict.FAILING or result.failed_jobs == ()\"},{\"text\":\"For a failed run, the failed jobs are the names, in listed order, of the jobs in the fetched job page whose outcome counts as failing.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"FinishedRun.verdict\",\"purpose\":\"Tells whether a finished test run shows the default branch failing, passing, or proves nothing.\",\"needs\":[],\"outcomes\":[{\"text\":\"The verdict is the classification of the workflow run's outcome.\",\"condition\":\"result is TestsRunVerdict.from_run_check(self.workflow_run.outcome)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FinishedRun.url\",\"purpose\":\"Gives the link to the test run's page on GitHub.\",\"needs\":[],\"outcomes\":[{\"text\":\"The link is the repository's workflow run URL for this run's identifier.\",\"condition\":\"result == self.repository.workflow_run_url(self.workflow_run.identifier)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FinishedRun.describe\",\"purpose\":\"Writes the issue or comment text reporting a test run's link, commit, pass or fail result, and failed jobs.\",\"needs\":[],\"outcomes\":[{\"text\":\"The run section starts with a link to the run followed by the tested commit.\",\"condition\":\"result.run.startswith(f'[This run]({self.url}) on {self.workflow_run.commit}')\"},{\"text\":\"The run section says 'failed.' for a failing verdict and 'passed.' for any other, including an undecided one.\",\"condition\":\"result.run.endswith(' failed.' if self.verdict is TestsRunVerdict.FAILING else ' passed.')\"},{\"text\":\"A failing run lists each failed job as a Markdown bullet; any other run has no failed jobs section.\",\"condition\":\"result.failed_jobs == ('\\\\n'.join(f'- `{job}`' for job in self.failed_jobs) if self.verdict is TestsRunVerdict.FAILING else None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MainFailureTracker.open_issues_path\",\"purpose\":\"Gives the GitHub API path that lists the open issue reporting that the default branch's tests are failing.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path queries the repository's issues for at most one open issue carrying the MAIN_RED label.\",\"condition\":\"result == f'{self.repository.issues_path}?{IssueListing(GitHubLabel.MAIN_RED, IssueState.OPEN, per_page=1).query}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MainFailureTracker.open_issue\",\"purpose\":\"Finds the currently open issue saying the default branch's tests are failing, if there is one.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the first issue in the open MAIN_RED listing, or None when that listing is empty.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"MainFailureTracker.record\",\"purpose\":\"Keeps the 'main is failing' issue in step with a finished test run by opening it, commenting on it, or closing it.\",\"needs\":[],\"outcomes\":[{\"text\":\"An undecided run changes nothing and gives None.\",\"condition\":\"run.verdict is not TestsRunVerdict.UNDECIDED or result is None\"},{\"text\":\"A failing run gives the issue now reporting the failure, either the open one after commenting on it or a newly opened one.\",\"condition\":\"run.verdict is not TestsRunVerdict.FAILING or isinstance(result, Issue)\"},{\"text\":\"A passing run comments on and closes the open issue and returns it as read before closing, or gives None when no issue was open.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"MainFailureTracker.report_failure\",\"purpose\":\"Reports a failed test run by commenting on the already open issue, or by opening a new issue when there is none.\",\"needs\":[{\"text\":\"The run failed.\",\"condition\":\"run.verdict is TestsRunVerdict.FAILING\"}],\"outcomes\":[{\"text\":\"When an issue was given, that same issue is returned after the run is commented on it.\",\"condition\":\"issue is None or result is issue\"},{\"text\":\"When no issue was given, a new issue labelled BUG and MAIN_RED, with the tracker's title and the run's description, is opened and returned.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"MainFailureTracker.report_pass\",\"purpose\":\"Comments a passing test run on the open failure issue and closes that issue as completed.\",\"needs\":[{\"text\":\"The run passed.\",\"condition\":\"run.verdict is TestsRunVerdict.PASSING\"}],\"outcomes\":[{\"text\":\"The run's description is posted as a comment on the issue, and then the issue is closed with reason completed.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"MainFailureTracker.comment\",\"purpose\":\"Posts a test run's result as a comment on a GitHub issue.\",\"needs\":[],\"outcomes\":[{\"text\":\"A comment holding the run's description is posted on the issue's number in the tracker's repository.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"record\",\"purpose\":\"Command that takes a finished default-branch test run and opens, comments on, or closes the failing-tests issue on GitHub.\",\"needs\":[{\"text\":\"The repository is written as owner/name.\",\"condition\":\"repository.count('/') == 1 and all(repository.split('/'))\"},{\"text\":\"The conclusion is a run conclusion as GitHub Actions spells it.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The failing-tests issue reflects the run: opened or commented on for a failure, commented on and closed for a pass, untouched for an undecided run.\",\"condition\":\"\"},{\"text\":\"The URL of the issue opened, commented on or closed is logged; nothing is logged when nothing changed.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\",\"writes output\"]},{\"function\":\"show\",\"purpose\":\"Command that prints the link to the open issue saying a repository's default-branch tests are failing.\",\"needs\":[{\"text\":\"The repository is written as owner/name.\",\"condition\":\"repository.count('/') == 1 and all(repository.split('/'))\"}],\"outcomes\":[{\"text\":\"The open issue's URL is logged, or nothing is logged when no such issue is open.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "TestsRunVerdict.from_run_check",
+     "purpose": "Classifies how a CI run or job ended as meaning the default branch's tests are failing, passing, or neither.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The verdict is FAILING exactly when the outcome is a failure, a timeout or a startup failure.",
+       "condition": "(result is TestsRunVerdict.FAILING) == (outcome in {CheckOutcome.FAILURE, CheckOutcome.TIMED_OUT, CheckOutcome.STARTUP_FAILURE})"
+      },
+      {
+       "text": "The verdict is PASSING exactly when the outcome is success.",
+       "condition": "(result is TestsRunVerdict.PASSING) == (outcome is CheckOutcome.SUCCESS)"
+      },
+      {
+       "text": "Every other outcome, such as cancelled or skipped, is UNDECIDED.",
+       "condition": "(result is TestsRunVerdict.UNDECIDED) == (outcome not in {CheckOutcome.SUCCESS, CheckOutcome.FAILURE, CheckOutcome.TIMED_OUT, CheckOutcome.STARTUP_FAILURE})"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FinishedRun.read",
+     "purpose": "Builds a record of a finished test run, fetching from GitHub the names of the jobs that failed if the run failed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The record holds the given repository and workflow run.",
+       "condition": "result.repository == repository and result.workflow_run == workflow_run"
+      },
+      {
+       "text": "A run that did not fail has no failed jobs listed.",
+       "condition": "TestsRunVerdict.from_run_check(workflow_run.outcome) is TestsRunVerdict.FAILING or result.failed_jobs == ()"
+      },
+      {
+       "text": "For a failed run, the failed jobs are the names, in listed order, of the jobs in the fetched job page whose outcome counts as failing.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "FinishedRun.verdict",
+     "purpose": "Tells whether a finished test run shows the default branch failing, passing, or proves nothing.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The verdict is the classification of the workflow run's outcome.",
+       "condition": "result is TestsRunVerdict.from_run_check(self.workflow_run.outcome)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FinishedRun.url",
+     "purpose": "Gives the link to the test run's page on GitHub.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The link is the repository's workflow run URL for this run's identifier.",
+       "condition": "result == self.repository.workflow_run_url(self.workflow_run.identifier)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FinishedRun.describe",
+     "purpose": "Writes the issue or comment text reporting a test run's link, commit, pass or fail result, and failed jobs.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The run section starts with a link to the run followed by the tested commit.",
+       "condition": "result.run.startswith(f'[This run]({self.url}) on {self.workflow_run.commit}')"
+      },
+      {
+       "text": "The run section says 'failed.' for a failing verdict and 'passed.' for any other, including an undecided one.",
+       "condition": "result.run.endswith(' failed.' if self.verdict is TestsRunVerdict.FAILING else ' passed.')"
+      },
+      {
+       "text": "A failing run lists each failed job as a Markdown bullet; any other run has no failed jobs section.",
+       "condition": "result.failed_jobs == ('\\n'.join(f'- `{job}`' for job in self.failed_jobs) if self.verdict is TestsRunVerdict.FAILING else None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MainFailureTracker.open_issues_path",
+     "purpose": "Gives the GitHub API path that lists the open issue reporting that the default branch's tests are failing.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path queries the repository's issues for at most one open issue carrying the MAIN_RED label.",
+       "condition": "result == f'{self.repository.issues_path}?{IssueListing(GitHubLabel.MAIN_RED, IssueState.OPEN, per_page=1).query}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MainFailureTracker.open_issue",
+     "purpose": "Finds the currently open issue saying the default branch's tests are failing, if there is one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the first issue in the open MAIN_RED listing, or None when that listing is empty.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "MainFailureTracker.record",
+     "purpose": "Keeps the 'main is failing' issue in step with a finished test run by opening it, commenting on it, or closing it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An undecided run changes nothing and gives None.",
+       "condition": "run.verdict is not TestsRunVerdict.UNDECIDED or result is None"
+      },
+      {
+       "text": "A failing run gives the issue now reporting the failure, either the open one after commenting on it or a newly opened one.",
+       "condition": "run.verdict is not TestsRunVerdict.FAILING or isinstance(result, Issue)"
+      },
+      {
+       "text": "A passing run comments on and closes the open issue and returns it as read before closing, or gives None when no issue was open.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "MainFailureTracker.report_failure",
+     "purpose": "Reports a failed test run by commenting on the already open issue, or by opening a new issue when there is none.",
+     "needs": [
+      {
+       "text": "The run failed.",
+       "condition": "run.verdict is TestsRunVerdict.FAILING"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When an issue was given, that same issue is returned after the run is commented on it.",
+       "condition": "issue is None or result is issue"
+      },
+      {
+       "text": "When no issue was given, a new issue labelled BUG and MAIN_RED, with the tracker's title and the run's description, is opened and returned.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "MainFailureTracker.report_pass",
+     "purpose": "Comments a passing test run on the open failure issue and closes that issue as completed.",
+     "needs": [
+      {
+       "text": "The run passed.",
+       "condition": "run.verdict is TestsRunVerdict.PASSING"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The run's description is posted as a comment on the issue, and then the issue is closed with reason completed.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "MainFailureTracker.comment",
+     "purpose": "Posts a test run's result as a comment on a GitHub issue.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A comment holding the run's description is posted on the issue's number in the tracker's repository.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "record",
+     "purpose": "Command that takes a finished default-branch test run and opens, comments on, or closes the failing-tests issue on GitHub.",
+     "needs": [
+      {
+       "text": "The repository is written as owner/name.",
+       "condition": "repository.count('/') == 1 and all(repository.split('/'))"
+      },
+      {
+       "text": "The conclusion is a run conclusion as GitHub Actions spells it.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The failing-tests issue reflects the run: opened or commented on for a failure, commented on and closed for a pass, untouched for an undecided run.",
+       "condition": ""
+      },
+      {
+       "text": "The URL of the issue opened, commented on or closed is logged; nothing is logged when nothing changed.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "show",
+     "purpose": "Command that prints the link to the open issue saying a repository's default-branch tests are failing.",
+     "needs": [
+      {
+       "text": "The repository is written as owner/name.",
+       "condition": "repository.count('/') == 1 and all(repository.split('/'))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The open issue's URL is logged, or nothing is logged when no such issue is open.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "TestsRunVerdict.from_run_check",
+      "purpose": "Classifies how a CI run or job ended as meaning the default branch's tests are failing, passing, or neither.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The verdict is FAILING exactly when the outcome is a failure, a timeout or a startup failure.",
+        "condition": "(result is TestsRunVerdict.FAILING) == (outcome in {CheckOutcome.FAILURE, CheckOutcome.TIMED_OUT, CheckOutcome.STARTUP_FAILURE})"
+       },
+       {
+        "text": "The verdict is PASSING exactly when the outcome is success.",
+        "condition": "(result is TestsRunVerdict.PASSING) == (outcome is CheckOutcome.SUCCESS)"
+       },
+       {
+        "text": "Every other outcome, such as cancelled or skipped, is UNDECIDED.",
+        "condition": "(result is TestsRunVerdict.UNDECIDED) == (outcome not in {CheckOutcome.SUCCESS, CheckOutcome.FAILURE, CheckOutcome.TIMED_OUT, CheckOutcome.STARTUP_FAILURE})"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FinishedRun.read",
+      "purpose": "Builds a record of a finished test run, fetching from GitHub the names of the jobs that failed if the run failed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The record holds the given repository and workflow run.",
+        "condition": "result.repository == repository and result.workflow_run == workflow_run"
+       },
+       {
+        "text": "A run that did not fail has no failed jobs listed.",
+        "condition": "TestsRunVerdict.from_run_check(workflow_run.outcome) is TestsRunVerdict.FAILING or result.failed_jobs == ()"
+       },
+       {
+        "text": "For a failed run, the failed jobs are the names, in listed order, of the jobs in the fetched job page whose outcome counts as failing.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "FinishedRun.verdict",
+      "purpose": "Tells whether a finished test run shows the default branch failing, passing, or proves nothing.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The verdict is the classification of the workflow run's outcome.",
+        "condition": "result is TestsRunVerdict.from_run_check(self.workflow_run.outcome)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FinishedRun.url",
+      "purpose": "Gives the link to the test run's page on GitHub.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The link is the repository's workflow run URL for this run's identifier.",
+        "condition": "result == self.repository.workflow_run_url(self.workflow_run.identifier)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FinishedRun.describe",
+      "purpose": "Writes the issue or comment text reporting a test run's link, commit, pass or fail result, and failed jobs.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The run section starts with a link to the run followed by the tested commit.",
+        "condition": "result.run.startswith(f'[This run]({self.url}) on {self.workflow_run.commit}')"
+       },
+       {
+        "text": "The run section says 'failed.' for a failing verdict and 'passed.' for any other, including an undecided one.",
+        "condition": "result.run.endswith(' failed.' if self.verdict is TestsRunVerdict.FAILING else ' passed.')"
+       },
+       {
+        "text": "A failing run lists each failed job as a Markdown bullet; any other run has no failed jobs section.",
+        "condition": "result.failed_jobs == ('\\n'.join(f'- `{job}`' for job in self.failed_jobs) if self.verdict is TestsRunVerdict.FAILING else None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MainFailureTracker.open_issues_path",
+      "purpose": "Gives the GitHub API path that lists the open issue reporting that the default branch's tests are failing.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path queries the repository's issues for at most one open issue carrying the MAIN_RED label.",
+        "condition": "result == f'{self.repository.issues_path}?{IssueListing(GitHubLabel.MAIN_RED, IssueState.OPEN, per_page=1).query}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MainFailureTracker.open_issue",
+      "purpose": "Finds the currently open issue saying the default branch's tests are failing, if there is one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the first issue in the open MAIN_RED listing, or None when that listing is empty.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "MainFailureTracker.record",
+      "purpose": "Keeps the 'main is failing' issue in step with a finished test run by opening it, commenting on it, or closing it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An undecided run changes nothing and gives None.",
+        "condition": "run.verdict is not TestsRunVerdict.UNDECIDED or result is None"
+       },
+       {
+        "text": "A failing run gives the issue now reporting the failure, either the open one after commenting on it or a newly opened one.",
+        "condition": "run.verdict is not TestsRunVerdict.FAILING or isinstance(result, Issue)"
+       },
+       {
+        "text": "A passing run comments on and closes the open issue and returns it as read before closing, or gives None when no issue was open.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "MainFailureTracker.report_failure",
+      "purpose": "Reports a failed test run by commenting on the already open issue, or by opening a new issue when there is none.",
+      "needs": [
+       {
+        "text": "The run failed.",
+        "condition": "run.verdict is TestsRunVerdict.FAILING"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When an issue was given, that same issue is returned after the run is commented on it.",
+        "condition": "issue is None or result is issue"
+       },
+       {
+        "text": "When no issue was given, a new issue labelled BUG and MAIN_RED, with the tracker's title and the run's description, is opened and returned.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "MainFailureTracker.report_pass",
+      "purpose": "Comments a passing test run on the open failure issue and closes that issue as completed.",
+      "needs": [
+       {
+        "text": "The run passed.",
+        "condition": "run.verdict is TestsRunVerdict.PASSING"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The run's description is posted as a comment on the issue, and then the issue is closed with reason completed.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "MainFailureTracker.comment",
+      "purpose": "Posts a test run's result as a comment on a GitHub issue.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A comment holding the run's description is posted on the issue's number in the tracker's repository.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "record",
+      "purpose": "Command that takes a finished default-branch test run and opens, comments on, or closes the failing-tests issue on GitHub.",
+      "needs": [
+       {
+        "text": "The repository is written as owner/name.",
+        "condition": "repository.count('/') == 1 and all(repository.split('/'))"
+       },
+       {
+        "text": "The conclusion is a run conclusion as GitHub Actions spells it.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The failing-tests issue reflects the run: opened or commented on for a failure, commented on and closed for a pass, untouched for an undecided run.",
+        "condition": ""
+       },
+       {
+        "text": "The URL of the issue opened, commented on or closed is logged; nothing is logged when nothing changed.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "show",
+      "purpose": "Command that prints the link to the open issue saying a repository's default-branch tests are failing.",
+      "needs": [
+       {
+        "text": "The repository is written as owner/name.",
+        "condition": "repository.count('/') == 1 and all(repository.split('/'))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The open issue's URL is logged, or nothing is logged when no such issue is open.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 28.9
+}

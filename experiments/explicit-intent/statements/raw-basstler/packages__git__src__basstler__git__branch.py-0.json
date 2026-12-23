@@ -1,0 +1,112 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3757,
+  "duration_api_ms": 3701,
+  "total_cost_usd": 0.013781099999999998,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2071,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 521,
+   "output_tokens_details": {
+    "thinking_tokens": 210
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2071,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 521,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2071,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2071
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Branch.namespace\",\"purpose\":\"Gives the git ref prefix, refs/heads, under which every branch is stored in a repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the fixed git branch namespace refs/heads, whichever branch or repository is involved.\",\"condition\":\"result == 'refs/heads'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Branch.reference\",\"purpose\":\"Gives the full git ref name (such as refs/heads/main) of a branch from its short name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the branch namespace, then a slash, then the branch's name unchanged.\",\"condition\":\"result == f'{self.namespace}/{self.name}'\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Branch.namespace",
+     "purpose": "Gives the git ref prefix, refs/heads, under which every branch is stored in a repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the fixed git branch namespace refs/heads, whichever branch or repository is involved.",
+       "condition": "result == 'refs/heads'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Branch.reference",
+     "purpose": "Gives the full git ref name (such as refs/heads/main) of a branch from its short name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the branch namespace, then a slash, then the branch's name unchanged.",
+       "condition": "result == f'{self.namespace}/{self.name}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Branch.namespace",
+      "purpose": "Gives the git ref prefix, refs/heads, under which every branch is stored in a repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the fixed git branch namespace refs/heads, whichever branch or repository is involved.",
+        "condition": "result == 'refs/heads'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Branch.reference",
+      "purpose": "Gives the full git ref name (such as refs/heads/main) of a branch from its short name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the branch namespace, then a slash, then the branch's name unchanged.",
+        "condition": "result == f'{self.namespace}/{self.name}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 4.3
+}

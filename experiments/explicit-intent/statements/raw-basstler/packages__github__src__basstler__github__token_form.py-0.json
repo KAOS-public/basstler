@@ -1,0 +1,690 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 29956,
+  "duration_api_ms": 29915,
+  "total_cost_usd": 0.07597109999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5171,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5500,
+   "output_tokens_details": {
+    "thinking_tokens": 1718
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5171,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5500,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5171,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5171
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"FineGrainedTokenForm.page_url\",\"purpose\":\"Gives the address of GitHub's page for creating a new fine-grained personal access token, before any fields are filled in.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the address of the fine-grained new token page, whatever the form's fields hold.\",\"condition\":\"result == NewTokenPage.FINE_GRAINED.url\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FineGrainedTokenForm.filled_fields\",\"purpose\":\"Maps each query parameter of GitHub's new token form to the value that pre-fills it: token name, description, resource owner and permission levels.\",\"needs\":[],\"outcomes\":[{\"text\":\"The name, description and resource owner parameters carry the form's corresponding values.\",\"condition\":\"result[TokenFormParameter.NAME] == self.name and result[TokenFormParameter.DESCRIPTION] == self.description and result[TokenFormParameter.RESOURCE_OWNER] == self.resource_owner\"},{\"text\":\"Each granted permission appears with its level, and there are no entries beyond these and the three token fields.\",\"condition\":\"all(result[key] == level for key, level in self.permissions.items()) and len(result) == 3 + len(self.permissions)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TokenUse.resource_owner\",\"purpose\":\"Tells which user or organisation owns the repositories that a token's job reaches.\",\"needs\":[{\"text\":\"The job names at least one repository.\",\"condition\":\"len(self.repositories) > 0\"},{\"text\":\"All the job's repositories have the same owner.\",\"condition\":\"len({repository.owner for repository in self.repositories}) == 1\"}],\"outcomes\":[{\"text\":\"The result is the owner of the job's first repository.\",\"condition\":\"result == self.repositories[0].owner\"}],\"raises\":[\"IndexError: when the job has no repositories\"],\"effects\":[]},{\"function\":\"SharedToken.from_requested_use\",\"purpose\":\"Plans one fine-grained token that does a requested job plus every other candidate job on the same owner's repositories.\",\"needs\":[{\"text\":\"The requested job and every candidate job name at least one repository.\",\"condition\":\"all(len(use.repositories) > 0 for use in (requested_use, *candidate_uses))\"}],\"outcomes\":[{\"text\":\"The token has the given name and lists the requested job first.\",\"condition\":\"result.name == name and result.uses[0] == requested_use\"},{\"text\":\"The requested job is followed by exactly those candidates with the same resource owner, in their given order.\",\"condition\":\"result.uses[1:] == tuple(use for use in candidate_uses if use.resource_owner == requested_use.resource_owner)\"}],\"raises\":[\"IndexError: when the requested job, or a candidate job, has no repositories\"],\"effects\":[]},{\"function\":\"SharedToken.template\",\"purpose\":\"Names the template used to render the command that stores a shared token as several Actions secrets.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the name of the shared token store command template.\",\"condition\":\"result == GitHubTemplate.SHARED_TOKEN_STORE_COMMAND.name\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SharedToken.form\",\"purpose\":\"Builds the pre-filled GitHub form that creates one token with enough permissions for all of its jobs.\",\"needs\":[{\"text\":\"The token has at least one job.\",\"condition\":\"len(self.uses) > 0\"}],\"outcomes\":[{\"text\":\"The form takes the token's name and combined description, and the resource owner of the first job.\",\"condition\":\"result.name == self.name and result.description == self.description and result.resource_owner == self.uses[0].resource_owner\"},{\"text\":\"The form grants every permission that any job needs, and no others.\",\"condition\":\"set(result.permissions) == {permission for use in self.uses for permission in use.permissions}\"},{\"text\":\"Each permission is granted at the broadest level any job needs for it.\",\"condition\":\"all(level == PermissionLevel.broadest([use.permissions[permission] for use in self.uses if permission in use.permissions]) for permission, level in result.permissions.items())\"}],\"raises\":[\"IndexError: when the token has no jobs\"],\"effects\":[]},{\"function\":\"SharedToken.description\",\"purpose\":\"Writes the token's description by joining the purposes of all its jobs into one capitalised text.\",\"needs\":[{\"text\":\"The jobs' purposes joined together are not empty.\",\"condition\":\"len('; '.join(use.purpose for use in self.uses)) > 0\"}],\"outcomes\":[{\"text\":\"The result is the jobs' purposes in order, separated by semicolons, with only the first character upper-cased.\",\"condition\":\"result == (lambda joined: joined[0].upper() + joined[1:])('; '.join(use.purpose for use in self.uses))\"}],\"raises\":[\"IndexError: when there are no jobs, or the only job has an empty purpose\"],\"effects\":[]},{\"function\":\"SharedToken.selection\",\"purpose\":\"Phrases the list of repositories to select under the token form's repository access, such as 'a, b and c'.\",\"needs\":[{\"text\":\"The jobs reach at least one repository.\",\"condition\":\"len(self.repositories) > 0\"}],\"outcomes\":[{\"text\":\"With a single repository, the result is just its full name.\",\"condition\":\"len(self.repositories) != 1 or result == self.repositories[0].full_name\"},{\"text\":\"With several repositories, their full names are separated by commas, with 'and' before the last.\",\"condition\":\"len(self.repositories) < 2 or result == ', '.join(repository.full_name for repository in self.repositories[:-1]) + ' and ' + self.repositories[-1].full_name\"}],\"raises\":[\"IndexError: when the jobs reach no repository\"],\"effects\":[]},{\"function\":\"SharedToken.repositories\",\"purpose\":\"Lists every repository the shared token must reach across all of its jobs, without duplicates.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds exactly the repositories that any job reaches, each once.\",\"condition\":\"set(result) == {repository for use in self.uses for repository in use.repositories} and len(result) == len(set(result))\"},{\"text\":\"Repositories are ordered by where the jobs first name them.\",\"condition\":\"result == sorted(result, key=[repository for use in self.uses for repository in use.repositories].index)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SharedToken.secrets\",\"purpose\":\"Lists every Actions secret, with its repository, that the shared token has to be stored as.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one entry for each job's secret on each repository it is stored on, in job order then repository order, with duplicates kept.\",\"condition\":\"[(entry.repository, entry.secret) for entry in result] == [(repository, use.secret) for use in self.uses for repository in use.stored_on]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SharedToken.store_command\",\"purpose\":\"Gives the shell command that stores the token as all of its GitHub Actions secrets, asking for the token only once.\",\"needs\":[],\"outcomes\":[{\"text\":\"With exactly one secret, the result is a single 'gh secret set' command for that secret and repository.\",\"condition\":\"len(self.secrets) != 1 or result == f'gh secret set {self.secrets[0].secret} --repo {self.secrets[0].repository.full_name}'\"},{\"text\":\"With any other number of secrets, the result is the rendered store command template, stripped of surrounding whitespace.\",\"condition\":\"len(self.secrets) == 1 or result == self.render_template(secrets=self.secrets).strip()\"},{\"text\":\"The command mentions every secret name and every repository it is stored on.\",\"condition\":\"all(f'{entry.secret}' in result and entry.repository.full_name in result for entry in self.secrets)\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"TokenStep.condition\",\"purpose\":\"Gives the 'unless it is stored already' lead-in for a token setup step that may already have been done.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the lead-in clause if the step may have been done, and empty otherwise.\",\"condition\":\"result == ('unless it is stored already, ' if self.may_be_done else '')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CreateToken.description\",\"purpose\":\"Summarises in one line the user's step of creating a single token that does all the jobs.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the step's lead-in, then 'create one token that' and every job's purpose joined by 'and'.\",\"condition\":\"result == self.condition + 'create one token that ' + ' and '.join(use.purpose for use in self.token.uses)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CreateToken.browser_steps\",\"purpose\":\"Gives the instructions for creating the shared fine-grained token by hand in a web browser.\",\"needs\":[{\"text\":\"The token has at least one job.\",\"condition\":\"len(self.token.uses) > 0\"},{\"text\":\"The token's jobs reach at least one repository.\",\"condition\":\"len(self.token.repositories) > 0\"}],\"outcomes\":[{\"text\":\"There are three instructions, and the first gives the address of the pre-filled token form.\",\"condition\":\"len(result) == 3 and f'{self.token.form.url}' in result[0]\"},{\"text\":\"The second instruction says to select only the repositories the token's jobs reach.\",\"condition\":\"'Only select repositories' in result[1] and self.token.selection in result[1]\"}],\"raises\":[\"IndexError: when the token has no jobs or its jobs reach no repository\"],\"effects\":[]},{\"function\":\"StoreToken.description\",\"purpose\":\"Summarises in one line the user's step of storing the token as each Actions secret on each repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the step's lead-in, then 'store the token as' and each secret with its repository, joined by 'and'.\",\"condition\":\"result == self.condition + 'store the token as ' + ' and '.join(f'{entry.secret} on {entry.repository.full_name}' for entry in self.token.secrets)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StoreToken.browser_steps\",\"purpose\":\"Gives browser instructions for adding the token as an Actions secret on each repository by hand.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one instruction for each secret the token is stored as.\",\"condition\":\"len(result) == len(self.token.secrets)\"},{\"text\":\"Each instruction, in the same order as the secrets, links to that repository's new secret page and names the secret.\",\"condition\":\"all(f'{entry.repository.new_actions_secret_url}' in step and f'set the name to {entry.secret},' in step for step, entry in zip(result, self.token.secrets))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StoreToken.command\",\"purpose\":\"Gives the command line alternative to the browser steps for storing the token as its secrets.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the shared token's store command.\",\"condition\":\"result == self.token.store_command\"}],\"raises\":[],\"effects\":[\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "FineGrainedTokenForm.page_url",
+     "purpose": "Gives the address of GitHub's page for creating a new fine-grained personal access token, before any fields are filled in.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the address of the fine-grained new token page, whatever the form's fields hold.",
+       "condition": "result == NewTokenPage.FINE_GRAINED.url"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FineGrainedTokenForm.filled_fields",
+     "purpose": "Maps each query parameter of GitHub's new token form to the value that pre-fills it: token name, description, resource owner and permission levels.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The name, description and resource owner parameters carry the form's corresponding values.",
+       "condition": "result[TokenFormParameter.NAME] == self.name and result[TokenFormParameter.DESCRIPTION] == self.description and result[TokenFormParameter.RESOURCE_OWNER] == self.resource_owner"
+      },
+      {
+       "text": "Each granted permission appears with its level, and there are no entries beyond these and the three token fields.",
+       "condition": "all(result[key] == level for key, level in self.permissions.items()) and len(result) == 3 + len(self.permissions)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TokenUse.resource_owner",
+     "purpose": "Tells which user or organisation owns the repositories that a token's job reaches.",
+     "needs": [
+      {
+       "text": "The job names at least one repository.",
+       "condition": "len(self.repositories) > 0"
+      },
+      {
+       "text": "All the job's repositories have the same owner.",
+       "condition": "len({repository.owner for repository in self.repositories}) == 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the owner of the job's first repository.",
+       "condition": "result == self.repositories[0].owner"
+      }
+     ],
+     "raises": [
+      "IndexError: when the job has no repositories"
+     ],
+     "effects": []
+    },
+    {
+     "function": "SharedToken.from_requested_use",
+     "purpose": "Plans one fine-grained token that does a requested job plus every other candidate job on the same owner's repositories.",
+     "needs": [
+      {
+       "text": "The requested job and every candidate job name at least one repository.",
+       "condition": "all(len(use.repositories) > 0 for use in (requested_use, *candidate_uses))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The token has the given name and lists the requested job first.",
+       "condition": "result.name == name and result.uses[0] == requested_use"
+      },
+      {
+       "text": "The requested job is followed by exactly those candidates with the same resource owner, in their given order.",
+       "condition": "result.uses[1:] == tuple(use for use in candidate_uses if use.resource_owner == requested_use.resource_owner)"
+      }
+     ],
+     "raises": [
+      "IndexError: when the requested job, or a candidate job, has no repositories"
+     ],
+     "effects": []
+    },
+    {
+     "function": "SharedToken.template",
+     "purpose": "Names the template used to render the command that stores a shared token as several Actions secrets.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the name of the shared token store command template.",
+       "condition": "result == GitHubTemplate.SHARED_TOKEN_STORE_COMMAND.name"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SharedToken.form",
+     "purpose": "Builds the pre-filled GitHub form that creates one token with enough permissions for all of its jobs.",
+     "needs": [
+      {
+       "text": "The token has at least one job.",
+       "condition": "len(self.uses) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The form takes the token's name and combined description, and the resource owner of the first job.",
+       "condition": "result.name == self.name and result.description == self.description and result.resource_owner == self.uses[0].resource_owner"
+      },
+      {
+       "text": "The form grants every permission that any job needs, and no others.",
+       "condition": "set(result.permissions) == {permission for use in self.uses for permission in use.permissions}"
+      },
+      {
+       "text": "Each permission is granted at the broadest level any job needs for it.",
+       "condition": "all(level == PermissionLevel.broadest([use.permissions[permission] for use in self.uses if permission in use.permissions]) for permission, level in result.permissions.items())"
+      }
+     ],
+     "raises": [
+      "IndexError: when the token has no jobs"
+     ],
+     "effects": []
+    },
+    {
+     "function": "SharedToken.description",
+     "purpose": "Writes the token's description by joining the purposes of all its jobs into one capitalised text.",
+     "needs": [
+      {
+       "text": "The jobs' purposes joined together are not empty.",
+       "condition": "len('; '.join(use.purpose for use in self.uses)) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the jobs' purposes in order, separated by semicolons, with only the first character upper-cased.",
+       "condition": "result == (lambda joined: joined[0].upper() + joined[1:])('; '.join(use.purpose for use in self.uses))"
+      }
+     ],
+     "raises": [
+      "IndexError: when there are no jobs, or the only job has an empty purpose"
+     ],
+     "effects": []
+    },
+    {
+     "function": "SharedToken.selection",
+     "purpose": "Phrases the list of repositories to select under the token form's repository access, such as 'a, b and c'.",
+     "needs": [
+      {
+       "text": "The jobs reach at least one repository.",
+       "condition": "len(self.repositories) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "With a single repository, the result is just its full name.",
+       "condition": "len(self.repositories) != 1 or result == self.repositories[0].full_name"
+      },
+      {
+       "text": "With several repositories, their full names are separated by commas, with 'and' before the last.",
+       "condition": "len(self.repositories) < 2 or result == ', '.join(repository.full_name for repository in self.repositories[:-1]) + ' and ' + self.repositories[-1].full_name"
+      }
+     ],
+     "raises": [
+      "IndexError: when the jobs reach no repository"
+     ],
+     "effects": []
+    },
+    {
+     "function": "SharedToken.repositories",
+     "purpose": "Lists every repository the shared token must reach across all of its jobs, without duplicates.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds exactly the repositories that any job reaches, each once.",
+       "condition": "set(result) == {repository for use in self.uses for repository in use.repositories} and len(result) == len(set(result))"
+      },
+      {
+       "text": "Repositories are ordered by where the jobs first name them.",
+       "condition": "result == sorted(result, key=[repository for use in self.uses for repository in use.repositories].index)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SharedToken.secrets",
+     "purpose": "Lists every Actions secret, with its repository, that the shared token has to be stored as.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one entry for each job's secret on each repository it is stored on, in job order then repository order, with duplicates kept.",
+       "condition": "[(entry.repository, entry.secret) for entry in result] == [(repository, use.secret) for use in self.uses for repository in use.stored_on]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SharedToken.store_command",
+     "purpose": "Gives the shell command that stores the token as all of its GitHub Actions secrets, asking for the token only once.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "With exactly one secret, the result is a single 'gh secret set' command for that secret and repository.",
+       "condition": "len(self.secrets) != 1 or result == f'gh secret set {self.secrets[0].secret} --repo {self.secrets[0].repository.full_name}'"
+      },
+      {
+       "text": "With any other number of secrets, the result is the rendered store command template, stripped of surrounding whitespace.",
+       "condition": "len(self.secrets) == 1 or result == self.render_template(secrets=self.secrets).strip()"
+      },
+      {
+       "text": "The command mentions every secret name and every repository it is stored on.",
+       "condition": "all(f'{entry.secret}' in result and entry.repository.full_name in result for entry in self.secrets)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "TokenStep.condition",
+     "purpose": "Gives the 'unless it is stored already' lead-in for a token setup step that may already have been done.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the lead-in clause if the step may have been done, and empty otherwise.",
+       "condition": "result == ('unless it is stored already, ' if self.may_be_done else '')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CreateToken.description",
+     "purpose": "Summarises in one line the user's step of creating a single token that does all the jobs.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the step's lead-in, then 'create one token that' and every job's purpose joined by 'and'.",
+       "condition": "result == self.condition + 'create one token that ' + ' and '.join(use.purpose for use in self.token.uses)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CreateToken.browser_steps",
+     "purpose": "Gives the instructions for creating the shared fine-grained token by hand in a web browser.",
+     "needs": [
+      {
+       "text": "The token has at least one job.",
+       "condition": "len(self.token.uses) > 0"
+      },
+      {
+       "text": "The token's jobs reach at least one repository.",
+       "condition": "len(self.token.repositories) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There are three instructions, and the first gives the address of the pre-filled token form.",
+       "condition": "len(result) == 3 and f'{self.token.form.url}' in result[0]"
+      },
+      {
+       "text": "The second instruction says to select only the repositories the token's jobs reach.",
+       "condition": "'Only select repositories' in result[1] and self.token.selection in result[1]"
+      }
+     ],
+     "raises": [
+      "IndexError: when the token has no jobs or its jobs reach no repository"
+     ],
+     "effects": []
+    },
+    {
+     "function": "StoreToken.description",
+     "purpose": "Summarises in one line the user's step of storing the token as each Actions secret on each repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the step's lead-in, then 'store the token as' and each secret with its repository, joined by 'and'.",
+       "condition": "result == self.condition + 'store the token as ' + ' and '.join(f'{entry.secret} on {entry.repository.full_name}' for entry in self.token.secrets)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StoreToken.browser_steps",
+     "purpose": "Gives browser instructions for adding the token as an Actions secret on each repository by hand.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one instruction for each secret the token is stored as.",
+       "condition": "len(result) == len(self.token.secrets)"
+      },
+      {
+       "text": "Each instruction, in the same order as the secrets, links to that repository's new secret page and names the secret.",
+       "condition": "all(f'{entry.repository.new_actions_secret_url}' in step and f'set the name to {entry.secret},' in step for step, entry in zip(result, self.token.secrets))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StoreToken.command",
+     "purpose": "Gives the command line alternative to the browser steps for storing the token as its secrets.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the shared token's store command.",
+       "condition": "result == self.token.store_command"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "FineGrainedTokenForm.page_url",
+      "purpose": "Gives the address of GitHub's page for creating a new fine-grained personal access token, before any fields are filled in.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the address of the fine-grained new token page, whatever the form's fields hold.",
+        "condition": "result == NewTokenPage.FINE_GRAINED.url"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FineGrainedTokenForm.filled_fields",
+      "purpose": "Maps each query parameter of GitHub's new token form to the value that pre-fills it: token name, description, resource owner and permission levels.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The name, description and resource owner parameters carry the form's corresponding values.",
+        "condition": "result[TokenFormParameter.NAME] == self.name and result[TokenFormParameter.DESCRIPTION] == self.description and result[TokenFormParameter.RESOURCE_OWNER] == self.resource_owner"
+       },
+       {
+        "text": "Each granted permission appears with its level, and there are no entries beyond these and the three token fields.",
+        "condition": "all(result[key] == level for key, level in self.permissions.items()) and len(result) == 3 + len(self.permissions)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TokenUse.resource_owner",
+      "purpose": "Tells which user or organisation owns the repositories that a token's job reaches.",
+      "needs": [
+       {
+        "text": "The job names at least one repository.",
+        "condition": "len(self.repositories) > 0"
+       },
+       {
+        "text": "All the job's repositories have the same owner.",
+        "condition": "len({repository.owner for repository in self.repositories}) == 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the owner of the job's first repository.",
+        "condition": "result == self.repositories[0].owner"
+       }
+      ],
+      "raises": [
+       "IndexError: when the job has no repositories"
+      ],
+      "effects": []
+     },
+     {
+      "function": "SharedToken.from_requested_use",
+      "purpose": "Plans one fine-grained token that does a requested job plus every other candidate job on the same owner's repositories.",
+      "needs": [
+       {
+        "text": "The requested job and every candidate job name at least one repository.",
+        "condition": "all(len(use.repositories) > 0 for use in (requested_use, *candidate_uses))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The token has the given name and lists the requested job first.",
+        "condition": "result.name == name and result.uses[0] == requested_use"
+       },
+       {
+        "text": "The requested job is followed by exactly those candidates with the same resource owner, in their given order.",
+        "condition": "result.uses[1:] == tuple(use for use in candidate_uses if use.resource_owner == requested_use.resource_owner)"
+       }
+      ],
+      "raises": [
+       "IndexError: when the requested job, or a candidate job, has no repositories"
+      ],
+      "effects": []
+     },
+     {
+      "function": "SharedToken.template",
+      "purpose": "Names the template used to render the command that stores a shared token as several Actions secrets.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the name of the shared token store command template.",
+        "condition": "result == GitHubTemplate.SHARED_TOKEN_STORE_COMMAND.name"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SharedToken.form",
+      "purpose": "Builds the pre-filled GitHub form that creates one token with enough permissions for all of its jobs.",
+      "needs": [
+       {
+        "text": "The token has at least one job.",
+        "condition": "len(self.uses) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The form takes the token's name and combined description, and the resource owner of the first job.",
+        "condition": "result.name == self.name and result.description == self.description and result.resource_owner == self.uses[0].resource_owner"
+       },
+       {
+        "text": "The form grants every permission that any job needs, and no others.",
+        "condition": "set(result.permissions) == {permission for use in self.uses for permission in use.permissions}"
+       },
+       {
+        "text": "Each permission is granted at the broadest level any job needs for it.",
+        "condition": "all(level == PermissionLevel.broadest([use.permissions[permission] for use in self.uses if permission in use.permissions]) for permission, level in result.permissions.items())"
+       }
+      ],
+      "raises": [
+       "IndexError: when the token has no jobs"
+      ],
+      "effects": []
+     },
+     {
+      "function": "SharedToken.description",
+      "purpose": "Writes the token's description by joining the purposes of all its jobs into one capitalised text.",
+      "needs": [
+       {
+        "text": "The jobs' purposes joined together are not empty.",
+        "condition": "len('; '.join(use.purpose for use in self.uses)) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the jobs' purposes in order, separated by semicolons, with only the first character upper-cased.",
+        "condition": "result == (lambda joined: joined[0].upper() + joined[1:])('; '.join(use.purpose for use in self.uses))"
+       }
+      ],
+      "raises": [
+       "IndexError: when there are no jobs, or the only job has an empty purpose"
+      ],
+      "effects": []
+     },
+     {
+      "function": "SharedToken.selection",
+      "purpose": "Phrases the list of repositories to select under the token form's repository access, such as 'a, b and c'.",
+      "needs": [
+       {
+        "text": "The jobs reach at least one repository.",
+        "condition": "len(self.repositories) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "With a single repository, the result is just its full name.",
+        "condition": "len(self.repositories) != 1 or result == self.repositories[0].full_name"
+       },
+       {
+        "text": "With several repositories, their full names are separated by commas, with 'and' before the last.",
+        "condition": "len(self.repositories) < 2 or result == ', '.join(repository.full_name for repository in self.repositories[:-1]) + ' and ' + self.repositories[-1].full_name"
+       }
+      ],
+      "raises": [
+       "IndexError: when the jobs reach no repository"
+      ],
+      "effects": []
+     },
+     {
+      "function": "SharedToken.repositories",
+      "purpose": "Lists every repository the shared token must reach across all of its jobs, without duplicates.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds exactly the repositories that any job reaches, each once.",
+        "condition": "set(result) == {repository for use in self.uses for repository in use.repositories} and len(result) == len(set(result))"
+       },
+       {
+        "text": "Repositories are ordered by where the jobs first name them.",
+        "condition": "result == sorted(result, key=[repository for use in self.uses for repository in use.repositories].index)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SharedToken.secrets",
+      "purpose": "Lists every Actions secret, with its repository, that the shared token has to be stored as.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one entry for each job's secret on each repository it is stored on, in job order then repository order, with duplicates kept.",
+        "condition": "[(entry.repository, entry.secret) for entry in result] == [(repository, use.secret) for use in self.uses for repository in use.stored_on]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SharedToken.store_command",
+      "purpose": "Gives the shell command that stores the token as all of its GitHub Actions secrets, asking for the token only once.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "With exactly one secret, the result is a single 'gh secret set' command for that secret and repository.",
+        "condition": "len(self.secrets) != 1 or result == f'gh secret set {self.secrets[0].secret} --repo {self.secrets[0].repository.full_name}'"
+       },
+       {
+        "text": "With any other number of secrets, the result is the rendered store command template, stripped of surrounding whitespace.",
+        "condition": "len(self.secrets) == 1 or result == self.render_template(secrets=self.secrets).strip()"
+       },
+       {
+        "text": "The command mentions every secret name and every repository it is stored on.",
+        "condition": "all(f'{entry.secret}' in result and entry.repository.full_name in result for entry in self.secrets)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "TokenStep.condition",
+      "purpose": "Gives the 'unless it is stored already' lead-in for a token setup step that may already have been done.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the lead-in clause if the step may have been done, and empty otherwise.",
+        "condition": "result == ('unless it is stored already, ' if self.may_be_done else '')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CreateToken.description",
+      "purpose": "Summarises in one line the user's step of creating a single token that does all the jobs.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the step's lead-in, then 'create one token that' and every job's purpose joined by 'and'.",
+        "condition": "result == self.condition + 'create one token that ' + ' and '.join(use.purpose for use in self.token.uses)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CreateToken.browser_steps",
+      "purpose": "Gives the instructions for creating the shared fine-grained token by hand in a web browser.",
+      "needs": [
+       {
+        "text": "The token has at least one job.",
+        "condition": "len(self.token.uses) > 0"
+       },
+       {
+        "text": "The token's jobs reach at least one repository.",
+        "condition": "len(self.token.repositories) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There are three instructions, and the first gives the address of the pre-filled token form.",
+        "condition": "len(result) == 3 and f'{self.token.form.url}' in result[0]"
+       },
+       {
+        "text": "The second instruction says to select only the repositories the token's jobs reach.",
+        "condition": "'Only select repositories' in result[1] and self.token.selection in result[1]"
+       }
+      ],
+      "raises": [
+       "IndexError: when the token has no jobs or its jobs reach no repository"
+      ],
+      "effects": []
+     },
+     {
+      "function": "StoreToken.description",
+      "purpose": "Summarises in one line the user's step of storing the token as each Actions secret on each repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the step's lead-in, then 'store the token as' and each secret with its repository, joined by 'and'.",
+        "condition": "result == self.condition + 'store the token as ' + ' and '.join(f'{entry.secret} on {entry.repository.full_name}' for entry in self.token.secrets)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StoreToken.browser_steps",
+      "purpose": "Gives browser instructions for adding the token as an Actions secret on each repository by hand.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one instruction for each secret the token is stored as.",
+        "condition": "len(result) == len(self.token.secrets)"
+       },
+       {
+        "text": "Each instruction, in the same order as the secrets, links to that repository's new secret page and names the secret.",
+        "condition": "all(f'{entry.repository.new_actions_secret_url}' in step and f'set the name to {entry.secret},' in step for step, entry in zip(result, self.token.secrets))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StoreToken.command",
+      "purpose": "Gives the command line alternative to the browser steps for storing the token as its secrets.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the shared token's store command.",
+        "condition": "result == self.token.store_command"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 30.5
+}

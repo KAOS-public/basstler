@@ -1,0 +1,180 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 9417,
+  "duration_api_ms": 9371,
+  "total_cost_usd": 0.029037100000000003,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3075,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1645,
+   "output_tokens_details": {
+    "thinking_tokens": 532
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3075,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1645,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3075,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3075
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"NextSteps.of_plan\",\"purpose\":\"Find a plan's next steps: which items can be started, which blocked items may now be unblocked, and which items are ready to be reviewed, based on the state of their dependencies.\",\"needs\":[{\"text\":\"The live state of the plan's items has been filled in.\",\"condition\":\"\"},{\"text\":\"The dependency resolver is the one for this plan's dependencies.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The items ready to start are exactly the plan's not-started items whose dependencies are all ready to build on, in plan order.\",\"condition\":\"result.ready_to_start == [item for item in plan.items if item.status is ItemStatus.NOT_STARTED and dependencies.dependencies_are_ready(item)]\"},{\"text\":\"The items whose blocker may be cleared are exactly the plan's blocked items with at least one dependency ready to build on, in plan order. A blocked item with no dependencies is left out.\",\"condition\":\"result.blocker_maybe_cleared == [item for item in plan.items if item.status is ItemStatus.BLOCKED and any(d.is_ready_to_unblock_dependents() for d in dependencies.dependencies_of(item))]\"},{\"text\":\"The items ready to review are exactly the plan's unblocked items that need review and whose dependencies are all ready for a dependent's review (they have a pull request or are done), in plan order. An item with no dependencies qualifies.\",\"condition\":\"result.ready_to_review == [item for item in plan.items if item.needs_review and item.status is not ItemStatus.BLOCKED and all(d.is_ready_for_dependent_review() for d in dependencies.dependencies_of(item))]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanOverview.of_plan\",\"purpose\":\"Summarise a plan for its page: the number of items in each status, the titles of items whose manifest status disagrees with GitHub, and the titles of the items in each list of next steps.\",\"needs\":[{\"text\":\"The live state of the plan's items has been filled in.\",\"condition\":\"\"},{\"text\":\"The next steps were computed for this same plan.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Every item status has a count, including zero, equal to the number of the plan's items with that status, with the plan's landed item count added to the done count.\",\"condition\":\"result.status_counts == {status: len([item for item in plan.items if item.status is status]) + (plan.landed_item_count if status is ItemStatus.DONE else 0) for status in ItemStatus}\"},{\"text\":\"The drift items are the titles of the plan's drifted items, in the same order.\",\"condition\":\"result.drift_items == [item.title for item in plan.drifted_items]\"},{\"text\":\"The ready-to-start, blocker-maybe-cleared and ready-to-review lists are the titles of the items in the matching next-steps lists, in the same order.\",\"condition\":\"(result.ready_to_start, result.blocker_maybe_cleared, result.ready_to_review) == tuple([item.title for item in items] for items in (next_steps.ready_to_start, next_steps.blocker_maybe_cleared, next_steps.ready_to_review))\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "NextSteps.of_plan",
+     "purpose": "Find a plan's next steps: which items can be started, which blocked items may now be unblocked, and which items are ready to be reviewed, based on the state of their dependencies.",
+     "needs": [
+      {
+       "text": "The live state of the plan's items has been filled in.",
+       "condition": ""
+      },
+      {
+       "text": "The dependency resolver is the one for this plan's dependencies.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The items ready to start are exactly the plan's not-started items whose dependencies are all ready to build on, in plan order.",
+       "condition": "result.ready_to_start == [item for item in plan.items if item.status is ItemStatus.NOT_STARTED and dependencies.dependencies_are_ready(item)]"
+      },
+      {
+       "text": "The items whose blocker may be cleared are exactly the plan's blocked items with at least one dependency ready to build on, in plan order. A blocked item with no dependencies is left out.",
+       "condition": "result.blocker_maybe_cleared == [item for item in plan.items if item.status is ItemStatus.BLOCKED and any(d.is_ready_to_unblock_dependents() for d in dependencies.dependencies_of(item))]"
+      },
+      {
+       "text": "The items ready to review are exactly the plan's unblocked items that need review and whose dependencies are all ready for a dependent's review (they have a pull request or are done), in plan order. An item with no dependencies qualifies.",
+       "condition": "result.ready_to_review == [item for item in plan.items if item.needs_review and item.status is not ItemStatus.BLOCKED and all(d.is_ready_for_dependent_review() for d in dependencies.dependencies_of(item))]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanOverview.of_plan",
+     "purpose": "Summarise a plan for its page: the number of items in each status, the titles of items whose manifest status disagrees with GitHub, and the titles of the items in each list of next steps.",
+     "needs": [
+      {
+       "text": "The live state of the plan's items has been filled in.",
+       "condition": ""
+      },
+      {
+       "text": "The next steps were computed for this same plan.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every item status has a count, including zero, equal to the number of the plan's items with that status, with the plan's landed item count added to the done count.",
+       "condition": "result.status_counts == {status: len([item for item in plan.items if item.status is status]) + (plan.landed_item_count if status is ItemStatus.DONE else 0) for status in ItemStatus}"
+      },
+      {
+       "text": "The drift items are the titles of the plan's drifted items, in the same order.",
+       "condition": "result.drift_items == [item.title for item in plan.drifted_items]"
+      },
+      {
+       "text": "The ready-to-start, blocker-maybe-cleared and ready-to-review lists are the titles of the items in the matching next-steps lists, in the same order.",
+       "condition": "(result.ready_to_start, result.blocker_maybe_cleared, result.ready_to_review) == tuple([item.title for item in items] for items in (next_steps.ready_to_start, next_steps.blocker_maybe_cleared, next_steps.ready_to_review))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "NextSteps.of_plan",
+      "purpose": "Find a plan's next steps: which items can be started, which blocked items may now be unblocked, and which items are ready to be reviewed, based on the state of their dependencies.",
+      "needs": [
+       {
+        "text": "The live state of the plan's items has been filled in.",
+        "condition": ""
+       },
+       {
+        "text": "The dependency resolver is the one for this plan's dependencies.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The items ready to start are exactly the plan's not-started items whose dependencies are all ready to build on, in plan order.",
+        "condition": "result.ready_to_start == [item for item in plan.items if item.status is ItemStatus.NOT_STARTED and dependencies.dependencies_are_ready(item)]"
+       },
+       {
+        "text": "The items whose blocker may be cleared are exactly the plan's blocked items with at least one dependency ready to build on, in plan order. A blocked item with no dependencies is left out.",
+        "condition": "result.blocker_maybe_cleared == [item for item in plan.items if item.status is ItemStatus.BLOCKED and any(d.is_ready_to_unblock_dependents() for d in dependencies.dependencies_of(item))]"
+       },
+       {
+        "text": "The items ready to review are exactly the plan's unblocked items that need review and whose dependencies are all ready for a dependent's review (they have a pull request or are done), in plan order. An item with no dependencies qualifies.",
+        "condition": "result.ready_to_review == [item for item in plan.items if item.needs_review and item.status is not ItemStatus.BLOCKED and all(d.is_ready_for_dependent_review() for d in dependencies.dependencies_of(item))]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanOverview.of_plan",
+      "purpose": "Summarise a plan for its page: the number of items in each status, the titles of items whose manifest status disagrees with GitHub, and the titles of the items in each list of next steps.",
+      "needs": [
+       {
+        "text": "The live state of the plan's items has been filled in.",
+        "condition": ""
+       },
+       {
+        "text": "The next steps were computed for this same plan.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every item status has a count, including zero, equal to the number of the plan's items with that status, with the plan's landed item count added to the done count.",
+        "condition": "result.status_counts == {status: len([item for item in plan.items if item.status is status]) + (plan.landed_item_count if status is ItemStatus.DONE else 0) for status in ItemStatus}"
+       },
+       {
+        "text": "The drift items are the titles of the plan's drifted items, in the same order.",
+        "condition": "result.drift_items == [item.title for item in plan.drifted_items]"
+       },
+       {
+        "text": "The ready-to-start, blocker-maybe-cleared and ready-to-review lists are the titles of the items in the matching next-steps lists, in the same order.",
+        "condition": "(result.ready_to_start, result.blocker_maybe_cleared, result.ready_to_review) == tuple([item.title for item in items] for items in (next_steps.ready_to_start, next_steps.blocker_maybe_cleared, next_steps.ready_to_review))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 10.1
+}

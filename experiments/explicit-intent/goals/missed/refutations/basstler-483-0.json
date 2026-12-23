@@ -1,0 +1,119 @@
+{
+ "finding": {
+  "added": "packages/notes/src/basstler/review_comments/owner_words.py::OwnerWordsReader._review_bodies",
+  "existing": "packages/reviews/src/basstler/upstream_reviews/readers.py::RestPullRequestReader._reviews",
+  "rating": "nearly",
+  "reason": "Both list a pull request's reviews from UpstreamRestRoute(...).reviews(number) and parse each entry with RestReview.from_json to return the submitted reviews, oldest first. The existing method is private, tied to the reader's upstream_repository, and returns Review objects with a pending submission time written as an empty string. Made public or shared for any repository, it could supply these reviews, leaving only the filter and the mapping to PullRequestWords.",
+  "question": "Is there already code that reads all the submitted reviews of a pull request over REST?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 15237,
+  "duration_api_ms": 14990,
+  "total_cost_usd": 0.1926248,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 19534,
+   "cache_read_input_tokens": 27044,
+   "output_tokens": 1546,
+   "output_tokens_details": {
+    "thinking_tokens": 224
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 19534,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 745,
+     "cache_read_input_tokens": 15914,
+     "cache_creation_input_tokens": 8182,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8182
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The overlap is one comprehension: fetch the entries at a route and parse each with a model's from_json. The codebase repeats this idiom for every REST listing, e.g. pull_requests_from_branch in readers.py and unread_since in collection.py. The parts worth sharing are the paging client, UpstreamRestRoute.reviews and RestReview, and the new code already calls all three.\\n\\nWhat RestPullRequestReader._reviews adds on top is the `.review` conversion to the report's Review model. That conversion turns a null submitted_at into \\\"\\\", which hides the pending state the new code must filter on before parsing a datetime. The new code could test for the empty string instead, but that swaps an explicit None check for a sentinel.\\n\\n_reviews is also a private helper of a reader bound to one upstream_repository and a required fork_owner. OwnerWordsReader reads any PullRequestReference and has no fork owner to supply. Reuse would mean either building a reader per repository with a meaningless fork_owner and making the method public, or extracting a new function that returns RestReview. Either is more machinery than the roughly four lines saved.\\n\\nThe import itself is allowed, since the notes package already imports from upstream_reviews.readers. The two methods do fetch the same listing, so the similarity is real. But they produce different results for different purposes, and a careful maintainer would not insist that the new code call _reviews.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The overlap is one comprehension: fetch the entries at a route and parse each with a model's from_json. The codebase repeats this idiom for every REST listing, e.g. pull_requests_from_branch in readers.py and unread_since in collection.py. The parts worth sharing are the paging client, UpstreamRestRoute.reviews and RestReview, and the new code already calls all three.\n\nWhat RestPullRequestReader._reviews adds on top is the `.review` conversion to the report's Review model. That conversion turns a null submitted_at into \"\", which hides the pending state the new code must filter on before parsing a datetime. The new code could test for the empty string instead, but that swaps an explicit None check for a sentinel.\n\n_reviews is also a private helper of a reader bound to one upstream_repository and a required fork_owner. OwnerWordsReader reads any PullRequestReference and has no fork owner to supply. Reuse would mean either building a reader per repository with a meaningless fork_owner and making the method public, or extracting a new function that returns RestReview. Either is more machinery than the roughly four lines saved.\n\nThe import itself is allowed, since the notes package already imports from upstream_reviews.readers. The two methods do fetch the same listing, so the similarity is real. But they produce different results for different purposes, and a careful maintainer would not insist that the new code call _reviews."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages/reviews/src/basstler/upstream_reviews/readers.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "RestReview\\b|UpstreamRestRoute|RestPullRequestReader|upstream_reviews",
+    "output_mode": "content",
+    "glob": "*.{py,toml,md}"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/{notes,reviews}/**/*.{py,toml}"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages/github/src/basstler/github/rest_models.py",
+    "offset": 90,
+    "limit": 240
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class Review\\b|class Review\\(",
+    "output_mode": "content",
+    "-A": 60,
+    "path": "packages/github/src"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def get_entries|def get_pages",
+    "output_mode": "content",
+    "-A": 22,
+    "path": "packages/github/src"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-483/packages/notes/src/basstler/review_comments/collection.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The overlap is one comprehension: fetch the entries at a route and parse each with a model's from_json. The codebase repeats this idiom for every REST listing, e.g. pull_requests_from_branch in readers.py and unread_since in collection.py. The parts worth sharing are the paging client, UpstreamRestRoute.reviews and RestReview, and the new code already calls all three.\n\nWhat RestPullRequestReader._reviews adds on top is the `.review` conversion to the report's Review model. That conversion turns a null submitted_at into \"\", which hides the pending state the new code must filter on before parsing a datetime. The new code could test for the empty string instead, but that swaps an explicit None check for a sentinel.\n\n_reviews is also a private helper of a reader bound to one upstream_repository and a required fork_owner. OwnerWordsReader reads any PullRequestReference and has no fork owner to supply. Reuse would mean either building a reader per repository with a meaningless fork_owner and making the method public, or extracting a new function that returns RestReview. Either is more machinery than the roughly four lines saved.\n\nThe import itself is allowed, since the notes package already imports from upstream_reviews.readers. The two methods do fetch the same listing, so the similarity is real. But they produce different results for different purposes, and a careful maintainer would not insist that the new code call _reviews."
+   }
+  }
+ ],
+ "seconds": 16.1
+}

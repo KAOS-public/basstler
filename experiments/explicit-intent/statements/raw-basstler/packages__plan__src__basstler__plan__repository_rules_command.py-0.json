@@ -1,0 +1,324 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15534,
+  "duration_api_ms": 15443,
+  "total_cost_usd": 0.0356771,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3045,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2321,
+   "output_tokens_details": {
+    "thinking_tokens": 1161
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3045,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2321,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3045,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3045
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"show_rules\",\"purpose\":\"Prints the rules that every plan in the current repository has to follow, so you can list or view them.\",\"needs\":[{\"text\":\"The current working directory is the root of the project whose rules are wanted.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The rules read from the store for the current directory are printed in their rules-file rendering, with trailing newlines stripped.\",\"condition\":\"\"},{\"text\":\"It reports success and changes no rule.\",\"condition\":\"result == RepositoryRulesExitCode.SUCCESS\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\",\"writes output\"]},{\"function\":\"set_rule\",\"purpose\":\"Adds a new repository planning rule, or rewords the existing rule with the same id, and pushes the change to share it.\",\"needs\":[{\"text\":\"The current working directory is the root of the project whose rules are to be edited.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The repository's rules hold a rule with the given identifier and text, replacing any earlier wording under that identifier.\",\"condition\":\"\"},{\"text\":\"The change is written with the message 'Set repository rule <identifier>' and the notes branch is pushed.\",\"condition\":\"\"},{\"text\":\"A normal return always reports success.\",\"condition\":\"result == RepositoryRulesExitCode.SUCCESS\"}],\"raises\":[\"pydantic.ValidationError: when the identifier or text is not accepted as a repository rule\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"import_rules\",\"purpose\":\"Adds or updates many repository planning rules at once from a YAML rules file, in a single push.\",\"needs\":[{\"text\":\"The given path is an existing file.\",\"condition\":\"Path(file).is_file()\"},{\"text\":\"The file holds valid rules in the rules file's own YAML format.\",\"condition\":\"\"},{\"text\":\"The current working directory is the root of the project whose rules are to be edited.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Every rule in the file is set in the repository's rules, replacing any rule with the same id.\",\"condition\":\"\"},{\"text\":\"All the rules are written and pushed together, under one message naming their ids.\",\"condition\":\"\"},{\"text\":\"A normal return always reports success.\",\"condition\":\"result == RepositoryRulesExitCode.SUCCESS\"}],\"raises\":[\"pydantic.ValidationError: when the file does not hold valid rules; nothing is pushed\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"remove_rule\",\"purpose\":\"Deletes one repository planning rule by its id and pushes the change.\",\"needs\":[{\"text\":\"The current working directory is the root of the project whose rules are to be edited.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"If the repository had a rule with this identifier, it is removed, the notes branch is pushed and success is returned.\",\"condition\":\"\"},{\"text\":\"If the repository has no rule with this identifier, nothing is written, an error is logged and the unknown-rule status is returned.\",\"condition\":\"\"},{\"text\":\"The exit status is either success or unknown rule.\",\"condition\":\"result in (RepositoryRulesExitCode.SUCCESS, RepositoryRulesExitCode.UNKNOWN_RULE)\"}],\"raises\":[],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "show_rules",
+     "purpose": "Prints the rules that every plan in the current repository has to follow, so you can list or view them.",
+     "needs": [
+      {
+       "text": "The current working directory is the root of the project whose rules are wanted.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The rules read from the store for the current directory are printed in their rules-file rendering, with trailing newlines stripped.",
+       "condition": ""
+      },
+      {
+       "text": "It reports success and changes no rule.",
+       "condition": "result == RepositoryRulesExitCode.SUCCESS"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "set_rule",
+     "purpose": "Adds a new repository planning rule, or rewords the existing rule with the same id, and pushes the change to share it.",
+     "needs": [
+      {
+       "text": "The current working directory is the root of the project whose rules are to be edited.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The repository's rules hold a rule with the given identifier and text, replacing any earlier wording under that identifier.",
+       "condition": ""
+      },
+      {
+       "text": "The change is written with the message 'Set repository rule <identifier>' and the notes branch is pushed.",
+       "condition": ""
+      },
+      {
+       "text": "A normal return always reports success.",
+       "condition": "result == RepositoryRulesExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "pydantic.ValidationError: when the identifier or text is not accepted as a repository rule"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "import_rules",
+     "purpose": "Adds or updates many repository planning rules at once from a YAML rules file, in a single push.",
+     "needs": [
+      {
+       "text": "The given path is an existing file.",
+       "condition": "Path(file).is_file()"
+      },
+      {
+       "text": "The file holds valid rules in the rules file's own YAML format.",
+       "condition": ""
+      },
+      {
+       "text": "The current working directory is the root of the project whose rules are to be edited.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every rule in the file is set in the repository's rules, replacing any rule with the same id.",
+       "condition": ""
+      },
+      {
+       "text": "All the rules are written and pushed together, under one message naming their ids.",
+       "condition": ""
+      },
+      {
+       "text": "A normal return always reports success.",
+       "condition": "result == RepositoryRulesExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "pydantic.ValidationError: when the file does not hold valid rules; nothing is pushed"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "remove_rule",
+     "purpose": "Deletes one repository planning rule by its id and pushes the change.",
+     "needs": [
+      {
+       "text": "The current working directory is the root of the project whose rules are to be edited.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "If the repository had a rule with this identifier, it is removed, the notes branch is pushed and success is returned.",
+       "condition": ""
+      },
+      {
+       "text": "If the repository has no rule with this identifier, nothing is written, an error is logged and the unknown-rule status is returned.",
+       "condition": ""
+      },
+      {
+       "text": "The exit status is either success or unknown rule.",
+       "condition": "result in (RepositoryRulesExitCode.SUCCESS, RepositoryRulesExitCode.UNKNOWN_RULE)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "show_rules",
+      "purpose": "Prints the rules that every plan in the current repository has to follow, so you can list or view them.",
+      "needs": [
+       {
+        "text": "The current working directory is the root of the project whose rules are wanted.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The rules read from the store for the current directory are printed in their rules-file rendering, with trailing newlines stripped.",
+        "condition": ""
+       },
+       {
+        "text": "It reports success and changes no rule.",
+        "condition": "result == RepositoryRulesExitCode.SUCCESS"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "set_rule",
+      "purpose": "Adds a new repository planning rule, or rewords the existing rule with the same id, and pushes the change to share it.",
+      "needs": [
+       {
+        "text": "The current working directory is the root of the project whose rules are to be edited.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The repository's rules hold a rule with the given identifier and text, replacing any earlier wording under that identifier.",
+        "condition": ""
+       },
+       {
+        "text": "The change is written with the message 'Set repository rule <identifier>' and the notes branch is pushed.",
+        "condition": ""
+       },
+       {
+        "text": "A normal return always reports success.",
+        "condition": "result == RepositoryRulesExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "pydantic.ValidationError: when the identifier or text is not accepted as a repository rule"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "import_rules",
+      "purpose": "Adds or updates many repository planning rules at once from a YAML rules file, in a single push.",
+      "needs": [
+       {
+        "text": "The given path is an existing file.",
+        "condition": "Path(file).is_file()"
+       },
+       {
+        "text": "The file holds valid rules in the rules file's own YAML format.",
+        "condition": ""
+       },
+       {
+        "text": "The current working directory is the root of the project whose rules are to be edited.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every rule in the file is set in the repository's rules, replacing any rule with the same id.",
+        "condition": ""
+       },
+       {
+        "text": "All the rules are written and pushed together, under one message naming their ids.",
+        "condition": ""
+       },
+       {
+        "text": "A normal return always reports success.",
+        "condition": "result == RepositoryRulesExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "pydantic.ValidationError: when the file does not hold valid rules; nothing is pushed"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "remove_rule",
+      "purpose": "Deletes one repository planning rule by its id and pushes the change.",
+      "needs": [
+       {
+        "text": "The current working directory is the root of the project whose rules are to be edited.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "If the repository had a rule with this identifier, it is removed, the notes branch is pushed and success is returned.",
+        "condition": ""
+       },
+       {
+        "text": "If the repository has no rule with this identifier, nothing is written, an error is logged and the unknown-rule status is returned.",
+        "condition": ""
+       },
+       {
+        "text": "The exit status is either success or unknown rule.",
+        "condition": "result in (RepositoryRulesExitCode.SUCCESS, RepositoryRulesExitCode.UNKNOWN_RULE)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 16.3
+}

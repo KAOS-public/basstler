@@ -1,0 +1,896 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 39975,
+  "duration_api_ms": 39920,
+  "total_cost_usd": 0.0932191,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5688,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7018,
+   "output_tokens_details": {
+    "thinking_tokens": 2457
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5688,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7018,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5688,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5688
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"BootstrapCommand.run\",\"purpose\":\"Defines how each item-bootstrap subcommand carries out its work from a parsed command line within a repository and reports what it found or wrote.\",\"needs\":[{\"text\":\"The parsed command line holds the options that the concrete command declares.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The concrete command returns a report of what its operation found or wrote.\",\"condition\":\"isinstance(result, OperationReport)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BootstrapCommand.parser\",\"purpose\":\"Builds the command-line argument parser for the item-bootstrap tool, with one subcommand and its options for every available operation.\",\"needs\":[],\"outcomes\":[{\"text\":\"The parser offers exactly one subcommand for every bootstrap command, under the name that command is invoked as.\",\"condition\":\"set(next(a for a in result._actions if isinstance(a, argparse._SubParsersAction)).choices) == {command.invoked_as for command in BootstrapCommand.every_command()}\"},{\"text\":\"Parsing requires a subcommand and stores its name as 'subcommand'.\",\"condition\":\"next(a for a in result._actions if isinstance(a, argparse._SubParsersAction)).required and next(a for a in result._actions if isinstance(a, argparse._SubParsersAction)).dest == 'subcommand'\"},{\"text\":\"The parser's help description is this module's docstring, shown with its original formatting.\",\"condition\":\"result.description == __doc__ and result.formatter_class is argparse.RawDescriptionHelpFormatter\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RecordCommand.description\",\"purpose\":\"Gives the help text for the command that writes a plan item's manifest entry and roadmap entry.\",\"needs\":[],\"outcomes\":[{\"text\":\"The help text says the command writes an item's manifest entry and its roadmap entry, if there is one.\",\"condition\":\"result == \\\"Write an item's manifest entry and its roadmap entry, if any\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RecordCommand.declare_arguments\",\"purpose\":\"Adds the command-line options for recording a plan item (plan, item, status, roadmap entry, title, track, recommended model) to a parser.\",\"needs\":[{\"text\":\"The parser does not already define any of these options.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The plan, item and status options are required.\",\"condition\":\"parser._option_string_actions['--plan'].required and parser._option_string_actions['--item'].required and parser._option_string_actions['--status'].required\"},{\"text\":\"The status is parsed as an ItemStatus and the recommended model as a ModelAlias.\",\"condition\":\"parser._option_string_actions['--status'].type is ItemStatus and parser._option_string_actions['--recommended-model'].type is ModelAlias\"},{\"text\":\"The roadmap entry, title, track and recommended model options may be left out.\",\"condition\":\"not (parser._option_string_actions['--roadmap-entry'].required or parser._option_string_actions['--title'].required or parser._option_string_actions['--track'].required or parser._option_string_actions['--recommended-model'].required)\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"RecordCommand.run\",\"purpose\":\"Records a plan item in the repository by writing its manifest entry and roadmap entry from the parsed command line.\",\"needs\":[{\"text\":\"The parsed command line has the plan, item, status, roadmap entry, title, track and recommended model values.\",\"condition\":\"{'plan', 'item', 'status', 'roadmap_entry', 'title', 'track', 'recommended_model'} <= set(vars(arguments))\"}],\"outcomes\":[{\"text\":\"The named item of the named plan is recorded under the project root with the given status, roadmap entry, title, track and recommended model, and a report of that is returned.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"writes files\"]},{\"function\":\"OpenCommand.description\",\"purpose\":\"Gives the help text for the command that creates a plan item's branch and draft pull request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The help text says the command creates the item's branch and draft pull request.\",\"condition\":\"result == \\\"Create the item's branch and draft pull request\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OpenCommand.declare_arguments\",\"purpose\":\"Adds the command-line options for starting work on a plan item (branch, base, session, pull request details, remote) to a parser.\",\"needs\":[{\"text\":\"The parser does not already define any of these options.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The plan, item, branch, base and session options are required.\",\"condition\":\"parser._option_string_actions['--plan'].required and parser._option_string_actions['--item'].required and parser._option_string_actions['--branch'].required and parser._option_string_actions['--base'].required and parser._option_string_actions['--session'].required\"},{\"text\":\"The pull request body is parsed as a file path and the pull request number as an integer.\",\"condition\":\"parser._option_string_actions['--pull-request-body'].type is Path and parser._option_string_actions['--pull-request-number'].type is int\"},{\"text\":\"The remote is 'origin' unless another is given.\",\"condition\":\"parser._option_string_actions['--remote'].default == 'origin'\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"OpenCommand.run\",\"purpose\":\"Starts work on a plan item by creating its branch and draft pull request, or taking an existing pull request number, and recording them.\",\"needs\":[{\"text\":\"A pull request title and body file are given unless the number of an existing pull request is given.\",\"condition\":\"arguments.pull_request_number is not None or (arguments.pull_request_title is not None and arguments.pull_request_body is not None)\"},{\"text\":\"A pull request body path, when given, names an existing file.\",\"condition\":\"not arguments.pull_request_body or Path(arguments.pull_request_body).is_file()\"}],\"outcomes\":[{\"text\":\"Work is opened for the item on the given branch from the given base, using the given remote and session, with the body file's text as the pull request body, and a report is returned.\",\"condition\":\"\"},{\"text\":\"When a pull request number is given, that pull request is recorded instead of a new one being created.\",\"condition\":\"\"}],\"raises\":[\"OSError: when the pull request body file cannot be read\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"UpdateCommand.description\",\"purpose\":\"Gives the help text for the command that changes a plan item's recorded fields.\",\"needs\":[],\"outcomes\":[{\"text\":\"The help text says the command sets an item's recorded fields.\",\"condition\":\"result == \\\"Set an item's recorded fields\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpdateCommand.declare_arguments\",\"purpose\":\"Adds the command-line options for updating a plan item's status, branch, pull request, session, model, notes and blockers to a parser.\",\"needs\":[{\"text\":\"The parser does not already define any of these options.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Only the plan and item options are required among the identifying and field options.\",\"condition\":\"parser._option_string_actions['--plan'].required and parser._option_string_actions['--item'].required and not (parser._option_string_actions['--status'].required or parser._option_string_actions['--branch'].required or parser._option_string_actions['--blockers'].required)\"},{\"text\":\"Replacing the notes and appending to them cannot both be asked for.\",\"condition\":\"any({a.dest for a in group._group_actions} == {'notes', 'append_notes'} for group in parser._mutually_exclusive_groups)\"},{\"text\":\"The blockers option can be repeated, collecting one file path per blocker.\",\"condition\":\"isinstance(parser._option_string_actions['--blockers'], argparse._AppendAction) and parser._option_string_actions['--blockers'].type is Path\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"UpdateCommand.run\",\"purpose\":\"Changes the recorded fields of a plan item, such as status, branch, pull request, notes or blockers, reading prose from files.\",\"needs\":[{\"text\":\"A notes file or append-notes file, when given, exists.\",\"condition\":\"(not arguments.notes or Path(arguments.notes).is_file()) and (not arguments.append_notes or Path(arguments.append_notes).is_file())\"},{\"text\":\"Every blocker file given exists.\",\"condition\":\"not arguments.blockers or all(Path(blocker).is_file() for blocker in arguments.blockers)\"}],\"outcomes\":[{\"text\":\"Only the fields given on the command line are set on the item, and a report is returned.\",\"condition\":\"\"},{\"text\":\"Notes come from the notes file's text, each blocker is one blocker file's text with surrounding whitespace removed, and the append-notes file's text is added to the existing notes as a new paragraph.\",\"condition\":\"\"}],\"raises\":[\"OSError: when a notes or blocker file cannot be read\"],\"effects\":[\"reads files\",\"writes files\"]},{\"function\":\"CheckCommand.description\",\"purpose\":\"Gives the help text for the command that finds recorded item fields that local git contradicts.\",\"needs\":[],\"outcomes\":[{\"text\":\"The help text says the command reports which recorded fields local git contradicts.\",\"condition\":\"result == \\\"Report which recorded fields local git contradicts\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CheckCommand.declare_arguments\",\"purpose\":\"Adds the plan, item and remote command-line options for checking whether an item's record is stale to a parser.\",\"needs\":[{\"text\":\"The parser does not already define any of these options.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The plan and item options are required.\",\"condition\":\"parser._option_string_actions['--plan'].required and parser._option_string_actions['--item'].required\"},{\"text\":\"The remote is 'origin' unless another is given.\",\"condition\":\"parser._option_string_actions['--remote'].default == 'origin'\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"CheckCommand.run\",\"purpose\":\"Checks whether a plan item's recorded fields are out of date by comparing them with local git.\",\"needs\":[{\"text\":\"The parsed command line has the plan, item and remote values.\",\"condition\":\"{'plan', 'item', 'remote'} <= set(vars(arguments))\"}],\"outcomes\":[{\"text\":\"The report names which of the item's recorded fields local git contradicts, judged against the given remote.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\"]},{\"function\":\"ResolveCommand.description\",\"purpose\":\"Gives the help text for the command that finds which plan and item a branch belongs to.\",\"needs\":[],\"outcomes\":[{\"text\":\"The help text says the command names the plan and item a branch belongs to.\",\"condition\":\"result == \\\"Name the plan and item a branch belongs to\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ResolveCommand.declare_arguments\",\"purpose\":\"Adds the branch command-line option for looking up a branch's plan item to a parser.\",\"needs\":[{\"text\":\"The parser does not already define a branch option.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The branch option is required.\",\"condition\":\"parser._option_string_actions['--branch'].required\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"ResolveCommand.run\",\"purpose\":\"Looks up which plan and item a git branch belongs to.\",\"needs\":[{\"text\":\"The parsed command line has the branch name.\",\"condition\":\"'branch' in vars(arguments)\"}],\"outcomes\":[{\"text\":\"The report names the plan and item that the given branch belongs to within the project root.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"BlockCommand.description\",\"purpose\":\"Gives the help text for the command that records an owner's blocker on a branch's item.\",\"needs\":[],\"outcomes\":[{\"text\":\"The help text says the command records your own blocker on the item a branch carries.\",\"condition\":\"result == \\\"Record your own blocker on the item a branch carries\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BlockCommand.declare_arguments\",\"purpose\":\"Adds the branch, owner and reason command-line options for marking an item as blocked to a parser.\",\"needs\":[{\"text\":\"The parser does not already define any of these options.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The branch, owner and reason options are all required.\",\"condition\":\"parser._option_string_actions['--branch'].required and parser._option_string_actions['--owner'].required and parser._option_string_actions['--reason'].required\"},{\"text\":\"The reason is parsed as the path of a file holding the blocker text.\",\"condition\":\"parser._option_string_actions['--reason'].type is Path\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"BlockCommand.run\",\"purpose\":\"Marks the plan item carried by a branch as blocked, recording the owner's reason read from a file.\",\"needs\":[{\"text\":\"The reason path names an existing file.\",\"condition\":\"Path(arguments.reason).is_file()\"}],\"outcomes\":[{\"text\":\"The reason file's text, with surrounding whitespace removed, is recorded as the given owner's blocker on the item the branch carries, and a report on the branch is returned.\",\"condition\":\"\"}],\"raises\":[\"OSError: when the reason file cannot be read\"],\"effects\":[\"reads files\",\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "BootstrapCommand.run",
+     "purpose": "Defines how each item-bootstrap subcommand carries out its work from a parsed command line within a repository and reports what it found or wrote.",
+     "needs": [
+      {
+       "text": "The parsed command line holds the options that the concrete command declares.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The concrete command returns a report of what its operation found or wrote.",
+       "condition": "isinstance(result, OperationReport)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BootstrapCommand.parser",
+     "purpose": "Builds the command-line argument parser for the item-bootstrap tool, with one subcommand and its options for every available operation.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The parser offers exactly one subcommand for every bootstrap command, under the name that command is invoked as.",
+       "condition": "set(next(a for a in result._actions if isinstance(a, argparse._SubParsersAction)).choices) == {command.invoked_as for command in BootstrapCommand.every_command()}"
+      },
+      {
+       "text": "Parsing requires a subcommand and stores its name as 'subcommand'.",
+       "condition": "next(a for a in result._actions if isinstance(a, argparse._SubParsersAction)).required and next(a for a in result._actions if isinstance(a, argparse._SubParsersAction)).dest == 'subcommand'"
+      },
+      {
+       "text": "The parser's help description is this module's docstring, shown with its original formatting.",
+       "condition": "result.description == __doc__ and result.formatter_class is argparse.RawDescriptionHelpFormatter"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RecordCommand.description",
+     "purpose": "Gives the help text for the command that writes a plan item's manifest entry and roadmap entry.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The help text says the command writes an item's manifest entry and its roadmap entry, if there is one.",
+       "condition": "result == \"Write an item's manifest entry and its roadmap entry, if any\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RecordCommand.declare_arguments",
+     "purpose": "Adds the command-line options for recording a plan item (plan, item, status, roadmap entry, title, track, recommended model) to a parser.",
+     "needs": [
+      {
+       "text": "The parser does not already define any of these options.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The plan, item and status options are required.",
+       "condition": "parser._option_string_actions['--plan'].required and parser._option_string_actions['--item'].required and parser._option_string_actions['--status'].required"
+      },
+      {
+       "text": "The status is parsed as an ItemStatus and the recommended model as a ModelAlias.",
+       "condition": "parser._option_string_actions['--status'].type is ItemStatus and parser._option_string_actions['--recommended-model'].type is ModelAlias"
+      },
+      {
+       "text": "The roadmap entry, title, track and recommended model options may be left out.",
+       "condition": "not (parser._option_string_actions['--roadmap-entry'].required or parser._option_string_actions['--title'].required or parser._option_string_actions['--track'].required or parser._option_string_actions['--recommended-model'].required)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "RecordCommand.run",
+     "purpose": "Records a plan item in the repository by writing its manifest entry and roadmap entry from the parsed command line.",
+     "needs": [
+      {
+       "text": "The parsed command line has the plan, item, status, roadmap entry, title, track and recommended model values.",
+       "condition": "{'plan', 'item', 'status', 'roadmap_entry', 'title', 'track', 'recommended_model'} <= set(vars(arguments))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The named item of the named plan is recorded under the project root with the given status, roadmap entry, title, track and recommended model, and a report of that is returned.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "OpenCommand.description",
+     "purpose": "Gives the help text for the command that creates a plan item's branch and draft pull request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The help text says the command creates the item's branch and draft pull request.",
+       "condition": "result == \"Create the item's branch and draft pull request\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OpenCommand.declare_arguments",
+     "purpose": "Adds the command-line options for starting work on a plan item (branch, base, session, pull request details, remote) to a parser.",
+     "needs": [
+      {
+       "text": "The parser does not already define any of these options.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The plan, item, branch, base and session options are required.",
+       "condition": "parser._option_string_actions['--plan'].required and parser._option_string_actions['--item'].required and parser._option_string_actions['--branch'].required and parser._option_string_actions['--base'].required and parser._option_string_actions['--session'].required"
+      },
+      {
+       "text": "The pull request body is parsed as a file path and the pull request number as an integer.",
+       "condition": "parser._option_string_actions['--pull-request-body'].type is Path and parser._option_string_actions['--pull-request-number'].type is int"
+      },
+      {
+       "text": "The remote is 'origin' unless another is given.",
+       "condition": "parser._option_string_actions['--remote'].default == 'origin'"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "OpenCommand.run",
+     "purpose": "Starts work on a plan item by creating its branch and draft pull request, or taking an existing pull request number, and recording them.",
+     "needs": [
+      {
+       "text": "A pull request title and body file are given unless the number of an existing pull request is given.",
+       "condition": "arguments.pull_request_number is not None or (arguments.pull_request_title is not None and arguments.pull_request_body is not None)"
+      },
+      {
+       "text": "A pull request body path, when given, names an existing file.",
+       "condition": "not arguments.pull_request_body or Path(arguments.pull_request_body).is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Work is opened for the item on the given branch from the given base, using the given remote and session, with the body file's text as the pull request body, and a report is returned.",
+       "condition": ""
+      },
+      {
+       "text": "When a pull request number is given, that pull request is recorded instead of a new one being created.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "OSError: when the pull request body file cannot be read"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "UpdateCommand.description",
+     "purpose": "Gives the help text for the command that changes a plan item's recorded fields.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The help text says the command sets an item's recorded fields.",
+       "condition": "result == \"Set an item's recorded fields\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpdateCommand.declare_arguments",
+     "purpose": "Adds the command-line options for updating a plan item's status, branch, pull request, session, model, notes and blockers to a parser.",
+     "needs": [
+      {
+       "text": "The parser does not already define any of these options.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Only the plan and item options are required among the identifying and field options.",
+       "condition": "parser._option_string_actions['--plan'].required and parser._option_string_actions['--item'].required and not (parser._option_string_actions['--status'].required or parser._option_string_actions['--branch'].required or parser._option_string_actions['--blockers'].required)"
+      },
+      {
+       "text": "Replacing the notes and appending to them cannot both be asked for.",
+       "condition": "any({a.dest for a in group._group_actions} == {'notes', 'append_notes'} for group in parser._mutually_exclusive_groups)"
+      },
+      {
+       "text": "The blockers option can be repeated, collecting one file path per blocker.",
+       "condition": "isinstance(parser._option_string_actions['--blockers'], argparse._AppendAction) and parser._option_string_actions['--blockers'].type is Path"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "UpdateCommand.run",
+     "purpose": "Changes the recorded fields of a plan item, such as status, branch, pull request, notes or blockers, reading prose from files.",
+     "needs": [
+      {
+       "text": "A notes file or append-notes file, when given, exists.",
+       "condition": "(not arguments.notes or Path(arguments.notes).is_file()) and (not arguments.append_notes or Path(arguments.append_notes).is_file())"
+      },
+      {
+       "text": "Every blocker file given exists.",
+       "condition": "not arguments.blockers or all(Path(blocker).is_file() for blocker in arguments.blockers)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Only the fields given on the command line are set on the item, and a report is returned.",
+       "condition": ""
+      },
+      {
+       "text": "Notes come from the notes file's text, each blocker is one blocker file's text with surrounding whitespace removed, and the append-notes file's text is added to the existing notes as a new paragraph.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "OSError: when a notes or blocker file cannot be read"
+     ],
+     "effects": [
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "CheckCommand.description",
+     "purpose": "Gives the help text for the command that finds recorded item fields that local git contradicts.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The help text says the command reports which recorded fields local git contradicts.",
+       "condition": "result == \"Report which recorded fields local git contradicts\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CheckCommand.declare_arguments",
+     "purpose": "Adds the plan, item and remote command-line options for checking whether an item's record is stale to a parser.",
+     "needs": [
+      {
+       "text": "The parser does not already define any of these options.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The plan and item options are required.",
+       "condition": "parser._option_string_actions['--plan'].required and parser._option_string_actions['--item'].required"
+      },
+      {
+       "text": "The remote is 'origin' unless another is given.",
+       "condition": "parser._option_string_actions['--remote'].default == 'origin'"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "CheckCommand.run",
+     "purpose": "Checks whether a plan item's recorded fields are out of date by comparing them with local git.",
+     "needs": [
+      {
+       "text": "The parsed command line has the plan, item and remote values.",
+       "condition": "{'plan', 'item', 'remote'} <= set(vars(arguments))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The report names which of the item's recorded fields local git contradicts, judged against the given remote.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "ResolveCommand.description",
+     "purpose": "Gives the help text for the command that finds which plan and item a branch belongs to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The help text says the command names the plan and item a branch belongs to.",
+       "condition": "result == \"Name the plan and item a branch belongs to\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ResolveCommand.declare_arguments",
+     "purpose": "Adds the branch command-line option for looking up a branch's plan item to a parser.",
+     "needs": [
+      {
+       "text": "The parser does not already define a branch option.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The branch option is required.",
+       "condition": "parser._option_string_actions['--branch'].required"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "ResolveCommand.run",
+     "purpose": "Looks up which plan and item a git branch belongs to.",
+     "needs": [
+      {
+       "text": "The parsed command line has the branch name.",
+       "condition": "'branch' in vars(arguments)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The report names the plan and item that the given branch belongs to within the project root.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "BlockCommand.description",
+     "purpose": "Gives the help text for the command that records an owner's blocker on a branch's item.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The help text says the command records your own blocker on the item a branch carries.",
+       "condition": "result == \"Record your own blocker on the item a branch carries\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BlockCommand.declare_arguments",
+     "purpose": "Adds the branch, owner and reason command-line options for marking an item as blocked to a parser.",
+     "needs": [
+      {
+       "text": "The parser does not already define any of these options.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The branch, owner and reason options are all required.",
+       "condition": "parser._option_string_actions['--branch'].required and parser._option_string_actions['--owner'].required and parser._option_string_actions['--reason'].required"
+      },
+      {
+       "text": "The reason is parsed as the path of a file holding the blocker text.",
+       "condition": "parser._option_string_actions['--reason'].type is Path"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "BlockCommand.run",
+     "purpose": "Marks the plan item carried by a branch as blocked, recording the owner's reason read from a file.",
+     "needs": [
+      {
+       "text": "The reason path names an existing file.",
+       "condition": "Path(arguments.reason).is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The reason file's text, with surrounding whitespace removed, is recorded as the given owner's blocker on the item the branch carries, and a report on the branch is returned.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "OSError: when the reason file cannot be read"
+     ],
+     "effects": [
+      "reads files",
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "BootstrapCommand.run",
+      "purpose": "Defines how each item-bootstrap subcommand carries out its work from a parsed command line within a repository and reports what it found or wrote.",
+      "needs": [
+       {
+        "text": "The parsed command line holds the options that the concrete command declares.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The concrete command returns a report of what its operation found or wrote.",
+        "condition": "isinstance(result, OperationReport)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BootstrapCommand.parser",
+      "purpose": "Builds the command-line argument parser for the item-bootstrap tool, with one subcommand and its options for every available operation.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The parser offers exactly one subcommand for every bootstrap command, under the name that command is invoked as.",
+        "condition": "set(next(a for a in result._actions if isinstance(a, argparse._SubParsersAction)).choices) == {command.invoked_as for command in BootstrapCommand.every_command()}"
+       },
+       {
+        "text": "Parsing requires a subcommand and stores its name as 'subcommand'.",
+        "condition": "next(a for a in result._actions if isinstance(a, argparse._SubParsersAction)).required and next(a for a in result._actions if isinstance(a, argparse._SubParsersAction)).dest == 'subcommand'"
+       },
+       {
+        "text": "The parser's help description is this module's docstring, shown with its original formatting.",
+        "condition": "result.description == __doc__ and result.formatter_class is argparse.RawDescriptionHelpFormatter"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RecordCommand.description",
+      "purpose": "Gives the help text for the command that writes a plan item's manifest entry and roadmap entry.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The help text says the command writes an item's manifest entry and its roadmap entry, if there is one.",
+        "condition": "result == \"Write an item's manifest entry and its roadmap entry, if any\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RecordCommand.declare_arguments",
+      "purpose": "Adds the command-line options for recording a plan item (plan, item, status, roadmap entry, title, track, recommended model) to a parser.",
+      "needs": [
+       {
+        "text": "The parser does not already define any of these options.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The plan, item and status options are required.",
+        "condition": "parser._option_string_actions['--plan'].required and parser._option_string_actions['--item'].required and parser._option_string_actions['--status'].required"
+       },
+       {
+        "text": "The status is parsed as an ItemStatus and the recommended model as a ModelAlias.",
+        "condition": "parser._option_string_actions['--status'].type is ItemStatus and parser._option_string_actions['--recommended-model'].type is ModelAlias"
+       },
+       {
+        "text": "The roadmap entry, title, track and recommended model options may be left out.",
+        "condition": "not (parser._option_string_actions['--roadmap-entry'].required or parser._option_string_actions['--title'].required or parser._option_string_actions['--track'].required or parser._option_string_actions['--recommended-model'].required)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "RecordCommand.run",
+      "purpose": "Records a plan item in the repository by writing its manifest entry and roadmap entry from the parsed command line.",
+      "needs": [
+       {
+        "text": "The parsed command line has the plan, item, status, roadmap entry, title, track and recommended model values.",
+        "condition": "{'plan', 'item', 'status', 'roadmap_entry', 'title', 'track', 'recommended_model'} <= set(vars(arguments))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The named item of the named plan is recorded under the project root with the given status, roadmap entry, title, track and recommended model, and a report of that is returned.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "OpenCommand.description",
+      "purpose": "Gives the help text for the command that creates a plan item's branch and draft pull request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The help text says the command creates the item's branch and draft pull request.",
+        "condition": "result == \"Create the item's branch and draft pull request\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OpenCommand.declare_arguments",
+      "purpose": "Adds the command-line options for starting work on a plan item (branch, base, session, pull request details, remote) to a parser.",
+      "needs": [
+       {
+        "text": "The parser does not already define any of these options.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The plan, item, branch, base and session options are required.",
+        "condition": "parser._option_string_actions['--plan'].required and parser._option_string_actions['--item'].required and parser._option_string_actions['--branch'].required and parser._option_string_actions['--base'].required and parser._option_string_actions['--session'].required"
+       },
+       {
+        "text": "The pull request body is parsed as a file path and the pull request number as an integer.",
+        "condition": "parser._option_string_actions['--pull-request-body'].type is Path and parser._option_string_actions['--pull-request-number'].type is int"
+       },
+       {
+        "text": "The remote is 'origin' unless another is given.",
+        "condition": "parser._option_string_actions['--remote'].default == 'origin'"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "OpenCommand.run",
+      "purpose": "Starts work on a plan item by creating its branch and draft pull request, or taking an existing pull request number, and recording them.",
+      "needs": [
+       {
+        "text": "A pull request title and body file are given unless the number of an existing pull request is given.",
+        "condition": "arguments.pull_request_number is not None or (arguments.pull_request_title is not None and arguments.pull_request_body is not None)"
+       },
+       {
+        "text": "A pull request body path, when given, names an existing file.",
+        "condition": "not arguments.pull_request_body or Path(arguments.pull_request_body).is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Work is opened for the item on the given branch from the given base, using the given remote and session, with the body file's text as the pull request body, and a report is returned.",
+        "condition": ""
+       },
+       {
+        "text": "When a pull request number is given, that pull request is recorded instead of a new one being created.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "OSError: when the pull request body file cannot be read"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "UpdateCommand.description",
+      "purpose": "Gives the help text for the command that changes a plan item's recorded fields.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The help text says the command sets an item's recorded fields.",
+        "condition": "result == \"Set an item's recorded fields\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpdateCommand.declare_arguments",
+      "purpose": "Adds the command-line options for updating a plan item's status, branch, pull request, session, model, notes and blockers to a parser.",
+      "needs": [
+       {
+        "text": "The parser does not already define any of these options.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Only the plan and item options are required among the identifying and field options.",
+        "condition": "parser._option_string_actions['--plan'].required and parser._option_string_actions['--item'].required and not (parser._option_string_actions['--status'].required or parser._option_string_actions['--branch'].required or parser._option_string_actions['--blockers'].required)"
+       },
+       {
+        "text": "Replacing the notes and appending to them cannot both be asked for.",
+        "condition": "any({a.dest for a in group._group_actions} == {'notes', 'append_notes'} for group in parser._mutually_exclusive_groups)"
+       },
+       {
+        "text": "The blockers option can be repeated, collecting one file path per blocker.",
+        "condition": "isinstance(parser._option_string_actions['--blockers'], argparse._AppendAction) and parser._option_string_actions['--blockers'].type is Path"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "UpdateCommand.run",
+      "purpose": "Changes the recorded fields of a plan item, such as status, branch, pull request, notes or blockers, reading prose from files.",
+      "needs": [
+       {
+        "text": "A notes file or append-notes file, when given, exists.",
+        "condition": "(not arguments.notes or Path(arguments.notes).is_file()) and (not arguments.append_notes or Path(arguments.append_notes).is_file())"
+       },
+       {
+        "text": "Every blocker file given exists.",
+        "condition": "not arguments.blockers or all(Path(blocker).is_file() for blocker in arguments.blockers)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Only the fields given on the command line are set on the item, and a report is returned.",
+        "condition": ""
+       },
+       {
+        "text": "Notes come from the notes file's text, each blocker is one blocker file's text with surrounding whitespace removed, and the append-notes file's text is added to the existing notes as a new paragraph.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "OSError: when a notes or blocker file cannot be read"
+      ],
+      "effects": [
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "CheckCommand.description",
+      "purpose": "Gives the help text for the command that finds recorded item fields that local git contradicts.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The help text says the command reports which recorded fields local git contradicts.",
+        "condition": "result == \"Report which recorded fields local git contradicts\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CheckCommand.declare_arguments",
+      "purpose": "Adds the plan, item and remote command-line options for checking whether an item's record is stale to a parser.",
+      "needs": [
+       {
+        "text": "The parser does not already define any of these options.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The plan and item options are required.",
+        "condition": "parser._option_string_actions['--plan'].required and parser._option_string_actions['--item'].required"
+       },
+       {
+        "text": "The remote is 'origin' unless another is given.",
+        "condition": "parser._option_string_actions['--remote'].default == 'origin'"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "CheckCommand.run",
+      "purpose": "Checks whether a plan item's recorded fields are out of date by comparing them with local git.",
+      "needs": [
+       {
+        "text": "The parsed command line has the plan, item and remote values.",
+        "condition": "{'plan', 'item', 'remote'} <= set(vars(arguments))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The report names which of the item's recorded fields local git contradicts, judged against the given remote.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "ResolveCommand.description",
+      "purpose": "Gives the help text for the command that finds which plan and item a branch belongs to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The help text says the command names the plan and item a branch belongs to.",
+        "condition": "result == \"Name the plan and item a branch belongs to\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ResolveCommand.declare_arguments",
+      "purpose": "Adds the branch command-line option for looking up a branch's plan item to a parser.",
+      "needs": [
+       {
+        "text": "The parser does not already define a branch option.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The branch option is required.",
+        "condition": "parser._option_string_actions['--branch'].required"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "ResolveCommand.run",
+      "purpose": "Looks up which plan and item a git branch belongs to.",
+      "needs": [
+       {
+        "text": "The parsed command line has the branch name.",
+        "condition": "'branch' in vars(arguments)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The report names the plan and item that the given branch belongs to within the project root.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "BlockCommand.description",
+      "purpose": "Gives the help text for the command that records an owner's blocker on a branch's item.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The help text says the command records your own blocker on the item a branch carries.",
+        "condition": "result == \"Record your own blocker on the item a branch carries\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BlockCommand.declare_arguments",
+      "purpose": "Adds the branch, owner and reason command-line options for marking an item as blocked to a parser.",
+      "needs": [
+       {
+        "text": "The parser does not already define any of these options.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The branch, owner and reason options are all required.",
+        "condition": "parser._option_string_actions['--branch'].required and parser._option_string_actions['--owner'].required and parser._option_string_actions['--reason'].required"
+       },
+       {
+        "text": "The reason is parsed as the path of a file holding the blocker text.",
+        "condition": "parser._option_string_actions['--reason'].type is Path"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "BlockCommand.run",
+      "purpose": "Marks the plan item carried by a branch as blocked, recording the owner's reason read from a file.",
+      "needs": [
+       {
+        "text": "The reason path names an existing file.",
+        "condition": "Path(arguments.reason).is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The reason file's text, with surrounding whitespace removed, is recorded as the given owner's blocker on the item the branch carries, and a report on the branch is returned.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "OSError: when the reason file cannot be read"
+      ],
+      "effects": [
+       "reads files",
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 40.6
+}

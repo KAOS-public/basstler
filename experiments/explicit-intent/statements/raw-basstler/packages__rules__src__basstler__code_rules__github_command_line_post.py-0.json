@@ -1,0 +1,196 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 10618,
+  "duration_api_ms": 10561,
+  "total_cost_usd": 0.029281100000000004,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3086,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1665,
+   "output_tokens_details": {
+    "thinking_tokens": 659
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3086,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1665,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3086,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3086
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"GitHubCommandLinePost.words\",\"purpose\":\"Gives the separate words of a GitHub command-line posting subcommand, such as ('pr', 'comment'), as they would appear as arguments in a command line.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the subcommand's text split at whitespace, as a tuple.\",\"condition\":\"result == tuple(self.value.split())\"},{\"text\":\"Joining the words with single spaces gives back the subcommand's text.\",\"condition\":\"' '.join(result) == self.value\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CommandLineSequence.matcher\",\"purpose\":\"Gives the LibCST matcher that selects list and tuple literals, the shapes in which a command line is written in Python source.\",\"needs\":[],\"outcomes\":[{\"text\":\"The matcher accepts both a list literal and a tuple literal.\",\"condition\":\"all(matchers.matches(libcst.parse_expression(source), result) for source in ('[a, b]', '(a, b)'))\"},{\"text\":\"The matcher rejects other expressions, including a set literal, a plain string and a function call.\",\"condition\":\"not any(matchers.matches(libcst.parse_expression(source), result) for source in ('{a, b}', '\\\"a b\\\"', 'f(a, b)'))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubCommandLinePostChecker.violations_of_module\",\"purpose\":\"Finds the places in a parsed Python module where a list or tuple command line posts an issue, comment or review through GitHub's `gh` command line, and reports each as a code rule violation.\",\"needs\":[],\"outcomes\":[{\"text\":\"Iterating the result yields one violation for each list or tuple literal and each posting subcommand whose words appear in it as consecutive literal elements.\",\"condition\":\"\"},{\"text\":\"Each violation carries the given path, the first and last line of the list or tuple, and a message naming the `gh` subcommand and telling the author to send a NewIssue or IssueComment built from a GitHubPost instead.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubCommandLinePostChecker.holds_in_order\",\"purpose\":\"Tells whether the words of a subcommand occur consecutively and in the same order within the words of a command line, that is, whether one tuple is a contiguous sub-sequence of another.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when some contiguous slice of the command line's words equals the subcommand's words; an empty subcommand is always found.\",\"condition\":\"result == any(words[start:start + len(subcommand)] == subcommand for start in range(len(words) + 1))\"},{\"text\":\"A positive result means that every word of the subcommand is among the command line's words.\",\"condition\":\"not result or all(word in words for word in subcommand)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "GitHubCommandLinePost.words",
+     "purpose": "Gives the separate words of a GitHub command-line posting subcommand, such as ('pr', 'comment'), as they would appear as arguments in a command line.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the subcommand's text split at whitespace, as a tuple.",
+       "condition": "result == tuple(self.value.split())"
+      },
+      {
+       "text": "Joining the words with single spaces gives back the subcommand's text.",
+       "condition": "' '.join(result) == self.value"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CommandLineSequence.matcher",
+     "purpose": "Gives the LibCST matcher that selects list and tuple literals, the shapes in which a command line is written in Python source.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The matcher accepts both a list literal and a tuple literal.",
+       "condition": "all(matchers.matches(libcst.parse_expression(source), result) for source in ('[a, b]', '(a, b)'))"
+      },
+      {
+       "text": "The matcher rejects other expressions, including a set literal, a plain string and a function call.",
+       "condition": "not any(matchers.matches(libcst.parse_expression(source), result) for source in ('{a, b}', '\"a b\"', 'f(a, b)'))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubCommandLinePostChecker.violations_of_module",
+     "purpose": "Finds the places in a parsed Python module where a list or tuple command line posts an issue, comment or review through GitHub's `gh` command line, and reports each as a code rule violation.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Iterating the result yields one violation for each list or tuple literal and each posting subcommand whose words appear in it as consecutive literal elements.",
+       "condition": ""
+      },
+      {
+       "text": "Each violation carries the given path, the first and last line of the list or tuple, and a message naming the `gh` subcommand and telling the author to send a NewIssue or IssueComment built from a GitHubPost instead.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubCommandLinePostChecker.holds_in_order",
+     "purpose": "Tells whether the words of a subcommand occur consecutively and in the same order within the words of a command line, that is, whether one tuple is a contiguous sub-sequence of another.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when some contiguous slice of the command line's words equals the subcommand's words; an empty subcommand is always found.",
+       "condition": "result == any(words[start:start + len(subcommand)] == subcommand for start in range(len(words) + 1))"
+      },
+      {
+       "text": "A positive result means that every word of the subcommand is among the command line's words.",
+       "condition": "not result or all(word in words for word in subcommand)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "GitHubCommandLinePost.words",
+      "purpose": "Gives the separate words of a GitHub command-line posting subcommand, such as ('pr', 'comment'), as they would appear as arguments in a command line.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the subcommand's text split at whitespace, as a tuple.",
+        "condition": "result == tuple(self.value.split())"
+       },
+       {
+        "text": "Joining the words with single spaces gives back the subcommand's text.",
+        "condition": "' '.join(result) == self.value"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CommandLineSequence.matcher",
+      "purpose": "Gives the LibCST matcher that selects list and tuple literals, the shapes in which a command line is written in Python source.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The matcher accepts both a list literal and a tuple literal.",
+        "condition": "all(matchers.matches(libcst.parse_expression(source), result) for source in ('[a, b]', '(a, b)'))"
+       },
+       {
+        "text": "The matcher rejects other expressions, including a set literal, a plain string and a function call.",
+        "condition": "not any(matchers.matches(libcst.parse_expression(source), result) for source in ('{a, b}', '\"a b\"', 'f(a, b)'))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubCommandLinePostChecker.violations_of_module",
+      "purpose": "Finds the places in a parsed Python module where a list or tuple command line posts an issue, comment or review through GitHub's `gh` command line, and reports each as a code rule violation.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Iterating the result yields one violation for each list or tuple literal and each posting subcommand whose words appear in it as consecutive literal elements.",
+        "condition": ""
+       },
+       {
+        "text": "Each violation carries the given path, the first and last line of the list or tuple, and a message naming the `gh` subcommand and telling the author to send a NewIssue or IssueComment built from a GitHubPost instead.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubCommandLinePostChecker.holds_in_order",
+      "purpose": "Tells whether the words of a subcommand occur consecutively and in the same order within the words of a command line, that is, whether one tuple is a contiguous sub-sequence of another.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when some contiguous slice of the command line's words equals the subcommand's words; an empty subcommand is always found.",
+        "condition": "result == any(words[start:start + len(subcommand)] == subcommand for start in range(len(words) + 1))"
+       },
+       {
+        "text": "A positive result means that every word of the subcommand is among the command line's words.",
+        "condition": "not result or all(word in words for word in subcommand)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 11.2
+}

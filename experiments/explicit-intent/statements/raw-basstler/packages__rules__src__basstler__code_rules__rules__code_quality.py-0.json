@@ -1,0 +1,528 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 11954,
+  "duration_api_ms": 11908,
+  "total_cost_usd": 0.0783631,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 13789,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2292,
+   "output_tokens_details": {
+    "thinking_tokens": 279
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 13789,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2292,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 13789,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13789
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RuleApplicationRules.parent\",\"purpose\":\"Tells which broader section the rules on when and how far other rules apply are nested under: the code quality rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the code quality section.\",\"condition\":\"result is CodeQualityRules\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RuleModellingRules.parent\",\"purpose\":\"Tells which broader section the rules on writing rules themselves are nested under: the code quality rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the code quality section.\",\"condition\":\"result is CodeQualityRules\"}],\"raises\":[],\"effects\":[]},{\"function\":\"AskTheDeveloperRules.parent\",\"purpose\":\"Tells which broader section the rules on what to ask the developer instead of deciding are nested under: the code quality rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the code quality section.\",\"condition\":\"result is CodeQualityRules\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TestingRules.parent\",\"purpose\":\"Tells which broader section the rules on tests are nested under: the code quality rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the code quality section.\",\"condition\":\"result is CodeQualityRules\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WritingTestsRules.parent\",\"purpose\":\"Tells which broader section the rules on writing tests are nested under: the testing rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the testing section.\",\"condition\":\"result is TestingRules\"}],\"raises\":[],\"effects\":[]},{\"function\":\"AssertionsRules.parent\",\"purpose\":\"Tells which broader section the rules on what a test asserts are nested under: the testing rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the testing section.\",\"condition\":\"result is TestingRules\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ExternalServicesAndCIRules.parent\",\"purpose\":\"Tells which broader section the rules on tests that reach external services, and on CI, are nested under: the testing rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the testing section.\",\"condition\":\"result is TestingRules\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RunningTestsRules.parent\",\"purpose\":\"Tells which broader section the rules on running tests are nested under: the testing rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the testing section.\",\"condition\":\"result is TestingRules\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CodeStyleRules.parent\",\"purpose\":\"Tells which broader section the code style rules are nested under: the code quality rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the code quality section.\",\"condition\":\"result is CodeQualityRules\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NamingRules.parent\",\"purpose\":\"Tells which broader section the naming rules are nested under: the code style rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the code style section.\",\"condition\":\"result is CodeStyleRules\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DesignPrinciplesRules.parent\",\"purpose\":\"Tells which broader section the design rules are nested under: the code quality rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the code quality section.\",\"condition\":\"result is CodeQualityRules\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MethodsRules.parent\",\"purpose\":\"Tells which broader section the rules on methods are nested under: the design principles rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the design principles section.\",\"condition\":\"result is DesignPrinciplesRules\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ErrorsRules.parent\",\"purpose\":\"Tells which broader section the rules on raising and modelling errors are nested under: the design principles rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the design principles section.\",\"condition\":\"result is DesignPrinciplesRules\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ConstantsAndClassLevelValuesRules.parent\",\"purpose\":\"Tells which broader section the rules on constants and class-level values are nested under: the design principles rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the design principles section.\",\"condition\":\"result is DesignPrinciplesRules\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StructuredDataRules.parent\",\"purpose\":\"Tells which broader section the rules on preferring structured data over literals are nested under: the design principles rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the design principles section.\",\"condition\":\"result is DesignPrinciplesRules\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TypeHintsRules.parent\",\"purpose\":\"Tells which broader section the rules on type hints are nested under: the code quality rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the code quality section.\",\"condition\":\"result is CodeQualityRules\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DocumentationRules.parent\",\"purpose\":\"Tells which broader section the rules on docstrings and comments are nested under: the code quality rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the code quality section.\",\"condition\":\"result is CodeQualityRules\"}],\"raises\":[],\"effects\":[]},{\"function\":\"VersionControlRules.parent\",\"purpose\":\"Tells which broader section the rules on commits, pushes and pull requests are nested under: the code quality rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the code quality section.\",\"condition\":\"result is CodeQualityRules\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RuleApplicationRules.parent",
+     "purpose": "Tells which broader section the rules on when and how far other rules apply are nested under: the code quality rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the code quality section.",
+       "condition": "result is CodeQualityRules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RuleModellingRules.parent",
+     "purpose": "Tells which broader section the rules on writing rules themselves are nested under: the code quality rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the code quality section.",
+       "condition": "result is CodeQualityRules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "AskTheDeveloperRules.parent",
+     "purpose": "Tells which broader section the rules on what to ask the developer instead of deciding are nested under: the code quality rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the code quality section.",
+       "condition": "result is CodeQualityRules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TestingRules.parent",
+     "purpose": "Tells which broader section the rules on tests are nested under: the code quality rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the code quality section.",
+       "condition": "result is CodeQualityRules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WritingTestsRules.parent",
+     "purpose": "Tells which broader section the rules on writing tests are nested under: the testing rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the testing section.",
+       "condition": "result is TestingRules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "AssertionsRules.parent",
+     "purpose": "Tells which broader section the rules on what a test asserts are nested under: the testing rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the testing section.",
+       "condition": "result is TestingRules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ExternalServicesAndCIRules.parent",
+     "purpose": "Tells which broader section the rules on tests that reach external services, and on CI, are nested under: the testing rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the testing section.",
+       "condition": "result is TestingRules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RunningTestsRules.parent",
+     "purpose": "Tells which broader section the rules on running tests are nested under: the testing rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the testing section.",
+       "condition": "result is TestingRules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CodeStyleRules.parent",
+     "purpose": "Tells which broader section the code style rules are nested under: the code quality rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the code quality section.",
+       "condition": "result is CodeQualityRules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NamingRules.parent",
+     "purpose": "Tells which broader section the naming rules are nested under: the code style rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the code style section.",
+       "condition": "result is CodeStyleRules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DesignPrinciplesRules.parent",
+     "purpose": "Tells which broader section the design rules are nested under: the code quality rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the code quality section.",
+       "condition": "result is CodeQualityRules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MethodsRules.parent",
+     "purpose": "Tells which broader section the rules on methods are nested under: the design principles rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the design principles section.",
+       "condition": "result is DesignPrinciplesRules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ErrorsRules.parent",
+     "purpose": "Tells which broader section the rules on raising and modelling errors are nested under: the design principles rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the design principles section.",
+       "condition": "result is DesignPrinciplesRules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ConstantsAndClassLevelValuesRules.parent",
+     "purpose": "Tells which broader section the rules on constants and class-level values are nested under: the design principles rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the design principles section.",
+       "condition": "result is DesignPrinciplesRules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StructuredDataRules.parent",
+     "purpose": "Tells which broader section the rules on preferring structured data over literals are nested under: the design principles rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the design principles section.",
+       "condition": "result is DesignPrinciplesRules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TypeHintsRules.parent",
+     "purpose": "Tells which broader section the rules on type hints are nested under: the code quality rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the code quality section.",
+       "condition": "result is CodeQualityRules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DocumentationRules.parent",
+     "purpose": "Tells which broader section the rules on docstrings and comments are nested under: the code quality rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the code quality section.",
+       "condition": "result is CodeQualityRules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "VersionControlRules.parent",
+     "purpose": "Tells which broader section the rules on commits, pushes and pull requests are nested under: the code quality rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the code quality section.",
+       "condition": "result is CodeQualityRules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RuleApplicationRules.parent",
+      "purpose": "Tells which broader section the rules on when and how far other rules apply are nested under: the code quality rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the code quality section.",
+        "condition": "result is CodeQualityRules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RuleModellingRules.parent",
+      "purpose": "Tells which broader section the rules on writing rules themselves are nested under: the code quality rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the code quality section.",
+        "condition": "result is CodeQualityRules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "AskTheDeveloperRules.parent",
+      "purpose": "Tells which broader section the rules on what to ask the developer instead of deciding are nested under: the code quality rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the code quality section.",
+        "condition": "result is CodeQualityRules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TestingRules.parent",
+      "purpose": "Tells which broader section the rules on tests are nested under: the code quality rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the code quality section.",
+        "condition": "result is CodeQualityRules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WritingTestsRules.parent",
+      "purpose": "Tells which broader section the rules on writing tests are nested under: the testing rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the testing section.",
+        "condition": "result is TestingRules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "AssertionsRules.parent",
+      "purpose": "Tells which broader section the rules on what a test asserts are nested under: the testing rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the testing section.",
+        "condition": "result is TestingRules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ExternalServicesAndCIRules.parent",
+      "purpose": "Tells which broader section the rules on tests that reach external services, and on CI, are nested under: the testing rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the testing section.",
+        "condition": "result is TestingRules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RunningTestsRules.parent",
+      "purpose": "Tells which broader section the rules on running tests are nested under: the testing rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the testing section.",
+        "condition": "result is TestingRules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CodeStyleRules.parent",
+      "purpose": "Tells which broader section the code style rules are nested under: the code quality rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the code quality section.",
+        "condition": "result is CodeQualityRules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NamingRules.parent",
+      "purpose": "Tells which broader section the naming rules are nested under: the code style rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the code style section.",
+        "condition": "result is CodeStyleRules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DesignPrinciplesRules.parent",
+      "purpose": "Tells which broader section the design rules are nested under: the code quality rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the code quality section.",
+        "condition": "result is CodeQualityRules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MethodsRules.parent",
+      "purpose": "Tells which broader section the rules on methods are nested under: the design principles rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the design principles section.",
+        "condition": "result is DesignPrinciplesRules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ErrorsRules.parent",
+      "purpose": "Tells which broader section the rules on raising and modelling errors are nested under: the design principles rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the design principles section.",
+        "condition": "result is DesignPrinciplesRules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ConstantsAndClassLevelValuesRules.parent",
+      "purpose": "Tells which broader section the rules on constants and class-level values are nested under: the design principles rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the design principles section.",
+        "condition": "result is DesignPrinciplesRules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StructuredDataRules.parent",
+      "purpose": "Tells which broader section the rules on preferring structured data over literals are nested under: the design principles rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the design principles section.",
+        "condition": "result is DesignPrinciplesRules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TypeHintsRules.parent",
+      "purpose": "Tells which broader section the rules on type hints are nested under: the code quality rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the code quality section.",
+        "condition": "result is CodeQualityRules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DocumentationRules.parent",
+      "purpose": "Tells which broader section the rules on docstrings and comments are nested under: the code quality rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the code quality section.",
+        "condition": "result is CodeQualityRules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "VersionControlRules.parent",
+      "purpose": "Tells which broader section the rules on commits, pushes and pull requests are nested under: the code quality rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the code quality section.",
+        "condition": "result is CodeQualityRules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 12.5
+}

@@ -1,0 +1,320 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15556,
+  "duration_api_ms": 15498,
+  "total_cost_usd": 0.0404891,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3413,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2655,
+   "output_tokens_details": {
+    "thinking_tokens": 944
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3413,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2655,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3413,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3413
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PromotionTarget.from_configuration\",\"purpose\":\"Works out from the stack configuration which upstream branch a pull request should merge into and which fork the promoted branch lives in.\",\"needs\":[{\"text\":\"The configuration names an upstream repository.\",\"condition\":\"configuration.upstream_repository is not None\"}],\"outcomes\":[{\"text\":\"The target's upstream base is the configured upstream base branch on the configured upstream repository.\",\"condition\":\"result.upstream_base == Branch(configuration.upstream_repository, configuration.upstream_base)\"},{\"text\":\"The target's fork is the configured fork repository.\",\"condition\":\"result.fork == configuration.fork_repository\"}],\"raises\":[\"MissingUpstreamRepositoryError: when the configuration names no upstream repository\"],\"effects\":[]},{\"function\":\"PromotionLink.url_character_limit\",\"purpose\":\"Gives the longest URL, in characters, that a promotion link may be, which is the same limit as for any pull request form.\",\"needs\":[],\"outcomes\":[{\"text\":\"The limit is the one PullRequestForm uses.\",\"condition\":\"result == PullRequestForm.url_character_limit\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionLink.truncation_marker\",\"purpose\":\"Gives the text appended to a pull request description that was shortened to fit in a promotion link.\",\"needs\":[],\"outcomes\":[{\"text\":\"The marker is the one PullRequestForm uses.\",\"condition\":\"result == PullRequestForm.truncation_marker\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionLink.build\",\"purpose\":\"Makes a one-click URL that opens a prefilled pull request from a fork branch to the configured upstream branch, using the stack configuration.\",\"needs\":[{\"text\":\"The configuration names an upstream repository.\",\"condition\":\"configuration.upstream_repository is not None\"},{\"text\":\"A pull request URL for this branch and title can be built within the length limit, shortening the description if necessary.\",\"condition\":\"PullRequestForm(Branch(configuration.upstream_repository, configuration.upstream_base), Branch(configuration.fork_repository, branch), title, body).link is not None\"}],\"outcomes\":[{\"text\":\"The URL is the prefilled pull request link from the fork's branch to the configured upstream base branch, with the given title and description.\",\"condition\":\"result.url == PullRequestForm(Branch(configuration.upstream_repository, configuration.upstream_base), Branch(configuration.fork_repository, branch), title, body).link.url\"},{\"text\":\"The link is flagged as truncated exactly when the description had to be shortened to fit.\",\"condition\":\"result.body_was_truncated == PullRequestForm(Branch(configuration.upstream_repository, configuration.upstream_base), Branch(configuration.fork_repository, branch), title, body).link.body_was_truncated\"},{\"text\":\"The URL is no longer than the URL character limit.\",\"condition\":\"len(result.url) <= PullRequestForm.url_character_limit\"}],\"raises\":[\"MissingUpstreamRepositoryError: when the configuration names no upstream repository\",\"PromotionLinkTooLongError: when the URL cannot be made short enough even by shortening the description\"],\"effects\":[]},{\"function\":\"PromotionLink.for_target\",\"purpose\":\"Makes a one-click URL that opens a prefilled pull request from a fork branch to an already chosen upstream branch and fork, without needing the configuration.\",\"needs\":[{\"text\":\"A pull request URL for this target, branch and title can be built within the length limit, shortening the description if necessary.\",\"condition\":\"PullRequestForm(target.upstream_base, Branch(target.fork, branch), title, body).link is not None\"}],\"outcomes\":[{\"text\":\"The URL is the prefilled pull request link from the branch on the target's fork to the target's upstream base, with the given title and description.\",\"condition\":\"result.url == PullRequestForm(target.upstream_base, Branch(target.fork, branch), title, body).link.url\"},{\"text\":\"The link is flagged as truncated exactly when the description had to be shortened to fit.\",\"condition\":\"result.body_was_truncated == PullRequestForm(target.upstream_base, Branch(target.fork, branch), title, body).link.body_was_truncated\"},{\"text\":\"The URL is no longer than the URL character limit.\",\"condition\":\"len(result.url) <= PullRequestForm.url_character_limit\"}],\"raises\":[\"PromotionLinkTooLongError: when the URL cannot be made short enough even by shortening the description\"],\"effects\":[]},{\"function\":\"PromotionLink.print_url\",\"purpose\":\"Prints the pull request promotion link for the user and warns if its description was shortened.\",\"needs\":[],\"outcomes\":[{\"text\":\"The link's URL has been logged as an informational message.\",\"condition\":\"\"},{\"text\":\"An error message saying the description was shortened has been logged only if the body was truncated.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PromotionTarget.from_configuration",
+     "purpose": "Works out from the stack configuration which upstream branch a pull request should merge into and which fork the promoted branch lives in.",
+     "needs": [
+      {
+       "text": "The configuration names an upstream repository.",
+       "condition": "configuration.upstream_repository is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The target's upstream base is the configured upstream base branch on the configured upstream repository.",
+       "condition": "result.upstream_base == Branch(configuration.upstream_repository, configuration.upstream_base)"
+      },
+      {
+       "text": "The target's fork is the configured fork repository.",
+       "condition": "result.fork == configuration.fork_repository"
+      }
+     ],
+     "raises": [
+      "MissingUpstreamRepositoryError: when the configuration names no upstream repository"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PromotionLink.url_character_limit",
+     "purpose": "Gives the longest URL, in characters, that a promotion link may be, which is the same limit as for any pull request form.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The limit is the one PullRequestForm uses.",
+       "condition": "result == PullRequestForm.url_character_limit"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionLink.truncation_marker",
+     "purpose": "Gives the text appended to a pull request description that was shortened to fit in a promotion link.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The marker is the one PullRequestForm uses.",
+       "condition": "result == PullRequestForm.truncation_marker"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionLink.build",
+     "purpose": "Makes a one-click URL that opens a prefilled pull request from a fork branch to the configured upstream branch, using the stack configuration.",
+     "needs": [
+      {
+       "text": "The configuration names an upstream repository.",
+       "condition": "configuration.upstream_repository is not None"
+      },
+      {
+       "text": "A pull request URL for this branch and title can be built within the length limit, shortening the description if necessary.",
+       "condition": "PullRequestForm(Branch(configuration.upstream_repository, configuration.upstream_base), Branch(configuration.fork_repository, branch), title, body).link is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The URL is the prefilled pull request link from the fork's branch to the configured upstream base branch, with the given title and description.",
+       "condition": "result.url == PullRequestForm(Branch(configuration.upstream_repository, configuration.upstream_base), Branch(configuration.fork_repository, branch), title, body).link.url"
+      },
+      {
+       "text": "The link is flagged as truncated exactly when the description had to be shortened to fit.",
+       "condition": "result.body_was_truncated == PullRequestForm(Branch(configuration.upstream_repository, configuration.upstream_base), Branch(configuration.fork_repository, branch), title, body).link.body_was_truncated"
+      },
+      {
+       "text": "The URL is no longer than the URL character limit.",
+       "condition": "len(result.url) <= PullRequestForm.url_character_limit"
+      }
+     ],
+     "raises": [
+      "MissingUpstreamRepositoryError: when the configuration names no upstream repository",
+      "PromotionLinkTooLongError: when the URL cannot be made short enough even by shortening the description"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PromotionLink.for_target",
+     "purpose": "Makes a one-click URL that opens a prefilled pull request from a fork branch to an already chosen upstream branch and fork, without needing the configuration.",
+     "needs": [
+      {
+       "text": "A pull request URL for this target, branch and title can be built within the length limit, shortening the description if necessary.",
+       "condition": "PullRequestForm(target.upstream_base, Branch(target.fork, branch), title, body).link is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The URL is the prefilled pull request link from the branch on the target's fork to the target's upstream base, with the given title and description.",
+       "condition": "result.url == PullRequestForm(target.upstream_base, Branch(target.fork, branch), title, body).link.url"
+      },
+      {
+       "text": "The link is flagged as truncated exactly when the description had to be shortened to fit.",
+       "condition": "result.body_was_truncated == PullRequestForm(target.upstream_base, Branch(target.fork, branch), title, body).link.body_was_truncated"
+      },
+      {
+       "text": "The URL is no longer than the URL character limit.",
+       "condition": "len(result.url) <= PullRequestForm.url_character_limit"
+      }
+     ],
+     "raises": [
+      "PromotionLinkTooLongError: when the URL cannot be made short enough even by shortening the description"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PromotionLink.print_url",
+     "purpose": "Prints the pull request promotion link for the user and warns if its description was shortened.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The link's URL has been logged as an informational message.",
+       "condition": ""
+      },
+      {
+       "text": "An error message saying the description was shortened has been logged only if the body was truncated.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PromotionTarget.from_configuration",
+      "purpose": "Works out from the stack configuration which upstream branch a pull request should merge into and which fork the promoted branch lives in.",
+      "needs": [
+       {
+        "text": "The configuration names an upstream repository.",
+        "condition": "configuration.upstream_repository is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The target's upstream base is the configured upstream base branch on the configured upstream repository.",
+        "condition": "result.upstream_base == Branch(configuration.upstream_repository, configuration.upstream_base)"
+       },
+       {
+        "text": "The target's fork is the configured fork repository.",
+        "condition": "result.fork == configuration.fork_repository"
+       }
+      ],
+      "raises": [
+       "MissingUpstreamRepositoryError: when the configuration names no upstream repository"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PromotionLink.url_character_limit",
+      "purpose": "Gives the longest URL, in characters, that a promotion link may be, which is the same limit as for any pull request form.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The limit is the one PullRequestForm uses.",
+        "condition": "result == PullRequestForm.url_character_limit"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionLink.truncation_marker",
+      "purpose": "Gives the text appended to a pull request description that was shortened to fit in a promotion link.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The marker is the one PullRequestForm uses.",
+        "condition": "result == PullRequestForm.truncation_marker"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionLink.build",
+      "purpose": "Makes a one-click URL that opens a prefilled pull request from a fork branch to the configured upstream branch, using the stack configuration.",
+      "needs": [
+       {
+        "text": "The configuration names an upstream repository.",
+        "condition": "configuration.upstream_repository is not None"
+       },
+       {
+        "text": "A pull request URL for this branch and title can be built within the length limit, shortening the description if necessary.",
+        "condition": "PullRequestForm(Branch(configuration.upstream_repository, configuration.upstream_base), Branch(configuration.fork_repository, branch), title, body).link is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The URL is the prefilled pull request link from the fork's branch to the configured upstream base branch, with the given title and description.",
+        "condition": "result.url == PullRequestForm(Branch(configuration.upstream_repository, configuration.upstream_base), Branch(configuration.fork_repository, branch), title, body).link.url"
+       },
+       {
+        "text": "The link is flagged as truncated exactly when the description had to be shortened to fit.",
+        "condition": "result.body_was_truncated == PullRequestForm(Branch(configuration.upstream_repository, configuration.upstream_base), Branch(configuration.fork_repository, branch), title, body).link.body_was_truncated"
+       },
+       {
+        "text": "The URL is no longer than the URL character limit.",
+        "condition": "len(result.url) <= PullRequestForm.url_character_limit"
+       }
+      ],
+      "raises": [
+       "MissingUpstreamRepositoryError: when the configuration names no upstream repository",
+       "PromotionLinkTooLongError: when the URL cannot be made short enough even by shortening the description"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PromotionLink.for_target",
+      "purpose": "Makes a one-click URL that opens a prefilled pull request from a fork branch to an already chosen upstream branch and fork, without needing the configuration.",
+      "needs": [
+       {
+        "text": "A pull request URL for this target, branch and title can be built within the length limit, shortening the description if necessary.",
+        "condition": "PullRequestForm(target.upstream_base, Branch(target.fork, branch), title, body).link is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The URL is the prefilled pull request link from the branch on the target's fork to the target's upstream base, with the given title and description.",
+        "condition": "result.url == PullRequestForm(target.upstream_base, Branch(target.fork, branch), title, body).link.url"
+       },
+       {
+        "text": "The link is flagged as truncated exactly when the description had to be shortened to fit.",
+        "condition": "result.body_was_truncated == PullRequestForm(target.upstream_base, Branch(target.fork, branch), title, body).link.body_was_truncated"
+       },
+       {
+        "text": "The URL is no longer than the URL character limit.",
+        "condition": "len(result.url) <= PullRequestForm.url_character_limit"
+       }
+      ],
+      "raises": [
+       "PromotionLinkTooLongError: when the URL cannot be made short enough even by shortening the description"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PromotionLink.print_url",
+      "purpose": "Prints the pull request promotion link for the user and warns if its description was shortened.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The link's URL has been logged as an informational message.",
+        "condition": ""
+       },
+       {
+        "text": "An error message saying the description was shortened has been logged only if the body was truncated.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 16.3
+}

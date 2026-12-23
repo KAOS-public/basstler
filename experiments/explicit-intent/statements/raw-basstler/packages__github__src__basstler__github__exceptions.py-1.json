@@ -1,0 +1,612 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 19236,
+  "duration_api_ms": 19158,
+  "total_cost_usd": 0.06598309999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7339,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3634,
+   "output_tokens_details": {
+    "thinking_tokens": 493
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7339,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3634,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7339,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7339
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ScheduledWorkflow.suggest_correction\",\"purpose\":\"Gives the advice for fixing a workflow that runs on a schedule: trigger it on the event it is waiting for.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to replace the schedule with a trigger on the awaited event, and is the same for every workflow.\",\"condition\":\"result == 'trigger it on the event it is waiting for instead'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MissingPullRequestCancellation.problem\",\"purpose\":\"Describes the budget violation of a workflow whose runs for earlier commits are not cancelled when a pull request gets a new push.\",\"needs\":[],\"outcomes\":[{\"text\":\"The description says every pull-request push runs the workflow without cancel-in-progress concurrency, and is the same for every workflow.\",\"condition\":\"result == 'runs on every pull-request push without cancel-in-progress concurrency'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MissingPullRequestCancellation.suggest_correction\",\"purpose\":\"Gives the advice for stopping superseded pull-request runs: add a concurrency group that cancels runs in progress.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to add a concurrency group with cancel-in-progress set to true.\",\"condition\":\"result == 'add a concurrency group with cancel-in-progress: true'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MissingJobTimeout.problem\",\"purpose\":\"Describes the budget violation of a workflow job that declares no timeout-minutes.\",\"needs\":[],\"outcomes\":[{\"text\":\"The description names the job by its key and says it has no timeout-minutes.\",\"condition\":\"result == f'job {self.job} has no timeout-minutes'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MissingJobTimeout.suggest_correction\",\"purpose\":\"Gives the advice for fixing a job without a time limit: set timeout-minutes on that job.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to set timeout-minutes on the job named by its key.\",\"condition\":\"result == f'set timeout-minutes on job {self.job}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"JobTimeoutOverCeiling.problem\",\"purpose\":\"Describes the budget violation of a job whose timeout is longer than the workflow's allowed maximum.\",\"needs\":[],\"outcomes\":[{\"text\":\"The description names the job and states how many minutes it takes to time out.\",\"condition\":\"result.startswith(f'job {self.job} times out after {self.timeout_minutes} minutes')\"},{\"text\":\"The description ends with the workflow's ceiling in minutes.\",\"condition\":\"result.endswith(f'above the ceiling of {self.ceiling_minutes}')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"JobTimeoutOverCeiling.suggest_correction\",\"purpose\":\"Gives the advice for a job timeout above the ceiling: lower the job's timeout or raise the ceiling in the budget file.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice offers lowering the timeout of the named job.\",\"condition\":\"result.startswith(f'lower the timeout of job {self.job},')\"},{\"text\":\"The advice alternatively offers raising the workflow's ceiling in the budget file.\",\"condition\":\"'raise the workflow\\\\'s ceiling in the budget file' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MissingForkGuard.problem\",\"purpose\":\"Describes the budget violation of a push-triggered first job that also runs on pushes to forks.\",\"needs\":[],\"outcomes\":[{\"text\":\"The description names the job and says it does not skip a push to a fork.\",\"condition\":\"result == f'job {self.job} does not skip a push to a fork'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MissingForkGuard.suggest_correction\",\"purpose\":\"Gives the `if:` condition to add to a job so it is skipped for pushes to forks, or the alternative of limiting it to one repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice starts by adding the required condition as an `if:` on the named job.\",\"condition\":\"result.startswith(f'add `if: {self.condition}` to job {self.job}')\"},{\"text\":\"The advice alternatively offers running the job in one repository only, by comparing github.repository.\",\"condition\":\"\\\"`if: github.repository == '<owner>/<name>'`\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MissingLabelGuard.problem\",\"purpose\":\"Describes the budget violation of a label-triggered job that runs whichever label is added.\",\"needs\":[],\"outcomes\":[{\"text\":\"The description names the job and says it runs for any label.\",\"condition\":\"result == f'job {self.job} runs for any label'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MissingLabelGuard.suggest_correction\",\"purpose\":\"Gives the advice for restricting a job to one label: compare the added label's name in the job's `if:`.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to compare github.event.label.name in the `if:` of the named job.\",\"condition\":\"result == f'compare github.event.label.name in the `if:` of job {self.job}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TooManyJobsOnEveryPush.problem\",\"purpose\":\"Describes the budget violation of a workflow that starts more jobs on each push than it is allowed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The description states the most jobs one push runs and then the ceiling they exceed.\",\"condition\":\"result == f'runs up to {self.jobs} jobs on every push, above the ceiling of {self.ceiling}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TooManyJobsOnEveryPush.suggest_correction\",\"purpose\":\"Gives the advice for a workflow with too many jobs per push: narrow its triggers or raise its jobs_per_push_run limit.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to narrow the workflow's triggers or raise its jobs_per_push_run.\",\"condition\":\"result == 'narrow its triggers or raise its jobs_per_push_run'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UncountableJobs.problem\",\"purpose\":\"Describes why a push-triggered workflow's job count cannot be checked against its ceiling.\",\"needs\":[],\"outcomes\":[{\"text\":\"The description gives as causes a matrix computed at run time or a reusable workflow from another repository.\",\"condition\":\"'matrix computed at run time' in result and 'reusable workflow from another repository' in result\"},{\"text\":\"The description concludes that the workflow's jobs cannot be counted.\",\"condition\":\"result.endswith('so its jobs cannot be counted')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UncountableJobs.suggest_correction\",\"purpose\":\"Gives the advice for making a workflow's jobs countable: use a literal matrix and reusable workflows from the same repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to use a literal matrix and reusable workflows from this repository.\",\"condition\":\"result == 'use a literal matrix and reusable workflows from this repository'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OverrideWithoutWorkflow.problem\",\"purpose\":\"Describes a budget entry that sets limits for a workflow file that does not exist in the repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The description says the budget has limits for the workflow but there is no workflow file.\",\"condition\":\"result == 'has limits in the budget but no workflow file'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OverrideWithoutWorkflow.suggest_correction\",\"purpose\":\"Gives the advice for a budget override with no matching workflow file: remove the override.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to remove the workflow's override.\",\"condition\":\"result == 'remove its override'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BudgetFileExists.error_message\",\"purpose\":\"Gives the error text saying a new budget file cannot be written because one already exists at that path.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message is the existing file's path followed by 'already exists'.\",\"condition\":\"result == f'{self.path} already exists'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BudgetFileExists.suggest_correction\",\"purpose\":\"Gives the advice when a budget file already exists: edit it instead of writing a new one.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to edit the existing file rather than write a new one.\",\"condition\":\"result == 'edit it instead of writing a new one'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MissingBudgetFunction.error_message\",\"purpose\":\"Gives the error text saying a budget file lacks the function that should return its budget.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the budget file and the function it does not define.\",\"condition\":\"result == f'{self.path} defines no {self.function}()'\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ScheduledWorkflow.suggest_correction",
+     "purpose": "Gives the advice for fixing a workflow that runs on a schedule: trigger it on the event it is waiting for.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to replace the schedule with a trigger on the awaited event, and is the same for every workflow.",
+       "condition": "result == 'trigger it on the event it is waiting for instead'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MissingPullRequestCancellation.problem",
+     "purpose": "Describes the budget violation of a workflow whose runs for earlier commits are not cancelled when a pull request gets a new push.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The description says every pull-request push runs the workflow without cancel-in-progress concurrency, and is the same for every workflow.",
+       "condition": "result == 'runs on every pull-request push without cancel-in-progress concurrency'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MissingPullRequestCancellation.suggest_correction",
+     "purpose": "Gives the advice for stopping superseded pull-request runs: add a concurrency group that cancels runs in progress.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to add a concurrency group with cancel-in-progress set to true.",
+       "condition": "result == 'add a concurrency group with cancel-in-progress: true'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MissingJobTimeout.problem",
+     "purpose": "Describes the budget violation of a workflow job that declares no timeout-minutes.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The description names the job by its key and says it has no timeout-minutes.",
+       "condition": "result == f'job {self.job} has no timeout-minutes'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MissingJobTimeout.suggest_correction",
+     "purpose": "Gives the advice for fixing a job without a time limit: set timeout-minutes on that job.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to set timeout-minutes on the job named by its key.",
+       "condition": "result == f'set timeout-minutes on job {self.job}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "JobTimeoutOverCeiling.problem",
+     "purpose": "Describes the budget violation of a job whose timeout is longer than the workflow's allowed maximum.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The description names the job and states how many minutes it takes to time out.",
+       "condition": "result.startswith(f'job {self.job} times out after {self.timeout_minutes} minutes')"
+      },
+      {
+       "text": "The description ends with the workflow's ceiling in minutes.",
+       "condition": "result.endswith(f'above the ceiling of {self.ceiling_minutes}')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "JobTimeoutOverCeiling.suggest_correction",
+     "purpose": "Gives the advice for a job timeout above the ceiling: lower the job's timeout or raise the ceiling in the budget file.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice offers lowering the timeout of the named job.",
+       "condition": "result.startswith(f'lower the timeout of job {self.job},')"
+      },
+      {
+       "text": "The advice alternatively offers raising the workflow's ceiling in the budget file.",
+       "condition": "'raise the workflow\\'s ceiling in the budget file' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MissingForkGuard.problem",
+     "purpose": "Describes the budget violation of a push-triggered first job that also runs on pushes to forks.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The description names the job and says it does not skip a push to a fork.",
+       "condition": "result == f'job {self.job} does not skip a push to a fork'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MissingForkGuard.suggest_correction",
+     "purpose": "Gives the `if:` condition to add to a job so it is skipped for pushes to forks, or the alternative of limiting it to one repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice starts by adding the required condition as an `if:` on the named job.",
+       "condition": "result.startswith(f'add `if: {self.condition}` to job {self.job}')"
+      },
+      {
+       "text": "The advice alternatively offers running the job in one repository only, by comparing github.repository.",
+       "condition": "\"`if: github.repository == '<owner>/<name>'`\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MissingLabelGuard.problem",
+     "purpose": "Describes the budget violation of a label-triggered job that runs whichever label is added.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The description names the job and says it runs for any label.",
+       "condition": "result == f'job {self.job} runs for any label'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MissingLabelGuard.suggest_correction",
+     "purpose": "Gives the advice for restricting a job to one label: compare the added label's name in the job's `if:`.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to compare github.event.label.name in the `if:` of the named job.",
+       "condition": "result == f'compare github.event.label.name in the `if:` of job {self.job}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TooManyJobsOnEveryPush.problem",
+     "purpose": "Describes the budget violation of a workflow that starts more jobs on each push than it is allowed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The description states the most jobs one push runs and then the ceiling they exceed.",
+       "condition": "result == f'runs up to {self.jobs} jobs on every push, above the ceiling of {self.ceiling}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TooManyJobsOnEveryPush.suggest_correction",
+     "purpose": "Gives the advice for a workflow with too many jobs per push: narrow its triggers or raise its jobs_per_push_run limit.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to narrow the workflow's triggers or raise its jobs_per_push_run.",
+       "condition": "result == 'narrow its triggers or raise its jobs_per_push_run'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UncountableJobs.problem",
+     "purpose": "Describes why a push-triggered workflow's job count cannot be checked against its ceiling.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The description gives as causes a matrix computed at run time or a reusable workflow from another repository.",
+       "condition": "'matrix computed at run time' in result and 'reusable workflow from another repository' in result"
+      },
+      {
+       "text": "The description concludes that the workflow's jobs cannot be counted.",
+       "condition": "result.endswith('so its jobs cannot be counted')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UncountableJobs.suggest_correction",
+     "purpose": "Gives the advice for making a workflow's jobs countable: use a literal matrix and reusable workflows from the same repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to use a literal matrix and reusable workflows from this repository.",
+       "condition": "result == 'use a literal matrix and reusable workflows from this repository'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OverrideWithoutWorkflow.problem",
+     "purpose": "Describes a budget entry that sets limits for a workflow file that does not exist in the repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The description says the budget has limits for the workflow but there is no workflow file.",
+       "condition": "result == 'has limits in the budget but no workflow file'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OverrideWithoutWorkflow.suggest_correction",
+     "purpose": "Gives the advice for a budget override with no matching workflow file: remove the override.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to remove the workflow's override.",
+       "condition": "result == 'remove its override'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BudgetFileExists.error_message",
+     "purpose": "Gives the error text saying a new budget file cannot be written because one already exists at that path.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message is the existing file's path followed by 'already exists'.",
+       "condition": "result == f'{self.path} already exists'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BudgetFileExists.suggest_correction",
+     "purpose": "Gives the advice when a budget file already exists: edit it instead of writing a new one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to edit the existing file rather than write a new one.",
+       "condition": "result == 'edit it instead of writing a new one'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MissingBudgetFunction.error_message",
+     "purpose": "Gives the error text saying a budget file lacks the function that should return its budget.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the budget file and the function it does not define.",
+       "condition": "result == f'{self.path} defines no {self.function}()'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ScheduledWorkflow.suggest_correction",
+      "purpose": "Gives the advice for fixing a workflow that runs on a schedule: trigger it on the event it is waiting for.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to replace the schedule with a trigger on the awaited event, and is the same for every workflow.",
+        "condition": "result == 'trigger it on the event it is waiting for instead'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MissingPullRequestCancellation.problem",
+      "purpose": "Describes the budget violation of a workflow whose runs for earlier commits are not cancelled when a pull request gets a new push.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The description says every pull-request push runs the workflow without cancel-in-progress concurrency, and is the same for every workflow.",
+        "condition": "result == 'runs on every pull-request push without cancel-in-progress concurrency'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MissingPullRequestCancellation.suggest_correction",
+      "purpose": "Gives the advice for stopping superseded pull-request runs: add a concurrency group that cancels runs in progress.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to add a concurrency group with cancel-in-progress set to true.",
+        "condition": "result == 'add a concurrency group with cancel-in-progress: true'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MissingJobTimeout.problem",
+      "purpose": "Describes the budget violation of a workflow job that declares no timeout-minutes.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The description names the job by its key and says it has no timeout-minutes.",
+        "condition": "result == f'job {self.job} has no timeout-minutes'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MissingJobTimeout.suggest_correction",
+      "purpose": "Gives the advice for fixing a job without a time limit: set timeout-minutes on that job.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to set timeout-minutes on the job named by its key.",
+        "condition": "result == f'set timeout-minutes on job {self.job}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "JobTimeoutOverCeiling.problem",
+      "purpose": "Describes the budget violation of a job whose timeout is longer than the workflow's allowed maximum.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The description names the job and states how many minutes it takes to time out.",
+        "condition": "result.startswith(f'job {self.job} times out after {self.timeout_minutes} minutes')"
+       },
+       {
+        "text": "The description ends with the workflow's ceiling in minutes.",
+        "condition": "result.endswith(f'above the ceiling of {self.ceiling_minutes}')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "JobTimeoutOverCeiling.suggest_correction",
+      "purpose": "Gives the advice for a job timeout above the ceiling: lower the job's timeout or raise the ceiling in the budget file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice offers lowering the timeout of the named job.",
+        "condition": "result.startswith(f'lower the timeout of job {self.job},')"
+       },
+       {
+        "text": "The advice alternatively offers raising the workflow's ceiling in the budget file.",
+        "condition": "'raise the workflow\\'s ceiling in the budget file' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MissingForkGuard.problem",
+      "purpose": "Describes the budget violation of a push-triggered first job that also runs on pushes to forks.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The description names the job and says it does not skip a push to a fork.",
+        "condition": "result == f'job {self.job} does not skip a push to a fork'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MissingForkGuard.suggest_correction",
+      "purpose": "Gives the `if:` condition to add to a job so it is skipped for pushes to forks, or the alternative of limiting it to one repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice starts by adding the required condition as an `if:` on the named job.",
+        "condition": "result.startswith(f'add `if: {self.condition}` to job {self.job}')"
+       },
+       {
+        "text": "The advice alternatively offers running the job in one repository only, by comparing github.repository.",
+        "condition": "\"`if: github.repository == '<owner>/<name>'`\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MissingLabelGuard.problem",
+      "purpose": "Describes the budget violation of a label-triggered job that runs whichever label is added.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The description names the job and says it runs for any label.",
+        "condition": "result == f'job {self.job} runs for any label'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MissingLabelGuard.suggest_correction",
+      "purpose": "Gives the advice for restricting a job to one label: compare the added label's name in the job's `if:`.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to compare github.event.label.name in the `if:` of the named job.",
+        "condition": "result == f'compare github.event.label.name in the `if:` of job {self.job}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TooManyJobsOnEveryPush.problem",
+      "purpose": "Describes the budget violation of a workflow that starts more jobs on each push than it is allowed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The description states the most jobs one push runs and then the ceiling they exceed.",
+        "condition": "result == f'runs up to {self.jobs} jobs on every push, above the ceiling of {self.ceiling}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TooManyJobsOnEveryPush.suggest_correction",
+      "purpose": "Gives the advice for a workflow with too many jobs per push: narrow its triggers or raise its jobs_per_push_run limit.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to narrow the workflow's triggers or raise its jobs_per_push_run.",
+        "condition": "result == 'narrow its triggers or raise its jobs_per_push_run'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UncountableJobs.problem",
+      "purpose": "Describes why a push-triggered workflow's job count cannot be checked against its ceiling.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The description gives as causes a matrix computed at run time or a reusable workflow from another repository.",
+        "condition": "'matrix computed at run time' in result and 'reusable workflow from another repository' in result"
+       },
+       {
+        "text": "The description concludes that the workflow's jobs cannot be counted.",
+        "condition": "result.endswith('so its jobs cannot be counted')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UncountableJobs.suggest_correction",
+      "purpose": "Gives the advice for making a workflow's jobs countable: use a literal matrix and reusable workflows from the same repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to use a literal matrix and reusable workflows from this repository.",
+        "condition": "result == 'use a literal matrix and reusable workflows from this repository'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OverrideWithoutWorkflow.problem",
+      "purpose": "Describes a budget entry that sets limits for a workflow file that does not exist in the repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The description says the budget has limits for the workflow but there is no workflow file.",
+        "condition": "result == 'has limits in the budget but no workflow file'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OverrideWithoutWorkflow.suggest_correction",
+      "purpose": "Gives the advice for a budget override with no matching workflow file: remove the override.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to remove the workflow's override.",
+        "condition": "result == 'remove its override'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BudgetFileExists.error_message",
+      "purpose": "Gives the error text saying a new budget file cannot be written because one already exists at that path.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message is the existing file's path followed by 'already exists'.",
+        "condition": "result == f'{self.path} already exists'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BudgetFileExists.suggest_correction",
+      "purpose": "Gives the advice when a budget file already exists: edit it instead of writing a new one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to edit the existing file rather than write a new one.",
+        "condition": "result == 'edit it instead of writing a new one'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MissingBudgetFunction.error_message",
+      "purpose": "Gives the error text saying a budget file lacks the function that should return its budget.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the budget file and the function it does not define.",
+        "condition": "result == f'{self.path} defines no {self.function}()'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 19.8
+}

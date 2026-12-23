@@ -1,0 +1,390 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 20490,
+  "duration_api_ms": 20436,
+  "total_cost_usd": 0.0526591,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5303,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3116,
+   "output_tokens_details": {
+    "thinking_tokens": 1326
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5303,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3116,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5303,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5303
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"StatusColumn.line\",\"purpose\":\"Formats one row of the branch status table, turning one value per column into a single fixed-width, space-separated text line.\",\"needs\":[{\"text\":\"Exactly one cell is given for each status column, in column order.\",\"condition\":\"len(cells) == len(cls)\"}],\"outcomes\":[{\"text\":\"The line is each cell's string form, left-aligned and padded to its column's width (longer values are not cut), joined by single spaces, with trailing whitespace removed.\",\"condition\":\"result == ' '.join(format(str(cell), '<' + str(column.width)) for column, cell in zip(cls, cells)).rstrip()\"}],\"raises\":[\"ValueError: when the number of cells differs from the number of columns\"],\"effects\":[]},{\"function\":\"StatusColumn.rule\",\"purpose\":\"Gives the dashed separator line that goes between the status table's heading and its rows.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result consists only of dashes, as many as the sum over all columns of the column width plus one.\",\"condition\":\"result == '-' * sum(column.width + 1 for column in cls)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StackReport.print_status\",\"purpose\":\"Prints an overview table of every branch in the stack with its state, check verdict, pull request number, commits ahead of and behind its parent, and commits missing from the upstream base.\",\"needs\":[{\"text\":\"The current directory is a git checkout in which each branch's fork reference, its parent's fork reference and the upstream base reference exist.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"A heading with the number of branches and the upstream reference compared against is printed, followed by the column titles and a dashed rule.\",\"condition\":\"\"},{\"text\":\"One row per branch follows, in the order of the stack's ordered(), with ahead/behind counts taken against the parent's fork reference and the behind-base count against the upstream base.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"reads files\",\"writes output\"]},{\"function\":\"StackReport.print_check\",\"purpose\":\"Prints, for each branch in the stack, whether it would currently merge into its parent without conflicts, using a trial merge that leaves the working tree alone.\",\"needs\":[{\"text\":\"The current directory is a git checkout.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"After a heading, one line per branch in the order of the stack's ordered() gives CLEAN, CONFLICTS onto the named parent, or UNKNOWN with both references when git merge-tree returns any other status.\",\"condition\":\"\"},{\"text\":\"A missing reference is reported as UNKNOWN for that branch and the remaining branches are still probed.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"reads files\",\"writes files\",\"writes output\"]},{\"function\":\"StackReport.print_next\",\"purpose\":\"Prints which approved, unblocked branches should be submitted to the upstream next, and why other approved branches are being held back.\",\"needs\":[],\"outcomes\":[{\"text\":\"If the stack's promotion order is not empty, its branches are listed in that order with their pull request numbers and landed parents, followed by any branches withheld for conflict resolution or failing checks.\",\"condition\":\"\"},{\"text\":\"If nothing is promotable, it says so and names the approved branches still waiting on a parent to land, the branches withheld for conflict resolution or failing checks, and the first draft branch as the candidate to review.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]},{\"function\":\"StackReport.print_next_porcelain\",\"purpose\":\"Prints the branches ready to submit upstream next in a machine-readable, tab-separated form for scripts.\",\"needs\":[],\"outcomes\":[{\"text\":\"One line of branch name, tab, pull request number is printed for each branch in the stack's promotion order, in that order, and nothing is printed when there are none.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]},{\"function\":\"StackReport.print_restack_plan\",\"purpose\":\"Prints as JSON the bottom-up plan for restacking (rebasing or updating) the branches that have not landed yet.\",\"needs\":[],\"outcomes\":[{\"text\":\"A single JSON array indented by two spaces is printed, with one object holding the fields of each entry of the stack's restack plan, in plan order.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]},{\"function\":\"StackReport.print_reparents\",\"purpose\":\"Prints the orphaned child pull requests that need their base branch changed, with the current and target base of each.\",\"needs\":[],\"outcomes\":[{\"text\":\"One tab-separated line of branch, pull request number, current base and target base is printed for each of the stack's reparents, and nothing is printed when there are none. No pull request is modified.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]},{\"function\":\"StackReport.print_landed\",\"purpose\":\"Prints the open pull requests whose branches have already landed, for example to find ones that can be closed.\",\"needs\":[],\"outcomes\":[{\"text\":\"One line of branch name, tab, pull request number is printed for each of the stack's landed branches, and nothing is printed when there are none. No pull request is closed.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "StatusColumn.line",
+     "purpose": "Formats one row of the branch status table, turning one value per column into a single fixed-width, space-separated text line.",
+     "needs": [
+      {
+       "text": "Exactly one cell is given for each status column, in column order.",
+       "condition": "len(cells) == len(cls)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The line is each cell's string form, left-aligned and padded to its column's width (longer values are not cut), joined by single spaces, with trailing whitespace removed.",
+       "condition": "result == ' '.join(format(str(cell), '<' + str(column.width)) for column, cell in zip(cls, cells)).rstrip()"
+      }
+     ],
+     "raises": [
+      "ValueError: when the number of cells differs from the number of columns"
+     ],
+     "effects": []
+    },
+    {
+     "function": "StatusColumn.rule",
+     "purpose": "Gives the dashed separator line that goes between the status table's heading and its rows.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result consists only of dashes, as many as the sum over all columns of the column width plus one.",
+       "condition": "result == '-' * sum(column.width + 1 for column in cls)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StackReport.print_status",
+     "purpose": "Prints an overview table of every branch in the stack with its state, check verdict, pull request number, commits ahead of and behind its parent, and commits missing from the upstream base.",
+     "needs": [
+      {
+       "text": "The current directory is a git checkout in which each branch's fork reference, its parent's fork reference and the upstream base reference exist.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A heading with the number of branches and the upstream reference compared against is printed, followed by the column titles and a dashed rule.",
+       "condition": ""
+      },
+      {
+       "text": "One row per branch follows, in the order of the stack's ordered(), with ahead/behind counts taken against the parent's fork reference and the behind-base count against the upstream base.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "reads files",
+      "writes output"
+     ]
+    },
+    {
+     "function": "StackReport.print_check",
+     "purpose": "Prints, for each branch in the stack, whether it would currently merge into its parent without conflicts, using a trial merge that leaves the working tree alone.",
+     "needs": [
+      {
+       "text": "The current directory is a git checkout.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "After a heading, one line per branch in the order of the stack's ordered() gives CLEAN, CONFLICTS onto the named parent, or UNKNOWN with both references when git merge-tree returns any other status.",
+       "condition": ""
+      },
+      {
+       "text": "A missing reference is reported as UNKNOWN for that branch and the remaining branches are still probed.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "reads files",
+      "writes files",
+      "writes output"
+     ]
+    },
+    {
+     "function": "StackReport.print_next",
+     "purpose": "Prints which approved, unblocked branches should be submitted to the upstream next, and why other approved branches are being held back.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "If the stack's promotion order is not empty, its branches are listed in that order with their pull request numbers and landed parents, followed by any branches withheld for conflict resolution or failing checks.",
+       "condition": ""
+      },
+      {
+       "text": "If nothing is promotable, it says so and names the approved branches still waiting on a parent to land, the branches withheld for conflict resolution or failing checks, and the first draft branch as the candidate to review.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "StackReport.print_next_porcelain",
+     "purpose": "Prints the branches ready to submit upstream next in a machine-readable, tab-separated form for scripts.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "One line of branch name, tab, pull request number is printed for each branch in the stack's promotion order, in that order, and nothing is printed when there are none.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "StackReport.print_restack_plan",
+     "purpose": "Prints as JSON the bottom-up plan for restacking (rebasing or updating) the branches that have not landed yet.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A single JSON array indented by two spaces is printed, with one object holding the fields of each entry of the stack's restack plan, in plan order.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "StackReport.print_reparents",
+     "purpose": "Prints the orphaned child pull requests that need their base branch changed, with the current and target base of each.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "One tab-separated line of branch, pull request number, current base and target base is printed for each of the stack's reparents, and nothing is printed when there are none. No pull request is modified.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "StackReport.print_landed",
+     "purpose": "Prints the open pull requests whose branches have already landed, for example to find ones that can be closed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "One line of branch name, tab, pull request number is printed for each of the stack's landed branches, and nothing is printed when there are none. No pull request is closed.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "StatusColumn.line",
+      "purpose": "Formats one row of the branch status table, turning one value per column into a single fixed-width, space-separated text line.",
+      "needs": [
+       {
+        "text": "Exactly one cell is given for each status column, in column order.",
+        "condition": "len(cells) == len(cls)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The line is each cell's string form, left-aligned and padded to its column's width (longer values are not cut), joined by single spaces, with trailing whitespace removed.",
+        "condition": "result == ' '.join(format(str(cell), '<' + str(column.width)) for column, cell in zip(cls, cells)).rstrip()"
+       }
+      ],
+      "raises": [
+       "ValueError: when the number of cells differs from the number of columns"
+      ],
+      "effects": []
+     },
+     {
+      "function": "StatusColumn.rule",
+      "purpose": "Gives the dashed separator line that goes between the status table's heading and its rows.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result consists only of dashes, as many as the sum over all columns of the column width plus one.",
+        "condition": "result == '-' * sum(column.width + 1 for column in cls)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StackReport.print_status",
+      "purpose": "Prints an overview table of every branch in the stack with its state, check verdict, pull request number, commits ahead of and behind its parent, and commits missing from the upstream base.",
+      "needs": [
+       {
+        "text": "The current directory is a git checkout in which each branch's fork reference, its parent's fork reference and the upstream base reference exist.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A heading with the number of branches and the upstream reference compared against is printed, followed by the column titles and a dashed rule.",
+        "condition": ""
+       },
+       {
+        "text": "One row per branch follows, in the order of the stack's ordered(), with ahead/behind counts taken against the parent's fork reference and the behind-base count against the upstream base.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "reads files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "StackReport.print_check",
+      "purpose": "Prints, for each branch in the stack, whether it would currently merge into its parent without conflicts, using a trial merge that leaves the working tree alone.",
+      "needs": [
+       {
+        "text": "The current directory is a git checkout.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "After a heading, one line per branch in the order of the stack's ordered() gives CLEAN, CONFLICTS onto the named parent, or UNKNOWN with both references when git merge-tree returns any other status.",
+        "condition": ""
+       },
+       {
+        "text": "A missing reference is reported as UNKNOWN for that branch and the remaining branches are still probed.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "reads files",
+       "writes files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "StackReport.print_next",
+      "purpose": "Prints which approved, unblocked branches should be submitted to the upstream next, and why other approved branches are being held back.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "If the stack's promotion order is not empty, its branches are listed in that order with their pull request numbers and landed parents, followed by any branches withheld for conflict resolution or failing checks.",
+        "condition": ""
+       },
+       {
+        "text": "If nothing is promotable, it says so and names the approved branches still waiting on a parent to land, the branches withheld for conflict resolution or failing checks, and the first draft branch as the candidate to review.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "StackReport.print_next_porcelain",
+      "purpose": "Prints the branches ready to submit upstream next in a machine-readable, tab-separated form for scripts.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "One line of branch name, tab, pull request number is printed for each branch in the stack's promotion order, in that order, and nothing is printed when there are none.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "StackReport.print_restack_plan",
+      "purpose": "Prints as JSON the bottom-up plan for restacking (rebasing or updating) the branches that have not landed yet.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A single JSON array indented by two spaces is printed, with one object holding the fields of each entry of the stack's restack plan, in plan order.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "StackReport.print_reparents",
+      "purpose": "Prints the orphaned child pull requests that need their base branch changed, with the current and target base of each.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "One tab-separated line of branch, pull request number, current base and target base is printed for each of the stack's reparents, and nothing is printed when there are none. No pull request is modified.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "StackReport.print_landed",
+      "purpose": "Prints the open pull requests whose branches have already landed, for example to find ones that can be closed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "One line of branch name, tab, pull request number is printed for each of the stack's landed branches, and nothing is printed when there are none. No pull request is closed.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 21.0
+}

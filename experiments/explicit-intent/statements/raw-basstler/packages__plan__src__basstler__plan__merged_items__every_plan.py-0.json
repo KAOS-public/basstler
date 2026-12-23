@@ -1,0 +1,272 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 25107,
+  "duration_api_ms": 25063,
+  "total_cost_usd": 0.0567051,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4137,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3987,
+   "output_tokens_details": {
+    "thinking_tokens": 2472
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4137,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3987,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4137,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4137
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"MergedItemsSummary.line\",\"purpose\":\"Gives a one-line, human-readable report of which landed plan items were recorded done and dropped, and which repositories could not be read.\",\"needs\":[],\"outcomes\":[{\"text\":\"The line starts by naming every dropped item, comma-separated in the order held, or says that there was nothing to record if no item was dropped.\",\"condition\":\"result.startswith(MergedItemsLine.DROPPED.format(items=', '.join(self.dropped_items)) if self.dropped_items else MergedItemsLine.NONE.value)\"},{\"text\":\"If any repository was unreadable, the line ends by naming all of them in sorted order; otherwise it has no such part.\",\"condition\":\"result.endswith(MergedItemsLine.UNREADABLE.format(repositories=', '.join(sorted(map(str, self.unreadable_repositories))))) if self.unreadable_repositories else '; not read' not in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MergedItemsInEveryPlan.apply\",\"purpose\":\"Marks newly merged pull request items as done in every plan under a notes branch checkout, drops the landed items, and rewrites the plan branch index.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every plan that had items dropped, and still exists, no longer holds any landed item.\",\"condition\":\"all(not PlanManifest.from_file(path).landed_identifiers for path in (root / ProjectLocation.PLANS).glob(f'*/{PlanDocument.MANIFEST}') if any(item.startswith(f'{PlanManifest.from_file(path).identifier}/') for item in self.summary.dropped_items))\"},{\"text\":\"If any item was dropped, the plan branch index matches the plans as they are now.\",\"condition\":\"not self.summary.dropped_items or TextFile(root / ProjectLocation.PLAN_BRANCH_INDEX).read() == BranchIndex(root, ProjectLocation.PLANS, PlanDocument.MANIFEST).render()\"},{\"text\":\"The summary on the object lists each dropped item as plan-id/item-id, and each repository that could not be read, whose items are left as they are.\",\"condition\":\"\"}],\"raises\":[\"Exception: when a pull request cannot be read, which stops the run before any file is changed\"],\"effects\":[\"reads files\",\"writes files\",\"uses the network\",\"changes its object\"]},{\"function\":\"MergedItemsInEveryPlan.save_without_landed_items\",\"purpose\":\"Re-saves a single plan's manifest and roadmap with its landed (finished and merged) items removed, deleting the plan if no items remain.\",\"needs\":[{\"text\":\"The plan directory contains the plan's manifest; the roadmap may be absent.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The plan's manifest is either removed or no longer holds any landed item.\",\"condition\":\"not (plan_directory / PlanDocument.MANIFEST).exists() or not PlanManifest.from_file(plan_directory / PlanDocument.MANIFEST).landed_identifiers\"},{\"text\":\"If the plan's manifest was removed because no items were left, its roadmap is gone too.\",\"condition\":\"(plan_directory / PlanDocument.MANIFEST).exists() or not (plan_directory / PlanDocument.ROADMAP).exists()\"}],\"raises\":[\"FileNotFoundError: when the plan directory has no manifest\"],\"effects\":[\"reads files\",\"writes files\"]},{\"function\":\"MergedItemsInEveryPlan.record_on_notes_branch\",\"purpose\":\"Records merged pull request items across all plans on the latest personal notes branch of a clone, commits and pushes the change, and returns a line saying what was recorded.\",\"needs\":[{\"text\":\"The project root is a git clone whose settings say where the notes are.\",\"condition\":\"(project_root / '.git').exists()\"},{\"text\":\"At least one push attempt is allowed.\",\"condition\":\"push_attempts >= 1\"}],\"outcomes\":[{\"text\":\"The returned line is the summary of what the latest application of the edit dropped and could not read.\",\"condition\":\"result == self.summary.line\"},{\"text\":\"Any change to the plans is pushed to the notes branch.\",\"condition\":\"\"}],\"raises\":[\"NotesPushRejectedError: when every one of the push attempts is rejected\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"changes its object\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "MergedItemsSummary.line",
+     "purpose": "Gives a one-line, human-readable report of which landed plan items were recorded done and dropped, and which repositories could not be read.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The line starts by naming every dropped item, comma-separated in the order held, or says that there was nothing to record if no item was dropped.",
+       "condition": "result.startswith(MergedItemsLine.DROPPED.format(items=', '.join(self.dropped_items)) if self.dropped_items else MergedItemsLine.NONE.value)"
+      },
+      {
+       "text": "If any repository was unreadable, the line ends by naming all of them in sorted order; otherwise it has no such part.",
+       "condition": "result.endswith(MergedItemsLine.UNREADABLE.format(repositories=', '.join(sorted(map(str, self.unreadable_repositories))))) if self.unreadable_repositories else '; not read' not in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MergedItemsInEveryPlan.apply",
+     "purpose": "Marks newly merged pull request items as done in every plan under a notes branch checkout, drops the landed items, and rewrites the plan branch index.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every plan that had items dropped, and still exists, no longer holds any landed item.",
+       "condition": "all(not PlanManifest.from_file(path).landed_identifiers for path in (root / ProjectLocation.PLANS).glob(f'*/{PlanDocument.MANIFEST}') if any(item.startswith(f'{PlanManifest.from_file(path).identifier}/') for item in self.summary.dropped_items))"
+      },
+      {
+       "text": "If any item was dropped, the plan branch index matches the plans as they are now.",
+       "condition": "not self.summary.dropped_items or TextFile(root / ProjectLocation.PLAN_BRANCH_INDEX).read() == BranchIndex(root, ProjectLocation.PLANS, PlanDocument.MANIFEST).render()"
+      },
+      {
+       "text": "The summary on the object lists each dropped item as plan-id/item-id, and each repository that could not be read, whose items are left as they are.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "Exception: when a pull request cannot be read, which stops the run before any file is changed"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "uses the network",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "MergedItemsInEveryPlan.save_without_landed_items",
+     "purpose": "Re-saves a single plan's manifest and roadmap with its landed (finished and merged) items removed, deleting the plan if no items remain.",
+     "needs": [
+      {
+       "text": "The plan directory contains the plan's manifest; the roadmap may be absent.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The plan's manifest is either removed or no longer holds any landed item.",
+       "condition": "not (plan_directory / PlanDocument.MANIFEST).exists() or not PlanManifest.from_file(plan_directory / PlanDocument.MANIFEST).landed_identifiers"
+      },
+      {
+       "text": "If the plan's manifest was removed because no items were left, its roadmap is gone too.",
+       "condition": "(plan_directory / PlanDocument.MANIFEST).exists() or not (plan_directory / PlanDocument.ROADMAP).exists()"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the plan directory has no manifest"
+     ],
+     "effects": [
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "MergedItemsInEveryPlan.record_on_notes_branch",
+     "purpose": "Records merged pull request items across all plans on the latest personal notes branch of a clone, commits and pushes the change, and returns a line saying what was recorded.",
+     "needs": [
+      {
+       "text": "The project root is a git clone whose settings say where the notes are.",
+       "condition": "(project_root / '.git').exists()"
+      },
+      {
+       "text": "At least one push attempt is allowed.",
+       "condition": "push_attempts >= 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned line is the summary of what the latest application of the edit dropped and could not read.",
+       "condition": "result == self.summary.line"
+      },
+      {
+       "text": "Any change to the plans is pushed to the notes branch.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "NotesPushRejectedError: when every one of the push attempts is rejected"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "changes its object"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "MergedItemsSummary.line",
+      "purpose": "Gives a one-line, human-readable report of which landed plan items were recorded done and dropped, and which repositories could not be read.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The line starts by naming every dropped item, comma-separated in the order held, or says that there was nothing to record if no item was dropped.",
+        "condition": "result.startswith(MergedItemsLine.DROPPED.format(items=', '.join(self.dropped_items)) if self.dropped_items else MergedItemsLine.NONE.value)"
+       },
+       {
+        "text": "If any repository was unreadable, the line ends by naming all of them in sorted order; otherwise it has no such part.",
+        "condition": "result.endswith(MergedItemsLine.UNREADABLE.format(repositories=', '.join(sorted(map(str, self.unreadable_repositories))))) if self.unreadable_repositories else '; not read' not in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MergedItemsInEveryPlan.apply",
+      "purpose": "Marks newly merged pull request items as done in every plan under a notes branch checkout, drops the landed items, and rewrites the plan branch index.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every plan that had items dropped, and still exists, no longer holds any landed item.",
+        "condition": "all(not PlanManifest.from_file(path).landed_identifiers for path in (root / ProjectLocation.PLANS).glob(f'*/{PlanDocument.MANIFEST}') if any(item.startswith(f'{PlanManifest.from_file(path).identifier}/') for item in self.summary.dropped_items))"
+       },
+       {
+        "text": "If any item was dropped, the plan branch index matches the plans as they are now.",
+        "condition": "not self.summary.dropped_items or TextFile(root / ProjectLocation.PLAN_BRANCH_INDEX).read() == BranchIndex(root, ProjectLocation.PLANS, PlanDocument.MANIFEST).render()"
+       },
+       {
+        "text": "The summary on the object lists each dropped item as plan-id/item-id, and each repository that could not be read, whose items are left as they are.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "Exception: when a pull request cannot be read, which stops the run before any file is changed"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "uses the network",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "MergedItemsInEveryPlan.save_without_landed_items",
+      "purpose": "Re-saves a single plan's manifest and roadmap with its landed (finished and merged) items removed, deleting the plan if no items remain.",
+      "needs": [
+       {
+        "text": "The plan directory contains the plan's manifest; the roadmap may be absent.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The plan's manifest is either removed or no longer holds any landed item.",
+        "condition": "not (plan_directory / PlanDocument.MANIFEST).exists() or not PlanManifest.from_file(plan_directory / PlanDocument.MANIFEST).landed_identifiers"
+       },
+       {
+        "text": "If the plan's manifest was removed because no items were left, its roadmap is gone too.",
+        "condition": "(plan_directory / PlanDocument.MANIFEST).exists() or not (plan_directory / PlanDocument.ROADMAP).exists()"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the plan directory has no manifest"
+      ],
+      "effects": [
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "MergedItemsInEveryPlan.record_on_notes_branch",
+      "purpose": "Records merged pull request items across all plans on the latest personal notes branch of a clone, commits and pushes the change, and returns a line saying what was recorded.",
+      "needs": [
+       {
+        "text": "The project root is a git clone whose settings say where the notes are.",
+        "condition": "(project_root / '.git').exists()"
+       },
+       {
+        "text": "At least one push attempt is allowed.",
+        "condition": "push_attempts >= 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned line is the summary of what the latest application of the edit dropped and could not read.",
+        "condition": "result == self.summary.line"
+       },
+       {
+        "text": "Any change to the plans is pushed to the notes branch.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "NotesPushRejectedError: when every one of the push attempts is rejected"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "changes its object"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 25.6
+}

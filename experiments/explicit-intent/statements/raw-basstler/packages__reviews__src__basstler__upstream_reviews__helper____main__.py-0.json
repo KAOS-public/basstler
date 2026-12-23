@@ -1,0 +1,364 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 28712,
+  "duration_api_ms": 28654,
+  "total_cost_usd": 0.0695471,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5290,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4810,
+   "output_tokens_details": {
+    "thinking_tokens": 2345
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5290,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4810,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5290,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5290
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"HelperScript.configuration\",\"purpose\":\"Builds the JSON-ready settings the helper session's fetch script needs to read one upstream pull request: request details, size limits, fields to keep and REST API paths.\",\"needs\":[],\"outcomes\":[{\"text\":\"The settings carry this request's identifier and its chunk marker, fork owner, pull request number and failure-log choice.\",\"condition\":\"(result['request_identifier'], result['marker'], result['fork_owner'], result['pull_request'], result['failure_logs']) == (self.request.identifier, HelperChunk.marker(self.request.identifier), self.request.fork_owner, self.request.pull_request, self.request.failure_logs)\"},{\"text\":\"A path for finding pull requests by head branch is given only when the request names a branch, built from the fork owner and that branch; otherwise it is None.\",\"condition\":\"result['paths']['pull_requests_for_head'] == (UpstreamRestRoute(self.request.upstream).pull_requests_for_head(self.request.fork_owner, self.request.branch) if self.request.branch else None)\"},{\"text\":\"Job logs are requested for every check outcome except success and pending, named in lower case.\",\"condition\":\"set(result['log_outcomes']) == {o.name.lower() for o in CheckOutcome} - {CheckOutcome.SUCCESS.name.lower(), CheckOutcome.PENDING.name.lower()}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HelperScript.code_only\",\"purpose\":\"Shrinks Python source code by stripping its docstrings, comments and function parameter and return type annotations while keeping the same program.\",\"needs\":[{\"text\":\"The source is syntactically valid Python.\",\"condition\":\"isinstance(ast.parse(source), ast.Module)\"}],\"outcomes\":[{\"text\":\"No module, class or function in the returned code has a docstring.\",\"condition\":\"all(ast.get_docstring(n) is None for n in ast.walk(ast.parse(result)) if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)))\"},{\"text\":\"No parameter or function return in the returned code is annotated.\",\"condition\":\"all(getattr(n, 'annotation', None) is None and getattr(n, 'returns', None) is None for n in ast.walk(ast.parse(result)) if isinstance(n, (ast.arg, ast.FunctionDef, ast.AsyncFunctionDef)))\"},{\"text\":\"The result is regenerated from the syntax tree, so it has no comments and is in the standard unparsed layout.\",\"condition\":\"result == ast.unparse(ast.parse(result))\"}],\"raises\":[\"SyntaxError: the source is not valid Python\"],\"effects\":[]},{\"function\":\"HelperScript.delimiter\",\"purpose\":\"Gives the here-document end marker used to embed the fetch script's source in a shell command.\",\"needs\":[],\"outcomes\":[{\"text\":\"The marker is the fixed word UPSTREAM_REVIEWS_FETCH.\",\"condition\":\"result == 'UPSTREAM_REVIEWS_FETCH'\"},{\"text\":\"The marker does not occur in the fetch module's source, so it cannot end the here-document early.\",\"condition\":\"result not in TextFile(PackageLocation.UPSTREAM_REVIEWS_FETCH).read()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HelperScript.render\",\"purpose\":\"Produces a self-contained shell command that runs the pull request fetch script, with its configuration and source inline, on a machine that does not have this repository.\",\"needs\":[{\"text\":\"The fetch module's source file can be read and is valid Python.\",\"condition\":\"isinstance(ast.parse(TextFile(PackageLocation.UPSTREAM_REVIEWS_FETCH).read()), ast.Module)\"}],\"outcomes\":[{\"text\":\"The first line runs python3 on standard input, passes the configuration as one shell-quoted compact JSON argument and opens a quoted here-document.\",\"condition\":\"result.startswith('python3 - ' + shlex.quote(json.dumps(self.configuration, separators=(',', ':'))) + \\\" <<'\\\" + self.delimiter + \\\"'\\\\n\\\")\"},{\"text\":\"The here-document holds the fetch module's source with docstrings, comments and signature annotations removed, closed by the delimiter.\",\"condition\":\"result.endswith('\\\\n' + HelperScript.code_only(TextFile(PackageLocation.UPSTREAM_REVIEWS_FETCH).read()) + '\\\\n' + self.delimiter)\"}],\"raises\":[\"FileNotFoundError: the fetch module's source file is missing\",\"SyntaxError: the fetch module's source is not valid Python\"],\"effects\":[\"reads files\"]},{\"function\":\"HelperPrompt.render\",\"purpose\":\"Writes the complete first message that tells a helper session to run the read-only pull request fetch command and report back.\",\"needs\":[{\"text\":\"The fetch module's source file can be read and is valid Python.\",\"condition\":\"isinstance(ast.parse(TextFile(PackageLocation.UPSTREAM_REVIEWS_FETCH).read()), ast.Module)\"}],\"outcomes\":[{\"text\":\"The message contains the fetch command for this request, unaltered, in a bash code block.\",\"condition\":\"'\\\\n```bash\\\\n' + HelperScript(self.request).render() + '\\\\n```\\\\n' in result\"},{\"text\":\"The message tells the helper to change nothing on GitHub and to reply DONE or with the error text.\",\"condition\":\"result.startswith('Read-only helper for another session: change nothing on GitHub.') and 'reply with exactly DONE, or with the error text' in result\"}],\"raises\":[\"FileNotFoundError: the fetch module's source file is missing\",\"SyntaxError: the fetch module's source is not valid Python\"],\"effects\":[\"reads files\"]},{\"function\":\"main\",\"purpose\":\"Command-line entry point for reading an upstream pull request through a helper session: `prompt` records the request and prints the helper's first message, and `report` prints the review report from the helper's output.\",\"needs\":[{\"text\":\"The command line is a valid `prompt` or `report` invocation.\",\"condition\":\"_parse_arguments(argv).command in list(HelperCommand)\"}],\"outcomes\":[{\"text\":\"The exit status is 0 on success, or 1 after logging an upstream read error or GraphQL errors.\",\"condition\":\"result in (0, 1)\"},{\"text\":\"After a successful `prompt` command, the saved request is for the upstream repository and fork owner given on the command line.\",\"condition\":\"result != 0 or _parse_arguments(argv).command != HelperCommand.PROMPT or (UpstreamReadRequest.load().upstream, UpstreamReadRequest.load().fork_owner) == (_parse_arguments(argv).upstream, _parse_arguments(argv).fork_owner)\"},{\"text\":\"After a successful `report` command, the report for the saved request has been logged, built from the helper's output found in this session's transcript.\",\"condition\":\"\"}],\"raises\":[\"SystemExit: the arguments are invalid or help is requested\"],\"effects\":[\"reads files\",\"writes files\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "HelperScript.configuration",
+     "purpose": "Builds the JSON-ready settings the helper session's fetch script needs to read one upstream pull request: request details, size limits, fields to keep and REST API paths.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The settings carry this request's identifier and its chunk marker, fork owner, pull request number and failure-log choice.",
+       "condition": "(result['request_identifier'], result['marker'], result['fork_owner'], result['pull_request'], result['failure_logs']) == (self.request.identifier, HelperChunk.marker(self.request.identifier), self.request.fork_owner, self.request.pull_request, self.request.failure_logs)"
+      },
+      {
+       "text": "A path for finding pull requests by head branch is given only when the request names a branch, built from the fork owner and that branch; otherwise it is None.",
+       "condition": "result['paths']['pull_requests_for_head'] == (UpstreamRestRoute(self.request.upstream).pull_requests_for_head(self.request.fork_owner, self.request.branch) if self.request.branch else None)"
+      },
+      {
+       "text": "Job logs are requested for every check outcome except success and pending, named in lower case.",
+       "condition": "set(result['log_outcomes']) == {o.name.lower() for o in CheckOutcome} - {CheckOutcome.SUCCESS.name.lower(), CheckOutcome.PENDING.name.lower()}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HelperScript.code_only",
+     "purpose": "Shrinks Python source code by stripping its docstrings, comments and function parameter and return type annotations while keeping the same program.",
+     "needs": [
+      {
+       "text": "The source is syntactically valid Python.",
+       "condition": "isinstance(ast.parse(source), ast.Module)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "No module, class or function in the returned code has a docstring.",
+       "condition": "all(ast.get_docstring(n) is None for n in ast.walk(ast.parse(result)) if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)))"
+      },
+      {
+       "text": "No parameter or function return in the returned code is annotated.",
+       "condition": "all(getattr(n, 'annotation', None) is None and getattr(n, 'returns', None) is None for n in ast.walk(ast.parse(result)) if isinstance(n, (ast.arg, ast.FunctionDef, ast.AsyncFunctionDef)))"
+      },
+      {
+       "text": "The result is regenerated from the syntax tree, so it has no comments and is in the standard unparsed layout.",
+       "condition": "result == ast.unparse(ast.parse(result))"
+      }
+     ],
+     "raises": [
+      "SyntaxError: the source is not valid Python"
+     ],
+     "effects": []
+    },
+    {
+     "function": "HelperScript.delimiter",
+     "purpose": "Gives the here-document end marker used to embed the fetch script's source in a shell command.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The marker is the fixed word UPSTREAM_REVIEWS_FETCH.",
+       "condition": "result == 'UPSTREAM_REVIEWS_FETCH'"
+      },
+      {
+       "text": "The marker does not occur in the fetch module's source, so it cannot end the here-document early.",
+       "condition": "result not in TextFile(PackageLocation.UPSTREAM_REVIEWS_FETCH).read()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HelperScript.render",
+     "purpose": "Produces a self-contained shell command that runs the pull request fetch script, with its configuration and source inline, on a machine that does not have this repository.",
+     "needs": [
+      {
+       "text": "The fetch module's source file can be read and is valid Python.",
+       "condition": "isinstance(ast.parse(TextFile(PackageLocation.UPSTREAM_REVIEWS_FETCH).read()), ast.Module)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The first line runs python3 on standard input, passes the configuration as one shell-quoted compact JSON argument and opens a quoted here-document.",
+       "condition": "result.startswith('python3 - ' + shlex.quote(json.dumps(self.configuration, separators=(',', ':'))) + \" <<'\" + self.delimiter + \"'\\n\")"
+      },
+      {
+       "text": "The here-document holds the fetch module's source with docstrings, comments and signature annotations removed, closed by the delimiter.",
+       "condition": "result.endswith('\\n' + HelperScript.code_only(TextFile(PackageLocation.UPSTREAM_REVIEWS_FETCH).read()) + '\\n' + self.delimiter)"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: the fetch module's source file is missing",
+      "SyntaxError: the fetch module's source is not valid Python"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "HelperPrompt.render",
+     "purpose": "Writes the complete first message that tells a helper session to run the read-only pull request fetch command and report back.",
+     "needs": [
+      {
+       "text": "The fetch module's source file can be read and is valid Python.",
+       "condition": "isinstance(ast.parse(TextFile(PackageLocation.UPSTREAM_REVIEWS_FETCH).read()), ast.Module)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The message contains the fetch command for this request, unaltered, in a bash code block.",
+       "condition": "'\\n```bash\\n' + HelperScript(self.request).render() + '\\n```\\n' in result"
+      },
+      {
+       "text": "The message tells the helper to change nothing on GitHub and to reply DONE or with the error text.",
+       "condition": "result.startswith('Read-only helper for another session: change nothing on GitHub.') and 'reply with exactly DONE, or with the error text' in result"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: the fetch module's source file is missing",
+      "SyntaxError: the fetch module's source is not valid Python"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "main",
+     "purpose": "Command-line entry point for reading an upstream pull request through a helper session: `prompt` records the request and prints the helper's first message, and `report` prints the review report from the helper's output.",
+     "needs": [
+      {
+       "text": "The command line is a valid `prompt` or `report` invocation.",
+       "condition": "_parse_arguments(argv).command in list(HelperCommand)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The exit status is 0 on success, or 1 after logging an upstream read error or GraphQL errors.",
+       "condition": "result in (0, 1)"
+      },
+      {
+       "text": "After a successful `prompt` command, the saved request is for the upstream repository and fork owner given on the command line.",
+       "condition": "result != 0 or _parse_arguments(argv).command != HelperCommand.PROMPT or (UpstreamReadRequest.load().upstream, UpstreamReadRequest.load().fork_owner) == (_parse_arguments(argv).upstream, _parse_arguments(argv).fork_owner)"
+      },
+      {
+       "text": "After a successful `report` command, the report for the saved request has been logged, built from the helper's output found in this session's transcript.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SystemExit: the arguments are invalid or help is requested"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "HelperScript.configuration",
+      "purpose": "Builds the JSON-ready settings the helper session's fetch script needs to read one upstream pull request: request details, size limits, fields to keep and REST API paths.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The settings carry this request's identifier and its chunk marker, fork owner, pull request number and failure-log choice.",
+        "condition": "(result['request_identifier'], result['marker'], result['fork_owner'], result['pull_request'], result['failure_logs']) == (self.request.identifier, HelperChunk.marker(self.request.identifier), self.request.fork_owner, self.request.pull_request, self.request.failure_logs)"
+       },
+       {
+        "text": "A path for finding pull requests by head branch is given only when the request names a branch, built from the fork owner and that branch; otherwise it is None.",
+        "condition": "result['paths']['pull_requests_for_head'] == (UpstreamRestRoute(self.request.upstream).pull_requests_for_head(self.request.fork_owner, self.request.branch) if self.request.branch else None)"
+       },
+       {
+        "text": "Job logs are requested for every check outcome except success and pending, named in lower case.",
+        "condition": "set(result['log_outcomes']) == {o.name.lower() for o in CheckOutcome} - {CheckOutcome.SUCCESS.name.lower(), CheckOutcome.PENDING.name.lower()}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HelperScript.code_only",
+      "purpose": "Shrinks Python source code by stripping its docstrings, comments and function parameter and return type annotations while keeping the same program.",
+      "needs": [
+       {
+        "text": "The source is syntactically valid Python.",
+        "condition": "isinstance(ast.parse(source), ast.Module)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "No module, class or function in the returned code has a docstring.",
+        "condition": "all(ast.get_docstring(n) is None for n in ast.walk(ast.parse(result)) if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)))"
+       },
+       {
+        "text": "No parameter or function return in the returned code is annotated.",
+        "condition": "all(getattr(n, 'annotation', None) is None and getattr(n, 'returns', None) is None for n in ast.walk(ast.parse(result)) if isinstance(n, (ast.arg, ast.FunctionDef, ast.AsyncFunctionDef)))"
+       },
+       {
+        "text": "The result is regenerated from the syntax tree, so it has no comments and is in the standard unparsed layout.",
+        "condition": "result == ast.unparse(ast.parse(result))"
+       }
+      ],
+      "raises": [
+       "SyntaxError: the source is not valid Python"
+      ],
+      "effects": []
+     },
+     {
+      "function": "HelperScript.delimiter",
+      "purpose": "Gives the here-document end marker used to embed the fetch script's source in a shell command.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The marker is the fixed word UPSTREAM_REVIEWS_FETCH.",
+        "condition": "result == 'UPSTREAM_REVIEWS_FETCH'"
+       },
+       {
+        "text": "The marker does not occur in the fetch module's source, so it cannot end the here-document early.",
+        "condition": "result not in TextFile(PackageLocation.UPSTREAM_REVIEWS_FETCH).read()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HelperScript.render",
+      "purpose": "Produces a self-contained shell command that runs the pull request fetch script, with its configuration and source inline, on a machine that does not have this repository.",
+      "needs": [
+       {
+        "text": "The fetch module's source file can be read and is valid Python.",
+        "condition": "isinstance(ast.parse(TextFile(PackageLocation.UPSTREAM_REVIEWS_FETCH).read()), ast.Module)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The first line runs python3 on standard input, passes the configuration as one shell-quoted compact JSON argument and opens a quoted here-document.",
+        "condition": "result.startswith('python3 - ' + shlex.quote(json.dumps(self.configuration, separators=(',', ':'))) + \" <<'\" + self.delimiter + \"'\\n\")"
+       },
+       {
+        "text": "The here-document holds the fetch module's source with docstrings, comments and signature annotations removed, closed by the delimiter.",
+        "condition": "result.endswith('\\n' + HelperScript.code_only(TextFile(PackageLocation.UPSTREAM_REVIEWS_FETCH).read()) + '\\n' + self.delimiter)"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: the fetch module's source file is missing",
+       "SyntaxError: the fetch module's source is not valid Python"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "HelperPrompt.render",
+      "purpose": "Writes the complete first message that tells a helper session to run the read-only pull request fetch command and report back.",
+      "needs": [
+       {
+        "text": "The fetch module's source file can be read and is valid Python.",
+        "condition": "isinstance(ast.parse(TextFile(PackageLocation.UPSTREAM_REVIEWS_FETCH).read()), ast.Module)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The message contains the fetch command for this request, unaltered, in a bash code block.",
+        "condition": "'\\n```bash\\n' + HelperScript(self.request).render() + '\\n```\\n' in result"
+       },
+       {
+        "text": "The message tells the helper to change nothing on GitHub and to reply DONE or with the error text.",
+        "condition": "result.startswith('Read-only helper for another session: change nothing on GitHub.') and 'reply with exactly DONE, or with the error text' in result"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: the fetch module's source file is missing",
+       "SyntaxError: the fetch module's source is not valid Python"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "main",
+      "purpose": "Command-line entry point for reading an upstream pull request through a helper session: `prompt` records the request and prints the helper's first message, and `report` prints the review report from the helper's output.",
+      "needs": [
+       {
+        "text": "The command line is a valid `prompt` or `report` invocation.",
+        "condition": "_parse_arguments(argv).command in list(HelperCommand)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The exit status is 0 on success, or 1 after logging an upstream read error or GraphQL errors.",
+        "condition": "result in (0, 1)"
+       },
+       {
+        "text": "After a successful `prompt` command, the saved request is for the upstream repository and fork owner given on the command line.",
+        "condition": "result != 0 or _parse_arguments(argv).command != HelperCommand.PROMPT or (UpstreamReadRequest.load().upstream, UpstreamReadRequest.load().fork_owner) == (_parse_arguments(argv).upstream, _parse_arguments(argv).fork_owner)"
+       },
+       {
+        "text": "After a successful `report` command, the report for the saved request has been logged, built from the helper's output found in this session's transcript.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SystemExit: the arguments are invalid or help is requested"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 29.3
+}

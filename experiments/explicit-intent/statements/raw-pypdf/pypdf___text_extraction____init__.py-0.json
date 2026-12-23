@@ -1,0 +1,380 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 36041,
+  "duration_api_ms": 36013,
+  "total_cost_usd": 0.0810951,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5312,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5956,
+   "output_tokens_details": {
+    "thinking_tokens": 3000
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5312,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5956,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5312,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5312
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"set_custom_rtl\",\"purpose\":\"Configure, for the whole module, which extra character codes are treated as right-to-left and which special characters keep the current writing direction during text extraction, and get the settings now in force.\",\"needs\":[{\"text\":\"A string given as the lower bound is exactly one character.\",\"condition\":\"not isinstance(_min, str) or len(_min) == 1\"},{\"text\":\"A string given as the upper bound is exactly one character.\",\"condition\":\"not isinstance(_max, str) or len(_max) == 1\"}],\"outcomes\":[{\"text\":\"The returned tuple is the current module-wide setting: lower bound, upper bound and special character codes.\",\"condition\":\"result == (CUSTOM_RTL_MIN, CUSTOM_RTL_MAX, CUSTOM_RTL_SPECIAL_CHARS)\"},{\"text\":\"Each bound that was given is stored as a code point (a string is converted with ord); a bound left as None is unchanged.\",\"condition\":\"(_min is None or result[0] == (ord(_min) if isinstance(_min, str) else _min)) and (_max is None or result[1] == (ord(_max) if isinstance(_max, str) else _max))\"},{\"text\":\"Given special characters replace the old list (a string becomes its code points; a list is stored as is); None leaves it unchanged.\",\"condition\":\"specials is None or result[2] == ([ord(c) for c in specials] if isinstance(specials, str) else specials)\"}],\"raises\":[\"TypeError: when a string bound is not exactly one character\"],\"effects\":[]},{\"function\":\"mult\",\"purpose\":\"Multiply (compose) two 2D affine transformation matrices given in PDF six-number form [a, b, c, d, e, f].\",\"needs\":[{\"text\":\"Both matrices have at least six numbers.\",\"condition\":\"len(m) >= 6 and len(n) >= 6\"}],\"outcomes\":[{\"text\":\"The first four numbers are the 2x2 product of the linear part of m with that of n (m applied first).\",\"condition\":\"result[:4] == [m[0] * n[0] + m[1] * n[2], m[0] * n[1] + m[1] * n[3], m[2] * n[0] + m[3] * n[2], m[2] * n[1] + m[3] * n[3]]\"},{\"text\":\"The last two numbers are the translation of m transformed by n, plus the translation of n.\",\"condition\":\"len(result) == 6 and result[4:] == [m[4] * n[0] + m[5] * n[2] + n[4], m[4] * n[1] + m[5] * n[3] + n[5]]\"}],\"raises\":[\"IndexError: when either matrix has fewer than six numbers\"],\"effects\":[]},{\"function\":\"orient\",\"purpose\":\"Determine the text rotation angle (0, 90, 180 or 270 degrees) from a transformation matrix.\",\"needs\":[{\"text\":\"The matrix has at least four numbers.\",\"condition\":\"len(m) >= 4\"}],\"outcomes\":[{\"text\":\"The result is 0 when the vertical scale m[3] is clearly positive, and 180 when it is clearly negative (beyond 1e-6).\",\"condition\":\"(result == 0) == (m[3] > 1e-6) and (result == 180) == (m[3] < -1e-6)\"},{\"text\":\"When m[3] is practically zero, the result is 90 if m[1] is positive and 270 otherwise.\",\"condition\":\"not (-1e-6 <= m[3] <= 1e-6) or result == (90 if m[1] > 0 else 270)\"}],\"raises\":[\"IndexError: when the matrix has fewer than four numbers\"],\"effects\":[]},{\"function\":\"crlf_space_check\",\"purpose\":\"During PDF text extraction, decide from how far the text position moved whether to insert a line break or a space, and return the updated pending text, output and previous matrices.\",\"needs\":[{\"text\":\"The current and previous transformation and text matrices each have six numbers.\",\"condition\":\"all(len(x) == 6 for x in (*cmtm_prev, *cmtm_matrix))\"}],\"outcomes\":[{\"text\":\"Either the output is unchanged and the pending text is kept, possibly with one space added, or the pending text plus a newline is moved to the output (the pending text is then emptied, unless the visitor callback raised).\",\"condition\":\"(result[1] == output and result[0] in (text, text + ' ')) or (result[1] == output + text + '\\\\n' and result[0] in ('', text))\"},{\"text\":\"The last two results are copies of the current transformation matrix and text matrix, to use as the previous ones next time.\",\"condition\":\"result[2] == cmtm_matrix[0] and result[3] == cmtm_matrix[1] and result[2] is not cmtm_matrix[0] and result[3] is not cmtm_matrix[1]\"},{\"text\":\"A normal return means the current text orientation is one of the accepted orientations.\",\"condition\":\"orient(mult(cmtm_matrix[1], cmtm_matrix[0])) in orientations\"}],\"raises\":[\"OrientationNotFoundError: when the current text orientation is not in orientations\",\"IndexError: when a matrix has too few numbers\"],\"effects\":[]},{\"function\":\"get_text_operands\",\"purpose\":\"Decode the operand of a PDF text-showing operator into a Unicode string using the font's encoding, skipping text whose rotation is not wanted.\",\"needs\":[{\"text\":\"The transformation and text matrices have six numbers each.\",\"condition\":\"len(cm_matrix) >= 6 and len(tm_matrix) >= 6\"}],\"outcomes\":[{\"text\":\"With no operands or an orientation that is not wanted, the result is an empty string and False.\",\"condition\":\"(len(operands) > 0 and orient(mult(tm_matrix, cm_matrix)) in orientations) or result == ('', False)\"},{\"text\":\"The flag is True exactly when a wanted first operand is already a string, and that string is then returned without decoding.\",\"condition\":\"result[1] == (orient(mult(tm_matrix, cm_matrix)) in orientations and len(operands) > 0 and isinstance(operands[0], str)) and (not result[1] or result[0] == operands[0])\"},{\"text\":\"A wanted byte operand under a dictionary encoding is mapped byte by byte through it, decoding bytes it lacks directly.\",\"condition\":\"len(operands) == 0 or orient(mult(tm_matrix, cm_matrix)) not in orientations or isinstance(operands[0], str) or isinstance(font.encoding, str) or result[0] == ''.join([font.encoding[x] if x in font.encoding else bytes((x,)).decode() for x in operands[0]])\"}],\"raises\":[\"UnicodeDecodeError: when the bytes cannot be decoded by the fallback codec, or a byte missing from a dictionary encoding is not valid UTF-8 on its own\"],\"effects\":[]},{\"function\":\"get_display_str\",\"purpose\":\"Add decoded characters to the pending extracted text in display order, handling right-to-left scripts such as Hebrew and Arabic, and measure their total width.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned width is the sum of the font widths of the characters after applying the font's character map, using the space width for spaces.\",\"condition\":\"math.isclose(result[2], sum(font.space_width if c == ' ' else font.text_width(c) for c in [font.character_map.get(x, x) for x in text_operands]), abs_tol=1e-6)\"},{\"text\":\"The returned right-to-left flag follows the last character with a definite direction; if all are neutral, the incoming direction is kept.\",\"condition\":\"result[1] == next((0x0590 <= c <= 0x08FF or 0xFB1D <= c <= 0xFDFF or 0xFE70 <= c <= 0xFEFF or CUSTOM_RTL_MIN <= c <= CUSTOM_RTL_MAX for c in (ord(s) if len(s) == 1 else 1 for s in (font.character_map.get(ch, ch) for ch in reversed(text_operands))) if not (c <= 0x2F or 0x3A <= c <= 0x40 or 0x2000 <= c <= 0x206F or 0x20A0 <= c <= 0x21FF or c in CUSTOM_RTL_SPECIAL_CHARS)), rtl_dir)\"},{\"text\":\"The last mapped character is part of the returned text; text before a direction change is handed to the visitor callback and dropped from it.\",\"condition\":\"not text_operands or font.character_map.get(text_operands[-1], text_operands[-1]) in result[0]\"}],\"raises\":[\"Exception: whatever the visitor_text callback raises when the writing direction changes\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "set_custom_rtl",
+     "purpose": "Configure, for the whole module, which extra character codes are treated as right-to-left and which special characters keep the current writing direction during text extraction, and get the settings now in force.",
+     "needs": [
+      {
+       "text": "A string given as the lower bound is exactly one character.",
+       "condition": "not isinstance(_min, str) or len(_min) == 1"
+      },
+      {
+       "text": "A string given as the upper bound is exactly one character.",
+       "condition": "not isinstance(_max, str) or len(_max) == 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned tuple is the current module-wide setting: lower bound, upper bound and special character codes.",
+       "condition": "result == (CUSTOM_RTL_MIN, CUSTOM_RTL_MAX, CUSTOM_RTL_SPECIAL_CHARS)"
+      },
+      {
+       "text": "Each bound that was given is stored as a code point (a string is converted with ord); a bound left as None is unchanged.",
+       "condition": "(_min is None or result[0] == (ord(_min) if isinstance(_min, str) else _min)) and (_max is None or result[1] == (ord(_max) if isinstance(_max, str) else _max))"
+      },
+      {
+       "text": "Given special characters replace the old list (a string becomes its code points; a list is stored as is); None leaves it unchanged.",
+       "condition": "specials is None or result[2] == ([ord(c) for c in specials] if isinstance(specials, str) else specials)"
+      }
+     ],
+     "raises": [
+      "TypeError: when a string bound is not exactly one character"
+     ],
+     "effects": []
+    },
+    {
+     "function": "mult",
+     "purpose": "Multiply (compose) two 2D affine transformation matrices given in PDF six-number form [a, b, c, d, e, f].",
+     "needs": [
+      {
+       "text": "Both matrices have at least six numbers.",
+       "condition": "len(m) >= 6 and len(n) >= 6"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The first four numbers are the 2x2 product of the linear part of m with that of n (m applied first).",
+       "condition": "result[:4] == [m[0] * n[0] + m[1] * n[2], m[0] * n[1] + m[1] * n[3], m[2] * n[0] + m[3] * n[2], m[2] * n[1] + m[3] * n[3]]"
+      },
+      {
+       "text": "The last two numbers are the translation of m transformed by n, plus the translation of n.",
+       "condition": "len(result) == 6 and result[4:] == [m[4] * n[0] + m[5] * n[2] + n[4], m[4] * n[1] + m[5] * n[3] + n[5]]"
+      }
+     ],
+     "raises": [
+      "IndexError: when either matrix has fewer than six numbers"
+     ],
+     "effects": []
+    },
+    {
+     "function": "orient",
+     "purpose": "Determine the text rotation angle (0, 90, 180 or 270 degrees) from a transformation matrix.",
+     "needs": [
+      {
+       "text": "The matrix has at least four numbers.",
+       "condition": "len(m) >= 4"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is 0 when the vertical scale m[3] is clearly positive, and 180 when it is clearly negative (beyond 1e-6).",
+       "condition": "(result == 0) == (m[3] > 1e-6) and (result == 180) == (m[3] < -1e-6)"
+      },
+      {
+       "text": "When m[3] is practically zero, the result is 90 if m[1] is positive and 270 otherwise.",
+       "condition": "not (-1e-6 <= m[3] <= 1e-6) or result == (90 if m[1] > 0 else 270)"
+      }
+     ],
+     "raises": [
+      "IndexError: when the matrix has fewer than four numbers"
+     ],
+     "effects": []
+    },
+    {
+     "function": "crlf_space_check",
+     "purpose": "During PDF text extraction, decide from how far the text position moved whether to insert a line break or a space, and return the updated pending text, output and previous matrices.",
+     "needs": [
+      {
+       "text": "The current and previous transformation and text matrices each have six numbers.",
+       "condition": "all(len(x) == 6 for x in (*cmtm_prev, *cmtm_matrix))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Either the output is unchanged and the pending text is kept, possibly with one space added, or the pending text plus a newline is moved to the output (the pending text is then emptied, unless the visitor callback raised).",
+       "condition": "(result[1] == output and result[0] in (text, text + ' ')) or (result[1] == output + text + '\\n' and result[0] in ('', text))"
+      },
+      {
+       "text": "The last two results are copies of the current transformation matrix and text matrix, to use as the previous ones next time.",
+       "condition": "result[2] == cmtm_matrix[0] and result[3] == cmtm_matrix[1] and result[2] is not cmtm_matrix[0] and result[3] is not cmtm_matrix[1]"
+      },
+      {
+       "text": "A normal return means the current text orientation is one of the accepted orientations.",
+       "condition": "orient(mult(cmtm_matrix[1], cmtm_matrix[0])) in orientations"
+      }
+     ],
+     "raises": [
+      "OrientationNotFoundError: when the current text orientation is not in orientations",
+      "IndexError: when a matrix has too few numbers"
+     ],
+     "effects": []
+    },
+    {
+     "function": "get_text_operands",
+     "purpose": "Decode the operand of a PDF text-showing operator into a Unicode string using the font's encoding, skipping text whose rotation is not wanted.",
+     "needs": [
+      {
+       "text": "The transformation and text matrices have six numbers each.",
+       "condition": "len(cm_matrix) >= 6 and len(tm_matrix) >= 6"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "With no operands or an orientation that is not wanted, the result is an empty string and False.",
+       "condition": "(len(operands) > 0 and orient(mult(tm_matrix, cm_matrix)) in orientations) or result == ('', False)"
+      },
+      {
+       "text": "The flag is True exactly when a wanted first operand is already a string, and that string is then returned without decoding.",
+       "condition": "result[1] == (orient(mult(tm_matrix, cm_matrix)) in orientations and len(operands) > 0 and isinstance(operands[0], str)) and (not result[1] or result[0] == operands[0])"
+      },
+      {
+       "text": "A wanted byte operand under a dictionary encoding is mapped byte by byte through it, decoding bytes it lacks directly.",
+       "condition": "len(operands) == 0 or orient(mult(tm_matrix, cm_matrix)) not in orientations or isinstance(operands[0], str) or isinstance(font.encoding, str) or result[0] == ''.join([font.encoding[x] if x in font.encoding else bytes((x,)).decode() for x in operands[0]])"
+      }
+     ],
+     "raises": [
+      "UnicodeDecodeError: when the bytes cannot be decoded by the fallback codec, or a byte missing from a dictionary encoding is not valid UTF-8 on its own"
+     ],
+     "effects": []
+    },
+    {
+     "function": "get_display_str",
+     "purpose": "Add decoded characters to the pending extracted text in display order, handling right-to-left scripts such as Hebrew and Arabic, and measure their total width.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned width is the sum of the font widths of the characters after applying the font's character map, using the space width for spaces.",
+       "condition": "math.isclose(result[2], sum(font.space_width if c == ' ' else font.text_width(c) for c in [font.character_map.get(x, x) for x in text_operands]), abs_tol=1e-6)"
+      },
+      {
+       "text": "The returned right-to-left flag follows the last character with a definite direction; if all are neutral, the incoming direction is kept.",
+       "condition": "result[1] == next((0x0590 <= c <= 0x08FF or 0xFB1D <= c <= 0xFDFF or 0xFE70 <= c <= 0xFEFF or CUSTOM_RTL_MIN <= c <= CUSTOM_RTL_MAX for c in (ord(s) if len(s) == 1 else 1 for s in (font.character_map.get(ch, ch) for ch in reversed(text_operands))) if not (c <= 0x2F or 0x3A <= c <= 0x40 or 0x2000 <= c <= 0x206F or 0x20A0 <= c <= 0x21FF or c in CUSTOM_RTL_SPECIAL_CHARS)), rtl_dir)"
+      },
+      {
+       "text": "The last mapped character is part of the returned text; text before a direction change is handed to the visitor callback and dropped from it.",
+       "condition": "not text_operands or font.character_map.get(text_operands[-1], text_operands[-1]) in result[0]"
+      }
+     ],
+     "raises": [
+      "Exception: whatever the visitor_text callback raises when the writing direction changes"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "set_custom_rtl",
+      "purpose": "Configure, for the whole module, which extra character codes are treated as right-to-left and which special characters keep the current writing direction during text extraction, and get the settings now in force.",
+      "needs": [
+       {
+        "text": "A string given as the lower bound is exactly one character.",
+        "condition": "not isinstance(_min, str) or len(_min) == 1"
+       },
+       {
+        "text": "A string given as the upper bound is exactly one character.",
+        "condition": "not isinstance(_max, str) or len(_max) == 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned tuple is the current module-wide setting: lower bound, upper bound and special character codes.",
+        "condition": "result == (CUSTOM_RTL_MIN, CUSTOM_RTL_MAX, CUSTOM_RTL_SPECIAL_CHARS)"
+       },
+       {
+        "text": "Each bound that was given is stored as a code point (a string is converted with ord); a bound left as None is unchanged.",
+        "condition": "(_min is None or result[0] == (ord(_min) if isinstance(_min, str) else _min)) and (_max is None or result[1] == (ord(_max) if isinstance(_max, str) else _max))"
+       },
+       {
+        "text": "Given special characters replace the old list (a string becomes its code points; a list is stored as is); None leaves it unchanged.",
+        "condition": "specials is None or result[2] == ([ord(c) for c in specials] if isinstance(specials, str) else specials)"
+       }
+      ],
+      "raises": [
+       "TypeError: when a string bound is not exactly one character"
+      ],
+      "effects": []
+     },
+     {
+      "function": "mult",
+      "purpose": "Multiply (compose) two 2D affine transformation matrices given in PDF six-number form [a, b, c, d, e, f].",
+      "needs": [
+       {
+        "text": "Both matrices have at least six numbers.",
+        "condition": "len(m) >= 6 and len(n) >= 6"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The first four numbers are the 2x2 product of the linear part of m with that of n (m applied first).",
+        "condition": "result[:4] == [m[0] * n[0] + m[1] * n[2], m[0] * n[1] + m[1] * n[3], m[2] * n[0] + m[3] * n[2], m[2] * n[1] + m[3] * n[3]]"
+       },
+       {
+        "text": "The last two numbers are the translation of m transformed by n, plus the translation of n.",
+        "condition": "len(result) == 6 and result[4:] == [m[4] * n[0] + m[5] * n[2] + n[4], m[4] * n[1] + m[5] * n[3] + n[5]]"
+       }
+      ],
+      "raises": [
+       "IndexError: when either matrix has fewer than six numbers"
+      ],
+      "effects": []
+     },
+     {
+      "function": "orient",
+      "purpose": "Determine the text rotation angle (0, 90, 180 or 270 degrees) from a transformation matrix.",
+      "needs": [
+       {
+        "text": "The matrix has at least four numbers.",
+        "condition": "len(m) >= 4"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is 0 when the vertical scale m[3] is clearly positive, and 180 when it is clearly negative (beyond 1e-6).",
+        "condition": "(result == 0) == (m[3] > 1e-6) and (result == 180) == (m[3] < -1e-6)"
+       },
+       {
+        "text": "When m[3] is practically zero, the result is 90 if m[1] is positive and 270 otherwise.",
+        "condition": "not (-1e-6 <= m[3] <= 1e-6) or result == (90 if m[1] > 0 else 270)"
+       }
+      ],
+      "raises": [
+       "IndexError: when the matrix has fewer than four numbers"
+      ],
+      "effects": []
+     },
+     {
+      "function": "crlf_space_check",
+      "purpose": "During PDF text extraction, decide from how far the text position moved whether to insert a line break or a space, and return the updated pending text, output and previous matrices.",
+      "needs": [
+       {
+        "text": "The current and previous transformation and text matrices each have six numbers.",
+        "condition": "all(len(x) == 6 for x in (*cmtm_prev, *cmtm_matrix))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Either the output is unchanged and the pending text is kept, possibly with one space added, or the pending text plus a newline is moved to the output (the pending text is then emptied, unless the visitor callback raised).",
+        "condition": "(result[1] == output and result[0] in (text, text + ' ')) or (result[1] == output + text + '\\n' and result[0] in ('', text))"
+       },
+       {
+        "text": "The last two results are copies of the current transformation matrix and text matrix, to use as the previous ones next time.",
+        "condition": "result[2] == cmtm_matrix[0] and result[3] == cmtm_matrix[1] and result[2] is not cmtm_matrix[0] and result[3] is not cmtm_matrix[1]"
+       },
+       {
+        "text": "A normal return means the current text orientation is one of the accepted orientations.",
+        "condition": "orient(mult(cmtm_matrix[1], cmtm_matrix[0])) in orientations"
+       }
+      ],
+      "raises": [
+       "OrientationNotFoundError: when the current text orientation is not in orientations",
+       "IndexError: when a matrix has too few numbers"
+      ],
+      "effects": []
+     },
+     {
+      "function": "get_text_operands",
+      "purpose": "Decode the operand of a PDF text-showing operator into a Unicode string using the font's encoding, skipping text whose rotation is not wanted.",
+      "needs": [
+       {
+        "text": "The transformation and text matrices have six numbers each.",
+        "condition": "len(cm_matrix) >= 6 and len(tm_matrix) >= 6"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "With no operands or an orientation that is not wanted, the result is an empty string and False.",
+        "condition": "(len(operands) > 0 and orient(mult(tm_matrix, cm_matrix)) in orientations) or result == ('', False)"
+       },
+       {
+        "text": "The flag is True exactly when a wanted first operand is already a string, and that string is then returned without decoding.",
+        "condition": "result[1] == (orient(mult(tm_matrix, cm_matrix)) in orientations and len(operands) > 0 and isinstance(operands[0], str)) and (not result[1] or result[0] == operands[0])"
+       },
+       {
+        "text": "A wanted byte operand under a dictionary encoding is mapped byte by byte through it, decoding bytes it lacks directly.",
+        "condition": "len(operands) == 0 or orient(mult(tm_matrix, cm_matrix)) not in orientations or isinstance(operands[0], str) or isinstance(font.encoding, str) or result[0] == ''.join([font.encoding[x] if x in font.encoding else bytes((x,)).decode() for x in operands[0]])"
+       }
+      ],
+      "raises": [
+       "UnicodeDecodeError: when the bytes cannot be decoded by the fallback codec, or a byte missing from a dictionary encoding is not valid UTF-8 on its own"
+      ],
+      "effects": []
+     },
+     {
+      "function": "get_display_str",
+      "purpose": "Add decoded characters to the pending extracted text in display order, handling right-to-left scripts such as Hebrew and Arabic, and measure their total width.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned width is the sum of the font widths of the characters after applying the font's character map, using the space width for spaces.",
+        "condition": "math.isclose(result[2], sum(font.space_width if c == ' ' else font.text_width(c) for c in [font.character_map.get(x, x) for x in text_operands]), abs_tol=1e-6)"
+       },
+       {
+        "text": "The returned right-to-left flag follows the last character with a definite direction; if all are neutral, the incoming direction is kept.",
+        "condition": "result[1] == next((0x0590 <= c <= 0x08FF or 0xFB1D <= c <= 0xFDFF or 0xFE70 <= c <= 0xFEFF or CUSTOM_RTL_MIN <= c <= CUSTOM_RTL_MAX for c in (ord(s) if len(s) == 1 else 1 for s in (font.character_map.get(ch, ch) for ch in reversed(text_operands))) if not (c <= 0x2F or 0x3A <= c <= 0x40 or 0x2000 <= c <= 0x206F or 0x20A0 <= c <= 0x21FF or c in CUSTOM_RTL_SPECIAL_CHARS)), rtl_dir)"
+       },
+       {
+        "text": "The last mapped character is part of the returned text; text before a direction change is handed to the visitor callback and dropped from it.",
+        "condition": "not text_operands or font.character_map.get(text_operands[-1], text_operands[-1]) in result[0]"
+       }
+      ],
+      "raises": [
+       "Exception: whatever the visitor_text callback raises when the writing direction changes"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 36.5
+}

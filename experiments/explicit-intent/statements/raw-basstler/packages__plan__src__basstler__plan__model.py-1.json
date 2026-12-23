@@ -1,0 +1,772 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 37820,
+  "duration_api_ms": 37756,
+  "total_cost_usd": 0.1215571,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 13630,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6675,
+   "output_tokens_details": {
+    "thinking_tokens": 2357
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 13630,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6675,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 13630,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13630
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PlanItem.identifier\",\"purpose\":\"Gets the id of a plan item as text, falling back to its git branch name when the item has no id.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the entry's `id` as a string, or its `branch` (stringified) when there is no `id` key; with neither it is the text 'None'.\",\"condition\":\"result == str(self.content.get(ManifestKey.IDENTIFIER.key, self.content.get(ManifestKey.BRANCH.key)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanItem.status\",\"purpose\":\"Gets a plan item's planning status (not started, in progress, blocked, deferred or done) as an ItemStatus, also accepting the old underscore spellings.\",\"needs\":[{\"text\":\"The item's entry has a `status` key.\",\"condition\":\"ManifestKey.STATUS.key in self.content\"},{\"text\":\"The `status` value is an accepted spelling of a status.\",\"condition\":\"self.content.get(ManifestKey.STATUS.key) in ItemStatus.accepted_spellings()\"}],\"outcomes\":[{\"text\":\"The result is the ItemStatus member spelled by the entry's `status`, whether written with spaces or underscores.\",\"condition\":\"result is ItemStatus(self.content[ManifestKey.STATUS.key])\"}],\"raises\":[\"KeyError: when the entry has no `status` key\",\"ValueError: when the `status` text spells no known status\"],\"effects\":[]},{\"function\":\"PlanItem.branch\",\"purpose\":\"Gets the git branch a plan item's work happens on, if it has one yet.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the entry's `branch` value, or None when the key is absent.\",\"condition\":\"result == self.content.get(ManifestKey.BRANCH.key)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanItem.session\",\"purpose\":\"Gets the session recorded as doing a plan item's work, if any.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the entry's `session` value, or None when the key is absent.\",\"condition\":\"result == self.content.get(ManifestKey.SESSION.key)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanItem.pull_request_number\",\"purpose\":\"Gets the number of the GitHub pull request for a plan item, if it has one yet.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the entry's `pull_request_number` value, or None when the key is absent.\",\"condition\":\"result == self.content.get(ManifestKey.PULL_REQUEST_NUMBER.key)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanItem.notes\",\"purpose\":\"Gets a plan item's freeform notes as a single line of text with line wrapping and extra whitespace removed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the entry's `notes` with every run of whitespace, including newlines, collapsed to one space and the ends trimmed; it is empty when there are no notes.\",\"condition\":\"result == ' '.join(str(self.content.get(ManifestKey.NOTES.key) or '').split())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanItem.blockers\",\"purpose\":\"Lists the reasons a plan item is stuck, each as a single unwrapped line.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds the entry's `blockers` in order, each converted to a string with whitespace runs collapsed to one space; it is empty when there are none.\",\"condition\":\"result == [' '.join(str(blocker).split()) for blocker in self.content.get(ManifestKey.BLOCKERS.key) or []]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanItem.dependencies\",\"purpose\":\"Lists the ids of the other items in the same plan that this item depends on (is stacked on).\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the entry's `depends_on` list in order with each id as a string, empty when there is none.\",\"condition\":\"result == list(map(str, self.content.get(ManifestKey.DEPENDS_ON.key) or []))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanItem.external_dependencies\",\"purpose\":\"Gets the recorded details of work from other plans that this item was stacked on.\",\"needs\":[{\"text\":\"Every `external_dependencies` entry is a mapping that ExternalDependency can read: all required fields, no unknown ones and a known status.\",\"condition\":\"all(map(ExternalDependency.is_readable, self.content.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []))\"}],\"outcomes\":[{\"text\":\"The result has one ExternalDependency parsed from each `external_dependencies` entry, in order, and is empty when there are none.\",\"condition\":\"result == list(map(ExternalDependency.from_content, self.content.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []))\"}],\"raises\":[\"KeyError: when an entry has no `status`\",\"ValueError: when an entry's status is unknown\",\"TypeError: when an entry lacks a required field or has an unknown one\"],\"effects\":[]},{\"function\":\"PlanItem.with_dependencies_made_external\",\"purpose\":\"Gives a copy of a plan item in which dependencies on items that are no longer in the same plan are turned into external dependency records.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned item no longer depends on any id that is a key of `external`, and keeps all its other dependencies.\",\"condition\":\"set(result.dependencies) == set(self.dependencies) - set(external)\"},{\"text\":\"The returned item's external dependencies are the existing ones followed by the `external` record of each moved dependency, in dependency order.\",\"condition\":\"result.external_dependencies == self.external_dependencies + list(map(external.get, filter(external.__contains__, self.dependencies)))\"},{\"text\":\"The very same item is returned exactly when none of its dependencies is a key of `external`.\",\"condition\":\"(result is self) == set(external).isdisjoint(self.dependencies)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanItem.without_dependencies\",\"purpose\":\"Gives a copy of a plan item that no longer depends on the given item ids.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned item's dependencies are the original ones, in order, minus those in `identifiers`.\",\"condition\":\"result.dependencies == list(filter(set(self.dependencies).difference(identifiers).__contains__, self.dependencies))\"},{\"text\":\"Every entry key other than `depends_on` is unchanged.\",\"condition\":\"{**result.content, ManifestKey.DEPENDS_ON.key: None} == {**self.content, ManifestKey.DEPENDS_ON.key: None}\"},{\"text\":\"The very same item is returned exactly when it depends on none of `identifiers`.\",\"condition\":\"(result is self) == set(identifiers).isdisjoint(self.dependencies)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanManifest.from_file\",\"purpose\":\"Loads a plan manifest from a plan.yaml file on disk.\",\"needs\":[{\"text\":\"`path` is an existing file.\",\"condition\":\"Path(path).is_file()\"}],\"outcomes\":[{\"text\":\"The manifest's content is the parsed YAML of the file at `path`, or an empty mapping when the file holds no data.\",\"condition\":\"result.content == (yaml.safe_load(TextFile(path).read()) or {})\"}],\"raises\":[\"OSError: when the file cannot be read\",\"yaml.YAMLError: when the file is not valid YAML\"],\"effects\":[\"reads files\"]},{\"function\":\"PlanManifest.from_yaml\",\"purpose\":\"Parses the YAML text of a plan.yaml into a plan manifest object.\",\"needs\":[],\"outcomes\":[{\"text\":\"The manifest's content is the parsed YAML of `text`, or an empty mapping when the text holds no data.\",\"condition\":\"result.content == (yaml.safe_load(text) or {})\"}],\"raises\":[\"yaml.YAMLError: when the text is not valid YAML\"],\"effects\":[]},{\"function\":\"PlanManifest.text\",\"purpose\":\"Serialises a plan manifest back to YAML text, keeping its keys in their existing order.\",\"needs\":[],\"outcomes\":[{\"text\":\"Parsing the result as YAML gives back the manifest's content.\",\"condition\":\"yaml.safe_load(result) == self.content\"},{\"text\":\"The top-level keys appear in the same order as in the content, not sorted.\",\"condition\":\"list(yaml.safe_load(result)) == list(self.content)\"}],\"raises\":[\"yaml.representer.RepresenterError: when the content holds a value the safe YAML dumper cannot represent\"],\"effects\":[]},{\"function\":\"PlanManifest.write\",\"purpose\":\"Saves a plan manifest to a file as YAML.\",\"needs\":[],\"outcomes\":[{\"text\":\"The file at `path` holds exactly the manifest's YAML text.\",\"condition\":\"TextFile(path).read() == self.text\"}],\"raises\":[\"OSError: when the file cannot be written\",\"yaml.representer.RepresenterError: when the content holds a value the safe YAML dumper cannot represent\"],\"effects\":[\"writes files\"]},{\"function\":\"PlanManifest.identifier\",\"purpose\":\"Gets the id of the plan as text.\",\"needs\":[{\"text\":\"The manifest has an `id` key.\",\"condition\":\"ManifestKey.IDENTIFIER.key in self.content\"}],\"outcomes\":[{\"text\":\"The result is the manifest's `id` converted to a string.\",\"condition\":\"result == str(self.content[ManifestKey.IDENTIFIER.key])\"}],\"raises\":[\"KeyError: when the manifest has no `id`\"],\"effects\":[]},{\"function\":\"PlanManifest.default_repository\",\"purpose\":\"Gets the GitHub repository that a plan's items use unless they name their own.\",\"needs\":[{\"text\":\"The manifest has a `default_repository` key.\",\"condition\":\"ManifestKey.DEFAULT_REPOSITORY.key in self.content\"}],\"outcomes\":[{\"text\":\"The result is the Repository parsed from the manifest's `default_repository`.\",\"condition\":\"result == Repository.parse(self.content[ManifestKey.DEFAULT_REPOSITORY.key])\"}],\"raises\":[\"KeyError: when the manifest has no `default_repository`\"],\"effects\":[]},{\"function\":\"PlanManifest.repository_of\",\"purpose\":\"Finds which GitHub repository a given plan item's pull request belongs to.\",\"needs\":[{\"text\":\"The item names its own repository or the manifest has a default one.\",\"condition\":\"bool(item.content.get(ManifestKey.REPOSITORY.key)) or ManifestKey.DEFAULT_REPOSITORY.key in self.content\"}],\"outcomes\":[{\"text\":\"The result is the item's own `repository` when it is set and non-empty, otherwise the plan's default repository.\",\"condition\":\"result == (Repository.parse(item.content[ManifestKey.REPOSITORY.key]) if item.content.get(ManifestKey.REPOSITORY.key) else self.default_repository)\"}],\"raises\":[\"KeyError: when the item names no repository and the manifest has no `default_repository`\"],\"effects\":[]},{\"function\":\"PlanManifest.repositories\",\"purpose\":\"Lists every distinct GitHub repository that a plan's pull requests are on.\",\"needs\":[{\"text\":\"The manifest has a `default_repository` key.\",\"condition\":\"ManifestKey.DEFAULT_REPOSITORY.key in self.content\"}],\"outcomes\":[{\"text\":\"The first entry is the plan's default repository, even if no item uses it.\",\"condition\":\"result[0] == self.default_repository\"},{\"text\":\"The result contains exactly the default repository and the repository of each item.\",\"condition\":\"set(result) == {self.default_repository, *map(self.repository_of, self.items)}\"},{\"text\":\"No repository is listed twice.\",\"condition\":\"len(result) == len(set(result))\"}],\"raises\":[\"KeyError: when the manifest has no `default_repository`\"],\"effects\":[]},{\"function\":\"PlanManifest.description\",\"purpose\":\"Gets the plan's description of what it is for, as a single unwrapped line.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the manifest's `description` with whitespace runs collapsed to one space and the ends trimmed, empty when there is none.\",\"condition\":\"result == ' '.join(str(self.content.get(ManifestKey.DESCRIPTION.key) or '').split())\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PlanItem.identifier",
+     "purpose": "Gets the id of a plan item as text, falling back to its git branch name when the item has no id.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the entry's `id` as a string, or its `branch` (stringified) when there is no `id` key; with neither it is the text 'None'.",
+       "condition": "result == str(self.content.get(ManifestKey.IDENTIFIER.key, self.content.get(ManifestKey.BRANCH.key)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanItem.status",
+     "purpose": "Gets a plan item's planning status (not started, in progress, blocked, deferred or done) as an ItemStatus, also accepting the old underscore spellings.",
+     "needs": [
+      {
+       "text": "The item's entry has a `status` key.",
+       "condition": "ManifestKey.STATUS.key in self.content"
+      },
+      {
+       "text": "The `status` value is an accepted spelling of a status.",
+       "condition": "self.content.get(ManifestKey.STATUS.key) in ItemStatus.accepted_spellings()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the ItemStatus member spelled by the entry's `status`, whether written with spaces or underscores.",
+       "condition": "result is ItemStatus(self.content[ManifestKey.STATUS.key])"
+      }
+     ],
+     "raises": [
+      "KeyError: when the entry has no `status` key",
+      "ValueError: when the `status` text spells no known status"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanItem.branch",
+     "purpose": "Gets the git branch a plan item's work happens on, if it has one yet.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the entry's `branch` value, or None when the key is absent.",
+       "condition": "result == self.content.get(ManifestKey.BRANCH.key)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanItem.session",
+     "purpose": "Gets the session recorded as doing a plan item's work, if any.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the entry's `session` value, or None when the key is absent.",
+       "condition": "result == self.content.get(ManifestKey.SESSION.key)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanItem.pull_request_number",
+     "purpose": "Gets the number of the GitHub pull request for a plan item, if it has one yet.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the entry's `pull_request_number` value, or None when the key is absent.",
+       "condition": "result == self.content.get(ManifestKey.PULL_REQUEST_NUMBER.key)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanItem.notes",
+     "purpose": "Gets a plan item's freeform notes as a single line of text with line wrapping and extra whitespace removed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the entry's `notes` with every run of whitespace, including newlines, collapsed to one space and the ends trimmed; it is empty when there are no notes.",
+       "condition": "result == ' '.join(str(self.content.get(ManifestKey.NOTES.key) or '').split())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanItem.blockers",
+     "purpose": "Lists the reasons a plan item is stuck, each as a single unwrapped line.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds the entry's `blockers` in order, each converted to a string with whitespace runs collapsed to one space; it is empty when there are none.",
+       "condition": "result == [' '.join(str(blocker).split()) for blocker in self.content.get(ManifestKey.BLOCKERS.key) or []]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanItem.dependencies",
+     "purpose": "Lists the ids of the other items in the same plan that this item depends on (is stacked on).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the entry's `depends_on` list in order with each id as a string, empty when there is none.",
+       "condition": "result == list(map(str, self.content.get(ManifestKey.DEPENDS_ON.key) or []))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanItem.external_dependencies",
+     "purpose": "Gets the recorded details of work from other plans that this item was stacked on.",
+     "needs": [
+      {
+       "text": "Every `external_dependencies` entry is a mapping that ExternalDependency can read: all required fields, no unknown ones and a known status.",
+       "condition": "all(map(ExternalDependency.is_readable, self.content.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result has one ExternalDependency parsed from each `external_dependencies` entry, in order, and is empty when there are none.",
+       "condition": "result == list(map(ExternalDependency.from_content, self.content.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []))"
+      }
+     ],
+     "raises": [
+      "KeyError: when an entry has no `status`",
+      "ValueError: when an entry's status is unknown",
+      "TypeError: when an entry lacks a required field or has an unknown one"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanItem.with_dependencies_made_external",
+     "purpose": "Gives a copy of a plan item in which dependencies on items that are no longer in the same plan are turned into external dependency records.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned item no longer depends on any id that is a key of `external`, and keeps all its other dependencies.",
+       "condition": "set(result.dependencies) == set(self.dependencies) - set(external)"
+      },
+      {
+       "text": "The returned item's external dependencies are the existing ones followed by the `external` record of each moved dependency, in dependency order.",
+       "condition": "result.external_dependencies == self.external_dependencies + list(map(external.get, filter(external.__contains__, self.dependencies)))"
+      },
+      {
+       "text": "The very same item is returned exactly when none of its dependencies is a key of `external`.",
+       "condition": "(result is self) == set(external).isdisjoint(self.dependencies)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanItem.without_dependencies",
+     "purpose": "Gives a copy of a plan item that no longer depends on the given item ids.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned item's dependencies are the original ones, in order, minus those in `identifiers`.",
+       "condition": "result.dependencies == list(filter(set(self.dependencies).difference(identifiers).__contains__, self.dependencies))"
+      },
+      {
+       "text": "Every entry key other than `depends_on` is unchanged.",
+       "condition": "{**result.content, ManifestKey.DEPENDS_ON.key: None} == {**self.content, ManifestKey.DEPENDS_ON.key: None}"
+      },
+      {
+       "text": "The very same item is returned exactly when it depends on none of `identifiers`.",
+       "condition": "(result is self) == set(identifiers).isdisjoint(self.dependencies)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.from_file",
+     "purpose": "Loads a plan manifest from a plan.yaml file on disk.",
+     "needs": [
+      {
+       "text": "`path` is an existing file.",
+       "condition": "Path(path).is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The manifest's content is the parsed YAML of the file at `path`, or an empty mapping when the file holds no data.",
+       "condition": "result.content == (yaml.safe_load(TextFile(path).read()) or {})"
+      }
+     ],
+     "raises": [
+      "OSError: when the file cannot be read",
+      "yaml.YAMLError: when the file is not valid YAML"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanManifest.from_yaml",
+     "purpose": "Parses the YAML text of a plan.yaml into a plan manifest object.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The manifest's content is the parsed YAML of `text`, or an empty mapping when the text holds no data.",
+       "condition": "result.content == (yaml.safe_load(text) or {})"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when the text is not valid YAML"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.text",
+     "purpose": "Serialises a plan manifest back to YAML text, keeping its keys in their existing order.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Parsing the result as YAML gives back the manifest's content.",
+       "condition": "yaml.safe_load(result) == self.content"
+      },
+      {
+       "text": "The top-level keys appear in the same order as in the content, not sorted.",
+       "condition": "list(yaml.safe_load(result)) == list(self.content)"
+      }
+     ],
+     "raises": [
+      "yaml.representer.RepresenterError: when the content holds a value the safe YAML dumper cannot represent"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.write",
+     "purpose": "Saves a plan manifest to a file as YAML.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The file at `path` holds exactly the manifest's YAML text.",
+       "condition": "TextFile(path).read() == self.text"
+      }
+     ],
+     "raises": [
+      "OSError: when the file cannot be written",
+      "yaml.representer.RepresenterError: when the content holds a value the safe YAML dumper cannot represent"
+     ],
+     "effects": [
+      "writes files"
+     ]
+    },
+    {
+     "function": "PlanManifest.identifier",
+     "purpose": "Gets the id of the plan as text.",
+     "needs": [
+      {
+       "text": "The manifest has an `id` key.",
+       "condition": "ManifestKey.IDENTIFIER.key in self.content"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the manifest's `id` converted to a string.",
+       "condition": "result == str(self.content[ManifestKey.IDENTIFIER.key])"
+      }
+     ],
+     "raises": [
+      "KeyError: when the manifest has no `id`"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.default_repository",
+     "purpose": "Gets the GitHub repository that a plan's items use unless they name their own.",
+     "needs": [
+      {
+       "text": "The manifest has a `default_repository` key.",
+       "condition": "ManifestKey.DEFAULT_REPOSITORY.key in self.content"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the Repository parsed from the manifest's `default_repository`.",
+       "condition": "result == Repository.parse(self.content[ManifestKey.DEFAULT_REPOSITORY.key])"
+      }
+     ],
+     "raises": [
+      "KeyError: when the manifest has no `default_repository`"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.repository_of",
+     "purpose": "Finds which GitHub repository a given plan item's pull request belongs to.",
+     "needs": [
+      {
+       "text": "The item names its own repository or the manifest has a default one.",
+       "condition": "bool(item.content.get(ManifestKey.REPOSITORY.key)) or ManifestKey.DEFAULT_REPOSITORY.key in self.content"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the item's own `repository` when it is set and non-empty, otherwise the plan's default repository.",
+       "condition": "result == (Repository.parse(item.content[ManifestKey.REPOSITORY.key]) if item.content.get(ManifestKey.REPOSITORY.key) else self.default_repository)"
+      }
+     ],
+     "raises": [
+      "KeyError: when the item names no repository and the manifest has no `default_repository`"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.repositories",
+     "purpose": "Lists every distinct GitHub repository that a plan's pull requests are on.",
+     "needs": [
+      {
+       "text": "The manifest has a `default_repository` key.",
+       "condition": "ManifestKey.DEFAULT_REPOSITORY.key in self.content"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The first entry is the plan's default repository, even if no item uses it.",
+       "condition": "result[0] == self.default_repository"
+      },
+      {
+       "text": "The result contains exactly the default repository and the repository of each item.",
+       "condition": "set(result) == {self.default_repository, *map(self.repository_of, self.items)}"
+      },
+      {
+       "text": "No repository is listed twice.",
+       "condition": "len(result) == len(set(result))"
+      }
+     ],
+     "raises": [
+      "KeyError: when the manifest has no `default_repository`"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.description",
+     "purpose": "Gets the plan's description of what it is for, as a single unwrapped line.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the manifest's `description` with whitespace runs collapsed to one space and the ends trimmed, empty when there is none.",
+       "condition": "result == ' '.join(str(self.content.get(ManifestKey.DESCRIPTION.key) or '').split())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PlanItem.identifier",
+      "purpose": "Gets the id of a plan item as text, falling back to its git branch name when the item has no id.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the entry's `id` as a string, or its `branch` (stringified) when there is no `id` key; with neither it is the text 'None'.",
+        "condition": "result == str(self.content.get(ManifestKey.IDENTIFIER.key, self.content.get(ManifestKey.BRANCH.key)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanItem.status",
+      "purpose": "Gets a plan item's planning status (not started, in progress, blocked, deferred or done) as an ItemStatus, also accepting the old underscore spellings.",
+      "needs": [
+       {
+        "text": "The item's entry has a `status` key.",
+        "condition": "ManifestKey.STATUS.key in self.content"
+       },
+       {
+        "text": "The `status` value is an accepted spelling of a status.",
+        "condition": "self.content.get(ManifestKey.STATUS.key) in ItemStatus.accepted_spellings()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the ItemStatus member spelled by the entry's `status`, whether written with spaces or underscores.",
+        "condition": "result is ItemStatus(self.content[ManifestKey.STATUS.key])"
+       }
+      ],
+      "raises": [
+       "KeyError: when the entry has no `status` key",
+       "ValueError: when the `status` text spells no known status"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanItem.branch",
+      "purpose": "Gets the git branch a plan item's work happens on, if it has one yet.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the entry's `branch` value, or None when the key is absent.",
+        "condition": "result == self.content.get(ManifestKey.BRANCH.key)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanItem.session",
+      "purpose": "Gets the session recorded as doing a plan item's work, if any.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the entry's `session` value, or None when the key is absent.",
+        "condition": "result == self.content.get(ManifestKey.SESSION.key)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanItem.pull_request_number",
+      "purpose": "Gets the number of the GitHub pull request for a plan item, if it has one yet.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the entry's `pull_request_number` value, or None when the key is absent.",
+        "condition": "result == self.content.get(ManifestKey.PULL_REQUEST_NUMBER.key)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanItem.notes",
+      "purpose": "Gets a plan item's freeform notes as a single line of text with line wrapping and extra whitespace removed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the entry's `notes` with every run of whitespace, including newlines, collapsed to one space and the ends trimmed; it is empty when there are no notes.",
+        "condition": "result == ' '.join(str(self.content.get(ManifestKey.NOTES.key) or '').split())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanItem.blockers",
+      "purpose": "Lists the reasons a plan item is stuck, each as a single unwrapped line.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds the entry's `blockers` in order, each converted to a string with whitespace runs collapsed to one space; it is empty when there are none.",
+        "condition": "result == [' '.join(str(blocker).split()) for blocker in self.content.get(ManifestKey.BLOCKERS.key) or []]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanItem.dependencies",
+      "purpose": "Lists the ids of the other items in the same plan that this item depends on (is stacked on).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the entry's `depends_on` list in order with each id as a string, empty when there is none.",
+        "condition": "result == list(map(str, self.content.get(ManifestKey.DEPENDS_ON.key) or []))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanItem.external_dependencies",
+      "purpose": "Gets the recorded details of work from other plans that this item was stacked on.",
+      "needs": [
+       {
+        "text": "Every `external_dependencies` entry is a mapping that ExternalDependency can read: all required fields, no unknown ones and a known status.",
+        "condition": "all(map(ExternalDependency.is_readable, self.content.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result has one ExternalDependency parsed from each `external_dependencies` entry, in order, and is empty when there are none.",
+        "condition": "result == list(map(ExternalDependency.from_content, self.content.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []))"
+       }
+      ],
+      "raises": [
+       "KeyError: when an entry has no `status`",
+       "ValueError: when an entry's status is unknown",
+       "TypeError: when an entry lacks a required field or has an unknown one"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanItem.with_dependencies_made_external",
+      "purpose": "Gives a copy of a plan item in which dependencies on items that are no longer in the same plan are turned into external dependency records.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned item no longer depends on any id that is a key of `external`, and keeps all its other dependencies.",
+        "condition": "set(result.dependencies) == set(self.dependencies) - set(external)"
+       },
+       {
+        "text": "The returned item's external dependencies are the existing ones followed by the `external` record of each moved dependency, in dependency order.",
+        "condition": "result.external_dependencies == self.external_dependencies + list(map(external.get, filter(external.__contains__, self.dependencies)))"
+       },
+       {
+        "text": "The very same item is returned exactly when none of its dependencies is a key of `external`.",
+        "condition": "(result is self) == set(external).isdisjoint(self.dependencies)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanItem.without_dependencies",
+      "purpose": "Gives a copy of a plan item that no longer depends on the given item ids.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned item's dependencies are the original ones, in order, minus those in `identifiers`.",
+        "condition": "result.dependencies == list(filter(set(self.dependencies).difference(identifiers).__contains__, self.dependencies))"
+       },
+       {
+        "text": "Every entry key other than `depends_on` is unchanged.",
+        "condition": "{**result.content, ManifestKey.DEPENDS_ON.key: None} == {**self.content, ManifestKey.DEPENDS_ON.key: None}"
+       },
+       {
+        "text": "The very same item is returned exactly when it depends on none of `identifiers`.",
+        "condition": "(result is self) == set(identifiers).isdisjoint(self.dependencies)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.from_file",
+      "purpose": "Loads a plan manifest from a plan.yaml file on disk.",
+      "needs": [
+       {
+        "text": "`path` is an existing file.",
+        "condition": "Path(path).is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The manifest's content is the parsed YAML of the file at `path`, or an empty mapping when the file holds no data.",
+        "condition": "result.content == (yaml.safe_load(TextFile(path).read()) or {})"
+       }
+      ],
+      "raises": [
+       "OSError: when the file cannot be read",
+       "yaml.YAMLError: when the file is not valid YAML"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanManifest.from_yaml",
+      "purpose": "Parses the YAML text of a plan.yaml into a plan manifest object.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The manifest's content is the parsed YAML of `text`, or an empty mapping when the text holds no data.",
+        "condition": "result.content == (yaml.safe_load(text) or {})"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when the text is not valid YAML"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.text",
+      "purpose": "Serialises a plan manifest back to YAML text, keeping its keys in their existing order.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Parsing the result as YAML gives back the manifest's content.",
+        "condition": "yaml.safe_load(result) == self.content"
+       },
+       {
+        "text": "The top-level keys appear in the same order as in the content, not sorted.",
+        "condition": "list(yaml.safe_load(result)) == list(self.content)"
+       }
+      ],
+      "raises": [
+       "yaml.representer.RepresenterError: when the content holds a value the safe YAML dumper cannot represent"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.write",
+      "purpose": "Saves a plan manifest to a file as YAML.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The file at `path` holds exactly the manifest's YAML text.",
+        "condition": "TextFile(path).read() == self.text"
+       }
+      ],
+      "raises": [
+       "OSError: when the file cannot be written",
+       "yaml.representer.RepresenterError: when the content holds a value the safe YAML dumper cannot represent"
+      ],
+      "effects": [
+       "writes files"
+      ]
+     },
+     {
+      "function": "PlanManifest.identifier",
+      "purpose": "Gets the id of the plan as text.",
+      "needs": [
+       {
+        "text": "The manifest has an `id` key.",
+        "condition": "ManifestKey.IDENTIFIER.key in self.content"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the manifest's `id` converted to a string.",
+        "condition": "result == str(self.content[ManifestKey.IDENTIFIER.key])"
+       }
+      ],
+      "raises": [
+       "KeyError: when the manifest has no `id`"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.default_repository",
+      "purpose": "Gets the GitHub repository that a plan's items use unless they name their own.",
+      "needs": [
+       {
+        "text": "The manifest has a `default_repository` key.",
+        "condition": "ManifestKey.DEFAULT_REPOSITORY.key in self.content"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the Repository parsed from the manifest's `default_repository`.",
+        "condition": "result == Repository.parse(self.content[ManifestKey.DEFAULT_REPOSITORY.key])"
+       }
+      ],
+      "raises": [
+       "KeyError: when the manifest has no `default_repository`"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.repository_of",
+      "purpose": "Finds which GitHub repository a given plan item's pull request belongs to.",
+      "needs": [
+       {
+        "text": "The item names its own repository or the manifest has a default one.",
+        "condition": "bool(item.content.get(ManifestKey.REPOSITORY.key)) or ManifestKey.DEFAULT_REPOSITORY.key in self.content"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the item's own `repository` when it is set and non-empty, otherwise the plan's default repository.",
+        "condition": "result == (Repository.parse(item.content[ManifestKey.REPOSITORY.key]) if item.content.get(ManifestKey.REPOSITORY.key) else self.default_repository)"
+       }
+      ],
+      "raises": [
+       "KeyError: when the item names no repository and the manifest has no `default_repository`"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.repositories",
+      "purpose": "Lists every distinct GitHub repository that a plan's pull requests are on.",
+      "needs": [
+       {
+        "text": "The manifest has a `default_repository` key.",
+        "condition": "ManifestKey.DEFAULT_REPOSITORY.key in self.content"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The first entry is the plan's default repository, even if no item uses it.",
+        "condition": "result[0] == self.default_repository"
+       },
+       {
+        "text": "The result contains exactly the default repository and the repository of each item.",
+        "condition": "set(result) == {self.default_repository, *map(self.repository_of, self.items)}"
+       },
+       {
+        "text": "No repository is listed twice.",
+        "condition": "len(result) == len(set(result))"
+       }
+      ],
+      "raises": [
+       "KeyError: when the manifest has no `default_repository`"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.description",
+      "purpose": "Gets the plan's description of what it is for, as a single unwrapped line.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the manifest's `description` with whitespace runs collapsed to one space and the ends trimmed, empty when there is none.",
+        "condition": "result == ' '.join(str(self.content.get(ManifestKey.DESCRIPTION.key) or '').split())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 38.3
+}

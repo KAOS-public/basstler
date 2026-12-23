@@ -1,0 +1,368 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 20783,
+  "duration_api_ms": 20728,
+  "total_cost_usd": 0.052383099999999995,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4874,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3260,
+   "output_tokens_details": {
+    "thinking_tokens": 1547
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4874,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3260,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4874,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4874
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PersonalNotesLocation.resolve\",\"purpose\":\"Find out which remote, branch and file path hold a clone's personal notes, based on its git config and environment variables.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result's remote, branch and notes_path are the values the REMOTE, BRANCH and PATH personal-notes settings each resolve to for project_root and environment.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\"]},{\"function\":\"PersonalNotesBranch.candidate_remotes\",\"purpose\":\"List the git remotes to try, in order, when looking for the personal-notes branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The configured notes remote comes first in the list.\",\"condition\":\"result[0] == self.location.remote\"},{\"text\":\"The list holds at most one further remote, which differs from the configured one.\",\"condition\":\"len(result) in (1, 2) and len(set(result)) == len(result)\"},{\"text\":\"The second entry, when present, is the remote of the current branch's upstream.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"PersonalNotesBranch.fetch\",\"purpose\":\"Download the latest personal-notes branch from the first candidate remote that has it, and learn which remote that was.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned remote is the first of the configured remote and the current upstream's remote from which fetching the notes branch succeeded.\",\"condition\":\"\"},{\"text\":\"The local ref FetchedBranchReference.PERSONAL_NOTES is force-updated to that remote's notes branch, without switching the checkout.\",\"condition\":\"\"}],\"raises\":[\"NotesBranchMissingError: when fetching the branch fails from every candidate remote\"],\"effects\":[\"runs a program\",\"uses the network\",\"reads files\",\"writes files\"]},{\"function\":\"NotesEdit.apply\",\"purpose\":\"Make one change to the files in a checkout of the notes branch; this is the abstract method each kind of notes edit implements.\",\"needs\":[{\"text\":\"root is the root directory of a checkout of the latest notes branch.\",\"condition\":\"root.is_dir()\"}],\"outcomes\":[{\"text\":\"The implementing subclass's change has been made to the files under root, left for the caller to commit and push.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes files\"]},{\"function\":\"NotesFileChanges.apply\",\"purpose\":\"Create, overwrite or delete a set of files or directories under a notes checkout, without committing them.\",\"needs\":[{\"text\":\"root is the root directory of a checkout of the notes branch.\",\"condition\":\"root.is_dir()\"},{\"text\":\"No path given new content is an existing directory.\",\"condition\":\"all(not (root / path).is_dir() for path, content in self.changes.items() if content is not None)\"},{\"text\":\"No parent of a path given new content is a file.\",\"condition\":\"all(not (root / parent).is_file() for path, content in self.changes.items() if content is not None for parent in path.parents)\"}],\"outcomes\":[{\"text\":\"Each path mapped to text is a file under root holding that text, with missing parent directories created, unless a later change removes it.\",\"condition\":\"all((root / path).read_text(encoding='utf-8') == content for path, content in self.changes.items() if content is not None)\"},{\"text\":\"Each path mapped to None no longer exists under root, whether it was a file, a directory or already absent, unless a later change recreates it.\",\"condition\":\"all(not (root / path).exists() for path, content in self.changes.items() if content is None)\"}],\"raises\":[\"IsADirectoryError: when new content is given for a path that is a directory\",\"FileExistsError: when the immediate parent of a path to write is an existing file\",\"NotADirectoryError: when a higher ancestor of a path to write is a file\"],\"effects\":[\"writes files\"]},{\"function\":\"NotesBranchWriter.write\",\"purpose\":\"Apply an edit to the personal-notes branch, commit it and push it to the remote, retrying from a fresh fetch if the push is rejected, without touching the current checkout.\",\"needs\":[{\"text\":\"At least one push attempt is allowed; otherwise nothing is tried and the push is reported as rejected.\",\"condition\":\"self.push_attempts >= 1\"}],\"outcomes\":[{\"text\":\"A PUSHED result means the edit was committed with message, skipping commit hooks, and pushed to the notes branch on the remote it was fetched from.\",\"condition\":\"\"},{\"text\":\"An UNCHANGED result means applying the edit to the fetched branch produced no difference, so nothing was committed or pushed on that attempt.\",\"condition\":\"\"},{\"text\":\"The temporary worktree used for the edit is removed, and the session's checkout is not switched or modified by the writer itself.\",\"condition\":\"\"}],\"raises\":[\"NotesBranchMissingError: when no candidate remote's notes branch can be fetched\",\"NotesPushRejectedError: when the push fails on every one of push_attempts attempts\"],\"effects\":[\"runs a program\",\"uses the network\",\"reads files\",\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PersonalNotesLocation.resolve",
+     "purpose": "Find out which remote, branch and file path hold a clone's personal notes, based on its git config and environment variables.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result's remote, branch and notes_path are the values the REMOTE, BRANCH and PATH personal-notes settings each resolve to for project_root and environment.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "PersonalNotesBranch.candidate_remotes",
+     "purpose": "List the git remotes to try, in order, when looking for the personal-notes branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The configured notes remote comes first in the list.",
+       "condition": "result[0] == self.location.remote"
+      },
+      {
+       "text": "The list holds at most one further remote, which differs from the configured one.",
+       "condition": "len(result) in (1, 2) and len(set(result)) == len(result)"
+      },
+      {
+       "text": "The second entry, when present, is the remote of the current branch's upstream.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "PersonalNotesBranch.fetch",
+     "purpose": "Download the latest personal-notes branch from the first candidate remote that has it, and learn which remote that was.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned remote is the first of the configured remote and the current upstream's remote from which fetching the notes branch succeeded.",
+       "condition": ""
+      },
+      {
+       "text": "The local ref FetchedBranchReference.PERSONAL_NOTES is force-updated to that remote's notes branch, without switching the checkout.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "NotesBranchMissingError: when fetching the branch fails from every candidate remote"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "NotesEdit.apply",
+     "purpose": "Make one change to the files in a checkout of the notes branch; this is the abstract method each kind of notes edit implements.",
+     "needs": [
+      {
+       "text": "root is the root directory of a checkout of the latest notes branch.",
+       "condition": "root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The implementing subclass's change has been made to the files under root, left for the caller to commit and push.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes files"
+     ]
+    },
+    {
+     "function": "NotesFileChanges.apply",
+     "purpose": "Create, overwrite or delete a set of files or directories under a notes checkout, without committing them.",
+     "needs": [
+      {
+       "text": "root is the root directory of a checkout of the notes branch.",
+       "condition": "root.is_dir()"
+      },
+      {
+       "text": "No path given new content is an existing directory.",
+       "condition": "all(not (root / path).is_dir() for path, content in self.changes.items() if content is not None)"
+      },
+      {
+       "text": "No parent of a path given new content is a file.",
+       "condition": "all(not (root / parent).is_file() for path, content in self.changes.items() if content is not None for parent in path.parents)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Each path mapped to text is a file under root holding that text, with missing parent directories created, unless a later change removes it.",
+       "condition": "all((root / path).read_text(encoding='utf-8') == content for path, content in self.changes.items() if content is not None)"
+      },
+      {
+       "text": "Each path mapped to None no longer exists under root, whether it was a file, a directory or already absent, unless a later change recreates it.",
+       "condition": "all(not (root / path).exists() for path, content in self.changes.items() if content is None)"
+      }
+     ],
+     "raises": [
+      "IsADirectoryError: when new content is given for a path that is a directory",
+      "FileExistsError: when the immediate parent of a path to write is an existing file",
+      "NotADirectoryError: when a higher ancestor of a path to write is a file"
+     ],
+     "effects": [
+      "writes files"
+     ]
+    },
+    {
+     "function": "NotesBranchWriter.write",
+     "purpose": "Apply an edit to the personal-notes branch, commit it and push it to the remote, retrying from a fresh fetch if the push is rejected, without touching the current checkout.",
+     "needs": [
+      {
+       "text": "At least one push attempt is allowed; otherwise nothing is tried and the push is reported as rejected.",
+       "condition": "self.push_attempts >= 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A PUSHED result means the edit was committed with message, skipping commit hooks, and pushed to the notes branch on the remote it was fetched from.",
+       "condition": ""
+      },
+      {
+       "text": "An UNCHANGED result means applying the edit to the fetched branch produced no difference, so nothing was committed or pushed on that attempt.",
+       "condition": ""
+      },
+      {
+       "text": "The temporary worktree used for the edit is removed, and the session's checkout is not switched or modified by the writer itself.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "NotesBranchMissingError: when no candidate remote's notes branch can be fetched",
+      "NotesPushRejectedError: when the push fails on every one of push_attempts attempts"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "reads files",
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PersonalNotesLocation.resolve",
+      "purpose": "Find out which remote, branch and file path hold a clone's personal notes, based on its git config and environment variables.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result's remote, branch and notes_path are the values the REMOTE, BRANCH and PATH personal-notes settings each resolve to for project_root and environment.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "PersonalNotesBranch.candidate_remotes",
+      "purpose": "List the git remotes to try, in order, when looking for the personal-notes branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The configured notes remote comes first in the list.",
+        "condition": "result[0] == self.location.remote"
+       },
+       {
+        "text": "The list holds at most one further remote, which differs from the configured one.",
+        "condition": "len(result) in (1, 2) and len(set(result)) == len(result)"
+       },
+       {
+        "text": "The second entry, when present, is the remote of the current branch's upstream.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "PersonalNotesBranch.fetch",
+      "purpose": "Download the latest personal-notes branch from the first candidate remote that has it, and learn which remote that was.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned remote is the first of the configured remote and the current upstream's remote from which fetching the notes branch succeeded.",
+        "condition": ""
+       },
+       {
+        "text": "The local ref FetchedBranchReference.PERSONAL_NOTES is force-updated to that remote's notes branch, without switching the checkout.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "NotesBranchMissingError: when fetching the branch fails from every candidate remote"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "NotesEdit.apply",
+      "purpose": "Make one change to the files in a checkout of the notes branch; this is the abstract method each kind of notes edit implements.",
+      "needs": [
+       {
+        "text": "root is the root directory of a checkout of the latest notes branch.",
+        "condition": "root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The implementing subclass's change has been made to the files under root, left for the caller to commit and push.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes files"
+      ]
+     },
+     {
+      "function": "NotesFileChanges.apply",
+      "purpose": "Create, overwrite or delete a set of files or directories under a notes checkout, without committing them.",
+      "needs": [
+       {
+        "text": "root is the root directory of a checkout of the notes branch.",
+        "condition": "root.is_dir()"
+       },
+       {
+        "text": "No path given new content is an existing directory.",
+        "condition": "all(not (root / path).is_dir() for path, content in self.changes.items() if content is not None)"
+       },
+       {
+        "text": "No parent of a path given new content is a file.",
+        "condition": "all(not (root / parent).is_file() for path, content in self.changes.items() if content is not None for parent in path.parents)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Each path mapped to text is a file under root holding that text, with missing parent directories created, unless a later change removes it.",
+        "condition": "all((root / path).read_text(encoding='utf-8') == content for path, content in self.changes.items() if content is not None)"
+       },
+       {
+        "text": "Each path mapped to None no longer exists under root, whether it was a file, a directory or already absent, unless a later change recreates it.",
+        "condition": "all(not (root / path).exists() for path, content in self.changes.items() if content is None)"
+       }
+      ],
+      "raises": [
+       "IsADirectoryError: when new content is given for a path that is a directory",
+       "FileExistsError: when the immediate parent of a path to write is an existing file",
+       "NotADirectoryError: when a higher ancestor of a path to write is a file"
+      ],
+      "effects": [
+       "writes files"
+      ]
+     },
+     {
+      "function": "NotesBranchWriter.write",
+      "purpose": "Apply an edit to the personal-notes branch, commit it and push it to the remote, retrying from a fresh fetch if the push is rejected, without touching the current checkout.",
+      "needs": [
+       {
+        "text": "At least one push attempt is allowed; otherwise nothing is tried and the push is reported as rejected.",
+        "condition": "self.push_attempts >= 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A PUSHED result means the edit was committed with message, skipping commit hooks, and pushed to the notes branch on the remote it was fetched from.",
+        "condition": ""
+       },
+       {
+        "text": "An UNCHANGED result means applying the edit to the fetched branch produced no difference, so nothing was committed or pushed on that attempt.",
+        "condition": ""
+       },
+       {
+        "text": "The temporary worktree used for the edit is removed, and the session's checkout is not switched or modified by the writer itself.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "NotesBranchMissingError: when no candidate remote's notes branch can be fetched",
+       "NotesPushRejectedError: when the push fails on every one of push_attempts attempts"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "reads files",
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 21.2
+}

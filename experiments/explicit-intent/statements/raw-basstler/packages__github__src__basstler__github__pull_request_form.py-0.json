@@ -1,0 +1,240 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15652,
+  "duration_api_ms": 15599,
+  "total_cost_usd": 0.0378491,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3168,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2489,
+   "output_tokens_details": {
+    "thinking_tokens": 1155
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3168,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2489,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3168,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3168
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PullRequestForm.url_character_limit\",\"purpose\":\"Gives the maximum length, 8192 characters (8 KiB), allowed for a prefilled GitHub pull request URL before the server would discard it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The limit is 8192 characters.\",\"condition\":\"result == 8192\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestForm.truncation_marker\",\"purpose\":\"Gives the text appended to a shortened pull request description so that readers can see it was cut off.\",\"needs\":[],\"outcomes\":[{\"text\":\"The marker is three full stops.\",\"condition\":\"result == '...'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestForm.page_url\",\"purpose\":\"Gives the address of the GitHub compare page on which the pull request form for the two branches is opened, as the base for prefilling.\",\"needs\":[],\"outcomes\":[{\"text\":\"The page address is the compare URL of the two branches being joined.\",\"condition\":\"result == self.compare_url\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestForm.filled_fields\",\"purpose\":\"Gives the query parameters that open GitHub's pull request form with the title and the full, unshortened description filled in.\",\"needs\":[],\"outcomes\":[{\"text\":\"The fields are exactly expand set to \\\"1\\\", the title, and the whole body as given, with no truncation.\",\"condition\":\"dict(result) == {PullRequestFormParameter.EXPAND: '1', PullRequestFormParameter.TITLE: self.title, PullRequestFormParameter.BODY: self.body}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestForm.url_without_description\",\"purpose\":\"Builds a link that opens GitHub's pull request form with only the title filled in and an empty description, the shortest prefilled form address.\",\"needs\":[],\"outcomes\":[{\"text\":\"The URL fills the form with expand set to \\\"1\\\", the title and an empty description.\",\"condition\":\"result == self.url_filling({PullRequestFormParameter.EXPAND: '1', PullRequestFormParameter.TITLE: self.title, PullRequestFormParameter.BODY: ''})\"}],\"raises\":[\"UnicodeEncodeError: when the title holds a character that cannot be encoded as UTF-8, such as a lone surrogate\"],\"effects\":[]},{\"function\":\"PullRequestForm.link\",\"purpose\":\"Builds a ready-to-open GitHub URL for creating a pull request with title and description prefilled, cutting the description to the longest beginning that fits the URL length limit and saying whether it was cut.\",\"needs\":[],\"outcomes\":[{\"text\":\"When the full URL is within the limit, it is returned unchanged and marked as not truncated.\",\"condition\":\"len(self.url) > self.url_character_limit or result == PrefilledPullRequestLink(self.url, body_was_truncated=False)\"},{\"text\":\"When the full URL is too long, any link returned is marked as truncated and is within the limit.\",\"condition\":\"len(self.url) <= self.url_character_limit or result is None or (result.body_was_truncated and len(result.url) <= self.url_character_limit)\"},{\"text\":\"No link is returned exactly when the full URL is too long and so is the URL holding the title with only the truncation marker as description.\",\"condition\":\"(result is None) == (len(self.url) > self.url_character_limit and len(self.url_filling({PullRequestFormParameter.EXPAND: '1', PullRequestFormParameter.TITLE: self.title, PullRequestFormParameter.BODY: self.truncation_marker})) > self.url_character_limit)\"}],\"raises\":[\"UnicodeEncodeError: when the title or body holds a character that cannot be encoded as UTF-8, such as a lone surrogate\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PullRequestForm.url_character_limit",
+     "purpose": "Gives the maximum length, 8192 characters (8 KiB), allowed for a prefilled GitHub pull request URL before the server would discard it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The limit is 8192 characters.",
+       "condition": "result == 8192"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestForm.truncation_marker",
+     "purpose": "Gives the text appended to a shortened pull request description so that readers can see it was cut off.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The marker is three full stops.",
+       "condition": "result == '...'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestForm.page_url",
+     "purpose": "Gives the address of the GitHub compare page on which the pull request form for the two branches is opened, as the base for prefilling.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The page address is the compare URL of the two branches being joined.",
+       "condition": "result == self.compare_url"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestForm.filled_fields",
+     "purpose": "Gives the query parameters that open GitHub's pull request form with the title and the full, unshortened description filled in.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The fields are exactly expand set to \"1\", the title, and the whole body as given, with no truncation.",
+       "condition": "dict(result) == {PullRequestFormParameter.EXPAND: '1', PullRequestFormParameter.TITLE: self.title, PullRequestFormParameter.BODY: self.body}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestForm.url_without_description",
+     "purpose": "Builds a link that opens GitHub's pull request form with only the title filled in and an empty description, the shortest prefilled form address.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The URL fills the form with expand set to \"1\", the title and an empty description.",
+       "condition": "result == self.url_filling({PullRequestFormParameter.EXPAND: '1', PullRequestFormParameter.TITLE: self.title, PullRequestFormParameter.BODY: ''})"
+      }
+     ],
+     "raises": [
+      "UnicodeEncodeError: when the title holds a character that cannot be encoded as UTF-8, such as a lone surrogate"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PullRequestForm.link",
+     "purpose": "Builds a ready-to-open GitHub URL for creating a pull request with title and description prefilled, cutting the description to the longest beginning that fits the URL length limit and saying whether it was cut.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When the full URL is within the limit, it is returned unchanged and marked as not truncated.",
+       "condition": "len(self.url) > self.url_character_limit or result == PrefilledPullRequestLink(self.url, body_was_truncated=False)"
+      },
+      {
+       "text": "When the full URL is too long, any link returned is marked as truncated and is within the limit.",
+       "condition": "len(self.url) <= self.url_character_limit or result is None or (result.body_was_truncated and len(result.url) <= self.url_character_limit)"
+      },
+      {
+       "text": "No link is returned exactly when the full URL is too long and so is the URL holding the title with only the truncation marker as description.",
+       "condition": "(result is None) == (len(self.url) > self.url_character_limit and len(self.url_filling({PullRequestFormParameter.EXPAND: '1', PullRequestFormParameter.TITLE: self.title, PullRequestFormParameter.BODY: self.truncation_marker})) > self.url_character_limit)"
+      }
+     ],
+     "raises": [
+      "UnicodeEncodeError: when the title or body holds a character that cannot be encoded as UTF-8, such as a lone surrogate"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PullRequestForm.url_character_limit",
+      "purpose": "Gives the maximum length, 8192 characters (8 KiB), allowed for a prefilled GitHub pull request URL before the server would discard it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The limit is 8192 characters.",
+        "condition": "result == 8192"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestForm.truncation_marker",
+      "purpose": "Gives the text appended to a shortened pull request description so that readers can see it was cut off.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The marker is three full stops.",
+        "condition": "result == '...'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestForm.page_url",
+      "purpose": "Gives the address of the GitHub compare page on which the pull request form for the two branches is opened, as the base for prefilling.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The page address is the compare URL of the two branches being joined.",
+        "condition": "result == self.compare_url"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestForm.filled_fields",
+      "purpose": "Gives the query parameters that open GitHub's pull request form with the title and the full, unshortened description filled in.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The fields are exactly expand set to \"1\", the title, and the whole body as given, with no truncation.",
+        "condition": "dict(result) == {PullRequestFormParameter.EXPAND: '1', PullRequestFormParameter.TITLE: self.title, PullRequestFormParameter.BODY: self.body}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestForm.url_without_description",
+      "purpose": "Builds a link that opens GitHub's pull request form with only the title filled in and an empty description, the shortest prefilled form address.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The URL fills the form with expand set to \"1\", the title and an empty description.",
+        "condition": "result == self.url_filling({PullRequestFormParameter.EXPAND: '1', PullRequestFormParameter.TITLE: self.title, PullRequestFormParameter.BODY: ''})"
+       }
+      ],
+      "raises": [
+       "UnicodeEncodeError: when the title holds a character that cannot be encoded as UTF-8, such as a lone surrogate"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PullRequestForm.link",
+      "purpose": "Builds a ready-to-open GitHub URL for creating a pull request with title and description prefilled, cutting the description to the longest beginning that fits the URL length limit and saying whether it was cut.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When the full URL is within the limit, it is returned unchanged and marked as not truncated.",
+        "condition": "len(self.url) > self.url_character_limit or result == PrefilledPullRequestLink(self.url, body_was_truncated=False)"
+       },
+       {
+        "text": "When the full URL is too long, any link returned is marked as truncated and is within the limit.",
+        "condition": "len(self.url) <= self.url_character_limit or result is None or (result.body_was_truncated and len(result.url) <= self.url_character_limit)"
+       },
+       {
+        "text": "No link is returned exactly when the full URL is too long and so is the URL holding the title with only the truncation marker as description.",
+        "condition": "(result is None) == (len(self.url) > self.url_character_limit and len(self.url_filling({PullRequestFormParameter.EXPAND: '1', PullRequestFormParameter.TITLE: self.title, PullRequestFormParameter.BODY: self.truncation_marker})) > self.url_character_limit)"
+       }
+      ],
+      "raises": [
+       "UnicodeEncodeError: when the title or body holds a character that cannot be encoded as UTF-8, such as a lone surrogate"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 16.2
+}

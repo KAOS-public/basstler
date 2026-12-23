@@ -1,0 +1,704 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 53343,
+  "duration_api_ms": 53284,
+  "total_cost_usd": 0.1714751,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 20852,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 8778,
+   "output_tokens_details": {
+    "thinking_tokens": 4417
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 20852,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 8778,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 20852,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 20852
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PdfReader.close\",\"purpose\":\"Release a PDF reader by dropping its cached objects, cross-reference tables and trailer, and closing the stream if the reader opened the file from a path itself.\",\"needs\":[],\"outcomes\":[{\"text\":\"The object cache, cross-reference tables, trailer and flattened page list are all left empty.\",\"condition\":\"self.resolved_objects == {} and self.xref == {} and self.xref_free_entry == {} and self.xref_objStm == {} and len(self.trailer) == 0 and self.flattened_pages == []\"},{\"text\":\"The stream is closed if the reader was built from a file path; a stream supplied by the caller is not closed by this call.\",\"condition\":\"not self._stream_opened or self.stream.closed\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfReader.root_object\",\"purpose\":\"Get the PDF's document catalog (the /Root dictionary), searching the file's objects for it if the trailer entry is missing or invalid.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned dictionary has type /Catalog, or, as a last resort, is the trailer's root that has a /Pages key but lacks the /Catalog type.\",\"condition\":\"result.get('/Type') == '/Catalog' or '/Pages' in result\"},{\"text\":\"The returned catalog is remembered on the reader, so later accesses give the same object.\",\"condition\":\"result is self._validated_root\"}],\"raises\":[\"PdfReadError: when no usable root object can be found\",\"LimitReachedError: when searching for the catalog exceeds the root object recovery limit\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfReader.pdf_header\",\"purpose\":\"Get the PDF version header, the first 8 bytes of the file such as '%PDF-1.6', as text.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the first 8 bytes of the stream decoded as UTF-8, with undecodable bytes shown as backslash escapes.\",\"condition\":\"not hasattr(self.stream, 'getbuffer') or result == bytes(self.stream.getbuffer()[:8]).decode('utf-8', 'backslashreplace')\"}],\"raises\":[\"ValueError: when the stream has been closed\"],\"effects\":[]},{\"function\":\"PdfReader.xmp_metadata\",\"purpose\":\"Get the document's XMP (Extensible Metadata Platform) metadata from the catalog, read without applying decryption.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None when the document catalog has no /Metadata entry.\",\"condition\":\"'/Metadata' in self._validated_root or result is None\"},{\"text\":\"The temporary switch that bypasses decryption is turned off again afterwards.\",\"condition\":\"self._override_encryption is False\"}],\"raises\":[\"PdfReadError: when the root object or metadata cannot be read\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfReader.get_object\",\"purpose\":\"Look up and parse the PDF object that an object number or indirect reference points to, using the cache, object streams, the xref table or a scan of the file, and decrypting it if needed.\",\"needs\":[{\"text\":\"If the document is encrypted and the object has to be read from the file body, the document has already been decrypted.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned object is the one cached under the reference's generation and object number (generation 0 for a plain integer), except that a null object for a free entry is not cached.\",\"condition\":\"isinstance(result, NullObject) or self.resolved_objects.get((0, indirect_reference) if isinstance(indirect_reference, int) else (indirect_reference.generation, indirect_reference.idnum)) is result\"},{\"text\":\"In non-strict mode, an object that is not listed and cannot be found in the file gives None instead of an error.\",\"condition\":\"\"}],\"raises\":[\"PdfReadError: in strict mode when the object is missing or its header does not match, or when a self-referencing loop is detected\",\"FileNotDecryptedError: when the file is encrypted and has not been decrypted\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfReader.read_object_header\",\"purpose\":\"Parse the 'number generation obj' header at the current stream position and return the object number and generation number.\",\"needs\":[{\"text\":\"The stream is positioned at or slightly before an object header, allowing for leading comments or whitespace.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The two returned integers are the object number and generation written in the bytes before the new stream position.\",\"condition\":\"not hasattr(stream, 'getbuffer') or all(str(n).encode() in bytes(stream.getbuffer()[:stream.tell()]) for n in result)\"},{\"text\":\"The stream is left at the first non-whitespace byte of the object's body, after the 'obj' keyword.\",\"condition\":\"not hasattr(stream, 'getbuffer') or bytes(stream.getbuffer()[stream.tell():stream.tell() + 1]) not in [bytes([c]) for c in WHITESPACES_AS_BYTES]\"}],\"raises\":[\"ValueError: when the object number or generation is not an integer\"],\"effects\":[\"changes an argument\"]},{\"function\":\"PdfReader.cache_get_indirect_object\",\"purpose\":\"Fetch an already parsed PDF object from the reader's cache by generation and object number, without reading the file.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the cached object for (generation, idnum), or None if nothing is cached under that key.\",\"condition\":\"result is self.resolved_objects.get((generation, idnum))\"}],\"raises\":[\"PdfReadError: when the maximum recursion depth is reached\"],\"effects\":[]},{\"function\":\"PdfReader.cache_indirect_object\",\"purpose\":\"Store a parsed PDF object in the reader's cache under its generation and object number and stamp it with the matching indirect reference.\",\"needs\":[],\"outcomes\":[{\"text\":\"The given object is stored under (generation, idnum) and returned.\",\"condition\":\"result is obj and self.resolved_objects[(generation, idnum)] is obj\"},{\"text\":\"A non-None object gets an indirect reference with that object number and generation, owned by this reader.\",\"condition\":\"obj is None or (obj.indirect_reference.idnum == idnum and obj.indirect_reference.generation == generation and obj.indirect_reference.pdf is self)\"}],\"raises\":[\"PdfReadError: in strict mode when the key is already cached\"],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"PdfReader.read\",\"purpose\":\"Parse a PDF stream's header, end-of-file marker, cross-reference tables and trailers into the reader, repairing some broken tables.\",\"needs\":[{\"text\":\"The stream is a non-empty, seekable binary stream holding a PDF.\",\"condition\":\"not hasattr(stream, 'getbuffer') or len(stream.getbuffer()) > 0\"}],\"outcomes\":[{\"text\":\"The cross-reference offset written after a startxref keyword in the file is recorded on the reader.\",\"condition\":\"not hasattr(stream, 'getbuffer') or re.search(rb'startxref\\\\s*[+0]*%d' % self._startxref, bytes(stream.getbuffer())) is not None\"},{\"text\":\"In non-strict mode, each remaining cross-reference entry outside generation 65535 points to a parsable object header.\",\"condition\":\"self.strict or not hasattr(stream, 'getbuffer') or all(s.seek(o) >= 0 and self.read_object_header(s) for s in [BytesIO(bytes(stream.getbuffer()))] for g, e in self.xref.items() if g != 65535 for o in e.values())\"}],\"raises\":[\"EmptyFileError: when the stream is empty\",\"PdfReadError: when startxref, the xref table or the trailer cannot be read, or in strict mode when the header, EOF marker or xref table is broken\",\"UnsupportedOperation: when the header cannot be read because of a decoding error\"],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"PdfReader._read_pdf15_xref_stream.<locals>.get_entry\",\"purpose\":\"Read the next field of a cross-reference stream entry as a number, using the default when the field's width in the /W array is zero.\",\"needs\":[{\"text\":\"The field index is 0, 1 or 2.\",\"condition\":\"0 <= i <= 2\"}],\"outcomes\":[{\"text\":\"When field i has a positive width, that many bytes are consumed from the decoded xref stream data and converted to an integer.\",\"condition\":\"\"},{\"text\":\"When field i has zero width, nothing is consumed and the result is 1 for field 0 and 0 for the others.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfReader._read_pdf15_xref_stream.<locals>.used_before\",\"purpose\":\"Tell whether an object number already has a cross-reference entry from a previously read table, so an older one must not replace it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the number is listed in the xref table for that generation or among the objects held in object streams.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfReader.decrypt\",\"purpose\":\"Unlock an encrypted PDF with a user or owner password and report which kind of password matched.\",\"needs\":[{\"text\":\"The document is encrypted.\",\"condition\":\"self._encryption is not None\"}],\"outcomes\":[{\"text\":\"If the password matched, as user or owner password, the decryption key is stored and the document counts as decrypted.\",\"condition\":\"result == PasswordType.NOT_DECRYPTED or self._encryption.is_decrypted()\"},{\"text\":\"A wrong password raises no error and is reported as PasswordType.NOT_DECRYPTED.\",\"condition\":\"\"}],\"raises\":[\"PdfReadError: when the file is not encrypted\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfReader.is_encrypted\",\"purpose\":\"Check whether the PDF file is encrypted (password protected), even if it has since been decrypted.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the trailer has an /Encrypt entry.\",\"condition\":\"result == (TK.ENCRYPT in self.trailer)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfReader.add_form_topname\",\"purpose\":\"Group all existing form fields under a new top-level parent field with a given name.\",\"needs\":[],\"outcomes\":[{\"text\":\"When a field is created, it is named as given and becomes the only entry in the form's /Fields array.\",\"condition\":\"result is None or (result['/T'] == name and len(self._validated_root['/AcroForm']['/Fields']) == 1 and self._validated_root['/AcroForm']['/Fields'][0] == result.indirect_reference)\"},{\"text\":\"Every former top-level field, now a kid of the new field, has it as its /Parent.\",\"condition\":\"result is None or all(o.get_object().raw_get('/Parent') == result.indirect_reference for o in result['/Kids'])\"},{\"text\":\"None is returned, and nothing is created, only when the catalog has no /AcroForm dictionary with a /Fields entry.\",\"condition\":\"result is not None or '/AcroForm' not in self._validated_root or not isinstance(self._validated_root['/AcroForm'], DictionaryObject) or '/Fields' not in self._validated_root['/AcroForm']\"}],\"raises\":[\"PdfReadError: when the root object cannot be found or read\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfReader.rename_form_topname\",\"purpose\":\"Rename the first top-level form field, typically the parent that groups all other form fields.\",\"needs\":[{\"text\":\"If the form has a /Fields array, it holds at least one field.\",\"condition\":\"'/AcroForm' not in self._validated_root or not isinstance(self._validated_root['/AcroForm'], DictionaryObject) or '/Fields' not in self._validated_root['/AcroForm'] or len(self._validated_root['/AcroForm']['/Fields']) > 0\"}],\"outcomes\":[{\"text\":\"The returned object is the first entry of the form's /Fields array and its /T is now the given name.\",\"condition\":\"result is None or (result is self._validated_root['/AcroForm']['/Fields'][0].get_object() and result['/T'] == name)\"},{\"text\":\"None is returned, and nothing is renamed, when the catalog has no /AcroForm dictionary with a /Fields entry.\",\"condition\":\"result is not None or '/AcroForm' not in self._validated_root or not isinstance(self._validated_root['/AcroForm'], DictionaryObject) or '/Fields' not in self._validated_root['/AcroForm']\"}],\"raises\":[\"IndexError: when the /Fields array is empty\",\"PdfReadError: when the root object cannot be found or read\"],\"effects\":[\"changes its object\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PdfReader.close",
+     "purpose": "Release a PDF reader by dropping its cached objects, cross-reference tables and trailer, and closing the stream if the reader opened the file from a path itself.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The object cache, cross-reference tables, trailer and flattened page list are all left empty.",
+       "condition": "self.resolved_objects == {} and self.xref == {} and self.xref_free_entry == {} and self.xref_objStm == {} and len(self.trailer) == 0 and self.flattened_pages == []"
+      },
+      {
+       "text": "The stream is closed if the reader was built from a file path; a stream supplied by the caller is not closed by this call.",
+       "condition": "not self._stream_opened or self.stream.closed"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfReader.root_object",
+     "purpose": "Get the PDF's document catalog (the /Root dictionary), searching the file's objects for it if the trailer entry is missing or invalid.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned dictionary has type /Catalog, or, as a last resort, is the trailer's root that has a /Pages key but lacks the /Catalog type.",
+       "condition": "result.get('/Type') == '/Catalog' or '/Pages' in result"
+      },
+      {
+       "text": "The returned catalog is remembered on the reader, so later accesses give the same object.",
+       "condition": "result is self._validated_root"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when no usable root object can be found",
+      "LimitReachedError: when searching for the catalog exceeds the root object recovery limit"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfReader.pdf_header",
+     "purpose": "Get the PDF version header, the first 8 bytes of the file such as '%PDF-1.6', as text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the first 8 bytes of the stream decoded as UTF-8, with undecodable bytes shown as backslash escapes.",
+       "condition": "not hasattr(self.stream, 'getbuffer') or result == bytes(self.stream.getbuffer()[:8]).decode('utf-8', 'backslashreplace')"
+      }
+     ],
+     "raises": [
+      "ValueError: when the stream has been closed"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PdfReader.xmp_metadata",
+     "purpose": "Get the document's XMP (Extensible Metadata Platform) metadata from the catalog, read without applying decryption.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None when the document catalog has no /Metadata entry.",
+       "condition": "'/Metadata' in self._validated_root or result is None"
+      },
+      {
+       "text": "The temporary switch that bypasses decryption is turned off again afterwards.",
+       "condition": "self._override_encryption is False"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the root object or metadata cannot be read"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfReader.get_object",
+     "purpose": "Look up and parse the PDF object that an object number or indirect reference points to, using the cache, object streams, the xref table or a scan of the file, and decrypting it if needed.",
+     "needs": [
+      {
+       "text": "If the document is encrypted and the object has to be read from the file body, the document has already been decrypted.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned object is the one cached under the reference's generation and object number (generation 0 for a plain integer), except that a null object for a free entry is not cached.",
+       "condition": "isinstance(result, NullObject) or self.resolved_objects.get((0, indirect_reference) if isinstance(indirect_reference, int) else (indirect_reference.generation, indirect_reference.idnum)) is result"
+      },
+      {
+       "text": "In non-strict mode, an object that is not listed and cannot be found in the file gives None instead of an error.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PdfReadError: in strict mode when the object is missing or its header does not match, or when a self-referencing loop is detected",
+      "FileNotDecryptedError: when the file is encrypted and has not been decrypted"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfReader.read_object_header",
+     "purpose": "Parse the 'number generation obj' header at the current stream position and return the object number and generation number.",
+     "needs": [
+      {
+       "text": "The stream is positioned at or slightly before an object header, allowing for leading comments or whitespace.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The two returned integers are the object number and generation written in the bytes before the new stream position.",
+       "condition": "not hasattr(stream, 'getbuffer') or all(str(n).encode() in bytes(stream.getbuffer()[:stream.tell()]) for n in result)"
+      },
+      {
+       "text": "The stream is left at the first non-whitespace byte of the object's body, after the 'obj' keyword.",
+       "condition": "not hasattr(stream, 'getbuffer') or bytes(stream.getbuffer()[stream.tell():stream.tell() + 1]) not in [bytes([c]) for c in WHITESPACES_AS_BYTES]"
+      }
+     ],
+     "raises": [
+      "ValueError: when the object number or generation is not an integer"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PdfReader.cache_get_indirect_object",
+     "purpose": "Fetch an already parsed PDF object from the reader's cache by generation and object number, without reading the file.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the cached object for (generation, idnum), or None if nothing is cached under that key.",
+       "condition": "result is self.resolved_objects.get((generation, idnum))"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the maximum recursion depth is reached"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PdfReader.cache_indirect_object",
+     "purpose": "Store a parsed PDF object in the reader's cache under its generation and object number and stamp it with the matching indirect reference.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The given object is stored under (generation, idnum) and returned.",
+       "condition": "result is obj and self.resolved_objects[(generation, idnum)] is obj"
+      },
+      {
+       "text": "A non-None object gets an indirect reference with that object number and generation, owned by this reader.",
+       "condition": "obj is None or (obj.indirect_reference.idnum == idnum and obj.indirect_reference.generation == generation and obj.indirect_reference.pdf is self)"
+      }
+     ],
+     "raises": [
+      "PdfReadError: in strict mode when the key is already cached"
+     ],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PdfReader.read",
+     "purpose": "Parse a PDF stream's header, end-of-file marker, cross-reference tables and trailers into the reader, repairing some broken tables.",
+     "needs": [
+      {
+       "text": "The stream is a non-empty, seekable binary stream holding a PDF.",
+       "condition": "not hasattr(stream, 'getbuffer') or len(stream.getbuffer()) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The cross-reference offset written after a startxref keyword in the file is recorded on the reader.",
+       "condition": "not hasattr(stream, 'getbuffer') or re.search(rb'startxref\\s*[+0]*%d' % self._startxref, bytes(stream.getbuffer())) is not None"
+      },
+      {
+       "text": "In non-strict mode, each remaining cross-reference entry outside generation 65535 points to a parsable object header.",
+       "condition": "self.strict or not hasattr(stream, 'getbuffer') or all(s.seek(o) >= 0 and self.read_object_header(s) for s in [BytesIO(bytes(stream.getbuffer()))] for g, e in self.xref.items() if g != 65535 for o in e.values())"
+      }
+     ],
+     "raises": [
+      "EmptyFileError: when the stream is empty",
+      "PdfReadError: when startxref, the xref table or the trailer cannot be read, or in strict mode when the header, EOF marker or xref table is broken",
+      "UnsupportedOperation: when the header cannot be read because of a decoding error"
+     ],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PdfReader._read_pdf15_xref_stream.<locals>.get_entry",
+     "purpose": "Read the next field of a cross-reference stream entry as a number, using the default when the field's width in the /W array is zero.",
+     "needs": [
+      {
+       "text": "The field index is 0, 1 or 2.",
+       "condition": "0 <= i <= 2"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When field i has a positive width, that many bytes are consumed from the decoded xref stream data and converted to an integer.",
+       "condition": ""
+      },
+      {
+       "text": "When field i has zero width, nothing is consumed and the result is 1 for field 0 and 0 for the others.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfReader._read_pdf15_xref_stream.<locals>.used_before",
+     "purpose": "Tell whether an object number already has a cross-reference entry from a previously read table, so an older one must not replace it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the number is listed in the xref table for that generation or among the objects held in object streams.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfReader.decrypt",
+     "purpose": "Unlock an encrypted PDF with a user or owner password and report which kind of password matched.",
+     "needs": [
+      {
+       "text": "The document is encrypted.",
+       "condition": "self._encryption is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "If the password matched, as user or owner password, the decryption key is stored and the document counts as decrypted.",
+       "condition": "result == PasswordType.NOT_DECRYPTED or self._encryption.is_decrypted()"
+      },
+      {
+       "text": "A wrong password raises no error and is reported as PasswordType.NOT_DECRYPTED.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the file is not encrypted"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfReader.is_encrypted",
+     "purpose": "Check whether the PDF file is encrypted (password protected), even if it has since been decrypted.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the trailer has an /Encrypt entry.",
+       "condition": "result == (TK.ENCRYPT in self.trailer)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfReader.add_form_topname",
+     "purpose": "Group all existing form fields under a new top-level parent field with a given name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When a field is created, it is named as given and becomes the only entry in the form's /Fields array.",
+       "condition": "result is None or (result['/T'] == name and len(self._validated_root['/AcroForm']['/Fields']) == 1 and self._validated_root['/AcroForm']['/Fields'][0] == result.indirect_reference)"
+      },
+      {
+       "text": "Every former top-level field, now a kid of the new field, has it as its /Parent.",
+       "condition": "result is None or all(o.get_object().raw_get('/Parent') == result.indirect_reference for o in result['/Kids'])"
+      },
+      {
+       "text": "None is returned, and nothing is created, only when the catalog has no /AcroForm dictionary with a /Fields entry.",
+       "condition": "result is not None or '/AcroForm' not in self._validated_root or not isinstance(self._validated_root['/AcroForm'], DictionaryObject) or '/Fields' not in self._validated_root['/AcroForm']"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the root object cannot be found or read"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfReader.rename_form_topname",
+     "purpose": "Rename the first top-level form field, typically the parent that groups all other form fields.",
+     "needs": [
+      {
+       "text": "If the form has a /Fields array, it holds at least one field.",
+       "condition": "'/AcroForm' not in self._validated_root or not isinstance(self._validated_root['/AcroForm'], DictionaryObject) or '/Fields' not in self._validated_root['/AcroForm'] or len(self._validated_root['/AcroForm']['/Fields']) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned object is the first entry of the form's /Fields array and its /T is now the given name.",
+       "condition": "result is None or (result is self._validated_root['/AcroForm']['/Fields'][0].get_object() and result['/T'] == name)"
+      },
+      {
+       "text": "None is returned, and nothing is renamed, when the catalog has no /AcroForm dictionary with a /Fields entry.",
+       "condition": "result is not None or '/AcroForm' not in self._validated_root or not isinstance(self._validated_root['/AcroForm'], DictionaryObject) or '/Fields' not in self._validated_root['/AcroForm']"
+      }
+     ],
+     "raises": [
+      "IndexError: when the /Fields array is empty",
+      "PdfReadError: when the root object cannot be found or read"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PdfReader.close",
+      "purpose": "Release a PDF reader by dropping its cached objects, cross-reference tables and trailer, and closing the stream if the reader opened the file from a path itself.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The object cache, cross-reference tables, trailer and flattened page list are all left empty.",
+        "condition": "self.resolved_objects == {} and self.xref == {} and self.xref_free_entry == {} and self.xref_objStm == {} and len(self.trailer) == 0 and self.flattened_pages == []"
+       },
+       {
+        "text": "The stream is closed if the reader was built from a file path; a stream supplied by the caller is not closed by this call.",
+        "condition": "not self._stream_opened or self.stream.closed"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfReader.root_object",
+      "purpose": "Get the PDF's document catalog (the /Root dictionary), searching the file's objects for it if the trailer entry is missing or invalid.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned dictionary has type /Catalog, or, as a last resort, is the trailer's root that has a /Pages key but lacks the /Catalog type.",
+        "condition": "result.get('/Type') == '/Catalog' or '/Pages' in result"
+       },
+       {
+        "text": "The returned catalog is remembered on the reader, so later accesses give the same object.",
+        "condition": "result is self._validated_root"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when no usable root object can be found",
+       "LimitReachedError: when searching for the catalog exceeds the root object recovery limit"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfReader.pdf_header",
+      "purpose": "Get the PDF version header, the first 8 bytes of the file such as '%PDF-1.6', as text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the first 8 bytes of the stream decoded as UTF-8, with undecodable bytes shown as backslash escapes.",
+        "condition": "not hasattr(self.stream, 'getbuffer') or result == bytes(self.stream.getbuffer()[:8]).decode('utf-8', 'backslashreplace')"
+       }
+      ],
+      "raises": [
+       "ValueError: when the stream has been closed"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PdfReader.xmp_metadata",
+      "purpose": "Get the document's XMP (Extensible Metadata Platform) metadata from the catalog, read without applying decryption.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None when the document catalog has no /Metadata entry.",
+        "condition": "'/Metadata' in self._validated_root or result is None"
+       },
+       {
+        "text": "The temporary switch that bypasses decryption is turned off again afterwards.",
+        "condition": "self._override_encryption is False"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the root object or metadata cannot be read"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfReader.get_object",
+      "purpose": "Look up and parse the PDF object that an object number or indirect reference points to, using the cache, object streams, the xref table or a scan of the file, and decrypting it if needed.",
+      "needs": [
+       {
+        "text": "If the document is encrypted and the object has to be read from the file body, the document has already been decrypted.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned object is the one cached under the reference's generation and object number (generation 0 for a plain integer), except that a null object for a free entry is not cached.",
+        "condition": "isinstance(result, NullObject) or self.resolved_objects.get((0, indirect_reference) if isinstance(indirect_reference, int) else (indirect_reference.generation, indirect_reference.idnum)) is result"
+       },
+       {
+        "text": "In non-strict mode, an object that is not listed and cannot be found in the file gives None instead of an error.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PdfReadError: in strict mode when the object is missing or its header does not match, or when a self-referencing loop is detected",
+       "FileNotDecryptedError: when the file is encrypted and has not been decrypted"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfReader.read_object_header",
+      "purpose": "Parse the 'number generation obj' header at the current stream position and return the object number and generation number.",
+      "needs": [
+       {
+        "text": "The stream is positioned at or slightly before an object header, allowing for leading comments or whitespace.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The two returned integers are the object number and generation written in the bytes before the new stream position.",
+        "condition": "not hasattr(stream, 'getbuffer') or all(str(n).encode() in bytes(stream.getbuffer()[:stream.tell()]) for n in result)"
+       },
+       {
+        "text": "The stream is left at the first non-whitespace byte of the object's body, after the 'obj' keyword.",
+        "condition": "not hasattr(stream, 'getbuffer') or bytes(stream.getbuffer()[stream.tell():stream.tell() + 1]) not in [bytes([c]) for c in WHITESPACES_AS_BYTES]"
+       }
+      ],
+      "raises": [
+       "ValueError: when the object number or generation is not an integer"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PdfReader.cache_get_indirect_object",
+      "purpose": "Fetch an already parsed PDF object from the reader's cache by generation and object number, without reading the file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the cached object for (generation, idnum), or None if nothing is cached under that key.",
+        "condition": "result is self.resolved_objects.get((generation, idnum))"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the maximum recursion depth is reached"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PdfReader.cache_indirect_object",
+      "purpose": "Store a parsed PDF object in the reader's cache under its generation and object number and stamp it with the matching indirect reference.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The given object is stored under (generation, idnum) and returned.",
+        "condition": "result is obj and self.resolved_objects[(generation, idnum)] is obj"
+       },
+       {
+        "text": "A non-None object gets an indirect reference with that object number and generation, owned by this reader.",
+        "condition": "obj is None or (obj.indirect_reference.idnum == idnum and obj.indirect_reference.generation == generation and obj.indirect_reference.pdf is self)"
+       }
+      ],
+      "raises": [
+       "PdfReadError: in strict mode when the key is already cached"
+      ],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PdfReader.read",
+      "purpose": "Parse a PDF stream's header, end-of-file marker, cross-reference tables and trailers into the reader, repairing some broken tables.",
+      "needs": [
+       {
+        "text": "The stream is a non-empty, seekable binary stream holding a PDF.",
+        "condition": "not hasattr(stream, 'getbuffer') or len(stream.getbuffer()) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The cross-reference offset written after a startxref keyword in the file is recorded on the reader.",
+        "condition": "not hasattr(stream, 'getbuffer') or re.search(rb'startxref\\s*[+0]*%d' % self._startxref, bytes(stream.getbuffer())) is not None"
+       },
+       {
+        "text": "In non-strict mode, each remaining cross-reference entry outside generation 65535 points to a parsable object header.",
+        "condition": "self.strict or not hasattr(stream, 'getbuffer') or all(s.seek(o) >= 0 and self.read_object_header(s) for s in [BytesIO(bytes(stream.getbuffer()))] for g, e in self.xref.items() if g != 65535 for o in e.values())"
+       }
+      ],
+      "raises": [
+       "EmptyFileError: when the stream is empty",
+       "PdfReadError: when startxref, the xref table or the trailer cannot be read, or in strict mode when the header, EOF marker or xref table is broken",
+       "UnsupportedOperation: when the header cannot be read because of a decoding error"
+      ],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PdfReader._read_pdf15_xref_stream.<locals>.get_entry",
+      "purpose": "Read the next field of a cross-reference stream entry as a number, using the default when the field's width in the /W array is zero.",
+      "needs": [
+       {
+        "text": "The field index is 0, 1 or 2.",
+        "condition": "0 <= i <= 2"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When field i has a positive width, that many bytes are consumed from the decoded xref stream data and converted to an integer.",
+        "condition": ""
+       },
+       {
+        "text": "When field i has zero width, nothing is consumed and the result is 1 for field 0 and 0 for the others.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfReader._read_pdf15_xref_stream.<locals>.used_before",
+      "purpose": "Tell whether an object number already has a cross-reference entry from a previously read table, so an older one must not replace it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the number is listed in the xref table for that generation or among the objects held in object streams.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfReader.decrypt",
+      "purpose": "Unlock an encrypted PDF with a user or owner password and report which kind of password matched.",
+      "needs": [
+       {
+        "text": "The document is encrypted.",
+        "condition": "self._encryption is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "If the password matched, as user or owner password, the decryption key is stored and the document counts as decrypted.",
+        "condition": "result == PasswordType.NOT_DECRYPTED or self._encryption.is_decrypted()"
+       },
+       {
+        "text": "A wrong password raises no error and is reported as PasswordType.NOT_DECRYPTED.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the file is not encrypted"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfReader.is_encrypted",
+      "purpose": "Check whether the PDF file is encrypted (password protected), even if it has since been decrypted.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the trailer has an /Encrypt entry.",
+        "condition": "result == (TK.ENCRYPT in self.trailer)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfReader.add_form_topname",
+      "purpose": "Group all existing form fields under a new top-level parent field with a given name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When a field is created, it is named as given and becomes the only entry in the form's /Fields array.",
+        "condition": "result is None or (result['/T'] == name and len(self._validated_root['/AcroForm']['/Fields']) == 1 and self._validated_root['/AcroForm']['/Fields'][0] == result.indirect_reference)"
+       },
+       {
+        "text": "Every former top-level field, now a kid of the new field, has it as its /Parent.",
+        "condition": "result is None or all(o.get_object().raw_get('/Parent') == result.indirect_reference for o in result['/Kids'])"
+       },
+       {
+        "text": "None is returned, and nothing is created, only when the catalog has no /AcroForm dictionary with a /Fields entry.",
+        "condition": "result is not None or '/AcroForm' not in self._validated_root or not isinstance(self._validated_root['/AcroForm'], DictionaryObject) or '/Fields' not in self._validated_root['/AcroForm']"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the root object cannot be found or read"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfReader.rename_form_topname",
+      "purpose": "Rename the first top-level form field, typically the parent that groups all other form fields.",
+      "needs": [
+       {
+        "text": "If the form has a /Fields array, it holds at least one field.",
+        "condition": "'/AcroForm' not in self._validated_root or not isinstance(self._validated_root['/AcroForm'], DictionaryObject) or '/Fields' not in self._validated_root['/AcroForm'] or len(self._validated_root['/AcroForm']['/Fields']) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned object is the first entry of the form's /Fields array and its /T is now the given name.",
+        "condition": "result is None or (result is self._validated_root['/AcroForm']['/Fields'][0].get_object() and result['/T'] == name)"
+       },
+       {
+        "text": "None is returned, and nothing is renamed, when the catalog has no /AcroForm dictionary with a /Fields entry.",
+        "condition": "result is not None or '/AcroForm' not in self._validated_root or not isinstance(self._validated_root['/AcroForm'], DictionaryObject) or '/Fields' not in self._validated_root['/AcroForm']"
+       }
+      ],
+      "raises": [
+       "IndexError: when the /Fields array is empty",
+       "PdfReadError: when the root object cannot be found or read"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 53.9
+}

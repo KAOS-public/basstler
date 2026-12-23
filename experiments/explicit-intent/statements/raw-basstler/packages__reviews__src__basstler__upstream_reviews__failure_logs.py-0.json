@@ -1,0 +1,314 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 20108,
+  "duration_api_ms": 20063,
+  "total_cost_usd": 0.0525931,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4609,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3387,
+   "output_tokens_details": {
+    "thinking_tokens": 1665
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4609,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3387,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4609,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4609
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"LogFormatting.remove_from\",\"purpose\":\"Strips the terminal colour codes and the runner's leading timestamp from a CI job log line, leaving only its text.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the line with every terminal colour escape removed first, and then the leading timestamp ending in 'Z ' removed.\",\"condition\":\"result == LogFormatting.TIMESTAMP.value.sub('', LogFormatting.TERMINAL_ESCAPE.value.sub('', line))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FailedJob.identifier_group\",\"purpose\":\"Gives the name of the regular expression group that captures the Actions job number in a check's output link.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the string 'identifier'.\",\"condition\":\"result == 'identifier'\"},{\"text\":\"The result names a capture group of the job link pattern.\",\"condition\":\"result in cls.link_pattern.groupindex\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FailedJob.link_pattern\",\"purpose\":\"Gives a compiled regular expression that finds the GitHub Actions job number inside a check's output link URL.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pattern has exactly one named group, the one called by identifier_group.\",\"condition\":\"set(result.groupindex) == {cls.identifier_group}\"},{\"text\":\"Searching a link containing '/actions/runs/<digits>/job/<digits>' captures the job number, not the run number.\",\"condition\":\"result.search('https://github.com/o/r/actions/runs/123/job/456')[cls.identifier_group] == '456'\"},{\"text\":\"A link that names a run but no job does not match.\",\"condition\":\"result.search('https://github.com/o/r/actions/runs/123') is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FailedJob.behind\",\"purpose\":\"Finds the GitHub Actions job that produced a check, by reading the job number from the check's output link.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is either None or a job with a non-negative job number.\",\"condition\":\"result is None or (isinstance(result, cls) and result.identifier >= 0)\"},{\"text\":\"The job's number is the one after '/job/' in the check's target URL, and the result is None where the URL names no Actions job, as for statuses from other services.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FailureLog.line_limit\",\"purpose\":\"Gives the maximum number of lines of one failed job's log that a report quotes.\",\"needs\":[],\"outcomes\":[{\"text\":\"The limit is 40 lines.\",\"condition\":\"result == 40\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FailureLog.excerpt\",\"purpose\":\"Cuts a whole CI job log down to the few lines that say why it failed, for quoting in a report.\",\"needs\":[],\"outcomes\":[{\"text\":\"The excerpt is labelled with the given check name.\",\"condition\":\"result.check_name == check_name\"},{\"text\":\"The excerpt has at most line_limit lines.\",\"condition\":\"len(result.lines) <= cls.line_limit\"},{\"text\":\"With timestamps and colours removed, the lines are the start of pytest's short test summary (through the first error annotation) if there is one, otherwise the first error annotation lines, otherwise the last lines of the log.\",\"condition\":\"result.lines == (lambda cleaned: (lambda summary, annotations: cls._until_marker(summary, LogMarker.ERROR_ANNOTATION)[:cls.line_limit] if summary else (annotations[:cls.line_limit] if annotations else cleaned[-cls.line_limit:]))(cls._from_marker(cleaned, LogMarker.PYTEST_SUMMARY), [entry for entry in cleaned if LogMarker.ERROR_ANNOTATION in entry]))([LogFormatting.remove_from(entry) for entry in log.splitlines()])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FailureLogReader.read\",\"purpose\":\"Fetches and excerpts the job log behind each failed check on a pull request's head commit.\",\"needs\":[],\"outcomes\":[{\"text\":\"Where no checks were reported, the result is an empty list.\",\"condition\":\"checks is not None or result == []\"},{\"text\":\"There is one excerpt, in order, for each unsuccessful check that is not pending and whose link names an Actions job; all others are left out.\",\"condition\":\"[entry.check_name for entry in result] == ([] if checks is None else [check.name for check in checks.unsuccessful if check.outcome is not CheckOutcome.PENDING and FailedJob.behind(check) is not None])\"},{\"text\":\"No excerpt is longer than the line limit.\",\"condition\":\"all(len(entry.lines) <= FailureLog.line_limit for entry in result)\"}],\"raises\":[\"Exception: when the job log reader fails to fetch a log; its error is not caught\"],\"effects\":[\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "LogFormatting.remove_from",
+     "purpose": "Strips the terminal colour codes and the runner's leading timestamp from a CI job log line, leaving only its text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the line with every terminal colour escape removed first, and then the leading timestamp ending in 'Z ' removed.",
+       "condition": "result == LogFormatting.TIMESTAMP.value.sub('', LogFormatting.TERMINAL_ESCAPE.value.sub('', line))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FailedJob.identifier_group",
+     "purpose": "Gives the name of the regular expression group that captures the Actions job number in a check's output link.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the string 'identifier'.",
+       "condition": "result == 'identifier'"
+      },
+      {
+       "text": "The result names a capture group of the job link pattern.",
+       "condition": "result in cls.link_pattern.groupindex"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FailedJob.link_pattern",
+     "purpose": "Gives a compiled regular expression that finds the GitHub Actions job number inside a check's output link URL.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pattern has exactly one named group, the one called by identifier_group.",
+       "condition": "set(result.groupindex) == {cls.identifier_group}"
+      },
+      {
+       "text": "Searching a link containing '/actions/runs/<digits>/job/<digits>' captures the job number, not the run number.",
+       "condition": "result.search('https://github.com/o/r/actions/runs/123/job/456')[cls.identifier_group] == '456'"
+      },
+      {
+       "text": "A link that names a run but no job does not match.",
+       "condition": "result.search('https://github.com/o/r/actions/runs/123') is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FailedJob.behind",
+     "purpose": "Finds the GitHub Actions job that produced a check, by reading the job number from the check's output link.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is either None or a job with a non-negative job number.",
+       "condition": "result is None or (isinstance(result, cls) and result.identifier >= 0)"
+      },
+      {
+       "text": "The job's number is the one after '/job/' in the check's target URL, and the result is None where the URL names no Actions job, as for statuses from other services.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FailureLog.line_limit",
+     "purpose": "Gives the maximum number of lines of one failed job's log that a report quotes.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The limit is 40 lines.",
+       "condition": "result == 40"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FailureLog.excerpt",
+     "purpose": "Cuts a whole CI job log down to the few lines that say why it failed, for quoting in a report.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The excerpt is labelled with the given check name.",
+       "condition": "result.check_name == check_name"
+      },
+      {
+       "text": "The excerpt has at most line_limit lines.",
+       "condition": "len(result.lines) <= cls.line_limit"
+      },
+      {
+       "text": "With timestamps and colours removed, the lines are the start of pytest's short test summary (through the first error annotation) if there is one, otherwise the first error annotation lines, otherwise the last lines of the log.",
+       "condition": "result.lines == (lambda cleaned: (lambda summary, annotations: cls._until_marker(summary, LogMarker.ERROR_ANNOTATION)[:cls.line_limit] if summary else (annotations[:cls.line_limit] if annotations else cleaned[-cls.line_limit:]))(cls._from_marker(cleaned, LogMarker.PYTEST_SUMMARY), [entry for entry in cleaned if LogMarker.ERROR_ANNOTATION in entry]))([LogFormatting.remove_from(entry) for entry in log.splitlines()])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FailureLogReader.read",
+     "purpose": "Fetches and excerpts the job log behind each failed check on a pull request's head commit.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Where no checks were reported, the result is an empty list.",
+       "condition": "checks is not None or result == []"
+      },
+      {
+       "text": "There is one excerpt, in order, for each unsuccessful check that is not pending and whose link names an Actions job; all others are left out.",
+       "condition": "[entry.check_name for entry in result] == ([] if checks is None else [check.name for check in checks.unsuccessful if check.outcome is not CheckOutcome.PENDING and FailedJob.behind(check) is not None])"
+      },
+      {
+       "text": "No excerpt is longer than the line limit.",
+       "condition": "all(len(entry.lines) <= FailureLog.line_limit for entry in result)"
+      }
+     ],
+     "raises": [
+      "Exception: when the job log reader fails to fetch a log; its error is not caught"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "LogFormatting.remove_from",
+      "purpose": "Strips the terminal colour codes and the runner's leading timestamp from a CI job log line, leaving only its text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the line with every terminal colour escape removed first, and then the leading timestamp ending in 'Z ' removed.",
+        "condition": "result == LogFormatting.TIMESTAMP.value.sub('', LogFormatting.TERMINAL_ESCAPE.value.sub('', line))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FailedJob.identifier_group",
+      "purpose": "Gives the name of the regular expression group that captures the Actions job number in a check's output link.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the string 'identifier'.",
+        "condition": "result == 'identifier'"
+       },
+       {
+        "text": "The result names a capture group of the job link pattern.",
+        "condition": "result in cls.link_pattern.groupindex"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FailedJob.link_pattern",
+      "purpose": "Gives a compiled regular expression that finds the GitHub Actions job number inside a check's output link URL.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pattern has exactly one named group, the one called by identifier_group.",
+        "condition": "set(result.groupindex) == {cls.identifier_group}"
+       },
+       {
+        "text": "Searching a link containing '/actions/runs/<digits>/job/<digits>' captures the job number, not the run number.",
+        "condition": "result.search('https://github.com/o/r/actions/runs/123/job/456')[cls.identifier_group] == '456'"
+       },
+       {
+        "text": "A link that names a run but no job does not match.",
+        "condition": "result.search('https://github.com/o/r/actions/runs/123') is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FailedJob.behind",
+      "purpose": "Finds the GitHub Actions job that produced a check, by reading the job number from the check's output link.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is either None or a job with a non-negative job number.",
+        "condition": "result is None or (isinstance(result, cls) and result.identifier >= 0)"
+       },
+       {
+        "text": "The job's number is the one after '/job/' in the check's target URL, and the result is None where the URL names no Actions job, as for statuses from other services.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FailureLog.line_limit",
+      "purpose": "Gives the maximum number of lines of one failed job's log that a report quotes.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The limit is 40 lines.",
+        "condition": "result == 40"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FailureLog.excerpt",
+      "purpose": "Cuts a whole CI job log down to the few lines that say why it failed, for quoting in a report.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The excerpt is labelled with the given check name.",
+        "condition": "result.check_name == check_name"
+       },
+       {
+        "text": "The excerpt has at most line_limit lines.",
+        "condition": "len(result.lines) <= cls.line_limit"
+       },
+       {
+        "text": "With timestamps and colours removed, the lines are the start of pytest's short test summary (through the first error annotation) if there is one, otherwise the first error annotation lines, otherwise the last lines of the log.",
+        "condition": "result.lines == (lambda cleaned: (lambda summary, annotations: cls._until_marker(summary, LogMarker.ERROR_ANNOTATION)[:cls.line_limit] if summary else (annotations[:cls.line_limit] if annotations else cleaned[-cls.line_limit:]))(cls._from_marker(cleaned, LogMarker.PYTEST_SUMMARY), [entry for entry in cleaned if LogMarker.ERROR_ANNOTATION in entry]))([LogFormatting.remove_from(entry) for entry in log.splitlines()])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FailureLogReader.read",
+      "purpose": "Fetches and excerpts the job log behind each failed check on a pull request's head commit.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Where no checks were reported, the result is an empty list.",
+        "condition": "checks is not None or result == []"
+       },
+       {
+        "text": "There is one excerpt, in order, for each unsuccessful check that is not pending and whose link names an Actions job; all others are left out.",
+        "condition": "[entry.check_name for entry in result] == ([] if checks is None else [check.name for check in checks.unsuccessful if check.outcome is not CheckOutcome.PENDING and FailedJob.behind(check) is not None])"
+       },
+       {
+        "text": "No excerpt is longer than the line limit.",
+        "condition": "all(len(entry.lines) <= FailureLog.line_limit for entry in result)"
+       }
+      ],
+      "raises": [
+       "Exception: when the job log reader fails to fetch a log; its error is not caught"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 20.7
+}

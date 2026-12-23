@@ -1,0 +1,112 @@
+{
+ "finding": {
+  "added": "packages/plan/src/basstler/plan/manifest_tools.py::BranchIndex.plan_identifiers_by_branch",
+  "existing": "packages/plan/src/basstler/plan/item_bootstrap/documents.py::ProjectCheckout.plan_tracking",
+  "rating": "nearly",
+  "reason": "plan_tracking already answers which plan the fetched branch index gives for a branch, through the shell function plan_id_for_branch, and the new parser exists to answer that same lookup in SessionNotes.page_url. plan_tracking fetches the notes first, so it would need an option to skip the fetch. It returns one branch's plan rather than the whole mapping.",
+  "question": "How does Python code already find which plan tracks a given branch?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 15127,
+  "duration_api_ms": 15029,
+  "total_cost_usd": 0.2879296,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 31274,
+   "cache_read_input_tokens": 30068,
+   "output_tokens": 1585,
+   "output_tokens_details": {
+    "thinking_tokens": 323
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 31274,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 803,
+     "cache_read_input_tokens": 18963,
+     "cache_creation_input_tokens": 16873,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 16873
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The two functions do different jobs.\\n\\n`ProjectCheckout.plan_tracking` (documents.py:195-208) parses nothing itself. It fetches the personal-notes branch over the network, then starts a bash process that sources resolve-personal-notes-config.sh and runs `plan_id_for_branch` for one branch. It returns that plan id or None. It ignores the lookup's exit status, so a failed lookup looks the same as \\\"no plan\\\".\\n\\n`plan_identifiers_by_branch` is a pure parser of index text the caller already holds. It is the inverse of `BranchIndex.render` (manifest_tools.py:247), in the class that owns the TSV format. It returns the whole mapping and raises MalformedBranchIndexError on a bad line.\\n\\nCalling `plan_tracking` would need more than an option to skip the fetch. It takes no text, only a project checkout and its fetched ref. It would add a shell subprocess and lose the malformed-line error the new code deliberately raises. Before the PR, no Python code in the project parsed the index: a search shows only `render` and its writers, and the shell function.\\n\\nThe real overlap is conceptual: both can answer \\\"which plan tracks this branch\\\", and the format is also read by the shell function. That is not a reusable Python implementation of this parser.\\n\\nCaveat: `SessionNotes.page_url` and the shell script are not in this snapshot, so I could not check the caller or the shell function's body directly.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The two functions do different jobs.\n\n`ProjectCheckout.plan_tracking` (documents.py:195-208) parses nothing itself. It fetches the personal-notes branch over the network, then starts a bash process that sources resolve-personal-notes-config.sh and runs `plan_id_for_branch` for one branch. It returns that plan id or None. It ignores the lookup's exit status, so a failed lookup looks the same as \"no plan\".\n\n`plan_identifiers_by_branch` is a pure parser of index text the caller already holds. It is the inverse of `BranchIndex.render` (manifest_tools.py:247), in the class that owns the TSV format. It returns the whole mapping and raises MalformedBranchIndexError on a bad line.\n\nCalling `plan_tracking` would need more than an option to skip the fetch. It takes no text, only a project checkout and its fetched ref. It would add a shell subprocess and lose the malformed-line error the new code deliberately raises. Before the PR, no Python code in the project parsed the index: a search shows only `render` and its writers, and the shell function.\n\nThe real overlap is conceptual: both can answer \"which plan tracks this branch\", and the format is also read by the shell function. That is not a reusable Python implementation of this parser.\n\nCaveat: `SessionNotes.page_url` and the shell script are not in this snapshot, so I could not check the caller or the shell function's body directly."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/plan/src/basstler/plan/item_bootstrap/documents.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "plan_id_for_branch|BranchIndex|PLAN_BRANCH_INDEX|plan_tracking|page_url|class SessionNotes|branch-index",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "plan_site_page_url|PLAN_SITE_PAGE_URL|HubCommand|SessionNotes|session_notes|personal-notes-config",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/plan/src/basstler/plan/manifest_tools.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/core/src/basstler/shell_configuration.py"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/*.sh"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-544/packages/hub/src/basstler/plan_site/hub.py",
+    "offset": 470
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The two functions do different jobs.\n\n`ProjectCheckout.plan_tracking` (documents.py:195-208) parses nothing itself. It fetches the personal-notes branch over the network, then starts a bash process that sources resolve-personal-notes-config.sh and runs `plan_id_for_branch` for one branch. It returns that plan id or None. It ignores the lookup's exit status, so a failed lookup looks the same as \"no plan\".\n\n`plan_identifiers_by_branch` is a pure parser of index text the caller already holds. It is the inverse of `BranchIndex.render` (manifest_tools.py:247), in the class that owns the TSV format. It returns the whole mapping and raises MalformedBranchIndexError on a bad line.\n\nCalling `plan_tracking` would need more than an option to skip the fetch. It takes no text, only a project checkout and its fetched ref. It would add a shell subprocess and lose the malformed-line error the new code deliberately raises. Before the PR, no Python code in the project parsed the index: a search shows only `render` and its writers, and the shell function.\n\nThe real overlap is conceptual: both can answer \"which plan tracks this branch\", and the format is also read by the shell function. That is not a reusable Python implementation of this parser.\n\nCaveat: `SessionNotes.page_url` and the shell script are not in this snapshot, so I could not check the caller or the shell function's body directly."
+   }
+  }
+ ],
+ "seconds": 15.7
+}

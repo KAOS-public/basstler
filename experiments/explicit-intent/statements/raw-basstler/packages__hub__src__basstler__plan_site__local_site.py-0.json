@@ -1,0 +1,698 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 48686,
+  "duration_api_ms": 48638,
+  "total_cost_usd": 0.0979671,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5065,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7742,
+   "output_tokens_details": {
+    "thinking_tokens": 4161
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5065,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7742,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5065,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5065
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SiteBuild.build\",\"purpose\":\"Generates the whole website into a new output directory and reports why if it could not; each concrete site builder implements this.\",\"needs\":[{\"text\":\"The output directory does not exist yet.\",\"condition\":\"not output.exists()\"}],\"outcomes\":[{\"text\":\"A return of None means success, and the site has been written into the output directory.\",\"condition\":\"result is not None or output.is_dir()\"},{\"text\":\"A failed build returns the reason as text instead of None.\",\"condition\":\"result is None or isinstance(result, str)\"}],\"raises\":[],\"effects\":[\"writes files\"]},{\"function\":\"RecordedBuild.directory_name\",\"purpose\":\"Gives the folder name used for the site build with a given build number.\",\"needs\":[],\"outcomes\":[{\"text\":\"The name is 'build-' followed by the build number.\",\"condition\":\"result == f'build-{number}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RecordedBuild.read\",\"purpose\":\"Loads the saved record of which site build was last served from a builds directory, if that build still exists.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None when the directory holds no build record file.\",\"condition\":\"(directory / LocalBuildLocation.RECORDED_BUILD).is_file() or result is None\"},{\"text\":\"A returned record always refers to a build whose directory is still present.\",\"condition\":\"result is None or (directory / cls.directory_name(result.number)).is_dir()\"},{\"text\":\"A returned record has the build number and build time stored in the record file.\",\"condition\":\"result is None or (result.number, result.built_at) == (lambda r: (r.number, r.built_at))(cls.from_json(json.loads((directory / LocalBuildLocation.RECORDED_BUILD).read_text())))\"}],\"raises\":[\"JSONDecodeError: when the record file is not valid JSON\"],\"effects\":[\"reads files\"]},{\"function\":\"RecordedBuild.write\",\"purpose\":\"Saves which site build is current into the builds directory, atomically replacing the earlier record so a restarted server can resume from it.\",\"needs\":[{\"text\":\"The builds directory exists.\",\"condition\":\"directory.is_dir()\"}],\"outcomes\":[{\"text\":\"The record file in the directory holds this build's JSON form.\",\"condition\":\"json.loads((directory / LocalBuildLocation.RECORDED_BUILD).read_text()) == self.to_json()\"},{\"text\":\"No unfinished temporary record is left behind, because it was renamed over the real record.\",\"condition\":\"not (directory / LocalBuildLocation.UNFINISHED_RECORD).exists()\"}],\"raises\":[\"OSError: when the record cannot be written or moved into place\"],\"effects\":[\"writes files\"]},{\"function\":\"LocalSite.start_in_a_thread\",\"purpose\":\"Runs a given no-argument callable on a background daemon thread without waiting for it to finish.\",\"needs\":[],\"outcomes\":[{\"text\":\"The callable has been handed to a new daemon thread, so the caller does not wait for it and it does not keep the process alive.\",\"condition\":\"\"}],\"raises\":[\"RuntimeError: when a new thread cannot be started\"],\"effects\":[]},{\"function\":\"LocalSite.start\",\"purpose\":\"Starts up the local site server's content: serves the build left by an earlier run and begins building a fresh one in the background.\",\"needs\":[],\"outcomes\":[{\"text\":\"The builds directory exists.\",\"condition\":\"self.directory.is_dir()\"},{\"text\":\"A background rebuild is running or a build has already been attempted.\",\"condition\":\"self.rebuilding or self.attempted_at is not None\"},{\"text\":\"The earlier recorded build, if any, is served without waiting for the new build to finish.\",\"condition\":\"\"}],\"raises\":[\"JSONDecodeError: when the saved build record is not valid JSON\",\"OSError: when the builds directory cannot be created, read or cleaned\",\"RuntimeError: when the background thread cannot be started\"],\"effects\":[\"reads files\",\"writes files\",\"changes its object\"]},{\"function\":\"LocalSite.resume\",\"purpose\":\"Restores the last successful site build recorded by an earlier server, without building, and deletes all other leftover build directories.\",\"needs\":[],\"outcomes\":[{\"text\":\"When a usable build record exists, its directory, build time and number become the current build, last attempt time and attempt count.\",\"condition\":\"(lambda r, s: r is None or (s.current == s.directory / RecordedBuild.directory_name(r.number) and s.built_at == r.built_at and s.attempted_at == r.built_at and s.attempts == r.number))(RecordedBuild.read(self.directory), self)\"},{\"text\":\"The builds directory exists and holds no subdirectory other than the current build.\",\"condition\":\"set(filter(Path.is_dir, self.directory.iterdir())) <= {self.current}\"}],\"raises\":[\"JSONDecodeError: when the saved build record is not valid JSON\",\"OSError: when the builds directory cannot be created, read or cleaned\"],\"effects\":[\"reads files\",\"writes files\",\"changes its object\"]},{\"function\":\"LocalSite.refresh_if_stale\",\"purpose\":\"Called when the site is viewed: waits for a first build if there has never been one, and otherwise triggers a background rebuild when the last attempt is too old.\",\"needs\":[],\"outcomes\":[{\"text\":\"On return there is a build to serve or a recorded reason why building failed.\",\"condition\":\"self.current is not None or self.failure is not None\"},{\"text\":\"If the last build attempt is older than stale_after, a background rebuild is running.\",\"condition\":\"self.attempted_at is None or self.clock() - self.attempted_at <= self.stale_after or self.rebuilding\"}],\"raises\":[\"Exception: whatever the site builder raises during a first build done in the calling thread\",\"OSError: when the first build's files cannot be written or cleaned up\",\"RuntimeError: when the background thread cannot be started\"],\"effects\":[\"reads files\",\"writes files\",\"changes its object\"]},{\"function\":\"LocalSite.refresh_in_background\",\"purpose\":\"Triggers a non-blocking rebuild of the site, doing nothing if a background rebuild is already running.\",\"needs\":[],\"outcomes\":[{\"text\":\"A background rebuild is marked as running, or a build has already been attempted.\",\"condition\":\"self.rebuilding or self.attempted_at is not None\"},{\"text\":\"The idle event is cleared exactly while a background rebuild is marked as running.\",\"condition\":\"self.idle.is_set() != self.rebuilding\"}],\"raises\":[\"RuntimeError: when the background thread cannot be started\"],\"effects\":[\"writes files\",\"changes its object\"]},{\"function\":\"LocalSite.rebuild\",\"purpose\":\"Runs the body of a background rebuild: builds the site and then marks the site idle again, even if the build raised.\",\"needs\":[],\"outcomes\":[{\"text\":\"No background rebuild is marked as running and waiters on the idle event are released.\",\"condition\":\"not self.rebuilding and self.idle.is_set()\"},{\"text\":\"Either the newest build is now served or the reason it failed is recorded.\",\"condition\":\"self.failure is not None or self.current == self.directory / RecordedBuild.directory_name(self.attempts)\"}],\"raises\":[\"Exception: whatever the build raises, after its message has been stored as the site's failure\"],\"effects\":[\"reads files\",\"writes files\",\"changes its object\"]},{\"function\":\"LocalSite.refresh\",\"purpose\":\"Rebuilds the site now, blocking until done and waiting for any build already running, while keeping the old build if the new one fails.\",\"needs\":[{\"text\":\"The calling thread does not already hold the build lock, which is not reentrant.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"On success the newly numbered build directory is served and its build time is the time the attempt started.\",\"condition\":\"self.failure is not None or (self.current == self.directory / RecordedBuild.directory_name(self.attempts) and self.built_at == self.attempted_at)\"},{\"text\":\"On failure the new build's directory is removed and is not served.\",\"condition\":\"self.failure is None or (self.current != self.directory / RecordedBuild.directory_name(self.attempts) and not (self.directory / RecordedBuild.directory_name(self.attempts)).exists())\"}],\"raises\":[\"Exception: whatever the site builder raises\",\"OSError: when the build record cannot be written or old builds cannot be removed\"],\"effects\":[\"reads files\",\"writes files\",\"changes its object\"]},{\"function\":\"LocalSite.build\",\"purpose\":\"Performs one numbered site build while the build lock is already held, publishing and recording it only if it succeeds.\",\"needs\":[{\"text\":\"The build lock is held by the caller.\",\"condition\":\"self.build_lock.locked()\"},{\"text\":\"The directory for the next build number does not exist yet.\",\"condition\":\"not (self.directory / RecordedBuild.directory_name(self.attempts + 1)).exists()\"}],\"outcomes\":[{\"text\":\"On success the new build is served and saved as the recorded build.\",\"condition\":\"self.failure is not None or (self.current == self.directory / RecordedBuild.directory_name(self.attempts) and RecordedBuild.read(self.directory).number == self.attempts)\"},{\"text\":\"On failure the reason is kept in failure, and the partial output is removed and not served.\",\"condition\":\"self.failure is None or (self.current != self.directory / RecordedBuild.directory_name(self.attempts) and not (self.directory / RecordedBuild.directory_name(self.attempts)).exists())\"},{\"text\":\"After a success, only the new build and the one served just before it remain as build directories.\",\"condition\":\"self.failure is not None or len(list(filter(Path.is_dir, self.directory.iterdir()))) <= 2\"}],\"raises\":[\"Exception: whatever the site builder raises\",\"OSError: when the build record cannot be written or old builds cannot be removed\"],\"effects\":[\"reads files\",\"writes files\",\"changes its object\"]},{\"function\":\"LocalSite.remove_builds_except\",\"purpose\":\"Cleans up old site builds by deleting every subdirectory of the builds directory except the ones you name.\",\"needs\":[{\"text\":\"The builds directory exists.\",\"condition\":\"self.directory.is_dir()\"}],\"outcomes\":[{\"text\":\"The only subdirectories left in the builds directory are among those to keep.\",\"condition\":\"set(filter(Path.is_dir, self.directory.iterdir())) <= set(kept)\"},{\"text\":\"Plain files in the builds directory, such as the build record, and the kept directories are left in place.\",\"condition\":\"\"}],\"raises\":[\"OSError: when the builds directory cannot be listed or a build cannot be removed\"],\"effects\":[\"reads files\",\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SiteBuild.build",
+     "purpose": "Generates the whole website into a new output directory and reports why if it could not; each concrete site builder implements this.",
+     "needs": [
+      {
+       "text": "The output directory does not exist yet.",
+       "condition": "not output.exists()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A return of None means success, and the site has been written into the output directory.",
+       "condition": "result is not None or output.is_dir()"
+      },
+      {
+       "text": "A failed build returns the reason as text instead of None.",
+       "condition": "result is None or isinstance(result, str)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes files"
+     ]
+    },
+    {
+     "function": "RecordedBuild.directory_name",
+     "purpose": "Gives the folder name used for the site build with a given build number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The name is 'build-' followed by the build number.",
+       "condition": "result == f'build-{number}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RecordedBuild.read",
+     "purpose": "Loads the saved record of which site build was last served from a builds directory, if that build still exists.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None when the directory holds no build record file.",
+       "condition": "(directory / LocalBuildLocation.RECORDED_BUILD).is_file() or result is None"
+      },
+      {
+       "text": "A returned record always refers to a build whose directory is still present.",
+       "condition": "result is None or (directory / cls.directory_name(result.number)).is_dir()"
+      },
+      {
+       "text": "A returned record has the build number and build time stored in the record file.",
+       "condition": "result is None or (result.number, result.built_at) == (lambda r: (r.number, r.built_at))(cls.from_json(json.loads((directory / LocalBuildLocation.RECORDED_BUILD).read_text())))"
+      }
+     ],
+     "raises": [
+      "JSONDecodeError: when the record file is not valid JSON"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "RecordedBuild.write",
+     "purpose": "Saves which site build is current into the builds directory, atomically replacing the earlier record so a restarted server can resume from it.",
+     "needs": [
+      {
+       "text": "The builds directory exists.",
+       "condition": "directory.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The record file in the directory holds this build's JSON form.",
+       "condition": "json.loads((directory / LocalBuildLocation.RECORDED_BUILD).read_text()) == self.to_json()"
+      },
+      {
+       "text": "No unfinished temporary record is left behind, because it was renamed over the real record.",
+       "condition": "not (directory / LocalBuildLocation.UNFINISHED_RECORD).exists()"
+      }
+     ],
+     "raises": [
+      "OSError: when the record cannot be written or moved into place"
+     ],
+     "effects": [
+      "writes files"
+     ]
+    },
+    {
+     "function": "LocalSite.start_in_a_thread",
+     "purpose": "Runs a given no-argument callable on a background daemon thread without waiting for it to finish.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The callable has been handed to a new daemon thread, so the caller does not wait for it and it does not keep the process alive.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "RuntimeError: when a new thread cannot be started"
+     ],
+     "effects": []
+    },
+    {
+     "function": "LocalSite.start",
+     "purpose": "Starts up the local site server's content: serves the build left by an earlier run and begins building a fresh one in the background.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The builds directory exists.",
+       "condition": "self.directory.is_dir()"
+      },
+      {
+       "text": "A background rebuild is running or a build has already been attempted.",
+       "condition": "self.rebuilding or self.attempted_at is not None"
+      },
+      {
+       "text": "The earlier recorded build, if any, is served without waiting for the new build to finish.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "JSONDecodeError: when the saved build record is not valid JSON",
+      "OSError: when the builds directory cannot be created, read or cleaned",
+      "RuntimeError: when the background thread cannot be started"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "LocalSite.resume",
+     "purpose": "Restores the last successful site build recorded by an earlier server, without building, and deletes all other leftover build directories.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When a usable build record exists, its directory, build time and number become the current build, last attempt time and attempt count.",
+       "condition": "(lambda r, s: r is None or (s.current == s.directory / RecordedBuild.directory_name(r.number) and s.built_at == r.built_at and s.attempted_at == r.built_at and s.attempts == r.number))(RecordedBuild.read(self.directory), self)"
+      },
+      {
+       "text": "The builds directory exists and holds no subdirectory other than the current build.",
+       "condition": "set(filter(Path.is_dir, self.directory.iterdir())) <= {self.current}"
+      }
+     ],
+     "raises": [
+      "JSONDecodeError: when the saved build record is not valid JSON",
+      "OSError: when the builds directory cannot be created, read or cleaned"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "LocalSite.refresh_if_stale",
+     "purpose": "Called when the site is viewed: waits for a first build if there has never been one, and otherwise triggers a background rebuild when the last attempt is too old.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "On return there is a build to serve or a recorded reason why building failed.",
+       "condition": "self.current is not None or self.failure is not None"
+      },
+      {
+       "text": "If the last build attempt is older than stale_after, a background rebuild is running.",
+       "condition": "self.attempted_at is None or self.clock() - self.attempted_at <= self.stale_after or self.rebuilding"
+      }
+     ],
+     "raises": [
+      "Exception: whatever the site builder raises during a first build done in the calling thread",
+      "OSError: when the first build's files cannot be written or cleaned up",
+      "RuntimeError: when the background thread cannot be started"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "LocalSite.refresh_in_background",
+     "purpose": "Triggers a non-blocking rebuild of the site, doing nothing if a background rebuild is already running.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A background rebuild is marked as running, or a build has already been attempted.",
+       "condition": "self.rebuilding or self.attempted_at is not None"
+      },
+      {
+       "text": "The idle event is cleared exactly while a background rebuild is marked as running.",
+       "condition": "self.idle.is_set() != self.rebuilding"
+      }
+     ],
+     "raises": [
+      "RuntimeError: when the background thread cannot be started"
+     ],
+     "effects": [
+      "writes files",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "LocalSite.rebuild",
+     "purpose": "Runs the body of a background rebuild: builds the site and then marks the site idle again, even if the build raised.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "No background rebuild is marked as running and waiters on the idle event are released.",
+       "condition": "not self.rebuilding and self.idle.is_set()"
+      },
+      {
+       "text": "Either the newest build is now served or the reason it failed is recorded.",
+       "condition": "self.failure is not None or self.current == self.directory / RecordedBuild.directory_name(self.attempts)"
+      }
+     ],
+     "raises": [
+      "Exception: whatever the build raises, after its message has been stored as the site's failure"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "LocalSite.refresh",
+     "purpose": "Rebuilds the site now, blocking until done and waiting for any build already running, while keeping the old build if the new one fails.",
+     "needs": [
+      {
+       "text": "The calling thread does not already hold the build lock, which is not reentrant.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "On success the newly numbered build directory is served and its build time is the time the attempt started.",
+       "condition": "self.failure is not None or (self.current == self.directory / RecordedBuild.directory_name(self.attempts) and self.built_at == self.attempted_at)"
+      },
+      {
+       "text": "On failure the new build's directory is removed and is not served.",
+       "condition": "self.failure is None or (self.current != self.directory / RecordedBuild.directory_name(self.attempts) and not (self.directory / RecordedBuild.directory_name(self.attempts)).exists())"
+      }
+     ],
+     "raises": [
+      "Exception: whatever the site builder raises",
+      "OSError: when the build record cannot be written or old builds cannot be removed"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "LocalSite.build",
+     "purpose": "Performs one numbered site build while the build lock is already held, publishing and recording it only if it succeeds.",
+     "needs": [
+      {
+       "text": "The build lock is held by the caller.",
+       "condition": "self.build_lock.locked()"
+      },
+      {
+       "text": "The directory for the next build number does not exist yet.",
+       "condition": "not (self.directory / RecordedBuild.directory_name(self.attempts + 1)).exists()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "On success the new build is served and saved as the recorded build.",
+       "condition": "self.failure is not None or (self.current == self.directory / RecordedBuild.directory_name(self.attempts) and RecordedBuild.read(self.directory).number == self.attempts)"
+      },
+      {
+       "text": "On failure the reason is kept in failure, and the partial output is removed and not served.",
+       "condition": "self.failure is None or (self.current != self.directory / RecordedBuild.directory_name(self.attempts) and not (self.directory / RecordedBuild.directory_name(self.attempts)).exists())"
+      },
+      {
+       "text": "After a success, only the new build and the one served just before it remain as build directories.",
+       "condition": "self.failure is not None or len(list(filter(Path.is_dir, self.directory.iterdir()))) <= 2"
+      }
+     ],
+     "raises": [
+      "Exception: whatever the site builder raises",
+      "OSError: when the build record cannot be written or old builds cannot be removed"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "LocalSite.remove_builds_except",
+     "purpose": "Cleans up old site builds by deleting every subdirectory of the builds directory except the ones you name.",
+     "needs": [
+      {
+       "text": "The builds directory exists.",
+       "condition": "self.directory.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The only subdirectories left in the builds directory are among those to keep.",
+       "condition": "set(filter(Path.is_dir, self.directory.iterdir())) <= set(kept)"
+      },
+      {
+       "text": "Plain files in the builds directory, such as the build record, and the kept directories are left in place.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "OSError: when the builds directory cannot be listed or a build cannot be removed"
+     ],
+     "effects": [
+      "reads files",
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SiteBuild.build",
+      "purpose": "Generates the whole website into a new output directory and reports why if it could not; each concrete site builder implements this.",
+      "needs": [
+       {
+        "text": "The output directory does not exist yet.",
+        "condition": "not output.exists()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A return of None means success, and the site has been written into the output directory.",
+        "condition": "result is not None or output.is_dir()"
+       },
+       {
+        "text": "A failed build returns the reason as text instead of None.",
+        "condition": "result is None or isinstance(result, str)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes files"
+      ]
+     },
+     {
+      "function": "RecordedBuild.directory_name",
+      "purpose": "Gives the folder name used for the site build with a given build number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The name is 'build-' followed by the build number.",
+        "condition": "result == f'build-{number}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RecordedBuild.read",
+      "purpose": "Loads the saved record of which site build was last served from a builds directory, if that build still exists.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None when the directory holds no build record file.",
+        "condition": "(directory / LocalBuildLocation.RECORDED_BUILD).is_file() or result is None"
+       },
+       {
+        "text": "A returned record always refers to a build whose directory is still present.",
+        "condition": "result is None or (directory / cls.directory_name(result.number)).is_dir()"
+       },
+       {
+        "text": "A returned record has the build number and build time stored in the record file.",
+        "condition": "result is None or (result.number, result.built_at) == (lambda r: (r.number, r.built_at))(cls.from_json(json.loads((directory / LocalBuildLocation.RECORDED_BUILD).read_text())))"
+       }
+      ],
+      "raises": [
+       "JSONDecodeError: when the record file is not valid JSON"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "RecordedBuild.write",
+      "purpose": "Saves which site build is current into the builds directory, atomically replacing the earlier record so a restarted server can resume from it.",
+      "needs": [
+       {
+        "text": "The builds directory exists.",
+        "condition": "directory.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The record file in the directory holds this build's JSON form.",
+        "condition": "json.loads((directory / LocalBuildLocation.RECORDED_BUILD).read_text()) == self.to_json()"
+       },
+       {
+        "text": "No unfinished temporary record is left behind, because it was renamed over the real record.",
+        "condition": "not (directory / LocalBuildLocation.UNFINISHED_RECORD).exists()"
+       }
+      ],
+      "raises": [
+       "OSError: when the record cannot be written or moved into place"
+      ],
+      "effects": [
+       "writes files"
+      ]
+     },
+     {
+      "function": "LocalSite.start_in_a_thread",
+      "purpose": "Runs a given no-argument callable on a background daemon thread without waiting for it to finish.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The callable has been handed to a new daemon thread, so the caller does not wait for it and it does not keep the process alive.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "RuntimeError: when a new thread cannot be started"
+      ],
+      "effects": []
+     },
+     {
+      "function": "LocalSite.start",
+      "purpose": "Starts up the local site server's content: serves the build left by an earlier run and begins building a fresh one in the background.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The builds directory exists.",
+        "condition": "self.directory.is_dir()"
+       },
+       {
+        "text": "A background rebuild is running or a build has already been attempted.",
+        "condition": "self.rebuilding or self.attempted_at is not None"
+       },
+       {
+        "text": "The earlier recorded build, if any, is served without waiting for the new build to finish.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "JSONDecodeError: when the saved build record is not valid JSON",
+       "OSError: when the builds directory cannot be created, read or cleaned",
+       "RuntimeError: when the background thread cannot be started"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "LocalSite.resume",
+      "purpose": "Restores the last successful site build recorded by an earlier server, without building, and deletes all other leftover build directories.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When a usable build record exists, its directory, build time and number become the current build, last attempt time and attempt count.",
+        "condition": "(lambda r, s: r is None or (s.current == s.directory / RecordedBuild.directory_name(r.number) and s.built_at == r.built_at and s.attempted_at == r.built_at and s.attempts == r.number))(RecordedBuild.read(self.directory), self)"
+       },
+       {
+        "text": "The builds directory exists and holds no subdirectory other than the current build.",
+        "condition": "set(filter(Path.is_dir, self.directory.iterdir())) <= {self.current}"
+       }
+      ],
+      "raises": [
+       "JSONDecodeError: when the saved build record is not valid JSON",
+       "OSError: when the builds directory cannot be created, read or cleaned"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "LocalSite.refresh_if_stale",
+      "purpose": "Called when the site is viewed: waits for a first build if there has never been one, and otherwise triggers a background rebuild when the last attempt is too old.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "On return there is a build to serve or a recorded reason why building failed.",
+        "condition": "self.current is not None or self.failure is not None"
+       },
+       {
+        "text": "If the last build attempt is older than stale_after, a background rebuild is running.",
+        "condition": "self.attempted_at is None or self.clock() - self.attempted_at <= self.stale_after or self.rebuilding"
+       }
+      ],
+      "raises": [
+       "Exception: whatever the site builder raises during a first build done in the calling thread",
+       "OSError: when the first build's files cannot be written or cleaned up",
+       "RuntimeError: when the background thread cannot be started"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "LocalSite.refresh_in_background",
+      "purpose": "Triggers a non-blocking rebuild of the site, doing nothing if a background rebuild is already running.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A background rebuild is marked as running, or a build has already been attempted.",
+        "condition": "self.rebuilding or self.attempted_at is not None"
+       },
+       {
+        "text": "The idle event is cleared exactly while a background rebuild is marked as running.",
+        "condition": "self.idle.is_set() != self.rebuilding"
+       }
+      ],
+      "raises": [
+       "RuntimeError: when the background thread cannot be started"
+      ],
+      "effects": [
+       "writes files",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "LocalSite.rebuild",
+      "purpose": "Runs the body of a background rebuild: builds the site and then marks the site idle again, even if the build raised.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "No background rebuild is marked as running and waiters on the idle event are released.",
+        "condition": "not self.rebuilding and self.idle.is_set()"
+       },
+       {
+        "text": "Either the newest build is now served or the reason it failed is recorded.",
+        "condition": "self.failure is not None or self.current == self.directory / RecordedBuild.directory_name(self.attempts)"
+       }
+      ],
+      "raises": [
+       "Exception: whatever the build raises, after its message has been stored as the site's failure"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "LocalSite.refresh",
+      "purpose": "Rebuilds the site now, blocking until done and waiting for any build already running, while keeping the old build if the new one fails.",
+      "needs": [
+       {
+        "text": "The calling thread does not already hold the build lock, which is not reentrant.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "On success the newly numbered build directory is served and its build time is the time the attempt started.",
+        "condition": "self.failure is not None or (self.current == self.directory / RecordedBuild.directory_name(self.attempts) and self.built_at == self.attempted_at)"
+       },
+       {
+        "text": "On failure the new build's directory is removed and is not served.",
+        "condition": "self.failure is None or (self.current != self.directory / RecordedBuild.directory_name(self.attempts) and not (self.directory / RecordedBuild.directory_name(self.attempts)).exists())"
+       }
+      ],
+      "raises": [
+       "Exception: whatever the site builder raises",
+       "OSError: when the build record cannot be written or old builds cannot be removed"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "LocalSite.build",
+      "purpose": "Performs one numbered site build while the build lock is already held, publishing and recording it only if it succeeds.",
+      "needs": [
+       {
+        "text": "The build lock is held by the caller.",
+        "condition": "self.build_lock.locked()"
+       },
+       {
+        "text": "The directory for the next build number does not exist yet.",
+        "condition": "not (self.directory / RecordedBuild.directory_name(self.attempts + 1)).exists()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "On success the new build is served and saved as the recorded build.",
+        "condition": "self.failure is not None or (self.current == self.directory / RecordedBuild.directory_name(self.attempts) and RecordedBuild.read(self.directory).number == self.attempts)"
+       },
+       {
+        "text": "On failure the reason is kept in failure, and the partial output is removed and not served.",
+        "condition": "self.failure is None or (self.current != self.directory / RecordedBuild.directory_name(self.attempts) and not (self.directory / RecordedBuild.directory_name(self.attempts)).exists())"
+       },
+       {
+        "text": "After a success, only the new build and the one served just before it remain as build directories.",
+        "condition": "self.failure is not None or len(list(filter(Path.is_dir, self.directory.iterdir()))) <= 2"
+       }
+      ],
+      "raises": [
+       "Exception: whatever the site builder raises",
+       "OSError: when the build record cannot be written or old builds cannot be removed"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "LocalSite.remove_builds_except",
+      "purpose": "Cleans up old site builds by deleting every subdirectory of the builds directory except the ones you name.",
+      "needs": [
+       {
+        "text": "The builds directory exists.",
+        "condition": "self.directory.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The only subdirectories left in the builds directory are among those to keep.",
+        "condition": "set(filter(Path.is_dir, self.directory.iterdir())) <= set(kept)"
+       },
+       {
+        "text": "Plain files in the builds directory, such as the build record, and the kept directories are left in place.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "OSError: when the builds directory cannot be listed or a build cannot be removed"
+      ],
+      "effects": [
+       "reads files",
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 49.2
+}

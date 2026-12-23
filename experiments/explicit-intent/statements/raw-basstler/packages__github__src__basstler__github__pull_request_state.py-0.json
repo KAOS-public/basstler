@@ -1,0 +1,442 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 38969,
+  "duration_api_ms": 38921,
+  "total_cost_usd": 0.0982991,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7338,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6866,
+   "output_tokens_details": {
+    "thinking_tokens": 3137
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7338,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6866,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7338,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7338
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"LiveState.display_label\",\"purpose\":\"Gives the human-readable text the plan site shows for a pull request's live state.\",\"needs\":[],\"outcomes\":[{\"text\":\"The label is the fixed wording for this state: no pull request, merged, open draft, open ready, closed unmerged, not found, or repository unreadable.\",\"condition\":\"result == {LiveState.NO_PULL_REQUEST: 'No pull request yet', LiveState.MERGED: 'Merged', LiveState.OPEN_DRAFT: 'Open \u00b7 Draft', LiveState.OPEN_READY: 'Open \u00b7 Ready', LiveState.CLOSED_UNMERGED: 'Closed (unmerged)', LiveState.NOT_FOUND: 'Not found on GitHub', LiveState.REPOSITORY_UNREADABLE: 'Repository unreadable'}[self]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LiveState.classify\",\"purpose\":\"Tells whether an item's pull request is missing, merged, open as draft or ready, closed without merging, not found, or in a repository that could not be read, using already fetched GitHub data.\",\"needs\":[{\"text\":\"When there is a pull request number, the repository is written as 'owner/repo'.\",\"condition\":\"pull_request_number is None or Repository.is_full_name(repository)\"}],\"outcomes\":[{\"text\":\"The state is NO_PULL_REQUEST exactly when no pull request number is given.\",\"condition\":\"(result is LiveState.NO_PULL_REQUEST) == (pull_request_number is None)\"},{\"text\":\"The state is REPOSITORY_UNREADABLE exactly when a number is given and the repository is among the read failures.\",\"condition\":\"(result is LiveState.REPOSITORY_UNREADABLE) == (pull_request_number is not None and Repository.parse(repository) in live_pull_requests.read_failures)\"},{\"text\":\"For a numbered pull request in a readable repository, a missing record gives NOT_FOUND; otherwise a merge wins over closed, closed over draft, and the rest are open and ready.\",\"condition\":\"pull_request_number is None or Repository.parse(repository) in live_pull_requests.read_failures or (result is LiveState.NOT_FOUND if (pr := live_pull_requests.pull_requests_by_repository.get(repository, {}).get(str(pull_request_number))) is None else result is (LiveState.MERGED if pr.was_merged else LiveState.CLOSED_UNMERGED if pr.state is PullRequestState.CLOSED else LiveState.OPEN_DRAFT if pr.draft else LiveState.OPEN_READY))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestRecord.identified_labels\",\"purpose\":\"Gets the pull request's labels that this codebase recognizes as GitHubLabel members, ignoring all other labels.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds exactly the known label values that appear among the pull request's raw labels.\",\"condition\":\"{member.value for member in result} == {member.value for member in GitHubLabel} & set(self.labels)\"},{\"text\":\"The result is a frozenset of GitHubLabel members, not raw strings.\",\"condition\":\"isinstance(result, frozenset) and all(isinstance(member, GitHubLabel) for member in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestRecord.from_mapping\",\"purpose\":\"Builds a pull request record from one pull request's entry in pr_data.json.\",\"needs\":[{\"text\":\"The entry has a state of 'open' or 'closed'.\",\"condition\":\"data.get(PullRequestField.STATE.key) in list(PullRequestState)\"},{\"text\":\"A closed entry carries merged_at explicitly, even if it is null.\",\"condition\":\"data.get(PullRequestField.STATE.key) != PullRequestState.CLOSED or PullRequestField.MERGED_AT.key in data\"},{\"text\":\"A non-empty merged_at is an ISO 8601 timestamp string.\",\"condition\":\"not data.get(PullRequestField.MERGED_AT.key) or isinstance(datetime.fromisoformat(data[PullRequestField.MERGED_AT.key]), datetime)\"}],\"outcomes\":[{\"text\":\"The state comes from the entry, and draft is the entry's value or False when absent.\",\"condition\":\"result.state == data[PullRequestField.STATE.key] and result.draft == data.get(PullRequestField.DRAFT.key, False)\"},{\"text\":\"The merge time is the parsed merged_at, or None when it is absent, null or empty.\",\"condition\":\"result.merged_at == (datetime.fromisoformat(data[PullRequestField.MERGED_AT.key]) if data.get(PullRequestField.MERGED_AT.key) else None)\"},{\"text\":\"The labels are a list copied from the entry (empty if none), and the upstream link is the one found in the body text.\",\"condition\":\"result.labels == list(data.get(PullRequestField.LABELS.key) or []) and result.upstream_link == PullRequestDescription(data.get(PullRequestField.BODY.key) or '').upstream_link\"}],\"raises\":[\"MissingMergeTimestampError: when a closed entry omits merged_at\",\"KeyError: when the entry has no state\",\"ValueError: when the state is not 'open' or 'closed', or merged_at is an unparsable string\",\"TypeError: when a non-empty merged_at is not a string\"],\"effects\":[]},{\"function\":\"PullRequestRecord.from_api\",\"purpose\":\"Converts a pull request object returned by GitHub's REST API into a pull request record.\",\"needs\":[{\"text\":\"The API object describes a pull request whose state is 'open' or 'closed'.\",\"condition\":\"PullRequestField.STATE.read(api_record, PullRequestField.NUMBER.read(api_record)) in list(PullRequestState)\"}],\"outcomes\":[{\"text\":\"State, draft flag and labels are those the API object reports.\",\"condition\":\"result.state == PullRequestField.STATE.read(api_record, PullRequestField.NUMBER.read(api_record)) and result.draft == PullRequestField.DRAFT.read(api_record, PullRequestField.NUMBER.read(api_record)) and result.labels == list(PullRequestField.LABELS.read(api_record, PullRequestField.NUMBER.read(api_record)) or [])\"},{\"text\":\"Head commit, assignees (empty if none), base branch and title are also taken from the API object.\",\"condition\":\"result.head_commit == PullRequestHead.commit_in(api_record) and result.assignees == (PullRequestField.ASSIGNEES.read(api_record, PullRequestField.NUMBER.read(api_record)) or []) and result.base == PullRequestField.BASE.read(api_record, PullRequestField.NUMBER.read(api_record)) and result.title == PullRequestField.TITLE.read(api_record, PullRequestField.NUMBER.read(api_record))\"},{\"text\":\"The mergeable state is the API's verdict or None, while check state and landed-upstream are left unread.\",\"condition\":\"result.mergeable_state == (None if (verdict := PullRequestField.MERGEABLE_STATE.read(api_record, PullRequestField.NUMBER.read(api_record))) is None else MergeableState(verdict)) and result.check_state is None and result.landed_upstream is None\"}],\"raises\":[\"ValueError: when the state, mergeable state or merge timestamp has an unrecognized value\"],\"effects\":[]},{\"function\":\"PullRequestRecord.has_unread_checks\",\"purpose\":\"Tells whether the check results of an open pull request with a known head commit still need to be fetched.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when the pull request is open, its head commit is known and its check state has not been read.\",\"condition\":\"result == (self.state is PullRequestState.OPEN and self.head_commit is not None and self.check_state is None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestRecord.has_unread_mergeable_state\",\"purpose\":\"Tells whether the merge-conflict status of an open, non-draft pull request still needs to be fetched.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when the pull request is open, is not a draft and its mergeable state has not been read.\",\"condition\":\"result == (self.state is PullRequestState.OPEN and not self.draft and self.mergeable_state is None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestRecord.was_merged\",\"purpose\":\"Tells whether a pull request's changes actually landed, including merges done outside GitHub's merge button.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when there is a merge timestamp, the commits were found upstream, or the merged label was applied; the open or closed state is not considered.\",\"condition\":\"result == (self.merged_at is not None or self.landed_upstream is True or GitHubLabel.MERGED.value in self.labels)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestRecord.parse_by_repository\",\"purpose\":\"Parses the whole contents of pr_data.json into pull request records grouped by repository and pull request number, rejecting malformed data.\",\"needs\":[{\"text\":\"Every top-level key is an 'owner/repo' name that maps to a dictionary of pull requests.\",\"condition\":\"all(Repository.is_full_name(name) and isinstance(entries, dict) for name, entries in raw_pull_request_data.items())\"},{\"text\":\"Every pull request entry is a dictionary with a valid state, and each closed one carries merged_at.\",\"condition\":\"all(isinstance(entry, dict) and entry.get(PullRequestField.STATE.key) in list(PullRequestState) and (entry.get(PullRequestField.STATE.key) != PullRequestState.CLOSED or PullRequestField.MERGED_AT.key in entry) for entries in raw_pull_request_data.values() for entry in entries.values())\"}],\"outcomes\":[{\"text\":\"The result has the same repositories and the same pull request numbers as the input.\",\"condition\":\"{name: set(entries) for name, entries in result.items()} == {name: set(entries) for name, entries in raw_pull_request_data.items()}\"},{\"text\":\"Each pull request entry is replaced by the record built from it.\",\"condition\":\"result == {name: {number: PullRequestRecord.from_mapping(entry) for number, entry in entries.items()} for name, entries in raw_pull_request_data.items()}\"}],\"raises\":[\"MalformedPullRequestDataError: when a top-level key is not 'owner/repo' or does not map to a dictionary, an entry is not a dictionary, or an entry has a missing or invalid state, a closed entry lacks merged_at, or a timestamp string is unparsable\",\"TypeError: when a non-empty merged_at is not a string\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "LiveState.display_label",
+     "purpose": "Gives the human-readable text the plan site shows for a pull request's live state.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The label is the fixed wording for this state: no pull request, merged, open draft, open ready, closed unmerged, not found, or repository unreadable.",
+       "condition": "result == {LiveState.NO_PULL_REQUEST: 'No pull request yet', LiveState.MERGED: 'Merged', LiveState.OPEN_DRAFT: 'Open \u00b7 Draft', LiveState.OPEN_READY: 'Open \u00b7 Ready', LiveState.CLOSED_UNMERGED: 'Closed (unmerged)', LiveState.NOT_FOUND: 'Not found on GitHub', LiveState.REPOSITORY_UNREADABLE: 'Repository unreadable'}[self]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LiveState.classify",
+     "purpose": "Tells whether an item's pull request is missing, merged, open as draft or ready, closed without merging, not found, or in a repository that could not be read, using already fetched GitHub data.",
+     "needs": [
+      {
+       "text": "When there is a pull request number, the repository is written as 'owner/repo'.",
+       "condition": "pull_request_number is None or Repository.is_full_name(repository)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The state is NO_PULL_REQUEST exactly when no pull request number is given.",
+       "condition": "(result is LiveState.NO_PULL_REQUEST) == (pull_request_number is None)"
+      },
+      {
+       "text": "The state is REPOSITORY_UNREADABLE exactly when a number is given and the repository is among the read failures.",
+       "condition": "(result is LiveState.REPOSITORY_UNREADABLE) == (pull_request_number is not None and Repository.parse(repository) in live_pull_requests.read_failures)"
+      },
+      {
+       "text": "For a numbered pull request in a readable repository, a missing record gives NOT_FOUND; otherwise a merge wins over closed, closed over draft, and the rest are open and ready.",
+       "condition": "pull_request_number is None or Repository.parse(repository) in live_pull_requests.read_failures or (result is LiveState.NOT_FOUND if (pr := live_pull_requests.pull_requests_by_repository.get(repository, {}).get(str(pull_request_number))) is None else result is (LiveState.MERGED if pr.was_merged else LiveState.CLOSED_UNMERGED if pr.state is PullRequestState.CLOSED else LiveState.OPEN_DRAFT if pr.draft else LiveState.OPEN_READY))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestRecord.identified_labels",
+     "purpose": "Gets the pull request's labels that this codebase recognizes as GitHubLabel members, ignoring all other labels.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds exactly the known label values that appear among the pull request's raw labels.",
+       "condition": "{member.value for member in result} == {member.value for member in GitHubLabel} & set(self.labels)"
+      },
+      {
+       "text": "The result is a frozenset of GitHubLabel members, not raw strings.",
+       "condition": "isinstance(result, frozenset) and all(isinstance(member, GitHubLabel) for member in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestRecord.from_mapping",
+     "purpose": "Builds a pull request record from one pull request's entry in pr_data.json.",
+     "needs": [
+      {
+       "text": "The entry has a state of 'open' or 'closed'.",
+       "condition": "data.get(PullRequestField.STATE.key) in list(PullRequestState)"
+      },
+      {
+       "text": "A closed entry carries merged_at explicitly, even if it is null.",
+       "condition": "data.get(PullRequestField.STATE.key) != PullRequestState.CLOSED or PullRequestField.MERGED_AT.key in data"
+      },
+      {
+       "text": "A non-empty merged_at is an ISO 8601 timestamp string.",
+       "condition": "not data.get(PullRequestField.MERGED_AT.key) or isinstance(datetime.fromisoformat(data[PullRequestField.MERGED_AT.key]), datetime)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The state comes from the entry, and draft is the entry's value or False when absent.",
+       "condition": "result.state == data[PullRequestField.STATE.key] and result.draft == data.get(PullRequestField.DRAFT.key, False)"
+      },
+      {
+       "text": "The merge time is the parsed merged_at, or None when it is absent, null or empty.",
+       "condition": "result.merged_at == (datetime.fromisoformat(data[PullRequestField.MERGED_AT.key]) if data.get(PullRequestField.MERGED_AT.key) else None)"
+      },
+      {
+       "text": "The labels are a list copied from the entry (empty if none), and the upstream link is the one found in the body text.",
+       "condition": "result.labels == list(data.get(PullRequestField.LABELS.key) or []) and result.upstream_link == PullRequestDescription(data.get(PullRequestField.BODY.key) or '').upstream_link"
+      }
+     ],
+     "raises": [
+      "MissingMergeTimestampError: when a closed entry omits merged_at",
+      "KeyError: when the entry has no state",
+      "ValueError: when the state is not 'open' or 'closed', or merged_at is an unparsable string",
+      "TypeError: when a non-empty merged_at is not a string"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PullRequestRecord.from_api",
+     "purpose": "Converts a pull request object returned by GitHub's REST API into a pull request record.",
+     "needs": [
+      {
+       "text": "The API object describes a pull request whose state is 'open' or 'closed'.",
+       "condition": "PullRequestField.STATE.read(api_record, PullRequestField.NUMBER.read(api_record)) in list(PullRequestState)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "State, draft flag and labels are those the API object reports.",
+       "condition": "result.state == PullRequestField.STATE.read(api_record, PullRequestField.NUMBER.read(api_record)) and result.draft == PullRequestField.DRAFT.read(api_record, PullRequestField.NUMBER.read(api_record)) and result.labels == list(PullRequestField.LABELS.read(api_record, PullRequestField.NUMBER.read(api_record)) or [])"
+      },
+      {
+       "text": "Head commit, assignees (empty if none), base branch and title are also taken from the API object.",
+       "condition": "result.head_commit == PullRequestHead.commit_in(api_record) and result.assignees == (PullRequestField.ASSIGNEES.read(api_record, PullRequestField.NUMBER.read(api_record)) or []) and result.base == PullRequestField.BASE.read(api_record, PullRequestField.NUMBER.read(api_record)) and result.title == PullRequestField.TITLE.read(api_record, PullRequestField.NUMBER.read(api_record))"
+      },
+      {
+       "text": "The mergeable state is the API's verdict or None, while check state and landed-upstream are left unread.",
+       "condition": "result.mergeable_state == (None if (verdict := PullRequestField.MERGEABLE_STATE.read(api_record, PullRequestField.NUMBER.read(api_record))) is None else MergeableState(verdict)) and result.check_state is None and result.landed_upstream is None"
+      }
+     ],
+     "raises": [
+      "ValueError: when the state, mergeable state or merge timestamp has an unrecognized value"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PullRequestRecord.has_unread_checks",
+     "purpose": "Tells whether the check results of an open pull request with a known head commit still need to be fetched.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when the pull request is open, its head commit is known and its check state has not been read.",
+       "condition": "result == (self.state is PullRequestState.OPEN and self.head_commit is not None and self.check_state is None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestRecord.has_unread_mergeable_state",
+     "purpose": "Tells whether the merge-conflict status of an open, non-draft pull request still needs to be fetched.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when the pull request is open, is not a draft and its mergeable state has not been read.",
+       "condition": "result == (self.state is PullRequestState.OPEN and not self.draft and self.mergeable_state is None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestRecord.was_merged",
+     "purpose": "Tells whether a pull request's changes actually landed, including merges done outside GitHub's merge button.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when there is a merge timestamp, the commits were found upstream, or the merged label was applied; the open or closed state is not considered.",
+       "condition": "result == (self.merged_at is not None or self.landed_upstream is True or GitHubLabel.MERGED.value in self.labels)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestRecord.parse_by_repository",
+     "purpose": "Parses the whole contents of pr_data.json into pull request records grouped by repository and pull request number, rejecting malformed data.",
+     "needs": [
+      {
+       "text": "Every top-level key is an 'owner/repo' name that maps to a dictionary of pull requests.",
+       "condition": "all(Repository.is_full_name(name) and isinstance(entries, dict) for name, entries in raw_pull_request_data.items())"
+      },
+      {
+       "text": "Every pull request entry is a dictionary with a valid state, and each closed one carries merged_at.",
+       "condition": "all(isinstance(entry, dict) and entry.get(PullRequestField.STATE.key) in list(PullRequestState) and (entry.get(PullRequestField.STATE.key) != PullRequestState.CLOSED or PullRequestField.MERGED_AT.key in entry) for entries in raw_pull_request_data.values() for entry in entries.values())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result has the same repositories and the same pull request numbers as the input.",
+       "condition": "{name: set(entries) for name, entries in result.items()} == {name: set(entries) for name, entries in raw_pull_request_data.items()}"
+      },
+      {
+       "text": "Each pull request entry is replaced by the record built from it.",
+       "condition": "result == {name: {number: PullRequestRecord.from_mapping(entry) for number, entry in entries.items()} for name, entries in raw_pull_request_data.items()}"
+      }
+     ],
+     "raises": [
+      "MalformedPullRequestDataError: when a top-level key is not 'owner/repo' or does not map to a dictionary, an entry is not a dictionary, or an entry has a missing or invalid state, a closed entry lacks merged_at, or a timestamp string is unparsable",
+      "TypeError: when a non-empty merged_at is not a string"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "LiveState.display_label",
+      "purpose": "Gives the human-readable text the plan site shows for a pull request's live state.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The label is the fixed wording for this state: no pull request, merged, open draft, open ready, closed unmerged, not found, or repository unreadable.",
+        "condition": "result == {LiveState.NO_PULL_REQUEST: 'No pull request yet', LiveState.MERGED: 'Merged', LiveState.OPEN_DRAFT: 'Open \u00b7 Draft', LiveState.OPEN_READY: 'Open \u00b7 Ready', LiveState.CLOSED_UNMERGED: 'Closed (unmerged)', LiveState.NOT_FOUND: 'Not found on GitHub', LiveState.REPOSITORY_UNREADABLE: 'Repository unreadable'}[self]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LiveState.classify",
+      "purpose": "Tells whether an item's pull request is missing, merged, open as draft or ready, closed without merging, not found, or in a repository that could not be read, using already fetched GitHub data.",
+      "needs": [
+       {
+        "text": "When there is a pull request number, the repository is written as 'owner/repo'.",
+        "condition": "pull_request_number is None or Repository.is_full_name(repository)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The state is NO_PULL_REQUEST exactly when no pull request number is given.",
+        "condition": "(result is LiveState.NO_PULL_REQUEST) == (pull_request_number is None)"
+       },
+       {
+        "text": "The state is REPOSITORY_UNREADABLE exactly when a number is given and the repository is among the read failures.",
+        "condition": "(result is LiveState.REPOSITORY_UNREADABLE) == (pull_request_number is not None and Repository.parse(repository) in live_pull_requests.read_failures)"
+       },
+       {
+        "text": "For a numbered pull request in a readable repository, a missing record gives NOT_FOUND; otherwise a merge wins over closed, closed over draft, and the rest are open and ready.",
+        "condition": "pull_request_number is None or Repository.parse(repository) in live_pull_requests.read_failures or (result is LiveState.NOT_FOUND if (pr := live_pull_requests.pull_requests_by_repository.get(repository, {}).get(str(pull_request_number))) is None else result is (LiveState.MERGED if pr.was_merged else LiveState.CLOSED_UNMERGED if pr.state is PullRequestState.CLOSED else LiveState.OPEN_DRAFT if pr.draft else LiveState.OPEN_READY))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestRecord.identified_labels",
+      "purpose": "Gets the pull request's labels that this codebase recognizes as GitHubLabel members, ignoring all other labels.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds exactly the known label values that appear among the pull request's raw labels.",
+        "condition": "{member.value for member in result} == {member.value for member in GitHubLabel} & set(self.labels)"
+       },
+       {
+        "text": "The result is a frozenset of GitHubLabel members, not raw strings.",
+        "condition": "isinstance(result, frozenset) and all(isinstance(member, GitHubLabel) for member in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestRecord.from_mapping",
+      "purpose": "Builds a pull request record from one pull request's entry in pr_data.json.",
+      "needs": [
+       {
+        "text": "The entry has a state of 'open' or 'closed'.",
+        "condition": "data.get(PullRequestField.STATE.key) in list(PullRequestState)"
+       },
+       {
+        "text": "A closed entry carries merged_at explicitly, even if it is null.",
+        "condition": "data.get(PullRequestField.STATE.key) != PullRequestState.CLOSED or PullRequestField.MERGED_AT.key in data"
+       },
+       {
+        "text": "A non-empty merged_at is an ISO 8601 timestamp string.",
+        "condition": "not data.get(PullRequestField.MERGED_AT.key) or isinstance(datetime.fromisoformat(data[PullRequestField.MERGED_AT.key]), datetime)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The state comes from the entry, and draft is the entry's value or False when absent.",
+        "condition": "result.state == data[PullRequestField.STATE.key] and result.draft == data.get(PullRequestField.DRAFT.key, False)"
+       },
+       {
+        "text": "The merge time is the parsed merged_at, or None when it is absent, null or empty.",
+        "condition": "result.merged_at == (datetime.fromisoformat(data[PullRequestField.MERGED_AT.key]) if data.get(PullRequestField.MERGED_AT.key) else None)"
+       },
+       {
+        "text": "The labels are a list copied from the entry (empty if none), and the upstream link is the one found in the body text.",
+        "condition": "result.labels == list(data.get(PullRequestField.LABELS.key) or []) and result.upstream_link == PullRequestDescription(data.get(PullRequestField.BODY.key) or '').upstream_link"
+       }
+      ],
+      "raises": [
+       "MissingMergeTimestampError: when a closed entry omits merged_at",
+       "KeyError: when the entry has no state",
+       "ValueError: when the state is not 'open' or 'closed', or merged_at is an unparsable string",
+       "TypeError: when a non-empty merged_at is not a string"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PullRequestRecord.from_api",
+      "purpose": "Converts a pull request object returned by GitHub's REST API into a pull request record.",
+      "needs": [
+       {
+        "text": "The API object describes a pull request whose state is 'open' or 'closed'.",
+        "condition": "PullRequestField.STATE.read(api_record, PullRequestField.NUMBER.read(api_record)) in list(PullRequestState)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "State, draft flag and labels are those the API object reports.",
+        "condition": "result.state == PullRequestField.STATE.read(api_record, PullRequestField.NUMBER.read(api_record)) and result.draft == PullRequestField.DRAFT.read(api_record, PullRequestField.NUMBER.read(api_record)) and result.labels == list(PullRequestField.LABELS.read(api_record, PullRequestField.NUMBER.read(api_record)) or [])"
+       },
+       {
+        "text": "Head commit, assignees (empty if none), base branch and title are also taken from the API object.",
+        "condition": "result.head_commit == PullRequestHead.commit_in(api_record) and result.assignees == (PullRequestField.ASSIGNEES.read(api_record, PullRequestField.NUMBER.read(api_record)) or []) and result.base == PullRequestField.BASE.read(api_record, PullRequestField.NUMBER.read(api_record)) and result.title == PullRequestField.TITLE.read(api_record, PullRequestField.NUMBER.read(api_record))"
+       },
+       {
+        "text": "The mergeable state is the API's verdict or None, while check state and landed-upstream are left unread.",
+        "condition": "result.mergeable_state == (None if (verdict := PullRequestField.MERGEABLE_STATE.read(api_record, PullRequestField.NUMBER.read(api_record))) is None else MergeableState(verdict)) and result.check_state is None and result.landed_upstream is None"
+       }
+      ],
+      "raises": [
+       "ValueError: when the state, mergeable state or merge timestamp has an unrecognized value"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PullRequestRecord.has_unread_checks",
+      "purpose": "Tells whether the check results of an open pull request with a known head commit still need to be fetched.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when the pull request is open, its head commit is known and its check state has not been read.",
+        "condition": "result == (self.state is PullRequestState.OPEN and self.head_commit is not None and self.check_state is None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestRecord.has_unread_mergeable_state",
+      "purpose": "Tells whether the merge-conflict status of an open, non-draft pull request still needs to be fetched.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when the pull request is open, is not a draft and its mergeable state has not been read.",
+        "condition": "result == (self.state is PullRequestState.OPEN and not self.draft and self.mergeable_state is None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestRecord.was_merged",
+      "purpose": "Tells whether a pull request's changes actually landed, including merges done outside GitHub's merge button.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when there is a merge timestamp, the commits were found upstream, or the merged label was applied; the open or closed state is not considered.",
+        "condition": "result == (self.merged_at is not None or self.landed_upstream is True or GitHubLabel.MERGED.value in self.labels)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestRecord.parse_by_repository",
+      "purpose": "Parses the whole contents of pr_data.json into pull request records grouped by repository and pull request number, rejecting malformed data.",
+      "needs": [
+       {
+        "text": "Every top-level key is an 'owner/repo' name that maps to a dictionary of pull requests.",
+        "condition": "all(Repository.is_full_name(name) and isinstance(entries, dict) for name, entries in raw_pull_request_data.items())"
+       },
+       {
+        "text": "Every pull request entry is a dictionary with a valid state, and each closed one carries merged_at.",
+        "condition": "all(isinstance(entry, dict) and entry.get(PullRequestField.STATE.key) in list(PullRequestState) and (entry.get(PullRequestField.STATE.key) != PullRequestState.CLOSED or PullRequestField.MERGED_AT.key in entry) for entries in raw_pull_request_data.values() for entry in entries.values())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result has the same repositories and the same pull request numbers as the input.",
+        "condition": "{name: set(entries) for name, entries in result.items()} == {name: set(entries) for name, entries in raw_pull_request_data.items()}"
+       },
+       {
+        "text": "Each pull request entry is replaced by the record built from it.",
+        "condition": "result == {name: {number: PullRequestRecord.from_mapping(entry) for number, entry in entries.items()} for name, entries in raw_pull_request_data.items()}"
+       }
+      ],
+      "raises": [
+       "MalformedPullRequestDataError: when a top-level key is not 'owner/repo' or does not map to a dictionary, an entry is not a dictionary, or an entry has a missing or invalid state, a closed entry lacks merged_at, or a timestamp string is unparsable",
+       "TypeError: when a non-empty merged_at is not a string"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 39.5
+}

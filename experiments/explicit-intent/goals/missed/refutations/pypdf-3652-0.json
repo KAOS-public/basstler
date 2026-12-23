@@ -1,0 +1,92 @@
+{
+ "finding": {
+  "added": "pypdf/generic/_appearance_stream.py::TextStreamAppearance._sync_appearance_stream_font_resources",
+  "existing": "pypdf/_writer.py::PdfWriter._add_apstream_object",
+  "rating": "nearly",
+  "reason": "Lines 928-936 already do this for page resources: create /Font if it is missing and, for each font name not yet there, register the font with the writer and store the reference. It is inline, so it would need to be extracted into a helper that takes the target resource dictionary. The new version also registers the font's nested objects through Font._add_to_writer.",
+  "question": "Where does the writer already copy an appearance stream's fonts into another resource dictionary, skipping names that are already there?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 11314,
+  "duration_api_ms": 11254,
+  "total_cost_usd": 0.1187582,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 11336,
+   "cache_read_input_tokens": 11071,
+   "output_tokens": 1292,
+   "output_tokens_details": {
+    "thinking_tokens": 285
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 11336,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 818,
+     "cache_read_input_tokens": 6509,
+     "cache_creation_input_tokens": 9389,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9389
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The two functions do different jobs. `_add_apstream_object` (`_writer.py:902-954`) flattens an appearance stream onto a page. It registers the stream as an XObject, names it in `/XObject`, and merges drawing commands into the page contents. It returns None and is only called when `flatten` is set. The new helper could not call it, because that would draw on the page, and it works on a page rather than on an arbitrary resource dictionary such as AcroForm `/DR`.\\n\\nThe real overlap is the inline fragment at lines 928-936: ensure `/Font` exists, then add each name that is missing. That is a short \\\"create sub-dictionary, insert if absent\\\" idiom, not an existing callable function.\\n\\nThe core step also differs. The old loop takes font resource dictionaries already in the appearance stream and calls `_add_object(font_res)` on each, with no handling of nested objects. The new helper takes a `Font` object and delegates to `Font._add_to_writer`, which registers the font's nested objects. It then returns the new or existing font entry for the caller to use.\\n\\nReusing the old code would mean extracting the fragment, changing its input from a dictionary of resources to one `Font`, replacing the registration step, and adding a return value. Only the membership check would remain shared, so this is more than a small change. The reviewer has a fair point that the fragments look alike and could be tidied together, but the new code should not have called the existing function.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The two functions do different jobs. `_add_apstream_object` (`_writer.py:902-954`) flattens an appearance stream onto a page. It registers the stream as an XObject, names it in `/XObject`, and merges drawing commands into the page contents. It returns None and is only called when `flatten` is set. The new helper could not call it, because that would draw on the page, and it works on a page rather than on an arbitrary resource dictionary such as AcroForm `/DR`.\n\nThe real overlap is the inline fragment at lines 928-936: ensure `/Font` exists, then add each name that is missing. That is a short \"create sub-dictionary, insert if absent\" idiom, not an existing callable function.\n\nThe core step also differs. The old loop takes font resource dictionaries already in the appearance stream and calls `_add_object(font_res)` on each, with no handling of nested objects. The new helper takes a `Font` object and delegates to `Font._add_to_writer`, which registers the font's nested objects. It then returns the new or existing font entry for the caller to use.\n\nReusing the old code would mean extracting the fragment, changing its input from a dictionary of resources to one `Font`, replacing the registration step, and adding a return value. Only the membership check would remain shared, so this is more than a small change. The reviewer has a fair point that the fragments look alike and could be tidied together, but the new code should not have called the existing function."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3652/pypdf/_writer.py",
+    "offset": 860,
+    "limit": 260
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_add_apstream_object|/DR\\b|/Font\"|_add_to_writer|as_font_resource|from_text_annotation",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3652/pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def from_text_annotation",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3652/pypdf/generic/_appearance_stream.py",
+    "output_mode": "content",
+    "-A": 190
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The two functions do different jobs. `_add_apstream_object` (`_writer.py:902-954`) flattens an appearance stream onto a page. It registers the stream as an XObject, names it in `/XObject`, and merges drawing commands into the page contents. It returns None and is only called when `flatten` is set. The new helper could not call it, because that would draw on the page, and it works on a page rather than on an arbitrary resource dictionary such as AcroForm `/DR`.\n\nThe real overlap is the inline fragment at lines 928-936: ensure `/Font` exists, then add each name that is missing. That is a short \"create sub-dictionary, insert if absent\" idiom, not an existing callable function.\n\nThe core step also differs. The old loop takes font resource dictionaries already in the appearance stream and calls `_add_object(font_res)` on each, with no handling of nested objects. The new helper takes a `Font` object and delegates to `Font._add_to_writer`, which registers the font's nested objects. It then returns the new or existing font entry for the caller to use.\n\nReusing the old code would mean extracting the fragment, changing its input from a dictionary of resources to one `Font`, replacing the registration step, and adding a return value. Only the membership check would remain shared, so this is more than a small change. The reviewer has a fair point that the fragments look alike and could be tidied together, but the new code should not have called the existing function."
+   }
+  }
+ ],
+ "seconds": 11.9
+}

@@ -1,0 +1,846 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 42287,
+  "duration_api_ms": 42231,
+  "total_cost_usd": 0.1109591,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8733,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7574,
+   "output_tokens_details": {
+    "thinking_tokens": 3166
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8733,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7574,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 8733,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8733
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SiteDigest.build_time_pattern\",\"purpose\":\"Gives a compiled byte regular expression that finds the HTML <time> element showing when a page was last refreshed (the build timestamp).\",\"needs\":[],\"outcomes\":[{\"text\":\"The pattern matches a whole time element that carries the data-refreshed-at attribute.\",\"condition\":\"result.search(b'<p><time data-refreshed-at=\\\"1\\\">12:00</time></p>')[0] == b'<time data-refreshed-at=\\\"1\\\">12:00</time>'\"},{\"text\":\"A time element without the refresh attribute is not matched.\",\"condition\":\"result.search(b'<p><time>12:00</time></p>') is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SiteDigest.value\",\"purpose\":\"Computes a SHA-256 fingerprint of all files in a built site, ignoring build timestamps, to tell whether two builds publish the same content.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result hashes, in sorted path order, each file's relative path and the hash of its content without the build time, leaving out the digest file itself.\",\"condition\":\"result == hashlib.sha256(b''.join(p.relative_to(self.site_directory).as_posix().encode() + hashlib.sha256(SiteDigest.content_of(p)).digest() for p in sorted(self.site_directory.rglob('*')) if p.is_file() and p.relative_to(self.site_directory) != Path(SiteFile.DIGEST))).hexdigest()\"}],\"raises\":[\"OSError: when a file in the site cannot be read\"],\"effects\":[\"reads files\"]},{\"function\":\"SiteDigest.content_of\",\"purpose\":\"Reads a built file's bytes with the build-time element removed, so that timestamps do not count as a change.\",\"needs\":[{\"text\":\"The path is an existing file.\",\"condition\":\"path.is_file()\"}],\"outcomes\":[{\"text\":\"The result is the file's bytes with every build-time element deleted.\",\"condition\":\"result == SiteDigest.build_time_pattern.sub(b'', path.read_bytes())\"}],\"raises\":[\"FileNotFoundError: when the file does not exist\",\"OSError: when the file cannot be read\"],\"effects\":[\"reads files\"]},{\"function\":\"SiteDigest.write\",\"purpose\":\"Saves the built site's content fingerprint to site-digest.txt in the site's root, for a deploy to compare with the published one.\",\"needs\":[{\"text\":\"The site directory exists.\",\"condition\":\"self.site_directory.is_dir()\"}],\"outcomes\":[{\"text\":\"The digest file holds the site's current fingerprint followed by a newline.\",\"condition\":\"(self.site_directory / SiteFile.DIGEST).read_text() == f'{self.value}\\\\n'\"}],\"raises\":[\"OSError: when a site file cannot be read or the digest file cannot be written\"],\"effects\":[\"reads files\",\"writes files\"]},{\"function\":\"PlanSource.from_directory\",\"purpose\":\"Loads one plan's parsed plan.yaml manifest and roadmap.md text from its directory, without validating it.\",\"needs\":[{\"text\":\"The directory holds a plan manifest.\",\"condition\":\"(directory / PlanDocument.MANIFEST).is_file()\"}],\"outcomes\":[{\"text\":\"The plan is named after its directory and carries the parsed YAML of its manifest.\",\"condition\":\"result.directory_name == directory.name and result.manifest == yaml.safe_load(TextFile(directory / PlanDocument.MANIFEST).read())\"},{\"text\":\"The roadmap text is the content of the roadmap file, or empty when there is none.\",\"condition\":\"result.roadmap_text == (TextFile(directory / PlanDocument.ROADMAP).read() if (directory / PlanDocument.ROADMAP).exists() else '')\"}],\"raises\":[\"FileNotFoundError: when the directory has no manifest\",\"yaml.YAMLError: when the manifest is not valid YAML\"],\"effects\":[\"reads files\"]},{\"function\":\"PlanSource.every_plan_in\",\"purpose\":\"Loads every plan found in a plans directory, one per subdirectory that has a manifest, sorted by directory name.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one plan for each immediate subdirectory holding a manifest, in directory-name order.\",\"condition\":\"[plan.directory_name for plan in result] == [manifest.parent.name for manifest in sorted(plans_directory.glob(f'*/{PlanDocument.MANIFEST}'))]\"}],\"raises\":[\"yaml.YAMLError: when any manifest is not valid YAML\",\"OSError: when a manifest or roadmap cannot be read\"],\"effects\":[\"reads files\"]},{\"function\":\"SiteSection.stylesheet_url\",\"purpose\":\"Gives the URL of the single CSS stylesheet that every page of the site links to.\",\"needs\":[],\"outcomes\":[{\"text\":\"The URL is the hub's URL followed by the stylesheet's file name.\",\"condition\":\"result == f'{self.address.hub_url}{SiteFile.STYLESHEET}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SiteSection.build\",\"purpose\":\"Abstract step that each part of the site implements to render its pages under the output directory and return a progress card summing them up.\",\"needs\":[],\"outcomes\":[{\"text\":\"An implementation returns a progress card summing up the part it rendered.\",\"condition\":\"isinstance(result, ProgressCard)\"}],\"raises\":[],\"effects\":[\"writes files\"]},{\"function\":\"SiteSection.write_page\",\"purpose\":\"Writes HTML as the index.html of a directory, creating the directory and its parents if needed.\",\"needs\":[{\"text\":\"The directory path is not an existing file.\",\"condition\":\"not directory.exists() or directory.is_dir()\"}],\"outcomes\":[{\"text\":\"The directory's index.html holds the given HTML.\",\"condition\":\"TextFile(directory / SiteFile.PAGE).read() == html\"}],\"raises\":[\"OSError: when the directory or page cannot be created or written\"],\"effects\":[\"writes files\"]},{\"function\":\"RepositorySite.plan_url\",\"purpose\":\"Gives the web address of a plan's page in this repository from the plan's directory name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The URL is the site address's plan URL for this repository and directory name.\",\"condition\":\"result == self.address.plan_url(self.notes.repository, directory_name)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositorySite.build\",\"purpose\":\"Renders one repository's plan pages and the index listing them into the site, and returns the repository's summary card for the hub.\",\"needs\":[{\"text\":\"The output path is not an existing file.\",\"condition\":\"not output.exists() or output.is_dir()\"}],\"outcomes\":[{\"text\":\"The repository's index page is written under output/<owner>/<repo>/.\",\"condition\":\"(output / str(self.notes.repository) / SiteFile.PAGE).is_file()\"},{\"text\":\"Every plan whose manifest passes validation has a page in its own subdirectory of the repository's directory.\",\"condition\":\"all((output / str(self.notes.repository) / source.directory_name / SiteFile.PAGE).is_file() for source in PlanSource.every_plan_in(self.plans_directory) if not PlanValidator(source.manifest, self.plan_directory).problems)\"},{\"text\":\"The returned card sums up the published plans and names each plan left out for failing validation.\",\"condition\":\"\"}],\"raises\":[\"yaml.YAMLError: when any plan manifest is not valid YAML\",\"OSError: when plans cannot be read or pages cannot be written\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"RepositorySite.skipped_page_of\",\"purpose\":\"Validates a plan's manifest and, if it is invalid, returns and logs the reason it is left out of the site.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None exactly when the manifest passes validation.\",\"condition\":\"(result is None) == (not PlanValidator(source.manifest, self.plan_directory).problems)\"},{\"text\":\"A skipped page is identified as <repository>/<plan directory>.\",\"condition\":\"result is None or result.site_path == f'{self.notes.repository}/{source.directory_name}'\"},{\"text\":\"A skipped page's reason is the validation error message listing the manifest's problems.\",\"condition\":\"result is None or result.reason == PlanValidationError(PlanValidator(source.manifest, self.plan_directory).problems).error_message()\"}],\"raises\":[],\"effects\":[\"reads files\",\"writes output\"]},{\"function\":\"RepositorySite.publish\",\"purpose\":\"Renders one valid plan into its HTML page, with live pull request state, plus its card for the repository index, without writing it to disk.\",\"needs\":[{\"text\":\"The plan's manifest passes validation.\",\"condition\":\"not PlanValidator(source.manifest, self.plan_directory).problems\"}],\"outcomes\":[{\"text\":\"The index card carries the id, title and description from the plan's manifest.\",\"condition\":\"(result.summary.id, result.summary.title, result.summary.description) == (lambda plan: (plan.id, plan.title, plan.description))(Plan.from_mapping(source.manifest))\"},{\"text\":\"The index card links to the page address for the plan's directory name.\",\"condition\":\"result.summary.page_url == self.plan_url(source.directory_name)\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"RepositorySite.tracking_url_of\",\"purpose\":\"Gives the web link to a plan's tracking issue, if it has one.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None exactly when the plan has no tracking issue.\",\"condition\":\"(result is None) == (plan.tracking_issue is None)\"},{\"text\":\"Otherwise it is the URL of that issue number in the plan's default repository.\",\"condition\":\"result is None or result == self.pull_request_source.issue_url(Repository.parse(plan.default_repository), plan.tracking_issue)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HubSite.build\",\"purpose\":\"Builds the whole static plan website: every listed repository's pages, the hub page, the stylesheet, the .nojekyll marker and the content digest.\",\"needs\":[{\"text\":\"The output path is not an existing file.\",\"condition\":\"not output.exists() or output.is_dir()\"}],\"outcomes\":[{\"text\":\"The output directory holds the hub page, the stylesheet and the .nojekyll marker.\",\"condition\":\"all((output / name).is_file() for name in (SiteFile.PAGE, SiteFile.STYLESHEET, SiteFile.NO_JEKYLL))\"},{\"text\":\"The digest file records the fingerprint of the finished site.\",\"condition\":\"(output / SiteFile.DIGEST).read_text() == f'{SiteDigest(output).value}\\\\n'\"},{\"text\":\"The returned site summary holds one card for every repository in the hub file, in the hub file's order.\",\"condition\":\"\"}],\"raises\":[\"yaml.YAMLError: when a fetched plan manifest is not valid YAML\",\"OSError: when the site cannot be written\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"HubSite.build_repository\",\"purpose\":\"Fetches one repository's notes and publishes its plans into the site, or returns a card saying why the repository was left out.\",\"needs\":[{\"text\":\"The scratch directory is used by this repository alone, to fetch its notes into.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"A repository the publication scope excludes is not fetched, and its card gives the exclusion reason.\",\"condition\":\"\"},{\"text\":\"A repository whose notes branch cannot be fetched or whose plans cannot be checked out gets a left-out card saying so instead of an error.\",\"condition\":\"\"},{\"text\":\"Otherwise its index and plan pages are written under the output directory and its summary card is returned.\",\"condition\":\"\"}],\"raises\":[\"yaml.YAMLError: when a plan manifest is not valid YAML\",\"OSError: when files cannot be read or written\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"main\",\"purpose\":\"Command-line entry point that builds the plan website from a registry repository's hub file into an output directory.\",\"needs\":[{\"text\":\"The command line gives --registry and --output.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The exit status is 0 when the site was built, or 1 when there is no hub file or no site URL.\",\"condition\":\"result in (0, 1)\"},{\"text\":\"On status 0 the site has been written to the --output directory, using --site-url in preference to the hub file's address.\",\"condition\":\"\"}],\"raises\":[\"SystemExit: when required arguments are missing or invalid, or --help is given\",\"yaml.YAMLError: when a fetched plan manifest is not valid YAML\",\"OSError: when the site cannot be written\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SiteDigest.build_time_pattern",
+     "purpose": "Gives a compiled byte regular expression that finds the HTML <time> element showing when a page was last refreshed (the build timestamp).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pattern matches a whole time element that carries the data-refreshed-at attribute.",
+       "condition": "result.search(b'<p><time data-refreshed-at=\"1\">12:00</time></p>')[0] == b'<time data-refreshed-at=\"1\">12:00</time>'"
+      },
+      {
+       "text": "A time element without the refresh attribute is not matched.",
+       "condition": "result.search(b'<p><time>12:00</time></p>') is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SiteDigest.value",
+     "purpose": "Computes a SHA-256 fingerprint of all files in a built site, ignoring build timestamps, to tell whether two builds publish the same content.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result hashes, in sorted path order, each file's relative path and the hash of its content without the build time, leaving out the digest file itself.",
+       "condition": "result == hashlib.sha256(b''.join(p.relative_to(self.site_directory).as_posix().encode() + hashlib.sha256(SiteDigest.content_of(p)).digest() for p in sorted(self.site_directory.rglob('*')) if p.is_file() and p.relative_to(self.site_directory) != Path(SiteFile.DIGEST))).hexdigest()"
+      }
+     ],
+     "raises": [
+      "OSError: when a file in the site cannot be read"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "SiteDigest.content_of",
+     "purpose": "Reads a built file's bytes with the build-time element removed, so that timestamps do not count as a change.",
+     "needs": [
+      {
+       "text": "The path is an existing file.",
+       "condition": "path.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the file's bytes with every build-time element deleted.",
+       "condition": "result == SiteDigest.build_time_pattern.sub(b'', path.read_bytes())"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the file does not exist",
+      "OSError: when the file cannot be read"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "SiteDigest.write",
+     "purpose": "Saves the built site's content fingerprint to site-digest.txt in the site's root, for a deploy to compare with the published one.",
+     "needs": [
+      {
+       "text": "The site directory exists.",
+       "condition": "self.site_directory.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The digest file holds the site's current fingerprint followed by a newline.",
+       "condition": "(self.site_directory / SiteFile.DIGEST).read_text() == f'{self.value}\\n'"
+      }
+     ],
+     "raises": [
+      "OSError: when a site file cannot be read or the digest file cannot be written"
+     ],
+     "effects": [
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "PlanSource.from_directory",
+     "purpose": "Loads one plan's parsed plan.yaml manifest and roadmap.md text from its directory, without validating it.",
+     "needs": [
+      {
+       "text": "The directory holds a plan manifest.",
+       "condition": "(directory / PlanDocument.MANIFEST).is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The plan is named after its directory and carries the parsed YAML of its manifest.",
+       "condition": "result.directory_name == directory.name and result.manifest == yaml.safe_load(TextFile(directory / PlanDocument.MANIFEST).read())"
+      },
+      {
+       "text": "The roadmap text is the content of the roadmap file, or empty when there is none.",
+       "condition": "result.roadmap_text == (TextFile(directory / PlanDocument.ROADMAP).read() if (directory / PlanDocument.ROADMAP).exists() else '')"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the directory has no manifest",
+      "yaml.YAMLError: when the manifest is not valid YAML"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanSource.every_plan_in",
+     "purpose": "Loads every plan found in a plans directory, one per subdirectory that has a manifest, sorted by directory name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one plan for each immediate subdirectory holding a manifest, in directory-name order.",
+       "condition": "[plan.directory_name for plan in result] == [manifest.parent.name for manifest in sorted(plans_directory.glob(f'*/{PlanDocument.MANIFEST}'))]"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when any manifest is not valid YAML",
+      "OSError: when a manifest or roadmap cannot be read"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "SiteSection.stylesheet_url",
+     "purpose": "Gives the URL of the single CSS stylesheet that every page of the site links to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The URL is the hub's URL followed by the stylesheet's file name.",
+       "condition": "result == f'{self.address.hub_url}{SiteFile.STYLESHEET}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SiteSection.build",
+     "purpose": "Abstract step that each part of the site implements to render its pages under the output directory and return a progress card summing them up.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An implementation returns a progress card summing up the part it rendered.",
+       "condition": "isinstance(result, ProgressCard)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes files"
+     ]
+    },
+    {
+     "function": "SiteSection.write_page",
+     "purpose": "Writes HTML as the index.html of a directory, creating the directory and its parents if needed.",
+     "needs": [
+      {
+       "text": "The directory path is not an existing file.",
+       "condition": "not directory.exists() or directory.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The directory's index.html holds the given HTML.",
+       "condition": "TextFile(directory / SiteFile.PAGE).read() == html"
+      }
+     ],
+     "raises": [
+      "OSError: when the directory or page cannot be created or written"
+     ],
+     "effects": [
+      "writes files"
+     ]
+    },
+    {
+     "function": "RepositorySite.plan_url",
+     "purpose": "Gives the web address of a plan's page in this repository from the plan's directory name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The URL is the site address's plan URL for this repository and directory name.",
+       "condition": "result == self.address.plan_url(self.notes.repository, directory_name)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositorySite.build",
+     "purpose": "Renders one repository's plan pages and the index listing them into the site, and returns the repository's summary card for the hub.",
+     "needs": [
+      {
+       "text": "The output path is not an existing file.",
+       "condition": "not output.exists() or output.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The repository's index page is written under output/<owner>/<repo>/.",
+       "condition": "(output / str(self.notes.repository) / SiteFile.PAGE).is_file()"
+      },
+      {
+       "text": "Every plan whose manifest passes validation has a page in its own subdirectory of the repository's directory.",
+       "condition": "all((output / str(self.notes.repository) / source.directory_name / SiteFile.PAGE).is_file() for source in PlanSource.every_plan_in(self.plans_directory) if not PlanValidator(source.manifest, self.plan_directory).problems)"
+      },
+      {
+       "text": "The returned card sums up the published plans and names each plan left out for failing validation.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when any plan manifest is not valid YAML",
+      "OSError: when plans cannot be read or pages cannot be written"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "RepositorySite.skipped_page_of",
+     "purpose": "Validates a plan's manifest and, if it is invalid, returns and logs the reason it is left out of the site.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when the manifest passes validation.",
+       "condition": "(result is None) == (not PlanValidator(source.manifest, self.plan_directory).problems)"
+      },
+      {
+       "text": "A skipped page is identified as <repository>/<plan directory>.",
+       "condition": "result is None or result.site_path == f'{self.notes.repository}/{source.directory_name}'"
+      },
+      {
+       "text": "A skipped page's reason is the validation error message listing the manifest's problems.",
+       "condition": "result is None or result.reason == PlanValidationError(PlanValidator(source.manifest, self.plan_directory).problems).error_message()"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "writes output"
+     ]
+    },
+    {
+     "function": "RepositorySite.publish",
+     "purpose": "Renders one valid plan into its HTML page, with live pull request state, plus its card for the repository index, without writing it to disk.",
+     "needs": [
+      {
+       "text": "The plan's manifest passes validation.",
+       "condition": "not PlanValidator(source.manifest, self.plan_directory).problems"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The index card carries the id, title and description from the plan's manifest.",
+       "condition": "(result.summary.id, result.summary.title, result.summary.description) == (lambda plan: (plan.id, plan.title, plan.description))(Plan.from_mapping(source.manifest))"
+      },
+      {
+       "text": "The index card links to the page address for the plan's directory name.",
+       "condition": "result.summary.page_url == self.plan_url(source.directory_name)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "RepositorySite.tracking_url_of",
+     "purpose": "Gives the web link to a plan's tracking issue, if it has one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when the plan has no tracking issue.",
+       "condition": "(result is None) == (plan.tracking_issue is None)"
+      },
+      {
+       "text": "Otherwise it is the URL of that issue number in the plan's default repository.",
+       "condition": "result is None or result == self.pull_request_source.issue_url(Repository.parse(plan.default_repository), plan.tracking_issue)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HubSite.build",
+     "purpose": "Builds the whole static plan website: every listed repository's pages, the hub page, the stylesheet, the .nojekyll marker and the content digest.",
+     "needs": [
+      {
+       "text": "The output path is not an existing file.",
+       "condition": "not output.exists() or output.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The output directory holds the hub page, the stylesheet and the .nojekyll marker.",
+       "condition": "all((output / name).is_file() for name in (SiteFile.PAGE, SiteFile.STYLESHEET, SiteFile.NO_JEKYLL))"
+      },
+      {
+       "text": "The digest file records the fingerprint of the finished site.",
+       "condition": "(output / SiteFile.DIGEST).read_text() == f'{SiteDigest(output).value}\\n'"
+      },
+      {
+       "text": "The returned site summary holds one card for every repository in the hub file, in the hub file's order.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when a fetched plan manifest is not valid YAML",
+      "OSError: when the site cannot be written"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "HubSite.build_repository",
+     "purpose": "Fetches one repository's notes and publishes its plans into the site, or returns a card saying why the repository was left out.",
+     "needs": [
+      {
+       "text": "The scratch directory is used by this repository alone, to fetch its notes into.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A repository the publication scope excludes is not fetched, and its card gives the exclusion reason.",
+       "condition": ""
+      },
+      {
+       "text": "A repository whose notes branch cannot be fetched or whose plans cannot be checked out gets a left-out card saying so instead of an error.",
+       "condition": ""
+      },
+      {
+       "text": "Otherwise its index and plan pages are written under the output directory and its summary card is returned.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when a plan manifest is not valid YAML",
+      "OSError: when files cannot be read or written"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "main",
+     "purpose": "Command-line entry point that builds the plan website from a registry repository's hub file into an output directory.",
+     "needs": [
+      {
+       "text": "The command line gives --registry and --output.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The exit status is 0 when the site was built, or 1 when there is no hub file or no site URL.",
+       "condition": "result in (0, 1)"
+      },
+      {
+       "text": "On status 0 the site has been written to the --output directory, using --site-url in preference to the hub file's address.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SystemExit: when required arguments are missing or invalid, or --help is given",
+      "yaml.YAMLError: when a fetched plan manifest is not valid YAML",
+      "OSError: when the site cannot be written"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SiteDigest.build_time_pattern",
+      "purpose": "Gives a compiled byte regular expression that finds the HTML <time> element showing when a page was last refreshed (the build timestamp).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pattern matches a whole time element that carries the data-refreshed-at attribute.",
+        "condition": "result.search(b'<p><time data-refreshed-at=\"1\">12:00</time></p>')[0] == b'<time data-refreshed-at=\"1\">12:00</time>'"
+       },
+       {
+        "text": "A time element without the refresh attribute is not matched.",
+        "condition": "result.search(b'<p><time>12:00</time></p>') is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SiteDigest.value",
+      "purpose": "Computes a SHA-256 fingerprint of all files in a built site, ignoring build timestamps, to tell whether two builds publish the same content.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result hashes, in sorted path order, each file's relative path and the hash of its content without the build time, leaving out the digest file itself.",
+        "condition": "result == hashlib.sha256(b''.join(p.relative_to(self.site_directory).as_posix().encode() + hashlib.sha256(SiteDigest.content_of(p)).digest() for p in sorted(self.site_directory.rglob('*')) if p.is_file() and p.relative_to(self.site_directory) != Path(SiteFile.DIGEST))).hexdigest()"
+       }
+      ],
+      "raises": [
+       "OSError: when a file in the site cannot be read"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "SiteDigest.content_of",
+      "purpose": "Reads a built file's bytes with the build-time element removed, so that timestamps do not count as a change.",
+      "needs": [
+       {
+        "text": "The path is an existing file.",
+        "condition": "path.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the file's bytes with every build-time element deleted.",
+        "condition": "result == SiteDigest.build_time_pattern.sub(b'', path.read_bytes())"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the file does not exist",
+       "OSError: when the file cannot be read"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "SiteDigest.write",
+      "purpose": "Saves the built site's content fingerprint to site-digest.txt in the site's root, for a deploy to compare with the published one.",
+      "needs": [
+       {
+        "text": "The site directory exists.",
+        "condition": "self.site_directory.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The digest file holds the site's current fingerprint followed by a newline.",
+        "condition": "(self.site_directory / SiteFile.DIGEST).read_text() == f'{self.value}\\n'"
+       }
+      ],
+      "raises": [
+       "OSError: when a site file cannot be read or the digest file cannot be written"
+      ],
+      "effects": [
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "PlanSource.from_directory",
+      "purpose": "Loads one plan's parsed plan.yaml manifest and roadmap.md text from its directory, without validating it.",
+      "needs": [
+       {
+        "text": "The directory holds a plan manifest.",
+        "condition": "(directory / PlanDocument.MANIFEST).is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The plan is named after its directory and carries the parsed YAML of its manifest.",
+        "condition": "result.directory_name == directory.name and result.manifest == yaml.safe_load(TextFile(directory / PlanDocument.MANIFEST).read())"
+       },
+       {
+        "text": "The roadmap text is the content of the roadmap file, or empty when there is none.",
+        "condition": "result.roadmap_text == (TextFile(directory / PlanDocument.ROADMAP).read() if (directory / PlanDocument.ROADMAP).exists() else '')"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the directory has no manifest",
+       "yaml.YAMLError: when the manifest is not valid YAML"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanSource.every_plan_in",
+      "purpose": "Loads every plan found in a plans directory, one per subdirectory that has a manifest, sorted by directory name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one plan for each immediate subdirectory holding a manifest, in directory-name order.",
+        "condition": "[plan.directory_name for plan in result] == [manifest.parent.name for manifest in sorted(plans_directory.glob(f'*/{PlanDocument.MANIFEST}'))]"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when any manifest is not valid YAML",
+       "OSError: when a manifest or roadmap cannot be read"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "SiteSection.stylesheet_url",
+      "purpose": "Gives the URL of the single CSS stylesheet that every page of the site links to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The URL is the hub's URL followed by the stylesheet's file name.",
+        "condition": "result == f'{self.address.hub_url}{SiteFile.STYLESHEET}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SiteSection.build",
+      "purpose": "Abstract step that each part of the site implements to render its pages under the output directory and return a progress card summing them up.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An implementation returns a progress card summing up the part it rendered.",
+        "condition": "isinstance(result, ProgressCard)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes files"
+      ]
+     },
+     {
+      "function": "SiteSection.write_page",
+      "purpose": "Writes HTML as the index.html of a directory, creating the directory and its parents if needed.",
+      "needs": [
+       {
+        "text": "The directory path is not an existing file.",
+        "condition": "not directory.exists() or directory.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The directory's index.html holds the given HTML.",
+        "condition": "TextFile(directory / SiteFile.PAGE).read() == html"
+       }
+      ],
+      "raises": [
+       "OSError: when the directory or page cannot be created or written"
+      ],
+      "effects": [
+       "writes files"
+      ]
+     },
+     {
+      "function": "RepositorySite.plan_url",
+      "purpose": "Gives the web address of a plan's page in this repository from the plan's directory name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The URL is the site address's plan URL for this repository and directory name.",
+        "condition": "result == self.address.plan_url(self.notes.repository, directory_name)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositorySite.build",
+      "purpose": "Renders one repository's plan pages and the index listing them into the site, and returns the repository's summary card for the hub.",
+      "needs": [
+       {
+        "text": "The output path is not an existing file.",
+        "condition": "not output.exists() or output.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The repository's index page is written under output/<owner>/<repo>/.",
+        "condition": "(output / str(self.notes.repository) / SiteFile.PAGE).is_file()"
+       },
+       {
+        "text": "Every plan whose manifest passes validation has a page in its own subdirectory of the repository's directory.",
+        "condition": "all((output / str(self.notes.repository) / source.directory_name / SiteFile.PAGE).is_file() for source in PlanSource.every_plan_in(self.plans_directory) if not PlanValidator(source.manifest, self.plan_directory).problems)"
+       },
+       {
+        "text": "The returned card sums up the published plans and names each plan left out for failing validation.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when any plan manifest is not valid YAML",
+       "OSError: when plans cannot be read or pages cannot be written"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "RepositorySite.skipped_page_of",
+      "purpose": "Validates a plan's manifest and, if it is invalid, returns and logs the reason it is left out of the site.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when the manifest passes validation.",
+        "condition": "(result is None) == (not PlanValidator(source.manifest, self.plan_directory).problems)"
+       },
+       {
+        "text": "A skipped page is identified as <repository>/<plan directory>.",
+        "condition": "result is None or result.site_path == f'{self.notes.repository}/{source.directory_name}'"
+       },
+       {
+        "text": "A skipped page's reason is the validation error message listing the manifest's problems.",
+        "condition": "result is None or result.reason == PlanValidationError(PlanValidator(source.manifest, self.plan_directory).problems).error_message()"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "RepositorySite.publish",
+      "purpose": "Renders one valid plan into its HTML page, with live pull request state, plus its card for the repository index, without writing it to disk.",
+      "needs": [
+       {
+        "text": "The plan's manifest passes validation.",
+        "condition": "not PlanValidator(source.manifest, self.plan_directory).problems"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The index card carries the id, title and description from the plan's manifest.",
+        "condition": "(result.summary.id, result.summary.title, result.summary.description) == (lambda plan: (plan.id, plan.title, plan.description))(Plan.from_mapping(source.manifest))"
+       },
+       {
+        "text": "The index card links to the page address for the plan's directory name.",
+        "condition": "result.summary.page_url == self.plan_url(source.directory_name)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "RepositorySite.tracking_url_of",
+      "purpose": "Gives the web link to a plan's tracking issue, if it has one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when the plan has no tracking issue.",
+        "condition": "(result is None) == (plan.tracking_issue is None)"
+       },
+       {
+        "text": "Otherwise it is the URL of that issue number in the plan's default repository.",
+        "condition": "result is None or result == self.pull_request_source.issue_url(Repository.parse(plan.default_repository), plan.tracking_issue)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HubSite.build",
+      "purpose": "Builds the whole static plan website: every listed repository's pages, the hub page, the stylesheet, the .nojekyll marker and the content digest.",
+      "needs": [
+       {
+        "text": "The output path is not an existing file.",
+        "condition": "not output.exists() or output.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The output directory holds the hub page, the stylesheet and the .nojekyll marker.",
+        "condition": "all((output / name).is_file() for name in (SiteFile.PAGE, SiteFile.STYLESHEET, SiteFile.NO_JEKYLL))"
+       },
+       {
+        "text": "The digest file records the fingerprint of the finished site.",
+        "condition": "(output / SiteFile.DIGEST).read_text() == f'{SiteDigest(output).value}\\n'"
+       },
+       {
+        "text": "The returned site summary holds one card for every repository in the hub file, in the hub file's order.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when a fetched plan manifest is not valid YAML",
+       "OSError: when the site cannot be written"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "HubSite.build_repository",
+      "purpose": "Fetches one repository's notes and publishes its plans into the site, or returns a card saying why the repository was left out.",
+      "needs": [
+       {
+        "text": "The scratch directory is used by this repository alone, to fetch its notes into.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A repository the publication scope excludes is not fetched, and its card gives the exclusion reason.",
+        "condition": ""
+       },
+       {
+        "text": "A repository whose notes branch cannot be fetched or whose plans cannot be checked out gets a left-out card saying so instead of an error.",
+        "condition": ""
+       },
+       {
+        "text": "Otherwise its index and plan pages are written under the output directory and its summary card is returned.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when a plan manifest is not valid YAML",
+       "OSError: when files cannot be read or written"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "main",
+      "purpose": "Command-line entry point that builds the plan website from a registry repository's hub file into an output directory.",
+      "needs": [
+       {
+        "text": "The command line gives --registry and --output.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The exit status is 0 when the site was built, or 1 when there is no hub file or no site URL.",
+        "condition": "result in (0, 1)"
+       },
+       {
+        "text": "On status 0 the site has been written to the --output directory, using --site-url in preference to the hub file's address.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SystemExit: when required arguments are missing or invalid, or --help is given",
+       "yaml.YAMLError: when a fetched plan manifest is not valid YAML",
+       "OSError: when the site cannot be written"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 42.8
+}

@@ -1,0 +1,350 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 31013,
+  "duration_api_ms": 30971,
+  "total_cost_usd": 0.0638531,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3419,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4989,
+   "output_tokens_details": {
+    "thinking_tokens": 3029
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3419,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4989,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3419,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3419
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Action.apply\",\"purpose\":\"Makes an undoable change to a target and returns the changed target together with the action that reverses the change.\",\"needs\":[{\"text\":\"The target holds whatever this action is meant to change.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Returns an AppliedAction that pairs the changed target with an inverse action.\",\"condition\":\"isinstance(result, AppliedAction) and isinstance(result.inverse, Action)\"},{\"text\":\"Applying the returned inverse to the changed target gives back the original target exactly.\",\"condition\":\"\"},{\"text\":\"The target passed in is left as it was.\",\"condition\":\"\"}],\"raises\":[\"ActionTargetMissingError: when the target lacks what the action changes\"],\"effects\":[]},{\"function\":\"NodeReplacement.apply\",\"purpose\":\"Swaps the syntax tree node at a given line and column range of a libcst module for another node, and returns the new module with the action that swaps it back.\",\"needs\":[{\"text\":\"The module holds, at self.location, a node structurally equal to self.original.\",\"condition\":\"any(code_range == self.location and node.deep_equals(self.original) for node, code_range in PositionedModule(target).positions.items())\"}],\"outcomes\":[{\"text\":\"The inverse is a node replacement that puts self.original back in place of self.replacement.\",\"condition\":\"isinstance(result.inverse, NodeReplacement) and result.inverse.original is self.replacement and result.inverse.replacement is self.original\"},{\"text\":\"The new module holds a node equal to self.replacement at the location recorded in the inverse.\",\"condition\":\"any(code_range == result.inverse.location and node.deep_equals(self.replacement) for node, code_range in PositionedModule(result.result).positions.items())\"}],\"raises\":[\"ActionTargetMissingError: when the module has no node equal to self.original at self.location\"],\"effects\":[]},{\"function\":\"ModuleTransformation.transform\",\"purpose\":\"Produces a changed version of a whole libcst module, as defined by the particular transformation.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns a libcst module with this transformation's change made.\",\"condition\":\"isinstance(result, libcst.Module)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ModuleTransformation.apply\",\"purpose\":\"Applies a whole-module transformation and returns the changed module with an undo action that restores the previous module.\",\"needs\":[],\"outcomes\":[{\"text\":\"The changed module is what self.transform produces from the given module.\",\"condition\":\"result.result.deep_equals(self.transform(module))\"},{\"text\":\"The inverse replaces the whole module with the very module that was passed in.\",\"condition\":\"isinstance(result.inverse, ModuleReplacement) and result.inverse.replacement is module\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ModuleReplacement.transform\",\"purpose\":\"Swaps an entire module for a stored one, ignoring the contents of the module given.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the stored replacement module itself, whatever module was passed in.\",\"condition\":\"result is self.replacement\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ImportInsertion.transform\",\"purpose\":\"Adds a 'from ... import ...' statement for a given class to a module's source tree, merging with an existing import and avoiding duplicates.\",\"needs\":[{\"text\":\"The class is defined at the top level of its module, so it can be imported by its name.\",\"condition\":\"'.' not in self.imported.__qualname__\"}],\"outcomes\":[{\"text\":\"The returned module has a top-level from-import of the class's module that provides the class, by name or by a star import.\",\"condition\":\"any(isinstance(statement, libcst.ImportFrom) and statement.module is not None and libcst.helpers.get_full_name_for_node(statement.module) == self.imported.__module__ and (isinstance(statement.names, libcst.ImportStar) or any(alias.name.value == self.imported.__name__ for alias in statement.names)) for line in result.body if isinstance(line, libcst.SimpleStatementLine) for statement in line.body)\"},{\"text\":\"A module that already imports the class from its module, without an alias, is returned with the same content.\",\"condition\":\"not any(isinstance(statement, libcst.ImportFrom) and not statement.relative and statement.module is not None and libcst.helpers.get_full_name_for_node(statement.module) == self.imported.__module__ and (isinstance(statement.names, libcst.ImportStar) or any(alias.name.value == self.imported.__name__ and alias.asname is None for alias in statement.names)) for line in module.body if isinstance(line, libcst.SimpleStatementLine) for statement in line.body) or result.deep_equals(module)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionPlan.apply\",\"purpose\":\"Runs a sequence of undoable actions one after another on a target and returns the final result with a single plan that undoes them all.\",\"needs\":[{\"text\":\"Each action finds what it changes in the target produced by the actions before it.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned target is the outcome of applying the actions in order, each to the previous one's result.\",\"condition\":\"\"},{\"text\":\"The inverse is a plan holding one inverse per action, in reverse order of application.\",\"condition\":\"isinstance(result.inverse, ActionPlan) and len(result.inverse.actions) == len(self.actions)\"},{\"text\":\"An empty plan returns the target itself, with an empty inverse plan.\",\"condition\":\"bool(self.actions) or (result.result is target and result.inverse.actions == ())\"}],\"raises\":[\"ActionTargetMissingError: when one of the actions does not find what it changes\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Action.apply",
+     "purpose": "Makes an undoable change to a target and returns the changed target together with the action that reverses the change.",
+     "needs": [
+      {
+       "text": "The target holds whatever this action is meant to change.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Returns an AppliedAction that pairs the changed target with an inverse action.",
+       "condition": "isinstance(result, AppliedAction) and isinstance(result.inverse, Action)"
+      },
+      {
+       "text": "Applying the returned inverse to the changed target gives back the original target exactly.",
+       "condition": ""
+      },
+      {
+       "text": "The target passed in is left as it was.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ActionTargetMissingError: when the target lacks what the action changes"
+     ],
+     "effects": []
+    },
+    {
+     "function": "NodeReplacement.apply",
+     "purpose": "Swaps the syntax tree node at a given line and column range of a libcst module for another node, and returns the new module with the action that swaps it back.",
+     "needs": [
+      {
+       "text": "The module holds, at self.location, a node structurally equal to self.original.",
+       "condition": "any(code_range == self.location and node.deep_equals(self.original) for node, code_range in PositionedModule(target).positions.items())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The inverse is a node replacement that puts self.original back in place of self.replacement.",
+       "condition": "isinstance(result.inverse, NodeReplacement) and result.inverse.original is self.replacement and result.inverse.replacement is self.original"
+      },
+      {
+       "text": "The new module holds a node equal to self.replacement at the location recorded in the inverse.",
+       "condition": "any(code_range == result.inverse.location and node.deep_equals(self.replacement) for node, code_range in PositionedModule(result.result).positions.items())"
+      }
+     ],
+     "raises": [
+      "ActionTargetMissingError: when the module has no node equal to self.original at self.location"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ModuleTransformation.transform",
+     "purpose": "Produces a changed version of a whole libcst module, as defined by the particular transformation.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns a libcst module with this transformation's change made.",
+       "condition": "isinstance(result, libcst.Module)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ModuleTransformation.apply",
+     "purpose": "Applies a whole-module transformation and returns the changed module with an undo action that restores the previous module.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The changed module is what self.transform produces from the given module.",
+       "condition": "result.result.deep_equals(self.transform(module))"
+      },
+      {
+       "text": "The inverse replaces the whole module with the very module that was passed in.",
+       "condition": "isinstance(result.inverse, ModuleReplacement) and result.inverse.replacement is module"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ModuleReplacement.transform",
+     "purpose": "Swaps an entire module for a stored one, ignoring the contents of the module given.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the stored replacement module itself, whatever module was passed in.",
+       "condition": "result is self.replacement"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ImportInsertion.transform",
+     "purpose": "Adds a 'from ... import ...' statement for a given class to a module's source tree, merging with an existing import and avoiding duplicates.",
+     "needs": [
+      {
+       "text": "The class is defined at the top level of its module, so it can be imported by its name.",
+       "condition": "'.' not in self.imported.__qualname__"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned module has a top-level from-import of the class's module that provides the class, by name or by a star import.",
+       "condition": "any(isinstance(statement, libcst.ImportFrom) and statement.module is not None and libcst.helpers.get_full_name_for_node(statement.module) == self.imported.__module__ and (isinstance(statement.names, libcst.ImportStar) or any(alias.name.value == self.imported.__name__ for alias in statement.names)) for line in result.body if isinstance(line, libcst.SimpleStatementLine) for statement in line.body)"
+      },
+      {
+       "text": "A module that already imports the class from its module, without an alias, is returned with the same content.",
+       "condition": "not any(isinstance(statement, libcst.ImportFrom) and not statement.relative and statement.module is not None and libcst.helpers.get_full_name_for_node(statement.module) == self.imported.__module__ and (isinstance(statement.names, libcst.ImportStar) or any(alias.name.value == self.imported.__name__ and alias.asname is None for alias in statement.names)) for line in module.body if isinstance(line, libcst.SimpleStatementLine) for statement in line.body) or result.deep_equals(module)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionPlan.apply",
+     "purpose": "Runs a sequence of undoable actions one after another on a target and returns the final result with a single plan that undoes them all.",
+     "needs": [
+      {
+       "text": "Each action finds what it changes in the target produced by the actions before it.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned target is the outcome of applying the actions in order, each to the previous one's result.",
+       "condition": ""
+      },
+      {
+       "text": "The inverse is a plan holding one inverse per action, in reverse order of application.",
+       "condition": "isinstance(result.inverse, ActionPlan) and len(result.inverse.actions) == len(self.actions)"
+      },
+      {
+       "text": "An empty plan returns the target itself, with an empty inverse plan.",
+       "condition": "bool(self.actions) or (result.result is target and result.inverse.actions == ())"
+      }
+     ],
+     "raises": [
+      "ActionTargetMissingError: when one of the actions does not find what it changes"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Action.apply",
+      "purpose": "Makes an undoable change to a target and returns the changed target together with the action that reverses the change.",
+      "needs": [
+       {
+        "text": "The target holds whatever this action is meant to change.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Returns an AppliedAction that pairs the changed target with an inverse action.",
+        "condition": "isinstance(result, AppliedAction) and isinstance(result.inverse, Action)"
+       },
+       {
+        "text": "Applying the returned inverse to the changed target gives back the original target exactly.",
+        "condition": ""
+       },
+       {
+        "text": "The target passed in is left as it was.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ActionTargetMissingError: when the target lacks what the action changes"
+      ],
+      "effects": []
+     },
+     {
+      "function": "NodeReplacement.apply",
+      "purpose": "Swaps the syntax tree node at a given line and column range of a libcst module for another node, and returns the new module with the action that swaps it back.",
+      "needs": [
+       {
+        "text": "The module holds, at self.location, a node structurally equal to self.original.",
+        "condition": "any(code_range == self.location and node.deep_equals(self.original) for node, code_range in PositionedModule(target).positions.items())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The inverse is a node replacement that puts self.original back in place of self.replacement.",
+        "condition": "isinstance(result.inverse, NodeReplacement) and result.inverse.original is self.replacement and result.inverse.replacement is self.original"
+       },
+       {
+        "text": "The new module holds a node equal to self.replacement at the location recorded in the inverse.",
+        "condition": "any(code_range == result.inverse.location and node.deep_equals(self.replacement) for node, code_range in PositionedModule(result.result).positions.items())"
+       }
+      ],
+      "raises": [
+       "ActionTargetMissingError: when the module has no node equal to self.original at self.location"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ModuleTransformation.transform",
+      "purpose": "Produces a changed version of a whole libcst module, as defined by the particular transformation.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns a libcst module with this transformation's change made.",
+        "condition": "isinstance(result, libcst.Module)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ModuleTransformation.apply",
+      "purpose": "Applies a whole-module transformation and returns the changed module with an undo action that restores the previous module.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The changed module is what self.transform produces from the given module.",
+        "condition": "result.result.deep_equals(self.transform(module))"
+       },
+       {
+        "text": "The inverse replaces the whole module with the very module that was passed in.",
+        "condition": "isinstance(result.inverse, ModuleReplacement) and result.inverse.replacement is module"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ModuleReplacement.transform",
+      "purpose": "Swaps an entire module for a stored one, ignoring the contents of the module given.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the stored replacement module itself, whatever module was passed in.",
+        "condition": "result is self.replacement"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ImportInsertion.transform",
+      "purpose": "Adds a 'from ... import ...' statement for a given class to a module's source tree, merging with an existing import and avoiding duplicates.",
+      "needs": [
+       {
+        "text": "The class is defined at the top level of its module, so it can be imported by its name.",
+        "condition": "'.' not in self.imported.__qualname__"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned module has a top-level from-import of the class's module that provides the class, by name or by a star import.",
+        "condition": "any(isinstance(statement, libcst.ImportFrom) and statement.module is not None and libcst.helpers.get_full_name_for_node(statement.module) == self.imported.__module__ and (isinstance(statement.names, libcst.ImportStar) or any(alias.name.value == self.imported.__name__ for alias in statement.names)) for line in result.body if isinstance(line, libcst.SimpleStatementLine) for statement in line.body)"
+       },
+       {
+        "text": "A module that already imports the class from its module, without an alias, is returned with the same content.",
+        "condition": "not any(isinstance(statement, libcst.ImportFrom) and not statement.relative and statement.module is not None and libcst.helpers.get_full_name_for_node(statement.module) == self.imported.__module__ and (isinstance(statement.names, libcst.ImportStar) or any(alias.name.value == self.imported.__name__ and alias.asname is None for alias in statement.names)) for line in module.body if isinstance(line, libcst.SimpleStatementLine) for statement in line.body) or result.deep_equals(module)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionPlan.apply",
+      "purpose": "Runs a sequence of undoable actions one after another on a target and returns the final result with a single plan that undoes them all.",
+      "needs": [
+       {
+        "text": "Each action finds what it changes in the target produced by the actions before it.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned target is the outcome of applying the actions in order, each to the previous one's result.",
+        "condition": ""
+       },
+       {
+        "text": "The inverse is a plan holding one inverse per action, in reverse order of application.",
+        "condition": "isinstance(result.inverse, ActionPlan) and len(result.inverse.actions) == len(self.actions)"
+       },
+       {
+        "text": "An empty plan returns the target itself, with an empty inverse plan.",
+        "condition": "bool(self.actions) or (result.result is target and result.inverse.actions == ())"
+       }
+      ],
+      "raises": [
+       "ActionTargetMissingError: when one of the actions does not find what it changes"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 31.5
+}

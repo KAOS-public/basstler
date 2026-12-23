@@ -1,0 +1,182 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15822,
+  "duration_api_ms": 15781,
+  "total_cost_usd": 0.036621100000000004,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3101,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2393,
+   "output_tokens_details": {
+    "thinking_tokens": 1432
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3101,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2393,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3101,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3101
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"BoardExport.from_api_records\",\"purpose\":\"Turns pull request records fetched from the GitHub REST API into a board of entries, adding each one's check verdict and matching upstream pull request, for deriving the stack.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is exactly one board entry per record, with the same pull request numbers in the same order as the records (checkable only when the records can be iterated again).\",\"condition\":\"iter(records) is records or [entry.number for entry in result.pull_requests] == [int(PullRequestField.NUMBER.read(record)) for record in records]\"},{\"text\":\"Each entry takes its base, title, labels and draft flag from its own record (checkable only when the records can be iterated again).\",\"condition\":\"iter(records) is records or all(entry.base == PullRequestField.BASE.read(record, entry.number) and entry.title == PullRequestField.TITLE.read(record, entry.number) and entry.labels == PullRequestField.LABELS.read(record, entry.number) and entry.draft == bool(PullRequestField.DRAFT.read(record, entry.number)) for record, entry in zip(records, result.pull_requests))\"},{\"text\":\"Each entry's check verdict is read from checks for its head commit, and its upstream pull request is the one upstream_pull_requests gives for its head.\",\"condition\":\"\"}],\"raises\":[\"MissingPullRequestFieldError: when any record omits a required field\"],\"effects\":[]},{\"function\":\"BoardExport.as_json\",\"purpose\":\"Serialises the board of pull requests to the indented JSON text that PullRequest.read_board parses.\",\"needs\":[],\"outcomes\":[{\"text\":\"The JSON is an object holding, under the pull requests key, every field of every entry in board order.\",\"condition\":\"json.loads(result) == {BoardKey.PULL_REQUESTS: [json.loads(json.dumps(asdict(entry))) for entry in self.pull_requests]}\"},{\"text\":\"The JSON is laid out over several lines with two-space indentation rather than compactly.\",\"condition\":\"result.startswith('{\\\\n  \\\"')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BoardExport.write\",\"purpose\":\"Saves the board of pull requests as a JSON file at a given path, creating any missing parent folders.\",\"needs\":[],\"outcomes\":[{\"text\":\"The file at the path contains the board's JSON followed by a newline.\",\"condition\":\"path.read_text(encoding='utf-8') == self.as_json() + '\\\\n'\"},{\"text\":\"The returned value is the path that was written to.\",\"condition\":\"result == path and result.is_file()\"}],\"raises\":[\"OSError: when the parent folders cannot be created or the file cannot be written\"],\"effects\":[\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "BoardExport.from_api_records",
+     "purpose": "Turns pull request records fetched from the GitHub REST API into a board of entries, adding each one's check verdict and matching upstream pull request, for deriving the stack.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is exactly one board entry per record, with the same pull request numbers in the same order as the records (checkable only when the records can be iterated again).",
+       "condition": "iter(records) is records or [entry.number for entry in result.pull_requests] == [int(PullRequestField.NUMBER.read(record)) for record in records]"
+      },
+      {
+       "text": "Each entry takes its base, title, labels and draft flag from its own record (checkable only when the records can be iterated again).",
+       "condition": "iter(records) is records or all(entry.base == PullRequestField.BASE.read(record, entry.number) and entry.title == PullRequestField.TITLE.read(record, entry.number) and entry.labels == PullRequestField.LABELS.read(record, entry.number) and entry.draft == bool(PullRequestField.DRAFT.read(record, entry.number)) for record, entry in zip(records, result.pull_requests))"
+      },
+      {
+       "text": "Each entry's check verdict is read from checks for its head commit, and its upstream pull request is the one upstream_pull_requests gives for its head.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "MissingPullRequestFieldError: when any record omits a required field"
+     ],
+     "effects": []
+    },
+    {
+     "function": "BoardExport.as_json",
+     "purpose": "Serialises the board of pull requests to the indented JSON text that PullRequest.read_board parses.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The JSON is an object holding, under the pull requests key, every field of every entry in board order.",
+       "condition": "json.loads(result) == {BoardKey.PULL_REQUESTS: [json.loads(json.dumps(asdict(entry))) for entry in self.pull_requests]}"
+      },
+      {
+       "text": "The JSON is laid out over several lines with two-space indentation rather than compactly.",
+       "condition": "result.startswith('{\\n  \"')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BoardExport.write",
+     "purpose": "Saves the board of pull requests as a JSON file at a given path, creating any missing parent folders.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The file at the path contains the board's JSON followed by a newline.",
+       "condition": "path.read_text(encoding='utf-8') == self.as_json() + '\\n'"
+      },
+      {
+       "text": "The returned value is the path that was written to.",
+       "condition": "result == path and result.is_file()"
+      }
+     ],
+     "raises": [
+      "OSError: when the parent folders cannot be created or the file cannot be written"
+     ],
+     "effects": [
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "BoardExport.from_api_records",
+      "purpose": "Turns pull request records fetched from the GitHub REST API into a board of entries, adding each one's check verdict and matching upstream pull request, for deriving the stack.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is exactly one board entry per record, with the same pull request numbers in the same order as the records (checkable only when the records can be iterated again).",
+        "condition": "iter(records) is records or [entry.number for entry in result.pull_requests] == [int(PullRequestField.NUMBER.read(record)) for record in records]"
+       },
+       {
+        "text": "Each entry takes its base, title, labels and draft flag from its own record (checkable only when the records can be iterated again).",
+        "condition": "iter(records) is records or all(entry.base == PullRequestField.BASE.read(record, entry.number) and entry.title == PullRequestField.TITLE.read(record, entry.number) and entry.labels == PullRequestField.LABELS.read(record, entry.number) and entry.draft == bool(PullRequestField.DRAFT.read(record, entry.number)) for record, entry in zip(records, result.pull_requests))"
+       },
+       {
+        "text": "Each entry's check verdict is read from checks for its head commit, and its upstream pull request is the one upstream_pull_requests gives for its head.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "MissingPullRequestFieldError: when any record omits a required field"
+      ],
+      "effects": []
+     },
+     {
+      "function": "BoardExport.as_json",
+      "purpose": "Serialises the board of pull requests to the indented JSON text that PullRequest.read_board parses.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The JSON is an object holding, under the pull requests key, every field of every entry in board order.",
+        "condition": "json.loads(result) == {BoardKey.PULL_REQUESTS: [json.loads(json.dumps(asdict(entry))) for entry in self.pull_requests]}"
+       },
+       {
+        "text": "The JSON is laid out over several lines with two-space indentation rather than compactly.",
+        "condition": "result.startswith('{\\n  \"')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BoardExport.write",
+      "purpose": "Saves the board of pull requests as a JSON file at a given path, creating any missing parent folders.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The file at the path contains the board's JSON followed by a newline.",
+        "condition": "path.read_text(encoding='utf-8') == self.as_json() + '\\n'"
+       },
+       {
+        "text": "The returned value is the path that was written to.",
+        "condition": "result == path and result.is_file()"
+       }
+      ],
+      "raises": [
+       "OSError: when the parent folders cannot be created or the file cannot be written"
+      ],
+      "effects": [
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 16.3
+}

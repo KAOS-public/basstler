@@ -1,0 +1,686 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 34772,
+  "duration_api_ms": 34728,
+  "total_cost_usd": 0.0923891,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7918,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6043,
+   "output_tokens_details": {
+    "thinking_tokens": 2262
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7918,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6043,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7918,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7918
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"GitHubAddress.clone_root_for\",\"purpose\":\"Tells you whether to build clone URLs for other GitHub repositories over SSH or HTTPS, matching the transport an existing git remote URL uses.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the SSH root when the remote URL is in the short user@host:path form or has the ssh scheme, and the HTTPS web root for any other URL.\",\"condition\":\"result is (cls.SSH if (':' in remote_url and '@' in remote_url.partition(':')[0] and '/' not in remote_url.partition(':')[0]) or urlsplit(remote_url).scheme == 'ssh' else cls.WEB)\"}],\"raises\":[\"ValueError: the URL is not in the short SSH form and urlsplit cannot parse it, for example because of an unbalanced bracket in the host\"],\"effects\":[]},{\"function\":\"NewTokenPage.url\",\"purpose\":\"Gives the web address of the GitHub form for creating a new personal access token, fine-grained or classic.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is this form's path below https://github.com.\",\"condition\":\"result == f'https://github.com/{self.value}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.parse\",\"purpose\":\"Turns an 'owner/name' string into a GitHub repository object, rejecting text that is not in that form.\",\"needs\":[{\"text\":\"The text has a slash with at least one character before the first slash and at least one after it.\",\"condition\":\"cls.is_full_name(text)\"}],\"outcomes\":[{\"text\":\"The owner is the text before the first slash and the name is everything after it, including any further slashes.\",\"condition\":\"[result.owner, result.name] == text.split('/', 1)\"}],\"raises\":[\"MalformedRepositoryError: the text is not in 'owner/name' form\"],\"effects\":[]},{\"function\":\"Repository.from_name_or_remote\",\"purpose\":\"Gets the GitHub repository a user named as 'owner/name', or, if none was named, the one the checkout's git remote (origin by default) points at.\",\"needs\":[{\"text\":\"A non-empty name is in 'owner/name' form.\",\"condition\":\"not name or cls.is_full_name(name)\"},{\"text\":\"When the name is None or empty, the checkout has the given remote and its URL names a repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"When a non-empty name is given, the result is the repository with that full name and the remote is not consulted.\",\"condition\":\"not name or result.full_name == name\"},{\"text\":\"When the name is None or empty, the result is read from the URL that 'git remote get-url' reports for the remote, which includes git's URL rewrites.\",\"condition\":\"\"}],\"raises\":[\"MalformedRepositoryError: a non-empty name is not 'owner/name', or the remote's URL names no repository\",\"Exception: whatever git.run raises when the git command fails, such as for a missing remote (the type is defined outside this file)\"],\"effects\":[\"runs a program\"]},{\"function\":\"Repository.from_configured_remote\",\"purpose\":\"Finds which GitHub repository a checkout's remote is configured to point at, using the URL as written in git config and ignoring git's URL rewrites.\",\"needs\":[{\"text\":\"The checkout's config has a URL for the remote, and that URL names a repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the repository named by the configured value of remote.<remote>.url, not by git's rewritten form of it.\",\"condition\":\"\"}],\"raises\":[\"MalformedRepositoryError: the configured URL names no 'owner/name' pair\",\"Exception: whatever git.run raises when the git command fails, such as when the remote has no configured URL (the type is defined outside this file)\"],\"effects\":[\"runs a program\"]},{\"function\":\"Repository.is_full_name\",\"purpose\":\"Checks whether a string is usable as an 'owner/name' repository reference, without raising.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the first slash in the text exists and is neither its first nor its last character, so further slashes are accepted.\",\"condition\":\"result == (0 < text.find('/') < len(text) - 1)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.names_a_repository\",\"purpose\":\"Checks whether a git remote URL points at an owner/name repository at all, without raising.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the URL's path, after dropping a trailing '.git' and trailing slashes and discarding scheme and host, has at least two non-empty segments; a string with no colon is never accepted.\",\"condition\":\"result == (len([part for part in (url.removesuffix('.git').rstrip('/').partition('://')[2].partition('/')[2] if '://' in url.removesuffix('.git').rstrip('/') else url.removesuffix('.git').rstrip('/').rpartition(':')[2] if ':' in url.removesuffix('.git').rstrip('/') else '').split('/') if part]) >= 2)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.from_remote_url\",\"purpose\":\"Extracts the GitHub owner and repository name from a git remote URL (HTTPS, SSH or a local proxy address).\",\"needs\":[{\"text\":\"The URL has a scheme or a colon, and its path has at least two segments.\",\"condition\":\"cls.names_a_repository(url)\"}],\"outcomes\":[{\"text\":\"The owner and name are the last two non-empty path segments of the URL, whatever the host, with a trailing '.git' removed.\",\"condition\":\"[result.owner, result.name] == cls._remote_url_segments(url)[-2:]\"}],\"raises\":[\"MalformedRepositoryError: the URL names no 'owner/name' pair\"],\"effects\":[]},{\"function\":\"Repository.full_name\",\"purpose\":\"Gives the repository as the 'owner/name' string that GitHub and the gh CLI use.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the owner and the name joined by a slash.\",\"condition\":\"result == f'{self.owner}/{self.name}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.url\",\"purpose\":\"Gives the web address of the repository's home page on GitHub.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is https://github.com/ followed by owner/name, with no '.git' suffix added.\",\"condition\":\"result == f'https://github.com/{self.owner}/{self.name}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.clone_url\",\"purpose\":\"Gives the HTTPS address to use with git clone or git fetch for this GitHub repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's https://github.com address ending in '.git'.\",\"condition\":\"result == f'https://github.com/{self.owner}/{self.name}.git'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.clone_url_under\",\"purpose\":\"Builds the clone URL for this repository under a chosen root, such as GitHub over HTTPS or SSH, or a local directory of bare repositories.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the root, then owner/name, then '.git'; the root defaults to https://github.com.\",\"condition\":\"result == f'{root}/{self.owner}/{self.name}.git'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.settings_url\",\"purpose\":\"Gives the web address of the repository's settings page, where visibility is changed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's GitHub page followed by /settings.\",\"condition\":\"result == f'https://github.com/{self.owner}/{self.name}/settings'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.pull_request_url\",\"purpose\":\"Gives the web link to a pull request in this repository from its number.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's GitHub page followed by /pull/ and the number.\",\"condition\":\"result == f'https://github.com/{self.owner}/{self.name}/pull/{number}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.issue_url\",\"purpose\":\"Gives the web link to an issue in this repository from its number.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's GitHub page followed by /issues/ and the number.\",\"condition\":\"result == f'https://github.com/{self.owner}/{self.name}/issues/{number}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.workflow_run_url\",\"purpose\":\"Gives the web link to one GitHub Actions workflow run in this repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's GitHub page followed by /actions/runs/ and the run number given.\",\"condition\":\"result == f'https://github.com/{self.owner}/{self.name}/actions/runs/{run}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.actions_settings_url\",\"purpose\":\"Gives the web address of the settings page where GitHub Actions is allowed or forbidden for the repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's GitHub page followed by /settings/actions.\",\"condition\":\"result == f'https://github.com/{self.owner}/{self.name}/settings/actions'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.workflow_page_url\",\"purpose\":\"Gives the web page for a GitHub Actions workflow, listing its runs and letting you enable it, from the workflow's file path.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's /actions/workflows/ page for the file's base name only, dropping its directories.\",\"condition\":\"result == f'https://github.com/{self.owner}/{self.name}/actions/workflows/{workflow.name}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.file_url\",\"purpose\":\"Gives the web link to view a file on a particular branch of this repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's /blob/ page for the branch name followed by the file path, both inserted without URL escaping.\",\"condition\":\"result == f'https://github.com/{self.owner}/{self.name}/blob/{branch.name}/{file_path}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.compare_url\",\"purpose\":\"Gives the GitHub web page showing the differences between a base branch and a head branch, which may be on a fork.\",\"needs\":[{\"text\":\"The base branch belongs to this repository.\",\"condition\":\"base.repository == self\"},{\"text\":\"The head branch belongs to this repository or to a fork of it.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is this repository's compare page for base...head, where a head on another repository is written as owner:branch and a head on this one as the bare branch name.\",\"condition\":\"result == f\\\"https://github.com/{self.owner}/{self.name}/compare/{base.name}...{head.name if head.repository == self else head.repository.owner + ':' + head.name}\\\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "GitHubAddress.clone_root_for",
+     "purpose": "Tells you whether to build clone URLs for other GitHub repositories over SSH or HTTPS, matching the transport an existing git remote URL uses.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the SSH root when the remote URL is in the short user@host:path form or has the ssh scheme, and the HTTPS web root for any other URL.",
+       "condition": "result is (cls.SSH if (':' in remote_url and '@' in remote_url.partition(':')[0] and '/' not in remote_url.partition(':')[0]) or urlsplit(remote_url).scheme == 'ssh' else cls.WEB)"
+      }
+     ],
+     "raises": [
+      "ValueError: the URL is not in the short SSH form and urlsplit cannot parse it, for example because of an unbalanced bracket in the host"
+     ],
+     "effects": []
+    },
+    {
+     "function": "NewTokenPage.url",
+     "purpose": "Gives the web address of the GitHub form for creating a new personal access token, fine-grained or classic.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is this form's path below https://github.com.",
+       "condition": "result == f'https://github.com/{self.value}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.parse",
+     "purpose": "Turns an 'owner/name' string into a GitHub repository object, rejecting text that is not in that form.",
+     "needs": [
+      {
+       "text": "The text has a slash with at least one character before the first slash and at least one after it.",
+       "condition": "cls.is_full_name(text)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The owner is the text before the first slash and the name is everything after it, including any further slashes.",
+       "condition": "[result.owner, result.name] == text.split('/', 1)"
+      }
+     ],
+     "raises": [
+      "MalformedRepositoryError: the text is not in 'owner/name' form"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Repository.from_name_or_remote",
+     "purpose": "Gets the GitHub repository a user named as 'owner/name', or, if none was named, the one the checkout's git remote (origin by default) points at.",
+     "needs": [
+      {
+       "text": "A non-empty name is in 'owner/name' form.",
+       "condition": "not name or cls.is_full_name(name)"
+      },
+      {
+       "text": "When the name is None or empty, the checkout has the given remote and its URL names a repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When a non-empty name is given, the result is the repository with that full name and the remote is not consulted.",
+       "condition": "not name or result.full_name == name"
+      },
+      {
+       "text": "When the name is None or empty, the result is read from the URL that 'git remote get-url' reports for the remote, which includes git's URL rewrites.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "MalformedRepositoryError: a non-empty name is not 'owner/name', or the remote's URL names no repository",
+      "Exception: whatever git.run raises when the git command fails, such as for a missing remote (the type is defined outside this file)"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "Repository.from_configured_remote",
+     "purpose": "Finds which GitHub repository a checkout's remote is configured to point at, using the URL as written in git config and ignoring git's URL rewrites.",
+     "needs": [
+      {
+       "text": "The checkout's config has a URL for the remote, and that URL names a repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the repository named by the configured value of remote.<remote>.url, not by git's rewritten form of it.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "MalformedRepositoryError: the configured URL names no 'owner/name' pair",
+      "Exception: whatever git.run raises when the git command fails, such as when the remote has no configured URL (the type is defined outside this file)"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "Repository.is_full_name",
+     "purpose": "Checks whether a string is usable as an 'owner/name' repository reference, without raising.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the first slash in the text exists and is neither its first nor its last character, so further slashes are accepted.",
+       "condition": "result == (0 < text.find('/') < len(text) - 1)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.names_a_repository",
+     "purpose": "Checks whether a git remote URL points at an owner/name repository at all, without raising.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the URL's path, after dropping a trailing '.git' and trailing slashes and discarding scheme and host, has at least two non-empty segments; a string with no colon is never accepted.",
+       "condition": "result == (len([part for part in (url.removesuffix('.git').rstrip('/').partition('://')[2].partition('/')[2] if '://' in url.removesuffix('.git').rstrip('/') else url.removesuffix('.git').rstrip('/').rpartition(':')[2] if ':' in url.removesuffix('.git').rstrip('/') else '').split('/') if part]) >= 2)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.from_remote_url",
+     "purpose": "Extracts the GitHub owner and repository name from a git remote URL (HTTPS, SSH or a local proxy address).",
+     "needs": [
+      {
+       "text": "The URL has a scheme or a colon, and its path has at least two segments.",
+       "condition": "cls.names_a_repository(url)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The owner and name are the last two non-empty path segments of the URL, whatever the host, with a trailing '.git' removed.",
+       "condition": "[result.owner, result.name] == cls._remote_url_segments(url)[-2:]"
+      }
+     ],
+     "raises": [
+      "MalformedRepositoryError: the URL names no 'owner/name' pair"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Repository.full_name",
+     "purpose": "Gives the repository as the 'owner/name' string that GitHub and the gh CLI use.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the owner and the name joined by a slash.",
+       "condition": "result == f'{self.owner}/{self.name}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.url",
+     "purpose": "Gives the web address of the repository's home page on GitHub.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is https://github.com/ followed by owner/name, with no '.git' suffix added.",
+       "condition": "result == f'https://github.com/{self.owner}/{self.name}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.clone_url",
+     "purpose": "Gives the HTTPS address to use with git clone or git fetch for this GitHub repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's https://github.com address ending in '.git'.",
+       "condition": "result == f'https://github.com/{self.owner}/{self.name}.git'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.clone_url_under",
+     "purpose": "Builds the clone URL for this repository under a chosen root, such as GitHub over HTTPS or SSH, or a local directory of bare repositories.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the root, then owner/name, then '.git'; the root defaults to https://github.com.",
+       "condition": "result == f'{root}/{self.owner}/{self.name}.git'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.settings_url",
+     "purpose": "Gives the web address of the repository's settings page, where visibility is changed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's GitHub page followed by /settings.",
+       "condition": "result == f'https://github.com/{self.owner}/{self.name}/settings'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.pull_request_url",
+     "purpose": "Gives the web link to a pull request in this repository from its number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's GitHub page followed by /pull/ and the number.",
+       "condition": "result == f'https://github.com/{self.owner}/{self.name}/pull/{number}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.issue_url",
+     "purpose": "Gives the web link to an issue in this repository from its number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's GitHub page followed by /issues/ and the number.",
+       "condition": "result == f'https://github.com/{self.owner}/{self.name}/issues/{number}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.workflow_run_url",
+     "purpose": "Gives the web link to one GitHub Actions workflow run in this repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's GitHub page followed by /actions/runs/ and the run number given.",
+       "condition": "result == f'https://github.com/{self.owner}/{self.name}/actions/runs/{run}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.actions_settings_url",
+     "purpose": "Gives the web address of the settings page where GitHub Actions is allowed or forbidden for the repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's GitHub page followed by /settings/actions.",
+       "condition": "result == f'https://github.com/{self.owner}/{self.name}/settings/actions'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.workflow_page_url",
+     "purpose": "Gives the web page for a GitHub Actions workflow, listing its runs and letting you enable it, from the workflow's file path.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's /actions/workflows/ page for the file's base name only, dropping its directories.",
+       "condition": "result == f'https://github.com/{self.owner}/{self.name}/actions/workflows/{workflow.name}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.file_url",
+     "purpose": "Gives the web link to view a file on a particular branch of this repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's /blob/ page for the branch name followed by the file path, both inserted without URL escaping.",
+       "condition": "result == f'https://github.com/{self.owner}/{self.name}/blob/{branch.name}/{file_path}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.compare_url",
+     "purpose": "Gives the GitHub web page showing the differences between a base branch and a head branch, which may be on a fork.",
+     "needs": [
+      {
+       "text": "The base branch belongs to this repository.",
+       "condition": "base.repository == self"
+      },
+      {
+       "text": "The head branch belongs to this repository or to a fork of it.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is this repository's compare page for base...head, where a head on another repository is written as owner:branch and a head on this one as the bare branch name.",
+       "condition": "result == f\"https://github.com/{self.owner}/{self.name}/compare/{base.name}...{head.name if head.repository == self else head.repository.owner + ':' + head.name}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "GitHubAddress.clone_root_for",
+      "purpose": "Tells you whether to build clone URLs for other GitHub repositories over SSH or HTTPS, matching the transport an existing git remote URL uses.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the SSH root when the remote URL is in the short user@host:path form or has the ssh scheme, and the HTTPS web root for any other URL.",
+        "condition": "result is (cls.SSH if (':' in remote_url and '@' in remote_url.partition(':')[0] and '/' not in remote_url.partition(':')[0]) or urlsplit(remote_url).scheme == 'ssh' else cls.WEB)"
+       }
+      ],
+      "raises": [
+       "ValueError: the URL is not in the short SSH form and urlsplit cannot parse it, for example because of an unbalanced bracket in the host"
+      ],
+      "effects": []
+     },
+     {
+      "function": "NewTokenPage.url",
+      "purpose": "Gives the web address of the GitHub form for creating a new personal access token, fine-grained or classic.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is this form's path below https://github.com.",
+        "condition": "result == f'https://github.com/{self.value}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.parse",
+      "purpose": "Turns an 'owner/name' string into a GitHub repository object, rejecting text that is not in that form.",
+      "needs": [
+       {
+        "text": "The text has a slash with at least one character before the first slash and at least one after it.",
+        "condition": "cls.is_full_name(text)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The owner is the text before the first slash and the name is everything after it, including any further slashes.",
+        "condition": "[result.owner, result.name] == text.split('/', 1)"
+       }
+      ],
+      "raises": [
+       "MalformedRepositoryError: the text is not in 'owner/name' form"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Repository.from_name_or_remote",
+      "purpose": "Gets the GitHub repository a user named as 'owner/name', or, if none was named, the one the checkout's git remote (origin by default) points at.",
+      "needs": [
+       {
+        "text": "A non-empty name is in 'owner/name' form.",
+        "condition": "not name or cls.is_full_name(name)"
+       },
+       {
+        "text": "When the name is None or empty, the checkout has the given remote and its URL names a repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When a non-empty name is given, the result is the repository with that full name and the remote is not consulted.",
+        "condition": "not name or result.full_name == name"
+       },
+       {
+        "text": "When the name is None or empty, the result is read from the URL that 'git remote get-url' reports for the remote, which includes git's URL rewrites.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "MalformedRepositoryError: a non-empty name is not 'owner/name', or the remote's URL names no repository",
+       "Exception: whatever git.run raises when the git command fails, such as for a missing remote (the type is defined outside this file)"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "Repository.from_configured_remote",
+      "purpose": "Finds which GitHub repository a checkout's remote is configured to point at, using the URL as written in git config and ignoring git's URL rewrites.",
+      "needs": [
+       {
+        "text": "The checkout's config has a URL for the remote, and that URL names a repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the repository named by the configured value of remote.<remote>.url, not by git's rewritten form of it.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "MalformedRepositoryError: the configured URL names no 'owner/name' pair",
+       "Exception: whatever git.run raises when the git command fails, such as when the remote has no configured URL (the type is defined outside this file)"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "Repository.is_full_name",
+      "purpose": "Checks whether a string is usable as an 'owner/name' repository reference, without raising.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the first slash in the text exists and is neither its first nor its last character, so further slashes are accepted.",
+        "condition": "result == (0 < text.find('/') < len(text) - 1)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.names_a_repository",
+      "purpose": "Checks whether a git remote URL points at an owner/name repository at all, without raising.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the URL's path, after dropping a trailing '.git' and trailing slashes and discarding scheme and host, has at least two non-empty segments; a string with no colon is never accepted.",
+        "condition": "result == (len([part for part in (url.removesuffix('.git').rstrip('/').partition('://')[2].partition('/')[2] if '://' in url.removesuffix('.git').rstrip('/') else url.removesuffix('.git').rstrip('/').rpartition(':')[2] if ':' in url.removesuffix('.git').rstrip('/') else '').split('/') if part]) >= 2)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.from_remote_url",
+      "purpose": "Extracts the GitHub owner and repository name from a git remote URL (HTTPS, SSH or a local proxy address).",
+      "needs": [
+       {
+        "text": "The URL has a scheme or a colon, and its path has at least two segments.",
+        "condition": "cls.names_a_repository(url)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The owner and name are the last two non-empty path segments of the URL, whatever the host, with a trailing '.git' removed.",
+        "condition": "[result.owner, result.name] == cls._remote_url_segments(url)[-2:]"
+       }
+      ],
+      "raises": [
+       "MalformedRepositoryError: the URL names no 'owner/name' pair"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Repository.full_name",
+      "purpose": "Gives the repository as the 'owner/name' string that GitHub and the gh CLI use.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the owner and the name joined by a slash.",
+        "condition": "result == f'{self.owner}/{self.name}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.url",
+      "purpose": "Gives the web address of the repository's home page on GitHub.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is https://github.com/ followed by owner/name, with no '.git' suffix added.",
+        "condition": "result == f'https://github.com/{self.owner}/{self.name}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.clone_url",
+      "purpose": "Gives the HTTPS address to use with git clone or git fetch for this GitHub repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's https://github.com address ending in '.git'.",
+        "condition": "result == f'https://github.com/{self.owner}/{self.name}.git'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.clone_url_under",
+      "purpose": "Builds the clone URL for this repository under a chosen root, such as GitHub over HTTPS or SSH, or a local directory of bare repositories.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the root, then owner/name, then '.git'; the root defaults to https://github.com.",
+        "condition": "result == f'{root}/{self.owner}/{self.name}.git'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.settings_url",
+      "purpose": "Gives the web address of the repository's settings page, where visibility is changed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's GitHub page followed by /settings.",
+        "condition": "result == f'https://github.com/{self.owner}/{self.name}/settings'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.pull_request_url",
+      "purpose": "Gives the web link to a pull request in this repository from its number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's GitHub page followed by /pull/ and the number.",
+        "condition": "result == f'https://github.com/{self.owner}/{self.name}/pull/{number}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.issue_url",
+      "purpose": "Gives the web link to an issue in this repository from its number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's GitHub page followed by /issues/ and the number.",
+        "condition": "result == f'https://github.com/{self.owner}/{self.name}/issues/{number}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.workflow_run_url",
+      "purpose": "Gives the web link to one GitHub Actions workflow run in this repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's GitHub page followed by /actions/runs/ and the run number given.",
+        "condition": "result == f'https://github.com/{self.owner}/{self.name}/actions/runs/{run}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.actions_settings_url",
+      "purpose": "Gives the web address of the settings page where GitHub Actions is allowed or forbidden for the repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's GitHub page followed by /settings/actions.",
+        "condition": "result == f'https://github.com/{self.owner}/{self.name}/settings/actions'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.workflow_page_url",
+      "purpose": "Gives the web page for a GitHub Actions workflow, listing its runs and letting you enable it, from the workflow's file path.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's /actions/workflows/ page for the file's base name only, dropping its directories.",
+        "condition": "result == f'https://github.com/{self.owner}/{self.name}/actions/workflows/{workflow.name}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.file_url",
+      "purpose": "Gives the web link to view a file on a particular branch of this repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's /blob/ page for the branch name followed by the file path, both inserted without URL escaping.",
+        "condition": "result == f'https://github.com/{self.owner}/{self.name}/blob/{branch.name}/{file_path}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.compare_url",
+      "purpose": "Gives the GitHub web page showing the differences between a base branch and a head branch, which may be on a fork.",
+      "needs": [
+       {
+        "text": "The base branch belongs to this repository.",
+        "condition": "base.repository == self"
+       },
+       {
+        "text": "The head branch belongs to this repository or to a fork of it.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is this repository's compare page for base...head, where a head on another repository is written as owner:branch and a head on this one as the bare branch name.",
+        "condition": "result == f\"https://github.com/{self.owner}/{self.name}/compare/{base.name}...{head.name if head.repository == self else head.repository.owner + ':' + head.name}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 35.3
+}

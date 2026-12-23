@@ -1,0 +1,710 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 38354,
+  "duration_api_ms": 38270,
+  "total_cost_usd": 0.0989651,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7027,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7057,
+   "output_tokens_details": {
+    "thinking_tokens": 2164
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7027,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7057,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7027,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7027
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Wave.from_mapping\",\"purpose\":\"Creates a wave (a sequential phase of a plan) from one entry of the waves list in a parsed plan.yaml.\",\"needs\":[{\"text\":\"The entry has the wave's identifier and name.\",\"condition\":\"ManifestKey.IDENTIFIER.key in data and ManifestKey.NAME.key in data\"}],\"outcomes\":[{\"text\":\"The wave takes its identifier and name from the entry.\",\"condition\":\"isinstance(result, cls) and result.id == data[ManifestKey.IDENTIFIER.key] and result.name == data[ManifestKey.NAME.key]\"},{\"text\":\"The wave's description is the entry's description, or None if the entry has none.\",\"condition\":\"result.description == data.get(ManifestKey.DESCRIPTION.key)\"}],\"raises\":[\"KeyError: when the entry lacks the identifier or the name\"],\"effects\":[]},{\"function\":\"Track.from_mapping\",\"purpose\":\"Creates a track (a parallel line of work within a wave) from one entry of the tracks list in a parsed plan.yaml.\",\"needs\":[{\"text\":\"The entry has the track's identifier, name and wave.\",\"condition\":\"all(key in data for key in (ManifestKey.IDENTIFIER.key, ManifestKey.NAME.key, ManifestKey.WAVE.key))\"}],\"outcomes\":[{\"text\":\"The track takes its identifier, name and wave identifier from the entry.\",\"condition\":\"isinstance(result, cls) and (result.id, result.name, result.wave) == (data[ManifestKey.IDENTIFIER.key], data[ManifestKey.NAME.key], data[ManifestKey.WAVE.key])\"},{\"text\":\"The track's description is the entry's description, or None if the entry has none.\",\"condition\":\"result.description == data.get(ManifestKey.DESCRIPTION.key)\"}],\"raises\":[\"KeyError: when the entry lacks the identifier, name or wave\"],\"effects\":[]},{\"function\":\"Item.has_open_pull_request\",\"purpose\":\"Tells whether a plan item has a pull request that is currently open, either as a draft or ready for review.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is true exactly when the item's live state is open draft or open ready, so a merged pull request does not count.\",\"condition\":\"result == (self.live_state in (LiveState.OPEN_DRAFT, LiveState.OPEN_READY))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Item.is_started\",\"purpose\":\"Tells whether work on a plan item has begun, judging by its pull request and its manifest status.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is true exactly when the item's live state is anything other than no pull request, or its status is in progress, blocked or done.\",\"condition\":\"result == (self.live_state is not LiveState.NO_PULL_REQUEST or self.status in (ItemStatus.IN_PROGRESS, ItemStatus.BLOCKED, ItemStatus.DONE))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Item.is_reviewed\",\"purpose\":\"Tells whether a plan item's pull request has got past its author's own review, meaning it is out of draft or merged.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is true exactly when the item's live state is open ready or merged, whatever its manifest status says.\",\"condition\":\"result == (self.live_state in (LiveState.OPEN_READY, LiveState.MERGED))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Item.reached_stages\",\"purpose\":\"Lists which progress milestones (started, reviewed, done) a plan item has reached, for measuring progress.\",\"needs\":[],\"outcomes\":[{\"text\":\"The list holds, earliest first, each of started, reviewed and done whose test the item passes.\",\"condition\":\"result == [stage for stage, reached in ((ProgressStage.STARTED, self.is_started), (ProgressStage.REVIEWED, self.is_reviewed), (ProgressStage.DONE, self.is_effectively_done())) if reached]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Item.identifier\",\"purpose\":\"Gives the key by which a plan item is referred to: its explicit id, or else its git branch name.\",\"needs\":[{\"text\":\"The item has a non-empty id or branch, otherwise the result is not a usable identifier.\",\"condition\":\"bool(self.id or self.branch)\"}],\"outcomes\":[{\"text\":\"The result is the item's id if it is set and non-empty, and otherwise its branch.\",\"condition\":\"result == (self.id if self.id else self.branch)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Item.anchor\",\"purpose\":\"Gives the HTML element id of a plan item's card, used after # to link to that card on the plan page.\",\"needs\":[{\"text\":\"The item has a non-empty id or branch.\",\"condition\":\"bool(self.id or self.branch)\"}],\"outcomes\":[{\"text\":\"The result is 'item-' followed by the item's id, or by its branch if it has no id.\",\"condition\":\"result == f'item-{self.id or self.branch}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Item.anchor_of\",\"purpose\":\"Builds the HTML anchor of an item's card from just the item's identifier, for linking to it without having the item object.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is 'item-' followed by the identifier, unescaped.\",\"condition\":\"result == f'item-{identifier}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Item.status_and_drift_css_class\",\"purpose\":\"Gives the CSS classes for a plan item's card, showing its status and whether that status disagrees with GitHub.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is 'status-' and the lower-cased status name, followed by ' has-drift' only when the item has a drift description.\",\"condition\":\"result == 'status-' + self.status.name.lower() + (' has-drift' if self.drift_description else '')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Item.status_css_class\",\"purpose\":\"Gives the CSS class name that a card with a given item status carries.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is 'status-' followed by the status member's name in lower case.\",\"condition\":\"result == 'status-' + status.name.lower()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Item.from_mapping\",\"purpose\":\"Creates a plan item (one unit of work, typically a branch or pull request) from one entry of the items list in a parsed plan.yaml.\",\"needs\":[{\"text\":\"The entry has a title, a track and a status.\",\"condition\":\"all(key in data for key in (ManifestKey.TITLE.key, ManifestKey.TRACK.key, ManifestKey.STATUS.key))\"},{\"text\":\"The status is one of the known item status values.\",\"condition\":\"data.get(ManifestKey.STATUS.key) in [status.value for status in ItemStatus]\"},{\"text\":\"The recommended model, if given and non-empty, is one of the known model aliases.\",\"condition\":\"not data.get(ManifestKey.RECOMMENDED_MODEL.key) or data.get(ManifestKey.RECOMMENDED_MODEL.key) in [model.value for model in ModelAlias]\"}],\"outcomes\":[{\"text\":\"The item takes its title, track, branch, id and pull request number from the entry, with None for the optional ones that are absent, and its status is converted to an item status.\",\"condition\":\"(result.title, result.track, result.branch, result.id, result.pull_request_number) == (data[ManifestKey.TITLE.key], data[ManifestKey.TRACK.key], data.get(ManifestKey.BRANCH.key), data.get(ManifestKey.IDENTIFIER.key), data.get(ManifestKey.PULL_REQUEST_NUMBER.key)) and result.status is ItemStatus(data[ManifestKey.STATUS.key])\"},{\"text\":\"Notes are stripped of surrounding whitespace, the session link is passed through the HTTP URL sanitizer, and absent dependency and blocker lists become empty lists.\",\"condition\":\"result.notes == (data[ManifestKey.NOTES.key].strip() if data.get(ManifestKey.NOTES.key) else None) and result.session == sanitize_http_url(data.get(ManifestKey.SESSION.key)) and result.depends_on == list(data.get(ManifestKey.DEPENDS_ON.key) or []) and result.blockers == list(data.get(ManifestKey.BLOCKERS.key) or []) and len(result.external_dependencies) == len(data.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or [])\"},{\"text\":\"No live GitHub information is filled in yet: the item starts with no pull request state, drift or pull request record.\",\"condition\":\"result.live_state is LiveState.NO_PULL_REQUEST and result.drift_description is None and result.pull_request_record is None\"}],\"raises\":[\"KeyError: when the entry lacks the title, track or status\",\"ValueError: when the status or the recommended model is not a known value\"],\"effects\":[]},{\"function\":\"Item.is_effectively_done\",\"purpose\":\"Tells whether a plan item counts as finished, either because the manifest says done or because its pull request has merged.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is true exactly when the item's status is done or its live state is merged.\",\"condition\":\"result == (self.status is ItemStatus.DONE or self.live_state is LiveState.MERGED)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Item.is_ready_to_unblock_dependents\",\"purpose\":\"Tells whether it is safe to start building a dependent branch on top of this plan item.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is true exactly when the item is done, merged, or has an open pull request that is out of draft; an open draft alone is not enough.\",\"condition\":\"result == (self.status is ItemStatus.DONE or self.live_state in (LiveState.MERGED, LiveState.OPEN_READY))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Item.is_ready_for_dependent_review\",\"purpose\":\"Tells whether a pull request that depends on this plan item is worth reviewing yet.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is true exactly when the item has an open pull request (a draft counts), has merged, or has status done, even if done without any pull request.\",\"condition\":\"result == (self.status is ItemStatus.DONE or self.live_state in (LiveState.OPEN_DRAFT, LiveState.OPEN_READY, LiveState.MERGED))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Plan.items_by_identifier\",\"purpose\":\"Gives a lookup table for finding any of a plan's items by its id (or branch name when it has no id).\",\"needs\":[],\"outcomes\":[{\"text\":\"The keys are exactly the effective identifiers of the plan's items, as they were when the table was first built and cached.\",\"condition\":\"set(result) == {item.identifier for item in self.items}\"},{\"text\":\"Each identifier maps to the item carrying it, the last one in the list winning if several share it.\",\"condition\":\"all(result[key] is [item for item in self.items if item.identifier == key][-1] for key in result)\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"Plan.drifted_items\",\"purpose\":\"Lists the plan's items whose recorded status disagrees with their live GitHub state.\",\"needs\":[],\"outcomes\":[{\"text\":\"The list holds exactly the items that have a drift description, in plan order.\",\"condition\":\"[id(item) for item in result] == [id(item) for item in self.items if item.drift_description]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Plan.repository_url\",\"purpose\":\"Gives the GitHub web address of the plan's default repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the GitHub web base address, a slash, and the plan's default owner/repo.\",\"condition\":\"result == f'{GitHubAddress.WEB}/{self.default_repository}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Plan.from_mapping\",\"purpose\":\"Creates the whole plan object, with its waves, tracks and items, from a parsed and already validated plan.yaml.\",\"needs\":[{\"text\":\"The data has the plan's identifier, title, description and default repository.\",\"condition\":\"all(key in data for key in (ManifestKey.IDENTIFIER.key, ManifestKey.TITLE.key, ManifestKey.DESCRIPTION.key, ManifestKey.DEFAULT_REPOSITORY.key))\"}],\"outcomes\":[{\"text\":\"The plan takes its identifier, title, description and default repository from the data.\",\"condition\":\"(result.id, result.title, result.description, result.default_repository) == (data[ManifestKey.IDENTIFIER.key], data[ManifestKey.TITLE.key], data[ManifestKey.DESCRIPTION.key], data[ManifestKey.DEFAULT_REPOSITORY.key])\"},{\"text\":\"It has one wave, track and item per entry in the data, in the same order, and none for a list that is absent.\",\"condition\":\"[wave.id for wave in result.waves] == [entry[ManifestKey.IDENTIFIER.key] for entry in data.get(ManifestKey.WAVES.key, [])] and [track.id for track in result.tracks] == [entry[ManifestKey.IDENTIFIER.key] for entry in data.get(ManifestKey.TRACKS.key, [])] and [item.title for item in result.items] == [entry[ManifestKey.TITLE.key] for entry in data.get(ManifestKey.ITEMS.key, [])]\"},{\"text\":\"The tracking issue is None and the landed item count is zero when the data does not give them.\",\"condition\":\"result.tracking_issue == data.get(ManifestKey.TRACKING_ISSUE.key) and result.landed_item_count == data.get(ManifestKey.LANDED_ITEM_COUNT.key, 0)\"}],\"raises\":[\"KeyError: when a required key is missing from the plan or from one of its entries\",\"ValueError: when an item's status or recommended model is not a known value\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Wave.from_mapping",
+     "purpose": "Creates a wave (a sequential phase of a plan) from one entry of the waves list in a parsed plan.yaml.",
+     "needs": [
+      {
+       "text": "The entry has the wave's identifier and name.",
+       "condition": "ManifestKey.IDENTIFIER.key in data and ManifestKey.NAME.key in data"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The wave takes its identifier and name from the entry.",
+       "condition": "isinstance(result, cls) and result.id == data[ManifestKey.IDENTIFIER.key] and result.name == data[ManifestKey.NAME.key]"
+      },
+      {
+       "text": "The wave's description is the entry's description, or None if the entry has none.",
+       "condition": "result.description == data.get(ManifestKey.DESCRIPTION.key)"
+      }
+     ],
+     "raises": [
+      "KeyError: when the entry lacks the identifier or the name"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Track.from_mapping",
+     "purpose": "Creates a track (a parallel line of work within a wave) from one entry of the tracks list in a parsed plan.yaml.",
+     "needs": [
+      {
+       "text": "The entry has the track's identifier, name and wave.",
+       "condition": "all(key in data for key in (ManifestKey.IDENTIFIER.key, ManifestKey.NAME.key, ManifestKey.WAVE.key))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The track takes its identifier, name and wave identifier from the entry.",
+       "condition": "isinstance(result, cls) and (result.id, result.name, result.wave) == (data[ManifestKey.IDENTIFIER.key], data[ManifestKey.NAME.key], data[ManifestKey.WAVE.key])"
+      },
+      {
+       "text": "The track's description is the entry's description, or None if the entry has none.",
+       "condition": "result.description == data.get(ManifestKey.DESCRIPTION.key)"
+      }
+     ],
+     "raises": [
+      "KeyError: when the entry lacks the identifier, name or wave"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Item.has_open_pull_request",
+     "purpose": "Tells whether a plan item has a pull request that is currently open, either as a draft or ready for review.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is true exactly when the item's live state is open draft or open ready, so a merged pull request does not count.",
+       "condition": "result == (self.live_state in (LiveState.OPEN_DRAFT, LiveState.OPEN_READY))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Item.is_started",
+     "purpose": "Tells whether work on a plan item has begun, judging by its pull request and its manifest status.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is true exactly when the item's live state is anything other than no pull request, or its status is in progress, blocked or done.",
+       "condition": "result == (self.live_state is not LiveState.NO_PULL_REQUEST or self.status in (ItemStatus.IN_PROGRESS, ItemStatus.BLOCKED, ItemStatus.DONE))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Item.is_reviewed",
+     "purpose": "Tells whether a plan item's pull request has got past its author's own review, meaning it is out of draft or merged.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is true exactly when the item's live state is open ready or merged, whatever its manifest status says.",
+       "condition": "result == (self.live_state in (LiveState.OPEN_READY, LiveState.MERGED))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Item.reached_stages",
+     "purpose": "Lists which progress milestones (started, reviewed, done) a plan item has reached, for measuring progress.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The list holds, earliest first, each of started, reviewed and done whose test the item passes.",
+       "condition": "result == [stage for stage, reached in ((ProgressStage.STARTED, self.is_started), (ProgressStage.REVIEWED, self.is_reviewed), (ProgressStage.DONE, self.is_effectively_done())) if reached]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Item.identifier",
+     "purpose": "Gives the key by which a plan item is referred to: its explicit id, or else its git branch name.",
+     "needs": [
+      {
+       "text": "The item has a non-empty id or branch, otherwise the result is not a usable identifier.",
+       "condition": "bool(self.id or self.branch)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the item's id if it is set and non-empty, and otherwise its branch.",
+       "condition": "result == (self.id if self.id else self.branch)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Item.anchor",
+     "purpose": "Gives the HTML element id of a plan item's card, used after # to link to that card on the plan page.",
+     "needs": [
+      {
+       "text": "The item has a non-empty id or branch.",
+       "condition": "bool(self.id or self.branch)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is 'item-' followed by the item's id, or by its branch if it has no id.",
+       "condition": "result == f'item-{self.id or self.branch}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Item.anchor_of",
+     "purpose": "Builds the HTML anchor of an item's card from just the item's identifier, for linking to it without having the item object.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is 'item-' followed by the identifier, unescaped.",
+       "condition": "result == f'item-{identifier}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Item.status_and_drift_css_class",
+     "purpose": "Gives the CSS classes for a plan item's card, showing its status and whether that status disagrees with GitHub.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is 'status-' and the lower-cased status name, followed by ' has-drift' only when the item has a drift description.",
+       "condition": "result == 'status-' + self.status.name.lower() + (' has-drift' if self.drift_description else '')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Item.status_css_class",
+     "purpose": "Gives the CSS class name that a card with a given item status carries.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is 'status-' followed by the status member's name in lower case.",
+       "condition": "result == 'status-' + status.name.lower()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Item.from_mapping",
+     "purpose": "Creates a plan item (one unit of work, typically a branch or pull request) from one entry of the items list in a parsed plan.yaml.",
+     "needs": [
+      {
+       "text": "The entry has a title, a track and a status.",
+       "condition": "all(key in data for key in (ManifestKey.TITLE.key, ManifestKey.TRACK.key, ManifestKey.STATUS.key))"
+      },
+      {
+       "text": "The status is one of the known item status values.",
+       "condition": "data.get(ManifestKey.STATUS.key) in [status.value for status in ItemStatus]"
+      },
+      {
+       "text": "The recommended model, if given and non-empty, is one of the known model aliases.",
+       "condition": "not data.get(ManifestKey.RECOMMENDED_MODEL.key) or data.get(ManifestKey.RECOMMENDED_MODEL.key) in [model.value for model in ModelAlias]"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The item takes its title, track, branch, id and pull request number from the entry, with None for the optional ones that are absent, and its status is converted to an item status.",
+       "condition": "(result.title, result.track, result.branch, result.id, result.pull_request_number) == (data[ManifestKey.TITLE.key], data[ManifestKey.TRACK.key], data.get(ManifestKey.BRANCH.key), data.get(ManifestKey.IDENTIFIER.key), data.get(ManifestKey.PULL_REQUEST_NUMBER.key)) and result.status is ItemStatus(data[ManifestKey.STATUS.key])"
+      },
+      {
+       "text": "Notes are stripped of surrounding whitespace, the session link is passed through the HTTP URL sanitizer, and absent dependency and blocker lists become empty lists.",
+       "condition": "result.notes == (data[ManifestKey.NOTES.key].strip() if data.get(ManifestKey.NOTES.key) else None) and result.session == sanitize_http_url(data.get(ManifestKey.SESSION.key)) and result.depends_on == list(data.get(ManifestKey.DEPENDS_ON.key) or []) and result.blockers == list(data.get(ManifestKey.BLOCKERS.key) or []) and len(result.external_dependencies) == len(data.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or [])"
+      },
+      {
+       "text": "No live GitHub information is filled in yet: the item starts with no pull request state, drift or pull request record.",
+       "condition": "result.live_state is LiveState.NO_PULL_REQUEST and result.drift_description is None and result.pull_request_record is None"
+      }
+     ],
+     "raises": [
+      "KeyError: when the entry lacks the title, track or status",
+      "ValueError: when the status or the recommended model is not a known value"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Item.is_effectively_done",
+     "purpose": "Tells whether a plan item counts as finished, either because the manifest says done or because its pull request has merged.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is true exactly when the item's status is done or its live state is merged.",
+       "condition": "result == (self.status is ItemStatus.DONE or self.live_state is LiveState.MERGED)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Item.is_ready_to_unblock_dependents",
+     "purpose": "Tells whether it is safe to start building a dependent branch on top of this plan item.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is true exactly when the item is done, merged, or has an open pull request that is out of draft; an open draft alone is not enough.",
+       "condition": "result == (self.status is ItemStatus.DONE or self.live_state in (LiveState.MERGED, LiveState.OPEN_READY))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Item.is_ready_for_dependent_review",
+     "purpose": "Tells whether a pull request that depends on this plan item is worth reviewing yet.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is true exactly when the item has an open pull request (a draft counts), has merged, or has status done, even if done without any pull request.",
+       "condition": "result == (self.status is ItemStatus.DONE or self.live_state in (LiveState.OPEN_DRAFT, LiveState.OPEN_READY, LiveState.MERGED))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Plan.items_by_identifier",
+     "purpose": "Gives a lookup table for finding any of a plan's items by its id (or branch name when it has no id).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The keys are exactly the effective identifiers of the plan's items, as they were when the table was first built and cached.",
+       "condition": "set(result) == {item.identifier for item in self.items}"
+      },
+      {
+       "text": "Each identifier maps to the item carrying it, the last one in the list winning if several share it.",
+       "condition": "all(result[key] is [item for item in self.items if item.identifier == key][-1] for key in result)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "Plan.drifted_items",
+     "purpose": "Lists the plan's items whose recorded status disagrees with their live GitHub state.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The list holds exactly the items that have a drift description, in plan order.",
+       "condition": "[id(item) for item in result] == [id(item) for item in self.items if item.drift_description]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Plan.repository_url",
+     "purpose": "Gives the GitHub web address of the plan's default repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the GitHub web base address, a slash, and the plan's default owner/repo.",
+       "condition": "result == f'{GitHubAddress.WEB}/{self.default_repository}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Plan.from_mapping",
+     "purpose": "Creates the whole plan object, with its waves, tracks and items, from a parsed and already validated plan.yaml.",
+     "needs": [
+      {
+       "text": "The data has the plan's identifier, title, description and default repository.",
+       "condition": "all(key in data for key in (ManifestKey.IDENTIFIER.key, ManifestKey.TITLE.key, ManifestKey.DESCRIPTION.key, ManifestKey.DEFAULT_REPOSITORY.key))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The plan takes its identifier, title, description and default repository from the data.",
+       "condition": "(result.id, result.title, result.description, result.default_repository) == (data[ManifestKey.IDENTIFIER.key], data[ManifestKey.TITLE.key], data[ManifestKey.DESCRIPTION.key], data[ManifestKey.DEFAULT_REPOSITORY.key])"
+      },
+      {
+       "text": "It has one wave, track and item per entry in the data, in the same order, and none for a list that is absent.",
+       "condition": "[wave.id for wave in result.waves] == [entry[ManifestKey.IDENTIFIER.key] for entry in data.get(ManifestKey.WAVES.key, [])] and [track.id for track in result.tracks] == [entry[ManifestKey.IDENTIFIER.key] for entry in data.get(ManifestKey.TRACKS.key, [])] and [item.title for item in result.items] == [entry[ManifestKey.TITLE.key] for entry in data.get(ManifestKey.ITEMS.key, [])]"
+      },
+      {
+       "text": "The tracking issue is None and the landed item count is zero when the data does not give them.",
+       "condition": "result.tracking_issue == data.get(ManifestKey.TRACKING_ISSUE.key) and result.landed_item_count == data.get(ManifestKey.LANDED_ITEM_COUNT.key, 0)"
+      }
+     ],
+     "raises": [
+      "KeyError: when a required key is missing from the plan or from one of its entries",
+      "ValueError: when an item's status or recommended model is not a known value"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Wave.from_mapping",
+      "purpose": "Creates a wave (a sequential phase of a plan) from one entry of the waves list in a parsed plan.yaml.",
+      "needs": [
+       {
+        "text": "The entry has the wave's identifier and name.",
+        "condition": "ManifestKey.IDENTIFIER.key in data and ManifestKey.NAME.key in data"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The wave takes its identifier and name from the entry.",
+        "condition": "isinstance(result, cls) and result.id == data[ManifestKey.IDENTIFIER.key] and result.name == data[ManifestKey.NAME.key]"
+       },
+       {
+        "text": "The wave's description is the entry's description, or None if the entry has none.",
+        "condition": "result.description == data.get(ManifestKey.DESCRIPTION.key)"
+       }
+      ],
+      "raises": [
+       "KeyError: when the entry lacks the identifier or the name"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Track.from_mapping",
+      "purpose": "Creates a track (a parallel line of work within a wave) from one entry of the tracks list in a parsed plan.yaml.",
+      "needs": [
+       {
+        "text": "The entry has the track's identifier, name and wave.",
+        "condition": "all(key in data for key in (ManifestKey.IDENTIFIER.key, ManifestKey.NAME.key, ManifestKey.WAVE.key))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The track takes its identifier, name and wave identifier from the entry.",
+        "condition": "isinstance(result, cls) and (result.id, result.name, result.wave) == (data[ManifestKey.IDENTIFIER.key], data[ManifestKey.NAME.key], data[ManifestKey.WAVE.key])"
+       },
+       {
+        "text": "The track's description is the entry's description, or None if the entry has none.",
+        "condition": "result.description == data.get(ManifestKey.DESCRIPTION.key)"
+       }
+      ],
+      "raises": [
+       "KeyError: when the entry lacks the identifier, name or wave"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Item.has_open_pull_request",
+      "purpose": "Tells whether a plan item has a pull request that is currently open, either as a draft or ready for review.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is true exactly when the item's live state is open draft or open ready, so a merged pull request does not count.",
+        "condition": "result == (self.live_state in (LiveState.OPEN_DRAFT, LiveState.OPEN_READY))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Item.is_started",
+      "purpose": "Tells whether work on a plan item has begun, judging by its pull request and its manifest status.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is true exactly when the item's live state is anything other than no pull request, or its status is in progress, blocked or done.",
+        "condition": "result == (self.live_state is not LiveState.NO_PULL_REQUEST or self.status in (ItemStatus.IN_PROGRESS, ItemStatus.BLOCKED, ItemStatus.DONE))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Item.is_reviewed",
+      "purpose": "Tells whether a plan item's pull request has got past its author's own review, meaning it is out of draft or merged.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is true exactly when the item's live state is open ready or merged, whatever its manifest status says.",
+        "condition": "result == (self.live_state in (LiveState.OPEN_READY, LiveState.MERGED))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Item.reached_stages",
+      "purpose": "Lists which progress milestones (started, reviewed, done) a plan item has reached, for measuring progress.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The list holds, earliest first, each of started, reviewed and done whose test the item passes.",
+        "condition": "result == [stage for stage, reached in ((ProgressStage.STARTED, self.is_started), (ProgressStage.REVIEWED, self.is_reviewed), (ProgressStage.DONE, self.is_effectively_done())) if reached]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Item.identifier",
+      "purpose": "Gives the key by which a plan item is referred to: its explicit id, or else its git branch name.",
+      "needs": [
+       {
+        "text": "The item has a non-empty id or branch, otherwise the result is not a usable identifier.",
+        "condition": "bool(self.id or self.branch)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the item's id if it is set and non-empty, and otherwise its branch.",
+        "condition": "result == (self.id if self.id else self.branch)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Item.anchor",
+      "purpose": "Gives the HTML element id of a plan item's card, used after # to link to that card on the plan page.",
+      "needs": [
+       {
+        "text": "The item has a non-empty id or branch.",
+        "condition": "bool(self.id or self.branch)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is 'item-' followed by the item's id, or by its branch if it has no id.",
+        "condition": "result == f'item-{self.id or self.branch}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Item.anchor_of",
+      "purpose": "Builds the HTML anchor of an item's card from just the item's identifier, for linking to it without having the item object.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is 'item-' followed by the identifier, unescaped.",
+        "condition": "result == f'item-{identifier}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Item.status_and_drift_css_class",
+      "purpose": "Gives the CSS classes for a plan item's card, showing its status and whether that status disagrees with GitHub.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is 'status-' and the lower-cased status name, followed by ' has-drift' only when the item has a drift description.",
+        "condition": "result == 'status-' + self.status.name.lower() + (' has-drift' if self.drift_description else '')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Item.status_css_class",
+      "purpose": "Gives the CSS class name that a card with a given item status carries.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is 'status-' followed by the status member's name in lower case.",
+        "condition": "result == 'status-' + status.name.lower()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Item.from_mapping",
+      "purpose": "Creates a plan item (one unit of work, typically a branch or pull request) from one entry of the items list in a parsed plan.yaml.",
+      "needs": [
+       {
+        "text": "The entry has a title, a track and a status.",
+        "condition": "all(key in data for key in (ManifestKey.TITLE.key, ManifestKey.TRACK.key, ManifestKey.STATUS.key))"
+       },
+       {
+        "text": "The status is one of the known item status values.",
+        "condition": "data.get(ManifestKey.STATUS.key) in [status.value for status in ItemStatus]"
+       },
+       {
+        "text": "The recommended model, if given and non-empty, is one of the known model aliases.",
+        "condition": "not data.get(ManifestKey.RECOMMENDED_MODEL.key) or data.get(ManifestKey.RECOMMENDED_MODEL.key) in [model.value for model in ModelAlias]"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The item takes its title, track, branch, id and pull request number from the entry, with None for the optional ones that are absent, and its status is converted to an item status.",
+        "condition": "(result.title, result.track, result.branch, result.id, result.pull_request_number) == (data[ManifestKey.TITLE.key], data[ManifestKey.TRACK.key], data.get(ManifestKey.BRANCH.key), data.get(ManifestKey.IDENTIFIER.key), data.get(ManifestKey.PULL_REQUEST_NUMBER.key)) and result.status is ItemStatus(data[ManifestKey.STATUS.key])"
+       },
+       {
+        "text": "Notes are stripped of surrounding whitespace, the session link is passed through the HTTP URL sanitizer, and absent dependency and blocker lists become empty lists.",
+        "condition": "result.notes == (data[ManifestKey.NOTES.key].strip() if data.get(ManifestKey.NOTES.key) else None) and result.session == sanitize_http_url(data.get(ManifestKey.SESSION.key)) and result.depends_on == list(data.get(ManifestKey.DEPENDS_ON.key) or []) and result.blockers == list(data.get(ManifestKey.BLOCKERS.key) or []) and len(result.external_dependencies) == len(data.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or [])"
+       },
+       {
+        "text": "No live GitHub information is filled in yet: the item starts with no pull request state, drift or pull request record.",
+        "condition": "result.live_state is LiveState.NO_PULL_REQUEST and result.drift_description is None and result.pull_request_record is None"
+       }
+      ],
+      "raises": [
+       "KeyError: when the entry lacks the title, track or status",
+       "ValueError: when the status or the recommended model is not a known value"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Item.is_effectively_done",
+      "purpose": "Tells whether a plan item counts as finished, either because the manifest says done or because its pull request has merged.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is true exactly when the item's status is done or its live state is merged.",
+        "condition": "result == (self.status is ItemStatus.DONE or self.live_state is LiveState.MERGED)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Item.is_ready_to_unblock_dependents",
+      "purpose": "Tells whether it is safe to start building a dependent branch on top of this plan item.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is true exactly when the item is done, merged, or has an open pull request that is out of draft; an open draft alone is not enough.",
+        "condition": "result == (self.status is ItemStatus.DONE or self.live_state in (LiveState.MERGED, LiveState.OPEN_READY))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Item.is_ready_for_dependent_review",
+      "purpose": "Tells whether a pull request that depends on this plan item is worth reviewing yet.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is true exactly when the item has an open pull request (a draft counts), has merged, or has status done, even if done without any pull request.",
+        "condition": "result == (self.status is ItemStatus.DONE or self.live_state in (LiveState.OPEN_DRAFT, LiveState.OPEN_READY, LiveState.MERGED))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Plan.items_by_identifier",
+      "purpose": "Gives a lookup table for finding any of a plan's items by its id (or branch name when it has no id).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The keys are exactly the effective identifiers of the plan's items, as they were when the table was first built and cached.",
+        "condition": "set(result) == {item.identifier for item in self.items}"
+       },
+       {
+        "text": "Each identifier maps to the item carrying it, the last one in the list winning if several share it.",
+        "condition": "all(result[key] is [item for item in self.items if item.identifier == key][-1] for key in result)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "Plan.drifted_items",
+      "purpose": "Lists the plan's items whose recorded status disagrees with their live GitHub state.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The list holds exactly the items that have a drift description, in plan order.",
+        "condition": "[id(item) for item in result] == [id(item) for item in self.items if item.drift_description]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Plan.repository_url",
+      "purpose": "Gives the GitHub web address of the plan's default repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the GitHub web base address, a slash, and the plan's default owner/repo.",
+        "condition": "result == f'{GitHubAddress.WEB}/{self.default_repository}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Plan.from_mapping",
+      "purpose": "Creates the whole plan object, with its waves, tracks and items, from a parsed and already validated plan.yaml.",
+      "needs": [
+       {
+        "text": "The data has the plan's identifier, title, description and default repository.",
+        "condition": "all(key in data for key in (ManifestKey.IDENTIFIER.key, ManifestKey.TITLE.key, ManifestKey.DESCRIPTION.key, ManifestKey.DEFAULT_REPOSITORY.key))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The plan takes its identifier, title, description and default repository from the data.",
+        "condition": "(result.id, result.title, result.description, result.default_repository) == (data[ManifestKey.IDENTIFIER.key], data[ManifestKey.TITLE.key], data[ManifestKey.DESCRIPTION.key], data[ManifestKey.DEFAULT_REPOSITORY.key])"
+       },
+       {
+        "text": "It has one wave, track and item per entry in the data, in the same order, and none for a list that is absent.",
+        "condition": "[wave.id for wave in result.waves] == [entry[ManifestKey.IDENTIFIER.key] for entry in data.get(ManifestKey.WAVES.key, [])] and [track.id for track in result.tracks] == [entry[ManifestKey.IDENTIFIER.key] for entry in data.get(ManifestKey.TRACKS.key, [])] and [item.title for item in result.items] == [entry[ManifestKey.TITLE.key] for entry in data.get(ManifestKey.ITEMS.key, [])]"
+       },
+       {
+        "text": "The tracking issue is None and the landed item count is zero when the data does not give them.",
+        "condition": "result.tracking_issue == data.get(ManifestKey.TRACKING_ISSUE.key) and result.landed_item_count == data.get(ManifestKey.LANDED_ITEM_COUNT.key, 0)"
+       }
+      ],
+      "raises": [
+       "KeyError: when a required key is missing from the plan or from one of its entries",
+       "ValueError: when an item's status or recommended model is not a known value"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 38.9
+}

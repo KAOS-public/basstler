@@ -1,0 +1,814 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 39121,
+  "duration_api_ms": 39072,
+  "total_cost_usd": 0.11824309999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 11899,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7036,
+   "output_tokens_details": {
+    "thinking_tokens": 2426
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 11899,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7036,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 11899,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 11899
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RestackOutcome.blocks_branches_above\",\"purpose\":\"Tells whether a branch's restack result means the branches stacked on top of it cannot be given their parent's new tip.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is true for every outcome except pushed, up-to-date and integration-failed.\",\"condition\":\"result == (self not in (RestackOutcome.PUSHED, RestackOutcome.UP_TO_DATE, RestackOutcome.INTEGRATION_FAILED))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ConflictResponse.chosen_for\",\"purpose\":\"Picks how a restack pass handles merge conflicts: tell the branch owner when the whole board is restacked, or leave it to the caller when one subtree is.\",\"needs\":[],\"outcomes\":[{\"text\":\"A whole-board pass (no subtree named) gets TellTheBranchOwner, and a named subtree, even an empty name, gets LeaveItToTheCaller.\",\"condition\":\"type(result) is (TellTheBranchOwner if stacked_on is None else LeaveItToTheCaller)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ConflictResponse.answer\",\"purpose\":\"Finishes the restack of a branch whose parent could not be merged or rebased in cleanly because of conflicts, in whatever way the chosen response handles it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The outcome is a conflict for this branch and its parent.\",\"condition\":\"result.outcome is RestackOutcome.CONFLICT and result.branch == restacking.branch.branch if False else result.outcome is RestackOutcome.CONFLICT and result.branch == restacking.branch.name and result.parent == restacking.parent\"},{\"text\":\"The outcome lists the conflicting paths that were passed in.\",\"condition\":\"tuple(result.conflicting_paths) == tuple(conflicting_paths)\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"ConflictResponse.answer_gone_parent\",\"purpose\":\"Finishes the restack of a branch whose base branch's commits can no longer be found anywhere in the stack or upstream.\",\"needs\":[],\"outcomes\":[{\"text\":\"The outcome is parent-gone for this branch and its parent.\",\"condition\":\"result.outcome is RestackOutcome.PARENT_GONE and result.branch == restacking.branch.name and result.parent == restacking.parent\"},{\"text\":\"The outcome explains that the base leads nowhere.\",\"condition\":\"result.explanation == restacking.gone_parent_explanation\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"TellTheBranchOwner.answer\",\"purpose\":\"Reports a restack conflict to the branch's owner by labelling the pull request and commenting on it, and returns the conflict outcome.\",\"needs\":[],\"outcomes\":[{\"text\":\"The outcome is a conflict for this branch and its parent, listing the given paths.\",\"condition\":\"result.outcome is RestackOutcome.CONFLICT and result.branch == restacking.branch.name and result.parent == restacking.parent and tuple(result.conflicting_paths) == tuple(conflicting_paths)\"},{\"text\":\"The outcome carries the URL of the comment that told the owner.\",\"condition\":\"result.reported_at is not None\"},{\"text\":\"The pull request now has the needs-resolution label and a comment naming the conflicting files.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"TellTheBranchOwner.answer_gone_parent\",\"purpose\":\"Tells a branch's owner, with a pull request label and comment, that the branch's base leads nowhere, and returns the parent-gone outcome.\",\"needs\":[],\"outcomes\":[{\"text\":\"The outcome is parent-gone for this branch and explains why.\",\"condition\":\"result.outcome is RestackOutcome.PARENT_GONE and result.branch == restacking.branch.name and result.explanation == restacking.gone_parent_explanation\"},{\"text\":\"The outcome carries the URL of the comment that told the owner.\",\"condition\":\"result.reported_at is not None\"},{\"text\":\"The pull request now has the needs-resolution label and a comment about the missing base.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"LeaveItToTheCaller.answer\",\"purpose\":\"Returns a restack conflict to the caller without labelling or commenting on the pull request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The outcome is a conflict for this branch and its parent, listing the given paths.\",\"condition\":\"result.outcome is RestackOutcome.CONFLICT and result.branch == restacking.branch.name and result.parent == restacking.parent and tuple(result.conflicting_paths) == tuple(conflicting_paths)\"},{\"text\":\"No comment was posted, so the outcome has no report URL.\",\"condition\":\"result.reported_at is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LeaveItToTheCaller.answer_gone_parent\",\"purpose\":\"Returns a missing-base result to the caller without labelling or commenting on the pull request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The outcome is parent-gone for this branch and explains why.\",\"condition\":\"result.outcome is RestackOutcome.PARENT_GONE and result.branch == restacking.branch.name and result.explanation == restacking.gone_parent_explanation\"},{\"text\":\"No comment was posted, so the outcome has no report URL.\",\"condition\":\"result.reported_at is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BranchUnderRestack.configuration\",\"purpose\":\"Gives the resolved settings of the stack that the branch being restacked belongs to.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is the stack's own configuration object.\",\"condition\":\"result is self.stack.configuration\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BranchUnderRestack.branch_reference\",\"purpose\":\"Gives the git reference to the fork's remote copy of the branch being restacked.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is the configuration's on-fork reference for this branch's name.\",\"condition\":\"result == self.stack.configuration.reference_on_fork(self.branch.name)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BranchUnderRestack.parent_reference\",\"purpose\":\"Gives the git reference to the fork's remote copy of the parent branch that is being merged or rebased in.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is the configuration's on-fork reference for the parent's name.\",\"condition\":\"result == self.stack.configuration.reference_on_fork(self.parent)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BranchUnderRestack.merge_message\",\"purpose\":\"Builds the commit message for a restack's merge of the parent into the branch, with trailers that mark it as made by a restack.\",\"needs\":[{\"text\":\"The fork's copy of the parent resolves to a commit in the local repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The subject says the parent reference is merged into this branch.\",\"condition\":\"result.startswith(f'Merge {self.parent_reference} into {self.branch.name}\\\\n\\\\n')\"},{\"text\":\"A trailer records the parent reference that was merged.\",\"condition\":\"f'\\\\n{CommitTrailer.RESTACKED_PARENT}: {self.parent_reference}\\\\n' in result\"},{\"text\":\"The last line is the trailer recording the parent's commit.\",\"condition\":\"result.splitlines()[-1].startswith(f'{CommitTrailer.RESTACKED_PARENT_COMMIT}: ')\"}],\"raises\":[],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"BranchUnderRestack.concluded\",\"purpose\":\"Builds the result record for this branch's restack from an outcome and any extra details such as conflicting paths or an explanation.\",\"needs\":[{\"text\":\"Every extra keyword is a field of BranchOutcome other than branch, parent, strategy and outcome.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The record names this branch, its parent, the integration strategy and the given outcome.\",\"condition\":\"result.branch == self.branch.name and result.parent == self.parent and result.strategy == self.strategy and result.outcome is outcome\"},{\"text\":\"Each extra detail is stored in the field of the same name.\",\"condition\":\"all(getattr(result, name) is value for name, value in detail.items())\"}],\"raises\":[\"TypeError: a detail is not a field of BranchOutcome or repeats one already filled in\"],\"effects\":[]},{\"function\":\"BranchUnderRestack.gone_parent_explanation\",\"purpose\":\"Gives a readable reason why a branch cannot be restacked because its base is in neither upstream nor any open branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The sentence names the missing base and says where it was not found.\",\"condition\":\"result == f\\\"its base '{self.parent}' is in neither the upstream base nor any other open branch\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BranchUnderRestack.conflict_resolution\",\"purpose\":\"Gives the instructions for how a branch owner resolves and publishes a conflict, worded for rebase or for merge.\",\"needs\":[],\"outcomes\":[{\"text\":\"A rebase strategy gets the rebase instructions and any other gets the merge instructions, with the parent filled in.\",\"condition\":\"result == (MaintenanceText.REBASE_RESOLUTION if self.strategy is IntegrationStrategy.REBASE else MaintenanceText.MERGE_RESOLUTION).format(parent=self.parent)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BranchUnderRestack.write_conflict_report\",\"purpose\":\"Composes, without posting, the pull request comment telling a branch owner that bringing in the parent branch causes conflicts.\",\"needs\":[],\"outcomes\":[{\"text\":\"The comment is addressed to the branch owner, with surrounding whitespace removed.\",\"condition\":\"result.addressed_to == self.branch.owner_address.strip()\"},{\"text\":\"It lists each conflicting path as a bullet, one per line.\",\"condition\":\"result.conflicting_files == '\\\\n'.join(f'- `{path}`' for path in conflicting_paths)\"},{\"text\":\"It gives the strategy's resolution steps and names the label that makes later passes skip the branch.\",\"condition\":\"result.what_to_do.startswith(self.conflict_resolution) and f'`{self.configuration.needs_resolution_label}`' in result.what_to_do\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BranchUnderRestack.write_gone_parent_report\",\"purpose\":\"Composes, without posting, the pull request comment telling a branch owner that the branch's base no longer exists anywhere it could be retargeted to.\",\"needs\":[],\"outcomes\":[{\"text\":\"The comment is addressed to the branch owner, with surrounding whitespace removed.\",\"condition\":\"result.addressed_to == self.branch.owner_address.strip()\"},{\"text\":\"It names the missing base as the thing needing resolution.\",\"condition\":\"f'This branch is based on `{self.parent}`' in result.needs_resolution\"},{\"text\":\"It tells the owner what to do and names the label that makes later passes skip the branch.\",\"condition\":\"f'`{self.configuration.needs_resolution_label}`' in result.what_to_do\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BranchUnderRestack.hand_back\",\"purpose\":\"Returns a branch to its owner by adding the needs-resolution label to its pull request and posting a comment explaining why.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pull request's labels are replaced with the branch's labels plus the needs-resolution label.\",\"condition\":\"\"},{\"text\":\"The given report is posted as a comment on the branch's pull request and that comment's URL is returned.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"SupersededMerges.replacement_start_points\",\"purpose\":\"Finds the commits to restart from so that redundant earlier restack merges at a branch's tip can be replaced by a single new merge.\",\"needs\":[{\"text\":\"The tip and the parent reference resolve to commits in the local repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"It gives the first parent beneath each consecutive superseded merge from the tip down, deepest first.\",\"condition\":\"\"},{\"text\":\"The list is empty when the tip is not a superseded restack merge.\",\"condition\":\"\"},{\"text\":\"The list holds distinct commits and never the tip itself.\",\"condition\":\"tip not in result and len(set(result)) == len(result)\"}],\"raises\":[],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"SupersededMerges.is_superseded\",\"purpose\":\"Checks whether a commit is an old restack merge that can be dropped because merging the parent's current tip would reproduce everything it brought in.\",\"needs\":[{\"text\":\"The commit and the parent reference resolve to commits in the local repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"It is true only for a two-parent commit carrying both restack trailers, with the commit trailer equal to its second parent.\",\"condition\":\"\"},{\"text\":\"It also requires that the parent's tip is not already in the first parent, that the parent and first parent cover the merged-in changes, and that the commit's tree equals the automatic merge of its two parents.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RestackOutcome.blocks_branches_above",
+     "purpose": "Tells whether a branch's restack result means the branches stacked on top of it cannot be given their parent's new tip.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is true for every outcome except pushed, up-to-date and integration-failed.",
+       "condition": "result == (self not in (RestackOutcome.PUSHED, RestackOutcome.UP_TO_DATE, RestackOutcome.INTEGRATION_FAILED))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ConflictResponse.chosen_for",
+     "purpose": "Picks how a restack pass handles merge conflicts: tell the branch owner when the whole board is restacked, or leave it to the caller when one subtree is.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A whole-board pass (no subtree named) gets TellTheBranchOwner, and a named subtree, even an empty name, gets LeaveItToTheCaller.",
+       "condition": "type(result) is (TellTheBranchOwner if stacked_on is None else LeaveItToTheCaller)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ConflictResponse.answer",
+     "purpose": "Finishes the restack of a branch whose parent could not be merged or rebased in cleanly because of conflicts, in whatever way the chosen response handles it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The outcome is a conflict for this branch and its parent.",
+       "condition": "result.outcome is RestackOutcome.CONFLICT and result.branch == restacking.branch.branch if False else result.outcome is RestackOutcome.CONFLICT and result.branch == restacking.branch.name and result.parent == restacking.parent"
+      },
+      {
+       "text": "The outcome lists the conflicting paths that were passed in.",
+       "condition": "tuple(result.conflicting_paths) == tuple(conflicting_paths)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "ConflictResponse.answer_gone_parent",
+     "purpose": "Finishes the restack of a branch whose base branch's commits can no longer be found anywhere in the stack or upstream.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The outcome is parent-gone for this branch and its parent.",
+       "condition": "result.outcome is RestackOutcome.PARENT_GONE and result.branch == restacking.branch.name and result.parent == restacking.parent"
+      },
+      {
+       "text": "The outcome explains that the base leads nowhere.",
+       "condition": "result.explanation == restacking.gone_parent_explanation"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "TellTheBranchOwner.answer",
+     "purpose": "Reports a restack conflict to the branch's owner by labelling the pull request and commenting on it, and returns the conflict outcome.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The outcome is a conflict for this branch and its parent, listing the given paths.",
+       "condition": "result.outcome is RestackOutcome.CONFLICT and result.branch == restacking.branch.name and result.parent == restacking.parent and tuple(result.conflicting_paths) == tuple(conflicting_paths)"
+      },
+      {
+       "text": "The outcome carries the URL of the comment that told the owner.",
+       "condition": "result.reported_at is not None"
+      },
+      {
+       "text": "The pull request now has the needs-resolution label and a comment naming the conflicting files.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "TellTheBranchOwner.answer_gone_parent",
+     "purpose": "Tells a branch's owner, with a pull request label and comment, that the branch's base leads nowhere, and returns the parent-gone outcome.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The outcome is parent-gone for this branch and explains why.",
+       "condition": "result.outcome is RestackOutcome.PARENT_GONE and result.branch == restacking.branch.name and result.explanation == restacking.gone_parent_explanation"
+      },
+      {
+       "text": "The outcome carries the URL of the comment that told the owner.",
+       "condition": "result.reported_at is not None"
+      },
+      {
+       "text": "The pull request now has the needs-resolution label and a comment about the missing base.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "LeaveItToTheCaller.answer",
+     "purpose": "Returns a restack conflict to the caller without labelling or commenting on the pull request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The outcome is a conflict for this branch and its parent, listing the given paths.",
+       "condition": "result.outcome is RestackOutcome.CONFLICT and result.branch == restacking.branch.name and result.parent == restacking.parent and tuple(result.conflicting_paths) == tuple(conflicting_paths)"
+      },
+      {
+       "text": "No comment was posted, so the outcome has no report URL.",
+       "condition": "result.reported_at is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LeaveItToTheCaller.answer_gone_parent",
+     "purpose": "Returns a missing-base result to the caller without labelling or commenting on the pull request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The outcome is parent-gone for this branch and explains why.",
+       "condition": "result.outcome is RestackOutcome.PARENT_GONE and result.branch == restacking.branch.name and result.explanation == restacking.gone_parent_explanation"
+      },
+      {
+       "text": "No comment was posted, so the outcome has no report URL.",
+       "condition": "result.reported_at is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BranchUnderRestack.configuration",
+     "purpose": "Gives the resolved settings of the stack that the branch being restacked belongs to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is the stack's own configuration object.",
+       "condition": "result is self.stack.configuration"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BranchUnderRestack.branch_reference",
+     "purpose": "Gives the git reference to the fork's remote copy of the branch being restacked.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is the configuration's on-fork reference for this branch's name.",
+       "condition": "result == self.stack.configuration.reference_on_fork(self.branch.name)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BranchUnderRestack.parent_reference",
+     "purpose": "Gives the git reference to the fork's remote copy of the parent branch that is being merged or rebased in.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is the configuration's on-fork reference for the parent's name.",
+       "condition": "result == self.stack.configuration.reference_on_fork(self.parent)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BranchUnderRestack.merge_message",
+     "purpose": "Builds the commit message for a restack's merge of the parent into the branch, with trailers that mark it as made by a restack.",
+     "needs": [
+      {
+       "text": "The fork's copy of the parent resolves to a commit in the local repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The subject says the parent reference is merged into this branch.",
+       "condition": "result.startswith(f'Merge {self.parent_reference} into {self.branch.name}\\n\\n')"
+      },
+      {
+       "text": "A trailer records the parent reference that was merged.",
+       "condition": "f'\\n{CommitTrailer.RESTACKED_PARENT}: {self.parent_reference}\\n' in result"
+      },
+      {
+       "text": "The last line is the trailer recording the parent's commit.",
+       "condition": "result.splitlines()[-1].startswith(f'{CommitTrailer.RESTACKED_PARENT_COMMIT}: ')"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "BranchUnderRestack.concluded",
+     "purpose": "Builds the result record for this branch's restack from an outcome and any extra details such as conflicting paths or an explanation.",
+     "needs": [
+      {
+       "text": "Every extra keyword is a field of BranchOutcome other than branch, parent, strategy and outcome.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The record names this branch, its parent, the integration strategy and the given outcome.",
+       "condition": "result.branch == self.branch.name and result.parent == self.parent and result.strategy == self.strategy and result.outcome is outcome"
+      },
+      {
+       "text": "Each extra detail is stored in the field of the same name.",
+       "condition": "all(getattr(result, name) is value for name, value in detail.items())"
+      }
+     ],
+     "raises": [
+      "TypeError: a detail is not a field of BranchOutcome or repeats one already filled in"
+     ],
+     "effects": []
+    },
+    {
+     "function": "BranchUnderRestack.gone_parent_explanation",
+     "purpose": "Gives a readable reason why a branch cannot be restacked because its base is in neither upstream nor any open branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The sentence names the missing base and says where it was not found.",
+       "condition": "result == f\"its base '{self.parent}' is in neither the upstream base nor any other open branch\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BranchUnderRestack.conflict_resolution",
+     "purpose": "Gives the instructions for how a branch owner resolves and publishes a conflict, worded for rebase or for merge.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A rebase strategy gets the rebase instructions and any other gets the merge instructions, with the parent filled in.",
+       "condition": "result == (MaintenanceText.REBASE_RESOLUTION if self.strategy is IntegrationStrategy.REBASE else MaintenanceText.MERGE_RESOLUTION).format(parent=self.parent)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BranchUnderRestack.write_conflict_report",
+     "purpose": "Composes, without posting, the pull request comment telling a branch owner that bringing in the parent branch causes conflicts.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The comment is addressed to the branch owner, with surrounding whitespace removed.",
+       "condition": "result.addressed_to == self.branch.owner_address.strip()"
+      },
+      {
+       "text": "It lists each conflicting path as a bullet, one per line.",
+       "condition": "result.conflicting_files == '\\n'.join(f'- `{path}`' for path in conflicting_paths)"
+      },
+      {
+       "text": "It gives the strategy's resolution steps and names the label that makes later passes skip the branch.",
+       "condition": "result.what_to_do.startswith(self.conflict_resolution) and f'`{self.configuration.needs_resolution_label}`' in result.what_to_do"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BranchUnderRestack.write_gone_parent_report",
+     "purpose": "Composes, without posting, the pull request comment telling a branch owner that the branch's base no longer exists anywhere it could be retargeted to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The comment is addressed to the branch owner, with surrounding whitespace removed.",
+       "condition": "result.addressed_to == self.branch.owner_address.strip()"
+      },
+      {
+       "text": "It names the missing base as the thing needing resolution.",
+       "condition": "f'This branch is based on `{self.parent}`' in result.needs_resolution"
+      },
+      {
+       "text": "It tells the owner what to do and names the label that makes later passes skip the branch.",
+       "condition": "f'`{self.configuration.needs_resolution_label}`' in result.what_to_do"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BranchUnderRestack.hand_back",
+     "purpose": "Returns a branch to its owner by adding the needs-resolution label to its pull request and posting a comment explaining why.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pull request's labels are replaced with the branch's labels plus the needs-resolution label.",
+       "condition": ""
+      },
+      {
+       "text": "The given report is posted as a comment on the branch's pull request and that comment's URL is returned.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "SupersededMerges.replacement_start_points",
+     "purpose": "Finds the commits to restart from so that redundant earlier restack merges at a branch's tip can be replaced by a single new merge.",
+     "needs": [
+      {
+       "text": "The tip and the parent reference resolve to commits in the local repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "It gives the first parent beneath each consecutive superseded merge from the tip down, deepest first.",
+       "condition": ""
+      },
+      {
+       "text": "The list is empty when the tip is not a superseded restack merge.",
+       "condition": ""
+      },
+      {
+       "text": "The list holds distinct commits and never the tip itself.",
+       "condition": "tip not in result and len(set(result)) == len(result)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "SupersededMerges.is_superseded",
+     "purpose": "Checks whether a commit is an old restack merge that can be dropped because merging the parent's current tip would reproduce everything it brought in.",
+     "needs": [
+      {
+       "text": "The commit and the parent reference resolve to commits in the local repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "It is true only for a two-parent commit carrying both restack trailers, with the commit trailer equal to its second parent.",
+       "condition": ""
+      },
+      {
+       "text": "It also requires that the parent's tip is not already in the first parent, that the parent and first parent cover the merged-in changes, and that the commit's tree equals the automatic merge of its two parents.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RestackOutcome.blocks_branches_above",
+      "purpose": "Tells whether a branch's restack result means the branches stacked on top of it cannot be given their parent's new tip.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is true for every outcome except pushed, up-to-date and integration-failed.",
+        "condition": "result == (self not in (RestackOutcome.PUSHED, RestackOutcome.UP_TO_DATE, RestackOutcome.INTEGRATION_FAILED))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ConflictResponse.chosen_for",
+      "purpose": "Picks how a restack pass handles merge conflicts: tell the branch owner when the whole board is restacked, or leave it to the caller when one subtree is.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A whole-board pass (no subtree named) gets TellTheBranchOwner, and a named subtree, even an empty name, gets LeaveItToTheCaller.",
+        "condition": "type(result) is (TellTheBranchOwner if stacked_on is None else LeaveItToTheCaller)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ConflictResponse.answer",
+      "purpose": "Finishes the restack of a branch whose parent could not be merged or rebased in cleanly because of conflicts, in whatever way the chosen response handles it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The outcome is a conflict for this branch and its parent.",
+        "condition": "result.outcome is RestackOutcome.CONFLICT and result.branch == restacking.branch.branch if False else result.outcome is RestackOutcome.CONFLICT and result.branch == restacking.branch.name and result.parent == restacking.parent"
+       },
+       {
+        "text": "The outcome lists the conflicting paths that were passed in.",
+        "condition": "tuple(result.conflicting_paths) == tuple(conflicting_paths)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "ConflictResponse.answer_gone_parent",
+      "purpose": "Finishes the restack of a branch whose base branch's commits can no longer be found anywhere in the stack or upstream.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The outcome is parent-gone for this branch and its parent.",
+        "condition": "result.outcome is RestackOutcome.PARENT_GONE and result.branch == restacking.branch.name and result.parent == restacking.parent"
+       },
+       {
+        "text": "The outcome explains that the base leads nowhere.",
+        "condition": "result.explanation == restacking.gone_parent_explanation"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "TellTheBranchOwner.answer",
+      "purpose": "Reports a restack conflict to the branch's owner by labelling the pull request and commenting on it, and returns the conflict outcome.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The outcome is a conflict for this branch and its parent, listing the given paths.",
+        "condition": "result.outcome is RestackOutcome.CONFLICT and result.branch == restacking.branch.name and result.parent == restacking.parent and tuple(result.conflicting_paths) == tuple(conflicting_paths)"
+       },
+       {
+        "text": "The outcome carries the URL of the comment that told the owner.",
+        "condition": "result.reported_at is not None"
+       },
+       {
+        "text": "The pull request now has the needs-resolution label and a comment naming the conflicting files.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "TellTheBranchOwner.answer_gone_parent",
+      "purpose": "Tells a branch's owner, with a pull request label and comment, that the branch's base leads nowhere, and returns the parent-gone outcome.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The outcome is parent-gone for this branch and explains why.",
+        "condition": "result.outcome is RestackOutcome.PARENT_GONE and result.branch == restacking.branch.name and result.explanation == restacking.gone_parent_explanation"
+       },
+       {
+        "text": "The outcome carries the URL of the comment that told the owner.",
+        "condition": "result.reported_at is not None"
+       },
+       {
+        "text": "The pull request now has the needs-resolution label and a comment about the missing base.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "LeaveItToTheCaller.answer",
+      "purpose": "Returns a restack conflict to the caller without labelling or commenting on the pull request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The outcome is a conflict for this branch and its parent, listing the given paths.",
+        "condition": "result.outcome is RestackOutcome.CONFLICT and result.branch == restacking.branch.name and result.parent == restacking.parent and tuple(result.conflicting_paths) == tuple(conflicting_paths)"
+       },
+       {
+        "text": "No comment was posted, so the outcome has no report URL.",
+        "condition": "result.reported_at is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LeaveItToTheCaller.answer_gone_parent",
+      "purpose": "Returns a missing-base result to the caller without labelling or commenting on the pull request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The outcome is parent-gone for this branch and explains why.",
+        "condition": "result.outcome is RestackOutcome.PARENT_GONE and result.branch == restacking.branch.name and result.explanation == restacking.gone_parent_explanation"
+       },
+       {
+        "text": "No comment was posted, so the outcome has no report URL.",
+        "condition": "result.reported_at is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BranchUnderRestack.configuration",
+      "purpose": "Gives the resolved settings of the stack that the branch being restacked belongs to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is the stack's own configuration object.",
+        "condition": "result is self.stack.configuration"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BranchUnderRestack.branch_reference",
+      "purpose": "Gives the git reference to the fork's remote copy of the branch being restacked.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is the configuration's on-fork reference for this branch's name.",
+        "condition": "result == self.stack.configuration.reference_on_fork(self.branch.name)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BranchUnderRestack.parent_reference",
+      "purpose": "Gives the git reference to the fork's remote copy of the parent branch that is being merged or rebased in.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is the configuration's on-fork reference for the parent's name.",
+        "condition": "result == self.stack.configuration.reference_on_fork(self.parent)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BranchUnderRestack.merge_message",
+      "purpose": "Builds the commit message for a restack's merge of the parent into the branch, with trailers that mark it as made by a restack.",
+      "needs": [
+       {
+        "text": "The fork's copy of the parent resolves to a commit in the local repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The subject says the parent reference is merged into this branch.",
+        "condition": "result.startswith(f'Merge {self.parent_reference} into {self.branch.name}\\n\\n')"
+       },
+       {
+        "text": "A trailer records the parent reference that was merged.",
+        "condition": "f'\\n{CommitTrailer.RESTACKED_PARENT}: {self.parent_reference}\\n' in result"
+       },
+       {
+        "text": "The last line is the trailer recording the parent's commit.",
+        "condition": "result.splitlines()[-1].startswith(f'{CommitTrailer.RESTACKED_PARENT_COMMIT}: ')"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "BranchUnderRestack.concluded",
+      "purpose": "Builds the result record for this branch's restack from an outcome and any extra details such as conflicting paths or an explanation.",
+      "needs": [
+       {
+        "text": "Every extra keyword is a field of BranchOutcome other than branch, parent, strategy and outcome.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The record names this branch, its parent, the integration strategy and the given outcome.",
+        "condition": "result.branch == self.branch.name and result.parent == self.parent and result.strategy == self.strategy and result.outcome is outcome"
+       },
+       {
+        "text": "Each extra detail is stored in the field of the same name.",
+        "condition": "all(getattr(result, name) is value for name, value in detail.items())"
+       }
+      ],
+      "raises": [
+       "TypeError: a detail is not a field of BranchOutcome or repeats one already filled in"
+      ],
+      "effects": []
+     },
+     {
+      "function": "BranchUnderRestack.gone_parent_explanation",
+      "purpose": "Gives a readable reason why a branch cannot be restacked because its base is in neither upstream nor any open branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The sentence names the missing base and says where it was not found.",
+        "condition": "result == f\"its base '{self.parent}' is in neither the upstream base nor any other open branch\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BranchUnderRestack.conflict_resolution",
+      "purpose": "Gives the instructions for how a branch owner resolves and publishes a conflict, worded for rebase or for merge.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A rebase strategy gets the rebase instructions and any other gets the merge instructions, with the parent filled in.",
+        "condition": "result == (MaintenanceText.REBASE_RESOLUTION if self.strategy is IntegrationStrategy.REBASE else MaintenanceText.MERGE_RESOLUTION).format(parent=self.parent)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BranchUnderRestack.write_conflict_report",
+      "purpose": "Composes, without posting, the pull request comment telling a branch owner that bringing in the parent branch causes conflicts.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The comment is addressed to the branch owner, with surrounding whitespace removed.",
+        "condition": "result.addressed_to == self.branch.owner_address.strip()"
+       },
+       {
+        "text": "It lists each conflicting path as a bullet, one per line.",
+        "condition": "result.conflicting_files == '\\n'.join(f'- `{path}`' for path in conflicting_paths)"
+       },
+       {
+        "text": "It gives the strategy's resolution steps and names the label that makes later passes skip the branch.",
+        "condition": "result.what_to_do.startswith(self.conflict_resolution) and f'`{self.configuration.needs_resolution_label}`' in result.what_to_do"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BranchUnderRestack.write_gone_parent_report",
+      "purpose": "Composes, without posting, the pull request comment telling a branch owner that the branch's base no longer exists anywhere it could be retargeted to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The comment is addressed to the branch owner, with surrounding whitespace removed.",
+        "condition": "result.addressed_to == self.branch.owner_address.strip()"
+       },
+       {
+        "text": "It names the missing base as the thing needing resolution.",
+        "condition": "f'This branch is based on `{self.parent}`' in result.needs_resolution"
+       },
+       {
+        "text": "It tells the owner what to do and names the label that makes later passes skip the branch.",
+        "condition": "f'`{self.configuration.needs_resolution_label}`' in result.what_to_do"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BranchUnderRestack.hand_back",
+      "purpose": "Returns a branch to its owner by adding the needs-resolution label to its pull request and posting a comment explaining why.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pull request's labels are replaced with the branch's labels plus the needs-resolution label.",
+        "condition": ""
+       },
+       {
+        "text": "The given report is posted as a comment on the branch's pull request and that comment's URL is returned.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "SupersededMerges.replacement_start_points",
+      "purpose": "Finds the commits to restart from so that redundant earlier restack merges at a branch's tip can be replaced by a single new merge.",
+      "needs": [
+       {
+        "text": "The tip and the parent reference resolve to commits in the local repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "It gives the first parent beneath each consecutive superseded merge from the tip down, deepest first.",
+        "condition": ""
+       },
+       {
+        "text": "The list is empty when the tip is not a superseded restack merge.",
+        "condition": ""
+       },
+       {
+        "text": "The list holds distinct commits and never the tip itself.",
+        "condition": "tip not in result and len(set(result)) == len(result)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "SupersededMerges.is_superseded",
+      "purpose": "Checks whether a commit is an old restack merge that can be dropped because merging the parent's current tip would reproduce everything it brought in.",
+      "needs": [
+       {
+        "text": "The commit and the parent reference resolve to commits in the local repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "It is true only for a two-parent commit carrying both restack trailers, with the commit trailer equal to its second parent.",
+        "condition": ""
+       },
+       {
+        "text": "It also requires that the parent's tip is not already in the first parent, that the parent and first parent cover the merged-in changes, and that the commit's tree equals the automatic merge of its two parents.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 39.7
+}

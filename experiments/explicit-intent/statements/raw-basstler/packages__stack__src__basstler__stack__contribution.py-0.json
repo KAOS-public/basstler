@@ -1,0 +1,162 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 6921,
+  "duration_api_ms": 6879,
+  "total_cost_usd": 0.0218731,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2459,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1175,
+   "output_tokens_details": {
+    "thinking_tokens": 270
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2459,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1175,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2459,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2459
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"StackedPRMaintenanceSkill.description\",\"purpose\":\"Gives the text explaining what the /stacked-pr-maintenance skill does (reparent, restack and promote approved branches of a fork's stacked pull requests upstream), how to invoke it and when to use it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text shows the invocation as the /stacked-pr-maintenance command with optional fork, upstream and stacked-on arguments.\",\"condition\":\"'\\\"/stacked-pr-maintenance [fork={owner/repo}] [upstream={owner/repo}] [stacked-on={branch}]\\\"' in result\"},{\"text\":\"The text says the pass reparents, restacks and promotes approved branches upstream.\",\"condition\":\"'reparent, restack, and promote approved branches upstream' in result\"},{\"text\":\"The text says the skill is also the first step of plan-item-kickoff and plan-item-resolve.\",\"condition\":\"'first step of plan-item-kickoff and plan-item-resolve' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StackedPRMaintenanceSkill.allowed_tools\",\"purpose\":\"Lists the session tools the stacked pull request maintenance skill is permitted to use: running shell commands, reading and writing files, asking the user and updating pull requests on GitHub.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is exactly the shell command, file read, file write and ask-user built-in tools followed by the GitHub pull request update tool.\",\"condition\":\"result == (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE, BuiltInTool.WRITE_FILE, BuiltInTool.ASK_USER, GitHubTool.UPDATE_PULL_REQUEST)\"},{\"text\":\"The only GitHub tool allowed is the one that updates a pull request.\",\"condition\":\"[tool for tool in result if isinstance(tool, GitHubTool)] == [GitHubTool.UPDATE_PULL_REQUEST]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StackContribution.playbook_components\",\"purpose\":\"Gives the components the basstler-stack package adds to the default playbook, namely the skill that maintains stacked pull requests.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a tuple holding a single component, the stacked pull request maintenance skill.\",\"condition\":\"result == (StackedPRMaintenanceSkill(),)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "StackedPRMaintenanceSkill.description",
+     "purpose": "Gives the text explaining what the /stacked-pr-maintenance skill does (reparent, restack and promote approved branches of a fork's stacked pull requests upstream), how to invoke it and when to use it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text shows the invocation as the /stacked-pr-maintenance command with optional fork, upstream and stacked-on arguments.",
+       "condition": "'\"/stacked-pr-maintenance [fork={owner/repo}] [upstream={owner/repo}] [stacked-on={branch}]\"' in result"
+      },
+      {
+       "text": "The text says the pass reparents, restacks and promotes approved branches upstream.",
+       "condition": "'reparent, restack, and promote approved branches upstream' in result"
+      },
+      {
+       "text": "The text says the skill is also the first step of plan-item-kickoff and plan-item-resolve.",
+       "condition": "'first step of plan-item-kickoff and plan-item-resolve' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StackedPRMaintenanceSkill.allowed_tools",
+     "purpose": "Lists the session tools the stacked pull request maintenance skill is permitted to use: running shell commands, reading and writing files, asking the user and updating pull requests on GitHub.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is exactly the shell command, file read, file write and ask-user built-in tools followed by the GitHub pull request update tool.",
+       "condition": "result == (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE, BuiltInTool.WRITE_FILE, BuiltInTool.ASK_USER, GitHubTool.UPDATE_PULL_REQUEST)"
+      },
+      {
+       "text": "The only GitHub tool allowed is the one that updates a pull request.",
+       "condition": "[tool for tool in result if isinstance(tool, GitHubTool)] == [GitHubTool.UPDATE_PULL_REQUEST]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StackContribution.playbook_components",
+     "purpose": "Gives the components the basstler-stack package adds to the default playbook, namely the skill that maintains stacked pull requests.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a tuple holding a single component, the stacked pull request maintenance skill.",
+       "condition": "result == (StackedPRMaintenanceSkill(),)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "StackedPRMaintenanceSkill.description",
+      "purpose": "Gives the text explaining what the /stacked-pr-maintenance skill does (reparent, restack and promote approved branches of a fork's stacked pull requests upstream), how to invoke it and when to use it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text shows the invocation as the /stacked-pr-maintenance command with optional fork, upstream and stacked-on arguments.",
+        "condition": "'\"/stacked-pr-maintenance [fork={owner/repo}] [upstream={owner/repo}] [stacked-on={branch}]\"' in result"
+       },
+       {
+        "text": "The text says the pass reparents, restacks and promotes approved branches upstream.",
+        "condition": "'reparent, restack, and promote approved branches upstream' in result"
+       },
+       {
+        "text": "The text says the skill is also the first step of plan-item-kickoff and plan-item-resolve.",
+        "condition": "'first step of plan-item-kickoff and plan-item-resolve' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StackedPRMaintenanceSkill.allowed_tools",
+      "purpose": "Lists the session tools the stacked pull request maintenance skill is permitted to use: running shell commands, reading and writing files, asking the user and updating pull requests on GitHub.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is exactly the shell command, file read, file write and ask-user built-in tools followed by the GitHub pull request update tool.",
+        "condition": "result == (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE, BuiltInTool.WRITE_FILE, BuiltInTool.ASK_USER, GitHubTool.UPDATE_PULL_REQUEST)"
+       },
+       {
+        "text": "The only GitHub tool allowed is the one that updates a pull request.",
+        "condition": "[tool for tool in result if isinstance(tool, GitHubTool)] == [GitHubTool.UPDATE_PULL_REQUEST]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StackContribution.playbook_components",
+      "purpose": "Gives the components the basstler-stack package adds to the default playbook, namely the skill that maintains stacked pull requests.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a tuple holding a single component, the stacked pull request maintenance skill.",
+        "condition": "result == (StackedPRMaintenanceSkill(),)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.4
+}

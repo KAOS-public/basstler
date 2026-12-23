@@ -1,0 +1,658 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 38849,
+  "duration_api_ms": 38801,
+  "total_cost_usd": 0.0853711,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4781,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6596,
+   "output_tokens_details": {
+    "thinking_tokens": 2913
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4781,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6596,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4781,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4781
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Fetch.gh\",\"purpose\":\"Calls the GitHub REST API through the `gh api` command-line tool with the given arguments and returns the text it printed.\",\"needs\":[{\"text\":\"The `gh` program is installed and on the PATH.\",\"condition\":\"__import__('shutil').which('gh') is not None\"}],\"outcomes\":[{\"text\":\"The result is exactly the standard output of `gh api` run with the given arguments, which exited with status zero.\",\"condition\":\"\"}],\"raises\":[\"FetchFailed: when `gh api` exits non-zero; the message carries the arguments and its stderr\",\"FileNotFoundError: when `gh` is not installed\"],\"effects\":[\"runs a program\",\"uses the network\"]},{\"function\":\"Fetch.path\",\"purpose\":\"Builds a concrete REST API path by filling the {placeholders} of a named path template from the configuration.\",\"needs\":[{\"text\":\"The name is one of the configured path templates.\",\"condition\":\"name in self.configuration['paths']\"}],\"outcomes\":[{\"text\":\"No placeholder for any supplied value remains in the result, provided no supplied value itself contains a brace.\",\"condition\":\"any('{' in str(v) for v in values.values()) or all('{' + k + '}' not in result for k in values)\"},{\"text\":\"If the template contains none of the supplied placeholders, the result is the configured template unchanged.\",\"condition\":\"any('{' + k + '}' in self.configuration['paths'][name] for k in values) or result == self.configuration['paths'][name]\"}],\"raises\":[\"KeyError: when the name is not among the configured paths\"],\"effects\":[]},{\"function\":\"Fetch.kept\",\"purpose\":\"Strips a parsed JSON value down to the configured field names, recursively through nested objects and lists.\",\"needs\":[{\"text\":\"The configuration lists the field names to keep.\",\"condition\":\"'fields' in self.configuration\"}],\"outcomes\":[{\"text\":\"A dictionary comes back with only those of its keys that are configured fields, in their original order.\",\"condition\":\"not isinstance(value, dict) or list(result) == [k for k in value if k in self.configuration['fields']]\"},{\"text\":\"A list comes back as a list of the same length, with each entry filtered the same way.\",\"condition\":\"not isinstance(value, list) or (isinstance(result, list) and len(result) == len(value))\"},{\"text\":\"A value that is neither a dictionary nor a list is returned as it is.\",\"condition\":\"isinstance(value, (dict, list)) or result is value\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Fetch.get\",\"purpose\":\"Fetches one (unpaged) GitHub REST path, returning the full parsed JSON and saving a field-filtered copy in the run's recorded responses.\",\"needs\":[{\"text\":\"The configuration lists the field names to keep.\",\"condition\":\"'fields' in self.configuration\"}],\"outcomes\":[{\"text\":\"The newest recorded response holds this path and the returned body cut down to the configured fields, while the returned value itself is unfiltered.\",\"condition\":\"self.responses[-1]['path'] == path and self.responses[-1]['body'] == self.kept(result)\"}],\"raises\":[\"FetchFailed: when `gh api` cannot read the path\",\"json.JSONDecodeError: when the output is not JSON\"],\"effects\":[\"runs a program\",\"uses the network\",\"changes its object\"]},{\"function\":\"Fetch.get_pages\",\"purpose\":\"Fetches every page of a paginated GitHub REST path, returning them unfiltered as a list and saving a field-filtered copy in the recorded responses.\",\"needs\":[{\"text\":\"The configuration lists the field names to keep.\",\"condition\":\"'fields' in self.configuration\"}],\"outcomes\":[{\"text\":\"The result is a list with one entry per page, not flattened into a single list of items.\",\"condition\":\"isinstance(result, list)\"},{\"text\":\"The newest recorded response holds this path and all the returned pages cut down to the configured fields.\",\"condition\":\"self.responses[-1]['path'] == path and self.responses[-1]['body'] == self.kept(result)\"}],\"raises\":[\"FetchFailed: when `gh api` cannot read the path\",\"json.JSONDecodeError: when the output is not JSON\"],\"effects\":[\"runs a program\",\"uses the network\",\"changes its object\"]},{\"function\":\"Fetch.read_job_log\",\"purpose\":\"Saves the last lines of the CI job log that a check's link points to, once per job, and does nothing if the link names no job.\",\"needs\":[{\"text\":\"The configured log line limit is positive.\",\"condition\":\"self.configuration['log_line_limit'] > 0\"}],\"outcomes\":[{\"text\":\"If the link matches the configured job pattern, the recorded job logs hold exactly one entry for that job, even after repeated calls; otherwise nothing is added.\",\"condition\":\"re.search(self.configuration['job_link'], url or '') is None or sum(e['job'] == int(re.search(self.configuration['job_link'], url or '').group(1)) for e in self.job_logs) == 1\"},{\"text\":\"Each recorded log is cut to at most the configured number of lines from its end.\",\"condition\":\"all(len(e['log'].splitlines()) <= self.configuration['log_line_limit'] for e in self.job_logs)\"}],\"raises\":[\"FetchFailed: when the job log cannot be read with `gh api`\"],\"effects\":[\"runs a program\",\"uses the network\",\"changes its object\"]},{\"function\":\"Fetch.numbers\",\"purpose\":\"Decides which upstream pull request to read: the configured number, or else the fork owner's newest open pull request for the branch, falling back to their newest one.\",\"needs\":[{\"text\":\"The configuration says which pull request was asked for, possibly none.\",\"condition\":\"'pull_request' in self.configuration\"}],\"outcomes\":[{\"text\":\"When a pull request number is configured, the result is just that number.\",\"condition\":\"not self.configuration['pull_request'] or result == [self.configuration['pull_request']]\"},{\"text\":\"Otherwise the result is the first listed open pull request whose head belongs to the fork owner, else their first listed one, else an empty list.\",\"condition\":\"bool(self.configuration['pull_request']) or result == [e['number'] for e in sorted([e for p in self.responses[-1]['body'] for e in p if (e['head']['user'] or {}).get('login') == self.configuration['fork_owner']], key=lambda e: e['state'] != 'open')][:1]\"}],\"raises\":[\"FetchFailed: when no number is configured and the pull request list cannot be read\"],\"effects\":[\"runs a program\",\"uses the network\",\"changes its object\"]},{\"function\":\"Fetch.read_pull_request\",\"purpose\":\"Collects everything about one pull request: its details, reviews, review comments, review threads, check runs, commit statuses and, if enabled, the logs of failed CI jobs.\",\"needs\":[{\"text\":\"The configuration says whether to read failure logs.\",\"condition\":\"'failure_logs' in self.configuration\"}],\"outcomes\":[{\"text\":\"The recorded responses include the pull request, its reviews, review comments and review threads.\",\"condition\":\"{self.path(n, number=number) for n in ('pull_request', 'reviews', 'review_comments', 'review_threads')} <= {r['path'] for r in self.responses}\"},{\"text\":\"The recorded responses include the check runs and commit statuses of the pull request's head commit.\",\"condition\":\"{self.path(n, sha=next(r['body'] for r in self.responses if r['path'] == self.path('pull_request', number=number))['head']['sha']) for n in ('check_runs', 'commit_status')} <= {r['path'] for r in self.responses}\"},{\"text\":\"Job logs are read only when failure logs are enabled.\",\"condition\":\"bool(self.configuration['failure_logs']) or not self.job_logs\"}],\"raises\":[\"FetchFailed: when any of the paths or job logs cannot be read\",\"json.JSONDecodeError: when a response is not JSON\"],\"effects\":[\"runs a program\",\"uses the network\",\"changes its object\"]},{\"function\":\"Fetch.recording\",\"purpose\":\"Gives everything the run has read so far as one dictionary: the request identifier, the API responses and the job logs.\",\"needs\":[{\"text\":\"The configuration has a request identifier.\",\"condition\":\"'request_identifier' in self.configuration\"}],\"outcomes\":[{\"text\":\"The result carries the configured request identifier.\",\"condition\":\"result['request_identifier'] == self.configuration['request_identifier']\"},{\"text\":\"The result holds the run's own lists of responses and job logs, not copies.\",\"condition\":\"result['responses'] is self.responses and result['job_logs'] is self.job_logs\"}],\"raises\":[\"KeyError: when the configuration has no request identifier\"],\"effects\":[]},{\"function\":\"Fetch.output_lines\",\"purpose\":\"Encodes everything read as zlib-compressed, base64 text split into numbered, marked lines that survive being copied through a transcript.\",\"needs\":[{\"text\":\"The configured chunk size is positive.\",\"condition\":\"self.configuration['chunk_size'] > 0\"},{\"text\":\"The configuration has a marker and a request identifier.\",\"condition\":\"'marker' in self.configuration and 'request_identifier' in self.configuration\"}],\"outcomes\":[{\"text\":\"Joining the chunks, then base64-decoding and decompressing them, gives back the JSON of the recording.\",\"condition\":\"json.loads(zlib.decompress(base64.b64decode(''.join(line.rsplit(':', 1)[1] for line in result)))) == self.recording()\"},{\"text\":\"Each line starts with the marker, its position counted from 1 and the total number of lines.\",\"condition\":\"all(line.startswith(f\\\"{self.configuration['marker']}-{i}-{len(result)}:\\\") for i, line in enumerate(result, 1))\"},{\"text\":\"No line carries more encoded characters than the configured chunk size.\",\"condition\":\"all(len(line.rsplit(':', 1)[1]) <= self.configuration['chunk_size'] for line in result)\"}],\"raises\":[\"KeyError: when the marker, chunk size or request identifier is not configured\"],\"effects\":[]},{\"function\":\"main\",\"purpose\":\"Command-line entry point that fetches an upstream pull request's reviews and checks and prints them encoded, directly if they fit one chunk or else as temporary chunk files to print one by one.\",\"needs\":[{\"text\":\"The arguments are a single JSON object holding the configuration.\",\"condition\":\"len(argv) == 1 and isinstance(json.loads(argv[0]), dict)\"}],\"outcomes\":[{\"text\":\"The exit status is 0 after the output was printed, or 1 when `gh` could not read something, in which case the failure is printed to stderr.\",\"condition\":\"result in (0, 1)\"}],\"raises\":[\"SystemExit: when the arguments are missing, extra or not valid JSON, or help is requested\",\"KeyError: when the configuration lacks a required entry\"],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Fetch.gh",
+     "purpose": "Calls the GitHub REST API through the `gh api` command-line tool with the given arguments and returns the text it printed.",
+     "needs": [
+      {
+       "text": "The `gh` program is installed and on the PATH.",
+       "condition": "__import__('shutil').which('gh') is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is exactly the standard output of `gh api` run with the given arguments, which exited with status zero.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "FetchFailed: when `gh api` exits non-zero; the message carries the arguments and its stderr",
+      "FileNotFoundError: when `gh` is not installed"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "Fetch.path",
+     "purpose": "Builds a concrete REST API path by filling the {placeholders} of a named path template from the configuration.",
+     "needs": [
+      {
+       "text": "The name is one of the configured path templates.",
+       "condition": "name in self.configuration['paths']"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "No placeholder for any supplied value remains in the result, provided no supplied value itself contains a brace.",
+       "condition": "any('{' in str(v) for v in values.values()) or all('{' + k + '}' not in result for k in values)"
+      },
+      {
+       "text": "If the template contains none of the supplied placeholders, the result is the configured template unchanged.",
+       "condition": "any('{' + k + '}' in self.configuration['paths'][name] for k in values) or result == self.configuration['paths'][name]"
+      }
+     ],
+     "raises": [
+      "KeyError: when the name is not among the configured paths"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Fetch.kept",
+     "purpose": "Strips a parsed JSON value down to the configured field names, recursively through nested objects and lists.",
+     "needs": [
+      {
+       "text": "The configuration lists the field names to keep.",
+       "condition": "'fields' in self.configuration"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A dictionary comes back with only those of its keys that are configured fields, in their original order.",
+       "condition": "not isinstance(value, dict) or list(result) == [k for k in value if k in self.configuration['fields']]"
+      },
+      {
+       "text": "A list comes back as a list of the same length, with each entry filtered the same way.",
+       "condition": "not isinstance(value, list) or (isinstance(result, list) and len(result) == len(value))"
+      },
+      {
+       "text": "A value that is neither a dictionary nor a list is returned as it is.",
+       "condition": "isinstance(value, (dict, list)) or result is value"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Fetch.get",
+     "purpose": "Fetches one (unpaged) GitHub REST path, returning the full parsed JSON and saving a field-filtered copy in the run's recorded responses.",
+     "needs": [
+      {
+       "text": "The configuration lists the field names to keep.",
+       "condition": "'fields' in self.configuration"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The newest recorded response holds this path and the returned body cut down to the configured fields, while the returned value itself is unfiltered.",
+       "condition": "self.responses[-1]['path'] == path and self.responses[-1]['body'] == self.kept(result)"
+      }
+     ],
+     "raises": [
+      "FetchFailed: when `gh api` cannot read the path",
+      "json.JSONDecodeError: when the output is not JSON"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "Fetch.get_pages",
+     "purpose": "Fetches every page of a paginated GitHub REST path, returning them unfiltered as a list and saving a field-filtered copy in the recorded responses.",
+     "needs": [
+      {
+       "text": "The configuration lists the field names to keep.",
+       "condition": "'fields' in self.configuration"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a list with one entry per page, not flattened into a single list of items.",
+       "condition": "isinstance(result, list)"
+      },
+      {
+       "text": "The newest recorded response holds this path and all the returned pages cut down to the configured fields.",
+       "condition": "self.responses[-1]['path'] == path and self.responses[-1]['body'] == self.kept(result)"
+      }
+     ],
+     "raises": [
+      "FetchFailed: when `gh api` cannot read the path",
+      "json.JSONDecodeError: when the output is not JSON"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "Fetch.read_job_log",
+     "purpose": "Saves the last lines of the CI job log that a check's link points to, once per job, and does nothing if the link names no job.",
+     "needs": [
+      {
+       "text": "The configured log line limit is positive.",
+       "condition": "self.configuration['log_line_limit'] > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "If the link matches the configured job pattern, the recorded job logs hold exactly one entry for that job, even after repeated calls; otherwise nothing is added.",
+       "condition": "re.search(self.configuration['job_link'], url or '') is None or sum(e['job'] == int(re.search(self.configuration['job_link'], url or '').group(1)) for e in self.job_logs) == 1"
+      },
+      {
+       "text": "Each recorded log is cut to at most the configured number of lines from its end.",
+       "condition": "all(len(e['log'].splitlines()) <= self.configuration['log_line_limit'] for e in self.job_logs)"
+      }
+     ],
+     "raises": [
+      "FetchFailed: when the job log cannot be read with `gh api`"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "Fetch.numbers",
+     "purpose": "Decides which upstream pull request to read: the configured number, or else the fork owner's newest open pull request for the branch, falling back to their newest one.",
+     "needs": [
+      {
+       "text": "The configuration says which pull request was asked for, possibly none.",
+       "condition": "'pull_request' in self.configuration"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When a pull request number is configured, the result is just that number.",
+       "condition": "not self.configuration['pull_request'] or result == [self.configuration['pull_request']]"
+      },
+      {
+       "text": "Otherwise the result is the first listed open pull request whose head belongs to the fork owner, else their first listed one, else an empty list.",
+       "condition": "bool(self.configuration['pull_request']) or result == [e['number'] for e in sorted([e for p in self.responses[-1]['body'] for e in p if (e['head']['user'] or {}).get('login') == self.configuration['fork_owner']], key=lambda e: e['state'] != 'open')][:1]"
+      }
+     ],
+     "raises": [
+      "FetchFailed: when no number is configured and the pull request list cannot be read"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "Fetch.read_pull_request",
+     "purpose": "Collects everything about one pull request: its details, reviews, review comments, review threads, check runs, commit statuses and, if enabled, the logs of failed CI jobs.",
+     "needs": [
+      {
+       "text": "The configuration says whether to read failure logs.",
+       "condition": "'failure_logs' in self.configuration"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The recorded responses include the pull request, its reviews, review comments and review threads.",
+       "condition": "{self.path(n, number=number) for n in ('pull_request', 'reviews', 'review_comments', 'review_threads')} <= {r['path'] for r in self.responses}"
+      },
+      {
+       "text": "The recorded responses include the check runs and commit statuses of the pull request's head commit.",
+       "condition": "{self.path(n, sha=next(r['body'] for r in self.responses if r['path'] == self.path('pull_request', number=number))['head']['sha']) for n in ('check_runs', 'commit_status')} <= {r['path'] for r in self.responses}"
+      },
+      {
+       "text": "Job logs are read only when failure logs are enabled.",
+       "condition": "bool(self.configuration['failure_logs']) or not self.job_logs"
+      }
+     ],
+     "raises": [
+      "FetchFailed: when any of the paths or job logs cannot be read",
+      "json.JSONDecodeError: when a response is not JSON"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "Fetch.recording",
+     "purpose": "Gives everything the run has read so far as one dictionary: the request identifier, the API responses and the job logs.",
+     "needs": [
+      {
+       "text": "The configuration has a request identifier.",
+       "condition": "'request_identifier' in self.configuration"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result carries the configured request identifier.",
+       "condition": "result['request_identifier'] == self.configuration['request_identifier']"
+      },
+      {
+       "text": "The result holds the run's own lists of responses and job logs, not copies.",
+       "condition": "result['responses'] is self.responses and result['job_logs'] is self.job_logs"
+      }
+     ],
+     "raises": [
+      "KeyError: when the configuration has no request identifier"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Fetch.output_lines",
+     "purpose": "Encodes everything read as zlib-compressed, base64 text split into numbered, marked lines that survive being copied through a transcript.",
+     "needs": [
+      {
+       "text": "The configured chunk size is positive.",
+       "condition": "self.configuration['chunk_size'] > 0"
+      },
+      {
+       "text": "The configuration has a marker and a request identifier.",
+       "condition": "'marker' in self.configuration and 'request_identifier' in self.configuration"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Joining the chunks, then base64-decoding and decompressing them, gives back the JSON of the recording.",
+       "condition": "json.loads(zlib.decompress(base64.b64decode(''.join(line.rsplit(':', 1)[1] for line in result)))) == self.recording()"
+      },
+      {
+       "text": "Each line starts with the marker, its position counted from 1 and the total number of lines.",
+       "condition": "all(line.startswith(f\"{self.configuration['marker']}-{i}-{len(result)}:\") for i, line in enumerate(result, 1))"
+      },
+      {
+       "text": "No line carries more encoded characters than the configured chunk size.",
+       "condition": "all(len(line.rsplit(':', 1)[1]) <= self.configuration['chunk_size'] for line in result)"
+      }
+     ],
+     "raises": [
+      "KeyError: when the marker, chunk size or request identifier is not configured"
+     ],
+     "effects": []
+    },
+    {
+     "function": "main",
+     "purpose": "Command-line entry point that fetches an upstream pull request's reviews and checks and prints them encoded, directly if they fit one chunk or else as temporary chunk files to print one by one.",
+     "needs": [
+      {
+       "text": "The arguments are a single JSON object holding the configuration.",
+       "condition": "len(argv) == 1 and isinstance(json.loads(argv[0]), dict)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The exit status is 0 after the output was printed, or 1 when `gh` could not read something, in which case the failure is printed to stderr.",
+       "condition": "result in (0, 1)"
+      }
+     ],
+     "raises": [
+      "SystemExit: when the arguments are missing, extra or not valid JSON, or help is requested",
+      "KeyError: when the configuration lacks a required entry"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Fetch.gh",
+      "purpose": "Calls the GitHub REST API through the `gh api` command-line tool with the given arguments and returns the text it printed.",
+      "needs": [
+       {
+        "text": "The `gh` program is installed and on the PATH.",
+        "condition": "__import__('shutil').which('gh') is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is exactly the standard output of `gh api` run with the given arguments, which exited with status zero.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "FetchFailed: when `gh api` exits non-zero; the message carries the arguments and its stderr",
+       "FileNotFoundError: when `gh` is not installed"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "Fetch.path",
+      "purpose": "Builds a concrete REST API path by filling the {placeholders} of a named path template from the configuration.",
+      "needs": [
+       {
+        "text": "The name is one of the configured path templates.",
+        "condition": "name in self.configuration['paths']"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "No placeholder for any supplied value remains in the result, provided no supplied value itself contains a brace.",
+        "condition": "any('{' in str(v) for v in values.values()) or all('{' + k + '}' not in result for k in values)"
+       },
+       {
+        "text": "If the template contains none of the supplied placeholders, the result is the configured template unchanged.",
+        "condition": "any('{' + k + '}' in self.configuration['paths'][name] for k in values) or result == self.configuration['paths'][name]"
+       }
+      ],
+      "raises": [
+       "KeyError: when the name is not among the configured paths"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Fetch.kept",
+      "purpose": "Strips a parsed JSON value down to the configured field names, recursively through nested objects and lists.",
+      "needs": [
+       {
+        "text": "The configuration lists the field names to keep.",
+        "condition": "'fields' in self.configuration"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A dictionary comes back with only those of its keys that are configured fields, in their original order.",
+        "condition": "not isinstance(value, dict) or list(result) == [k for k in value if k in self.configuration['fields']]"
+       },
+       {
+        "text": "A list comes back as a list of the same length, with each entry filtered the same way.",
+        "condition": "not isinstance(value, list) or (isinstance(result, list) and len(result) == len(value))"
+       },
+       {
+        "text": "A value that is neither a dictionary nor a list is returned as it is.",
+        "condition": "isinstance(value, (dict, list)) or result is value"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Fetch.get",
+      "purpose": "Fetches one (unpaged) GitHub REST path, returning the full parsed JSON and saving a field-filtered copy in the run's recorded responses.",
+      "needs": [
+       {
+        "text": "The configuration lists the field names to keep.",
+        "condition": "'fields' in self.configuration"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The newest recorded response holds this path and the returned body cut down to the configured fields, while the returned value itself is unfiltered.",
+        "condition": "self.responses[-1]['path'] == path and self.responses[-1]['body'] == self.kept(result)"
+       }
+      ],
+      "raises": [
+       "FetchFailed: when `gh api` cannot read the path",
+       "json.JSONDecodeError: when the output is not JSON"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "Fetch.get_pages",
+      "purpose": "Fetches every page of a paginated GitHub REST path, returning them unfiltered as a list and saving a field-filtered copy in the recorded responses.",
+      "needs": [
+       {
+        "text": "The configuration lists the field names to keep.",
+        "condition": "'fields' in self.configuration"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a list with one entry per page, not flattened into a single list of items.",
+        "condition": "isinstance(result, list)"
+       },
+       {
+        "text": "The newest recorded response holds this path and all the returned pages cut down to the configured fields.",
+        "condition": "self.responses[-1]['path'] == path and self.responses[-1]['body'] == self.kept(result)"
+       }
+      ],
+      "raises": [
+       "FetchFailed: when `gh api` cannot read the path",
+       "json.JSONDecodeError: when the output is not JSON"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "Fetch.read_job_log",
+      "purpose": "Saves the last lines of the CI job log that a check's link points to, once per job, and does nothing if the link names no job.",
+      "needs": [
+       {
+        "text": "The configured log line limit is positive.",
+        "condition": "self.configuration['log_line_limit'] > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "If the link matches the configured job pattern, the recorded job logs hold exactly one entry for that job, even after repeated calls; otherwise nothing is added.",
+        "condition": "re.search(self.configuration['job_link'], url or '') is None or sum(e['job'] == int(re.search(self.configuration['job_link'], url or '').group(1)) for e in self.job_logs) == 1"
+       },
+       {
+        "text": "Each recorded log is cut to at most the configured number of lines from its end.",
+        "condition": "all(len(e['log'].splitlines()) <= self.configuration['log_line_limit'] for e in self.job_logs)"
+       }
+      ],
+      "raises": [
+       "FetchFailed: when the job log cannot be read with `gh api`"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "Fetch.numbers",
+      "purpose": "Decides which upstream pull request to read: the configured number, or else the fork owner's newest open pull request for the branch, falling back to their newest one.",
+      "needs": [
+       {
+        "text": "The configuration says which pull request was asked for, possibly none.",
+        "condition": "'pull_request' in self.configuration"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When a pull request number is configured, the result is just that number.",
+        "condition": "not self.configuration['pull_request'] or result == [self.configuration['pull_request']]"
+       },
+       {
+        "text": "Otherwise the result is the first listed open pull request whose head belongs to the fork owner, else their first listed one, else an empty list.",
+        "condition": "bool(self.configuration['pull_request']) or result == [e['number'] for e in sorted([e for p in self.responses[-1]['body'] for e in p if (e['head']['user'] or {}).get('login') == self.configuration['fork_owner']], key=lambda e: e['state'] != 'open')][:1]"
+       }
+      ],
+      "raises": [
+       "FetchFailed: when no number is configured and the pull request list cannot be read"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "Fetch.read_pull_request",
+      "purpose": "Collects everything about one pull request: its details, reviews, review comments, review threads, check runs, commit statuses and, if enabled, the logs of failed CI jobs.",
+      "needs": [
+       {
+        "text": "The configuration says whether to read failure logs.",
+        "condition": "'failure_logs' in self.configuration"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The recorded responses include the pull request, its reviews, review comments and review threads.",
+        "condition": "{self.path(n, number=number) for n in ('pull_request', 'reviews', 'review_comments', 'review_threads')} <= {r['path'] for r in self.responses}"
+       },
+       {
+        "text": "The recorded responses include the check runs and commit statuses of the pull request's head commit.",
+        "condition": "{self.path(n, sha=next(r['body'] for r in self.responses if r['path'] == self.path('pull_request', number=number))['head']['sha']) for n in ('check_runs', 'commit_status')} <= {r['path'] for r in self.responses}"
+       },
+       {
+        "text": "Job logs are read only when failure logs are enabled.",
+        "condition": "bool(self.configuration['failure_logs']) or not self.job_logs"
+       }
+      ],
+      "raises": [
+       "FetchFailed: when any of the paths or job logs cannot be read",
+       "json.JSONDecodeError: when a response is not JSON"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "Fetch.recording",
+      "purpose": "Gives everything the run has read so far as one dictionary: the request identifier, the API responses and the job logs.",
+      "needs": [
+       {
+        "text": "The configuration has a request identifier.",
+        "condition": "'request_identifier' in self.configuration"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result carries the configured request identifier.",
+        "condition": "result['request_identifier'] == self.configuration['request_identifier']"
+       },
+       {
+        "text": "The result holds the run's own lists of responses and job logs, not copies.",
+        "condition": "result['responses'] is self.responses and result['job_logs'] is self.job_logs"
+       }
+      ],
+      "raises": [
+       "KeyError: when the configuration has no request identifier"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Fetch.output_lines",
+      "purpose": "Encodes everything read as zlib-compressed, base64 text split into numbered, marked lines that survive being copied through a transcript.",
+      "needs": [
+       {
+        "text": "The configured chunk size is positive.",
+        "condition": "self.configuration['chunk_size'] > 0"
+       },
+       {
+        "text": "The configuration has a marker and a request identifier.",
+        "condition": "'marker' in self.configuration and 'request_identifier' in self.configuration"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Joining the chunks, then base64-decoding and decompressing them, gives back the JSON of the recording.",
+        "condition": "json.loads(zlib.decompress(base64.b64decode(''.join(line.rsplit(':', 1)[1] for line in result)))) == self.recording()"
+       },
+       {
+        "text": "Each line starts with the marker, its position counted from 1 and the total number of lines.",
+        "condition": "all(line.startswith(f\"{self.configuration['marker']}-{i}-{len(result)}:\") for i, line in enumerate(result, 1))"
+       },
+       {
+        "text": "No line carries more encoded characters than the configured chunk size.",
+        "condition": "all(len(line.rsplit(':', 1)[1]) <= self.configuration['chunk_size'] for line in result)"
+       }
+      ],
+      "raises": [
+       "KeyError: when the marker, chunk size or request identifier is not configured"
+      ],
+      "effects": []
+     },
+     {
+      "function": "main",
+      "purpose": "Command-line entry point that fetches an upstream pull request's reviews and checks and prints them encoded, directly if they fit one chunk or else as temporary chunk files to print one by one.",
+      "needs": [
+       {
+        "text": "The arguments are a single JSON object holding the configuration.",
+        "condition": "len(argv) == 1 and isinstance(json.loads(argv[0]), dict)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The exit status is 0 after the output was printed, or 1 when `gh` could not read something, in which case the failure is printed to stderr.",
+        "condition": "result in (0, 1)"
+       }
+      ],
+      "raises": [
+       "SystemExit: when the arguments are missing, extra or not valid JSON, or help is requested",
+       "KeyError: when the configuration lacks a required entry"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 39.3
+}

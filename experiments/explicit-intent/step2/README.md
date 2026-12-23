@@ -14,7 +14,7 @@ In 4 of the 50 (8%, interval 3 to 19%) the existing code was in another file and
 
 ## What a developer would have had to ask
 
-All ten questions are about **purpose**, none about a name, and eight of ten hang on a **condition**: "a separator *not inside quotes*", "an address *ignoring case and mailto:*", "a missing branch *apart from an unreadable remote*". A type alone would not have found them: text to number, or item list to item list, fits many functions.
+All ten questions are about **purpose**, none about a name, and seven of ten hang on a **condition**: "a separator *not inside quotes*", "an address *ignoring case and mailto:*", "a missing branch *apart from an unreadable remote*". A type alone would not have found them: text to number, or item list to item list, fits many functions.
 
 ## Limits
 

@@ -1,0 +1,624 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 50111,
+  "duration_api_ms": 50062,
+  "total_cost_usd": 0.1041331,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5149,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 8325,
+   "output_tokens_details": {
+    "thinking_tokens": 4159
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5149,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 8325,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5149,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5149
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"IdentifierRenamer.generic_visit\",\"purpose\":\"Renames, in place, the identifiers throughout a Python syntax tree (variables, attributes, definitions, parameters, import names) according to a rename map.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every identifier field of the node and of all its descendants, whether a single string or a list of strings, has been replaced by what the rename map gives for it; other values, such as string constants, are left as they were.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"ImportBindings.sources_of\",\"purpose\":\"Looks up which modules or module members a given name is bound to by a file's imports.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every returned source is one that some import binds to the given name.\",\"condition\":\"all(ImportBinding(bound_name, source) in self.bindings for source in result)\"},{\"text\":\"No source bound to the given name is left out, so a name that no import binds gives an empty set.\",\"condition\":\"all(binding.source in result for binding in self.bindings if binding.bound_name == bound_name)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ImportBindings.agrees_with\",\"purpose\":\"Checks whether two versions of a file import every name they have in common from the same places.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when each name bound in both has the same set of sources in both; names bound in only one are ignored.\",\"condition\":\"result == (not {name for name, source in {(b.bound_name, b.source) for b in self.bindings} ^ {(b.bound_name, b.source) for b in other.bindings}} & {b.bound_name for b in self.bindings} & {b.bound_name for b in other.bindings})\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PythonSource.tree\",\"purpose\":\"Parses the file's text into a Python abstract syntax tree (AST).\",\"needs\":[{\"text\":\"The text is valid Python.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the module syntax tree of the file's text.\",\"condition\":\"ast.dump(result) == ast.dump(ast.parse(self.text))\"}],\"raises\":[\"SyntaxError: the text is not valid Python\"],\"effects\":[]},{\"function\":\"PythonSource.renamed_tree\",\"purpose\":\"Gives a copy of the file's syntax tree with identifiers renamed according to a rename map, leaving the original tree untouched.\",\"needs\":[{\"text\":\"The file's text is valid Python.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is a separate tree from the file's own.\",\"condition\":\"result is not self.tree\"},{\"text\":\"The copy has the same structure of node types as the original; only identifiers can differ.\",\"condition\":\"[type(n) for n in ast.walk(result)] == [type(n) for n in ast.walk(self.tree)]\"},{\"text\":\"Each name reference in the copy is what the rename map gives for the original name.\",\"condition\":\"[n.id for n in ast.walk(result) if isinstance(n, ast.Name)] == [renames.renamed_identifier(n.id) for n in ast.walk(self.tree) if isinstance(n, ast.Name)]\"}],\"raises\":[\"SyntaxError: the file's text is not valid Python\"],\"effects\":[]},{\"function\":\"PythonSource.code\",\"purpose\":\"Gives a text form of just the file's code after renaming, for comparing two versions while ignoring comments, formatting, imports and docstring wording.\",\"needs\":[{\"text\":\"The file's text is valid Python.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The dumped tree holds no import statements other than those from __future__.\",\"condition\":\"'Import(names=' not in result or any(isinstance(n, ast.Constant) and 'Import(names=' in repr(n.value) for n in ast.walk(self.tree))\"},{\"text\":\"Each documentation string remains as a statement but with empty text.\",\"condition\":\"result.count(\\\"Expr(value=Constant(value=''))\\\") >= len(self.documentation)\"},{\"text\":\"For a file with no imports and no documentation strings, the result is the dump of the whole renamed tree.\",\"condition\":\"any(isinstance(n, (ast.Import, ast.ImportFrom)) for n in ast.walk(self.tree)) or bool(self.documentation) or result == ast.dump(self.renamed_tree(renames))\"}],\"raises\":[\"SyntaxError: the file's text is not valid Python\"],\"effects\":[]},{\"function\":\"PythonSource.code_statements\",\"purpose\":\"Filters a block of statements down to its code by dropping imports and blanking docstrings.\",\"needs\":[],\"outcomes\":[{\"text\":\"The iterator yields the statements in their original order, leaving out imports other than those from __future__.\",\"condition\":\"\"},{\"text\":\"Each bare string statement is yielded as an empty string statement, and every other kept statement is yielded as the same object, without filtering its nested blocks.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PythonSource.is_documentation\",\"purpose\":\"Tells whether a syntax tree statement is a docstring, meaning a bare string literal on its own.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the statement is an expression consisting only of a string constant, wherever it occurs.\",\"condition\":\"result == (isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Constant) and isinstance(statement.value.value, str))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PythonSource.imports\",\"purpose\":\"Lists every name the file's import statements bind and the module or member each one refers to, after renaming.\",\"needs\":[{\"text\":\"The file's text is valid Python.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The bound names are each import's alias, or else the imported member, or the top-level package for a plain dotted import; imports anywhere in the file count, and __future__ imports do not.\",\"condition\":\"{b.bound_name for b in result.bindings} == {a.asname or a.name.split('.')[0] for n in ast.walk(self.renamed_tree(renames)) if isinstance(n, (ast.Import, ast.ImportFrom)) and getattr(n, 'module', None) != FUTURE_MODULE for a in n.names}\"},{\"text\":\"A from-import binds its name to the module (with its leading relative dots), then a dot, then the member.\",\"condition\":\"all(ImportBinding(a.asname or a.name, '.' * n.level + (n.module or '') + '.' + a.name) in result.bindings for n in ast.walk(self.renamed_tree(renames)) if isinstance(n, ast.ImportFrom) and n.module != FUTURE_MODULE for a in n.names)\"}],\"raises\":[\"SyntaxError: the file's text is not valid Python\"],\"effects\":[]},{\"function\":\"PythonSource.import_statements\",\"purpose\":\"Gives the file's import statements as comparable text, to detect whether imports were changed or reordered.\",\"needs\":[{\"text\":\"The file's text is valid Python.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"There is one line per import statement, other than __future__ imports.\",\"condition\":\"len(result.splitlines()) == sum(isinstance(n, ast.Import) or (isinstance(n, ast.ImportFrom) and n.module != FUTURE_MODULE) for n in ast.walk(self.tree))\"},{\"text\":\"The lines are the syntax tree dumps of those statements in breadth-first tree order, so a nested import can follow a later top-level one.\",\"condition\":\"result == '\\\\n'.join(ast.dump(n) for n in ast.walk(self.tree) if isinstance(n, ast.Import) or (isinstance(n, ast.ImportFrom) and n.module != FUTURE_MODULE))\"}],\"raises\":[\"SyntaxError: the file's text is not valid Python\"],\"effects\":[]},{\"function\":\"PythonSource.documentation\",\"purpose\":\"Collects all the docstrings in the file, including bare strings that document attributes.\",\"needs\":[{\"text\":\"The file's text is valid Python.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result holds the text of every bare string statement anywhere in the file, once per occurrence.\",\"condition\":\"sorted(result) == sorted(n.value.value for n in ast.walk(self.tree) if isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str))\"},{\"text\":\"The strings are in breadth-first tree order, which can differ from their order in the source.\",\"condition\":\"result == tuple(n.value.value for n in ast.walk(self.tree) if isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str))\"}],\"raises\":[\"SyntaxError: the file's text is not valid Python\"],\"effects\":[]},{\"function\":\"PythonSource.comments\",\"purpose\":\"Extracts the text of all the # comments in the file.\",\"needs\":[{\"text\":\"The text can be tokenized as Python.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is each comment without its leading #, one per line, in source order; # characters inside strings do not count.\",\"condition\":\"result == '\\\\n'.join(t.string[1:] for t in tokenize.generate_tokens(io.StringIO(self.text).readline) if t.type == tokenize.COMMENT)\"}],\"raises\":[\"tokenize.TokenError: the text ends inside a multi-line string or an open bracket\",\"SyntaxError: the text cannot be tokenized, for example because of inconsistent indentation\"],\"effects\":[]},{\"function\":\"PythonSource.significant_tokens\",\"purpose\":\"Gives the file's meaningful lexical tokens, ignoring comments, line breaks and indentation, for comparing versions independently of layout.\",\"needs\":[{\"text\":\"The text can be tokenized as Python.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Only name (including keyword), operator, number and string tokens are kept; on Python 3.12 and later the quotes and literal text of f-strings are not among them.\",\"condition\":\"all(t.type in (tokenize.NAME, tokenize.OP, tokenize.NUMBER, tokenize.STRING) for t in result)\"},{\"text\":\"Every token of those four types in the text is included, in source order.\",\"condition\":\"[(t.type, t.string, t.start) for t in result] == [(t.type, t.string, t.start) for t in tokenize.generate_tokens(io.StringIO(self.text).readline) if t.type in (tokenize.NAME, tokenize.OP, tokenize.NUMBER, tokenize.STRING)]\"}],\"raises\":[\"tokenize.TokenError: the text ends inside a multi-line string or an open bracket\",\"SyntaxError: the text cannot be tokenized, for example because of inconsistent indentation\"],\"effects\":[]},{\"function\":\"PythonSource.is_identifier\",\"purpose\":\"Tells whether a token is an identifier, that is a name which is not a reserved Python keyword.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly for name tokens that are not hard keywords, so soft keywords such as match or type count as identifiers.\",\"condition\":\"result == (token.type == tokenize.NAME and token.string not in keyword.kwlist)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "IdentifierRenamer.generic_visit",
+     "purpose": "Renames, in place, the identifiers throughout a Python syntax tree (variables, attributes, definitions, parameters, import names) according to a rename map.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every identifier field of the node and of all its descendants, whether a single string or a list of strings, has been replaced by what the rename map gives for it; other values, such as string constants, are left as they were.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "ImportBindings.sources_of",
+     "purpose": "Looks up which modules or module members a given name is bound to by a file's imports.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every returned source is one that some import binds to the given name.",
+       "condition": "all(ImportBinding(bound_name, source) in self.bindings for source in result)"
+      },
+      {
+       "text": "No source bound to the given name is left out, so a name that no import binds gives an empty set.",
+       "condition": "all(binding.source in result for binding in self.bindings if binding.bound_name == bound_name)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ImportBindings.agrees_with",
+     "purpose": "Checks whether two versions of a file import every name they have in common from the same places.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when each name bound in both has the same set of sources in both; names bound in only one are ignored.",
+       "condition": "result == (not {name for name, source in {(b.bound_name, b.source) for b in self.bindings} ^ {(b.bound_name, b.source) for b in other.bindings}} & {b.bound_name for b in self.bindings} & {b.bound_name for b in other.bindings})"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PythonSource.tree",
+     "purpose": "Parses the file's text into a Python abstract syntax tree (AST).",
+     "needs": [
+      {
+       "text": "The text is valid Python.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the module syntax tree of the file's text.",
+       "condition": "ast.dump(result) == ast.dump(ast.parse(self.text))"
+      }
+     ],
+     "raises": [
+      "SyntaxError: the text is not valid Python"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PythonSource.renamed_tree",
+     "purpose": "Gives a copy of the file's syntax tree with identifiers renamed according to a rename map, leaving the original tree untouched.",
+     "needs": [
+      {
+       "text": "The file's text is valid Python.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a separate tree from the file's own.",
+       "condition": "result is not self.tree"
+      },
+      {
+       "text": "The copy has the same structure of node types as the original; only identifiers can differ.",
+       "condition": "[type(n) for n in ast.walk(result)] == [type(n) for n in ast.walk(self.tree)]"
+      },
+      {
+       "text": "Each name reference in the copy is what the rename map gives for the original name.",
+       "condition": "[n.id for n in ast.walk(result) if isinstance(n, ast.Name)] == [renames.renamed_identifier(n.id) for n in ast.walk(self.tree) if isinstance(n, ast.Name)]"
+      }
+     ],
+     "raises": [
+      "SyntaxError: the file's text is not valid Python"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PythonSource.code",
+     "purpose": "Gives a text form of just the file's code after renaming, for comparing two versions while ignoring comments, formatting, imports and docstring wording.",
+     "needs": [
+      {
+       "text": "The file's text is valid Python.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The dumped tree holds no import statements other than those from __future__.",
+       "condition": "'Import(names=' not in result or any(isinstance(n, ast.Constant) and 'Import(names=' in repr(n.value) for n in ast.walk(self.tree))"
+      },
+      {
+       "text": "Each documentation string remains as a statement but with empty text.",
+       "condition": "result.count(\"Expr(value=Constant(value=''))\") >= len(self.documentation)"
+      },
+      {
+       "text": "For a file with no imports and no documentation strings, the result is the dump of the whole renamed tree.",
+       "condition": "any(isinstance(n, (ast.Import, ast.ImportFrom)) for n in ast.walk(self.tree)) or bool(self.documentation) or result == ast.dump(self.renamed_tree(renames))"
+      }
+     ],
+     "raises": [
+      "SyntaxError: the file's text is not valid Python"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PythonSource.code_statements",
+     "purpose": "Filters a block of statements down to its code by dropping imports and blanking docstrings.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The iterator yields the statements in their original order, leaving out imports other than those from __future__.",
+       "condition": ""
+      },
+      {
+       "text": "Each bare string statement is yielded as an empty string statement, and every other kept statement is yielded as the same object, without filtering its nested blocks.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PythonSource.is_documentation",
+     "purpose": "Tells whether a syntax tree statement is a docstring, meaning a bare string literal on its own.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the statement is an expression consisting only of a string constant, wherever it occurs.",
+       "condition": "result == (isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Constant) and isinstance(statement.value.value, str))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PythonSource.imports",
+     "purpose": "Lists every name the file's import statements bind and the module or member each one refers to, after renaming.",
+     "needs": [
+      {
+       "text": "The file's text is valid Python.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The bound names are each import's alias, or else the imported member, or the top-level package for a plain dotted import; imports anywhere in the file count, and __future__ imports do not.",
+       "condition": "{b.bound_name for b in result.bindings} == {a.asname or a.name.split('.')[0] for n in ast.walk(self.renamed_tree(renames)) if isinstance(n, (ast.Import, ast.ImportFrom)) and getattr(n, 'module', None) != FUTURE_MODULE for a in n.names}"
+      },
+      {
+       "text": "A from-import binds its name to the module (with its leading relative dots), then a dot, then the member.",
+       "condition": "all(ImportBinding(a.asname or a.name, '.' * n.level + (n.module or '') + '.' + a.name) in result.bindings for n in ast.walk(self.renamed_tree(renames)) if isinstance(n, ast.ImportFrom) and n.module != FUTURE_MODULE for a in n.names)"
+      }
+     ],
+     "raises": [
+      "SyntaxError: the file's text is not valid Python"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PythonSource.import_statements",
+     "purpose": "Gives the file's import statements as comparable text, to detect whether imports were changed or reordered.",
+     "needs": [
+      {
+       "text": "The file's text is valid Python.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is one line per import statement, other than __future__ imports.",
+       "condition": "len(result.splitlines()) == sum(isinstance(n, ast.Import) or (isinstance(n, ast.ImportFrom) and n.module != FUTURE_MODULE) for n in ast.walk(self.tree))"
+      },
+      {
+       "text": "The lines are the syntax tree dumps of those statements in breadth-first tree order, so a nested import can follow a later top-level one.",
+       "condition": "result == '\\n'.join(ast.dump(n) for n in ast.walk(self.tree) if isinstance(n, ast.Import) or (isinstance(n, ast.ImportFrom) and n.module != FUTURE_MODULE))"
+      }
+     ],
+     "raises": [
+      "SyntaxError: the file's text is not valid Python"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PythonSource.documentation",
+     "purpose": "Collects all the docstrings in the file, including bare strings that document attributes.",
+     "needs": [
+      {
+       "text": "The file's text is valid Python.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result holds the text of every bare string statement anywhere in the file, once per occurrence.",
+       "condition": "sorted(result) == sorted(n.value.value for n in ast.walk(self.tree) if isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str))"
+      },
+      {
+       "text": "The strings are in breadth-first tree order, which can differ from their order in the source.",
+       "condition": "result == tuple(n.value.value for n in ast.walk(self.tree) if isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str))"
+      }
+     ],
+     "raises": [
+      "SyntaxError: the file's text is not valid Python"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PythonSource.comments",
+     "purpose": "Extracts the text of all the # comments in the file.",
+     "needs": [
+      {
+       "text": "The text can be tokenized as Python.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is each comment without its leading #, one per line, in source order; # characters inside strings do not count.",
+       "condition": "result == '\\n'.join(t.string[1:] for t in tokenize.generate_tokens(io.StringIO(self.text).readline) if t.type == tokenize.COMMENT)"
+      }
+     ],
+     "raises": [
+      "tokenize.TokenError: the text ends inside a multi-line string or an open bracket",
+      "SyntaxError: the text cannot be tokenized, for example because of inconsistent indentation"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PythonSource.significant_tokens",
+     "purpose": "Gives the file's meaningful lexical tokens, ignoring comments, line breaks and indentation, for comparing versions independently of layout.",
+     "needs": [
+      {
+       "text": "The text can be tokenized as Python.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Only name (including keyword), operator, number and string tokens are kept; on Python 3.12 and later the quotes and literal text of f-strings are not among them.",
+       "condition": "all(t.type in (tokenize.NAME, tokenize.OP, tokenize.NUMBER, tokenize.STRING) for t in result)"
+      },
+      {
+       "text": "Every token of those four types in the text is included, in source order.",
+       "condition": "[(t.type, t.string, t.start) for t in result] == [(t.type, t.string, t.start) for t in tokenize.generate_tokens(io.StringIO(self.text).readline) if t.type in (tokenize.NAME, tokenize.OP, tokenize.NUMBER, tokenize.STRING)]"
+      }
+     ],
+     "raises": [
+      "tokenize.TokenError: the text ends inside a multi-line string or an open bracket",
+      "SyntaxError: the text cannot be tokenized, for example because of inconsistent indentation"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PythonSource.is_identifier",
+     "purpose": "Tells whether a token is an identifier, that is a name which is not a reserved Python keyword.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly for name tokens that are not hard keywords, so soft keywords such as match or type count as identifiers.",
+       "condition": "result == (token.type == tokenize.NAME and token.string not in keyword.kwlist)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "IdentifierRenamer.generic_visit",
+      "purpose": "Renames, in place, the identifiers throughout a Python syntax tree (variables, attributes, definitions, parameters, import names) according to a rename map.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every identifier field of the node and of all its descendants, whether a single string or a list of strings, has been replaced by what the rename map gives for it; other values, such as string constants, are left as they were.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "ImportBindings.sources_of",
+      "purpose": "Looks up which modules or module members a given name is bound to by a file's imports.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every returned source is one that some import binds to the given name.",
+        "condition": "all(ImportBinding(bound_name, source) in self.bindings for source in result)"
+       },
+       {
+        "text": "No source bound to the given name is left out, so a name that no import binds gives an empty set.",
+        "condition": "all(binding.source in result for binding in self.bindings if binding.bound_name == bound_name)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ImportBindings.agrees_with",
+      "purpose": "Checks whether two versions of a file import every name they have in common from the same places.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when each name bound in both has the same set of sources in both; names bound in only one are ignored.",
+        "condition": "result == (not {name for name, source in {(b.bound_name, b.source) for b in self.bindings} ^ {(b.bound_name, b.source) for b in other.bindings}} & {b.bound_name for b in self.bindings} & {b.bound_name for b in other.bindings})"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PythonSource.tree",
+      "purpose": "Parses the file's text into a Python abstract syntax tree (AST).",
+      "needs": [
+       {
+        "text": "The text is valid Python.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the module syntax tree of the file's text.",
+        "condition": "ast.dump(result) == ast.dump(ast.parse(self.text))"
+       }
+      ],
+      "raises": [
+       "SyntaxError: the text is not valid Python"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PythonSource.renamed_tree",
+      "purpose": "Gives a copy of the file's syntax tree with identifiers renamed according to a rename map, leaving the original tree untouched.",
+      "needs": [
+       {
+        "text": "The file's text is valid Python.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a separate tree from the file's own.",
+        "condition": "result is not self.tree"
+       },
+       {
+        "text": "The copy has the same structure of node types as the original; only identifiers can differ.",
+        "condition": "[type(n) for n in ast.walk(result)] == [type(n) for n in ast.walk(self.tree)]"
+       },
+       {
+        "text": "Each name reference in the copy is what the rename map gives for the original name.",
+        "condition": "[n.id for n in ast.walk(result) if isinstance(n, ast.Name)] == [renames.renamed_identifier(n.id) for n in ast.walk(self.tree) if isinstance(n, ast.Name)]"
+       }
+      ],
+      "raises": [
+       "SyntaxError: the file's text is not valid Python"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PythonSource.code",
+      "purpose": "Gives a text form of just the file's code after renaming, for comparing two versions while ignoring comments, formatting, imports and docstring wording.",
+      "needs": [
+       {
+        "text": "The file's text is valid Python.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The dumped tree holds no import statements other than those from __future__.",
+        "condition": "'Import(names=' not in result or any(isinstance(n, ast.Constant) and 'Import(names=' in repr(n.value) for n in ast.walk(self.tree))"
+       },
+       {
+        "text": "Each documentation string remains as a statement but with empty text.",
+        "condition": "result.count(\"Expr(value=Constant(value=''))\") >= len(self.documentation)"
+       },
+       {
+        "text": "For a file with no imports and no documentation strings, the result is the dump of the whole renamed tree.",
+        "condition": "any(isinstance(n, (ast.Import, ast.ImportFrom)) for n in ast.walk(self.tree)) or bool(self.documentation) or result == ast.dump(self.renamed_tree(renames))"
+       }
+      ],
+      "raises": [
+       "SyntaxError: the file's text is not valid Python"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PythonSource.code_statements",
+      "purpose": "Filters a block of statements down to its code by dropping imports and blanking docstrings.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The iterator yields the statements in their original order, leaving out imports other than those from __future__.",
+        "condition": ""
+       },
+       {
+        "text": "Each bare string statement is yielded as an empty string statement, and every other kept statement is yielded as the same object, without filtering its nested blocks.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PythonSource.is_documentation",
+      "purpose": "Tells whether a syntax tree statement is a docstring, meaning a bare string literal on its own.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the statement is an expression consisting only of a string constant, wherever it occurs.",
+        "condition": "result == (isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Constant) and isinstance(statement.value.value, str))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PythonSource.imports",
+      "purpose": "Lists every name the file's import statements bind and the module or member each one refers to, after renaming.",
+      "needs": [
+       {
+        "text": "The file's text is valid Python.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The bound names are each import's alias, or else the imported member, or the top-level package for a plain dotted import; imports anywhere in the file count, and __future__ imports do not.",
+        "condition": "{b.bound_name for b in result.bindings} == {a.asname or a.name.split('.')[0] for n in ast.walk(self.renamed_tree(renames)) if isinstance(n, (ast.Import, ast.ImportFrom)) and getattr(n, 'module', None) != FUTURE_MODULE for a in n.names}"
+       },
+       {
+        "text": "A from-import binds its name to the module (with its leading relative dots), then a dot, then the member.",
+        "condition": "all(ImportBinding(a.asname or a.name, '.' * n.level + (n.module or '') + '.' + a.name) in result.bindings for n in ast.walk(self.renamed_tree(renames)) if isinstance(n, ast.ImportFrom) and n.module != FUTURE_MODULE for a in n.names)"
+       }
+      ],
+      "raises": [
+       "SyntaxError: the file's text is not valid Python"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PythonSource.import_statements",
+      "purpose": "Gives the file's import statements as comparable text, to detect whether imports were changed or reordered.",
+      "needs": [
+       {
+        "text": "The file's text is valid Python.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is one line per import statement, other than __future__ imports.",
+        "condition": "len(result.splitlines()) == sum(isinstance(n, ast.Import) or (isinstance(n, ast.ImportFrom) and n.module != FUTURE_MODULE) for n in ast.walk(self.tree))"
+       },
+       {
+        "text": "The lines are the syntax tree dumps of those statements in breadth-first tree order, so a nested import can follow a later top-level one.",
+        "condition": "result == '\\n'.join(ast.dump(n) for n in ast.walk(self.tree) if isinstance(n, ast.Import) or (isinstance(n, ast.ImportFrom) and n.module != FUTURE_MODULE))"
+       }
+      ],
+      "raises": [
+       "SyntaxError: the file's text is not valid Python"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PythonSource.documentation",
+      "purpose": "Collects all the docstrings in the file, including bare strings that document attributes.",
+      "needs": [
+       {
+        "text": "The file's text is valid Python.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result holds the text of every bare string statement anywhere in the file, once per occurrence.",
+        "condition": "sorted(result) == sorted(n.value.value for n in ast.walk(self.tree) if isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str))"
+       },
+       {
+        "text": "The strings are in breadth-first tree order, which can differ from their order in the source.",
+        "condition": "result == tuple(n.value.value for n in ast.walk(self.tree) if isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str))"
+       }
+      ],
+      "raises": [
+       "SyntaxError: the file's text is not valid Python"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PythonSource.comments",
+      "purpose": "Extracts the text of all the # comments in the file.",
+      "needs": [
+       {
+        "text": "The text can be tokenized as Python.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is each comment without its leading #, one per line, in source order; # characters inside strings do not count.",
+        "condition": "result == '\\n'.join(t.string[1:] for t in tokenize.generate_tokens(io.StringIO(self.text).readline) if t.type == tokenize.COMMENT)"
+       }
+      ],
+      "raises": [
+       "tokenize.TokenError: the text ends inside a multi-line string or an open bracket",
+       "SyntaxError: the text cannot be tokenized, for example because of inconsistent indentation"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PythonSource.significant_tokens",
+      "purpose": "Gives the file's meaningful lexical tokens, ignoring comments, line breaks and indentation, for comparing versions independently of layout.",
+      "needs": [
+       {
+        "text": "The text can be tokenized as Python.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Only name (including keyword), operator, number and string tokens are kept; on Python 3.12 and later the quotes and literal text of f-strings are not among them.",
+        "condition": "all(t.type in (tokenize.NAME, tokenize.OP, tokenize.NUMBER, tokenize.STRING) for t in result)"
+       },
+       {
+        "text": "Every token of those four types in the text is included, in source order.",
+        "condition": "[(t.type, t.string, t.start) for t in result] == [(t.type, t.string, t.start) for t in tokenize.generate_tokens(io.StringIO(self.text).readline) if t.type in (tokenize.NAME, tokenize.OP, tokenize.NUMBER, tokenize.STRING)]"
+       }
+      ],
+      "raises": [
+       "tokenize.TokenError: the text ends inside a multi-line string or an open bracket",
+       "SyntaxError: the text cannot be tokenized, for example because of inconsistent indentation"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PythonSource.is_identifier",
+      "purpose": "Tells whether a token is an identifier, that is a name which is not a reserved Python keyword.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly for name tokens that are not hard keywords, so soft keywords such as match or type count as identifiers.",
+        "condition": "result == (token.type == tokenize.NAME and token.string not in keyword.kwlist)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 50.6
+}

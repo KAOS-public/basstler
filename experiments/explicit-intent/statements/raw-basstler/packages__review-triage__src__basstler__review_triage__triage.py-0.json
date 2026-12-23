@@ -1,0 +1,154 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 7904,
+  "duration_api_ms": 7862,
+  "total_cost_usd": 0.0239471,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2765,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1260,
+   "output_tokens_details": {
+    "thinking_tokens": 591
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2765,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1260,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2765,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2765
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"TriageOutcome.mechanical_files\",\"purpose\":\"Lists the files of a triaged pull request that a reviewer can skip because their changes were judged mechanical.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds exactly the verdicts in the outcome's files that are MechanicalFile instances, in their original order.\",\"condition\":\"result == tuple(f for f in self.files if isinstance(f, MechanicalFile))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TriageOutcome.files_needing_review\",\"purpose\":\"Lists the files of a triaged pull request that a reviewer still has to read.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds exactly the verdicts in the outcome's files that are FileNeedingReview instances, in their original order.\",\"condition\":\"result == tuple(f for f in self.files if isinstance(f, FileNeedingReview))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestTriager.triage\",\"purpose\":\"Sorts out which changed files of a pull request need human review, taking renames into account, by giving a verdict on each file.\",\"needs\":[],\"outcomes\":[{\"text\":\"The outcome is for the same pull request as the given changes.\",\"condition\":\"result.pull_request == changes.pull_request\"},{\"text\":\"The outcome's renames combine the decisions of all the triager's rename sources, a later source outranking an earlier one.\",\"condition\":\"result.renames == RenameMap.from_decisions(source.decisions(changes) for source in self.rename_sources)\"},{\"text\":\"There is one verdict per changed file, in the same order, each reached with the combined renames and the triager's judgments.\",\"condition\":\"result.files == tuple(FileTriager(result.renames, self.judgments).triage(change) for change in changes.files)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "TriageOutcome.mechanical_files",
+     "purpose": "Lists the files of a triaged pull request that a reviewer can skip because their changes were judged mechanical.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds exactly the verdicts in the outcome's files that are MechanicalFile instances, in their original order.",
+       "condition": "result == tuple(f for f in self.files if isinstance(f, MechanicalFile))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TriageOutcome.files_needing_review",
+     "purpose": "Lists the files of a triaged pull request that a reviewer still has to read.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds exactly the verdicts in the outcome's files that are FileNeedingReview instances, in their original order.",
+       "condition": "result == tuple(f for f in self.files if isinstance(f, FileNeedingReview))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestTriager.triage",
+     "purpose": "Sorts out which changed files of a pull request need human review, taking renames into account, by giving a verdict on each file.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The outcome is for the same pull request as the given changes.",
+       "condition": "result.pull_request == changes.pull_request"
+      },
+      {
+       "text": "The outcome's renames combine the decisions of all the triager's rename sources, a later source outranking an earlier one.",
+       "condition": "result.renames == RenameMap.from_decisions(source.decisions(changes) for source in self.rename_sources)"
+      },
+      {
+       "text": "There is one verdict per changed file, in the same order, each reached with the combined renames and the triager's judgments.",
+       "condition": "result.files == tuple(FileTriager(result.renames, self.judgments).triage(change) for change in changes.files)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "TriageOutcome.mechanical_files",
+      "purpose": "Lists the files of a triaged pull request that a reviewer can skip because their changes were judged mechanical.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds exactly the verdicts in the outcome's files that are MechanicalFile instances, in their original order.",
+        "condition": "result == tuple(f for f in self.files if isinstance(f, MechanicalFile))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TriageOutcome.files_needing_review",
+      "purpose": "Lists the files of a triaged pull request that a reviewer still has to read.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds exactly the verdicts in the outcome's files that are FileNeedingReview instances, in their original order.",
+        "condition": "result == tuple(f for f in self.files if isinstance(f, FileNeedingReview))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestTriager.triage",
+      "purpose": "Sorts out which changed files of a pull request need human review, taking renames into account, by giving a verdict on each file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The outcome is for the same pull request as the given changes.",
+        "condition": "result.pull_request == changes.pull_request"
+       },
+       {
+        "text": "The outcome's renames combine the decisions of all the triager's rename sources, a later source outranking an earlier one.",
+        "condition": "result.renames == RenameMap.from_decisions(source.decisions(changes) for source in self.rename_sources)"
+       },
+       {
+        "text": "There is one verdict per changed file, in the same order, each reached with the combined renames and the triager's judgments.",
+        "condition": "result.files == tuple(FileTriager(result.renames, self.judgments).triage(change) for change in changes.files)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 8.3
+}

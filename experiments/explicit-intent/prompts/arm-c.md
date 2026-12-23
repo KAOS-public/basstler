@@ -1,0 +1,1 @@
+Search the source with the tools you have. The tool `which_functions` helps you find existing functions: it answers from statements of what every public function is for, what it needs and what is true afterwards. Ask it first.

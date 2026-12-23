@@ -1,0 +1,762 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 37205,
+  "duration_api_ms": 37166,
+  "total_cost_usd": 0.09089309999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6514,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6455,
+   "output_tokens_details": {
+    "thinking_tokens": 2732
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6514,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6455,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 6514,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6514
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"HandoverPullRequestDescription.template\",\"purpose\":\"Gives the file name of the template used to write the description of a plan handover pull request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the name of the handover pull request template file.\",\"condition\":\"result == PlanHandoverLocation.PULL_REQUEST_TEMPLATE.name\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HandoverPullRequestDescription.marker\",\"purpose\":\"Gives the hidden line that identifies a pull request description as a plan handover, for writing or recognising such pull requests.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the plan-handover HTML comment, which does not show in rendered Markdown.\",\"condition\":\"result == '<!-- basstler:plan-handover -->'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HandoverPullRequestDescription.title\",\"purpose\":\"Builds the pull request title for a plan handover, naming the first plan and counting any others.\",\"needs\":[{\"text\":\"The handover holds at least one plan.\",\"condition\":\"len(self.handover.plans_in_saving_order) > 0\"}],\"outcomes\":[{\"text\":\"The title starts with 'Plan handover: ' followed by the identifier of the first plan in saving order.\",\"condition\":\"result.startswith(f'Plan handover: {self.handover.plans_in_saving_order[0].identifier}')\"},{\"text\":\"With one plan the title ends at its identifier; with several it also says how many more plans there are.\",\"condition\":\"result == f'Plan handover: {self.handover.plans_in_saving_order[0].identifier}' + ('' if len(self.handover.plans_in_saving_order) == 1 else f' and {len(self.handover.plans_in_saving_order) - 1} more plans')\"}],\"raises\":[\"ValueError: when the handover holds no plans\"],\"effects\":[]},{\"function\":\"HandoverPullRequestDescription.render\",\"purpose\":\"Writes the Markdown description of a plan handover pull request from its template.\",\"needs\":[],\"outcomes\":[{\"text\":\"The description contains the marker line that lets it be recognised later as a handover.\",\"condition\":\"self.marker in result\"},{\"text\":\"The description links to the handover guide file on the handover branch.\",\"condition\":\"self.handover_branch.repository.file_url(self.handover_branch, (PurePosixPath(PlanHandoverLocation.PULL_REQUEST_DIRECTORY) / PlanHandoverLocation.GUIDE).as_posix()) in result\"},{\"text\":\"When a receiver is given, the description names their GitHub login.\",\"condition\":\"self.receiver_login is None or self.receiver_login in result\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"HandoverOffer.branch_namespace\",\"purpose\":\"Gives the branch name prefix under which all plan handover pull request branches are created.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the fixed handover branch prefix.\",\"condition\":\"result == 'basstler/plan-handover'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HandoverOffer.handover_branch\",\"purpose\":\"Works out which branch on the sender's repository carries the handover of a given set of plans, so that offering the same plans again reuses it.\",\"needs\":[{\"text\":\"The handover holds at least one plan.\",\"condition\":\"len(self.handover.plans_in_saving_order) > 0\"},{\"text\":\"The sender's checkout has the named remote configured.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The branch name is the handover prefix, the first plan's identifier, and an 8-character hash of all the plan identifiers in sorted order.\",\"condition\":\"result.name == f\\\"{self.branch_namespace}/{self.handover.plans_in_saving_order[0].identifier}-{hashlib.sha256(' '.join(sorted(plan.identifier for plan in self.handover.plans)).encode()).hexdigest()[:8]}\\\"\"},{\"text\":\"The branch belongs to the repository that the sender's remote points to.\",\"condition\":\"\"}],\"raises\":[\"IndexError: when the handover holds no plans\"],\"effects\":[\"runs a program\"]},{\"function\":\"HandoverOffer.commit_handover_onto_base\",\"purpose\":\"Creates a git commit that adds the handover's plan files on top of the receiver's current base branch, without pushing it.\",\"needs\":[{\"text\":\"The receiver's repository can be fetched from and has the base branch.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is a new commit whose parent is the freshly fetched head of the receiver's base branch.\",\"condition\":\"\"},{\"text\":\"The commit holds each of the handover's files under the handover pull request directory.\",\"condition\":\"\"},{\"text\":\"The commit message is 'Hand over plans ' followed by the plan identifiers in saving order.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: when the receiver's repository has no base branch or a git command fails\"],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]},{\"function\":\"HandoverOffer.push_and_open_pull_request\",\"purpose\":\"Offers a plan handover to its receiver by pushing it to the sender's remote and opening a draft pull request, or updating the one already open.\",\"needs\":[{\"text\":\"The handover holds at least one plan.\",\"condition\":\"len(self.handover.plans_in_saving_order) > 0\"},{\"text\":\"The sender can push to the named remote, and the receiver's repository has the base branch.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned pull request is on the receiver's repository, the one holding the base branch.\",\"condition\":\"result.repository == self.base.repository\"},{\"text\":\"The handover branch on the sender's remote is force-pushed to a new commit of the handover's files on the base branch.\",\"condition\":\"\"},{\"text\":\"If a matching pull request was already open, only its description is replaced and its number is returned; otherwise a new one is opened.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: when fetching the base branch, committing or pushing fails\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"HandoverPullRequest.fetched_head_reference\",\"purpose\":\"Gives the local git ref where the head of the last-read handover pull request is kept.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a dedicated ref outside the local branches, so ordinary fetches do not move it.\",\"condition\":\"result == 'refs/basstler/plan-handover'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HandoverPullRequest.read_carried_handover\",\"purpose\":\"Fetches a handover pull request and reads the plan handover stored in its files, without importing it.\",\"needs\":[{\"text\":\"The checkout can fetch from the pull request's repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The handover is built from the files under the handover directory at the pull request's head commit, each ending with a newline.\",\"condition\":\"\"},{\"text\":\"The local handover ref is force-updated to the pull request's head.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: when fetching or reading the pull request's head fails\"],\"effects\":[\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"HandoverPullRequest.comment_taken_over_and_close\",\"purpose\":\"Replies to a handover pull request with what was imported and closes it without merging.\",\"needs\":[{\"text\":\"The client is allowed to comment on and close the pull request.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The pull request has the given comment posted on it.\",\"condition\":\"\"},{\"text\":\"After the comment is posted, the pull request is closed unmerged.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"HandoverPullRequests.repository\",\"purpose\":\"Tells which GitHub repository the receiver's handover pull requests are open on, based on a git remote.\",\"needs\":[{\"text\":\"The receiver's checkout has the named remote configured.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the repository that the configured remote points to.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"HandoverPullRequests.list_open_handover_pull_requests\",\"purpose\":\"Lists the open pull requests on the receiver's repository that are plan handovers.\",\"needs\":[],\"outcomes\":[{\"text\":\"The list holds exactly the open pull requests whose description contains the handover marker, and is empty if there are none.\",\"condition\":\"\"},{\"text\":\"All listed pull requests are on the same repository.\",\"condition\":\"[pull_request.repository for pull_request in result] == [pull_request.repository for pull_request in result[:1]] * len(result)\"}],\"raises\":[],\"effects\":[\"runs a program\",\"uses the network\"]},{\"function\":\"HandoverPullRequests.choose_pull_requests_to_take_over\",\"purpose\":\"Selects which open handover pull requests to import: the only one, a requested number, or all of them.\",\"needs\":[],\"outcomes\":[{\"text\":\"At least one pull request is returned, ordered by number with the oldest first.\",\"condition\":\"len(result) >= 1 and [pull_request.number for pull_request in result] == sorted(pull_request.number for pull_request in result)\"},{\"text\":\"Unless every one was asked for, exactly one pull request is returned.\",\"condition\":\"takes_every_one or len(result) == 1\"},{\"text\":\"A requested number selects that pull request, unless every one was asked for, which overrides it.\",\"condition\":\"takes_every_one or requested_number is None or result[0].number == requested_number\"}],\"raises\":[\"HandoverPullRequestNotChosenError: when no handover pull request is open, the requested one is not open, or several are open and neither a number nor all was asked for\"],\"effects\":[\"runs a program\",\"uses the network\"]},{\"function\":\"HandoverPullRequests.import_and_close\",\"purpose\":\"Takes over handed-off plans by importing handover pull requests into the receiver's personal-notes branch, then commenting on and closing them.\",\"needs\":[{\"text\":\"The receiver's checkout and client can fetch, comment on and close the pull requests.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"One taken-over handover is returned per chosen pull request, so exactly one unless every one was asked for.\",\"condition\":\"len(result) >= 1 and (takes_every_one or len(result) == 1)\"},{\"text\":\"Each returned handover has been saved to the notes branch, in order of pull request number.\",\"condition\":\"\"},{\"text\":\"Each imported pull request has been commented on and closed unmerged.\",\"condition\":\"\"}],\"raises\":[\"HandoverPullRequestNotChosenError: when no pull request can be chosen\",\"PlanAlreadyTrackedError: when the notes branch already holds one of the plans; that pull request and later ones stay open, while earlier ones are already imported and closed\",\"GitCommandFailed: when fetching or reading a pull request's head fails\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "HandoverPullRequestDescription.template",
+     "purpose": "Gives the file name of the template used to write the description of a plan handover pull request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the name of the handover pull request template file.",
+       "condition": "result == PlanHandoverLocation.PULL_REQUEST_TEMPLATE.name"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HandoverPullRequestDescription.marker",
+     "purpose": "Gives the hidden line that identifies a pull request description as a plan handover, for writing or recognising such pull requests.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the plan-handover HTML comment, which does not show in rendered Markdown.",
+       "condition": "result == '<!-- basstler:plan-handover -->'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HandoverPullRequestDescription.title",
+     "purpose": "Builds the pull request title for a plan handover, naming the first plan and counting any others.",
+     "needs": [
+      {
+       "text": "The handover holds at least one plan.",
+       "condition": "len(self.handover.plans_in_saving_order) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The title starts with 'Plan handover: ' followed by the identifier of the first plan in saving order.",
+       "condition": "result.startswith(f'Plan handover: {self.handover.plans_in_saving_order[0].identifier}')"
+      },
+      {
+       "text": "With one plan the title ends at its identifier; with several it also says how many more plans there are.",
+       "condition": "result == f'Plan handover: {self.handover.plans_in_saving_order[0].identifier}' + ('' if len(self.handover.plans_in_saving_order) == 1 else f' and {len(self.handover.plans_in_saving_order) - 1} more plans')"
+      }
+     ],
+     "raises": [
+      "ValueError: when the handover holds no plans"
+     ],
+     "effects": []
+    },
+    {
+     "function": "HandoverPullRequestDescription.render",
+     "purpose": "Writes the Markdown description of a plan handover pull request from its template.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The description contains the marker line that lets it be recognised later as a handover.",
+       "condition": "self.marker in result"
+      },
+      {
+       "text": "The description links to the handover guide file on the handover branch.",
+       "condition": "self.handover_branch.repository.file_url(self.handover_branch, (PurePosixPath(PlanHandoverLocation.PULL_REQUEST_DIRECTORY) / PlanHandoverLocation.GUIDE).as_posix()) in result"
+      },
+      {
+       "text": "When a receiver is given, the description names their GitHub login.",
+       "condition": "self.receiver_login is None or self.receiver_login in result"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "HandoverOffer.branch_namespace",
+     "purpose": "Gives the branch name prefix under which all plan handover pull request branches are created.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the fixed handover branch prefix.",
+       "condition": "result == 'basstler/plan-handover'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HandoverOffer.handover_branch",
+     "purpose": "Works out which branch on the sender's repository carries the handover of a given set of plans, so that offering the same plans again reuses it.",
+     "needs": [
+      {
+       "text": "The handover holds at least one plan.",
+       "condition": "len(self.handover.plans_in_saving_order) > 0"
+      },
+      {
+       "text": "The sender's checkout has the named remote configured.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The branch name is the handover prefix, the first plan's identifier, and an 8-character hash of all the plan identifiers in sorted order.",
+       "condition": "result.name == f\"{self.branch_namespace}/{self.handover.plans_in_saving_order[0].identifier}-{hashlib.sha256(' '.join(sorted(plan.identifier for plan in self.handover.plans)).encode()).hexdigest()[:8]}\""
+      },
+      {
+       "text": "The branch belongs to the repository that the sender's remote points to.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "IndexError: when the handover holds no plans"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "HandoverOffer.commit_handover_onto_base",
+     "purpose": "Creates a git commit that adds the handover's plan files on top of the receiver's current base branch, without pushing it.",
+     "needs": [
+      {
+       "text": "The receiver's repository can be fetched from and has the base branch.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a new commit whose parent is the freshly fetched head of the receiver's base branch.",
+       "condition": ""
+      },
+      {
+       "text": "The commit holds each of the handover's files under the handover pull request directory.",
+       "condition": ""
+      },
+      {
+       "text": "The commit message is 'Hand over plans ' followed by the plan identifiers in saving order.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when the receiver's repository has no base branch or a git command fails"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    },
+    {
+     "function": "HandoverOffer.push_and_open_pull_request",
+     "purpose": "Offers a plan handover to its receiver by pushing it to the sender's remote and opening a draft pull request, or updating the one already open.",
+     "needs": [
+      {
+       "text": "The handover holds at least one plan.",
+       "condition": "len(self.handover.plans_in_saving_order) > 0"
+      },
+      {
+       "text": "The sender can push to the named remote, and the receiver's repository has the base branch.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned pull request is on the receiver's repository, the one holding the base branch.",
+       "condition": "result.repository == self.base.repository"
+      },
+      {
+       "text": "The handover branch on the sender's remote is force-pushed to a new commit of the handover's files on the base branch.",
+       "condition": ""
+      },
+      {
+       "text": "If a matching pull request was already open, only its description is replaced and its number is returned; otherwise a new one is opened.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when fetching the base branch, committing or pushing fails"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "HandoverPullRequest.fetched_head_reference",
+     "purpose": "Gives the local git ref where the head of the last-read handover pull request is kept.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a dedicated ref outside the local branches, so ordinary fetches do not move it.",
+       "condition": "result == 'refs/basstler/plan-handover'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HandoverPullRequest.read_carried_handover",
+     "purpose": "Fetches a handover pull request and reads the plan handover stored in its files, without importing it.",
+     "needs": [
+      {
+       "text": "The checkout can fetch from the pull request's repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The handover is built from the files under the handover directory at the pull request's head commit, each ending with a newline.",
+       "condition": ""
+      },
+      {
+       "text": "The local handover ref is force-updated to the pull request's head.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when fetching or reading the pull request's head fails"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "HandoverPullRequest.comment_taken_over_and_close",
+     "purpose": "Replies to a handover pull request with what was imported and closes it without merging.",
+     "needs": [
+      {
+       "text": "The client is allowed to comment on and close the pull request.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The pull request has the given comment posted on it.",
+       "condition": ""
+      },
+      {
+       "text": "After the comment is posted, the pull request is closed unmerged.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "HandoverPullRequests.repository",
+     "purpose": "Tells which GitHub repository the receiver's handover pull requests are open on, based on a git remote.",
+     "needs": [
+      {
+       "text": "The receiver's checkout has the named remote configured.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the repository that the configured remote points to.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "HandoverPullRequests.list_open_handover_pull_requests",
+     "purpose": "Lists the open pull requests on the receiver's repository that are plan handovers.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The list holds exactly the open pull requests whose description contains the handover marker, and is empty if there are none.",
+       "condition": ""
+      },
+      {
+       "text": "All listed pull requests are on the same repository.",
+       "condition": "[pull_request.repository for pull_request in result] == [pull_request.repository for pull_request in result[:1]] * len(result)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "HandoverPullRequests.choose_pull_requests_to_take_over",
+     "purpose": "Selects which open handover pull requests to import: the only one, a requested number, or all of them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "At least one pull request is returned, ordered by number with the oldest first.",
+       "condition": "len(result) >= 1 and [pull_request.number for pull_request in result] == sorted(pull_request.number for pull_request in result)"
+      },
+      {
+       "text": "Unless every one was asked for, exactly one pull request is returned.",
+       "condition": "takes_every_one or len(result) == 1"
+      },
+      {
+       "text": "A requested number selects that pull request, unless every one was asked for, which overrides it.",
+       "condition": "takes_every_one or requested_number is None or result[0].number == requested_number"
+      }
+     ],
+     "raises": [
+      "HandoverPullRequestNotChosenError: when no handover pull request is open, the requested one is not open, or several are open and neither a number nor all was asked for"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "HandoverPullRequests.import_and_close",
+     "purpose": "Takes over handed-off plans by importing handover pull requests into the receiver's personal-notes branch, then commenting on and closing them.",
+     "needs": [
+      {
+       "text": "The receiver's checkout and client can fetch, comment on and close the pull requests.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "One taken-over handover is returned per chosen pull request, so exactly one unless every one was asked for.",
+       "condition": "len(result) >= 1 and (takes_every_one or len(result) == 1)"
+      },
+      {
+       "text": "Each returned handover has been saved to the notes branch, in order of pull request number.",
+       "condition": ""
+      },
+      {
+       "text": "Each imported pull request has been commented on and closed unmerged.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "HandoverPullRequestNotChosenError: when no pull request can be chosen",
+      "PlanAlreadyTrackedError: when the notes branch already holds one of the plans; that pull request and later ones stay open, while earlier ones are already imported and closed",
+      "GitCommandFailed: when fetching or reading a pull request's head fails"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "HandoverPullRequestDescription.template",
+      "purpose": "Gives the file name of the template used to write the description of a plan handover pull request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the name of the handover pull request template file.",
+        "condition": "result == PlanHandoverLocation.PULL_REQUEST_TEMPLATE.name"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HandoverPullRequestDescription.marker",
+      "purpose": "Gives the hidden line that identifies a pull request description as a plan handover, for writing or recognising such pull requests.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the plan-handover HTML comment, which does not show in rendered Markdown.",
+        "condition": "result == '<!-- basstler:plan-handover -->'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HandoverPullRequestDescription.title",
+      "purpose": "Builds the pull request title for a plan handover, naming the first plan and counting any others.",
+      "needs": [
+       {
+        "text": "The handover holds at least one plan.",
+        "condition": "len(self.handover.plans_in_saving_order) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The title starts with 'Plan handover: ' followed by the identifier of the first plan in saving order.",
+        "condition": "result.startswith(f'Plan handover: {self.handover.plans_in_saving_order[0].identifier}')"
+       },
+       {
+        "text": "With one plan the title ends at its identifier; with several it also says how many more plans there are.",
+        "condition": "result == f'Plan handover: {self.handover.plans_in_saving_order[0].identifier}' + ('' if len(self.handover.plans_in_saving_order) == 1 else f' and {len(self.handover.plans_in_saving_order) - 1} more plans')"
+       }
+      ],
+      "raises": [
+       "ValueError: when the handover holds no plans"
+      ],
+      "effects": []
+     },
+     {
+      "function": "HandoverPullRequestDescription.render",
+      "purpose": "Writes the Markdown description of a plan handover pull request from its template.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The description contains the marker line that lets it be recognised later as a handover.",
+        "condition": "self.marker in result"
+       },
+       {
+        "text": "The description links to the handover guide file on the handover branch.",
+        "condition": "self.handover_branch.repository.file_url(self.handover_branch, (PurePosixPath(PlanHandoverLocation.PULL_REQUEST_DIRECTORY) / PlanHandoverLocation.GUIDE).as_posix()) in result"
+       },
+       {
+        "text": "When a receiver is given, the description names their GitHub login.",
+        "condition": "self.receiver_login is None or self.receiver_login in result"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "HandoverOffer.branch_namespace",
+      "purpose": "Gives the branch name prefix under which all plan handover pull request branches are created.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the fixed handover branch prefix.",
+        "condition": "result == 'basstler/plan-handover'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HandoverOffer.handover_branch",
+      "purpose": "Works out which branch on the sender's repository carries the handover of a given set of plans, so that offering the same plans again reuses it.",
+      "needs": [
+       {
+        "text": "The handover holds at least one plan.",
+        "condition": "len(self.handover.plans_in_saving_order) > 0"
+       },
+       {
+        "text": "The sender's checkout has the named remote configured.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The branch name is the handover prefix, the first plan's identifier, and an 8-character hash of all the plan identifiers in sorted order.",
+        "condition": "result.name == f\"{self.branch_namespace}/{self.handover.plans_in_saving_order[0].identifier}-{hashlib.sha256(' '.join(sorted(plan.identifier for plan in self.handover.plans)).encode()).hexdigest()[:8]}\""
+       },
+       {
+        "text": "The branch belongs to the repository that the sender's remote points to.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "IndexError: when the handover holds no plans"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "HandoverOffer.commit_handover_onto_base",
+      "purpose": "Creates a git commit that adds the handover's plan files on top of the receiver's current base branch, without pushing it.",
+      "needs": [
+       {
+        "text": "The receiver's repository can be fetched from and has the base branch.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a new commit whose parent is the freshly fetched head of the receiver's base branch.",
+        "condition": ""
+       },
+       {
+        "text": "The commit holds each of the handover's files under the handover pull request directory.",
+        "condition": ""
+       },
+       {
+        "text": "The commit message is 'Hand over plans ' followed by the plan identifiers in saving order.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when the receiver's repository has no base branch or a git command fails"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     },
+     {
+      "function": "HandoverOffer.push_and_open_pull_request",
+      "purpose": "Offers a plan handover to its receiver by pushing it to the sender's remote and opening a draft pull request, or updating the one already open.",
+      "needs": [
+       {
+        "text": "The handover holds at least one plan.",
+        "condition": "len(self.handover.plans_in_saving_order) > 0"
+       },
+       {
+        "text": "The sender can push to the named remote, and the receiver's repository has the base branch.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned pull request is on the receiver's repository, the one holding the base branch.",
+        "condition": "result.repository == self.base.repository"
+       },
+       {
+        "text": "The handover branch on the sender's remote is force-pushed to a new commit of the handover's files on the base branch.",
+        "condition": ""
+       },
+       {
+        "text": "If a matching pull request was already open, only its description is replaced and its number is returned; otherwise a new one is opened.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when fetching the base branch, committing or pushing fails"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "HandoverPullRequest.fetched_head_reference",
+      "purpose": "Gives the local git ref where the head of the last-read handover pull request is kept.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a dedicated ref outside the local branches, so ordinary fetches do not move it.",
+        "condition": "result == 'refs/basstler/plan-handover'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HandoverPullRequest.read_carried_handover",
+      "purpose": "Fetches a handover pull request and reads the plan handover stored in its files, without importing it.",
+      "needs": [
+       {
+        "text": "The checkout can fetch from the pull request's repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The handover is built from the files under the handover directory at the pull request's head commit, each ending with a newline.",
+        "condition": ""
+       },
+       {
+        "text": "The local handover ref is force-updated to the pull request's head.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when fetching or reading the pull request's head fails"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "HandoverPullRequest.comment_taken_over_and_close",
+      "purpose": "Replies to a handover pull request with what was imported and closes it without merging.",
+      "needs": [
+       {
+        "text": "The client is allowed to comment on and close the pull request.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The pull request has the given comment posted on it.",
+        "condition": ""
+       },
+       {
+        "text": "After the comment is posted, the pull request is closed unmerged.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "HandoverPullRequests.repository",
+      "purpose": "Tells which GitHub repository the receiver's handover pull requests are open on, based on a git remote.",
+      "needs": [
+       {
+        "text": "The receiver's checkout has the named remote configured.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the repository that the configured remote points to.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "HandoverPullRequests.list_open_handover_pull_requests",
+      "purpose": "Lists the open pull requests on the receiver's repository that are plan handovers.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The list holds exactly the open pull requests whose description contains the handover marker, and is empty if there are none.",
+        "condition": ""
+       },
+       {
+        "text": "All listed pull requests are on the same repository.",
+        "condition": "[pull_request.repository for pull_request in result] == [pull_request.repository for pull_request in result[:1]] * len(result)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "HandoverPullRequests.choose_pull_requests_to_take_over",
+      "purpose": "Selects which open handover pull requests to import: the only one, a requested number, or all of them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "At least one pull request is returned, ordered by number with the oldest first.",
+        "condition": "len(result) >= 1 and [pull_request.number for pull_request in result] == sorted(pull_request.number for pull_request in result)"
+       },
+       {
+        "text": "Unless every one was asked for, exactly one pull request is returned.",
+        "condition": "takes_every_one or len(result) == 1"
+       },
+       {
+        "text": "A requested number selects that pull request, unless every one was asked for, which overrides it.",
+        "condition": "takes_every_one or requested_number is None or result[0].number == requested_number"
+       }
+      ],
+      "raises": [
+       "HandoverPullRequestNotChosenError: when no handover pull request is open, the requested one is not open, or several are open and neither a number nor all was asked for"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "HandoverPullRequests.import_and_close",
+      "purpose": "Takes over handed-off plans by importing handover pull requests into the receiver's personal-notes branch, then commenting on and closing them.",
+      "needs": [
+       {
+        "text": "The receiver's checkout and client can fetch, comment on and close the pull requests.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "One taken-over handover is returned per chosen pull request, so exactly one unless every one was asked for.",
+        "condition": "len(result) >= 1 and (takes_every_one or len(result) == 1)"
+       },
+       {
+        "text": "Each returned handover has been saved to the notes branch, in order of pull request number.",
+        "condition": ""
+       },
+       {
+        "text": "Each imported pull request has been commented on and closed unmerged.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "HandoverPullRequestNotChosenError: when no pull request can be chosen",
+       "PlanAlreadyTrackedError: when the notes branch already holds one of the plans; that pull request and later ones stay open, while earlier ones are already imported and closed",
+       "GitCommandFailed: when fetching or reading a pull request's head fails"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 37.7
+}

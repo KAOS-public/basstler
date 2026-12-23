@@ -1,0 +1,298 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 19577,
+  "duration_api_ms": 19532,
+  "total_cost_usd": 0.0515011,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5166,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3055,
+   "output_tokens_details": {
+    "thinking_tokens": 1671
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5166,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3055,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5166,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5166
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PlanRepositoryDiscovery.repositories\",\"purpose\":\"Lists every GitHub repository the viewer can read (their own, collaborations and their organizations') that has plans on its notes branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each repository appears only once, even if more than one listing returned it.\",\"condition\":\"len({str(repository) for repository in result}) == len(result)\"},{\"text\":\"Only repositories whose notes branch holds something at the plans directory are included, with the viewer's own listing first and then each organization's.\",\"condition\":\"\"},{\"text\":\"An organization that refuses the viewer's credential does not stop discovery: it is logged, and only the pages obtained before the refusal count.\",\"condition\":\"\"}],\"raises\":[\"GraphQLErrorsReturned: when GitHub reports errors for the viewer's repository listing or organization listing\"],\"effects\":[\"reads files\",\"uses the network\",\"writes output\"]},{\"function\":\"PlanRepositoryDiscovery.execute\",\"purpose\":\"Sends a GraphQL query to GitHub as the viewer and returns the answer's result, raising if GitHub reports errors.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned dictionary is the result taken from GitHub's response to this request.\",\"condition\":\"\"}],\"raises\":[\"GraphQLErrorsReturned: when GitHub reports errors instead of an answer\"],\"effects\":[\"uses the network\"]},{\"function\":\"PlanRepositoryDiscovery.organization_pages\",\"purpose\":\"Fetches all pages of one GitHub organization's repositories with their plans-directory contents, tolerating a refusal by the organization.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pages are those of the organization named by login, ending before any page GitHub refused.\",\"condition\":\"\"},{\"text\":\"A refusal is logged as a warning that the organization was left out, not raised.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"uses the network\",\"writes output\"]},{\"function\":\"PlanRepositoryDiscovery.repository_listing\",\"purpose\":\"Builds a paged GraphQL listing of repositories, from a query template, that asks what each one holds in the plans directory of the notes branch.\",\"needs\":[{\"text\":\"The template is an existing query file.\",\"condition\":\"Path(template).is_file()\"}],\"outcomes\":[{\"text\":\"The listing uses the template's query and reads each answer with read_page, paging by cursor.\",\"condition\":\"\"},{\"text\":\"The query's plans variable is set to the notes branch joined to the plans directory, along with any given variables, overriding a given value of the same name. Nothing is sent to GitHub yet.\",\"condition\":\"\"}],\"raises\":[\"OSError: when the template file cannot be read\"],\"effects\":[\"reads files\"]},{\"function\":\"RepositorySelection.hub\",\"purpose\":\"Builds the hub configuration for the locally served plan site, saying which repositories it publishes, at which address and from which notes branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The repositories are listed once each: exactly the narrowed_to ones when any are given, otherwise those discovered with plans followed by those of the registry's hub.\",\"condition\":\"len(set(result.repositories)) == len(result.repositories) and (not self.narrowed_to or result.repositories == list(dict.fromkeys(str(repository) for repository in self.narrowed_to)))\"},{\"text\":\"The hub carries the given site address and names the selection's registry, or none when there is no registry.\",\"condition\":\"result.site_url == site_url and result.registry == (str(self.registry) if self.registry is not None else None)\"},{\"text\":\"The notes branch is the registry hub's when there is a registry, and the default personal notes branch otherwise.\",\"condition\":\"self.registry is not None or result.notes_branch == PersonalNotesSetting.BRANCH.default\"}],\"raises\":[\"GraphQLErrorsReturned: when narrowed_to is empty and GitHub reports errors while discovering repositories\"],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PlanRepositoryDiscovery.repositories",
+     "purpose": "Lists every GitHub repository the viewer can read (their own, collaborations and their organizations') that has plans on its notes branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each repository appears only once, even if more than one listing returned it.",
+       "condition": "len({str(repository) for repository in result}) == len(result)"
+      },
+      {
+       "text": "Only repositories whose notes branch holds something at the plans directory are included, with the viewer's own listing first and then each organization's.",
+       "condition": ""
+      },
+      {
+       "text": "An organization that refuses the viewer's credential does not stop discovery: it is logged, and only the pages obtained before the refusal count.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GraphQLErrorsReturned: when GitHub reports errors for the viewer's repository listing or organization listing"
+     ],
+     "effects": [
+      "reads files",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PlanRepositoryDiscovery.execute",
+     "purpose": "Sends a GraphQL query to GitHub as the viewer and returns the answer's result, raising if GitHub reports errors.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned dictionary is the result taken from GitHub's response to this request.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GraphQLErrorsReturned: when GitHub reports errors instead of an answer"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PlanRepositoryDiscovery.organization_pages",
+     "purpose": "Fetches all pages of one GitHub organization's repositories with their plans-directory contents, tolerating a refusal by the organization.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pages are those of the organization named by login, ending before any page GitHub refused.",
+       "condition": ""
+      },
+      {
+       "text": "A refusal is logged as a warning that the organization was left out, not raised.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PlanRepositoryDiscovery.repository_listing",
+     "purpose": "Builds a paged GraphQL listing of repositories, from a query template, that asks what each one holds in the plans directory of the notes branch.",
+     "needs": [
+      {
+       "text": "The template is an existing query file.",
+       "condition": "Path(template).is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The listing uses the template's query and reads each answer with read_page, paging by cursor.",
+       "condition": ""
+      },
+      {
+       "text": "The query's plans variable is set to the notes branch joined to the plans directory, along with any given variables, overriding a given value of the same name. Nothing is sent to GitHub yet.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "OSError: when the template file cannot be read"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "RepositorySelection.hub",
+     "purpose": "Builds the hub configuration for the locally served plan site, saying which repositories it publishes, at which address and from which notes branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The repositories are listed once each: exactly the narrowed_to ones when any are given, otherwise those discovered with plans followed by those of the registry's hub.",
+       "condition": "len(set(result.repositories)) == len(result.repositories) and (not self.narrowed_to or result.repositories == list(dict.fromkeys(str(repository) for repository in self.narrowed_to)))"
+      },
+      {
+       "text": "The hub carries the given site address and names the selection's registry, or none when there is no registry.",
+       "condition": "result.site_url == site_url and result.registry == (str(self.registry) if self.registry is not None else None)"
+      },
+      {
+       "text": "The notes branch is the registry hub's when there is a registry, and the default personal notes branch otherwise.",
+       "condition": "self.registry is not None or result.notes_branch == PersonalNotesSetting.BRANCH.default"
+      }
+     ],
+     "raises": [
+      "GraphQLErrorsReturned: when narrowed_to is empty and GitHub reports errors while discovering repositories"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PlanRepositoryDiscovery.repositories",
+      "purpose": "Lists every GitHub repository the viewer can read (their own, collaborations and their organizations') that has plans on its notes branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each repository appears only once, even if more than one listing returned it.",
+        "condition": "len({str(repository) for repository in result}) == len(result)"
+       },
+       {
+        "text": "Only repositories whose notes branch holds something at the plans directory are included, with the viewer's own listing first and then each organization's.",
+        "condition": ""
+       },
+       {
+        "text": "An organization that refuses the viewer's credential does not stop discovery: it is logged, and only the pages obtained before the refusal count.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GraphQLErrorsReturned: when GitHub reports errors for the viewer's repository listing or organization listing"
+      ],
+      "effects": [
+       "reads files",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PlanRepositoryDiscovery.execute",
+      "purpose": "Sends a GraphQL query to GitHub as the viewer and returns the answer's result, raising if GitHub reports errors.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned dictionary is the result taken from GitHub's response to this request.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GraphQLErrorsReturned: when GitHub reports errors instead of an answer"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PlanRepositoryDiscovery.organization_pages",
+      "purpose": "Fetches all pages of one GitHub organization's repositories with their plans-directory contents, tolerating a refusal by the organization.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pages are those of the organization named by login, ending before any page GitHub refused.",
+        "condition": ""
+       },
+       {
+        "text": "A refusal is logged as a warning that the organization was left out, not raised.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PlanRepositoryDiscovery.repository_listing",
+      "purpose": "Builds a paged GraphQL listing of repositories, from a query template, that asks what each one holds in the plans directory of the notes branch.",
+      "needs": [
+       {
+        "text": "The template is an existing query file.",
+        "condition": "Path(template).is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The listing uses the template's query and reads each answer with read_page, paging by cursor.",
+        "condition": ""
+       },
+       {
+        "text": "The query's plans variable is set to the notes branch joined to the plans directory, along with any given variables, overriding a given value of the same name. Nothing is sent to GitHub yet.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "OSError: when the template file cannot be read"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "RepositorySelection.hub",
+      "purpose": "Builds the hub configuration for the locally served plan site, saying which repositories it publishes, at which address and from which notes branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The repositories are listed once each: exactly the narrowed_to ones when any are given, otherwise those discovered with plans followed by those of the registry's hub.",
+        "condition": "len(set(result.repositories)) == len(result.repositories) and (not self.narrowed_to or result.repositories == list(dict.fromkeys(str(repository) for repository in self.narrowed_to)))"
+       },
+       {
+        "text": "The hub carries the given site address and names the selection's registry, or none when there is no registry.",
+        "condition": "result.site_url == site_url and result.registry == (str(self.registry) if self.registry is not None else None)"
+       },
+       {
+        "text": "The notes branch is the registry hub's when there is a registry, and the default personal notes branch otherwise.",
+        "condition": "self.registry is not None or result.notes_branch == PersonalNotesSetting.BRANCH.default"
+       }
+      ],
+      "raises": [
+       "GraphQLErrorsReturned: when narrowed_to is empty and GitHub reports errors while discovering repositories"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 20.1
+}

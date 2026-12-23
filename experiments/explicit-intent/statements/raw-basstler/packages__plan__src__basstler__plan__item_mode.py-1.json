@@ -1,0 +1,396 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 29637,
+  "duration_api_ms": 29585,
+  "total_cost_usd": 0.0927151,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 10747,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4944,
+   "output_tokens_details": {
+    "thinking_tokens": 2511
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10747,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4944,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 10747,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10747
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"render_settings\",\"purpose\":\"Turns a mapping of each plan-item skill's execution mode into the TOML text of the personal settings file, with an explanatory comment header.\",\"needs\":[{\"text\":\"modes has an entry for every plan-item skill's setting key.\",\"condition\":\"all(skill.setting_key in modes for skill in PlanItemSkill)\"}],\"outcomes\":[{\"text\":\"Parsing the text as TOML gives exactly one entry per skill, holding that skill's mode from modes; any other keys in modes are left out.\",\"condition\":\"tomllib.loads(result) == {skill.setting_key: f'{modes[skill.setting_key]}' for skill in PlanItemSkill}\"},{\"text\":\"The text begins with a comment header that names the committed defaults file the settings are layered over.\",\"condition\":\"result.startswith('#') and f'{PlanPackageLocation.PLAN_ITEM_MODE_DEFAULTS}' in result\"}],\"raises\":[\"KeyError: when modes lacks a skill's setting key\"],\"effects\":[]},{\"function\":\"write_mode\",\"purpose\":\"Saves a chosen execution mode for one or more plan-item skills in the personal settings file and pushes it to the personal-notes branch in a single write.\",\"needs\":[{\"text\":\"project_root is a repository where the personal-notes branch is set up and can be pushed to.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The report lists the named skills once each, in the order first named, with the mode they were pinned to and a success status.\",\"condition\":\"result.skills == tuple(dict.fromkeys(skills)) and result.mode == mode and result.exit_code == PlanItemModeExitCode.SUCCESS\"},{\"text\":\"The personal settings file on the notes branch holds the mode for each named skill. Every other skill keeps the value read from that file, or gets the committed default if none could be read, including when the branch could not be fetched.\",\"condition\":\"\"}],\"raises\":[\"UnknownModeError: when the existing personal file or the committed defaults hold a value that names no mode\",\"MalformedModeSettingsError: when a settings file that has to be read will not parse, or the committed defaults lack a skill\",\"SettingsWriteRefusedError: when the notes writer fails to write or push the file\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"project_root\",\"purpose\":\"Finds the project directory a command should act on: the one Claude Code names in the environment, otherwise the current working directory.\",\"needs\":[],\"outcomes\":[{\"text\":\"When the Claude Code project directory variable is set, the result is that path.\",\"condition\":\"ClaudeCodeVariable.PROJECT_DIRECTORY not in os.environ or result == Path(os.environ[ClaudeCodeVariable.PROJECT_DIRECTORY])\"},{\"text\":\"When the variable is not set, the result is the current working directory.\",\"condition\":\"ClaudeCodeVariable.PROJECT_DIRECTORY in os.environ or result == Path.cwd()\"}],\"raises\":[\"FileNotFoundError: when the current working directory no longer exists, even if the environment variable is set\"],\"effects\":[]},{\"function\":\"resolve\",\"purpose\":\"Command that reports which execution mode (ask, auto or plan) a plan-item skill should use, and whether a one-run override, a personal setting or the committed default decided it.\",\"needs\":[{\"text\":\"requested, if given, names an execution mode.\",\"condition\":\"requested is None or requested in tuple(ExecutionMode)\"}],\"outcomes\":[{\"text\":\"A requested mode overrides every setting and is reported as coming from the invocation argument.\",\"condition\":\"requested is None or (result.skill == skill and result.mode == ExecutionMode(requested) and result.source == ModeSource.INVOCATION_ARGUMENT)\"},{\"text\":\"Without a requested mode, the answer for this skill comes from the personal setting or the committed default.\",\"condition\":\"requested is not None or (result.skill == skill and result.source in (ModeSource.PERSONAL_SETTING, ModeSource.COMMITTED_DEFAULT))\"},{\"text\":\"When the committed default decided, the mode is the shipped default for this skill.\",\"condition\":\"result.source != ModeSource.COMMITTED_DEFAULT or result.mode == committed_defaults()[skill.setting_key]\"}],\"raises\":[\"UnknownModeError: when the requested mode or a configured value names no mode\",\"MalformedModeSettingsError: when no mode is requested and a settings file that has to be read will not parse, or the committed defaults lack a skill\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"pin\",\"purpose\":\"Command that permanently sets the execution mode, given as text, for one or more plan-item skills in the personal settings on the notes branch.\",\"needs\":[{\"text\":\"mode names an execution mode.\",\"condition\":\"mode in tuple(ExecutionMode)\"},{\"text\":\"The current project has a personal-notes branch that is set up and can be pushed to.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The report lists each named skill once, in the order first named, pinned to the mode that the text names.\",\"condition\":\"result.skills == tuple(dict.fromkeys(skills)) and result.mode == ExecutionMode(mode)\"},{\"text\":\"The personal settings file of the project Claude Code names, or else of the current directory, has been pushed with that mode for the named skills.\",\"condition\":\"\"}],\"raises\":[\"UnknownModeError: when mode, or an existing configured value, names no mode\",\"MalformedModeSettingsError: when a settings file that has to be read will not parse, or the committed defaults lack a skill\",\"SettingsWriteRefusedError: when the notes writer fails to write or push the file\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"main\",\"purpose\":\"Command-line entry point that runs the resolve or set command from the process arguments, prints its report or refusal, and returns the exit status.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned status is success or one of the three refusals: unknown mode, malformed settings, or refused settings write.\",\"condition\":\"result in (PlanItemModeExitCode.SUCCESS, PlanItemModeExitCode.UNKNOWN_MODE, PlanItemModeExitCode.MALFORMED_MODE_SETTINGS, PlanItemModeExitCode.SETTINGS_WRITE_REFUSED)\"},{\"text\":\"A command that succeeds with a report logs it as one line of JSON, and a refusal is logged as an error message instead of being raised.\",\"condition\":\"\"}],\"raises\":[\"SystemExit: when the command-line parser rejects the arguments\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "render_settings",
+     "purpose": "Turns a mapping of each plan-item skill's execution mode into the TOML text of the personal settings file, with an explanatory comment header.",
+     "needs": [
+      {
+       "text": "modes has an entry for every plan-item skill's setting key.",
+       "condition": "all(skill.setting_key in modes for skill in PlanItemSkill)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Parsing the text as TOML gives exactly one entry per skill, holding that skill's mode from modes; any other keys in modes are left out.",
+       "condition": "tomllib.loads(result) == {skill.setting_key: f'{modes[skill.setting_key]}' for skill in PlanItemSkill}"
+      },
+      {
+       "text": "The text begins with a comment header that names the committed defaults file the settings are layered over.",
+       "condition": "result.startswith('#') and f'{PlanPackageLocation.PLAN_ITEM_MODE_DEFAULTS}' in result"
+      }
+     ],
+     "raises": [
+      "KeyError: when modes lacks a skill's setting key"
+     ],
+     "effects": []
+    },
+    {
+     "function": "write_mode",
+     "purpose": "Saves a chosen execution mode for one or more plan-item skills in the personal settings file and pushes it to the personal-notes branch in a single write.",
+     "needs": [
+      {
+       "text": "project_root is a repository where the personal-notes branch is set up and can be pushed to.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The report lists the named skills once each, in the order first named, with the mode they were pinned to and a success status.",
+       "condition": "result.skills == tuple(dict.fromkeys(skills)) and result.mode == mode and result.exit_code == PlanItemModeExitCode.SUCCESS"
+      },
+      {
+       "text": "The personal settings file on the notes branch holds the mode for each named skill. Every other skill keeps the value read from that file, or gets the committed default if none could be read, including when the branch could not be fetched.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UnknownModeError: when the existing personal file or the committed defaults hold a value that names no mode",
+      "MalformedModeSettingsError: when a settings file that has to be read will not parse, or the committed defaults lack a skill",
+      "SettingsWriteRefusedError: when the notes writer fails to write or push the file"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "project_root",
+     "purpose": "Finds the project directory a command should act on: the one Claude Code names in the environment, otherwise the current working directory.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When the Claude Code project directory variable is set, the result is that path.",
+       "condition": "ClaudeCodeVariable.PROJECT_DIRECTORY not in os.environ or result == Path(os.environ[ClaudeCodeVariable.PROJECT_DIRECTORY])"
+      },
+      {
+       "text": "When the variable is not set, the result is the current working directory.",
+       "condition": "ClaudeCodeVariable.PROJECT_DIRECTORY in os.environ or result == Path.cwd()"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the current working directory no longer exists, even if the environment variable is set"
+     ],
+     "effects": []
+    },
+    {
+     "function": "resolve",
+     "purpose": "Command that reports which execution mode (ask, auto or plan) a plan-item skill should use, and whether a one-run override, a personal setting or the committed default decided it.",
+     "needs": [
+      {
+       "text": "requested, if given, names an execution mode.",
+       "condition": "requested is None or requested in tuple(ExecutionMode)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A requested mode overrides every setting and is reported as coming from the invocation argument.",
+       "condition": "requested is None or (result.skill == skill and result.mode == ExecutionMode(requested) and result.source == ModeSource.INVOCATION_ARGUMENT)"
+      },
+      {
+       "text": "Without a requested mode, the answer for this skill comes from the personal setting or the committed default.",
+       "condition": "requested is not None or (result.skill == skill and result.source in (ModeSource.PERSONAL_SETTING, ModeSource.COMMITTED_DEFAULT))"
+      },
+      {
+       "text": "When the committed default decided, the mode is the shipped default for this skill.",
+       "condition": "result.source != ModeSource.COMMITTED_DEFAULT or result.mode == committed_defaults()[skill.setting_key]"
+      }
+     ],
+     "raises": [
+      "UnknownModeError: when the requested mode or a configured value names no mode",
+      "MalformedModeSettingsError: when no mode is requested and a settings file that has to be read will not parse, or the committed defaults lack a skill"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "pin",
+     "purpose": "Command that permanently sets the execution mode, given as text, for one or more plan-item skills in the personal settings on the notes branch.",
+     "needs": [
+      {
+       "text": "mode names an execution mode.",
+       "condition": "mode in tuple(ExecutionMode)"
+      },
+      {
+       "text": "The current project has a personal-notes branch that is set up and can be pushed to.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The report lists each named skill once, in the order first named, pinned to the mode that the text names.",
+       "condition": "result.skills == tuple(dict.fromkeys(skills)) and result.mode == ExecutionMode(mode)"
+      },
+      {
+       "text": "The personal settings file of the project Claude Code names, or else of the current directory, has been pushed with that mode for the named skills.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UnknownModeError: when mode, or an existing configured value, names no mode",
+      "MalformedModeSettingsError: when a settings file that has to be read will not parse, or the committed defaults lack a skill",
+      "SettingsWriteRefusedError: when the notes writer fails to write or push the file"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "main",
+     "purpose": "Command-line entry point that runs the resolve or set command from the process arguments, prints its report or refusal, and returns the exit status.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned status is success or one of the three refusals: unknown mode, malformed settings, or refused settings write.",
+       "condition": "result in (PlanItemModeExitCode.SUCCESS, PlanItemModeExitCode.UNKNOWN_MODE, PlanItemModeExitCode.MALFORMED_MODE_SETTINGS, PlanItemModeExitCode.SETTINGS_WRITE_REFUSED)"
+      },
+      {
+       "text": "A command that succeeds with a report logs it as one line of JSON, and a refusal is logged as an error message instead of being raised.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SystemExit: when the command-line parser rejects the arguments"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "render_settings",
+      "purpose": "Turns a mapping of each plan-item skill's execution mode into the TOML text of the personal settings file, with an explanatory comment header.",
+      "needs": [
+       {
+        "text": "modes has an entry for every plan-item skill's setting key.",
+        "condition": "all(skill.setting_key in modes for skill in PlanItemSkill)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Parsing the text as TOML gives exactly one entry per skill, holding that skill's mode from modes; any other keys in modes are left out.",
+        "condition": "tomllib.loads(result) == {skill.setting_key: f'{modes[skill.setting_key]}' for skill in PlanItemSkill}"
+       },
+       {
+        "text": "The text begins with a comment header that names the committed defaults file the settings are layered over.",
+        "condition": "result.startswith('#') and f'{PlanPackageLocation.PLAN_ITEM_MODE_DEFAULTS}' in result"
+       }
+      ],
+      "raises": [
+       "KeyError: when modes lacks a skill's setting key"
+      ],
+      "effects": []
+     },
+     {
+      "function": "write_mode",
+      "purpose": "Saves a chosen execution mode for one or more plan-item skills in the personal settings file and pushes it to the personal-notes branch in a single write.",
+      "needs": [
+       {
+        "text": "project_root is a repository where the personal-notes branch is set up and can be pushed to.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The report lists the named skills once each, in the order first named, with the mode they were pinned to and a success status.",
+        "condition": "result.skills == tuple(dict.fromkeys(skills)) and result.mode == mode and result.exit_code == PlanItemModeExitCode.SUCCESS"
+       },
+       {
+        "text": "The personal settings file on the notes branch holds the mode for each named skill. Every other skill keeps the value read from that file, or gets the committed default if none could be read, including when the branch could not be fetched.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UnknownModeError: when the existing personal file or the committed defaults hold a value that names no mode",
+       "MalformedModeSettingsError: when a settings file that has to be read will not parse, or the committed defaults lack a skill",
+       "SettingsWriteRefusedError: when the notes writer fails to write or push the file"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "project_root",
+      "purpose": "Finds the project directory a command should act on: the one Claude Code names in the environment, otherwise the current working directory.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When the Claude Code project directory variable is set, the result is that path.",
+        "condition": "ClaudeCodeVariable.PROJECT_DIRECTORY not in os.environ or result == Path(os.environ[ClaudeCodeVariable.PROJECT_DIRECTORY])"
+       },
+       {
+        "text": "When the variable is not set, the result is the current working directory.",
+        "condition": "ClaudeCodeVariable.PROJECT_DIRECTORY in os.environ or result == Path.cwd()"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the current working directory no longer exists, even if the environment variable is set"
+      ],
+      "effects": []
+     },
+     {
+      "function": "resolve",
+      "purpose": "Command that reports which execution mode (ask, auto or plan) a plan-item skill should use, and whether a one-run override, a personal setting or the committed default decided it.",
+      "needs": [
+       {
+        "text": "requested, if given, names an execution mode.",
+        "condition": "requested is None or requested in tuple(ExecutionMode)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A requested mode overrides every setting and is reported as coming from the invocation argument.",
+        "condition": "requested is None or (result.skill == skill and result.mode == ExecutionMode(requested) and result.source == ModeSource.INVOCATION_ARGUMENT)"
+       },
+       {
+        "text": "Without a requested mode, the answer for this skill comes from the personal setting or the committed default.",
+        "condition": "requested is not None or (result.skill == skill and result.source in (ModeSource.PERSONAL_SETTING, ModeSource.COMMITTED_DEFAULT))"
+       },
+       {
+        "text": "When the committed default decided, the mode is the shipped default for this skill.",
+        "condition": "result.source != ModeSource.COMMITTED_DEFAULT or result.mode == committed_defaults()[skill.setting_key]"
+       }
+      ],
+      "raises": [
+       "UnknownModeError: when the requested mode or a configured value names no mode",
+       "MalformedModeSettingsError: when no mode is requested and a settings file that has to be read will not parse, or the committed defaults lack a skill"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "pin",
+      "purpose": "Command that permanently sets the execution mode, given as text, for one or more plan-item skills in the personal settings on the notes branch.",
+      "needs": [
+       {
+        "text": "mode names an execution mode.",
+        "condition": "mode in tuple(ExecutionMode)"
+       },
+       {
+        "text": "The current project has a personal-notes branch that is set up and can be pushed to.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The report lists each named skill once, in the order first named, pinned to the mode that the text names.",
+        "condition": "result.skills == tuple(dict.fromkeys(skills)) and result.mode == ExecutionMode(mode)"
+       },
+       {
+        "text": "The personal settings file of the project Claude Code names, or else of the current directory, has been pushed with that mode for the named skills.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UnknownModeError: when mode, or an existing configured value, names no mode",
+       "MalformedModeSettingsError: when a settings file that has to be read will not parse, or the committed defaults lack a skill",
+       "SettingsWriteRefusedError: when the notes writer fails to write or push the file"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "main",
+      "purpose": "Command-line entry point that runs the resolve or set command from the process arguments, prints its report or refusal, and returns the exit status.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned status is success or one of the three refusals: unknown mode, malformed settings, or refused settings write.",
+        "condition": "result in (PlanItemModeExitCode.SUCCESS, PlanItemModeExitCode.UNKNOWN_MODE, PlanItemModeExitCode.MALFORMED_MODE_SETTINGS, PlanItemModeExitCode.SETTINGS_WRITE_REFUSED)"
+       },
+       {
+        "text": "A command that succeeds with a report logs it as one line of JSON, and a refusal is logged as an error message instead of being raised.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SystemExit: when the command-line parser rejects the arguments"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 30.2
+}

@@ -1,0 +1,780 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 44838,
+  "duration_api_ms": 44786,
+  "total_cost_usd": 0.1035531,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7049,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7507,
+   "output_tokens_details": {
+    "thinking_tokens": 3472
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7049,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7507,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7049,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7049
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PullRequestSource.pull_request\",\"purpose\":\"Look up the live state of one referenced pull request, as defined by each concrete source.\",\"needs\":[],\"outcomes\":[{\"text\":\"An implementation returns the pull request's live state, or None if the repository has no such pull request.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestSource.issue_url\",\"purpose\":\"Get the web page address of an issue or pull request by its number, as defined by each concrete source.\",\"needs\":[],\"outcomes\":[{\"text\":\"An implementation returns the web page of that number in the repository, or None if the repository has no such number.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestSource.read_failure_of\",\"purpose\":\"Ask why a repository cannot be read with the current token; by default a source reports no refusal.\",\"needs\":[],\"outcomes\":[{\"text\":\"The default implementation always returns None, whatever the repository.\",\"condition\":\"result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestSource.fork_lineage_of\",\"purpose\":\"Ask which upstream a repository was forked from; by default a source cannot tell.\",\"needs\":[],\"outcomes\":[{\"text\":\"The default implementation always returns None, whatever the repository.\",\"condition\":\"result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestSource.upstream_pull_requests_of\",\"purpose\":\"Find the open upstream pull requests opened from a fork's branches; by default a source finds none.\",\"needs\":[],\"outcomes\":[{\"text\":\"The default implementation always returns an empty mapping.\",\"condition\":\"result == {}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestSource.live_pull_requests_of\",\"purpose\":\"Read the live state of many referenced pull requests at once, grouped by repository, along with unreadable repositories and fork information.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every pull request record returned is filed under the repository and number of one of the requested references.\",\"condition\":\"not hasattr(references, '__len__') or all(any(str(r.repository) == repo and str(r.number) == number for r in references) for repo, records in result.pull_requests_by_repository.items() for number in records)\"},{\"text\":\"A repository reported as unreadable has no pull request records, fork lineage or upstream pull requests in the result.\",\"condition\":\"all(str(repo) not in result.pull_requests_by_repository and str(repo) not in result.fork_lineages and str(repo) not in result.upstream_pull_requests for repo in result.read_failures)\"},{\"text\":\"Upstream pull requests are recorded for exactly the repositories whose fork lineage is recorded.\",\"condition\":\"set(result.fork_lineages) == set(result.upstream_pull_requests)\"}],\"raises\":[\"GitHubCallFailed: when a GitHub-backed source fails a read other than by a tolerated refusal or absence\"],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubPullRequestSource.from_environment\",\"purpose\":\"Create a GitHub pull request source that authenticates with the credential found in the environment.\",\"needs\":[],\"outcomes\":[{\"text\":\"The source uses a REST client and has the three read switches set as given.\",\"condition\":\"isinstance(result, cls) and isinstance(result.client, GitHubRestClient) and (result.reads_check_states, result.reads_mergeable_states, result.reads_upstream_pull_requests) == (reads_check_states, reads_mergeable_states, reads_upstream_pull_requests)\"},{\"text\":\"The source starts with nothing cached.\",\"condition\":\"not result.repository_details and not result.listed_repositories and not result.pull_requests\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubPullRequestSource.client_for\",\"purpose\":\"Get a client for calling one particular repository through this source's GitHub connection.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned repository client is bound to the given repository and shares this source's client.\",\"condition\":\"isinstance(result, GitHubRepository) and repository in vars(result).values() and self.client in vars(result).values()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubPullRequestSource.read_failure_of\",\"purpose\":\"Check whether the token may read a repository, asking GitHub only once and returning the refusal if access is denied.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer for the repository is cached, and the result is the failure held in that cached answer.\",\"condition\":\"repository in self.repository_details and result is self.repository_details[repository].failure\"},{\"text\":\"The result is None for a readable repository, otherwise a not-found or forbidden request failure.\",\"condition\":\"result is None or (isinstance(result, GitHubRequestFailed) and result.status in READ_ACCESS_STATUSES)\"}],\"raises\":[\"GitHubCallFailed: when reading the repository details fails other than by a not-found or forbidden answer\"],\"effects\":[\"uses the network\",\"changes its object\",\"writes output\"]},{\"function\":\"GitHubPullRequestSource.fork_lineage_of\",\"purpose\":\"Find which upstream repository and default branch a GitHub repository was forked from.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the lineage parsed from the repository's cached details, or None if the repository cannot be read.\",\"condition\":\"result == (None if self.repository_details[repository].failure is not None else RepositoryDetailsRead(repository).parse(self.repository_details[repository].body).lineage)\"}],\"raises\":[\"GitHubCallFailed: when reading the repository details fails other than by a not-found or forbidden answer\"],\"effects\":[\"uses the network\",\"changes its object\",\"writes output\"]},{\"function\":\"GitHubPullRequestSource.upstream_pull_requests_of\",\"purpose\":\"Map each branch of a fork to the number of the open pull request opened from it on the upstream repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"When reading upstream pull requests is switched off, the result is empty.\",\"condition\":\"self.reads_upstream_pull_requests or result == {}\"},{\"text\":\"Otherwise the result holds, by branch name, the upstream's open pull requests whose head is in this fork.\",\"condition\":\"\"}],\"raises\":[\"GitHubCallFailed: when listing the upstream's open pull requests fails\"],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubPullRequestSource.pull_request\",\"purpose\":\"Get one pull request's live state from GitHub, including check state, mergeable state and whether its work already landed upstream.\",\"needs\":[],\"outcomes\":[{\"text\":\"A returned record is the one cached for this reference.\",\"condition\":\"result is None or result is self.pull_requests[reference]\"},{\"text\":\"None is returned when the repository cannot be read or has no such pull request.\",\"condition\":\"(result is None) == (reference not in self.pull_requests)\"},{\"text\":\"Unread check and mergeable states are read when their switches are on, and an undetermined upstream landing status is looked up.\",\"condition\":\"\"}],\"raises\":[\"GitHubCallFailed: when a required read from GitHub fails\",\"GitHubRequestFailed: when GitHub refuses to read a single pull request for a reason other than not found\"],\"effects\":[\"uses the network\",\"changes its object\",\"writes output\"]},{\"function\":\"GitHubPullRequestSource.mergeable_state\",\"purpose\":\"Read a single pull request from GitHub to learn whether it has merge conflicts or can be merged.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the mergeable state from reading the pull request on its own, or None if it does not exist or GitHub reports none.\",\"condition\":\"\"}],\"raises\":[\"GitHubRequestFailed: when GitHub refuses the read for a reason other than not found\",\"GitHubCallFailed: when the read fails in another way\"],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubPullRequestSource.landed_upstream\",\"purpose\":\"Tell whether an open pull request on a fork already has all of its commits in the upstream's default branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None unless the pull request is open and has both a head commit and a base.\",\"condition\":\"(record.state is PullRequestState.OPEN and record.head_commit is not None and record.base is not None) or result is None\"},{\"text\":\"A True or False answer is given only for a readable repository that is a fork.\",\"condition\":\"result is None or (self.repository_details[repository].failure is None and RepositoryDetailsRead(repository).parse(self.repository_details[repository].body).lineage is not None)\"},{\"text\":\"True means the upstream default branch contains the head and the head is ahead of its own base; None also results when a needed comparison cannot be read.\",\"condition\":\"\"}],\"raises\":[\"GitHubCallFailed: when reading the repository details fails other than by a refused access\"],\"effects\":[\"uses the network\",\"changes its object\",\"writes output\"]},{\"function\":\"GitHubPullRequestSource.comparison\",\"purpose\":\"Compare a commit against a base branch or commit on GitHub, returning None with a warning if the comparison cannot be read.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is GitHub's comparison of head against base in the repository, or None if the read failed.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\",\"writes output\"]},{\"function\":\"GitHubPullRequestSource.listed_or_read\",\"purpose\":\"Get a pull request's basic state from the cached repository listing, reading it individually if the listing missed it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the cached record for the reference, or None if there is none.\",\"condition\":\"result is self.pull_requests.get(reference)\"},{\"text\":\"A readable repository has had its pull requests listed.\",\"condition\":\"self.repository_details[reference.repository].failure is not None or reference.repository in self.listed_repositories\"}],\"raises\":[\"GitHubCallFailed: when reading the repository details or listing its pull requests fails\",\"GitHubRequestFailed: when GitHub refuses to read the single pull request for a reason other than not found\"],\"effects\":[\"uses the network\",\"changes its object\",\"writes output\"]},{\"function\":\"GitHubPullRequestSource.issue_url\",\"purpose\":\"Get the GitHub web page address of an issue or pull request from its repository and number.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None if the repository cannot be read.\",\"condition\":\"self.repository_details[repository].failure is None or result is None\"},{\"text\":\"A returned address ends with the requested number.\",\"condition\":\"result is None or result.endswith(f'/{number}')\"}],\"raises\":[\"GitHubCallFailed: when a read fails other than by a tolerated refusal or absence\",\"GitHubRequestFailed: when GitHub refuses to read the issue for a reason other than not found\"],\"effects\":[\"uses the network\",\"changes its object\",\"writes output\"]},{\"function\":\"GitHubPullRequestSource.list_pull_requests_of\",\"purpose\":\"Bulk load all of a repository's pull requests into the cache, only the first time it is asked.\",\"needs\":[],\"outcomes\":[{\"text\":\"The repository is marked as listed.\",\"condition\":\"repository in self.listed_repositories\"},{\"text\":\"On the first call, every pull request in the listing is cached under its reference; later calls read nothing.\",\"condition\":\"\"}],\"raises\":[\"GitHubCallFailed: when listing the repository's pull requests fails\"],\"effects\":[\"uses the network\",\"changes its object\"]},{\"function\":\"GitHubPullRequestSource.read_if_present\",\"purpose\":\"GET a GitHub REST path, returning None instead of raising when the resource does not exist.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the response to the path, or None if GitHub answered not found.\",\"condition\":\"\"}],\"raises\":[\"GitHubRequestFailed: when GitHub refuses the read for a reason other than not found\",\"GitHubCallFailed: when the read fails in another way\"],\"effects\":[\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PullRequestSource.pull_request",
+     "purpose": "Look up the live state of one referenced pull request, as defined by each concrete source.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An implementation returns the pull request's live state, or None if the repository has no such pull request.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestSource.issue_url",
+     "purpose": "Get the web page address of an issue or pull request by its number, as defined by each concrete source.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An implementation returns the web page of that number in the repository, or None if the repository has no such number.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestSource.read_failure_of",
+     "purpose": "Ask why a repository cannot be read with the current token; by default a source reports no refusal.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The default implementation always returns None, whatever the repository.",
+       "condition": "result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestSource.fork_lineage_of",
+     "purpose": "Ask which upstream a repository was forked from; by default a source cannot tell.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The default implementation always returns None, whatever the repository.",
+       "condition": "result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestSource.upstream_pull_requests_of",
+     "purpose": "Find the open upstream pull requests opened from a fork's branches; by default a source finds none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The default implementation always returns an empty mapping.",
+       "condition": "result == {}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestSource.live_pull_requests_of",
+     "purpose": "Read the live state of many referenced pull requests at once, grouped by repository, along with unreadable repositories and fork information.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every pull request record returned is filed under the repository and number of one of the requested references.",
+       "condition": "not hasattr(references, '__len__') or all(any(str(r.repository) == repo and str(r.number) == number for r in references) for repo, records in result.pull_requests_by_repository.items() for number in records)"
+      },
+      {
+       "text": "A repository reported as unreadable has no pull request records, fork lineage or upstream pull requests in the result.",
+       "condition": "all(str(repo) not in result.pull_requests_by_repository and str(repo) not in result.fork_lineages and str(repo) not in result.upstream_pull_requests for repo in result.read_failures)"
+      },
+      {
+       "text": "Upstream pull requests are recorded for exactly the repositories whose fork lineage is recorded.",
+       "condition": "set(result.fork_lineages) == set(result.upstream_pull_requests)"
+      }
+     ],
+     "raises": [
+      "GitHubCallFailed: when a GitHub-backed source fails a read other than by a tolerated refusal or absence"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubPullRequestSource.from_environment",
+     "purpose": "Create a GitHub pull request source that authenticates with the credential found in the environment.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The source uses a REST client and has the three read switches set as given.",
+       "condition": "isinstance(result, cls) and isinstance(result.client, GitHubRestClient) and (result.reads_check_states, result.reads_mergeable_states, result.reads_upstream_pull_requests) == (reads_check_states, reads_mergeable_states, reads_upstream_pull_requests)"
+      },
+      {
+       "text": "The source starts with nothing cached.",
+       "condition": "not result.repository_details and not result.listed_repositories and not result.pull_requests"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubPullRequestSource.client_for",
+     "purpose": "Get a client for calling one particular repository through this source's GitHub connection.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned repository client is bound to the given repository and shares this source's client.",
+       "condition": "isinstance(result, GitHubRepository) and repository in vars(result).values() and self.client in vars(result).values()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubPullRequestSource.read_failure_of",
+     "purpose": "Check whether the token may read a repository, asking GitHub only once and returning the refusal if access is denied.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer for the repository is cached, and the result is the failure held in that cached answer.",
+       "condition": "repository in self.repository_details and result is self.repository_details[repository].failure"
+      },
+      {
+       "text": "The result is None for a readable repository, otherwise a not-found or forbidden request failure.",
+       "condition": "result is None or (isinstance(result, GitHubRequestFailed) and result.status in READ_ACCESS_STATUSES)"
+      }
+     ],
+     "raises": [
+      "GitHubCallFailed: when reading the repository details fails other than by a not-found or forbidden answer"
+     ],
+     "effects": [
+      "uses the network",
+      "changes its object",
+      "writes output"
+     ]
+    },
+    {
+     "function": "GitHubPullRequestSource.fork_lineage_of",
+     "purpose": "Find which upstream repository and default branch a GitHub repository was forked from.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the lineage parsed from the repository's cached details, or None if the repository cannot be read.",
+       "condition": "result == (None if self.repository_details[repository].failure is not None else RepositoryDetailsRead(repository).parse(self.repository_details[repository].body).lineage)"
+      }
+     ],
+     "raises": [
+      "GitHubCallFailed: when reading the repository details fails other than by a not-found or forbidden answer"
+     ],
+     "effects": [
+      "uses the network",
+      "changes its object",
+      "writes output"
+     ]
+    },
+    {
+     "function": "GitHubPullRequestSource.upstream_pull_requests_of",
+     "purpose": "Map each branch of a fork to the number of the open pull request opened from it on the upstream repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When reading upstream pull requests is switched off, the result is empty.",
+       "condition": "self.reads_upstream_pull_requests or result == {}"
+      },
+      {
+       "text": "Otherwise the result holds, by branch name, the upstream's open pull requests whose head is in this fork.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitHubCallFailed: when listing the upstream's open pull requests fails"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubPullRequestSource.pull_request",
+     "purpose": "Get one pull request's live state from GitHub, including check state, mergeable state and whether its work already landed upstream.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A returned record is the one cached for this reference.",
+       "condition": "result is None or result is self.pull_requests[reference]"
+      },
+      {
+       "text": "None is returned when the repository cannot be read or has no such pull request.",
+       "condition": "(result is None) == (reference not in self.pull_requests)"
+      },
+      {
+       "text": "Unread check and mergeable states are read when their switches are on, and an undetermined upstream landing status is looked up.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitHubCallFailed: when a required read from GitHub fails",
+      "GitHubRequestFailed: when GitHub refuses to read a single pull request for a reason other than not found"
+     ],
+     "effects": [
+      "uses the network",
+      "changes its object",
+      "writes output"
+     ]
+    },
+    {
+     "function": "GitHubPullRequestSource.mergeable_state",
+     "purpose": "Read a single pull request from GitHub to learn whether it has merge conflicts or can be merged.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the mergeable state from reading the pull request on its own, or None if it does not exist or GitHub reports none.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitHubRequestFailed: when GitHub refuses the read for a reason other than not found",
+      "GitHubCallFailed: when the read fails in another way"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubPullRequestSource.landed_upstream",
+     "purpose": "Tell whether an open pull request on a fork already has all of its commits in the upstream's default branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None unless the pull request is open and has both a head commit and a base.",
+       "condition": "(record.state is PullRequestState.OPEN and record.head_commit is not None and record.base is not None) or result is None"
+      },
+      {
+       "text": "A True or False answer is given only for a readable repository that is a fork.",
+       "condition": "result is None or (self.repository_details[repository].failure is None and RepositoryDetailsRead(repository).parse(self.repository_details[repository].body).lineage is not None)"
+      },
+      {
+       "text": "True means the upstream default branch contains the head and the head is ahead of its own base; None also results when a needed comparison cannot be read.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitHubCallFailed: when reading the repository details fails other than by a refused access"
+     ],
+     "effects": [
+      "uses the network",
+      "changes its object",
+      "writes output"
+     ]
+    },
+    {
+     "function": "GitHubPullRequestSource.comparison",
+     "purpose": "Compare a commit against a base branch or commit on GitHub, returning None with a warning if the comparison cannot be read.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is GitHub's comparison of head against base in the repository, or None if the read failed.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "GitHubPullRequestSource.listed_or_read",
+     "purpose": "Get a pull request's basic state from the cached repository listing, reading it individually if the listing missed it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the cached record for the reference, or None if there is none.",
+       "condition": "result is self.pull_requests.get(reference)"
+      },
+      {
+       "text": "A readable repository has had its pull requests listed.",
+       "condition": "self.repository_details[reference.repository].failure is not None or reference.repository in self.listed_repositories"
+      }
+     ],
+     "raises": [
+      "GitHubCallFailed: when reading the repository details or listing its pull requests fails",
+      "GitHubRequestFailed: when GitHub refuses to read the single pull request for a reason other than not found"
+     ],
+     "effects": [
+      "uses the network",
+      "changes its object",
+      "writes output"
+     ]
+    },
+    {
+     "function": "GitHubPullRequestSource.issue_url",
+     "purpose": "Get the GitHub web page address of an issue or pull request from its repository and number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None if the repository cannot be read.",
+       "condition": "self.repository_details[repository].failure is None or result is None"
+      },
+      {
+       "text": "A returned address ends with the requested number.",
+       "condition": "result is None or result.endswith(f'/{number}')"
+      }
+     ],
+     "raises": [
+      "GitHubCallFailed: when a read fails other than by a tolerated refusal or absence",
+      "GitHubRequestFailed: when GitHub refuses to read the issue for a reason other than not found"
+     ],
+     "effects": [
+      "uses the network",
+      "changes its object",
+      "writes output"
+     ]
+    },
+    {
+     "function": "GitHubPullRequestSource.list_pull_requests_of",
+     "purpose": "Bulk load all of a repository's pull requests into the cache, only the first time it is asked.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The repository is marked as listed.",
+       "condition": "repository in self.listed_repositories"
+      },
+      {
+       "text": "On the first call, every pull request in the listing is cached under its reference; later calls read nothing.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitHubCallFailed: when listing the repository's pull requests fails"
+     ],
+     "effects": [
+      "uses the network",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "GitHubPullRequestSource.read_if_present",
+     "purpose": "GET a GitHub REST path, returning None instead of raising when the resource does not exist.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the response to the path, or None if GitHub answered not found.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitHubRequestFailed: when GitHub refuses the read for a reason other than not found",
+      "GitHubCallFailed: when the read fails in another way"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PullRequestSource.pull_request",
+      "purpose": "Look up the live state of one referenced pull request, as defined by each concrete source.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An implementation returns the pull request's live state, or None if the repository has no such pull request.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestSource.issue_url",
+      "purpose": "Get the web page address of an issue or pull request by its number, as defined by each concrete source.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An implementation returns the web page of that number in the repository, or None if the repository has no such number.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestSource.read_failure_of",
+      "purpose": "Ask why a repository cannot be read with the current token; by default a source reports no refusal.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The default implementation always returns None, whatever the repository.",
+        "condition": "result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestSource.fork_lineage_of",
+      "purpose": "Ask which upstream a repository was forked from; by default a source cannot tell.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The default implementation always returns None, whatever the repository.",
+        "condition": "result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestSource.upstream_pull_requests_of",
+      "purpose": "Find the open upstream pull requests opened from a fork's branches; by default a source finds none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The default implementation always returns an empty mapping.",
+        "condition": "result == {}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestSource.live_pull_requests_of",
+      "purpose": "Read the live state of many referenced pull requests at once, grouped by repository, along with unreadable repositories and fork information.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every pull request record returned is filed under the repository and number of one of the requested references.",
+        "condition": "not hasattr(references, '__len__') or all(any(str(r.repository) == repo and str(r.number) == number for r in references) for repo, records in result.pull_requests_by_repository.items() for number in records)"
+       },
+       {
+        "text": "A repository reported as unreadable has no pull request records, fork lineage or upstream pull requests in the result.",
+        "condition": "all(str(repo) not in result.pull_requests_by_repository and str(repo) not in result.fork_lineages and str(repo) not in result.upstream_pull_requests for repo in result.read_failures)"
+       },
+       {
+        "text": "Upstream pull requests are recorded for exactly the repositories whose fork lineage is recorded.",
+        "condition": "set(result.fork_lineages) == set(result.upstream_pull_requests)"
+       }
+      ],
+      "raises": [
+       "GitHubCallFailed: when a GitHub-backed source fails a read other than by a tolerated refusal or absence"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubPullRequestSource.from_environment",
+      "purpose": "Create a GitHub pull request source that authenticates with the credential found in the environment.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The source uses a REST client and has the three read switches set as given.",
+        "condition": "isinstance(result, cls) and isinstance(result.client, GitHubRestClient) and (result.reads_check_states, result.reads_mergeable_states, result.reads_upstream_pull_requests) == (reads_check_states, reads_mergeable_states, reads_upstream_pull_requests)"
+       },
+       {
+        "text": "The source starts with nothing cached.",
+        "condition": "not result.repository_details and not result.listed_repositories and not result.pull_requests"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubPullRequestSource.client_for",
+      "purpose": "Get a client for calling one particular repository through this source's GitHub connection.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned repository client is bound to the given repository and shares this source's client.",
+        "condition": "isinstance(result, GitHubRepository) and repository in vars(result).values() and self.client in vars(result).values()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubPullRequestSource.read_failure_of",
+      "purpose": "Check whether the token may read a repository, asking GitHub only once and returning the refusal if access is denied.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer for the repository is cached, and the result is the failure held in that cached answer.",
+        "condition": "repository in self.repository_details and result is self.repository_details[repository].failure"
+       },
+       {
+        "text": "The result is None for a readable repository, otherwise a not-found or forbidden request failure.",
+        "condition": "result is None or (isinstance(result, GitHubRequestFailed) and result.status in READ_ACCESS_STATUSES)"
+       }
+      ],
+      "raises": [
+       "GitHubCallFailed: when reading the repository details fails other than by a not-found or forbidden answer"
+      ],
+      "effects": [
+       "uses the network",
+       "changes its object",
+       "writes output"
+      ]
+     },
+     {
+      "function": "GitHubPullRequestSource.fork_lineage_of",
+      "purpose": "Find which upstream repository and default branch a GitHub repository was forked from.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the lineage parsed from the repository's cached details, or None if the repository cannot be read.",
+        "condition": "result == (None if self.repository_details[repository].failure is not None else RepositoryDetailsRead(repository).parse(self.repository_details[repository].body).lineage)"
+       }
+      ],
+      "raises": [
+       "GitHubCallFailed: when reading the repository details fails other than by a not-found or forbidden answer"
+      ],
+      "effects": [
+       "uses the network",
+       "changes its object",
+       "writes output"
+      ]
+     },
+     {
+      "function": "GitHubPullRequestSource.upstream_pull_requests_of",
+      "purpose": "Map each branch of a fork to the number of the open pull request opened from it on the upstream repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When reading upstream pull requests is switched off, the result is empty.",
+        "condition": "self.reads_upstream_pull_requests or result == {}"
+       },
+       {
+        "text": "Otherwise the result holds, by branch name, the upstream's open pull requests whose head is in this fork.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitHubCallFailed: when listing the upstream's open pull requests fails"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubPullRequestSource.pull_request",
+      "purpose": "Get one pull request's live state from GitHub, including check state, mergeable state and whether its work already landed upstream.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A returned record is the one cached for this reference.",
+        "condition": "result is None or result is self.pull_requests[reference]"
+       },
+       {
+        "text": "None is returned when the repository cannot be read or has no such pull request.",
+        "condition": "(result is None) == (reference not in self.pull_requests)"
+       },
+       {
+        "text": "Unread check and mergeable states are read when their switches are on, and an undetermined upstream landing status is looked up.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitHubCallFailed: when a required read from GitHub fails",
+       "GitHubRequestFailed: when GitHub refuses to read a single pull request for a reason other than not found"
+      ],
+      "effects": [
+       "uses the network",
+       "changes its object",
+       "writes output"
+      ]
+     },
+     {
+      "function": "GitHubPullRequestSource.mergeable_state",
+      "purpose": "Read a single pull request from GitHub to learn whether it has merge conflicts or can be merged.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the mergeable state from reading the pull request on its own, or None if it does not exist or GitHub reports none.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitHubRequestFailed: when GitHub refuses the read for a reason other than not found",
+       "GitHubCallFailed: when the read fails in another way"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubPullRequestSource.landed_upstream",
+      "purpose": "Tell whether an open pull request on a fork already has all of its commits in the upstream's default branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None unless the pull request is open and has both a head commit and a base.",
+        "condition": "(record.state is PullRequestState.OPEN and record.head_commit is not None and record.base is not None) or result is None"
+       },
+       {
+        "text": "A True or False answer is given only for a readable repository that is a fork.",
+        "condition": "result is None or (self.repository_details[repository].failure is None and RepositoryDetailsRead(repository).parse(self.repository_details[repository].body).lineage is not None)"
+       },
+       {
+        "text": "True means the upstream default branch contains the head and the head is ahead of its own base; None also results when a needed comparison cannot be read.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitHubCallFailed: when reading the repository details fails other than by a refused access"
+      ],
+      "effects": [
+       "uses the network",
+       "changes its object",
+       "writes output"
+      ]
+     },
+     {
+      "function": "GitHubPullRequestSource.comparison",
+      "purpose": "Compare a commit against a base branch or commit on GitHub, returning None with a warning if the comparison cannot be read.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is GitHub's comparison of head against base in the repository, or None if the read failed.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "GitHubPullRequestSource.listed_or_read",
+      "purpose": "Get a pull request's basic state from the cached repository listing, reading it individually if the listing missed it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the cached record for the reference, or None if there is none.",
+        "condition": "result is self.pull_requests.get(reference)"
+       },
+       {
+        "text": "A readable repository has had its pull requests listed.",
+        "condition": "self.repository_details[reference.repository].failure is not None or reference.repository in self.listed_repositories"
+       }
+      ],
+      "raises": [
+       "GitHubCallFailed: when reading the repository details or listing its pull requests fails",
+       "GitHubRequestFailed: when GitHub refuses to read the single pull request for a reason other than not found"
+      ],
+      "effects": [
+       "uses the network",
+       "changes its object",
+       "writes output"
+      ]
+     },
+     {
+      "function": "GitHubPullRequestSource.issue_url",
+      "purpose": "Get the GitHub web page address of an issue or pull request from its repository and number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None if the repository cannot be read.",
+        "condition": "self.repository_details[repository].failure is None or result is None"
+       },
+       {
+        "text": "A returned address ends with the requested number.",
+        "condition": "result is None or result.endswith(f'/{number}')"
+       }
+      ],
+      "raises": [
+       "GitHubCallFailed: when a read fails other than by a tolerated refusal or absence",
+       "GitHubRequestFailed: when GitHub refuses to read the issue for a reason other than not found"
+      ],
+      "effects": [
+       "uses the network",
+       "changes its object",
+       "writes output"
+      ]
+     },
+     {
+      "function": "GitHubPullRequestSource.list_pull_requests_of",
+      "purpose": "Bulk load all of a repository's pull requests into the cache, only the first time it is asked.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The repository is marked as listed.",
+        "condition": "repository in self.listed_repositories"
+       },
+       {
+        "text": "On the first call, every pull request in the listing is cached under its reference; later calls read nothing.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitHubCallFailed: when listing the repository's pull requests fails"
+      ],
+      "effects": [
+       "uses the network",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "GitHubPullRequestSource.read_if_present",
+      "purpose": "GET a GitHub REST path, returning None instead of raising when the resource does not exist.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the response to the path, or None if GitHub answered not found.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitHubRequestFailed: when GitHub refuses the read for a reason other than not found",
+       "GitHubCallFailed: when the read fails in another way"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 45.3
+}

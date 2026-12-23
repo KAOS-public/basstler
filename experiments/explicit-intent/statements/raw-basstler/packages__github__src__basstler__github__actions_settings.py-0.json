@@ -1,0 +1,342 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15565,
+  "duration_api_ms": 15509,
+  "total_cost_usd": 0.0399551,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3397,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2608,
+   "output_tokens_details": {
+    "thinking_tokens": 1055
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3397,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2608,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3397,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3397
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ActionsPermissionsRead.path\",\"purpose\":\"Gives the GitHub REST path to request to find out whether a repository has Actions turned on.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the repository's Actions permissions path.\",\"condition\":\"result == self.repository.actions_permissions_path\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionsEnabling.method\",\"purpose\":\"Gives the HTTP verb used to turn GitHub Actions on for a repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The method is PUT.\",\"condition\":\"result == HttpMethod.PUT\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionsEnabling.path\",\"purpose\":\"Gives the GitHub REST path to write to in order to turn Actions on for a repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the repository's Actions permissions path, the same one used to read the setting.\",\"condition\":\"result == self.repository.actions_permissions_path\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionsEnabling.manual_step\",\"purpose\":\"Gives the instruction for a user to allow Actions on a repository by hand, as the manual counterpart of the API write.\",\"needs\":[],\"outcomes\":[{\"text\":\"The step is an AllowActions step for this repository, marked as knowing that Actions are off.\",\"condition\":\"result == AllowActions(self.repository, known_off=True)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WorkflowRead.path\",\"purpose\":\"Gives the GitHub REST path to request to find out whether one workflow of a repository is enabled or disabled.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the repository's resource path for this workflow file.\",\"condition\":\"result == self.repository.workflow_resource_path(self.workflow_path)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WorkflowEnabling.method\",\"purpose\":\"Gives the HTTP verb used to enable one GitHub Actions workflow.\",\"needs\":[],\"outcomes\":[{\"text\":\"The method is PUT.\",\"condition\":\"result == HttpMethod.PUT\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WorkflowEnabling.path\",\"purpose\":\"Gives the GitHub REST path to write to in order to enable one disabled workflow, such as one in a fork.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is this workflow's resource path followed by /enable.\",\"condition\":\"result == f\\\"{self.repository.workflow_resource_path(self.workflow_path)}/enable\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WorkflowEnabling.manual_step\",\"purpose\":\"Gives the instruction for a user to enable one workflow by hand, as the manual counterpart of the API write.\",\"needs\":[],\"outcomes\":[{\"text\":\"The step is an EnableWorkflow step for this repository and this workflow file.\",\"condition\":\"result == EnableWorkflow(self.repository, self.workflow_path)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionsSecretRead.path\",\"purpose\":\"Gives the GitHub REST path to request to check whether a repository stores a particular Actions secret, without retrieving its value.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the one the secret itself gives for this repository.\",\"condition\":\"result == self.secret.path_on(self.repository)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionsSecretRead.parse\",\"purpose\":\"Turns GitHub's response body about a stored Actions secret into typed metadata naming the secret, using the same secret kind as the one being read.\",\"needs\":[{\"text\":\"The body is an object with a \\\"name\\\" entry naming the secret.\",\"condition\":\"isinstance(body, dict) and 'name' in body\"}],\"outcomes\":[{\"text\":\"The result is stored-secret metadata whose secret is of the same type as the secret being read.\",\"condition\":\"isinstance(result, StoredSecretMetadata) and isinstance(result.secret, type(self.secret))\"},{\"text\":\"The secret in the result is the body's \\\"name\\\" validated as that secret type.\",\"condition\":\"result.secret == TypeAdapter(type(self.secret)).validate_python(body['name'])\"}],\"raises\":[\"pydantic.ValidationError: when the body does not validate as metadata for this kind of secret, for example when the name is missing or not valid for it\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ActionsPermissionsRead.path",
+     "purpose": "Gives the GitHub REST path to request to find out whether a repository has Actions turned on.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the repository's Actions permissions path.",
+       "condition": "result == self.repository.actions_permissions_path"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionsEnabling.method",
+     "purpose": "Gives the HTTP verb used to turn GitHub Actions on for a repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The method is PUT.",
+       "condition": "result == HttpMethod.PUT"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionsEnabling.path",
+     "purpose": "Gives the GitHub REST path to write to in order to turn Actions on for a repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the repository's Actions permissions path, the same one used to read the setting.",
+       "condition": "result == self.repository.actions_permissions_path"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionsEnabling.manual_step",
+     "purpose": "Gives the instruction for a user to allow Actions on a repository by hand, as the manual counterpart of the API write.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The step is an AllowActions step for this repository, marked as knowing that Actions are off.",
+       "condition": "result == AllowActions(self.repository, known_off=True)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WorkflowRead.path",
+     "purpose": "Gives the GitHub REST path to request to find out whether one workflow of a repository is enabled or disabled.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the repository's resource path for this workflow file.",
+       "condition": "result == self.repository.workflow_resource_path(self.workflow_path)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WorkflowEnabling.method",
+     "purpose": "Gives the HTTP verb used to enable one GitHub Actions workflow.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The method is PUT.",
+       "condition": "result == HttpMethod.PUT"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WorkflowEnabling.path",
+     "purpose": "Gives the GitHub REST path to write to in order to enable one disabled workflow, such as one in a fork.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is this workflow's resource path followed by /enable.",
+       "condition": "result == f\"{self.repository.workflow_resource_path(self.workflow_path)}/enable\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WorkflowEnabling.manual_step",
+     "purpose": "Gives the instruction for a user to enable one workflow by hand, as the manual counterpart of the API write.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The step is an EnableWorkflow step for this repository and this workflow file.",
+       "condition": "result == EnableWorkflow(self.repository, self.workflow_path)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionsSecretRead.path",
+     "purpose": "Gives the GitHub REST path to request to check whether a repository stores a particular Actions secret, without retrieving its value.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the one the secret itself gives for this repository.",
+       "condition": "result == self.secret.path_on(self.repository)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionsSecretRead.parse",
+     "purpose": "Turns GitHub's response body about a stored Actions secret into typed metadata naming the secret, using the same secret kind as the one being read.",
+     "needs": [
+      {
+       "text": "The body is an object with a \"name\" entry naming the secret.",
+       "condition": "isinstance(body, dict) and 'name' in body"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is stored-secret metadata whose secret is of the same type as the secret being read.",
+       "condition": "isinstance(result, StoredSecretMetadata) and isinstance(result.secret, type(self.secret))"
+      },
+      {
+       "text": "The secret in the result is the body's \"name\" validated as that secret type.",
+       "condition": "result.secret == TypeAdapter(type(self.secret)).validate_python(body['name'])"
+      }
+     ],
+     "raises": [
+      "pydantic.ValidationError: when the body does not validate as metadata for this kind of secret, for example when the name is missing or not valid for it"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ActionsPermissionsRead.path",
+      "purpose": "Gives the GitHub REST path to request to find out whether a repository has Actions turned on.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the repository's Actions permissions path.",
+        "condition": "result == self.repository.actions_permissions_path"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionsEnabling.method",
+      "purpose": "Gives the HTTP verb used to turn GitHub Actions on for a repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The method is PUT.",
+        "condition": "result == HttpMethod.PUT"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionsEnabling.path",
+      "purpose": "Gives the GitHub REST path to write to in order to turn Actions on for a repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the repository's Actions permissions path, the same one used to read the setting.",
+        "condition": "result == self.repository.actions_permissions_path"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionsEnabling.manual_step",
+      "purpose": "Gives the instruction for a user to allow Actions on a repository by hand, as the manual counterpart of the API write.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The step is an AllowActions step for this repository, marked as knowing that Actions are off.",
+        "condition": "result == AllowActions(self.repository, known_off=True)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WorkflowRead.path",
+      "purpose": "Gives the GitHub REST path to request to find out whether one workflow of a repository is enabled or disabled.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the repository's resource path for this workflow file.",
+        "condition": "result == self.repository.workflow_resource_path(self.workflow_path)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WorkflowEnabling.method",
+      "purpose": "Gives the HTTP verb used to enable one GitHub Actions workflow.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The method is PUT.",
+        "condition": "result == HttpMethod.PUT"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WorkflowEnabling.path",
+      "purpose": "Gives the GitHub REST path to write to in order to enable one disabled workflow, such as one in a fork.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is this workflow's resource path followed by /enable.",
+        "condition": "result == f\"{self.repository.workflow_resource_path(self.workflow_path)}/enable\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WorkflowEnabling.manual_step",
+      "purpose": "Gives the instruction for a user to enable one workflow by hand, as the manual counterpart of the API write.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The step is an EnableWorkflow step for this repository and this workflow file.",
+        "condition": "result == EnableWorkflow(self.repository, self.workflow_path)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionsSecretRead.path",
+      "purpose": "Gives the GitHub REST path to request to check whether a repository stores a particular Actions secret, without retrieving its value.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the one the secret itself gives for this repository.",
+        "condition": "result == self.secret.path_on(self.repository)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionsSecretRead.parse",
+      "purpose": "Turns GitHub's response body about a stored Actions secret into typed metadata naming the secret, using the same secret kind as the one being read.",
+      "needs": [
+       {
+        "text": "The body is an object with a \"name\" entry naming the secret.",
+        "condition": "isinstance(body, dict) and 'name' in body"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is stored-secret metadata whose secret is of the same type as the secret being read.",
+        "condition": "isinstance(result, StoredSecretMetadata) and isinstance(result.secret, type(self.secret))"
+       },
+       {
+        "text": "The secret in the result is the body's \"name\" validated as that secret type.",
+        "condition": "result.secret == TypeAdapter(type(self.secret)).validate_python(body['name'])"
+       }
+      ],
+      "raises": [
+       "pydantic.ValidationError: when the body does not validate as metadata for this kind of secret, for example when the name is missing or not valid for it"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 16.1
+}

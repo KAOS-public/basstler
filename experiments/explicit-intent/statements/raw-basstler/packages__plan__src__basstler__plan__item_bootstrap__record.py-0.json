@@ -1,0 +1,252 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 13487,
+  "duration_api_ms": 13447,
+  "total_cost_usd": 0.038139099999999995,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3658,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2322,
+   "output_tokens_details": {
+    "thinking_tokens": 879
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3658,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2322,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3658,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3658
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ItemRecordRequest.recommended_model_value\",\"purpose\":\"Gives the manifest key and value to write for the item's suggested AI model, or nothing if no model was chosen.\",\"needs\":[],\"outcomes\":[{\"text\":\"With no recommended model, the result is an empty mapping; otherwise it maps only the recommended-model manifest key to that model's value.\",\"condition\":\"result == ({} if self.recommended_model is None else {ManifestKey.RECOMMENDED_MODEL: self.recommended_model.value})\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ItemRecordRequest.render_new_item\",\"purpose\":\"Produces the text block for a brand-new item entry in a plan manifest, indented to match that manifest, without saving it.\",\"needs\":[{\"text\":\"The request has a title, a track and a recommended model.\",\"condition\":\"bool(self.title and self.track and self.recommended_model)\"}],\"outcomes\":[{\"text\":\"The block opens with the item's identifier line, rendered with the given indentation.\",\"condition\":\"result.startswith(ManifestKey.IDENTIFIER.render(self.item_identifier, opening_the_item=True, indentation=indentation))\"},{\"text\":\"After the identifier come the title, an empty branch, the track, an empty dependency list, the status and the recommended model, in that order.\",\"condition\":\"result == ManifestKey.IDENTIFIER.render(self.item_identifier, opening_the_item=True, indentation=indentation) + ''.join(key.render(value, indentation=indentation) for key, value in ((ManifestKey.TITLE, self.title), (ManifestKey.BRANCH, None), (ManifestKey.TRACK, self.track), (ManifestKey.DEPENDS_ON, ()), (ManifestKey.STATUS, self.status.value), (ManifestKey.RECOMMENDED_MODEL, self.recommended_model.value)))\"},{\"text\":\"The block ends with a newline.\",\"condition\":\"result.endswith('\\\\n')\"}],\"raises\":[\"IncompleteNewItemError: when the title, track or recommended model is missing or empty\"],\"effects\":[]},{\"function\":\"ItemRecordRequest.roadmap_after\",\"purpose\":\"Returns the roadmap text with this request's standing rule added as a new bullet at the end, without saving it.\",\"needs\":[],\"outcomes\":[{\"text\":\"With no roadmap entry, the roadmap text is returned unchanged.\",\"condition\":\"self.roadmap_entry is not None or result == roadmap_text\"},{\"text\":\"With a roadmap entry, the result is the roadmap without its trailing newlines, followed by one '- ' bullet holding the entry with its whitespace collapsed to single spaces, and a final newline.\",\"condition\":\"self.roadmap_entry is None or result == roadmap_text.rstrip('\\\\n') + '\\\\n- ' + ' '.join(self.roadmap_entry.split()) + '\\\\n'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ItemRecordRequest.record\",\"purpose\":\"Creates an item in a plan or updates its status and recommended model, adds any standing rule to the roadmap, and pushes both.\",\"needs\":[{\"text\":\"The plan has a manifest on the notes branch of the repository at project_root.\",\"condition\":\"\"},{\"text\":\"If the plan does not track the item yet, the request has a title, a track and a recommended model.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The report names the same plan and item as the request.\",\"condition\":\"result.plan_identifier == self.plan_identifier and result.item_identifier == self.item_identifier\"},{\"text\":\"A previously untracked item is added as a new entry and reported as created; an existing item has its status, and its recommended model if one is given, updated and is reported as not created.\",\"condition\":\"\"},{\"text\":\"The manifest and the roadmap, with any roadmap entry appended, are saved and pushed.\",\"condition\":\"\"}],\"raises\":[\"UnknownPlanError: when the plan has no manifest on the notes branch\",\"IncompleteNewItemError: when a new item lacks a title, track or recommended model\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ItemRecordRequest.recommended_model_value",
+     "purpose": "Gives the manifest key and value to write for the item's suggested AI model, or nothing if no model was chosen.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "With no recommended model, the result is an empty mapping; otherwise it maps only the recommended-model manifest key to that model's value.",
+       "condition": "result == ({} if self.recommended_model is None else {ManifestKey.RECOMMENDED_MODEL: self.recommended_model.value})"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ItemRecordRequest.render_new_item",
+     "purpose": "Produces the text block for a brand-new item entry in a plan manifest, indented to match that manifest, without saving it.",
+     "needs": [
+      {
+       "text": "The request has a title, a track and a recommended model.",
+       "condition": "bool(self.title and self.track and self.recommended_model)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The block opens with the item's identifier line, rendered with the given indentation.",
+       "condition": "result.startswith(ManifestKey.IDENTIFIER.render(self.item_identifier, opening_the_item=True, indentation=indentation))"
+      },
+      {
+       "text": "After the identifier come the title, an empty branch, the track, an empty dependency list, the status and the recommended model, in that order.",
+       "condition": "result == ManifestKey.IDENTIFIER.render(self.item_identifier, opening_the_item=True, indentation=indentation) + ''.join(key.render(value, indentation=indentation) for key, value in ((ManifestKey.TITLE, self.title), (ManifestKey.BRANCH, None), (ManifestKey.TRACK, self.track), (ManifestKey.DEPENDS_ON, ()), (ManifestKey.STATUS, self.status.value), (ManifestKey.RECOMMENDED_MODEL, self.recommended_model.value)))"
+      },
+      {
+       "text": "The block ends with a newline.",
+       "condition": "result.endswith('\\n')"
+      }
+     ],
+     "raises": [
+      "IncompleteNewItemError: when the title, track or recommended model is missing or empty"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ItemRecordRequest.roadmap_after",
+     "purpose": "Returns the roadmap text with this request's standing rule added as a new bullet at the end, without saving it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "With no roadmap entry, the roadmap text is returned unchanged.",
+       "condition": "self.roadmap_entry is not None or result == roadmap_text"
+      },
+      {
+       "text": "With a roadmap entry, the result is the roadmap without its trailing newlines, followed by one '- ' bullet holding the entry with its whitespace collapsed to single spaces, and a final newline.",
+       "condition": "self.roadmap_entry is None or result == roadmap_text.rstrip('\\n') + '\\n- ' + ' '.join(self.roadmap_entry.split()) + '\\n'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ItemRecordRequest.record",
+     "purpose": "Creates an item in a plan or updates its status and recommended model, adds any standing rule to the roadmap, and pushes both.",
+     "needs": [
+      {
+       "text": "The plan has a manifest on the notes branch of the repository at project_root.",
+       "condition": ""
+      },
+      {
+       "text": "If the plan does not track the item yet, the request has a title, a track and a recommended model.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The report names the same plan and item as the request.",
+       "condition": "result.plan_identifier == self.plan_identifier and result.item_identifier == self.item_identifier"
+      },
+      {
+       "text": "A previously untracked item is added as a new entry and reported as created; an existing item has its status, and its recommended model if one is given, updated and is reported as not created.",
+       "condition": ""
+      },
+      {
+       "text": "The manifest and the roadmap, with any roadmap entry appended, are saved and pushed.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UnknownPlanError: when the plan has no manifest on the notes branch",
+      "IncompleteNewItemError: when a new item lacks a title, track or recommended model"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ItemRecordRequest.recommended_model_value",
+      "purpose": "Gives the manifest key and value to write for the item's suggested AI model, or nothing if no model was chosen.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "With no recommended model, the result is an empty mapping; otherwise it maps only the recommended-model manifest key to that model's value.",
+        "condition": "result == ({} if self.recommended_model is None else {ManifestKey.RECOMMENDED_MODEL: self.recommended_model.value})"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ItemRecordRequest.render_new_item",
+      "purpose": "Produces the text block for a brand-new item entry in a plan manifest, indented to match that manifest, without saving it.",
+      "needs": [
+       {
+        "text": "The request has a title, a track and a recommended model.",
+        "condition": "bool(self.title and self.track and self.recommended_model)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The block opens with the item's identifier line, rendered with the given indentation.",
+        "condition": "result.startswith(ManifestKey.IDENTIFIER.render(self.item_identifier, opening_the_item=True, indentation=indentation))"
+       },
+       {
+        "text": "After the identifier come the title, an empty branch, the track, an empty dependency list, the status and the recommended model, in that order.",
+        "condition": "result == ManifestKey.IDENTIFIER.render(self.item_identifier, opening_the_item=True, indentation=indentation) + ''.join(key.render(value, indentation=indentation) for key, value in ((ManifestKey.TITLE, self.title), (ManifestKey.BRANCH, None), (ManifestKey.TRACK, self.track), (ManifestKey.DEPENDS_ON, ()), (ManifestKey.STATUS, self.status.value), (ManifestKey.RECOMMENDED_MODEL, self.recommended_model.value)))"
+       },
+       {
+        "text": "The block ends with a newline.",
+        "condition": "result.endswith('\\n')"
+       }
+      ],
+      "raises": [
+       "IncompleteNewItemError: when the title, track or recommended model is missing or empty"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ItemRecordRequest.roadmap_after",
+      "purpose": "Returns the roadmap text with this request's standing rule added as a new bullet at the end, without saving it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "With no roadmap entry, the roadmap text is returned unchanged.",
+        "condition": "self.roadmap_entry is not None or result == roadmap_text"
+       },
+       {
+        "text": "With a roadmap entry, the result is the roadmap without its trailing newlines, followed by one '- ' bullet holding the entry with its whitespace collapsed to single spaces, and a final newline.",
+        "condition": "self.roadmap_entry is None or result == roadmap_text.rstrip('\\n') + '\\n- ' + ' '.join(self.roadmap_entry.split()) + '\\n'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ItemRecordRequest.record",
+      "purpose": "Creates an item in a plan or updates its status and recommended model, adds any standing rule to the roadmap, and pushes both.",
+      "needs": [
+       {
+        "text": "The plan has a manifest on the notes branch of the repository at project_root.",
+        "condition": ""
+       },
+       {
+        "text": "If the plan does not track the item yet, the request has a title, a track and a recommended model.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The report names the same plan and item as the request.",
+        "condition": "result.plan_identifier == self.plan_identifier and result.item_identifier == self.item_identifier"
+       },
+       {
+        "text": "A previously untracked item is added as a new entry and reported as created; an existing item has its status, and its recommended model if one is given, updated and is reported as not created.",
+        "condition": ""
+       },
+       {
+        "text": "The manifest and the roadmap, with any roadmap entry appended, are saved and pushed.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UnknownPlanError: when the plan has no manifest on the notes branch",
+       "IncompleteNewItemError: when a new item lacks a title, track or recommended model"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 14.0
+}

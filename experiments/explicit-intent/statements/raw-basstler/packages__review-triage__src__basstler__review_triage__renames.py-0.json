@@ -1,0 +1,322 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 24565,
+  "duration_api_ms": 24511,
+  "total_cost_usd": 0.055231100000000005,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3456,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4112,
+   "output_tokens_details": {
+    "thinking_tokens": 2200
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3456,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4112,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3456,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3456
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RenameMap.from_decisions\",\"purpose\":\"Merges the accept and reject decisions of several rename sources into one final set of renames, with later sources overriding earlier ones.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each old identifier maps to the last rename accepted for it, unless a later decision rejected that identifier. A rejection does not cancel an acceptance made in the same decision. This can only be checked afterwards if the decisions can be iterated again.\",\"condition\":\"iter(decisions) is decisions or {r.old: r for r in result.renames} == {r.old: r for i, d in enumerate(decisions) for r in d.accepted if not any(r.old in later.rejected for later in list(decisions)[i + 1:])}\"},{\"text\":\"The renames are ordered by old identifier, with at most one for each.\",\"condition\":\"[r.old for r in result.renames] == sorted({r.old for r in result.renames})\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RenameMap.replacements\",\"purpose\":\"Gives a lookup table from each old identifier to its new name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The table maps the old identifier of every rename to its new identifier and has no other entries.\",\"condition\":\"result == {r.old: r.new for r in self.renames}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RenameMap.word_pattern\",\"purpose\":\"Gives a compiled regular expression that finds any of the to-be-renamed identifiers as a whole word in text.\",\"needs\":[{\"text\":\"Every old identifier begins and ends with a word character, so that word boundaries can delimit it.\",\"condition\":\"all(re.match(r'\\\\w', r.old) and re.search(r'\\\\w\\\\Z', r.old) for r in self.renames)\"}],\"outcomes\":[{\"text\":\"The result is None exactly when there are no renames.\",\"condition\":\"(result is None) == (not self.renames)\"},{\"text\":\"The pattern fully matches every old identifier.\",\"condition\":\"result is None or all(result.fullmatch(r.old) for r in self.renames)\"},{\"text\":\"The pattern does not match an old identifier inside a longer word, such as one followed by an underscore.\",\"condition\":\"result is None or all(r.old + '_' in {x.old for x in self.renames} or not result.match(r.old + '_') for r in self.renames)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RenameMap.renamed_identifier\",\"purpose\":\"Applies the renames to a name or a dotted module or attribute path, replacing each renamed component.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each dot-separated component that is exactly an old identifier is replaced by its new one, once and without chaining, and every other component is kept.\",\"condition\":\"result == DOTTED_NAME_SEPARATOR.join(self.replacements.get(c, c) for c in identifier.split(DOTTED_NAME_SEPARATOR))\"},{\"text\":\"A name or path with no renamed component is returned unchanged.\",\"condition\":\"any(c in {r.old for r in self.renames} for c in identifier.split(DOTTED_NAME_SEPARATOR)) or result == identifier\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RenameMap.renamed_prose\",\"purpose\":\"Applies the renames to free text such as a docstring or comment, replacing old identifiers only where they appear as whole words.\",\"needs\":[{\"text\":\"Every old identifier begins and ends with a word character, so that word boundaries can delimit it.\",\"condition\":\"all(re.match(r'\\\\w', r.old) and re.search(r'\\\\w\\\\Z', r.old) for r in self.renames)\"}],\"outcomes\":[{\"text\":\"Every whole-word occurrence of an old identifier is replaced by its new one in a single pass, so replacements do not chain, and the rest of the text is kept.\",\"condition\":\"result == (re.sub(r'\\\\b(?:' + '|'.join(map(re.escape, sorted(self.replacements, key=len, reverse=True))) + r')\\\\b', lambda m: self.replacements[m.group()], text) if self.renames else text)\"},{\"text\":\"Text containing no old identifier as a whole word is returned unchanged.\",\"condition\":\"any(re.search(r'\\\\b' + re.escape(r.old) + r'\\\\b', text) for r in self.renames) or result == text\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RenameCandidates.add\",\"purpose\":\"Records one observed substitution of an identifier by another, as evidence for a possible rename.\",\"needs\":[],\"outcomes\":[{\"text\":\"The new identifier is recorded among the replacements seen for the old one.\",\"condition\":\"new in self.replacements[old]\"},{\"text\":\"If the old identifier has now been seen with more than one replacement, it is no longer reported as a consistent rename.\",\"condition\":\"len(self.replacements[old]) == 1 or old not in self.consistent()\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"RenameCandidates.consistent\",\"purpose\":\"Gets the candidate renames that are unambiguous, meaning the old identifier was always replaced by the same new one.\",\"needs\":[],\"outcomes\":[{\"text\":\"Exactly the old identifiers seen with a single replacement are included.\",\"condition\":\"set(result) == {old for old, news in self.replacements.items() if len(news) == 1}\"},{\"text\":\"Each included old identifier maps to the one replacement seen for it.\",\"condition\":\"all(self.replacements[old] == {new} for old, new in result.items())\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RenameMap.from_decisions",
+     "purpose": "Merges the accept and reject decisions of several rename sources into one final set of renames, with later sources overriding earlier ones.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each old identifier maps to the last rename accepted for it, unless a later decision rejected that identifier. A rejection does not cancel an acceptance made in the same decision. This can only be checked afterwards if the decisions can be iterated again.",
+       "condition": "iter(decisions) is decisions or {r.old: r for r in result.renames} == {r.old: r for i, d in enumerate(decisions) for r in d.accepted if not any(r.old in later.rejected for later in list(decisions)[i + 1:])}"
+      },
+      {
+       "text": "The renames are ordered by old identifier, with at most one for each.",
+       "condition": "[r.old for r in result.renames] == sorted({r.old for r in result.renames})"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RenameMap.replacements",
+     "purpose": "Gives a lookup table from each old identifier to its new name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The table maps the old identifier of every rename to its new identifier and has no other entries.",
+       "condition": "result == {r.old: r.new for r in self.renames}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RenameMap.word_pattern",
+     "purpose": "Gives a compiled regular expression that finds any of the to-be-renamed identifiers as a whole word in text.",
+     "needs": [
+      {
+       "text": "Every old identifier begins and ends with a word character, so that word boundaries can delimit it.",
+       "condition": "all(re.match(r'\\w', r.old) and re.search(r'\\w\\Z', r.old) for r in self.renames)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when there are no renames.",
+       "condition": "(result is None) == (not self.renames)"
+      },
+      {
+       "text": "The pattern fully matches every old identifier.",
+       "condition": "result is None or all(result.fullmatch(r.old) for r in self.renames)"
+      },
+      {
+       "text": "The pattern does not match an old identifier inside a longer word, such as one followed by an underscore.",
+       "condition": "result is None or all(r.old + '_' in {x.old for x in self.renames} or not result.match(r.old + '_') for r in self.renames)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RenameMap.renamed_identifier",
+     "purpose": "Applies the renames to a name or a dotted module or attribute path, replacing each renamed component.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each dot-separated component that is exactly an old identifier is replaced by its new one, once and without chaining, and every other component is kept.",
+       "condition": "result == DOTTED_NAME_SEPARATOR.join(self.replacements.get(c, c) for c in identifier.split(DOTTED_NAME_SEPARATOR))"
+      },
+      {
+       "text": "A name or path with no renamed component is returned unchanged.",
+       "condition": "any(c in {r.old for r in self.renames} for c in identifier.split(DOTTED_NAME_SEPARATOR)) or result == identifier"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RenameMap.renamed_prose",
+     "purpose": "Applies the renames to free text such as a docstring or comment, replacing old identifiers only where they appear as whole words.",
+     "needs": [
+      {
+       "text": "Every old identifier begins and ends with a word character, so that word boundaries can delimit it.",
+       "condition": "all(re.match(r'\\w', r.old) and re.search(r'\\w\\Z', r.old) for r in self.renames)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every whole-word occurrence of an old identifier is replaced by its new one in a single pass, so replacements do not chain, and the rest of the text is kept.",
+       "condition": "result == (re.sub(r'\\b(?:' + '|'.join(map(re.escape, sorted(self.replacements, key=len, reverse=True))) + r')\\b', lambda m: self.replacements[m.group()], text) if self.renames else text)"
+      },
+      {
+       "text": "Text containing no old identifier as a whole word is returned unchanged.",
+       "condition": "any(re.search(r'\\b' + re.escape(r.old) + r'\\b', text) for r in self.renames) or result == text"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RenameCandidates.add",
+     "purpose": "Records one observed substitution of an identifier by another, as evidence for a possible rename.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The new identifier is recorded among the replacements seen for the old one.",
+       "condition": "new in self.replacements[old]"
+      },
+      {
+       "text": "If the old identifier has now been seen with more than one replacement, it is no longer reported as a consistent rename.",
+       "condition": "len(self.replacements[old]) == 1 or old not in self.consistent()"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "RenameCandidates.consistent",
+     "purpose": "Gets the candidate renames that are unambiguous, meaning the old identifier was always replaced by the same new one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Exactly the old identifiers seen with a single replacement are included.",
+       "condition": "set(result) == {old for old, news in self.replacements.items() if len(news) == 1}"
+      },
+      {
+       "text": "Each included old identifier maps to the one replacement seen for it.",
+       "condition": "all(self.replacements[old] == {new} for old, new in result.items())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RenameMap.from_decisions",
+      "purpose": "Merges the accept and reject decisions of several rename sources into one final set of renames, with later sources overriding earlier ones.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each old identifier maps to the last rename accepted for it, unless a later decision rejected that identifier. A rejection does not cancel an acceptance made in the same decision. This can only be checked afterwards if the decisions can be iterated again.",
+        "condition": "iter(decisions) is decisions or {r.old: r for r in result.renames} == {r.old: r for i, d in enumerate(decisions) for r in d.accepted if not any(r.old in later.rejected for later in list(decisions)[i + 1:])}"
+       },
+       {
+        "text": "The renames are ordered by old identifier, with at most one for each.",
+        "condition": "[r.old for r in result.renames] == sorted({r.old for r in result.renames})"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RenameMap.replacements",
+      "purpose": "Gives a lookup table from each old identifier to its new name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The table maps the old identifier of every rename to its new identifier and has no other entries.",
+        "condition": "result == {r.old: r.new for r in self.renames}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RenameMap.word_pattern",
+      "purpose": "Gives a compiled regular expression that finds any of the to-be-renamed identifiers as a whole word in text.",
+      "needs": [
+       {
+        "text": "Every old identifier begins and ends with a word character, so that word boundaries can delimit it.",
+        "condition": "all(re.match(r'\\w', r.old) and re.search(r'\\w\\Z', r.old) for r in self.renames)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when there are no renames.",
+        "condition": "(result is None) == (not self.renames)"
+       },
+       {
+        "text": "The pattern fully matches every old identifier.",
+        "condition": "result is None or all(result.fullmatch(r.old) for r in self.renames)"
+       },
+       {
+        "text": "The pattern does not match an old identifier inside a longer word, such as one followed by an underscore.",
+        "condition": "result is None or all(r.old + '_' in {x.old for x in self.renames} or not result.match(r.old + '_') for r in self.renames)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RenameMap.renamed_identifier",
+      "purpose": "Applies the renames to a name or a dotted module or attribute path, replacing each renamed component.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each dot-separated component that is exactly an old identifier is replaced by its new one, once and without chaining, and every other component is kept.",
+        "condition": "result == DOTTED_NAME_SEPARATOR.join(self.replacements.get(c, c) for c in identifier.split(DOTTED_NAME_SEPARATOR))"
+       },
+       {
+        "text": "A name or path with no renamed component is returned unchanged.",
+        "condition": "any(c in {r.old for r in self.renames} for c in identifier.split(DOTTED_NAME_SEPARATOR)) or result == identifier"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RenameMap.renamed_prose",
+      "purpose": "Applies the renames to free text such as a docstring or comment, replacing old identifiers only where they appear as whole words.",
+      "needs": [
+       {
+        "text": "Every old identifier begins and ends with a word character, so that word boundaries can delimit it.",
+        "condition": "all(re.match(r'\\w', r.old) and re.search(r'\\w\\Z', r.old) for r in self.renames)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every whole-word occurrence of an old identifier is replaced by its new one in a single pass, so replacements do not chain, and the rest of the text is kept.",
+        "condition": "result == (re.sub(r'\\b(?:' + '|'.join(map(re.escape, sorted(self.replacements, key=len, reverse=True))) + r')\\b', lambda m: self.replacements[m.group()], text) if self.renames else text)"
+       },
+       {
+        "text": "Text containing no old identifier as a whole word is returned unchanged.",
+        "condition": "any(re.search(r'\\b' + re.escape(r.old) + r'\\b', text) for r in self.renames) or result == text"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RenameCandidates.add",
+      "purpose": "Records one observed substitution of an identifier by another, as evidence for a possible rename.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The new identifier is recorded among the replacements seen for the old one.",
+        "condition": "new in self.replacements[old]"
+       },
+       {
+        "text": "If the old identifier has now been seen with more than one replacement, it is no longer reported as a consistent rename.",
+        "condition": "len(self.replacements[old]) == 1 or old not in self.consistent()"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "RenameCandidates.consistent",
+      "purpose": "Gets the candidate renames that are unambiguous, meaning the old identifier was always replaced by the same new one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Exactly the old identifiers seen with a single replacement are included.",
+        "condition": "set(result) == {old for old, news in self.replacements.items() if len(news) == 1}"
+       },
+       {
+        "text": "Each included old identifier maps to the one replacement seen for it.",
+        "condition": "all(self.replacements[old] == {new} for old, new in result.items())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 25.1
+}

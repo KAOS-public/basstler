@@ -1,0 +1,156 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 9413,
+  "duration_api_ms": 9367,
+  "total_cost_usd": 0.025417099999999998,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3035,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1299,
+   "output_tokens_details": {
+    "thinking_tokens": 748
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3035,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1299,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3035,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3035
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RestPullRequest.head_reference\",\"purpose\":\"Gives the git ref under which the base repository keeps a pull request's head commit, so that commit can be fetched by the pull request's number.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is refs/pull/<number>/head, built from this pull request's number and not from its head branch name or commit.\",\"condition\":\"result == f\\\"refs/pull/{self.number}/head\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestChangesReader.read\",\"purpose\":\"Loads a GitHub pull request by repository and number, together with every file it changes as read by git in a local checkout, fetching the commits first if the checkout lacks them.\",\"needs\":[{\"text\":\"A pull request with this number is opened on the given repository, and the GitHub reader can read it.\",\"condition\":\"\"},{\"text\":\"The git runner works in a checkout where the pull request's commits are already present or can be fetched from the repository's clone URL.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned pull request is the one with the requested number, as GitHub's REST API describes it.\",\"condition\":\"result.pull_request.number == number\"},{\"text\":\"The commit range runs from the merge base of the base and head commits to the head commit, not from the current tip of the base branch.\",\"condition\":\"\"},{\"text\":\"The files are the file versions that git reads across that commit range, using the given checkout.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\",\"runs a program\",\"reads files\",\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RestPullRequest.head_reference",
+     "purpose": "Gives the git ref under which the base repository keeps a pull request's head commit, so that commit can be fetched by the pull request's number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is refs/pull/<number>/head, built from this pull request's number and not from its head branch name or commit.",
+       "condition": "result == f\"refs/pull/{self.number}/head\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestChangesReader.read",
+     "purpose": "Loads a GitHub pull request by repository and number, together with every file it changes as read by git in a local checkout, fetching the commits first if the checkout lacks them.",
+     "needs": [
+      {
+       "text": "A pull request with this number is opened on the given repository, and the GitHub reader can read it.",
+       "condition": ""
+      },
+      {
+       "text": "The git runner works in a checkout where the pull request's commits are already present or can be fetched from the repository's clone URL.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned pull request is the one with the requested number, as GitHub's REST API describes it.",
+       "condition": "result.pull_request.number == number"
+      },
+      {
+       "text": "The commit range runs from the merge base of the base and head commits to the head commit, not from the current tip of the base branch.",
+       "condition": ""
+      },
+      {
+       "text": "The files are the file versions that git reads across that commit range, using the given checkout.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "reads files",
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RestPullRequest.head_reference",
+      "purpose": "Gives the git ref under which the base repository keeps a pull request's head commit, so that commit can be fetched by the pull request's number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is refs/pull/<number>/head, built from this pull request's number and not from its head branch name or commit.",
+        "condition": "result == f\"refs/pull/{self.number}/head\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestChangesReader.read",
+      "purpose": "Loads a GitHub pull request by repository and number, together with every file it changes as read by git in a local checkout, fetching the commits first if the checkout lacks them.",
+      "needs": [
+       {
+        "text": "A pull request with this number is opened on the given repository, and the GitHub reader can read it.",
+        "condition": ""
+       },
+       {
+        "text": "The git runner works in a checkout where the pull request's commits are already present or can be fetched from the repository's clone URL.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned pull request is the one with the requested number, as GitHub's REST API describes it.",
+        "condition": "result.pull_request.number == number"
+       },
+       {
+        "text": "The commit range runs from the merge base of the base and head commits to the head commit, not from the current tip of the base branch.",
+        "condition": ""
+       },
+       {
+        "text": "The files are the file versions that git reads across that commit range, using the given checkout.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "reads files",
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 9.9
+}

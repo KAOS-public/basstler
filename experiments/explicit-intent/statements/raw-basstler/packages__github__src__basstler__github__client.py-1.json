@@ -1,0 +1,282 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 14286,
+  "duration_api_ms": 14236,
+  "total_cost_usd": 0.0524891,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7188,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2345,
+   "output_tokens_details": {
+    "thinking_tokens": 978
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7188,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2345,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7188,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7188
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"GitHubRestClient.credential\",\"purpose\":\"Gets the GitHub access token a REST client authenticates with, and where it came from (passed by the caller, a token environment variable, or the gh command-line login).\",\"needs\":[{\"text\":\"A token was given to the client, a GitHub token environment variable is set, or gh is installed and logged in, unless a credential was already found and cached.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the client's found credential, which is looked up once and then reused.\",\"condition\":\"result is not None and result is self.found_credential\"},{\"text\":\"A non-empty token given to the client is returned as is, marked as coming from the caller.\",\"condition\":\"not self.token or (result.token == self.token and result.origin == CredentialProvider.CALLER)\"},{\"text\":\"Without a given token, the credential comes from a token environment variable or from the gh login.\",\"condition\":\"bool(self.token) or isinstance(result.origin, GitHubCredentialVariable) or result.origin == CredentialProvider.GH_LOGIN\"}],\"raises\":[\"GitHubCredentialUnavailableError: when no token was given and neither the environment nor gh has one\"],\"effects\":[\"runs a program\",\"changes its object\"]},{\"function\":\"GitHubRestClient.authorization_headers\",\"purpose\":\"Builds the HTTP Authorization header that authenticates GitHub API requests with the client's bearer token.\",\"needs\":[{\"text\":\"A token was given to the client, a GitHub token environment variable is set, or gh is installed and logged in, unless a credential was already found and cached.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result holds only an Authorization header carrying the client's credential token as a Bearer token.\",\"condition\":\"result == {\\\"Authorization\\\": f\\\"Bearer {self.credential.token}\\\"}\"},{\"text\":\"A non-empty token given to the client is the one sent.\",\"condition\":\"not self.token or result[\\\"Authorization\\\"] == f\\\"Bearer {self.token}\\\"\"}],\"raises\":[\"GitHubCredentialUnavailableError: when no token was given and neither the environment nor gh has one\"],\"effects\":[\"runs a program\",\"changes its object\"]},{\"function\":\"GitHubRestClient.credential_origin\",\"purpose\":\"Tells where the token a GitHub REST client authenticates with came from: the caller, an environment variable, or the gh login.\",\"needs\":[{\"text\":\"A token was given to the client, a GitHub token environment variable is set, or gh is installed and logged in, unless a credential was already found and cached.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the origin recorded on the client's credential.\",\"condition\":\"result == self.credential.origin\"},{\"text\":\"The origin is the caller when a non-empty token was given to the client, and otherwise a token environment variable or the gh login.\",\"condition\":\"result == CredentialProvider.CALLER if self.token else (isinstance(result, GitHubCredentialVariable) or result == CredentialProvider.GH_LOGIN)\"}],\"raises\":[\"GitHubCredentialUnavailableError: when no token was given and neither the environment nor gh has one\"],\"effects\":[\"runs a program\",\"changes its object\"]},{\"function\":\"UnauthenticatedGitHubRestClient.authorization_headers\",\"purpose\":\"Gives the authentication headers for anonymous GitHub API requests, which are none, so no token is sent.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is an empty dictionary, so requests carry no Authorization header.\",\"condition\":\"result == {}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnauthenticatedGitHubRestClient.credential_origin\",\"purpose\":\"Reports that an anonymous GitHub client uses no token.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the no-token credential provider, whatever the environment or gh login holds.\",\"condition\":\"result == CredentialProvider.NO_TOKEN\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "GitHubRestClient.credential",
+     "purpose": "Gets the GitHub access token a REST client authenticates with, and where it came from (passed by the caller, a token environment variable, or the gh command-line login).",
+     "needs": [
+      {
+       "text": "A token was given to the client, a GitHub token environment variable is set, or gh is installed and logged in, unless a credential was already found and cached.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the client's found credential, which is looked up once and then reused.",
+       "condition": "result is not None and result is self.found_credential"
+      },
+      {
+       "text": "A non-empty token given to the client is returned as is, marked as coming from the caller.",
+       "condition": "not self.token or (result.token == self.token and result.origin == CredentialProvider.CALLER)"
+      },
+      {
+       "text": "Without a given token, the credential comes from a token environment variable or from the gh login.",
+       "condition": "bool(self.token) or isinstance(result.origin, GitHubCredentialVariable) or result.origin == CredentialProvider.GH_LOGIN"
+      }
+     ],
+     "raises": [
+      "GitHubCredentialUnavailableError: when no token was given and neither the environment nor gh has one"
+     ],
+     "effects": [
+      "runs a program",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "GitHubRestClient.authorization_headers",
+     "purpose": "Builds the HTTP Authorization header that authenticates GitHub API requests with the client's bearer token.",
+     "needs": [
+      {
+       "text": "A token was given to the client, a GitHub token environment variable is set, or gh is installed and logged in, unless a credential was already found and cached.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result holds only an Authorization header carrying the client's credential token as a Bearer token.",
+       "condition": "result == {\"Authorization\": f\"Bearer {self.credential.token}\"}"
+      },
+      {
+       "text": "A non-empty token given to the client is the one sent.",
+       "condition": "not self.token or result[\"Authorization\"] == f\"Bearer {self.token}\""
+      }
+     ],
+     "raises": [
+      "GitHubCredentialUnavailableError: when no token was given and neither the environment nor gh has one"
+     ],
+     "effects": [
+      "runs a program",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "GitHubRestClient.credential_origin",
+     "purpose": "Tells where the token a GitHub REST client authenticates with came from: the caller, an environment variable, or the gh login.",
+     "needs": [
+      {
+       "text": "A token was given to the client, a GitHub token environment variable is set, or gh is installed and logged in, unless a credential was already found and cached.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the origin recorded on the client's credential.",
+       "condition": "result == self.credential.origin"
+      },
+      {
+       "text": "The origin is the caller when a non-empty token was given to the client, and otherwise a token environment variable or the gh login.",
+       "condition": "result == CredentialProvider.CALLER if self.token else (isinstance(result, GitHubCredentialVariable) or result == CredentialProvider.GH_LOGIN)"
+      }
+     ],
+     "raises": [
+      "GitHubCredentialUnavailableError: when no token was given and neither the environment nor gh has one"
+     ],
+     "effects": [
+      "runs a program",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "UnauthenticatedGitHubRestClient.authorization_headers",
+     "purpose": "Gives the authentication headers for anonymous GitHub API requests, which are none, so no token is sent.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is an empty dictionary, so requests carry no Authorization header.",
+       "condition": "result == {}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnauthenticatedGitHubRestClient.credential_origin",
+     "purpose": "Reports that an anonymous GitHub client uses no token.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the no-token credential provider, whatever the environment or gh login holds.",
+       "condition": "result == CredentialProvider.NO_TOKEN"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "GitHubRestClient.credential",
+      "purpose": "Gets the GitHub access token a REST client authenticates with, and where it came from (passed by the caller, a token environment variable, or the gh command-line login).",
+      "needs": [
+       {
+        "text": "A token was given to the client, a GitHub token environment variable is set, or gh is installed and logged in, unless a credential was already found and cached.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the client's found credential, which is looked up once and then reused.",
+        "condition": "result is not None and result is self.found_credential"
+       },
+       {
+        "text": "A non-empty token given to the client is returned as is, marked as coming from the caller.",
+        "condition": "not self.token or (result.token == self.token and result.origin == CredentialProvider.CALLER)"
+       },
+       {
+        "text": "Without a given token, the credential comes from a token environment variable or from the gh login.",
+        "condition": "bool(self.token) or isinstance(result.origin, GitHubCredentialVariable) or result.origin == CredentialProvider.GH_LOGIN"
+       }
+      ],
+      "raises": [
+       "GitHubCredentialUnavailableError: when no token was given and neither the environment nor gh has one"
+      ],
+      "effects": [
+       "runs a program",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "GitHubRestClient.authorization_headers",
+      "purpose": "Builds the HTTP Authorization header that authenticates GitHub API requests with the client's bearer token.",
+      "needs": [
+       {
+        "text": "A token was given to the client, a GitHub token environment variable is set, or gh is installed and logged in, unless a credential was already found and cached.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result holds only an Authorization header carrying the client's credential token as a Bearer token.",
+        "condition": "result == {\"Authorization\": f\"Bearer {self.credential.token}\"}"
+       },
+       {
+        "text": "A non-empty token given to the client is the one sent.",
+        "condition": "not self.token or result[\"Authorization\"] == f\"Bearer {self.token}\""
+       }
+      ],
+      "raises": [
+       "GitHubCredentialUnavailableError: when no token was given and neither the environment nor gh has one"
+      ],
+      "effects": [
+       "runs a program",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "GitHubRestClient.credential_origin",
+      "purpose": "Tells where the token a GitHub REST client authenticates with came from: the caller, an environment variable, or the gh login.",
+      "needs": [
+       {
+        "text": "A token was given to the client, a GitHub token environment variable is set, or gh is installed and logged in, unless a credential was already found and cached.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the origin recorded on the client's credential.",
+        "condition": "result == self.credential.origin"
+       },
+       {
+        "text": "The origin is the caller when a non-empty token was given to the client, and otherwise a token environment variable or the gh login.",
+        "condition": "result == CredentialProvider.CALLER if self.token else (isinstance(result, GitHubCredentialVariable) or result == CredentialProvider.GH_LOGIN)"
+       }
+      ],
+      "raises": [
+       "GitHubCredentialUnavailableError: when no token was given and neither the environment nor gh has one"
+      ],
+      "effects": [
+       "runs a program",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "UnauthenticatedGitHubRestClient.authorization_headers",
+      "purpose": "Gives the authentication headers for anonymous GitHub API requests, which are none, so no token is sent.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is an empty dictionary, so requests carry no Authorization header.",
+        "condition": "result == {}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnauthenticatedGitHubRestClient.credential_origin",
+      "purpose": "Reports that an anonymous GitHub client uses no token.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the no-token credential provider, whatever the environment or gh login holds.",
+        "condition": "result == CredentialProvider.NO_TOKEN"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 14.8
+}

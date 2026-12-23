@@ -1,0 +1,528 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 28707,
+  "duration_api_ms": 28647,
+  "total_cost_usd": 0.06942509999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5007,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4911,
+   "output_tokens_details": {
+    "thinking_tokens": 2009
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5007,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4911,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5007,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5007
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"BasstlerSkill.skill_name\",\"purpose\":\"Gives the hyphenated name a session types to invoke a skill, derived from the skill's class name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The name is the class name with hyphens added, ignoring letter case.\",\"condition\":\"result.replace('-', '').lower() == cls.__name__.lower()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BasstlerSkill.additional_checks\",\"purpose\":\"Declares which setup checks a particular skill needs on top of those every gated skill needs; each concrete skill family supplies its own.\",\"needs\":[{\"text\":\"The class is a skill that implements this property, not the abstract base, whose version returns nothing.\",\"condition\":\"result is not None\"}],\"outcomes\":[{\"text\":\"None of the returned checks is one that every skill already needs.\",\"condition\":\"result.isdisjoint(cls.shared_checks)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BasstlerSkill.shared_checks\",\"purpose\":\"Lists the setup checks that every gated skill needs before its first step: plugin tooling, session start hook, package and version, local notes file and notes branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is exactly eight checks: tooling files, session start hook, CLAUDE.local.md ignored and present, package dependencies, basstler version, notes repository access and notes branch.\",\"condition\":\"result == {SetupCheck.TOOLING_FILES, SetupCheck.SESSION_START_HOOK, SetupCheck.CLAUDE_LOCAL_MD_IGNORED, SetupCheck.PACKAGE_DEPENDENCIES, SetupCheck.BASSTLER_VERSION, SetupCheck.CLAUDE_LOCAL_MD, SetupCheck.NOTES_REPOSITORY_ACCESS, SetupCheck.NOTES_BRANCH}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BasstlerSkill.required_checks\",\"purpose\":\"Gives the full set of setup checks that can stop a given skill: the ones all skills share plus its own.\",\"needs\":[{\"text\":\"The class is a skill that declares its additional checks, not the abstract base.\",\"condition\":\"cls.additional_checks is not None\"}],\"outcomes\":[{\"text\":\"The result is the union of the shared checks and this skill's additional checks.\",\"condition\":\"result == cls.shared_checks | cls.additional_checks\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BasstlerSkill.check_setup_arguments\",\"purpose\":\"Builds the command line flags that make check-setup.sh report only the checks a skill needs.\",\"needs\":[{\"text\":\"The class is a skill that declares its additional checks, not the abstract base.\",\"condition\":\"cls.additional_checks is not None\"}],\"outcomes\":[{\"text\":\"Each required check follows its own --only flag, in the order SetupCheck defines them.\",\"condition\":\"[result[i + 1] for i, argument in enumerate(result) if argument == CheckSetupOption.ONLY] == [check for check in SetupCheck if check in cls.required_checks]\"},{\"text\":\"--require-upstream comes first if the stack upstream check is required, and is absent otherwise.\",\"condition\":\"(result[0] == CheckSetupOption.REQUIRE_UPSTREAM) if SetupCheck.STACK_UPSTREAM in cls.required_checks else (CheckSetupOption.REQUIRE_UPSTREAM not in result)\"},{\"text\":\"There are no other arguments.\",\"condition\":\"len(result) == 2 * len(cls.required_checks) + (SetupCheck.STACK_UPSTREAM in cls.required_checks)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BasstlerSkill.gate\",\"purpose\":\"Runs a clone's check-setup.sh for only the checks a skill needs and returns the parsed setup report.\",\"needs\":[{\"text\":\"The class is a skill that declares its additional checks, not the abstract base.\",\"condition\":\"cls.additional_checks is not None\"}],\"outcomes\":[{\"text\":\"The report has a row for every check this skill requires.\",\"condition\":\"cls.required_checks <= set(result.results)\"},{\"text\":\"The report's exit status reflects only the checks this skill requires.\",\"condition\":\"\"}],\"raises\":[\"CheckSetupFailedError: when the script exits with a status that carries no report, or its report lacks a required check or holds an unreadable row\"],\"effects\":[\"runs a program\"]},{\"function\":\"BasstlerSkill.every_skill\",\"purpose\":\"Lists all the concrete skills that check their setup before starting, that is every leaf subclass below this class.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every entry is a strict subclass of this class that nothing else subclasses.\",\"condition\":\"all(issubclass(skill, cls) and skill is not cls and not skill.__subclasses__() for skill in result)\"},{\"text\":\"The entries are the leaves of each direct subclass, family by family in definition order.\",\"condition\":\"result == tuple(skill for family in cls.__subclasses__() for skill in family.leaves())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BasstlerSkill.leaves\",\"purpose\":\"Finds the most derived skill classes at or below this class in the inheritance tree.\",\"needs\":[],\"outcomes\":[{\"text\":\"A class with no subclasses yields only itself.\",\"condition\":\"bool(cls.__subclasses__()) or result == (cls,)\"},{\"text\":\"The result is non-empty and holds only this class or its descendants that have no subclasses.\",\"condition\":\"bool(result) and all(issubclass(skill, cls) and not skill.__subclasses__() for skill in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BasstlerSkill.named\",\"purpose\":\"Looks up the gated skill class that has a given invocation name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned skill has the requested name.\",\"condition\":\"result.skill_name == skill_name\"},{\"text\":\"The returned class is one of the gated skills.\",\"condition\":\"result in BasstlerSkill.every_skill()\"}],\"raises\":[\"UnknownSkillError: when no gated skill has that name\"],\"effects\":[]},{\"function\":\"PlanSavingSkill.additional_checks\",\"purpose\":\"Gives the extra setup checks for skills that save a plan: notes file, plan site access and git commit identity.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is exactly the notes file, plan site access and git identity checks.\",\"condition\":\"result == {SetupCheck.NOTES_FILE, SetupCheck.PLAN_SITE_ACCESS, SetupCheck.GIT_IDENTITY}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamReviews.additional_checks\",\"purpose\":\"Gives the extra setup checks for reporting a fork branch's upstream pull request: a named upstream and the upstream reviews action.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is exactly the stack upstream and upstream reviews action checks.\",\"condition\":\"result == {SetupCheck.STACK_UPSTREAM, SetupCheck.UPSTREAM_REVIEWS_ACTION}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"check_skill_setup\",\"purpose\":\"Command that checks whether the project is set up for a named skill, printing each needed check's row and returning check-setup.sh's exit status.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned exit code is check-setup.sh's status for the checks of the named skill alone.\",\"condition\":\"\"},{\"text\":\"One row per reported check is logged, as the check name, a separator and its result fields.\",\"condition\":\"\"}],\"raises\":[\"UnknownSkillError: when no gated skill has that name\",\"CheckSetupFailedError: when check-setup.sh gives no usable report for the skill's checks\"],\"effects\":[\"runs a program\",\"writes output\"]},{\"function\":\"main\",\"purpose\":\"Command line entry point of the setup gate: parses the arguments, runs the skill's setup check and turns a command failure into a logged error and exit code.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the gate command's exit code, or the failure's own exit code after its message is logged when a CommandFailure occurs.\",\"condition\":\"\"}],\"raises\":[\"SystemExit: when the command line arguments cannot be parsed\"],\"effects\":[\"runs a program\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "BasstlerSkill.skill_name",
+     "purpose": "Gives the hyphenated name a session types to invoke a skill, derived from the skill's class name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The name is the class name with hyphens added, ignoring letter case.",
+       "condition": "result.replace('-', '').lower() == cls.__name__.lower()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BasstlerSkill.additional_checks",
+     "purpose": "Declares which setup checks a particular skill needs on top of those every gated skill needs; each concrete skill family supplies its own.",
+     "needs": [
+      {
+       "text": "The class is a skill that implements this property, not the abstract base, whose version returns nothing.",
+       "condition": "result is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "None of the returned checks is one that every skill already needs.",
+       "condition": "result.isdisjoint(cls.shared_checks)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BasstlerSkill.shared_checks",
+     "purpose": "Lists the setup checks that every gated skill needs before its first step: plugin tooling, session start hook, package and version, local notes file and notes branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is exactly eight checks: tooling files, session start hook, CLAUDE.local.md ignored and present, package dependencies, basstler version, notes repository access and notes branch.",
+       "condition": "result == {SetupCheck.TOOLING_FILES, SetupCheck.SESSION_START_HOOK, SetupCheck.CLAUDE_LOCAL_MD_IGNORED, SetupCheck.PACKAGE_DEPENDENCIES, SetupCheck.BASSTLER_VERSION, SetupCheck.CLAUDE_LOCAL_MD, SetupCheck.NOTES_REPOSITORY_ACCESS, SetupCheck.NOTES_BRANCH}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BasstlerSkill.required_checks",
+     "purpose": "Gives the full set of setup checks that can stop a given skill: the ones all skills share plus its own.",
+     "needs": [
+      {
+       "text": "The class is a skill that declares its additional checks, not the abstract base.",
+       "condition": "cls.additional_checks is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the union of the shared checks and this skill's additional checks.",
+       "condition": "result == cls.shared_checks | cls.additional_checks"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BasstlerSkill.check_setup_arguments",
+     "purpose": "Builds the command line flags that make check-setup.sh report only the checks a skill needs.",
+     "needs": [
+      {
+       "text": "The class is a skill that declares its additional checks, not the abstract base.",
+       "condition": "cls.additional_checks is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Each required check follows its own --only flag, in the order SetupCheck defines them.",
+       "condition": "[result[i + 1] for i, argument in enumerate(result) if argument == CheckSetupOption.ONLY] == [check for check in SetupCheck if check in cls.required_checks]"
+      },
+      {
+       "text": "--require-upstream comes first if the stack upstream check is required, and is absent otherwise.",
+       "condition": "(result[0] == CheckSetupOption.REQUIRE_UPSTREAM) if SetupCheck.STACK_UPSTREAM in cls.required_checks else (CheckSetupOption.REQUIRE_UPSTREAM not in result)"
+      },
+      {
+       "text": "There are no other arguments.",
+       "condition": "len(result) == 2 * len(cls.required_checks) + (SetupCheck.STACK_UPSTREAM in cls.required_checks)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BasstlerSkill.gate",
+     "purpose": "Runs a clone's check-setup.sh for only the checks a skill needs and returns the parsed setup report.",
+     "needs": [
+      {
+       "text": "The class is a skill that declares its additional checks, not the abstract base.",
+       "condition": "cls.additional_checks is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The report has a row for every check this skill requires.",
+       "condition": "cls.required_checks <= set(result.results)"
+      },
+      {
+       "text": "The report's exit status reflects only the checks this skill requires.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "CheckSetupFailedError: when the script exits with a status that carries no report, or its report lacks a required check or holds an unreadable row"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "BasstlerSkill.every_skill",
+     "purpose": "Lists all the concrete skills that check their setup before starting, that is every leaf subclass below this class.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every entry is a strict subclass of this class that nothing else subclasses.",
+       "condition": "all(issubclass(skill, cls) and skill is not cls and not skill.__subclasses__() for skill in result)"
+      },
+      {
+       "text": "The entries are the leaves of each direct subclass, family by family in definition order.",
+       "condition": "result == tuple(skill for family in cls.__subclasses__() for skill in family.leaves())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BasstlerSkill.leaves",
+     "purpose": "Finds the most derived skill classes at or below this class in the inheritance tree.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A class with no subclasses yields only itself.",
+       "condition": "bool(cls.__subclasses__()) or result == (cls,)"
+      },
+      {
+       "text": "The result is non-empty and holds only this class or its descendants that have no subclasses.",
+       "condition": "bool(result) and all(issubclass(skill, cls) and not skill.__subclasses__() for skill in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BasstlerSkill.named",
+     "purpose": "Looks up the gated skill class that has a given invocation name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned skill has the requested name.",
+       "condition": "result.skill_name == skill_name"
+      },
+      {
+       "text": "The returned class is one of the gated skills.",
+       "condition": "result in BasstlerSkill.every_skill()"
+      }
+     ],
+     "raises": [
+      "UnknownSkillError: when no gated skill has that name"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanSavingSkill.additional_checks",
+     "purpose": "Gives the extra setup checks for skills that save a plan: notes file, plan site access and git commit identity.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is exactly the notes file, plan site access and git identity checks.",
+       "condition": "result == {SetupCheck.NOTES_FILE, SetupCheck.PLAN_SITE_ACCESS, SetupCheck.GIT_IDENTITY}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamReviews.additional_checks",
+     "purpose": "Gives the extra setup checks for reporting a fork branch's upstream pull request: a named upstream and the upstream reviews action.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is exactly the stack upstream and upstream reviews action checks.",
+       "condition": "result == {SetupCheck.STACK_UPSTREAM, SetupCheck.UPSTREAM_REVIEWS_ACTION}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "check_skill_setup",
+     "purpose": "Command that checks whether the project is set up for a named skill, printing each needed check's row and returning check-setup.sh's exit status.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned exit code is check-setup.sh's status for the checks of the named skill alone.",
+       "condition": ""
+      },
+      {
+       "text": "One row per reported check is logged, as the check name, a separator and its result fields.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UnknownSkillError: when no gated skill has that name",
+      "CheckSetupFailedError: when check-setup.sh gives no usable report for the skill's checks"
+     ],
+     "effects": [
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "main",
+     "purpose": "Command line entry point of the setup gate: parses the arguments, runs the skill's setup check and turns a command failure into a logged error and exit code.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the gate command's exit code, or the failure's own exit code after its message is logged when a CommandFailure occurs.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SystemExit: when the command line arguments cannot be parsed"
+     ],
+     "effects": [
+      "runs a program",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "BasstlerSkill.skill_name",
+      "purpose": "Gives the hyphenated name a session types to invoke a skill, derived from the skill's class name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The name is the class name with hyphens added, ignoring letter case.",
+        "condition": "result.replace('-', '').lower() == cls.__name__.lower()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BasstlerSkill.additional_checks",
+      "purpose": "Declares which setup checks a particular skill needs on top of those every gated skill needs; each concrete skill family supplies its own.",
+      "needs": [
+       {
+        "text": "The class is a skill that implements this property, not the abstract base, whose version returns nothing.",
+        "condition": "result is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "None of the returned checks is one that every skill already needs.",
+        "condition": "result.isdisjoint(cls.shared_checks)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BasstlerSkill.shared_checks",
+      "purpose": "Lists the setup checks that every gated skill needs before its first step: plugin tooling, session start hook, package and version, local notes file and notes branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is exactly eight checks: tooling files, session start hook, CLAUDE.local.md ignored and present, package dependencies, basstler version, notes repository access and notes branch.",
+        "condition": "result == {SetupCheck.TOOLING_FILES, SetupCheck.SESSION_START_HOOK, SetupCheck.CLAUDE_LOCAL_MD_IGNORED, SetupCheck.PACKAGE_DEPENDENCIES, SetupCheck.BASSTLER_VERSION, SetupCheck.CLAUDE_LOCAL_MD, SetupCheck.NOTES_REPOSITORY_ACCESS, SetupCheck.NOTES_BRANCH}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BasstlerSkill.required_checks",
+      "purpose": "Gives the full set of setup checks that can stop a given skill: the ones all skills share plus its own.",
+      "needs": [
+       {
+        "text": "The class is a skill that declares its additional checks, not the abstract base.",
+        "condition": "cls.additional_checks is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the union of the shared checks and this skill's additional checks.",
+        "condition": "result == cls.shared_checks | cls.additional_checks"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BasstlerSkill.check_setup_arguments",
+      "purpose": "Builds the command line flags that make check-setup.sh report only the checks a skill needs.",
+      "needs": [
+       {
+        "text": "The class is a skill that declares its additional checks, not the abstract base.",
+        "condition": "cls.additional_checks is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Each required check follows its own --only flag, in the order SetupCheck defines them.",
+        "condition": "[result[i + 1] for i, argument in enumerate(result) if argument == CheckSetupOption.ONLY] == [check for check in SetupCheck if check in cls.required_checks]"
+       },
+       {
+        "text": "--require-upstream comes first if the stack upstream check is required, and is absent otherwise.",
+        "condition": "(result[0] == CheckSetupOption.REQUIRE_UPSTREAM) if SetupCheck.STACK_UPSTREAM in cls.required_checks else (CheckSetupOption.REQUIRE_UPSTREAM not in result)"
+       },
+       {
+        "text": "There are no other arguments.",
+        "condition": "len(result) == 2 * len(cls.required_checks) + (SetupCheck.STACK_UPSTREAM in cls.required_checks)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BasstlerSkill.gate",
+      "purpose": "Runs a clone's check-setup.sh for only the checks a skill needs and returns the parsed setup report.",
+      "needs": [
+       {
+        "text": "The class is a skill that declares its additional checks, not the abstract base.",
+        "condition": "cls.additional_checks is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The report has a row for every check this skill requires.",
+        "condition": "cls.required_checks <= set(result.results)"
+       },
+       {
+        "text": "The report's exit status reflects only the checks this skill requires.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "CheckSetupFailedError: when the script exits with a status that carries no report, or its report lacks a required check or holds an unreadable row"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "BasstlerSkill.every_skill",
+      "purpose": "Lists all the concrete skills that check their setup before starting, that is every leaf subclass below this class.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every entry is a strict subclass of this class that nothing else subclasses.",
+        "condition": "all(issubclass(skill, cls) and skill is not cls and not skill.__subclasses__() for skill in result)"
+       },
+       {
+        "text": "The entries are the leaves of each direct subclass, family by family in definition order.",
+        "condition": "result == tuple(skill for family in cls.__subclasses__() for skill in family.leaves())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BasstlerSkill.leaves",
+      "purpose": "Finds the most derived skill classes at or below this class in the inheritance tree.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A class with no subclasses yields only itself.",
+        "condition": "bool(cls.__subclasses__()) or result == (cls,)"
+       },
+       {
+        "text": "The result is non-empty and holds only this class or its descendants that have no subclasses.",
+        "condition": "bool(result) and all(issubclass(skill, cls) and not skill.__subclasses__() for skill in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BasstlerSkill.named",
+      "purpose": "Looks up the gated skill class that has a given invocation name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned skill has the requested name.",
+        "condition": "result.skill_name == skill_name"
+       },
+       {
+        "text": "The returned class is one of the gated skills.",
+        "condition": "result in BasstlerSkill.every_skill()"
+       }
+      ],
+      "raises": [
+       "UnknownSkillError: when no gated skill has that name"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanSavingSkill.additional_checks",
+      "purpose": "Gives the extra setup checks for skills that save a plan: notes file, plan site access and git commit identity.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is exactly the notes file, plan site access and git identity checks.",
+        "condition": "result == {SetupCheck.NOTES_FILE, SetupCheck.PLAN_SITE_ACCESS, SetupCheck.GIT_IDENTITY}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamReviews.additional_checks",
+      "purpose": "Gives the extra setup checks for reporting a fork branch's upstream pull request: a named upstream and the upstream reviews action.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is exactly the stack upstream and upstream reviews action checks.",
+        "condition": "result == {SetupCheck.STACK_UPSTREAM, SetupCheck.UPSTREAM_REVIEWS_ACTION}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "check_skill_setup",
+      "purpose": "Command that checks whether the project is set up for a named skill, printing each needed check's row and returning check-setup.sh's exit status.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned exit code is check-setup.sh's status for the checks of the named skill alone.",
+        "condition": ""
+       },
+       {
+        "text": "One row per reported check is logged, as the check name, a separator and its result fields.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UnknownSkillError: when no gated skill has that name",
+       "CheckSetupFailedError: when check-setup.sh gives no usable report for the skill's checks"
+      ],
+      "effects": [
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "main",
+      "purpose": "Command line entry point of the setup gate: parses the arguments, runs the skill's setup check and turns a command failure into a logged error and exit code.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the gate command's exit code, or the failure's own exit code after its message is logged when a CommandFailure occurs.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SystemExit: when the command line arguments cannot be parsed"
+      ],
+      "effects": [
+       "runs a program",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 29.2
+}

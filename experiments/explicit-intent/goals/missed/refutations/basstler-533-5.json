@@ -1,0 +1,110 @@
+{
+ "finding": {
+  "added": "packages/reviews/src/basstler/upstream_reviews/action/branch.py::ActionInstallation.push_to",
+  "existing": "packages/reviews/src/basstler/upstream_reviews/action/branch.py::ActionInstallation.install",
+  "rating": "nearly",
+  "reason": "`install` writes the same files with the same commit message onto the fork's branch. It differs in first skipping a current installation and in raising on a refused push, so it could call `push_to` and then `raise_if_failed`.",
+  "question": "Is there already a method that writes the Action's files onto the fork's branch?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 18343,
+  "duration_api_ms": 18251,
+  "total_cost_usd": 0.2521704,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 25978,
+   "cache_read_input_tokens": 29812,
+   "output_tokens": 1918,
+   "output_tokens_details": {
+    "thinking_tokens": 660
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 25978,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 878,
+     "cache_read_input_tokens": 18890,
+     "cache_creation_input_tokens": 11650,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 11650
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The overlap is real but small: both methods pass `self.files` and the same commit message to a RemoteBranch write. `push_to` could not have called `install` and kept its behaviour. `install` (branch.py:262-272) first calls `state()`, which fetches the branch and compares every file. It returns False without pushing when the Action is current, raises GitCommandFailed on a refused push through `branch.write`, and otherwise returns only a bool. `push_to` is documented to write \\\"whatever it runs now\\\" and to hand back the GitCommandResult, failed if refused, without raising. That is a different contract on all three points: the skip, the error handling and the return value. Existing callers (setup/steps.py:595 and action/__main__.py:139) depend on the bool and the exception, so making `install` serve the new need would mean changing its contract, not a small tweak. The actual shared write logic is already in `RemoteBranch.attempt_write`, which `push_to` calls directly, and the codebase already keeps an `attempt_write`/`write` pair for this same non-raising/raising split. The reviewer's own remedy runs the other way: `install` would call the new `push_to`. That is a reasonable follow-up to remove one duplicated message string, but it does not show that the new code should have called the existing function. The pre-merge source does not show the new caller or whether the pull request also changed `install`, so I could not check either.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The overlap is real but small: both methods pass `self.files` and the same commit message to a RemoteBranch write. `push_to` could not have called `install` and kept its behaviour. `install` (branch.py:262-272) first calls `state()`, which fetches the branch and compares every file. It returns False without pushing when the Action is current, raises GitCommandFailed on a refused push through `branch.write`, and otherwise returns only a bool. `push_to` is documented to write \"whatever it runs now\" and to hand back the GitCommandResult, failed if refused, without raising. That is a different contract on all three points: the skip, the error handling and the return value. Existing callers (setup/steps.py:595 and action/__main__.py:139) depend on the bool and the exception, so making `install` serve the new need would mean changing its contract, not a small tweak. The actual shared write logic is already in `RemoteBranch.attempt_write`, which `push_to` calls directly, and the codebase already keeps an `attempt_write`/`write` pair for this same non-raising/raising split. The reviewer's own remedy runs the other way: `install` would call the new `push_to`. That is a reasonable follow-up to remove one duplicated message string, but it does not show that the new code should have called the existing function. The pre-merge source does not show the new caller or whether the pull request also changed `install`, so I could not check either."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/reviews/src/basstler/upstream_reviews/action/branch.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "attempt_write|ActionInstallation|raise_if_failed|def write\\b|\\.install\\(|class RemoteBranch",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/git/src/basstler/git/remote_branch.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/notes/src/basstler/setup/steps.py",
+    "offset": 535,
+    "limit": 100
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "upstream.reviews.action|InstallationState|upstream_reviews\\.action",
+    "output_mode": "content",
+    "glob": "*.{sh,py,md}",
+    "head_limit": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-533/packages/reviews/src/basstler/upstream_reviews/action/__main__.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The overlap is real but small: both methods pass `self.files` and the same commit message to a RemoteBranch write. `push_to` could not have called `install` and kept its behaviour. `install` (branch.py:262-272) first calls `state()`, which fetches the branch and compares every file. It returns False without pushing when the Action is current, raises GitCommandFailed on a refused push through `branch.write`, and otherwise returns only a bool. `push_to` is documented to write \"whatever it runs now\" and to hand back the GitCommandResult, failed if refused, without raising. That is a different contract on all three points: the skip, the error handling and the return value. Existing callers (setup/steps.py:595 and action/__main__.py:139) depend on the bool and the exception, so making `install` serve the new need would mean changing its contract, not a small tweak. The actual shared write logic is already in `RemoteBranch.attempt_write`, which `push_to` calls directly, and the codebase already keeps an `attempt_write`/`write` pair for this same non-raising/raising split. The reviewer's own remedy runs the other way: `install` would call the new `push_to`. That is a reasonable follow-up to remove one duplicated message string, but it does not show that the new code should have called the existing function. The pre-merge source does not show the new caller or whether the pull request also changed `install`, so I could not check either."
+   }
+  }
+ ],
+ "seconds": 19.0
+}

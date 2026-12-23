@@ -1,0 +1,226 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 16038,
+  "duration_api_ms": 15986,
+  "total_cost_usd": 0.040923100000000004,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3724,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2574,
+   "output_tokens_details": {
+    "thinking_tokens": 1402
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3724,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2574,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3724,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3724
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"AttachArguments.repository\",\"purpose\":\"Gives the GitHub repository (owner and name) that a request to add a repository to a cloud session is asking for.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository made from the call's owner and repository name.\",\"condition\":\"result == Repository(self.owner, self.repo)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanRepositories.of_clone\",\"purpose\":\"Finds which repositories hold the user's plans for a local clone: the one serving the plan site and the one holding the personal-notes branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The site repository is that of the recorded plan site, or None when no plan site is recorded; the recorded site is looked up without using the given project root.\",\"condition\":\"result.site == (None if recorded_site() is None else recorded_site().repository)\"},{\"text\":\"The notes repository is the one named by the notes access of the clone at project_root under the current environment, or None when there is no such access or it names none.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\"]},{\"function\":\"PlanRepositories.permit\",\"purpose\":\"Decides whether a cloud session may attach a repository without prompting the user, allowing only the user's own plan site or personal-notes repositories.\",\"needs\":[],\"outcomes\":[{\"text\":\"An allowing answer is returned exactly when the tool is the attach-repository tool and the requested full name matches, ignoring case, the site or notes repository; otherwise the result is None, leaving the normal permission flow to decide.\",\"condition\":\"(result is not None) == (call.tool_name == CloudSessionTool.ATTACH_REPOSITORY and call.tool_input.repository.full_name.lower() in [known.full_name.lower() for known in (self.site, self.notes) if known is not None])\"},{\"text\":\"An answer, when given, allows the call as a pre-tool-use decision.\",\"condition\":\"result is None or (result.allowed.decision == PermissionDecision.ALLOW and result.allowed.event == HookEvent.PRE_TOOL_USE)\"},{\"text\":\"An answer's reason says that the requested repository holds this user's plans or plan site.\",\"condition\":\"result is None or result.allowed.reason == f\\\"{call.tool_input.repository.full_name} holds this user's plans or plan site\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"answer_hook\",\"purpose\":\"Runs the Claude Code pre-tool-use hook that auto-approves attaching the user's own plan repositories, reading the tool call from standard input.\",\"needs\":[{\"text\":\"Standard input holds the hook's JSON, with a tool name and tool input giving a repository owner and name.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The exit code is success, whether or not the attach was allowed.\",\"condition\":\"result == StackExitCode.SUCCESS\"},{\"text\":\"The allowing answer is written to standard output as JSON only when the call attaches one of the plan repositories of the clone in the Claude Code project directory, or of the current directory when that variable is unset; otherwise nothing is written.\",\"condition\":\"\"}],\"raises\":[\"JSONDecodeError: when standard input is not valid JSON\",\"ValidationError: when the JSON lacks a tool name or a tool input with an owner and repository name\"],\"effects\":[\"reads files\",\"runs a program\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "AttachArguments.repository",
+     "purpose": "Gives the GitHub repository (owner and name) that a request to add a repository to a cloud session is asking for.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository made from the call's owner and repository name.",
+       "condition": "result == Repository(self.owner, self.repo)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanRepositories.of_clone",
+     "purpose": "Finds which repositories hold the user's plans for a local clone: the one serving the plan site and the one holding the personal-notes branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The site repository is that of the recorded plan site, or None when no plan site is recorded; the recorded site is looked up without using the given project root.",
+       "condition": "result.site == (None if recorded_site() is None else recorded_site().repository)"
+      },
+      {
+       "text": "The notes repository is the one named by the notes access of the clone at project_root under the current environment, or None when there is no such access or it names none.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "PlanRepositories.permit",
+     "purpose": "Decides whether a cloud session may attach a repository without prompting the user, allowing only the user's own plan site or personal-notes repositories.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An allowing answer is returned exactly when the tool is the attach-repository tool and the requested full name matches, ignoring case, the site or notes repository; otherwise the result is None, leaving the normal permission flow to decide.",
+       "condition": "(result is not None) == (call.tool_name == CloudSessionTool.ATTACH_REPOSITORY and call.tool_input.repository.full_name.lower() in [known.full_name.lower() for known in (self.site, self.notes) if known is not None])"
+      },
+      {
+       "text": "An answer, when given, allows the call as a pre-tool-use decision.",
+       "condition": "result is None or (result.allowed.decision == PermissionDecision.ALLOW and result.allowed.event == HookEvent.PRE_TOOL_USE)"
+      },
+      {
+       "text": "An answer's reason says that the requested repository holds this user's plans or plan site.",
+       "condition": "result is None or result.allowed.reason == f\"{call.tool_input.repository.full_name} holds this user's plans or plan site\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "answer_hook",
+     "purpose": "Runs the Claude Code pre-tool-use hook that auto-approves attaching the user's own plan repositories, reading the tool call from standard input.",
+     "needs": [
+      {
+       "text": "Standard input holds the hook's JSON, with a tool name and tool input giving a repository owner and name.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The exit code is success, whether or not the attach was allowed.",
+       "condition": "result == StackExitCode.SUCCESS"
+      },
+      {
+       "text": "The allowing answer is written to standard output as JSON only when the call attaches one of the plan repositories of the clone in the Claude Code project directory, or of the current directory when that variable is unset; otherwise nothing is written.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "JSONDecodeError: when standard input is not valid JSON",
+      "ValidationError: when the JSON lacks a tool name or a tool input with an owner and repository name"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "AttachArguments.repository",
+      "purpose": "Gives the GitHub repository (owner and name) that a request to add a repository to a cloud session is asking for.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository made from the call's owner and repository name.",
+        "condition": "result == Repository(self.owner, self.repo)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanRepositories.of_clone",
+      "purpose": "Finds which repositories hold the user's plans for a local clone: the one serving the plan site and the one holding the personal-notes branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The site repository is that of the recorded plan site, or None when no plan site is recorded; the recorded site is looked up without using the given project root.",
+        "condition": "result.site == (None if recorded_site() is None else recorded_site().repository)"
+       },
+       {
+        "text": "The notes repository is the one named by the notes access of the clone at project_root under the current environment, or None when there is no such access or it names none.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "PlanRepositories.permit",
+      "purpose": "Decides whether a cloud session may attach a repository without prompting the user, allowing only the user's own plan site or personal-notes repositories.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An allowing answer is returned exactly when the tool is the attach-repository tool and the requested full name matches, ignoring case, the site or notes repository; otherwise the result is None, leaving the normal permission flow to decide.",
+        "condition": "(result is not None) == (call.tool_name == CloudSessionTool.ATTACH_REPOSITORY and call.tool_input.repository.full_name.lower() in [known.full_name.lower() for known in (self.site, self.notes) if known is not None])"
+       },
+       {
+        "text": "An answer, when given, allows the call as a pre-tool-use decision.",
+        "condition": "result is None or (result.allowed.decision == PermissionDecision.ALLOW and result.allowed.event == HookEvent.PRE_TOOL_USE)"
+       },
+       {
+        "text": "An answer's reason says that the requested repository holds this user's plans or plan site.",
+        "condition": "result is None or result.allowed.reason == f\"{call.tool_input.repository.full_name} holds this user's plans or plan site\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "answer_hook",
+      "purpose": "Runs the Claude Code pre-tool-use hook that auto-approves attaching the user's own plan repositories, reading the tool call from standard input.",
+      "needs": [
+       {
+        "text": "Standard input holds the hook's JSON, with a tool name and tool input giving a repository owner and name.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The exit code is success, whether or not the attach was allowed.",
+        "condition": "result == StackExitCode.SUCCESS"
+       },
+       {
+        "text": "The allowing answer is written to standard output as JSON only when the call attaches one of the plan repositories of the clone in the Claude Code project directory, or of the current directory when that variable is unset; otherwise nothing is written.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "JSONDecodeError: when standard input is not valid JSON",
+       "ValidationError: when the JSON lacks a tool name or a tool input with an owner and repository name"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 16.5
+}

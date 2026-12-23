@@ -1,0 +1,356 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 18420,
+  "duration_api_ms": 18388,
+  "total_cost_usd": 0.0465771,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3360,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3285,
+   "output_tokens_details": {
+    "thinking_tokens": 1204
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3360,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3285,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3360,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3360
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RunListing.path\",\"purpose\":\"Builds the GitHub REST API path, with query string, that lists the latest GitHub Actions workflow runs on one branch of a repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the repository's API path followed by its actions/runs endpoint and a query string.\",\"condition\":\"result.startswith(f\\\"{repository.api_path}/actions/runs?\\\")\"},{\"text\":\"The query string URL-encodes the branch as 'branch' and the number of runs as 'per_page', which is the most one page holds unless given.\",\"condition\":\"result.partition('?')[2] == urlencode({'branch': branch, 'per_page': runs_per_page})\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RunListing.read\",\"purpose\":\"Fetches from GitHub the latest GitHub Actions workflow runs (CI runs) on one branch of a repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The listing holds at most one page of runs, the maximum GitHub lists on a page.\",\"condition\":\"len(result.workflow_runs) <= MAXIMUM_RUNS_PER_PAGE\"},{\"text\":\"The runs are ordered newest first by start time.\",\"condition\":\"all(newer.created_at >= older.created_at for newer, older in zip(result.workflow_runs, result.workflow_runs[1:]))\"}],\"raises\":[\"ValidationError: when GitHub's reply does not have the shape of a run listing\"],\"effects\":[\"uses the network\"]},{\"function\":\"RunListing.run_for_commit\",\"purpose\":\"Finds the latest workflow run started for a given commit in an already read run listing.\",\"needs\":[{\"text\":\"The listed runs are ordered newest first, so that the first match is the latest.\",\"condition\":\"all(newer.created_at >= older.created_at for newer, older in zip(self.workflow_runs, self.workflow_runs[1:]))\"}],\"outcomes\":[{\"text\":\"None is returned exactly when no listed run was started for the commit.\",\"condition\":\"(result is None) == all(run.commit != commit for run in self.workflow_runs)\"},{\"text\":\"A returned run is the first one in the listing that was started for the commit.\",\"condition\":\"result is None or (result.commit == commit and all(run.commit != commit for run in self.workflow_runs[:self.workflow_runs.index(result)]))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RunListing.select\",\"purpose\":\"Filters a run listing down to the runs of one workflow file.\",\"needs\":[],\"outcomes\":[{\"text\":\"The new listing holds exactly the runs of the given workflow file, in their original order.\",\"condition\":\"result.workflow_runs == [run for run in self.workflow_runs if run.workflow_file_path == workflow]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RunListing.count\",\"purpose\":\"Counts how many listed workflow runs ended with a given outcome, such as success.\",\"needs\":[],\"outcomes\":[{\"text\":\"The number is how many runs in the listing have exactly the given outcome, across all workflows.\",\"condition\":\"result == len([run for run in self.workflow_runs if run.outcome is outcome])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RunListing.latest\",\"purpose\":\"Finds the most recent run of one workflow file in a run listing, however it ended.\",\"needs\":[{\"text\":\"The listed runs are ordered newest first, so that the first match is the latest.\",\"condition\":\"all(newer.created_at >= older.created_at for newer, older in zip(self.workflow_runs, self.workflow_runs[1:]))\"}],\"outcomes\":[{\"text\":\"None is returned exactly when the listing holds no run of the workflow.\",\"condition\":\"(result is None) == all(run.workflow_file_path != workflow for run in self.workflow_runs)\"},{\"text\":\"A returned run is the first one in the listing for that workflow.\",\"condition\":\"result is None or (result.workflow_file_path == workflow and all(run.workflow_file_path != workflow for run in self.workflow_runs[:self.workflow_runs.index(result)]))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RunListing.latest_success\",\"purpose\":\"Finds the most recent successful (passing) run of one workflow file in a run listing, skipping newer runs that did not succeed.\",\"needs\":[{\"text\":\"The listed runs are ordered newest first, so that the first successful match is the latest.\",\"condition\":\"all(newer.created_at >= older.created_at for newer, older in zip(self.workflow_runs, self.workflow_runs[1:]))\"}],\"outcomes\":[{\"text\":\"None is returned exactly when the listing holds no successful run of the workflow.\",\"condition\":\"(result is None) == (not any(run.workflow_file_path == workflow and run.outcome is CheckOutcome.SUCCESS for run in self.workflow_runs))\"},{\"text\":\"A returned run is the first successful one in the listing for that workflow.\",\"condition\":\"result is None or (result.workflow_file_path == workflow and result.outcome is CheckOutcome.SUCCESS and not any(run.workflow_file_path == workflow and run.outcome is CheckOutcome.SUCCESS for run in self.workflow_runs[:self.workflow_runs.index(result)]))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RunListing.succeeded\",\"purpose\":\"Tells whether the most recent run of a workflow file passed.\",\"needs\":[{\"text\":\"The listed runs are ordered newest first, so that the first match is the latest.\",\"condition\":\"all(newer.created_at >= older.created_at for newer, older in zip(self.workflow_runs, self.workflow_runs[1:]))\"}],\"outcomes\":[{\"text\":\"The answer is whether the first listed run of the workflow succeeded, and False when the workflow has no listed run; older successes do not count.\",\"condition\":\"result == next((run.outcome is CheckOutcome.SUCCESS for run in self.workflow_runs if run.workflow_file_path == workflow), False)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RunListing.path",
+     "purpose": "Builds the GitHub REST API path, with query string, that lists the latest GitHub Actions workflow runs on one branch of a repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the repository's API path followed by its actions/runs endpoint and a query string.",
+       "condition": "result.startswith(f\"{repository.api_path}/actions/runs?\")"
+      },
+      {
+       "text": "The query string URL-encodes the branch as 'branch' and the number of runs as 'per_page', which is the most one page holds unless given.",
+       "condition": "result.partition('?')[2] == urlencode({'branch': branch, 'per_page': runs_per_page})"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RunListing.read",
+     "purpose": "Fetches from GitHub the latest GitHub Actions workflow runs (CI runs) on one branch of a repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The listing holds at most one page of runs, the maximum GitHub lists on a page.",
+       "condition": "len(result.workflow_runs) <= MAXIMUM_RUNS_PER_PAGE"
+      },
+      {
+       "text": "The runs are ordered newest first by start time.",
+       "condition": "all(newer.created_at >= older.created_at for newer, older in zip(result.workflow_runs, result.workflow_runs[1:]))"
+      }
+     ],
+     "raises": [
+      "ValidationError: when GitHub's reply does not have the shape of a run listing"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "RunListing.run_for_commit",
+     "purpose": "Finds the latest workflow run started for a given commit in an already read run listing.",
+     "needs": [
+      {
+       "text": "The listed runs are ordered newest first, so that the first match is the latest.",
+       "condition": "all(newer.created_at >= older.created_at for newer, older in zip(self.workflow_runs, self.workflow_runs[1:]))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "None is returned exactly when no listed run was started for the commit.",
+       "condition": "(result is None) == all(run.commit != commit for run in self.workflow_runs)"
+      },
+      {
+       "text": "A returned run is the first one in the listing that was started for the commit.",
+       "condition": "result is None or (result.commit == commit and all(run.commit != commit for run in self.workflow_runs[:self.workflow_runs.index(result)]))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RunListing.select",
+     "purpose": "Filters a run listing down to the runs of one workflow file.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The new listing holds exactly the runs of the given workflow file, in their original order.",
+       "condition": "result.workflow_runs == [run for run in self.workflow_runs if run.workflow_file_path == workflow]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RunListing.count",
+     "purpose": "Counts how many listed workflow runs ended with a given outcome, such as success.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The number is how many runs in the listing have exactly the given outcome, across all workflows.",
+       "condition": "result == len([run for run in self.workflow_runs if run.outcome is outcome])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RunListing.latest",
+     "purpose": "Finds the most recent run of one workflow file in a run listing, however it ended.",
+     "needs": [
+      {
+       "text": "The listed runs are ordered newest first, so that the first match is the latest.",
+       "condition": "all(newer.created_at >= older.created_at for newer, older in zip(self.workflow_runs, self.workflow_runs[1:]))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "None is returned exactly when the listing holds no run of the workflow.",
+       "condition": "(result is None) == all(run.workflow_file_path != workflow for run in self.workflow_runs)"
+      },
+      {
+       "text": "A returned run is the first one in the listing for that workflow.",
+       "condition": "result is None or (result.workflow_file_path == workflow and all(run.workflow_file_path != workflow for run in self.workflow_runs[:self.workflow_runs.index(result)]))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RunListing.latest_success",
+     "purpose": "Finds the most recent successful (passing) run of one workflow file in a run listing, skipping newer runs that did not succeed.",
+     "needs": [
+      {
+       "text": "The listed runs are ordered newest first, so that the first successful match is the latest.",
+       "condition": "all(newer.created_at >= older.created_at for newer, older in zip(self.workflow_runs, self.workflow_runs[1:]))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "None is returned exactly when the listing holds no successful run of the workflow.",
+       "condition": "(result is None) == (not any(run.workflow_file_path == workflow and run.outcome is CheckOutcome.SUCCESS for run in self.workflow_runs))"
+      },
+      {
+       "text": "A returned run is the first successful one in the listing for that workflow.",
+       "condition": "result is None or (result.workflow_file_path == workflow and result.outcome is CheckOutcome.SUCCESS and not any(run.workflow_file_path == workflow and run.outcome is CheckOutcome.SUCCESS for run in self.workflow_runs[:self.workflow_runs.index(result)]))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RunListing.succeeded",
+     "purpose": "Tells whether the most recent run of a workflow file passed.",
+     "needs": [
+      {
+       "text": "The listed runs are ordered newest first, so that the first match is the latest.",
+       "condition": "all(newer.created_at >= older.created_at for newer, older in zip(self.workflow_runs, self.workflow_runs[1:]))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The answer is whether the first listed run of the workflow succeeded, and False when the workflow has no listed run; older successes do not count.",
+       "condition": "result == next((run.outcome is CheckOutcome.SUCCESS for run in self.workflow_runs if run.workflow_file_path == workflow), False)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RunListing.path",
+      "purpose": "Builds the GitHub REST API path, with query string, that lists the latest GitHub Actions workflow runs on one branch of a repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the repository's API path followed by its actions/runs endpoint and a query string.",
+        "condition": "result.startswith(f\"{repository.api_path}/actions/runs?\")"
+       },
+       {
+        "text": "The query string URL-encodes the branch as 'branch' and the number of runs as 'per_page', which is the most one page holds unless given.",
+        "condition": "result.partition('?')[2] == urlencode({'branch': branch, 'per_page': runs_per_page})"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RunListing.read",
+      "purpose": "Fetches from GitHub the latest GitHub Actions workflow runs (CI runs) on one branch of a repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The listing holds at most one page of runs, the maximum GitHub lists on a page.",
+        "condition": "len(result.workflow_runs) <= MAXIMUM_RUNS_PER_PAGE"
+       },
+       {
+        "text": "The runs are ordered newest first by start time.",
+        "condition": "all(newer.created_at >= older.created_at for newer, older in zip(result.workflow_runs, result.workflow_runs[1:]))"
+       }
+      ],
+      "raises": [
+       "ValidationError: when GitHub's reply does not have the shape of a run listing"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "RunListing.run_for_commit",
+      "purpose": "Finds the latest workflow run started for a given commit in an already read run listing.",
+      "needs": [
+       {
+        "text": "The listed runs are ordered newest first, so that the first match is the latest.",
+        "condition": "all(newer.created_at >= older.created_at for newer, older in zip(self.workflow_runs, self.workflow_runs[1:]))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "None is returned exactly when no listed run was started for the commit.",
+        "condition": "(result is None) == all(run.commit != commit for run in self.workflow_runs)"
+       },
+       {
+        "text": "A returned run is the first one in the listing that was started for the commit.",
+        "condition": "result is None or (result.commit == commit and all(run.commit != commit for run in self.workflow_runs[:self.workflow_runs.index(result)]))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RunListing.select",
+      "purpose": "Filters a run listing down to the runs of one workflow file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The new listing holds exactly the runs of the given workflow file, in their original order.",
+        "condition": "result.workflow_runs == [run for run in self.workflow_runs if run.workflow_file_path == workflow]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RunListing.count",
+      "purpose": "Counts how many listed workflow runs ended with a given outcome, such as success.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The number is how many runs in the listing have exactly the given outcome, across all workflows.",
+        "condition": "result == len([run for run in self.workflow_runs if run.outcome is outcome])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RunListing.latest",
+      "purpose": "Finds the most recent run of one workflow file in a run listing, however it ended.",
+      "needs": [
+       {
+        "text": "The listed runs are ordered newest first, so that the first match is the latest.",
+        "condition": "all(newer.created_at >= older.created_at for newer, older in zip(self.workflow_runs, self.workflow_runs[1:]))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "None is returned exactly when the listing holds no run of the workflow.",
+        "condition": "(result is None) == all(run.workflow_file_path != workflow for run in self.workflow_runs)"
+       },
+       {
+        "text": "A returned run is the first one in the listing for that workflow.",
+        "condition": "result is None or (result.workflow_file_path == workflow and all(run.workflow_file_path != workflow for run in self.workflow_runs[:self.workflow_runs.index(result)]))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RunListing.latest_success",
+      "purpose": "Finds the most recent successful (passing) run of one workflow file in a run listing, skipping newer runs that did not succeed.",
+      "needs": [
+       {
+        "text": "The listed runs are ordered newest first, so that the first successful match is the latest.",
+        "condition": "all(newer.created_at >= older.created_at for newer, older in zip(self.workflow_runs, self.workflow_runs[1:]))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "None is returned exactly when the listing holds no successful run of the workflow.",
+        "condition": "(result is None) == (not any(run.workflow_file_path == workflow and run.outcome is CheckOutcome.SUCCESS for run in self.workflow_runs))"
+       },
+       {
+        "text": "A returned run is the first successful one in the listing for that workflow.",
+        "condition": "result is None or (result.workflow_file_path == workflow and result.outcome is CheckOutcome.SUCCESS and not any(run.workflow_file_path == workflow and run.outcome is CheckOutcome.SUCCESS for run in self.workflow_runs[:self.workflow_runs.index(result)]))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RunListing.succeeded",
+      "purpose": "Tells whether the most recent run of a workflow file passed.",
+      "needs": [
+       {
+        "text": "The listed runs are ordered newest first, so that the first match is the latest.",
+        "condition": "all(newer.created_at >= older.created_at for newer, older in zip(self.workflow_runs, self.workflow_runs[1:]))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The answer is whether the first listed run of the workflow succeeded, and False when the workflow has no listed run; older successes do not count.",
+        "condition": "result == next((run.outcome is CheckOutcome.SUCCESS for run in self.workflow_runs if run.workflow_file_path == workflow), False)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 18.9
+}

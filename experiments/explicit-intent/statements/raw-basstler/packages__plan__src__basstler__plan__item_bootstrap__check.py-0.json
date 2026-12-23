@@ -1,0 +1,292 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 17918,
+  "duration_api_ms": 17884,
+  "total_cost_usd": 0.0459231,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3754,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3062,
+   "output_tokens_details": {
+    "thinking_tokens": 1139
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3754,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3062,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3754,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3754
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"StalenessFinding.to_json\",\"purpose\":\"Get one stale manifest field, with its recorded value and what git shows instead, as a JSON-ready dictionary.\",\"needs\":[],\"outcomes\":[{\"text\":\"The dictionary holds the field's manifest key name, the recorded value (possibly None) and the observed description, each under its report key.\",\"condition\":\"result == {ReportKey.FIELD: self.manifest_key.key, ReportKey.RECORDED: self.recorded, ReportKey.OBSERVED: self.observed}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StalenessReport.exit_code\",\"purpose\":\"Get the exit code that says whether the checked item's manifest entry is stale or up to date.\",\"needs\":[],\"outcomes\":[{\"text\":\"The code is MANIFEST_IS_STALE when there is at least one finding, and SUCCESS when there are none.\",\"condition\":\"result == (PlanItemBootstrapExitCode.MANIFEST_IS_STALE if self.findings else PlanItemBootstrapExitCode.SUCCESS)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StalenessReport.to_json\",\"purpose\":\"Get the whole staleness check of a plan item (status, exit code, plan, item and every stale field) as a JSON-ready dictionary.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status name and integer exit code both come from the report's exit code, which depends on whether there are findings.\",\"condition\":\"result[ReportKey.STATUS] == self.exit_code.name_for_a_caller and result[ReportKey.EXIT_CODE] == int(self.exit_code)\"},{\"text\":\"The dictionary names the plan and the item that were checked.\",\"condition\":\"result[ReportKey.PLAN] == self.plan_identifier and result[ReportKey.ITEM] == self.item_identifier\"},{\"text\":\"The findings are listed as one dictionary per finding, in the report's order.\",\"condition\":\"[(entry[ReportKey.FIELD], entry[ReportKey.RECORDED], entry[ReportKey.OBSERVED]) for entry in result[ReportKey.FINDINGS]] == [(finding.manifest_key.key, finding.recorded, finding.observed) for finding in self.findings]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ItemCheckRequest.check\",\"purpose\":\"Find out which fields of a plan item's manifest entry (branch, status, session, pull request number) are out of date compared with local git.\",\"needs\":[{\"text\":\"The plan has a manifest on the notes branch of the repository at project_root.\",\"condition\":\"\"},{\"text\":\"The plan tracks an item with the requested identifier.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The report is for the plan and item named in the request.\",\"condition\":\"result.plan_identifier == self.plan_identifier and result.item_identifier == self.item_identifier\"},{\"text\":\"If the recorded branch is not published on the request's remote, that branch is the only finding, and it says no branch of that name is on the remote.\",\"condition\":\"all(finding.manifest_key is not ManifestKey.BRANCH or (len(result.findings) == 1 and finding.observed == f\\\"no branch of that name on {self.remote}\\\") for finding in result.findings)\"},{\"text\":\"An item that records no branch has no findings. A published branch yields findings for a not-started status, a missing session and a missing pull request number.\",\"condition\":\"\"}],\"raises\":[\"UnknownPlanError: if the plan has no manifest on the notes branch\",\"UnknownItemError: if the plan tracks no item with that identifier\",\"ValueError: if the item records a published branch and a status that is not a valid ItemStatus\"],\"effects\":[\"reads files\",\"runs a program\"]},{\"function\":\"ItemCheckRequest.fields_a_published_branch_requires\",\"purpose\":\"List the manifest fields that an item with an already published branch still leaves unset (session, pull request number) or contradicts (status still not started).\",\"needs\":[{\"text\":\"The item's recorded status, if it has one, is a valid item status.\",\"condition\":\"item.content.get(ManifestKey.STATUS.key) is None or item.content.get(ManifestKey.STATUS.key) in [status.value for status in ItemStatus]\"},{\"text\":\"The branch is the item's recorded branch and is already published; this function does not check that.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"There is a status finding, placed first, exactly when the recorded status is not started.\",\"condition\":\"[index for index, finding in enumerate(result) if finding.manifest_key is ManifestKey.STATUS] == ([0] if item.content.get(ManifestKey.STATUS.key) is not None and ItemStatus(item.content.get(ManifestKey.STATUS.key)) is ItemStatus.NOT_STARTED else [])\"},{\"text\":\"A missing session and a missing pull request number each give a finding with no recorded value, in that order, and a set one gives none.\",\"condition\":\"[(finding.manifest_key, finding.recorded) for finding in result if finding.manifest_key is not ManifestKey.STATUS] == ([(ManifestKey.SESSION, None)] if item.session is None else []) + ([(ManifestKey.PULL_REQUEST_NUMBER, None)] if item.pull_request_number is None else [])\"},{\"text\":\"Every finding reports that the branch is published.\",\"condition\":\"all(finding.observed == f\\\"{branch} is published\\\" for finding in result)\"}],\"raises\":[\"ValueError: if the recorded status is not a valid ItemStatus\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "StalenessFinding.to_json",
+     "purpose": "Get one stale manifest field, with its recorded value and what git shows instead, as a JSON-ready dictionary.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The dictionary holds the field's manifest key name, the recorded value (possibly None) and the observed description, each under its report key.",
+       "condition": "result == {ReportKey.FIELD: self.manifest_key.key, ReportKey.RECORDED: self.recorded, ReportKey.OBSERVED: self.observed}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StalenessReport.exit_code",
+     "purpose": "Get the exit code that says whether the checked item's manifest entry is stale or up to date.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The code is MANIFEST_IS_STALE when there is at least one finding, and SUCCESS when there are none.",
+       "condition": "result == (PlanItemBootstrapExitCode.MANIFEST_IS_STALE if self.findings else PlanItemBootstrapExitCode.SUCCESS)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StalenessReport.to_json",
+     "purpose": "Get the whole staleness check of a plan item (status, exit code, plan, item and every stale field) as a JSON-ready dictionary.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status name and integer exit code both come from the report's exit code, which depends on whether there are findings.",
+       "condition": "result[ReportKey.STATUS] == self.exit_code.name_for_a_caller and result[ReportKey.EXIT_CODE] == int(self.exit_code)"
+      },
+      {
+       "text": "The dictionary names the plan and the item that were checked.",
+       "condition": "result[ReportKey.PLAN] == self.plan_identifier and result[ReportKey.ITEM] == self.item_identifier"
+      },
+      {
+       "text": "The findings are listed as one dictionary per finding, in the report's order.",
+       "condition": "[(entry[ReportKey.FIELD], entry[ReportKey.RECORDED], entry[ReportKey.OBSERVED]) for entry in result[ReportKey.FINDINGS]] == [(finding.manifest_key.key, finding.recorded, finding.observed) for finding in self.findings]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ItemCheckRequest.check",
+     "purpose": "Find out which fields of a plan item's manifest entry (branch, status, session, pull request number) are out of date compared with local git.",
+     "needs": [
+      {
+       "text": "The plan has a manifest on the notes branch of the repository at project_root.",
+       "condition": ""
+      },
+      {
+       "text": "The plan tracks an item with the requested identifier.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The report is for the plan and item named in the request.",
+       "condition": "result.plan_identifier == self.plan_identifier and result.item_identifier == self.item_identifier"
+      },
+      {
+       "text": "If the recorded branch is not published on the request's remote, that branch is the only finding, and it says no branch of that name is on the remote.",
+       "condition": "all(finding.manifest_key is not ManifestKey.BRANCH or (len(result.findings) == 1 and finding.observed == f\"no branch of that name on {self.remote}\") for finding in result.findings)"
+      },
+      {
+       "text": "An item that records no branch has no findings. A published branch yields findings for a not-started status, a missing session and a missing pull request number.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UnknownPlanError: if the plan has no manifest on the notes branch",
+      "UnknownItemError: if the plan tracks no item with that identifier",
+      "ValueError: if the item records a published branch and a status that is not a valid ItemStatus"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "ItemCheckRequest.fields_a_published_branch_requires",
+     "purpose": "List the manifest fields that an item with an already published branch still leaves unset (session, pull request number) or contradicts (status still not started).",
+     "needs": [
+      {
+       "text": "The item's recorded status, if it has one, is a valid item status.",
+       "condition": "item.content.get(ManifestKey.STATUS.key) is None or item.content.get(ManifestKey.STATUS.key) in [status.value for status in ItemStatus]"
+      },
+      {
+       "text": "The branch is the item's recorded branch and is already published; this function does not check that.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is a status finding, placed first, exactly when the recorded status is not started.",
+       "condition": "[index for index, finding in enumerate(result) if finding.manifest_key is ManifestKey.STATUS] == ([0] if item.content.get(ManifestKey.STATUS.key) is not None and ItemStatus(item.content.get(ManifestKey.STATUS.key)) is ItemStatus.NOT_STARTED else [])"
+      },
+      {
+       "text": "A missing session and a missing pull request number each give a finding with no recorded value, in that order, and a set one gives none.",
+       "condition": "[(finding.manifest_key, finding.recorded) for finding in result if finding.manifest_key is not ManifestKey.STATUS] == ([(ManifestKey.SESSION, None)] if item.session is None else []) + ([(ManifestKey.PULL_REQUEST_NUMBER, None)] if item.pull_request_number is None else [])"
+      },
+      {
+       "text": "Every finding reports that the branch is published.",
+       "condition": "all(finding.observed == f\"{branch} is published\" for finding in result)"
+      }
+     ],
+     "raises": [
+      "ValueError: if the recorded status is not a valid ItemStatus"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "StalenessFinding.to_json",
+      "purpose": "Get one stale manifest field, with its recorded value and what git shows instead, as a JSON-ready dictionary.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The dictionary holds the field's manifest key name, the recorded value (possibly None) and the observed description, each under its report key.",
+        "condition": "result == {ReportKey.FIELD: self.manifest_key.key, ReportKey.RECORDED: self.recorded, ReportKey.OBSERVED: self.observed}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StalenessReport.exit_code",
+      "purpose": "Get the exit code that says whether the checked item's manifest entry is stale or up to date.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The code is MANIFEST_IS_STALE when there is at least one finding, and SUCCESS when there are none.",
+        "condition": "result == (PlanItemBootstrapExitCode.MANIFEST_IS_STALE if self.findings else PlanItemBootstrapExitCode.SUCCESS)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StalenessReport.to_json",
+      "purpose": "Get the whole staleness check of a plan item (status, exit code, plan, item and every stale field) as a JSON-ready dictionary.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status name and integer exit code both come from the report's exit code, which depends on whether there are findings.",
+        "condition": "result[ReportKey.STATUS] == self.exit_code.name_for_a_caller and result[ReportKey.EXIT_CODE] == int(self.exit_code)"
+       },
+       {
+        "text": "The dictionary names the plan and the item that were checked.",
+        "condition": "result[ReportKey.PLAN] == self.plan_identifier and result[ReportKey.ITEM] == self.item_identifier"
+       },
+       {
+        "text": "The findings are listed as one dictionary per finding, in the report's order.",
+        "condition": "[(entry[ReportKey.FIELD], entry[ReportKey.RECORDED], entry[ReportKey.OBSERVED]) for entry in result[ReportKey.FINDINGS]] == [(finding.manifest_key.key, finding.recorded, finding.observed) for finding in self.findings]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ItemCheckRequest.check",
+      "purpose": "Find out which fields of a plan item's manifest entry (branch, status, session, pull request number) are out of date compared with local git.",
+      "needs": [
+       {
+        "text": "The plan has a manifest on the notes branch of the repository at project_root.",
+        "condition": ""
+       },
+       {
+        "text": "The plan tracks an item with the requested identifier.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The report is for the plan and item named in the request.",
+        "condition": "result.plan_identifier == self.plan_identifier and result.item_identifier == self.item_identifier"
+       },
+       {
+        "text": "If the recorded branch is not published on the request's remote, that branch is the only finding, and it says no branch of that name is on the remote.",
+        "condition": "all(finding.manifest_key is not ManifestKey.BRANCH or (len(result.findings) == 1 and finding.observed == f\"no branch of that name on {self.remote}\") for finding in result.findings)"
+       },
+       {
+        "text": "An item that records no branch has no findings. A published branch yields findings for a not-started status, a missing session and a missing pull request number.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UnknownPlanError: if the plan has no manifest on the notes branch",
+       "UnknownItemError: if the plan tracks no item with that identifier",
+       "ValueError: if the item records a published branch and a status that is not a valid ItemStatus"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "ItemCheckRequest.fields_a_published_branch_requires",
+      "purpose": "List the manifest fields that an item with an already published branch still leaves unset (session, pull request number) or contradicts (status still not started).",
+      "needs": [
+       {
+        "text": "The item's recorded status, if it has one, is a valid item status.",
+        "condition": "item.content.get(ManifestKey.STATUS.key) is None or item.content.get(ManifestKey.STATUS.key) in [status.value for status in ItemStatus]"
+       },
+       {
+        "text": "The branch is the item's recorded branch and is already published; this function does not check that.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is a status finding, placed first, exactly when the recorded status is not started.",
+        "condition": "[index for index, finding in enumerate(result) if finding.manifest_key is ManifestKey.STATUS] == ([0] if item.content.get(ManifestKey.STATUS.key) is not None and ItemStatus(item.content.get(ManifestKey.STATUS.key)) is ItemStatus.NOT_STARTED else [])"
+       },
+       {
+        "text": "A missing session and a missing pull request number each give a finding with no recorded value, in that order, and a set one gives none.",
+        "condition": "[(finding.manifest_key, finding.recorded) for finding in result if finding.manifest_key is not ManifestKey.STATUS] == ([(ManifestKey.SESSION, None)] if item.session is None else []) + ([(ManifestKey.PULL_REQUEST_NUMBER, None)] if item.pull_request_number is None else [])"
+       },
+       {
+        "text": "Every finding reports that the branch is published.",
+        "condition": "all(finding.observed == f\"{branch} is published\" for finding in result)"
+       }
+      ],
+      "raises": [
+       "ValueError: if the recorded status is not a valid ItemStatus"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 18.4
+}

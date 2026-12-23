@@ -1,0 +1,81 @@
+{
+ "finding": {
+  "added": "packages/core/src/basstler/playbook/session_start.py::StepReport.printable",
+  "existing": "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure",
+  "rating": "nearly",
+  "reason": "from_failure already makes outside text safe for a summary line inline (lines 252-255): it turns whitespace into spaces and drops characters where isprintable() is false. The one difference is that it also collapses whitespace runs and trims the ends, while printable replaces each whitespace character one for one. This is an inline block rather than a standalone helper, so sharing it means extracting it, after which from_failure could call it.",
+  "question": "Does anything here already strip unprintable characters and line breaks from text before it goes into a session-start summary row?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 12127,
+  "duration_api_ms": 12048,
+  "total_cost_usd": 0.1100542,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 10439,
+   "cache_read_input_tokens": 10931,
+   "output_tokens": 1217,
+   "output_tokens_details": {
+    "thinking_tokens": 494
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10439,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1017,
+     "cache_read_input_tokens": 6369,
+     "cache_creation_input_tokens": 8632,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8632
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":true,\"reason\":\"I could not refute the claim, though it is a close call. SummaryRow.from_failure (session_start.py:252-255) turns whitespace into spaces and drops every character where isprintable() is false. It does this so that outside text fits on one summary line. StepReport.printable does the same job for the same summary layout, in the same module, so there is no layering obstacle. It is also not a replacement, because from_failure is a live path called from StepRun.row.\\n\\nArguments against the claim:\\n- from_failure as a whole does a different job: it redacts credentials, falls back to the type name, adds a prefix and builds a row. It cannot be called directly.\\n- The shared part is only a short inline expression.\\n- printable keeps whitespace runs, while from_failure collapses and trims them.\\n\\nThese do not defeat it. The shared part is this module's own rule for making text safe for a row, which StepReport.__post_init__ also enforces, so it is more than a generic idiom. A small extraction is enough to share it. Once from_failure has collapsed the whitespace, the only whitespace left is plain spaces, so passing `reason` to the new helper gives exactly the same output as lines 253-255. Both behaviours are therefore kept, including printable's one-for-one spacing. I could not see the pull request's callers, so I did not confirm whether they need that one-for-one spacing, but this form of sharing does not depend on it.\"}",
+  "structured_output": {
+   "claim_holds": true,
+   "reason": "I could not refute the claim, though it is a close call. SummaryRow.from_failure (session_start.py:252-255) turns whitespace into spaces and drops every character where isprintable() is false. It does this so that outside text fits on one summary line. StepReport.printable does the same job for the same summary layout, in the same module, so there is no layering obstacle. It is also not a replacement, because from_failure is a live path called from StepRun.row.\n\nArguments against the claim:\n- from_failure as a whole does a different job: it redacts credentials, falls back to the type name, adds a prefix and builds a row. It cannot be called directly.\n- The shared part is only a short inline expression.\n- printable keeps whitespace runs, while from_failure collapses and trims them.\n\nThese do not defeat it. The shared part is this module's own rule for making text safe for a row, which StepReport.__post_init__ also enforces, so it is more than a generic idiom. A small extraction is enough to share it. Once from_failure has collapsed the whitespace, the only whitespace left is plain spaces, so passing `reason` to the new helper gives exactly the same output as lines 253-255. Both behaviours are therefore kept, including printable's one-for-one spacing. I could not see the pull request's callers, so I did not confirm whether they need that one-for-one spacing, but this form of sharing does not depend on it."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-540/packages/core/src/basstler/playbook/session_start.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "isprintable|isspace\\(",
+    "output_mode": "content",
+    "-C": 6
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": true,
+    "reason": "I could not refute the claim, though it is a close call. SummaryRow.from_failure (session_start.py:252-255) turns whitespace into spaces and drops every character where isprintable() is false. It does this so that outside text fits on one summary line. StepReport.printable does the same job for the same summary layout, in the same module, so there is no layering obstacle. It is also not a replacement, because from_failure is a live path called from StepRun.row.\n\nArguments against the claim:\n- from_failure as a whole does a different job: it redacts credentials, falls back to the type name, adds a prefix and builds a row. It cannot be called directly.\n- The shared part is only a short inline expression.\n- printable keeps whitespace runs, while from_failure collapses and trims them.\n\nThese do not defeat it. The shared part is this module's own rule for making text safe for a row, which StepReport.__post_init__ also enforces, so it is more than a generic idiom. A small extraction is enough to share it. Once from_failure has collapsed the whitespace, the only whitespace left is plain spaces, so passing `reason` to the new helper gives exactly the same output as lines 253-255. Both behaviours are therefore kept, including printable's one-for-one spacing. I could not see the pull request's callers, so I did not confirm whether they need that one-for-one spacing, but this form of sharing does not depend on it."
+   }
+  }
+ ],
+ "seconds": 12.7
+}

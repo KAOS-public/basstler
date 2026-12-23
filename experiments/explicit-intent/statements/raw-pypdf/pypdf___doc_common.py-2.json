@@ -1,0 +1,338 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 26791,
+  "duration_api_ms": 26743,
+  "total_cost_usd": 0.12468109999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 20366,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4293,
+   "output_tokens_details": {
+    "thinking_tokens": 2439
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 20366,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4293,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 20366,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 20366
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PdfDocCommon.page_mode\",\"purpose\":\"Find out which panel or view mode a PDF asks the viewer to use when it is opened, such as the bookmarks panel, thumbnails or full screen.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the catalog's /PageMode entry if there is one, and None otherwise.\",\"condition\":\"(result == self.root_object['/PageMode']) if '/PageMode' in self.root_object else result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfDocCommon.remove_page\",\"purpose\":\"Delete one page from a PDF document, chosen by page number, page object or indirect reference.\",\"needs\":[],\"outcomes\":[{\"text\":\"The page at the given number, or the first occurrence of the given page or referenced page, is taken out of the document's page list.\",\"condition\":\"\"},{\"text\":\"If the page number is out of range, the page is not found, or the reference does not point to a page, a warning is logged, no page is removed and no error is raised.\",\"condition\":\"\"},{\"text\":\"With clean=True, the removed page's object is also replaced by a null object, so that annotations or destinations no longer reference a detached page.\",\"condition\":\"\"}],\"raises\":[\"PdfReadError: when the page tree has not been flattened yet and is invalid, cyclic or too deeply nested\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfDocCommon.decode_permissions\",\"purpose\":\"Deprecated and removed way to turn a PDF permissions integer into named allowed actions; use user_access_permissions instead.\",\"needs\":[],\"outcomes\":[{\"text\":\"It never returns normally, because the deprecation helper raises an error before any permissions are decoded.\",\"condition\":\"False\"}],\"raises\":[\"DeprecationError: on every call\"],\"effects\":[]},{\"function\":\"PdfDocCommon.user_access_permissions\",\"purpose\":\"Get the permission flags (what a user may do, such as print, modify or copy) of an encrypted PDF.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns None if the document has no encryption information, and otherwise the permission flags built from the encryption dictionary's P value.\",\"condition\":\"result is None if self._encryption is None else result == UserAccessPermissions(self._encryption.P)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfDocCommon.is_encrypted\",\"purpose\":\"Check whether a PDF file is encrypted (password protected).\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns a boolean saying whether the file is encrypted, as defined by the concrete reader or writer class, since this base property is abstract.\",\"condition\":\"\"},{\"text\":\"A true value stays true even after the document has been decrypted.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfDocCommon.xfa\",\"purpose\":\"Extract the XFA (XML Forms Architecture) form data of a PDF as decompressed bytes for each named part.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns None exactly when the catalog has no /AcroForm entry or that entry is empty.\",\"condition\":\"(result is None) == ('/AcroForm' not in self.root_object or not self.root_object['/AcroForm'])\"},{\"text\":\"A form without an /XFA entry gives an empty dictionary.\",\"condition\":\"result is None or '/XFA' in self.root_object['/AcroForm'] or result == {}\"},{\"text\":\"Each key is a part name from the alternating name and stream /XFA array, and its value is the decompressed content of the stream that follows it.\",\"condition\":\"result is None or '/XFA' not in self.root_object['/AcroForm'] or all(key in list(self.root_object['/AcroForm']['/XFA'])[::2] for key in result)\"}],\"raises\":[\"StopIteration: when the /XFA array has a name with no following item\",\"LimitReachedError: when a stream decompresses beyond the allowed size\"],\"effects\":[]},{\"function\":\"PdfDocCommon.attachments\",\"purpose\":\"Get the files embedded in a PDF as a mapping from filename to file contents.\",\"needs\":[],\"outcomes\":[{\"text\":\"The keys are the names and non-empty alternative names of all embedded files.\",\"condition\":\"set(result) == {name for entry in EmbeddedFile._load(self.root_object) for name in (entry.name, entry.alternative_name) if name == entry.name or name}\"},{\"text\":\"Looking up a name gives a list with one content item for each embedded file that has that name or alternative name, read only at the time of lookup.\",\"condition\":\"all(len(result[key]) == sum(key in (entry.name, entry.alternative_name) for entry in EmbeddedFile._load(self.root_object)) for key in result)\"}],\"raises\":[\"KeyError: when looking up a filename that is not attached\"],\"effects\":[]},{\"function\":\"PdfDocCommon.attachment_list\",\"purpose\":\"Iterate over the files embedded in a PDF as attachment objects that expose their names, content and other details.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns a generator that lazily yields one EmbeddedFile object for each attachment found from the document catalog.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PdfDocCommon.page_mode",
+     "purpose": "Find out which panel or view mode a PDF asks the viewer to use when it is opened, such as the bookmarks panel, thumbnails or full screen.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the catalog's /PageMode entry if there is one, and None otherwise.",
+       "condition": "(result == self.root_object['/PageMode']) if '/PageMode' in self.root_object else result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfDocCommon.remove_page",
+     "purpose": "Delete one page from a PDF document, chosen by page number, page object or indirect reference.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The page at the given number, or the first occurrence of the given page or referenced page, is taken out of the document's page list.",
+       "condition": ""
+      },
+      {
+       "text": "If the page number is out of range, the page is not found, or the reference does not point to a page, a warning is logged, no page is removed and no error is raised.",
+       "condition": ""
+      },
+      {
+       "text": "With clean=True, the removed page's object is also replaced by a null object, so that annotations or destinations no longer reference a detached page.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the page tree has not been flattened yet and is invalid, cyclic or too deeply nested"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfDocCommon.decode_permissions",
+     "purpose": "Deprecated and removed way to turn a PDF permissions integer into named allowed actions; use user_access_permissions instead.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It never returns normally, because the deprecation helper raises an error before any permissions are decoded.",
+       "condition": "False"
+      }
+     ],
+     "raises": [
+      "DeprecationError: on every call"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PdfDocCommon.user_access_permissions",
+     "purpose": "Get the permission flags (what a user may do, such as print, modify or copy) of an encrypted PDF.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns None if the document has no encryption information, and otherwise the permission flags built from the encryption dictionary's P value.",
+       "condition": "result is None if self._encryption is None else result == UserAccessPermissions(self._encryption.P)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfDocCommon.is_encrypted",
+     "purpose": "Check whether a PDF file is encrypted (password protected).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns a boolean saying whether the file is encrypted, as defined by the concrete reader or writer class, since this base property is abstract.",
+       "condition": ""
+      },
+      {
+       "text": "A true value stays true even after the document has been decrypted.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfDocCommon.xfa",
+     "purpose": "Extract the XFA (XML Forms Architecture) form data of a PDF as decompressed bytes for each named part.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns None exactly when the catalog has no /AcroForm entry or that entry is empty.",
+       "condition": "(result is None) == ('/AcroForm' not in self.root_object or not self.root_object['/AcroForm'])"
+      },
+      {
+       "text": "A form without an /XFA entry gives an empty dictionary.",
+       "condition": "result is None or '/XFA' in self.root_object['/AcroForm'] or result == {}"
+      },
+      {
+       "text": "Each key is a part name from the alternating name and stream /XFA array, and its value is the decompressed content of the stream that follows it.",
+       "condition": "result is None or '/XFA' not in self.root_object['/AcroForm'] or all(key in list(self.root_object['/AcroForm']['/XFA'])[::2] for key in result)"
+      }
+     ],
+     "raises": [
+      "StopIteration: when the /XFA array has a name with no following item",
+      "LimitReachedError: when a stream decompresses beyond the allowed size"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PdfDocCommon.attachments",
+     "purpose": "Get the files embedded in a PDF as a mapping from filename to file contents.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The keys are the names and non-empty alternative names of all embedded files.",
+       "condition": "set(result) == {name for entry in EmbeddedFile._load(self.root_object) for name in (entry.name, entry.alternative_name) if name == entry.name or name}"
+      },
+      {
+       "text": "Looking up a name gives a list with one content item for each embedded file that has that name or alternative name, read only at the time of lookup.",
+       "condition": "all(len(result[key]) == sum(key in (entry.name, entry.alternative_name) for entry in EmbeddedFile._load(self.root_object)) for key in result)"
+      }
+     ],
+     "raises": [
+      "KeyError: when looking up a filename that is not attached"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PdfDocCommon.attachment_list",
+     "purpose": "Iterate over the files embedded in a PDF as attachment objects that expose their names, content and other details.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns a generator that lazily yields one EmbeddedFile object for each attachment found from the document catalog.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PdfDocCommon.page_mode",
+      "purpose": "Find out which panel or view mode a PDF asks the viewer to use when it is opened, such as the bookmarks panel, thumbnails or full screen.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the catalog's /PageMode entry if there is one, and None otherwise.",
+        "condition": "(result == self.root_object['/PageMode']) if '/PageMode' in self.root_object else result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfDocCommon.remove_page",
+      "purpose": "Delete one page from a PDF document, chosen by page number, page object or indirect reference.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The page at the given number, or the first occurrence of the given page or referenced page, is taken out of the document's page list.",
+        "condition": ""
+       },
+       {
+        "text": "If the page number is out of range, the page is not found, or the reference does not point to a page, a warning is logged, no page is removed and no error is raised.",
+        "condition": ""
+       },
+       {
+        "text": "With clean=True, the removed page's object is also replaced by a null object, so that annotations or destinations no longer reference a detached page.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the page tree has not been flattened yet and is invalid, cyclic or too deeply nested"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfDocCommon.decode_permissions",
+      "purpose": "Deprecated and removed way to turn a PDF permissions integer into named allowed actions; use user_access_permissions instead.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It never returns normally, because the deprecation helper raises an error before any permissions are decoded.",
+        "condition": "False"
+       }
+      ],
+      "raises": [
+       "DeprecationError: on every call"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PdfDocCommon.user_access_permissions",
+      "purpose": "Get the permission flags (what a user may do, such as print, modify or copy) of an encrypted PDF.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns None if the document has no encryption information, and otherwise the permission flags built from the encryption dictionary's P value.",
+        "condition": "result is None if self._encryption is None else result == UserAccessPermissions(self._encryption.P)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfDocCommon.is_encrypted",
+      "purpose": "Check whether a PDF file is encrypted (password protected).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns a boolean saying whether the file is encrypted, as defined by the concrete reader or writer class, since this base property is abstract.",
+        "condition": ""
+       },
+       {
+        "text": "A true value stays true even after the document has been decrypted.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfDocCommon.xfa",
+      "purpose": "Extract the XFA (XML Forms Architecture) form data of a PDF as decompressed bytes for each named part.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns None exactly when the catalog has no /AcroForm entry or that entry is empty.",
+        "condition": "(result is None) == ('/AcroForm' not in self.root_object or not self.root_object['/AcroForm'])"
+       },
+       {
+        "text": "A form without an /XFA entry gives an empty dictionary.",
+        "condition": "result is None or '/XFA' in self.root_object['/AcroForm'] or result == {}"
+       },
+       {
+        "text": "Each key is a part name from the alternating name and stream /XFA array, and its value is the decompressed content of the stream that follows it.",
+        "condition": "result is None or '/XFA' not in self.root_object['/AcroForm'] or all(key in list(self.root_object['/AcroForm']['/XFA'])[::2] for key in result)"
+       }
+      ],
+      "raises": [
+       "StopIteration: when the /XFA array has a name with no following item",
+       "LimitReachedError: when a stream decompresses beyond the allowed size"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PdfDocCommon.attachments",
+      "purpose": "Get the files embedded in a PDF as a mapping from filename to file contents.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The keys are the names and non-empty alternative names of all embedded files.",
+        "condition": "set(result) == {name for entry in EmbeddedFile._load(self.root_object) for name in (entry.name, entry.alternative_name) if name == entry.name or name}"
+       },
+       {
+        "text": "Looking up a name gives a list with one content item for each embedded file that has that name or alternative name, read only at the time of lookup.",
+        "condition": "all(len(result[key]) == sum(key in (entry.name, entry.alternative_name) for entry in EmbeddedFile._load(self.root_object)) for key in result)"
+       }
+      ],
+      "raises": [
+       "KeyError: when looking up a filename that is not attached"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PdfDocCommon.attachment_list",
+      "purpose": "Iterate over the files embedded in a PDF as attachment objects that expose their names, content and other details.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns a generator that lazily yields one EmbeddedFile object for each attachment found from the document catalog.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 27.3
+}

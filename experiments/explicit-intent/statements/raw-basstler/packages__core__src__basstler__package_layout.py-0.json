@@ -1,0 +1,204 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 11770,
+  "duration_api_ms": 11735,
+  "total_cost_usd": 0.0293371,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2615,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1859,
+   "output_tokens_details": {
+    "thinking_tokens": 818
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2615,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1859,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2615,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2615
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PackageModule.import_path\",\"purpose\":\"Gives the full dotted path, starting with the basstler package, that you use to import this module.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the module's name within the package prefixed with 'basstler.'.\",\"condition\":\"result == 'basstler.' + self.name\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PackageModule.command_path\",\"purpose\":\"Gives the dotted path to pass to `python3 -m` to run this module from the command line.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the import path with a trailing '.__main__' removed, so a subpackage's __main__ module is run by the subpackage's path.\",\"condition\":\"result == ('basstler.' + self.name).removesuffix('.__main__')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"package_modules\",\"purpose\":\"Lists every Python module in all installed parts of the basstler package, saying for each whether it can be run as a script, by scanning the source files.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one entry for each .py file, other than __init__.py, found recursively under every installed package directory, named by its dotted path relative to that directory.\",\"condition\":\"sorted(m.name for m in result) == sorted('.'.join(p.relative_to(d).with_suffix('').parts) for d in INSTALLED_PACKAGE.directories for p in d.rglob('*.py') if p.stem != '__init__')\"},{\"text\":\"Each entry is marked as a command line entry point exactly when its source file has a top-level if block testing for __main__.\",\"condition\":\"sorted((m.name, m.is_command_line_entry_point) for m in result) == sorted(('.'.join(p.relative_to(d).with_suffix('').parts), _has_a_main_block(p)) for d in INSTALLED_PACKAGE.directories for p in d.rglob('*.py') if p.stem != '__init__')\"},{\"text\":\"The entries are in order of module name.\",\"condition\":\"[m.name for m in result] == sorted(m.name for m in result)\"}],\"raises\":[\"SyntaxError: when a module's source file cannot be parsed as Python\",\"OSError: when a module's source file cannot be read\",\"UnicodeDecodeError: when a module's source file cannot be decoded as text\"],\"effects\":[\"reads files\"]},{\"function\":\"command_line_entry_points\",\"purpose\":\"Lists the basstler modules that can be run directly from the command line by a script or a session.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is those of all the package's modules that are marked as command line entry points, in the same name order.\",\"condition\":\"result == tuple(m for m in package_modules() if m.is_command_line_entry_point)\"}],\"raises\":[\"SyntaxError: when a module's source file cannot be parsed as Python\",\"OSError: when a module's source file cannot be read\",\"UnicodeDecodeError: when a module's source file cannot be decoded as text\"],\"effects\":[\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PackageModule.import_path",
+     "purpose": "Gives the full dotted path, starting with the basstler package, that you use to import this module.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the module's name within the package prefixed with 'basstler.'.",
+       "condition": "result == 'basstler.' + self.name"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PackageModule.command_path",
+     "purpose": "Gives the dotted path to pass to `python3 -m` to run this module from the command line.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the import path with a trailing '.__main__' removed, so a subpackage's __main__ module is run by the subpackage's path.",
+       "condition": "result == ('basstler.' + self.name).removesuffix('.__main__')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "package_modules",
+     "purpose": "Lists every Python module in all installed parts of the basstler package, saying for each whether it can be run as a script, by scanning the source files.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one entry for each .py file, other than __init__.py, found recursively under every installed package directory, named by its dotted path relative to that directory.",
+       "condition": "sorted(m.name for m in result) == sorted('.'.join(p.relative_to(d).with_suffix('').parts) for d in INSTALLED_PACKAGE.directories for p in d.rglob('*.py') if p.stem != '__init__')"
+      },
+      {
+       "text": "Each entry is marked as a command line entry point exactly when its source file has a top-level if block testing for __main__.",
+       "condition": "sorted((m.name, m.is_command_line_entry_point) for m in result) == sorted(('.'.join(p.relative_to(d).with_suffix('').parts), _has_a_main_block(p)) for d in INSTALLED_PACKAGE.directories for p in d.rglob('*.py') if p.stem != '__init__')"
+      },
+      {
+       "text": "The entries are in order of module name.",
+       "condition": "[m.name for m in result] == sorted(m.name for m in result)"
+      }
+     ],
+     "raises": [
+      "SyntaxError: when a module's source file cannot be parsed as Python",
+      "OSError: when a module's source file cannot be read",
+      "UnicodeDecodeError: when a module's source file cannot be decoded as text"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "command_line_entry_points",
+     "purpose": "Lists the basstler modules that can be run directly from the command line by a script or a session.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is those of all the package's modules that are marked as command line entry points, in the same name order.",
+       "condition": "result == tuple(m for m in package_modules() if m.is_command_line_entry_point)"
+      }
+     ],
+     "raises": [
+      "SyntaxError: when a module's source file cannot be parsed as Python",
+      "OSError: when a module's source file cannot be read",
+      "UnicodeDecodeError: when a module's source file cannot be decoded as text"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PackageModule.import_path",
+      "purpose": "Gives the full dotted path, starting with the basstler package, that you use to import this module.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the module's name within the package prefixed with 'basstler.'.",
+        "condition": "result == 'basstler.' + self.name"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PackageModule.command_path",
+      "purpose": "Gives the dotted path to pass to `python3 -m` to run this module from the command line.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the import path with a trailing '.__main__' removed, so a subpackage's __main__ module is run by the subpackage's path.",
+        "condition": "result == ('basstler.' + self.name).removesuffix('.__main__')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "package_modules",
+      "purpose": "Lists every Python module in all installed parts of the basstler package, saying for each whether it can be run as a script, by scanning the source files.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one entry for each .py file, other than __init__.py, found recursively under every installed package directory, named by its dotted path relative to that directory.",
+        "condition": "sorted(m.name for m in result) == sorted('.'.join(p.relative_to(d).with_suffix('').parts) for d in INSTALLED_PACKAGE.directories for p in d.rglob('*.py') if p.stem != '__init__')"
+       },
+       {
+        "text": "Each entry is marked as a command line entry point exactly when its source file has a top-level if block testing for __main__.",
+        "condition": "sorted((m.name, m.is_command_line_entry_point) for m in result) == sorted(('.'.join(p.relative_to(d).with_suffix('').parts), _has_a_main_block(p)) for d in INSTALLED_PACKAGE.directories for p in d.rglob('*.py') if p.stem != '__init__')"
+       },
+       {
+        "text": "The entries are in order of module name.",
+        "condition": "[m.name for m in result] == sorted(m.name for m in result)"
+       }
+      ],
+      "raises": [
+       "SyntaxError: when a module's source file cannot be parsed as Python",
+       "OSError: when a module's source file cannot be read",
+       "UnicodeDecodeError: when a module's source file cannot be decoded as text"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "command_line_entry_points",
+      "purpose": "Lists the basstler modules that can be run directly from the command line by a script or a session.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is those of all the package's modules that are marked as command line entry points, in the same name order.",
+        "condition": "result == tuple(m for m in package_modules() if m.is_command_line_entry_point)"
+       }
+      ],
+      "raises": [
+       "SyntaxError: when a module's source file cannot be parsed as Python",
+       "OSError: when a module's source file cannot be read",
+       "UnicodeDecodeError: when a module's source file cannot be decoded as text"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 12.3
+}

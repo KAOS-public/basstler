@@ -1,0 +1,604 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 22035,
+  "duration_api_ms": 22000,
+  "total_cost_usd": 0.0818811,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 10151,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4099,
+   "output_tokens_details": {
+    "thinking_tokens": 1007
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10151,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4099,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 10151,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10151
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ConcurrentEditError.exit_code\",\"purpose\":\"Gives the command exit status used when a plan save is refused because another writer changed the same parts since it was read.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the 'changed since read' exit code.\",\"condition\":\"result == ManifestToolsExitCode.CHANGED_SINCE_READ\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ConcurrentEditError.error_message\",\"purpose\":\"Builds the message saying which plan had a concurrent edit conflict and which parts both writers changed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the plan identifier in quoted form and says it changed since it was read.\",\"condition\":\"f'plan {self.plan_identifier!r} changed since it was read' in result\"},{\"text\":\"The message ends with the descriptions of all conflicting parts, comma-separated in the order held.\",\"condition\":\"result.endswith(', '.join(part.description for part in self.parts))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ConcurrentEditError.suggest_correction\",\"purpose\":\"Gives the advice for recovering from a conflicting plan save: reread the plan, reapply the edit and save.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to read the plan again, apply the edit to what is there now, and save that.\",\"condition\":\"result == 'Read the plan again, apply the edit to what is there now, and save that.'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanRemovedSinceReadError.exit_code\",\"purpose\":\"Gives the command exit status used when the plan being saved was removed from the notes branch after it was read.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the 'changed since read' exit code.\",\"condition\":\"result == ManifestToolsExitCode.CHANGED_SINCE_READ\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanRemovedSinceReadError.error_message\",\"purpose\":\"Builds the message saying a plan was removed from the notes branch since it was read.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the plan identifier and says it was removed from the notes branch since it was read.\",\"condition\":\"result == f'plan {self.plan_identifier!r} was removed from the notes branch since it was read'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanRemovedSinceReadError.suggest_correction\",\"purpose\":\"Gives the advice for a save whose plan has disappeared: check the notes branch before saving it again.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice explains that a plan is removed once every item has landed and says to check the notes branch first.\",\"condition\":\"'every item has landed' in result and 'check the notes branch' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MergeDisagreesError.exit_code\",\"purpose\":\"Gives the command exit status used when a merged plan manifest does not read back as the merge decided.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the 'merge disagrees' exit code.\",\"condition\":\"result == ManifestToolsExitCode.MERGE_DISAGREES\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MergeDisagreesError.error_message\",\"purpose\":\"Builds the message saying which plan parts a merged save would unexpectedly change.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the plan being merged and saved.\",\"condition\":\"f'merging the save of plan {self.plan_identifier!r} would change ' in result\"},{\"text\":\"The message lists the descriptions of the differing parts, comma-separated, followed by 'unexpectedly'.\",\"condition\":\"result.endswith(', '.join(part.description for part in self.parts) + ' unexpectedly')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MergeDisagreesError.suggest_correction\",\"purpose\":\"Gives the advice for a failed plan merge: save from a fresh read and report the manifest.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to save from a fresh read so nothing needs merging, and to report the manifest that failed to merge.\",\"condition\":\"'fresh read' in result and 'report the manifest that failed to merge' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnknownRepositoryRuleError.error_message\",\"purpose\":\"Builds the message saying the repository's plan rules have no rule with the requested id.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says the plan rules hold no rule with the requested identifier.\",\"condition\":\"result == f\\\"the repository's plan rules hold no rule {self.identifier!r}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnknownRepositoryRuleError.suggest_correction\",\"purpose\":\"Lists the rule ids that do exist, so an unknown rule id can be corrected.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice lists the known rule ids comma-separated in order, or says 'none yet' when there are none.\",\"condition\":\"result == f\\\"Use one of: {', '.join(self.known_identifiers) or 'none yet'}.\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ValidationProblem.suggest_correction\",\"purpose\":\"Provides the default for plan validation problems, which is to offer no correction advice.\",\"needs\":[],\"outcomes\":[{\"text\":\"The suggestion is the empty string.\",\"condition\":\"result == ''\"}],\"raises\":[],\"effects\":[]},{\"function\":\"InvalidManifestRoot.error_message\",\"purpose\":\"Builds the message saying a plan.yaml did not parse to a mapping, showing what it parsed to instead.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says plan.yaml must parse to a mapping.\",\"condition\":\"result.startswith('plan.yaml must parse to a mapping')\"},{\"text\":\"The message ends with the type name and representation of the value actually parsed.\",\"condition\":\"result.endswith(f'got {type(self.actual_value).__name__}: {self.actual_value!r}')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"InvalidSchemaVersion.supported_version\",\"purpose\":\"Gives the only schema_version number a plan.yaml may declare.\",\"needs\":[],\"outcomes\":[{\"text\":\"The supported schema version is 1.\",\"condition\":\"result == 1\"}],\"raises\":[],\"effects\":[]},{\"function\":\"InvalidSchemaVersion.error_message\",\"purpose\":\"Builds the message saying a plan's schema_version is missing or unsupported.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message states the required schema version and the value the manifest actually held.\",\"condition\":\"result == f'schema_version must be {self.supported_version}, got {self.actual_value!r}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"InvalidLandedItemCount.error_message\",\"purpose\":\"Builds the message saying a plan's landed_item_count is not a non-negative whole number.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message states the count must be a whole number of at least 0 and shows the value actually held.\",\"condition\":\"result == f'landed_item_count must be a whole number of at least 0, got {self.actual_value!r}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DuplicateItemId.error_message\",\"purpose\":\"Builds the message listing the item ids that occur more than once in a plan.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message reports duplicate item ids, listed in sorted order.\",\"condition\":\"result == f'duplicate item id(s): {sorted(self.duplicate_identifiers)}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SharedBranch.error_message\",\"purpose\":\"Builds the message saying one git branch is claimed by several plan items, and which items.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the shared branch and lists every item claiming it, in the order held.\",\"condition\":\"result == f'branch {self.branch!r} is named by several items: {self.claiming_items}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SharedBranch.suggest_correction\",\"purpose\":\"Gives the advice for fixing a branch shared by several plan items: keep it on the one item that owns it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to keep the branch on the owning item, and to fold the other items into it or take the branch off them with a note.\",\"condition\":\"result.startswith('Keep the branch on the one item that owns it') and 'fold each other item into it' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RemovedItemStillNamed.error_message\",\"purpose\":\"Builds the message saying a removed plan item is still referenced by items in other plans.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the removed item and lists the items that still name it.\",\"condition\":\"result == f'{self.reference_text!r} is removed but still named by {self.named_by}'\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ConcurrentEditError.exit_code",
+     "purpose": "Gives the command exit status used when a plan save is refused because another writer changed the same parts since it was read.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the 'changed since read' exit code.",
+       "condition": "result == ManifestToolsExitCode.CHANGED_SINCE_READ"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ConcurrentEditError.error_message",
+     "purpose": "Builds the message saying which plan had a concurrent edit conflict and which parts both writers changed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the plan identifier in quoted form and says it changed since it was read.",
+       "condition": "f'plan {self.plan_identifier!r} changed since it was read' in result"
+      },
+      {
+       "text": "The message ends with the descriptions of all conflicting parts, comma-separated in the order held.",
+       "condition": "result.endswith(', '.join(part.description for part in self.parts))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ConcurrentEditError.suggest_correction",
+     "purpose": "Gives the advice for recovering from a conflicting plan save: reread the plan, reapply the edit and save.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to read the plan again, apply the edit to what is there now, and save that.",
+       "condition": "result == 'Read the plan again, apply the edit to what is there now, and save that.'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanRemovedSinceReadError.exit_code",
+     "purpose": "Gives the command exit status used when the plan being saved was removed from the notes branch after it was read.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the 'changed since read' exit code.",
+       "condition": "result == ManifestToolsExitCode.CHANGED_SINCE_READ"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanRemovedSinceReadError.error_message",
+     "purpose": "Builds the message saying a plan was removed from the notes branch since it was read.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the plan identifier and says it was removed from the notes branch since it was read.",
+       "condition": "result == f'plan {self.plan_identifier!r} was removed from the notes branch since it was read'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanRemovedSinceReadError.suggest_correction",
+     "purpose": "Gives the advice for a save whose plan has disappeared: check the notes branch before saving it again.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice explains that a plan is removed once every item has landed and says to check the notes branch first.",
+       "condition": "'every item has landed' in result and 'check the notes branch' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MergeDisagreesError.exit_code",
+     "purpose": "Gives the command exit status used when a merged plan manifest does not read back as the merge decided.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the 'merge disagrees' exit code.",
+       "condition": "result == ManifestToolsExitCode.MERGE_DISAGREES"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MergeDisagreesError.error_message",
+     "purpose": "Builds the message saying which plan parts a merged save would unexpectedly change.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the plan being merged and saved.",
+       "condition": "f'merging the save of plan {self.plan_identifier!r} would change ' in result"
+      },
+      {
+       "text": "The message lists the descriptions of the differing parts, comma-separated, followed by 'unexpectedly'.",
+       "condition": "result.endswith(', '.join(part.description for part in self.parts) + ' unexpectedly')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MergeDisagreesError.suggest_correction",
+     "purpose": "Gives the advice for a failed plan merge: save from a fresh read and report the manifest.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to save from a fresh read so nothing needs merging, and to report the manifest that failed to merge.",
+       "condition": "'fresh read' in result and 'report the manifest that failed to merge' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnknownRepositoryRuleError.error_message",
+     "purpose": "Builds the message saying the repository's plan rules have no rule with the requested id.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says the plan rules hold no rule with the requested identifier.",
+       "condition": "result == f\"the repository's plan rules hold no rule {self.identifier!r}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnknownRepositoryRuleError.suggest_correction",
+     "purpose": "Lists the rule ids that do exist, so an unknown rule id can be corrected.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice lists the known rule ids comma-separated in order, or says 'none yet' when there are none.",
+       "condition": "result == f\"Use one of: {', '.join(self.known_identifiers) or 'none yet'}.\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ValidationProblem.suggest_correction",
+     "purpose": "Provides the default for plan validation problems, which is to offer no correction advice.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The suggestion is the empty string.",
+       "condition": "result == ''"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "InvalidManifestRoot.error_message",
+     "purpose": "Builds the message saying a plan.yaml did not parse to a mapping, showing what it parsed to instead.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says plan.yaml must parse to a mapping.",
+       "condition": "result.startswith('plan.yaml must parse to a mapping')"
+      },
+      {
+       "text": "The message ends with the type name and representation of the value actually parsed.",
+       "condition": "result.endswith(f'got {type(self.actual_value).__name__}: {self.actual_value!r}')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "InvalidSchemaVersion.supported_version",
+     "purpose": "Gives the only schema_version number a plan.yaml may declare.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The supported schema version is 1.",
+       "condition": "result == 1"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "InvalidSchemaVersion.error_message",
+     "purpose": "Builds the message saying a plan's schema_version is missing or unsupported.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message states the required schema version and the value the manifest actually held.",
+       "condition": "result == f'schema_version must be {self.supported_version}, got {self.actual_value!r}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "InvalidLandedItemCount.error_message",
+     "purpose": "Builds the message saying a plan's landed_item_count is not a non-negative whole number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message states the count must be a whole number of at least 0 and shows the value actually held.",
+       "condition": "result == f'landed_item_count must be a whole number of at least 0, got {self.actual_value!r}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DuplicateItemId.error_message",
+     "purpose": "Builds the message listing the item ids that occur more than once in a plan.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message reports duplicate item ids, listed in sorted order.",
+       "condition": "result == f'duplicate item id(s): {sorted(self.duplicate_identifiers)}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SharedBranch.error_message",
+     "purpose": "Builds the message saying one git branch is claimed by several plan items, and which items.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the shared branch and lists every item claiming it, in the order held.",
+       "condition": "result == f'branch {self.branch!r} is named by several items: {self.claiming_items}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SharedBranch.suggest_correction",
+     "purpose": "Gives the advice for fixing a branch shared by several plan items: keep it on the one item that owns it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to keep the branch on the owning item, and to fold the other items into it or take the branch off them with a note.",
+       "condition": "result.startswith('Keep the branch on the one item that owns it') and 'fold each other item into it' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RemovedItemStillNamed.error_message",
+     "purpose": "Builds the message saying a removed plan item is still referenced by items in other plans.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the removed item and lists the items that still name it.",
+       "condition": "result == f'{self.reference_text!r} is removed but still named by {self.named_by}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ConcurrentEditError.exit_code",
+      "purpose": "Gives the command exit status used when a plan save is refused because another writer changed the same parts since it was read.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the 'changed since read' exit code.",
+        "condition": "result == ManifestToolsExitCode.CHANGED_SINCE_READ"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ConcurrentEditError.error_message",
+      "purpose": "Builds the message saying which plan had a concurrent edit conflict and which parts both writers changed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the plan identifier in quoted form and says it changed since it was read.",
+        "condition": "f'plan {self.plan_identifier!r} changed since it was read' in result"
+       },
+       {
+        "text": "The message ends with the descriptions of all conflicting parts, comma-separated in the order held.",
+        "condition": "result.endswith(', '.join(part.description for part in self.parts))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ConcurrentEditError.suggest_correction",
+      "purpose": "Gives the advice for recovering from a conflicting plan save: reread the plan, reapply the edit and save.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to read the plan again, apply the edit to what is there now, and save that.",
+        "condition": "result == 'Read the plan again, apply the edit to what is there now, and save that.'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanRemovedSinceReadError.exit_code",
+      "purpose": "Gives the command exit status used when the plan being saved was removed from the notes branch after it was read.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the 'changed since read' exit code.",
+        "condition": "result == ManifestToolsExitCode.CHANGED_SINCE_READ"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanRemovedSinceReadError.error_message",
+      "purpose": "Builds the message saying a plan was removed from the notes branch since it was read.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the plan identifier and says it was removed from the notes branch since it was read.",
+        "condition": "result == f'plan {self.plan_identifier!r} was removed from the notes branch since it was read'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanRemovedSinceReadError.suggest_correction",
+      "purpose": "Gives the advice for a save whose plan has disappeared: check the notes branch before saving it again.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice explains that a plan is removed once every item has landed and says to check the notes branch first.",
+        "condition": "'every item has landed' in result and 'check the notes branch' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MergeDisagreesError.exit_code",
+      "purpose": "Gives the command exit status used when a merged plan manifest does not read back as the merge decided.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the 'merge disagrees' exit code.",
+        "condition": "result == ManifestToolsExitCode.MERGE_DISAGREES"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MergeDisagreesError.error_message",
+      "purpose": "Builds the message saying which plan parts a merged save would unexpectedly change.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the plan being merged and saved.",
+        "condition": "f'merging the save of plan {self.plan_identifier!r} would change ' in result"
+       },
+       {
+        "text": "The message lists the descriptions of the differing parts, comma-separated, followed by 'unexpectedly'.",
+        "condition": "result.endswith(', '.join(part.description for part in self.parts) + ' unexpectedly')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MergeDisagreesError.suggest_correction",
+      "purpose": "Gives the advice for a failed plan merge: save from a fresh read and report the manifest.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to save from a fresh read so nothing needs merging, and to report the manifest that failed to merge.",
+        "condition": "'fresh read' in result and 'report the manifest that failed to merge' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnknownRepositoryRuleError.error_message",
+      "purpose": "Builds the message saying the repository's plan rules have no rule with the requested id.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says the plan rules hold no rule with the requested identifier.",
+        "condition": "result == f\"the repository's plan rules hold no rule {self.identifier!r}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnknownRepositoryRuleError.suggest_correction",
+      "purpose": "Lists the rule ids that do exist, so an unknown rule id can be corrected.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice lists the known rule ids comma-separated in order, or says 'none yet' when there are none.",
+        "condition": "result == f\"Use one of: {', '.join(self.known_identifiers) or 'none yet'}.\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ValidationProblem.suggest_correction",
+      "purpose": "Provides the default for plan validation problems, which is to offer no correction advice.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The suggestion is the empty string.",
+        "condition": "result == ''"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "InvalidManifestRoot.error_message",
+      "purpose": "Builds the message saying a plan.yaml did not parse to a mapping, showing what it parsed to instead.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says plan.yaml must parse to a mapping.",
+        "condition": "result.startswith('plan.yaml must parse to a mapping')"
+       },
+       {
+        "text": "The message ends with the type name and representation of the value actually parsed.",
+        "condition": "result.endswith(f'got {type(self.actual_value).__name__}: {self.actual_value!r}')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "InvalidSchemaVersion.supported_version",
+      "purpose": "Gives the only schema_version number a plan.yaml may declare.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The supported schema version is 1.",
+        "condition": "result == 1"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "InvalidSchemaVersion.error_message",
+      "purpose": "Builds the message saying a plan's schema_version is missing or unsupported.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message states the required schema version and the value the manifest actually held.",
+        "condition": "result == f'schema_version must be {self.supported_version}, got {self.actual_value!r}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "InvalidLandedItemCount.error_message",
+      "purpose": "Builds the message saying a plan's landed_item_count is not a non-negative whole number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message states the count must be a whole number of at least 0 and shows the value actually held.",
+        "condition": "result == f'landed_item_count must be a whole number of at least 0, got {self.actual_value!r}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DuplicateItemId.error_message",
+      "purpose": "Builds the message listing the item ids that occur more than once in a plan.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message reports duplicate item ids, listed in sorted order.",
+        "condition": "result == f'duplicate item id(s): {sorted(self.duplicate_identifiers)}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SharedBranch.error_message",
+      "purpose": "Builds the message saying one git branch is claimed by several plan items, and which items.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the shared branch and lists every item claiming it, in the order held.",
+        "condition": "result == f'branch {self.branch!r} is named by several items: {self.claiming_items}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SharedBranch.suggest_correction",
+      "purpose": "Gives the advice for fixing a branch shared by several plan items: keep it on the one item that owns it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to keep the branch on the owning item, and to fold the other items into it or take the branch off them with a note.",
+        "condition": "result.startswith('Keep the branch on the one item that owns it') and 'fold each other item into it' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RemovedItemStillNamed.error_message",
+      "purpose": "Builds the message saying a removed plan item is still referenced by items in other plans.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the removed item and lists the items that still name it.",
+        "condition": "result == f'{self.reference_text!r} is removed but still named by {self.named_by}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 22.5
+}

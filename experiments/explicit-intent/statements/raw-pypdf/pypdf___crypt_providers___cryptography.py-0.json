@@ -1,0 +1,576 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 27253,
+  "duration_api_ms": 27176,
+  "total_cost_usd": 0.074216,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6818,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 4694,
+   "output_tokens_details": {
+    "thinking_tokens": 1661
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6818,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4694,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 6818,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6818
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"CryptRC4.encrypt\",\"purpose\":\"Encrypts bytes with the RC4 (ARC4) stream cipher using the key given when the object was created.\",\"needs\":[],\"outcomes\":[{\"text\":\"The ciphertext is exactly as long as the plaintext, with no IV or padding added.\",\"condition\":\"len(result) == len(data)\"},{\"text\":\"Applying RC4 with the object's key to the result gives back data.\",\"condition\":\"self.cipher.decryptor().update(result) == data\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CryptRC4.decrypt\",\"purpose\":\"Decrypts RC4 (ARC4) encrypted bytes using the key given when the object was created.\",\"needs\":[],\"outcomes\":[{\"text\":\"The plaintext is exactly as long as the ciphertext, with nothing stripped.\",\"condition\":\"len(result) == len(data)\"},{\"text\":\"Applying RC4 with the object's key to the result gives back data.\",\"condition\":\"self.cipher.encryptor().update(result) == data\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CryptAES.encrypt\",\"purpose\":\"Encrypts bytes of any length with AES in CBC mode, adding PKCS7 padding and putting a freshly generated random IV in front of the ciphertext.\",\"needs\":[{\"text\":\"The object's AES key is 16, 24 or 32 bytes long.\",\"condition\":\"len(self.alg.key) in (16, 24, 32)\"}],\"outcomes\":[{\"text\":\"The result is a 16-byte IV followed by ciphertext as long as the padded data (the local variable data holds the padded plaintext after the call).\",\"condition\":\"len(result) == 16 + len(data) and len(data) % 16 == 0\"},{\"text\":\"CBC-decrypting everything after the first 16 bytes, using those 16 bytes as IV, gives the PKCS7-padded plaintext.\",\"condition\":\"Cipher(self.alg, CBC(result[:16])).decryptor().update(result[16:]) == data\"},{\"text\":\"The padding always adds between 1 and 16 bytes, each equal to the number of bytes added.\",\"condition\":\"1 <= data[-1] <= 16 and data.endswith(bytes([data[-1]]) * data[-1])\"}],\"raises\":[\"ValueError: when the object's key is 64 bytes long, which AES accepts at construction but CBC mode rejects\"],\"effects\":[]},{\"function\":\"CryptAES.decrypt\",\"purpose\":\"Decrypts AES-CBC data whose first 16 bytes are the IV, and strips the trailing padding.\",\"needs\":[{\"text\":\"The object's AES key is 16, 24 or 32 bytes long.\",\"condition\":\"len(self.alg.key) in (16, 24, 32)\"},{\"text\":\"The input is an IV followed by PKCS7-padded ciphertext made with the same key; the padding is not validated, so other input gives wrong bytes without an error.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"If nothing follows the 16-byte IV (input of 16 bytes or fewer), the result is empty.\",\"condition\":\"len(data) != 0 or result == b''\"},{\"text\":\"Otherwise the result is shorter than the ciphertext after the IV, because as many bytes as the last decrypted byte says are cut off the end.\",\"condition\":\"len(data) == 0 or len(result) < len(data)\"}],\"raises\":[\"ValueError: when the object's key is 64 bytes long and there is ciphertext after the IV\"],\"effects\":[]},{\"function\":\"rc4_encrypt\",\"purpose\":\"Encrypts bytes with the RC4 (ARC4) stream cipher under a given key in a single call.\",\"needs\":[{\"text\":\"The key has a length that the cryptography library accepts for ARC4.\",\"condition\":\"len(key) * 8 in ARC4.key_sizes\"}],\"outcomes\":[{\"text\":\"The ciphertext is exactly as long as the plaintext.\",\"condition\":\"len(result) == len(data)\"},{\"text\":\"Applying RC4 with the same key to the result gives back data.\",\"condition\":\"Cipher(ARC4(key), mode=None).decryptor().update(result) == data\"}],\"raises\":[\"ValueError: when the key length is not supported for ARC4\"],\"effects\":[]},{\"function\":\"rc4_decrypt\",\"purpose\":\"Decrypts RC4 (ARC4) encrypted bytes with a given key in a single call.\",\"needs\":[{\"text\":\"The key has a length that the cryptography library accepts for ARC4.\",\"condition\":\"len(key) * 8 in ARC4.key_sizes\"}],\"outcomes\":[{\"text\":\"The plaintext is exactly as long as the ciphertext.\",\"condition\":\"len(result) == len(data)\"},{\"text\":\"Applying RC4 with the same key to the result gives back data.\",\"condition\":\"Cipher(ARC4(key), mode=None).encryptor().update(result) == data\"}],\"raises\":[\"ValueError: when the key length is not supported for ARC4\"],\"effects\":[]},{\"function\":\"aes_ecb_encrypt\",\"purpose\":\"Encrypts whole 16-byte blocks with AES in ECB mode, with no IV and no padding.\",\"needs\":[{\"text\":\"The key is 16, 24 or 32 bytes long.\",\"condition\":\"len(key) in (16, 24, 32)\"},{\"text\":\"The data length is a multiple of 16 bytes.\",\"condition\":\"len(data) % 16 == 0\"}],\"outcomes\":[{\"text\":\"The ciphertext is exactly as long as the plaintext.\",\"condition\":\"len(result) == len(data)\"},{\"text\":\"AES-ECB decryption of the result with the same key gives back data.\",\"condition\":\"Cipher(AES(key), mode=ECB()).decryptor().update(result) == data\"}],\"raises\":[\"ValueError: when the key size is invalid or the data length is not a multiple of 16\"],\"effects\":[]},{\"function\":\"aes_ecb_decrypt\",\"purpose\":\"Decrypts whole 16-byte blocks with AES in ECB mode, with no IV and no padding removal.\",\"needs\":[{\"text\":\"The key is 16, 24 or 32 bytes long.\",\"condition\":\"len(key) in (16, 24, 32)\"},{\"text\":\"The data length is a multiple of 16 bytes.\",\"condition\":\"len(data) % 16 == 0\"}],\"outcomes\":[{\"text\":\"The plaintext is exactly as long as the ciphertext, with nothing stripped.\",\"condition\":\"len(result) == len(data)\"},{\"text\":\"AES-ECB encryption of the result with the same key gives back data.\",\"condition\":\"Cipher(AES(key), mode=ECB()).encryptor().update(result) == data\"}],\"raises\":[\"ValueError: when the key size is invalid or the data length is not a multiple of 16\"],\"effects\":[]},{\"function\":\"aes_cbc_encrypt\",\"purpose\":\"Encrypts whole 16-byte blocks with AES in CBC mode using a caller-supplied IV, without adding padding or prepending the IV.\",\"needs\":[{\"text\":\"The key is 16, 24 or 32 bytes long.\",\"condition\":\"len(key) in (16, 24, 32)\"},{\"text\":\"The IV is 16 bytes long.\",\"condition\":\"len(iv) == 16\"},{\"text\":\"The data length is a multiple of 16 bytes.\",\"condition\":\"len(data) % 16 == 0\"}],\"outcomes\":[{\"text\":\"The ciphertext is exactly as long as the plaintext and does not include the IV.\",\"condition\":\"len(result) == len(data)\"},{\"text\":\"AES-CBC decryption of the result with the same key and IV gives back data.\",\"condition\":\"Cipher(AES(key), mode=CBC(iv)).decryptor().update(result) == data\"}],\"raises\":[\"ValueError: when the key or IV size is invalid or the data length is not a multiple of 16\"],\"effects\":[]},{\"function\":\"aes_cbc_decrypt\",\"purpose\":\"Decrypts whole 16-byte blocks with AES in CBC mode using a separately supplied IV, without removing any padding.\",\"needs\":[{\"text\":\"The key is 16, 24 or 32 bytes long.\",\"condition\":\"len(key) in (16, 24, 32)\"},{\"text\":\"The IV is 16 bytes long.\",\"condition\":\"len(iv) == 16\"},{\"text\":\"The data length is a multiple of 16 bytes.\",\"condition\":\"len(data) % 16 == 0\"}],\"outcomes\":[{\"text\":\"The plaintext is exactly as long as the ciphertext, with any padding left in place.\",\"condition\":\"len(result) == len(data)\"},{\"text\":\"AES-CBC encryption of the result with the same key and IV gives back data.\",\"condition\":\"Cipher(AES(key), mode=CBC(iv)).encryptor().update(result) == data\"}],\"raises\":[\"ValueError: when the key or IV size is invalid or the data length is not a multiple of 16\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "CryptRC4.encrypt",
+     "purpose": "Encrypts bytes with the RC4 (ARC4) stream cipher using the key given when the object was created.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The ciphertext is exactly as long as the plaintext, with no IV or padding added.",
+       "condition": "len(result) == len(data)"
+      },
+      {
+       "text": "Applying RC4 with the object's key to the result gives back data.",
+       "condition": "self.cipher.decryptor().update(result) == data"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CryptRC4.decrypt",
+     "purpose": "Decrypts RC4 (ARC4) encrypted bytes using the key given when the object was created.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The plaintext is exactly as long as the ciphertext, with nothing stripped.",
+       "condition": "len(result) == len(data)"
+      },
+      {
+       "text": "Applying RC4 with the object's key to the result gives back data.",
+       "condition": "self.cipher.encryptor().update(result) == data"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CryptAES.encrypt",
+     "purpose": "Encrypts bytes of any length with AES in CBC mode, adding PKCS7 padding and putting a freshly generated random IV in front of the ciphertext.",
+     "needs": [
+      {
+       "text": "The object's AES key is 16, 24 or 32 bytes long.",
+       "condition": "len(self.alg.key) in (16, 24, 32)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a 16-byte IV followed by ciphertext as long as the padded data (the local variable data holds the padded plaintext after the call).",
+       "condition": "len(result) == 16 + len(data) and len(data) % 16 == 0"
+      },
+      {
+       "text": "CBC-decrypting everything after the first 16 bytes, using those 16 bytes as IV, gives the PKCS7-padded plaintext.",
+       "condition": "Cipher(self.alg, CBC(result[:16])).decryptor().update(result[16:]) == data"
+      },
+      {
+       "text": "The padding always adds between 1 and 16 bytes, each equal to the number of bytes added.",
+       "condition": "1 <= data[-1] <= 16 and data.endswith(bytes([data[-1]]) * data[-1])"
+      }
+     ],
+     "raises": [
+      "ValueError: when the object's key is 64 bytes long, which AES accepts at construction but CBC mode rejects"
+     ],
+     "effects": []
+    },
+    {
+     "function": "CryptAES.decrypt",
+     "purpose": "Decrypts AES-CBC data whose first 16 bytes are the IV, and strips the trailing padding.",
+     "needs": [
+      {
+       "text": "The object's AES key is 16, 24 or 32 bytes long.",
+       "condition": "len(self.alg.key) in (16, 24, 32)"
+      },
+      {
+       "text": "The input is an IV followed by PKCS7-padded ciphertext made with the same key; the padding is not validated, so other input gives wrong bytes without an error.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "If nothing follows the 16-byte IV (input of 16 bytes or fewer), the result is empty.",
+       "condition": "len(data) != 0 or result == b''"
+      },
+      {
+       "text": "Otherwise the result is shorter than the ciphertext after the IV, because as many bytes as the last decrypted byte says are cut off the end.",
+       "condition": "len(data) == 0 or len(result) < len(data)"
+      }
+     ],
+     "raises": [
+      "ValueError: when the object's key is 64 bytes long and there is ciphertext after the IV"
+     ],
+     "effects": []
+    },
+    {
+     "function": "rc4_encrypt",
+     "purpose": "Encrypts bytes with the RC4 (ARC4) stream cipher under a given key in a single call.",
+     "needs": [
+      {
+       "text": "The key has a length that the cryptography library accepts for ARC4.",
+       "condition": "len(key) * 8 in ARC4.key_sizes"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The ciphertext is exactly as long as the plaintext.",
+       "condition": "len(result) == len(data)"
+      },
+      {
+       "text": "Applying RC4 with the same key to the result gives back data.",
+       "condition": "Cipher(ARC4(key), mode=None).decryptor().update(result) == data"
+      }
+     ],
+     "raises": [
+      "ValueError: when the key length is not supported for ARC4"
+     ],
+     "effects": []
+    },
+    {
+     "function": "rc4_decrypt",
+     "purpose": "Decrypts RC4 (ARC4) encrypted bytes with a given key in a single call.",
+     "needs": [
+      {
+       "text": "The key has a length that the cryptography library accepts for ARC4.",
+       "condition": "len(key) * 8 in ARC4.key_sizes"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The plaintext is exactly as long as the ciphertext.",
+       "condition": "len(result) == len(data)"
+      },
+      {
+       "text": "Applying RC4 with the same key to the result gives back data.",
+       "condition": "Cipher(ARC4(key), mode=None).encryptor().update(result) == data"
+      }
+     ],
+     "raises": [
+      "ValueError: when the key length is not supported for ARC4"
+     ],
+     "effects": []
+    },
+    {
+     "function": "aes_ecb_encrypt",
+     "purpose": "Encrypts whole 16-byte blocks with AES in ECB mode, with no IV and no padding.",
+     "needs": [
+      {
+       "text": "The key is 16, 24 or 32 bytes long.",
+       "condition": "len(key) in (16, 24, 32)"
+      },
+      {
+       "text": "The data length is a multiple of 16 bytes.",
+       "condition": "len(data) % 16 == 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The ciphertext is exactly as long as the plaintext.",
+       "condition": "len(result) == len(data)"
+      },
+      {
+       "text": "AES-ECB decryption of the result with the same key gives back data.",
+       "condition": "Cipher(AES(key), mode=ECB()).decryptor().update(result) == data"
+      }
+     ],
+     "raises": [
+      "ValueError: when the key size is invalid or the data length is not a multiple of 16"
+     ],
+     "effects": []
+    },
+    {
+     "function": "aes_ecb_decrypt",
+     "purpose": "Decrypts whole 16-byte blocks with AES in ECB mode, with no IV and no padding removal.",
+     "needs": [
+      {
+       "text": "The key is 16, 24 or 32 bytes long.",
+       "condition": "len(key) in (16, 24, 32)"
+      },
+      {
+       "text": "The data length is a multiple of 16 bytes.",
+       "condition": "len(data) % 16 == 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The plaintext is exactly as long as the ciphertext, with nothing stripped.",
+       "condition": "len(result) == len(data)"
+      },
+      {
+       "text": "AES-ECB encryption of the result with the same key gives back data.",
+       "condition": "Cipher(AES(key), mode=ECB()).encryptor().update(result) == data"
+      }
+     ],
+     "raises": [
+      "ValueError: when the key size is invalid or the data length is not a multiple of 16"
+     ],
+     "effects": []
+    },
+    {
+     "function": "aes_cbc_encrypt",
+     "purpose": "Encrypts whole 16-byte blocks with AES in CBC mode using a caller-supplied IV, without adding padding or prepending the IV.",
+     "needs": [
+      {
+       "text": "The key is 16, 24 or 32 bytes long.",
+       "condition": "len(key) in (16, 24, 32)"
+      },
+      {
+       "text": "The IV is 16 bytes long.",
+       "condition": "len(iv) == 16"
+      },
+      {
+       "text": "The data length is a multiple of 16 bytes.",
+       "condition": "len(data) % 16 == 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The ciphertext is exactly as long as the plaintext and does not include the IV.",
+       "condition": "len(result) == len(data)"
+      },
+      {
+       "text": "AES-CBC decryption of the result with the same key and IV gives back data.",
+       "condition": "Cipher(AES(key), mode=CBC(iv)).decryptor().update(result) == data"
+      }
+     ],
+     "raises": [
+      "ValueError: when the key or IV size is invalid or the data length is not a multiple of 16"
+     ],
+     "effects": []
+    },
+    {
+     "function": "aes_cbc_decrypt",
+     "purpose": "Decrypts whole 16-byte blocks with AES in CBC mode using a separately supplied IV, without removing any padding.",
+     "needs": [
+      {
+       "text": "The key is 16, 24 or 32 bytes long.",
+       "condition": "len(key) in (16, 24, 32)"
+      },
+      {
+       "text": "The IV is 16 bytes long.",
+       "condition": "len(iv) == 16"
+      },
+      {
+       "text": "The data length is a multiple of 16 bytes.",
+       "condition": "len(data) % 16 == 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The plaintext is exactly as long as the ciphertext, with any padding left in place.",
+       "condition": "len(result) == len(data)"
+      },
+      {
+       "text": "AES-CBC encryption of the result with the same key and IV gives back data.",
+       "condition": "Cipher(AES(key), mode=CBC(iv)).encryptor().update(result) == data"
+      }
+     ],
+     "raises": [
+      "ValueError: when the key or IV size is invalid or the data length is not a multiple of 16"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "CryptRC4.encrypt",
+      "purpose": "Encrypts bytes with the RC4 (ARC4) stream cipher using the key given when the object was created.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The ciphertext is exactly as long as the plaintext, with no IV or padding added.",
+        "condition": "len(result) == len(data)"
+       },
+       {
+        "text": "Applying RC4 with the object's key to the result gives back data.",
+        "condition": "self.cipher.decryptor().update(result) == data"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CryptRC4.decrypt",
+      "purpose": "Decrypts RC4 (ARC4) encrypted bytes using the key given when the object was created.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The plaintext is exactly as long as the ciphertext, with nothing stripped.",
+        "condition": "len(result) == len(data)"
+       },
+       {
+        "text": "Applying RC4 with the object's key to the result gives back data.",
+        "condition": "self.cipher.encryptor().update(result) == data"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CryptAES.encrypt",
+      "purpose": "Encrypts bytes of any length with AES in CBC mode, adding PKCS7 padding and putting a freshly generated random IV in front of the ciphertext.",
+      "needs": [
+       {
+        "text": "The object's AES key is 16, 24 or 32 bytes long.",
+        "condition": "len(self.alg.key) in (16, 24, 32)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a 16-byte IV followed by ciphertext as long as the padded data (the local variable data holds the padded plaintext after the call).",
+        "condition": "len(result) == 16 + len(data) and len(data) % 16 == 0"
+       },
+       {
+        "text": "CBC-decrypting everything after the first 16 bytes, using those 16 bytes as IV, gives the PKCS7-padded plaintext.",
+        "condition": "Cipher(self.alg, CBC(result[:16])).decryptor().update(result[16:]) == data"
+       },
+       {
+        "text": "The padding always adds between 1 and 16 bytes, each equal to the number of bytes added.",
+        "condition": "1 <= data[-1] <= 16 and data.endswith(bytes([data[-1]]) * data[-1])"
+       }
+      ],
+      "raises": [
+       "ValueError: when the object's key is 64 bytes long, which AES accepts at construction but CBC mode rejects"
+      ],
+      "effects": []
+     },
+     {
+      "function": "CryptAES.decrypt",
+      "purpose": "Decrypts AES-CBC data whose first 16 bytes are the IV, and strips the trailing padding.",
+      "needs": [
+       {
+        "text": "The object's AES key is 16, 24 or 32 bytes long.",
+        "condition": "len(self.alg.key) in (16, 24, 32)"
+       },
+       {
+        "text": "The input is an IV followed by PKCS7-padded ciphertext made with the same key; the padding is not validated, so other input gives wrong bytes without an error.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "If nothing follows the 16-byte IV (input of 16 bytes or fewer), the result is empty.",
+        "condition": "len(data) != 0 or result == b''"
+       },
+       {
+        "text": "Otherwise the result is shorter than the ciphertext after the IV, because as many bytes as the last decrypted byte says are cut off the end.",
+        "condition": "len(data) == 0 or len(result) < len(data)"
+       }
+      ],
+      "raises": [
+       "ValueError: when the object's key is 64 bytes long and there is ciphertext after the IV"
+      ],
+      "effects": []
+     },
+     {
+      "function": "rc4_encrypt",
+      "purpose": "Encrypts bytes with the RC4 (ARC4) stream cipher under a given key in a single call.",
+      "needs": [
+       {
+        "text": "The key has a length that the cryptography library accepts for ARC4.",
+        "condition": "len(key) * 8 in ARC4.key_sizes"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The ciphertext is exactly as long as the plaintext.",
+        "condition": "len(result) == len(data)"
+       },
+       {
+        "text": "Applying RC4 with the same key to the result gives back data.",
+        "condition": "Cipher(ARC4(key), mode=None).decryptor().update(result) == data"
+       }
+      ],
+      "raises": [
+       "ValueError: when the key length is not supported for ARC4"
+      ],
+      "effects": []
+     },
+     {
+      "function": "rc4_decrypt",
+      "purpose": "Decrypts RC4 (ARC4) encrypted bytes with a given key in a single call.",
+      "needs": [
+       {
+        "text": "The key has a length that the cryptography library accepts for ARC4.",
+        "condition": "len(key) * 8 in ARC4.key_sizes"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The plaintext is exactly as long as the ciphertext.",
+        "condition": "len(result) == len(data)"
+       },
+       {
+        "text": "Applying RC4 with the same key to the result gives back data.",
+        "condition": "Cipher(ARC4(key), mode=None).encryptor().update(result) == data"
+       }
+      ],
+      "raises": [
+       "ValueError: when the key length is not supported for ARC4"
+      ],
+      "effects": []
+     },
+     {
+      "function": "aes_ecb_encrypt",
+      "purpose": "Encrypts whole 16-byte blocks with AES in ECB mode, with no IV and no padding.",
+      "needs": [
+       {
+        "text": "The key is 16, 24 or 32 bytes long.",
+        "condition": "len(key) in (16, 24, 32)"
+       },
+       {
+        "text": "The data length is a multiple of 16 bytes.",
+        "condition": "len(data) % 16 == 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The ciphertext is exactly as long as the plaintext.",
+        "condition": "len(result) == len(data)"
+       },
+       {
+        "text": "AES-ECB decryption of the result with the same key gives back data.",
+        "condition": "Cipher(AES(key), mode=ECB()).decryptor().update(result) == data"
+       }
+      ],
+      "raises": [
+       "ValueError: when the key size is invalid or the data length is not a multiple of 16"
+      ],
+      "effects": []
+     },
+     {
+      "function": "aes_ecb_decrypt",
+      "purpose": "Decrypts whole 16-byte blocks with AES in ECB mode, with no IV and no padding removal.",
+      "needs": [
+       {
+        "text": "The key is 16, 24 or 32 bytes long.",
+        "condition": "len(key) in (16, 24, 32)"
+       },
+       {
+        "text": "The data length is a multiple of 16 bytes.",
+        "condition": "len(data) % 16 == 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The plaintext is exactly as long as the ciphertext, with nothing stripped.",
+        "condition": "len(result) == len(data)"
+       },
+       {
+        "text": "AES-ECB encryption of the result with the same key gives back data.",
+        "condition": "Cipher(AES(key), mode=ECB()).encryptor().update(result) == data"
+       }
+      ],
+      "raises": [
+       "ValueError: when the key size is invalid or the data length is not a multiple of 16"
+      ],
+      "effects": []
+     },
+     {
+      "function": "aes_cbc_encrypt",
+      "purpose": "Encrypts whole 16-byte blocks with AES in CBC mode using a caller-supplied IV, without adding padding or prepending the IV.",
+      "needs": [
+       {
+        "text": "The key is 16, 24 or 32 bytes long.",
+        "condition": "len(key) in (16, 24, 32)"
+       },
+       {
+        "text": "The IV is 16 bytes long.",
+        "condition": "len(iv) == 16"
+       },
+       {
+        "text": "The data length is a multiple of 16 bytes.",
+        "condition": "len(data) % 16 == 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The ciphertext is exactly as long as the plaintext and does not include the IV.",
+        "condition": "len(result) == len(data)"
+       },
+       {
+        "text": "AES-CBC decryption of the result with the same key and IV gives back data.",
+        "condition": "Cipher(AES(key), mode=CBC(iv)).decryptor().update(result) == data"
+       }
+      ],
+      "raises": [
+       "ValueError: when the key or IV size is invalid or the data length is not a multiple of 16"
+      ],
+      "effects": []
+     },
+     {
+      "function": "aes_cbc_decrypt",
+      "purpose": "Decrypts whole 16-byte blocks with AES in CBC mode using a separately supplied IV, without removing any padding.",
+      "needs": [
+       {
+        "text": "The key is 16, 24 or 32 bytes long.",
+        "condition": "len(key) in (16, 24, 32)"
+       },
+       {
+        "text": "The IV is 16 bytes long.",
+        "condition": "len(iv) == 16"
+       },
+       {
+        "text": "The data length is a multiple of 16 bytes.",
+        "condition": "len(data) % 16 == 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The plaintext is exactly as long as the ciphertext, with any padding left in place.",
+        "condition": "len(result) == len(data)"
+       },
+       {
+        "text": "AES-CBC encryption of the result with the same key and IV gives back data.",
+        "condition": "Cipher(AES(key), mode=CBC(iv)).encryptor().update(result) == data"
+       }
+      ],
+      "raises": [
+       "ValueError: when the key or IV size is invalid or the data length is not a multiple of 16"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 27.8
+}

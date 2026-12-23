@@ -1,0 +1,542 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 32107,
+  "duration_api_ms": 32066,
+  "total_cost_usd": 0.0744691,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5298,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5299,
+   "output_tokens_details": {
+    "thinking_tokens": 2576
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5298,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5299,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5298,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5298
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ActionBranch.for_request\",\"purpose\":\"Gives the name of the fork branch that carries one upstream-reviews request and its result, from the request's identifier.\",\"needs\":[],\"outcomes\":[{\"text\":\"The branch name is the request-branch prefix, a slash, then the identifier.\",\"condition\":\"result == f\\\"{cls.REQUESTS}/{identifier}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionBranch.request_commit_message\",\"purpose\":\"Builds the commit message for a request branch, with a trailer naming the request so the branch can be recognised as made by basstler.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message is the subject, a blank line, then the action-request trailer whose value is the identifier.\",\"condition\":\"result == f\\\"{subject}\\\\n\\\\n{CommitTrailer.ACTION_REQUEST}: {identifier}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionBranch.install_command\",\"purpose\":\"Gives the instruction that tells a reader which command installs or updates the upstream-reviews Action branch on their fork.\",\"needs\":[],\"outcomes\":[{\"text\":\"The instruction runs the install-upstream-reviews-action setup step with the Python named by BASSTLER_PYTHON.\",\"condition\":\"result.startswith('\\\"${BASSTLER_PYTHON}\\\" -m basstler.setup.steps install-upstream-reviews-action ')\"},{\"text\":\"The instruction leaves the basstler release as a placeholder for the reader to fill in with --branch-or-tag.\",\"condition\":\"\\\"--branch-or-tag <\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionFile.file_name\",\"purpose\":\"Gives the bare file name, without directories, of a file kept on the Action branch or a request branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The name is the part of the file's path after the last slash.\",\"condition\":\"result == self.value.rsplit(\\\"/\\\", 1)[-1]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionTemplate.render\",\"purpose\":\"Fills in the template for the upstream-reviews Action's workflow or README with the given values and returns the file's text.\",\"needs\":[{\"text\":\"The keyword arguments supply the values that the chosen template substitutes.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The text is this member's template rendered with exactly the given keyword values.\",\"condition\":\"result == create_template_environment().get_template(self.value).render(**context)\"},{\"text\":\"The rendered text does not end with a newline.\",\"condition\":\"not result.endswith(\\\"\\\\n\\\")\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"ActionInstallation.branch_or_tag_line\",\"purpose\":\"Gives a regular expression that finds, in an installed workflow file, which basstler branch or release tag it runs.\",\"needs\":[],\"outcomes\":[{\"text\":\"Searching a line that sets the branch-or-tag input captures its value in a group named after that input.\",\"condition\":\"result.search(f\\\"      {BasstlerWorkflowInput.BRANCH_OR_TAG}: v4.2.2\\\\n\\\")[BasstlerWorkflowInput.BRANCH_OR_TAG] == \\\"v4.2.2\\\"\"},{\"text\":\"Text that does not set the branch-or-tag input is not matched.\",\"condition\":\"result.search(\\\"      some_other_input: v4.2.2\\\\n\\\") is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionInstallation.workflow\",\"purpose\":\"Produces the GitHub Actions caller workflow file that runs upstream reviews with this installation's basstler branch or tag.\",\"needs\":[],\"outcomes\":[{\"text\":\"The workflow's branch-or-tag line names this installation's branch or tag.\",\"condition\":\"self.branch_or_tag_line.search(result)[BasstlerWorkflowInput.BRANCH_OR_TAG] == self.branch_or_tag\"},{\"text\":\"The workflow refers to basstler's repository and its reusable upstream-reviews workflow.\",\"condition\":\"str(BasstlerSource.REPOSITORY) in result and str(BasstlerSource.REUSABLE_WORKFLOW) in result\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"ActionInstallation.files\",\"purpose\":\"Produces the contents of every file that installing the upstream-reviews Action writes to the fork's branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"Exactly two files are given: the workflow and the README.\",\"condition\":\"set(result) == {ActionFile.WORKFLOW, ActionFile.README}\"},{\"text\":\"The workflow file's content is this installation's caller workflow.\",\"condition\":\"result[ActionFile.WORKFLOW] == self.workflow\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"ActionInstallation.state\",\"purpose\":\"Checks whether the upstream-reviews Action on a fork's branch is missing, out of date or current compared with this release, and which basstler version it runs.\",\"needs\":[],\"outcomes\":[{\"text\":\"A missing installation (no branch, or no workflow file on it) is reported with no branch or tag.\",\"condition\":\"result[0] is not InstallationState.MISSING or result[1] is None\"},{\"text\":\"A current installation, whose workflow file equals this release's, reports this installation's branch or tag.\",\"condition\":\"result[0] is not InstallationState.CURRENT or result[1] == self.branch_or_tag\"},{\"text\":\"An installed workflow that differs in any way from this release's is stale; the README is not compared.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\",\"runs a program\",\"writes files\",\"reads files\"]},{\"function\":\"ActionInstallation.install\",\"purpose\":\"Installs or updates the upstream-reviews Action on a fork's branch, pushing only if its workflow is missing or out of date.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns False and pushes nothing when the branch's workflow file already equals this release's.\",\"condition\":\"\"},{\"text\":\"Otherwise writes the workflow and README to the fork's branch in a commit naming this branch or tag, and returns True.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\",\"runs a program\",\"writes files\",\"reads files\"]},{\"function\":\"AbandonedRequests.identifiers\",\"purpose\":\"Lists the upstream-review requests whose basstler-made branches on the fork are old enough that nothing is waiting for them.\",\"needs\":[{\"text\":\"The remote names the fork's remote in the clone that git works in.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Each entry is a request identifier without the request-branch prefix.\",\"condition\":\"all(not identifier.startswith(f\\\"{ActionBranch.REQUESTS}/\\\") for identifier in result)\"},{\"text\":\"Only requests whose branch's last commit is older than abandoned_after are listed.\",\"condition\":\"\"},{\"text\":\"A branch whose last commit's request trailer does not name its own request is treated as a person's and left out.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\",\"runs a program\",\"writes files\"]},{\"function\":\"AbandonedRequests.delete\",\"purpose\":\"Cleans up the fork by deleting every abandoned upstream-review request branch and returns which requests were removed.\",\"needs\":[{\"text\":\"The remote names the fork's remote in the clone that git works in, and the fork allows deleting its branches.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The branch of every abandoned request has been deleted from the fork.\",\"condition\":\"\"},{\"text\":\"The deleted requests are returned as identifiers without the request-branch prefix.\",\"condition\":\"all(not identifier.startswith(f\\\"{ActionBranch.REQUESTS}/\\\") for identifier in result)\"}],\"raises\":[\"GitCommandFailed: the fork refuses a deletion\"],\"effects\":[\"uses the network\",\"runs a program\",\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ActionBranch.for_request",
+     "purpose": "Gives the name of the fork branch that carries one upstream-reviews request and its result, from the request's identifier.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The branch name is the request-branch prefix, a slash, then the identifier.",
+       "condition": "result == f\"{cls.REQUESTS}/{identifier}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionBranch.request_commit_message",
+     "purpose": "Builds the commit message for a request branch, with a trailer naming the request so the branch can be recognised as made by basstler.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message is the subject, a blank line, then the action-request trailer whose value is the identifier.",
+       "condition": "result == f\"{subject}\\n\\n{CommitTrailer.ACTION_REQUEST}: {identifier}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionBranch.install_command",
+     "purpose": "Gives the instruction that tells a reader which command installs or updates the upstream-reviews Action branch on their fork.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The instruction runs the install-upstream-reviews-action setup step with the Python named by BASSTLER_PYTHON.",
+       "condition": "result.startswith('\"${BASSTLER_PYTHON}\" -m basstler.setup.steps install-upstream-reviews-action ')"
+      },
+      {
+       "text": "The instruction leaves the basstler release as a placeholder for the reader to fill in with --branch-or-tag.",
+       "condition": "\"--branch-or-tag <\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionFile.file_name",
+     "purpose": "Gives the bare file name, without directories, of a file kept on the Action branch or a request branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The name is the part of the file's path after the last slash.",
+       "condition": "result == self.value.rsplit(\"/\", 1)[-1]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionTemplate.render",
+     "purpose": "Fills in the template for the upstream-reviews Action's workflow or README with the given values and returns the file's text.",
+     "needs": [
+      {
+       "text": "The keyword arguments supply the values that the chosen template substitutes.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The text is this member's template rendered with exactly the given keyword values.",
+       "condition": "result == create_template_environment().get_template(self.value).render(**context)"
+      },
+      {
+       "text": "The rendered text does not end with a newline.",
+       "condition": "not result.endswith(\"\\n\")"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "ActionInstallation.branch_or_tag_line",
+     "purpose": "Gives a regular expression that finds, in an installed workflow file, which basstler branch or release tag it runs.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Searching a line that sets the branch-or-tag input captures its value in a group named after that input.",
+       "condition": "result.search(f\"      {BasstlerWorkflowInput.BRANCH_OR_TAG}: v4.2.2\\n\")[BasstlerWorkflowInput.BRANCH_OR_TAG] == \"v4.2.2\""
+      },
+      {
+       "text": "Text that does not set the branch-or-tag input is not matched.",
+       "condition": "result.search(\"      some_other_input: v4.2.2\\n\") is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionInstallation.workflow",
+     "purpose": "Produces the GitHub Actions caller workflow file that runs upstream reviews with this installation's basstler branch or tag.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The workflow's branch-or-tag line names this installation's branch or tag.",
+       "condition": "self.branch_or_tag_line.search(result)[BasstlerWorkflowInput.BRANCH_OR_TAG] == self.branch_or_tag"
+      },
+      {
+       "text": "The workflow refers to basstler's repository and its reusable upstream-reviews workflow.",
+       "condition": "str(BasstlerSource.REPOSITORY) in result and str(BasstlerSource.REUSABLE_WORKFLOW) in result"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "ActionInstallation.files",
+     "purpose": "Produces the contents of every file that installing the upstream-reviews Action writes to the fork's branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Exactly two files are given: the workflow and the README.",
+       "condition": "set(result) == {ActionFile.WORKFLOW, ActionFile.README}"
+      },
+      {
+       "text": "The workflow file's content is this installation's caller workflow.",
+       "condition": "result[ActionFile.WORKFLOW] == self.workflow"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "ActionInstallation.state",
+     "purpose": "Checks whether the upstream-reviews Action on a fork's branch is missing, out of date or current compared with this release, and which basstler version it runs.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A missing installation (no branch, or no workflow file on it) is reported with no branch or tag.",
+       "condition": "result[0] is not InstallationState.MISSING or result[1] is None"
+      },
+      {
+       "text": "A current installation, whose workflow file equals this release's, reports this installation's branch or tag.",
+       "condition": "result[0] is not InstallationState.CURRENT or result[1] == self.branch_or_tag"
+      },
+      {
+       "text": "An installed workflow that differs in any way from this release's is stale; the README is not compared.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "writes files",
+      "reads files"
+     ]
+    },
+    {
+     "function": "ActionInstallation.install",
+     "purpose": "Installs or updates the upstream-reviews Action on a fork's branch, pushing only if its workflow is missing or out of date.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns False and pushes nothing when the branch's workflow file already equals this release's.",
+       "condition": ""
+      },
+      {
+       "text": "Otherwise writes the workflow and README to the fork's branch in a commit naming this branch or tag, and returns True.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "writes files",
+      "reads files"
+     ]
+    },
+    {
+     "function": "AbandonedRequests.identifiers",
+     "purpose": "Lists the upstream-review requests whose basstler-made branches on the fork are old enough that nothing is waiting for them.",
+     "needs": [
+      {
+       "text": "The remote names the fork's remote in the clone that git works in.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Each entry is a request identifier without the request-branch prefix.",
+       "condition": "all(not identifier.startswith(f\"{ActionBranch.REQUESTS}/\") for identifier in result)"
+      },
+      {
+       "text": "Only requests whose branch's last commit is older than abandoned_after are listed.",
+       "condition": ""
+      },
+      {
+       "text": "A branch whose last commit's request trailer does not name its own request is treated as a person's and left out.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "writes files"
+     ]
+    },
+    {
+     "function": "AbandonedRequests.delete",
+     "purpose": "Cleans up the fork by deleting every abandoned upstream-review request branch and returns which requests were removed.",
+     "needs": [
+      {
+       "text": "The remote names the fork's remote in the clone that git works in, and the fork allows deleting its branches.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The branch of every abandoned request has been deleted from the fork.",
+       "condition": ""
+      },
+      {
+       "text": "The deleted requests are returned as identifiers without the request-branch prefix.",
+       "condition": "all(not identifier.startswith(f\"{ActionBranch.REQUESTS}/\") for identifier in result)"
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: the fork refuses a deletion"
+     ],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ActionBranch.for_request",
+      "purpose": "Gives the name of the fork branch that carries one upstream-reviews request and its result, from the request's identifier.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The branch name is the request-branch prefix, a slash, then the identifier.",
+        "condition": "result == f\"{cls.REQUESTS}/{identifier}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionBranch.request_commit_message",
+      "purpose": "Builds the commit message for a request branch, with a trailer naming the request so the branch can be recognised as made by basstler.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message is the subject, a blank line, then the action-request trailer whose value is the identifier.",
+        "condition": "result == f\"{subject}\\n\\n{CommitTrailer.ACTION_REQUEST}: {identifier}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionBranch.install_command",
+      "purpose": "Gives the instruction that tells a reader which command installs or updates the upstream-reviews Action branch on their fork.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The instruction runs the install-upstream-reviews-action setup step with the Python named by BASSTLER_PYTHON.",
+        "condition": "result.startswith('\"${BASSTLER_PYTHON}\" -m basstler.setup.steps install-upstream-reviews-action ')"
+       },
+       {
+        "text": "The instruction leaves the basstler release as a placeholder for the reader to fill in with --branch-or-tag.",
+        "condition": "\"--branch-or-tag <\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionFile.file_name",
+      "purpose": "Gives the bare file name, without directories, of a file kept on the Action branch or a request branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The name is the part of the file's path after the last slash.",
+        "condition": "result == self.value.rsplit(\"/\", 1)[-1]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionTemplate.render",
+      "purpose": "Fills in the template for the upstream-reviews Action's workflow or README with the given values and returns the file's text.",
+      "needs": [
+       {
+        "text": "The keyword arguments supply the values that the chosen template substitutes.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The text is this member's template rendered with exactly the given keyword values.",
+        "condition": "result == create_template_environment().get_template(self.value).render(**context)"
+       },
+       {
+        "text": "The rendered text does not end with a newline.",
+        "condition": "not result.endswith(\"\\n\")"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "ActionInstallation.branch_or_tag_line",
+      "purpose": "Gives a regular expression that finds, in an installed workflow file, which basstler branch or release tag it runs.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Searching a line that sets the branch-or-tag input captures its value in a group named after that input.",
+        "condition": "result.search(f\"      {BasstlerWorkflowInput.BRANCH_OR_TAG}: v4.2.2\\n\")[BasstlerWorkflowInput.BRANCH_OR_TAG] == \"v4.2.2\""
+       },
+       {
+        "text": "Text that does not set the branch-or-tag input is not matched.",
+        "condition": "result.search(\"      some_other_input: v4.2.2\\n\") is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionInstallation.workflow",
+      "purpose": "Produces the GitHub Actions caller workflow file that runs upstream reviews with this installation's basstler branch or tag.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The workflow's branch-or-tag line names this installation's branch or tag.",
+        "condition": "self.branch_or_tag_line.search(result)[BasstlerWorkflowInput.BRANCH_OR_TAG] == self.branch_or_tag"
+       },
+       {
+        "text": "The workflow refers to basstler's repository and its reusable upstream-reviews workflow.",
+        "condition": "str(BasstlerSource.REPOSITORY) in result and str(BasstlerSource.REUSABLE_WORKFLOW) in result"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "ActionInstallation.files",
+      "purpose": "Produces the contents of every file that installing the upstream-reviews Action writes to the fork's branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Exactly two files are given: the workflow and the README.",
+        "condition": "set(result) == {ActionFile.WORKFLOW, ActionFile.README}"
+       },
+       {
+        "text": "The workflow file's content is this installation's caller workflow.",
+        "condition": "result[ActionFile.WORKFLOW] == self.workflow"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "ActionInstallation.state",
+      "purpose": "Checks whether the upstream-reviews Action on a fork's branch is missing, out of date or current compared with this release, and which basstler version it runs.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A missing installation (no branch, or no workflow file on it) is reported with no branch or tag.",
+        "condition": "result[0] is not InstallationState.MISSING or result[1] is None"
+       },
+       {
+        "text": "A current installation, whose workflow file equals this release's, reports this installation's branch or tag.",
+        "condition": "result[0] is not InstallationState.CURRENT or result[1] == self.branch_or_tag"
+       },
+       {
+        "text": "An installed workflow that differs in any way from this release's is stale; the README is not compared.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "writes files",
+       "reads files"
+      ]
+     },
+     {
+      "function": "ActionInstallation.install",
+      "purpose": "Installs or updates the upstream-reviews Action on a fork's branch, pushing only if its workflow is missing or out of date.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns False and pushes nothing when the branch's workflow file already equals this release's.",
+        "condition": ""
+       },
+       {
+        "text": "Otherwise writes the workflow and README to the fork's branch in a commit naming this branch or tag, and returns True.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "writes files",
+       "reads files"
+      ]
+     },
+     {
+      "function": "AbandonedRequests.identifiers",
+      "purpose": "Lists the upstream-review requests whose basstler-made branches on the fork are old enough that nothing is waiting for them.",
+      "needs": [
+       {
+        "text": "The remote names the fork's remote in the clone that git works in.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Each entry is a request identifier without the request-branch prefix.",
+        "condition": "all(not identifier.startswith(f\"{ActionBranch.REQUESTS}/\") for identifier in result)"
+       },
+       {
+        "text": "Only requests whose branch's last commit is older than abandoned_after are listed.",
+        "condition": ""
+       },
+       {
+        "text": "A branch whose last commit's request trailer does not name its own request is treated as a person's and left out.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "writes files"
+      ]
+     },
+     {
+      "function": "AbandonedRequests.delete",
+      "purpose": "Cleans up the fork by deleting every abandoned upstream-review request branch and returns which requests were removed.",
+      "needs": [
+       {
+        "text": "The remote names the fork's remote in the clone that git works in, and the fork allows deleting its branches.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The branch of every abandoned request has been deleted from the fork.",
+        "condition": ""
+       },
+       {
+        "text": "The deleted requests are returned as identifiers without the request-branch prefix.",
+        "condition": "all(not identifier.startswith(f\"{ActionBranch.REQUESTS}/\") for identifier in result)"
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: the fork refuses a deletion"
+      ],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 32.6
+}

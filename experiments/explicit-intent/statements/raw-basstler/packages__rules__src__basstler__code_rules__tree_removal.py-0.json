@@ -1,0 +1,136 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 11075,
+  "duration_api_ms": 11033,
+  "total_cost_usd": 0.027289100000000004,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2563,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1675,
+   "output_tokens_details": {
+    "thinking_tokens": 1098
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2563,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1675,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2563,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2563
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"TreeRemovalCall.matcher\",\"purpose\":\"Gives the syntax-tree pattern that matches a call to shutil.rmtree (recursive directory deletion), however the file imports it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a libcst pattern for a call expression whose callee is a reference to shutil.rmtree, under whichever import form or name the file uses.\",\"condition\":\"\"},{\"text\":\"The pattern puts no constraint on the call's arguments, so every call to shutil.rmtree matches, whatever it is passed.\",\"condition\":\"isinstance(result, matchers.Call) and result.args == matchers.DoNotCare()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TreeRemovalChecker.violations_of_module\",\"purpose\":\"Lints a parsed Python file for directories deleted with shutil.rmtree instead of DirectoryTree.remove, reporting each such call as a code rule violation.\",\"needs\":[],\"outcomes\":[{\"text\":\"Iterating the result yields one violation for each shutil.rmtree call found in the module, carrying the given path and the call's start and end lines, unless the path is the directory_tree module's own file.\",\"condition\":\"\"},{\"text\":\"Nothing is yielded when the path resolves to the file of basstler.directory_tree, even if that module calls shutil.rmtree.\",\"condition\":\"\"},{\"text\":\"Each violation's message says that rmtree stops at a read-only entry and tells the reader to call DirectoryTree(...).remove() instead.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "TreeRemovalCall.matcher",
+     "purpose": "Gives the syntax-tree pattern that matches a call to shutil.rmtree (recursive directory deletion), however the file imports it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a libcst pattern for a call expression whose callee is a reference to shutil.rmtree, under whichever import form or name the file uses.",
+       "condition": ""
+      },
+      {
+       "text": "The pattern puts no constraint on the call's arguments, so every call to shutil.rmtree matches, whatever it is passed.",
+       "condition": "isinstance(result, matchers.Call) and result.args == matchers.DoNotCare()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TreeRemovalChecker.violations_of_module",
+     "purpose": "Lints a parsed Python file for directories deleted with shutil.rmtree instead of DirectoryTree.remove, reporting each such call as a code rule violation.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Iterating the result yields one violation for each shutil.rmtree call found in the module, carrying the given path and the call's start and end lines, unless the path is the directory_tree module's own file.",
+       "condition": ""
+      },
+      {
+       "text": "Nothing is yielded when the path resolves to the file of basstler.directory_tree, even if that module calls shutil.rmtree.",
+       "condition": ""
+      },
+      {
+       "text": "Each violation's message says that rmtree stops at a read-only entry and tells the reader to call DirectoryTree(...).remove() instead.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "TreeRemovalCall.matcher",
+      "purpose": "Gives the syntax-tree pattern that matches a call to shutil.rmtree (recursive directory deletion), however the file imports it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a libcst pattern for a call expression whose callee is a reference to shutil.rmtree, under whichever import form or name the file uses.",
+        "condition": ""
+       },
+       {
+        "text": "The pattern puts no constraint on the call's arguments, so every call to shutil.rmtree matches, whatever it is passed.",
+        "condition": "isinstance(result, matchers.Call) and result.args == matchers.DoNotCare()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TreeRemovalChecker.violations_of_module",
+      "purpose": "Lints a parsed Python file for directories deleted with shutil.rmtree instead of DirectoryTree.remove, reporting each such call as a code rule violation.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Iterating the result yields one violation for each shutil.rmtree call found in the module, carrying the given path and the call's start and end lines, unless the path is the directory_tree module's own file.",
+        "condition": ""
+       },
+       {
+        "text": "Nothing is yielded when the path resolves to the file of basstler.directory_tree, even if that module calls shutil.rmtree.",
+        "condition": ""
+       },
+       {
+        "text": "Each violation's message says that rmtree stops at a read-only entry and tells the reader to call DirectoryTree(...).remove() instead.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 11.5
+}

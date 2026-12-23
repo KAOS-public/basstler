@@ -1,0 +1,810 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 34412,
+  "duration_api_ms": 34358,
+  "total_cost_usd": 0.08693709999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7240,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5769,
+   "output_tokens_details": {
+    "thinking_tokens": 2402
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7240,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5769,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7240,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7240
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PullRequestReader.open_pull_requests\",\"purpose\":\"Lists all the pull requests currently open on the fork.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every returned pull request is in the open state, drafts included; closed and merged ones are left out.\",\"condition\":\"all(record['state'] == PullRequestState.OPEN.value for record in result)\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"PullRequestReader.pull_request\",\"purpose\":\"Fetches a single pull request by its number.\",\"needs\":[{\"text\":\"The number is a positive pull request number on the fork.\",\"condition\":\"number > 0\"}],\"outcomes\":[{\"text\":\"The returned pull request is the one with the requested number.\",\"condition\":\"result['number'] == number\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"PullRequestWriter.replace_labels\",\"purpose\":\"Sets a pull request's labels to exactly the given list, dropping any others.\",\"needs\":[{\"text\":\"The number is a positive pull request number.\",\"condition\":\"number > 0\"},{\"text\":\"The labels are the complete set wanted, including existing ones to keep.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The pull request carries exactly the given labels; this replaces rather than adds.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"PullRequestWriter.add_comment\",\"purpose\":\"Posts a comment on a pull request and gives back the comment's web link.\",\"needs\":[{\"text\":\"The number is a positive pull request number.\",\"condition\":\"number > 0\"}],\"outcomes\":[{\"text\":\"The result is the web URL of the newly posted comment.\",\"condition\":\"result.startswith(('https://', 'http://'))\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"PullRequestWriter.set_description\",\"purpose\":\"Overwrites the description (body text) of a pull request.\",\"needs\":[{\"text\":\"The number is a positive pull request number.\",\"condition\":\"number > 0\"}],\"outcomes\":[{\"text\":\"The pull request's description is the given body, replacing the previous one.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"PullRequestWriter.close_pull_request\",\"purpose\":\"Closes a pull request, marking it as completed.\",\"needs\":[{\"text\":\"The number is a positive pull request number.\",\"condition\":\"number > 0\"}],\"outcomes\":[{\"text\":\"The pull request is closed with the reason 'completed'; it is not merged by this call.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"RepositoryLabels.labels\",\"purpose\":\"Gets the names of all labels defined on the repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds the name of every label the repository defines, whether or not any pull request uses it.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"RepositoryLabels.create_label\",\"purpose\":\"Adds a new label definition to the repository, described by its purpose.\",\"needs\":[{\"text\":\"The repository does not already have this label.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The repository defines the label, with the label's purpose as its description; no pull request is labelled.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"CredentialHolder.authenticated_login\",\"purpose\":\"Tells which GitHub account (username) the client's token or credential belongs to.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the login name of the account that owns the credential.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"PullRequestListingSpecification.path_on\",\"purpose\":\"Builds the REST API path that lists the first page of a repository's pull requests in the filtered state (open, closed or all).\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the repository's pull requests path followed by a query.\",\"condition\":\"result.startswith(f'{repository.pull_requests_path}?')\"},{\"text\":\"The query asks only for this filter's state, with the maximum page size.\",\"condition\":\"urllib.parse.parse_qs(urllib.parse.urlsplit(result).query) == {'state': [self.query], 'per_page': [str(MAXIMUM_PULL_REQUESTS_PER_PAGE)]}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestListingSpecification.path_between\",\"purpose\":\"Builds the REST API path that lists pull requests from a given head branch into a given base branch, in the filtered state.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path lists pull requests on the base branch's repository.\",\"condition\":\"result.startswith(f'{ends.base.repository.pull_requests_path}?')\"},{\"text\":\"The query filters by this state, the head as owner:branch and the base branch name, with the maximum page size.\",\"condition\":\"urllib.parse.parse_qs(urllib.parse.urlsplit(result).query) == {'state': [self.query], 'per_page': [str(MAXIMUM_PULL_REQUESTS_PER_PAGE)], 'head': [ends.head.repository.branch_label(ends.head)], 'base': [ends.base.name]}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubRepository.from_environment\",\"purpose\":\"Creates a GitHub client for a repository using whatever credential is in the environment.\",\"needs\":[{\"text\":\"The environment carries a GitHub credential.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is bound to the given repository.\",\"condition\":\"isinstance(result, cls) and result.repository == repository\"},{\"text\":\"It calls GitHub over the REST client, with the default page size of 100.\",\"condition\":\"isinstance(result.client, GitHubRestClient) and result.page_size == 100\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubRepository.open_pull_requests\",\"purpose\":\"Lists all open pull requests of the repository, following every page.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every returned pull request is open, drafts included.\",\"condition\":\"all(record['state'] == PullRequestState.OPEN.value for record in result)\"},{\"text\":\"All pages of the listing are read, so the result is not limited to one page.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubRepository.all_pull_requests\",\"purpose\":\"Lists the repository's entire pull request history: open, closed and merged.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result includes pull requests whether open or closed, from every page of the listing.\",\"condition\":\"all(record['state'] in (PullRequestState.OPEN.value, PullRequestState.CLOSED.value) for record in result)\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubRepository.issue\",\"purpose\":\"Fetches an issue or pull request by number as the issues API describes it.\",\"needs\":[{\"text\":\"The number is a positive issue or pull request number.\",\"condition\":\"number > 0\"}],\"outcomes\":[{\"text\":\"The result is the issues API's data for the requested number.\",\"condition\":\"result['number'] == number\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubRepository.labels\",\"purpose\":\"Gets the names of all labels defined on the repository, across every page.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the set of names of all the repository's labels, without colours or descriptions.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubRepository.create_label\",\"purpose\":\"Creates a tooling label on the GitHub repository, using its purpose as the description.\",\"needs\":[{\"text\":\"The repository does not already have this label.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"A request is sent to define the label on this repository with the label's purpose as its description.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubRepository.check_state\",\"purpose\":\"Gives the overall CI status of a commit, combining its check runs and commit statuses.\",\"needs\":[{\"text\":\"A commit reference is given.\",\"condition\":\"bool(commit)\"}],\"outcomes\":[{\"text\":\"The result is one combined state over all pages of both check runs and commit statuses.\",\"condition\":\"\"},{\"text\":\"The result is NOT_REPORTED when the checks yield no overall status.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubRepository.authenticated_login\",\"purpose\":\"Tells which GitHub username the client's credential belongs to.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the login of the account returned by the authenticated-user route.\",\"condition\":\"\"}],\"raises\":[\"KeyError: when the response has no login field\"],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubRepository.pull_request\",\"purpose\":\"Fetches one pull request of the repository by its number.\",\"needs\":[{\"text\":\"The number is a positive pull request number in this repository.\",\"condition\":\"number > 0\"}],\"outcomes\":[{\"text\":\"The result is the data of the pull request with that number, as the client returned it.\",\"condition\":\"result['number'] == number\"}],\"raises\":[],\"effects\":[\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PullRequestReader.open_pull_requests",
+     "purpose": "Lists all the pull requests currently open on the fork.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every returned pull request is in the open state, drafts included; closed and merged ones are left out.",
+       "condition": "all(record['state'] == PullRequestState.OPEN.value for record in result)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PullRequestReader.pull_request",
+     "purpose": "Fetches a single pull request by its number.",
+     "needs": [
+      {
+       "text": "The number is a positive pull request number on the fork.",
+       "condition": "number > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned pull request is the one with the requested number.",
+       "condition": "result['number'] == number"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PullRequestWriter.replace_labels",
+     "purpose": "Sets a pull request's labels to exactly the given list, dropping any others.",
+     "needs": [
+      {
+       "text": "The number is a positive pull request number.",
+       "condition": "number > 0"
+      },
+      {
+       "text": "The labels are the complete set wanted, including existing ones to keep.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The pull request carries exactly the given labels; this replaces rather than adds.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PullRequestWriter.add_comment",
+     "purpose": "Posts a comment on a pull request and gives back the comment's web link.",
+     "needs": [
+      {
+       "text": "The number is a positive pull request number.",
+       "condition": "number > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the web URL of the newly posted comment.",
+       "condition": "result.startswith(('https://', 'http://'))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PullRequestWriter.set_description",
+     "purpose": "Overwrites the description (body text) of a pull request.",
+     "needs": [
+      {
+       "text": "The number is a positive pull request number.",
+       "condition": "number > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The pull request's description is the given body, replacing the previous one.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PullRequestWriter.close_pull_request",
+     "purpose": "Closes a pull request, marking it as completed.",
+     "needs": [
+      {
+       "text": "The number is a positive pull request number.",
+       "condition": "number > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The pull request is closed with the reason 'completed'; it is not merged by this call.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "RepositoryLabels.labels",
+     "purpose": "Gets the names of all labels defined on the repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds the name of every label the repository defines, whether or not any pull request uses it.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "RepositoryLabels.create_label",
+     "purpose": "Adds a new label definition to the repository, described by its purpose.",
+     "needs": [
+      {
+       "text": "The repository does not already have this label.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The repository defines the label, with the label's purpose as its description; no pull request is labelled.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "CredentialHolder.authenticated_login",
+     "purpose": "Tells which GitHub account (username) the client's token or credential belongs to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the login name of the account that owns the credential.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PullRequestListingSpecification.path_on",
+     "purpose": "Builds the REST API path that lists the first page of a repository's pull requests in the filtered state (open, closed or all).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the repository's pull requests path followed by a query.",
+       "condition": "result.startswith(f'{repository.pull_requests_path}?')"
+      },
+      {
+       "text": "The query asks only for this filter's state, with the maximum page size.",
+       "condition": "urllib.parse.parse_qs(urllib.parse.urlsplit(result).query) == {'state': [self.query], 'per_page': [str(MAXIMUM_PULL_REQUESTS_PER_PAGE)]}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestListingSpecification.path_between",
+     "purpose": "Builds the REST API path that lists pull requests from a given head branch into a given base branch, in the filtered state.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path lists pull requests on the base branch's repository.",
+       "condition": "result.startswith(f'{ends.base.repository.pull_requests_path}?')"
+      },
+      {
+       "text": "The query filters by this state, the head as owner:branch and the base branch name, with the maximum page size.",
+       "condition": "urllib.parse.parse_qs(urllib.parse.urlsplit(result).query) == {'state': [self.query], 'per_page': [str(MAXIMUM_PULL_REQUESTS_PER_PAGE)], 'head': [ends.head.repository.branch_label(ends.head)], 'base': [ends.base.name]}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubRepository.from_environment",
+     "purpose": "Creates a GitHub client for a repository using whatever credential is in the environment.",
+     "needs": [
+      {
+       "text": "The environment carries a GitHub credential.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is bound to the given repository.",
+       "condition": "isinstance(result, cls) and result.repository == repository"
+      },
+      {
+       "text": "It calls GitHub over the REST client, with the default page size of 100.",
+       "condition": "isinstance(result.client, GitHubRestClient) and result.page_size == 100"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubRepository.open_pull_requests",
+     "purpose": "Lists all open pull requests of the repository, following every page.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every returned pull request is open, drafts included.",
+       "condition": "all(record['state'] == PullRequestState.OPEN.value for record in result)"
+      },
+      {
+       "text": "All pages of the listing are read, so the result is not limited to one page.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubRepository.all_pull_requests",
+     "purpose": "Lists the repository's entire pull request history: open, closed and merged.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result includes pull requests whether open or closed, from every page of the listing.",
+       "condition": "all(record['state'] in (PullRequestState.OPEN.value, PullRequestState.CLOSED.value) for record in result)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubRepository.issue",
+     "purpose": "Fetches an issue or pull request by number as the issues API describes it.",
+     "needs": [
+      {
+       "text": "The number is a positive issue or pull request number.",
+       "condition": "number > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the issues API's data for the requested number.",
+       "condition": "result['number'] == number"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubRepository.labels",
+     "purpose": "Gets the names of all labels defined on the repository, across every page.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the set of names of all the repository's labels, without colours or descriptions.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubRepository.create_label",
+     "purpose": "Creates a tooling label on the GitHub repository, using its purpose as the description.",
+     "needs": [
+      {
+       "text": "The repository does not already have this label.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A request is sent to define the label on this repository with the label's purpose as its description.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubRepository.check_state",
+     "purpose": "Gives the overall CI status of a commit, combining its check runs and commit statuses.",
+     "needs": [
+      {
+       "text": "A commit reference is given.",
+       "condition": "bool(commit)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is one combined state over all pages of both check runs and commit statuses.",
+       "condition": ""
+      },
+      {
+       "text": "The result is NOT_REPORTED when the checks yield no overall status.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubRepository.authenticated_login",
+     "purpose": "Tells which GitHub username the client's credential belongs to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the login of the account returned by the authenticated-user route.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "KeyError: when the response has no login field"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubRepository.pull_request",
+     "purpose": "Fetches one pull request of the repository by its number.",
+     "needs": [
+      {
+       "text": "The number is a positive pull request number in this repository.",
+       "condition": "number > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the data of the pull request with that number, as the client returned it.",
+       "condition": "result['number'] == number"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PullRequestReader.open_pull_requests",
+      "purpose": "Lists all the pull requests currently open on the fork.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every returned pull request is in the open state, drafts included; closed and merged ones are left out.",
+        "condition": "all(record['state'] == PullRequestState.OPEN.value for record in result)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PullRequestReader.pull_request",
+      "purpose": "Fetches a single pull request by its number.",
+      "needs": [
+       {
+        "text": "The number is a positive pull request number on the fork.",
+        "condition": "number > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned pull request is the one with the requested number.",
+        "condition": "result['number'] == number"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PullRequestWriter.replace_labels",
+      "purpose": "Sets a pull request's labels to exactly the given list, dropping any others.",
+      "needs": [
+       {
+        "text": "The number is a positive pull request number.",
+        "condition": "number > 0"
+       },
+       {
+        "text": "The labels are the complete set wanted, including existing ones to keep.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The pull request carries exactly the given labels; this replaces rather than adds.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PullRequestWriter.add_comment",
+      "purpose": "Posts a comment on a pull request and gives back the comment's web link.",
+      "needs": [
+       {
+        "text": "The number is a positive pull request number.",
+        "condition": "number > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the web URL of the newly posted comment.",
+        "condition": "result.startswith(('https://', 'http://'))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PullRequestWriter.set_description",
+      "purpose": "Overwrites the description (body text) of a pull request.",
+      "needs": [
+       {
+        "text": "The number is a positive pull request number.",
+        "condition": "number > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The pull request's description is the given body, replacing the previous one.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PullRequestWriter.close_pull_request",
+      "purpose": "Closes a pull request, marking it as completed.",
+      "needs": [
+       {
+        "text": "The number is a positive pull request number.",
+        "condition": "number > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The pull request is closed with the reason 'completed'; it is not merged by this call.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "RepositoryLabels.labels",
+      "purpose": "Gets the names of all labels defined on the repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds the name of every label the repository defines, whether or not any pull request uses it.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "RepositoryLabels.create_label",
+      "purpose": "Adds a new label definition to the repository, described by its purpose.",
+      "needs": [
+       {
+        "text": "The repository does not already have this label.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The repository defines the label, with the label's purpose as its description; no pull request is labelled.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "CredentialHolder.authenticated_login",
+      "purpose": "Tells which GitHub account (username) the client's token or credential belongs to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the login name of the account that owns the credential.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PullRequestListingSpecification.path_on",
+      "purpose": "Builds the REST API path that lists the first page of a repository's pull requests in the filtered state (open, closed or all).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the repository's pull requests path followed by a query.",
+        "condition": "result.startswith(f'{repository.pull_requests_path}?')"
+       },
+       {
+        "text": "The query asks only for this filter's state, with the maximum page size.",
+        "condition": "urllib.parse.parse_qs(urllib.parse.urlsplit(result).query) == {'state': [self.query], 'per_page': [str(MAXIMUM_PULL_REQUESTS_PER_PAGE)]}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestListingSpecification.path_between",
+      "purpose": "Builds the REST API path that lists pull requests from a given head branch into a given base branch, in the filtered state.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path lists pull requests on the base branch's repository.",
+        "condition": "result.startswith(f'{ends.base.repository.pull_requests_path}?')"
+       },
+       {
+        "text": "The query filters by this state, the head as owner:branch and the base branch name, with the maximum page size.",
+        "condition": "urllib.parse.parse_qs(urllib.parse.urlsplit(result).query) == {'state': [self.query], 'per_page': [str(MAXIMUM_PULL_REQUESTS_PER_PAGE)], 'head': [ends.head.repository.branch_label(ends.head)], 'base': [ends.base.name]}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubRepository.from_environment",
+      "purpose": "Creates a GitHub client for a repository using whatever credential is in the environment.",
+      "needs": [
+       {
+        "text": "The environment carries a GitHub credential.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is bound to the given repository.",
+        "condition": "isinstance(result, cls) and result.repository == repository"
+       },
+       {
+        "text": "It calls GitHub over the REST client, with the default page size of 100.",
+        "condition": "isinstance(result.client, GitHubRestClient) and result.page_size == 100"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubRepository.open_pull_requests",
+      "purpose": "Lists all open pull requests of the repository, following every page.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every returned pull request is open, drafts included.",
+        "condition": "all(record['state'] == PullRequestState.OPEN.value for record in result)"
+       },
+       {
+        "text": "All pages of the listing are read, so the result is not limited to one page.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubRepository.all_pull_requests",
+      "purpose": "Lists the repository's entire pull request history: open, closed and merged.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result includes pull requests whether open or closed, from every page of the listing.",
+        "condition": "all(record['state'] in (PullRequestState.OPEN.value, PullRequestState.CLOSED.value) for record in result)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubRepository.issue",
+      "purpose": "Fetches an issue or pull request by number as the issues API describes it.",
+      "needs": [
+       {
+        "text": "The number is a positive issue or pull request number.",
+        "condition": "number > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the issues API's data for the requested number.",
+        "condition": "result['number'] == number"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubRepository.labels",
+      "purpose": "Gets the names of all labels defined on the repository, across every page.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the set of names of all the repository's labels, without colours or descriptions.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubRepository.create_label",
+      "purpose": "Creates a tooling label on the GitHub repository, using its purpose as the description.",
+      "needs": [
+       {
+        "text": "The repository does not already have this label.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A request is sent to define the label on this repository with the label's purpose as its description.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubRepository.check_state",
+      "purpose": "Gives the overall CI status of a commit, combining its check runs and commit statuses.",
+      "needs": [
+       {
+        "text": "A commit reference is given.",
+        "condition": "bool(commit)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is one combined state over all pages of both check runs and commit statuses.",
+        "condition": ""
+       },
+       {
+        "text": "The result is NOT_REPORTED when the checks yield no overall status.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubRepository.authenticated_login",
+      "purpose": "Tells which GitHub username the client's credential belongs to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the login of the account returned by the authenticated-user route.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "KeyError: when the response has no login field"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubRepository.pull_request",
+      "purpose": "Fetches one pull request of the repository by its number.",
+      "needs": [
+       {
+        "text": "The number is a positive pull request number in this repository.",
+        "condition": "number > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the data of the pull request with that number, as the client returned it.",
+        "condition": "result['number'] == number"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 34.9
+}

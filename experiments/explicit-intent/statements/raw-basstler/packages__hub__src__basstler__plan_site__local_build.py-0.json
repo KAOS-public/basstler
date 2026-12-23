@@ -1,0 +1,250 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 13441,
+  "duration_api_ms": 13394,
+  "total_cost_usd": 0.0334111,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3296,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1994,
+   "output_tokens_details": {
+    "thinking_tokens": 976
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3296,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1994,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3296,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3296
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"build_local_site\",\"purpose\":\"Generates the static plan site for a chosen set of GitHub repositories, private ones shown in full, with live pull request state, into a directory for serving locally.\",\"needs\":[{\"text\":\"When no GitHub writer is passed, the default GitHub REST client must be able to act as the viewer, because it is what lists their repositories.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The output directory exists and holds the built site.\",\"condition\":\"output.is_dir()\"},{\"text\":\"The site covers the repositories picked by the selection, published under the every-repository scope, so private repositories are included in full.\",\"condition\":\"\"},{\"text\":\"The site is built for the given address's site URL, with pull request state taken from the given pull request source.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes files\",\"uses the network\"]},{\"function\":\"SubprocessSiteBuild.build\",\"purpose\":\"Builds the site in a separate process, lending the gh login to its git, and returns the end of its error output if it fails instead of raising, so a running server survives a failed build.\",\"needs\":[{\"text\":\"The build command names at least a program to run; the output option and directory are appended to it.\",\"condition\":\"len(self.command) > 0\"},{\"text\":\"The number of error lines to report is positive; zero would report the whole error output.\",\"condition\":\"self.reported_lines > 0\"}],\"outcomes\":[{\"text\":\"The result is None when the build process exits with status zero, and otherwise a string (possibly empty) taken from its standard error.\",\"condition\":\"result is None or isinstance(result, str)\"},{\"text\":\"A failure report holds no more than the last reported_lines lines of the process's error output.\",\"condition\":\"result is None or len(result.splitlines()) <= self.reported_lines\"},{\"text\":\"The command was run with --output and the output directory as its last arguments, in the current environment plus a temporary git credential helper for GitHub.\",\"condition\":\"\"}],\"raises\":[\"FileNotFoundError: when the command's program does not exist\",\"PermissionError: when the command's program cannot be executed\",\"UnicodeDecodeError: when the process writes output that is not valid UTF-8\"],\"effects\":[\"runs a program\",\"writes files\"]},{\"function\":\"build\",\"purpose\":\"Command-line entry point that builds the locally served plan site, private repositories included, as the GitHub user that gh is logged in as.\",\"needs\":[{\"text\":\"The viewer is logged in to GitHub with gh, or the environment otherwise supplies that login.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The output directory exists and holds the built site.\",\"condition\":\"output.is_dir()\"},{\"text\":\"Only the named repositories are published, or every repository when none is named, using the hub file from the registry repository's notes.\",\"condition\":\"\"},{\"text\":\"The site's pages read GitHub through the local server's API root under site_url, and pull request state includes whether each can be merged.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes files\",\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "build_local_site",
+     "purpose": "Generates the static plan site for a chosen set of GitHub repositories, private ones shown in full, with live pull request state, into a directory for serving locally.",
+     "needs": [
+      {
+       "text": "When no GitHub writer is passed, the default GitHub REST client must be able to act as the viewer, because it is what lists their repositories.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The output directory exists and holds the built site.",
+       "condition": "output.is_dir()"
+      },
+      {
+       "text": "The site covers the repositories picked by the selection, published under the every-repository scope, so private repositories are included in full.",
+       "condition": ""
+      },
+      {
+       "text": "The site is built for the given address's site URL, with pull request state taken from the given pull request source.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes files",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "SubprocessSiteBuild.build",
+     "purpose": "Builds the site in a separate process, lending the gh login to its git, and returns the end of its error output if it fails instead of raising, so a running server survives a failed build.",
+     "needs": [
+      {
+       "text": "The build command names at least a program to run; the output option and directory are appended to it.",
+       "condition": "len(self.command) > 0"
+      },
+      {
+       "text": "The number of error lines to report is positive; zero would report the whole error output.",
+       "condition": "self.reported_lines > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is None when the build process exits with status zero, and otherwise a string (possibly empty) taken from its standard error.",
+       "condition": "result is None or isinstance(result, str)"
+      },
+      {
+       "text": "A failure report holds no more than the last reported_lines lines of the process's error output.",
+       "condition": "result is None or len(result.splitlines()) <= self.reported_lines"
+      },
+      {
+       "text": "The command was run with --output and the output directory as its last arguments, in the current environment plus a temporary git credential helper for GitHub.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the command's program does not exist",
+      "PermissionError: when the command's program cannot be executed",
+      "UnicodeDecodeError: when the process writes output that is not valid UTF-8"
+     ],
+     "effects": [
+      "runs a program",
+      "writes files"
+     ]
+    },
+    {
+     "function": "build",
+     "purpose": "Command-line entry point that builds the locally served plan site, private repositories included, as the GitHub user that gh is logged in as.",
+     "needs": [
+      {
+       "text": "The viewer is logged in to GitHub with gh, or the environment otherwise supplies that login.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The output directory exists and holds the built site.",
+       "condition": "output.is_dir()"
+      },
+      {
+       "text": "Only the named repositories are published, or every repository when none is named, using the hub file from the registry repository's notes.",
+       "condition": ""
+      },
+      {
+       "text": "The site's pages read GitHub through the local server's API root under site_url, and pull request state includes whether each can be merged.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes files",
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "build_local_site",
+      "purpose": "Generates the static plan site for a chosen set of GitHub repositories, private ones shown in full, with live pull request state, into a directory for serving locally.",
+      "needs": [
+       {
+        "text": "When no GitHub writer is passed, the default GitHub REST client must be able to act as the viewer, because it is what lists their repositories.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The output directory exists and holds the built site.",
+        "condition": "output.is_dir()"
+       },
+       {
+        "text": "The site covers the repositories picked by the selection, published under the every-repository scope, so private repositories are included in full.",
+        "condition": ""
+       },
+       {
+        "text": "The site is built for the given address's site URL, with pull request state taken from the given pull request source.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes files",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "SubprocessSiteBuild.build",
+      "purpose": "Builds the site in a separate process, lending the gh login to its git, and returns the end of its error output if it fails instead of raising, so a running server survives a failed build.",
+      "needs": [
+       {
+        "text": "The build command names at least a program to run; the output option and directory are appended to it.",
+        "condition": "len(self.command) > 0"
+       },
+       {
+        "text": "The number of error lines to report is positive; zero would report the whole error output.",
+        "condition": "self.reported_lines > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is None when the build process exits with status zero, and otherwise a string (possibly empty) taken from its standard error.",
+        "condition": "result is None or isinstance(result, str)"
+       },
+       {
+        "text": "A failure report holds no more than the last reported_lines lines of the process's error output.",
+        "condition": "result is None or len(result.splitlines()) <= self.reported_lines"
+       },
+       {
+        "text": "The command was run with --output and the output directory as its last arguments, in the current environment plus a temporary git credential helper for GitHub.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the command's program does not exist",
+       "PermissionError: when the command's program cannot be executed",
+       "UnicodeDecodeError: when the process writes output that is not valid UTF-8"
+      ],
+      "effects": [
+       "runs a program",
+       "writes files"
+      ]
+     },
+     {
+      "function": "build",
+      "purpose": "Command-line entry point that builds the locally served plan site, private repositories included, as the GitHub user that gh is logged in as.",
+      "needs": [
+       {
+        "text": "The viewer is logged in to GitHub with gh, or the environment otherwise supplies that login.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The output directory exists and holds the built site.",
+        "condition": "output.is_dir()"
+       },
+       {
+        "text": "Only the named repositories are published, or every repository when none is named, using the hub file from the registry repository's notes.",
+        "condition": ""
+       },
+       {
+        "text": "The site's pages read GitHub through the local server's API root under site_url, and pull request state includes whether each can be merged.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes files",
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 14.0
+}

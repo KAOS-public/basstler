@@ -1,0 +1,212 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15406,
+  "duration_api_ms": 15216,
+  "total_cost_usd": 0.0350911,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2711,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2396,
+   "output_tokens_details": {
+    "thinking_tokens": 1175
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2711,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2396,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2711,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2711
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ClassNameWords.pattern\",\"purpose\":\"Gives a compiled regular expression that finds the words in a CamelCase or PascalCase class name, keeping an acronym such as CI together as one word.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pattern keeps a run of capitals together as one word, apart from the capitalized word that follows it.\",\"condition\":\"result.findall(\\\"CIPipeline\\\") == [\\\"CI\\\", \\\"Pipeline\\\"]\"},{\"text\":\"A capitalized word keeps the digits that follow its lower-case letters.\",\"condition\":\"result.findall(\\\"Sha256Hash\\\") == [\\\"Sha256\\\", \\\"Hash\\\"]\"},{\"text\":\"Lower-case letters before the first capital are not part of any word.\",\"condition\":\"result.findall(\\\"myClass\\\") == [\\\"Class\\\"]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ClassNameWords.split\",\"purpose\":\"Splits a CamelCase or PascalCase class name into a list of its words, keeping acronyms whole.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each word is either a run of ASCII capitals or one ASCII capital followed by lower-case letters and digits.\",\"condition\":\"all(re.fullmatch(\\\"[A-Z]+|[A-Z][a-z0-9]*\\\", word) for word in result)\"},{\"text\":\"The words' characters come from the name in their original order, though characters that fit no word are left out.\",\"condition\":\"(lambda remaining, joined: all(char in remaining for char in joined))(iter(name), \\\"\\\".join(result))\"},{\"text\":\"The result is every match of the class's word pattern in the name, in order.\",\"condition\":\"result == cls.pattern.findall(name)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HyphenatedClassName.word_start\",\"purpose\":\"Gives a compiled regular expression matching the empty position before every ASCII capital letter except at the start of the text, for splitting or separating a class name at its capitals.\",\"needs\":[],\"outcomes\":[{\"text\":\"Splitting a name with the pattern cuts it before each capital after the first character, keeping every letter.\",\"condition\":\"result.split(\\\"PlanItem\\\") == [\\\"Plan\\\", \\\"Item\\\"]\"},{\"text\":\"Each capital of an acronym starts its own piece, so acronyms are not kept together.\",\"condition\":\"result.split(\\\"CIPipeline\\\") == [\\\"C\\\", \\\"I\\\", \\\"Pipeline\\\"]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HyphenatedClassName.hyphenated_class_name\",\"purpose\":\"Gives the class's own name in lower-case hyphenated (kebab-case) form, optionally without a trailing suffix, as used on a command line or in a document.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the class name, less the suffix if it ends with it, in lower case with a hyphen before every ASCII capital except the first character, so each letter of an acronym is separated.\",\"condition\":\"result == \\\"\\\".join((\\\"-\\\" if index and \\\"A\\\" <= char <= \\\"Z\\\" else \\\"\\\") + char for index, char in enumerate(cls.__name__.removesuffix(suffix))).lower()\"},{\"text\":\"Apart from hyphens, the result spells the class name without the suffix in lower case.\",\"condition\":\"result.replace(\\\"-\\\", \\\"\\\") == cls.__name__.removesuffix(suffix).lower().replace(\\\"-\\\", \\\"\\\")\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ClassNameWords.pattern",
+     "purpose": "Gives a compiled regular expression that finds the words in a CamelCase or PascalCase class name, keeping an acronym such as CI together as one word.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pattern keeps a run of capitals together as one word, apart from the capitalized word that follows it.",
+       "condition": "result.findall(\"CIPipeline\") == [\"CI\", \"Pipeline\"]"
+      },
+      {
+       "text": "A capitalized word keeps the digits that follow its lower-case letters.",
+       "condition": "result.findall(\"Sha256Hash\") == [\"Sha256\", \"Hash\"]"
+      },
+      {
+       "text": "Lower-case letters before the first capital are not part of any word.",
+       "condition": "result.findall(\"myClass\") == [\"Class\"]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ClassNameWords.split",
+     "purpose": "Splits a CamelCase or PascalCase class name into a list of its words, keeping acronyms whole.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each word is either a run of ASCII capitals or one ASCII capital followed by lower-case letters and digits.",
+       "condition": "all(re.fullmatch(\"[A-Z]+|[A-Z][a-z0-9]*\", word) for word in result)"
+      },
+      {
+       "text": "The words' characters come from the name in their original order, though characters that fit no word are left out.",
+       "condition": "(lambda remaining, joined: all(char in remaining for char in joined))(iter(name), \"\".join(result))"
+      },
+      {
+       "text": "The result is every match of the class's word pattern in the name, in order.",
+       "condition": "result == cls.pattern.findall(name)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HyphenatedClassName.word_start",
+     "purpose": "Gives a compiled regular expression matching the empty position before every ASCII capital letter except at the start of the text, for splitting or separating a class name at its capitals.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Splitting a name with the pattern cuts it before each capital after the first character, keeping every letter.",
+       "condition": "result.split(\"PlanItem\") == [\"Plan\", \"Item\"]"
+      },
+      {
+       "text": "Each capital of an acronym starts its own piece, so acronyms are not kept together.",
+       "condition": "result.split(\"CIPipeline\") == [\"C\", \"I\", \"Pipeline\"]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HyphenatedClassName.hyphenated_class_name",
+     "purpose": "Gives the class's own name in lower-case hyphenated (kebab-case) form, optionally without a trailing suffix, as used on a command line or in a document.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the class name, less the suffix if it ends with it, in lower case with a hyphen before every ASCII capital except the first character, so each letter of an acronym is separated.",
+       "condition": "result == \"\".join((\"-\" if index and \"A\" <= char <= \"Z\" else \"\") + char for index, char in enumerate(cls.__name__.removesuffix(suffix))).lower()"
+      },
+      {
+       "text": "Apart from hyphens, the result spells the class name without the suffix in lower case.",
+       "condition": "result.replace(\"-\", \"\") == cls.__name__.removesuffix(suffix).lower().replace(\"-\", \"\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ClassNameWords.pattern",
+      "purpose": "Gives a compiled regular expression that finds the words in a CamelCase or PascalCase class name, keeping an acronym such as CI together as one word.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pattern keeps a run of capitals together as one word, apart from the capitalized word that follows it.",
+        "condition": "result.findall(\"CIPipeline\") == [\"CI\", \"Pipeline\"]"
+       },
+       {
+        "text": "A capitalized word keeps the digits that follow its lower-case letters.",
+        "condition": "result.findall(\"Sha256Hash\") == [\"Sha256\", \"Hash\"]"
+       },
+       {
+        "text": "Lower-case letters before the first capital are not part of any word.",
+        "condition": "result.findall(\"myClass\") == [\"Class\"]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ClassNameWords.split",
+      "purpose": "Splits a CamelCase or PascalCase class name into a list of its words, keeping acronyms whole.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each word is either a run of ASCII capitals or one ASCII capital followed by lower-case letters and digits.",
+        "condition": "all(re.fullmatch(\"[A-Z]+|[A-Z][a-z0-9]*\", word) for word in result)"
+       },
+       {
+        "text": "The words' characters come from the name in their original order, though characters that fit no word are left out.",
+        "condition": "(lambda remaining, joined: all(char in remaining for char in joined))(iter(name), \"\".join(result))"
+       },
+       {
+        "text": "The result is every match of the class's word pattern in the name, in order.",
+        "condition": "result == cls.pattern.findall(name)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HyphenatedClassName.word_start",
+      "purpose": "Gives a compiled regular expression matching the empty position before every ASCII capital letter except at the start of the text, for splitting or separating a class name at its capitals.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Splitting a name with the pattern cuts it before each capital after the first character, keeping every letter.",
+        "condition": "result.split(\"PlanItem\") == [\"Plan\", \"Item\"]"
+       },
+       {
+        "text": "Each capital of an acronym starts its own piece, so acronyms are not kept together.",
+        "condition": "result.split(\"CIPipeline\") == [\"C\", \"I\", \"Pipeline\"]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HyphenatedClassName.hyphenated_class_name",
+      "purpose": "Gives the class's own name in lower-case hyphenated (kebab-case) form, optionally without a trailing suffix, as used on a command line or in a document.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the class name, less the suffix if it ends with it, in lower case with a hyphen before every ASCII capital except the first character, so each letter of an acronym is separated.",
+        "condition": "result == \"\".join((\"-\" if index and \"A\" <= char <= \"Z\" else \"\") + char for index, char in enumerate(cls.__name__.removesuffix(suffix))).lower()"
+       },
+       {
+        "text": "Apart from hyphens, the result spells the class name without the suffix in lower case.",
+        "condition": "result.replace(\"-\", \"\") == cls.__name__.removesuffix(suffix).lower().replace(\"-\", \"\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 16.1
+}

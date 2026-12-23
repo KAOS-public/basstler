@@ -1,0 +1,128 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 5566,
+  "duration_api_ms": 5529,
+  "total_cost_usd": 0.019545100000000003,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2657,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 863,
+   "output_tokens_details": {
+    "thinking_tokens": 369
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2657,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 863,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2657,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2657
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"CodeReviewInvocation.skill\",\"purpose\":\"Tells which built-in Claude Code skill a code review invocation runs, namely the `/code-review` skill that reviews a diff or pull request for bugs.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the CodeReviewSkill class itself, not an instance of it, whatever the invocation's pull request, effort or fix setting.\",\"condition\":\"result is CodeReviewSkill\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CodeReviewInvocation.arguments\",\"purpose\":\"Builds the command-line arguments for running `/code-review` on a pull request: the review effort, an optional `--fix` flag and the pull request number.\",\"needs\":[],\"outcomes\":[{\"text\":\"The first argument is the invocation's review effort.\",\"condition\":\"result[0] == self.effort\"},{\"text\":\"The last argument is the pull request number written as a string.\",\"condition\":\"result[-1] == str(self.pull_request_number)\"},{\"text\":\"The `--fix` flag sits between the effort and the pull request number exactly when fixes are to be applied; otherwise there are only those two arguments.\",\"condition\":\"result[1:-1] == ((CodeReviewFlag.FIX,) if self.applies_fixes else ())\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "CodeReviewInvocation.skill",
+     "purpose": "Tells which built-in Claude Code skill a code review invocation runs, namely the `/code-review` skill that reviews a diff or pull request for bugs.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the CodeReviewSkill class itself, not an instance of it, whatever the invocation's pull request, effort or fix setting.",
+       "condition": "result is CodeReviewSkill"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CodeReviewInvocation.arguments",
+     "purpose": "Builds the command-line arguments for running `/code-review` on a pull request: the review effort, an optional `--fix` flag and the pull request number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The first argument is the invocation's review effort.",
+       "condition": "result[0] == self.effort"
+      },
+      {
+       "text": "The last argument is the pull request number written as a string.",
+       "condition": "result[-1] == str(self.pull_request_number)"
+      },
+      {
+       "text": "The `--fix` flag sits between the effort and the pull request number exactly when fixes are to be applied; otherwise there are only those two arguments.",
+       "condition": "result[1:-1] == ((CodeReviewFlag.FIX,) if self.applies_fixes else ())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "CodeReviewInvocation.skill",
+      "purpose": "Tells which built-in Claude Code skill a code review invocation runs, namely the `/code-review` skill that reviews a diff or pull request for bugs.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the CodeReviewSkill class itself, not an instance of it, whatever the invocation's pull request, effort or fix setting.",
+        "condition": "result is CodeReviewSkill"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CodeReviewInvocation.arguments",
+      "purpose": "Builds the command-line arguments for running `/code-review` on a pull request: the review effort, an optional `--fix` flag and the pull request number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The first argument is the invocation's review effort.",
+        "condition": "result[0] == self.effort"
+       },
+       {
+        "text": "The last argument is the pull request number written as a string.",
+        "condition": "result[-1] == str(self.pull_request_number)"
+       },
+       {
+        "text": "The `--fix` flag sits between the effort and the pull request number exactly when fixes are to be applied; otherwise there are only those two arguments.",
+        "condition": "result[1:-1] == ((CodeReviewFlag.FIX,) if self.applies_fixes else ())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 6.0
+}

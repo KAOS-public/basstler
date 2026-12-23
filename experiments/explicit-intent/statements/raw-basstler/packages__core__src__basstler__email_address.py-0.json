@@ -1,0 +1,168 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 7448,
+  "duration_api_ms": 7259,
+  "total_cost_usd": 0.0210951,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2377,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1130,
+   "output_tokens_details": {
+    "thinking_tokens": 486
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2377,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1130,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2377,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2377
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"EmailAddress.separator\",\"purpose\":\"Gives the character that divides the mailbox name from the host domain in an email address, the at sign.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the at sign, \\\"@\\\".\",\"condition\":\"result == \\\"@\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EmailAddress.parse\",\"purpose\":\"Turns a text such as user@example.com into an email address object split into its mailbox (local part) and host (domain), rejecting text that lacks either.\",\"needs\":[{\"text\":\"The text has something both before and after its last \\\"@\\\".\",\"condition\":\"all(text.rpartition(cls.separator)[::2])\"}],\"outcomes\":[{\"text\":\"The local part is everything before the last \\\"@\\\" of the text and the domain is everything after it.\",\"condition\":\"(result.local_part, result.domain) == text.rpartition(cls.separator)[::2]\"},{\"text\":\"Writing the result as a string gives back the original text unchanged.\",\"condition\":\"str(result) == text\"},{\"text\":\"The result is an instance of the class the method was called on.\",\"condition\":\"type(result) is cls\"}],\"raises\":[\"MalformedEmailAddressError: when the text has no \\\"@\\\", or nothing before or nothing after its last \\\"@\\\"\"],\"effects\":[]},{\"function\":\"EmailAddress.is_well_formed\",\"purpose\":\"Checks, without raising an error, whether a text has the local-part@domain shape needed to be parsed as an email address.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the last \\\"@\\\" in the text is neither its first nor its last character, and false when there is no \\\"@\\\".\",\"condition\":\"result == (0 < text.rfind(cls.separator) < len(text) - 1)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "EmailAddress.separator",
+     "purpose": "Gives the character that divides the mailbox name from the host domain in an email address, the at sign.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the at sign, \"@\".",
+       "condition": "result == \"@\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EmailAddress.parse",
+     "purpose": "Turns a text such as user@example.com into an email address object split into its mailbox (local part) and host (domain), rejecting text that lacks either.",
+     "needs": [
+      {
+       "text": "The text has something both before and after its last \"@\".",
+       "condition": "all(text.rpartition(cls.separator)[::2])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The local part is everything before the last \"@\" of the text and the domain is everything after it.",
+       "condition": "(result.local_part, result.domain) == text.rpartition(cls.separator)[::2]"
+      },
+      {
+       "text": "Writing the result as a string gives back the original text unchanged.",
+       "condition": "str(result) == text"
+      },
+      {
+       "text": "The result is an instance of the class the method was called on.",
+       "condition": "type(result) is cls"
+      }
+     ],
+     "raises": [
+      "MalformedEmailAddressError: when the text has no \"@\", or nothing before or nothing after its last \"@\""
+     ],
+     "effects": []
+    },
+    {
+     "function": "EmailAddress.is_well_formed",
+     "purpose": "Checks, without raising an error, whether a text has the local-part@domain shape needed to be parsed as an email address.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the last \"@\" in the text is neither its first nor its last character, and false when there is no \"@\".",
+       "condition": "result == (0 < text.rfind(cls.separator) < len(text) - 1)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "EmailAddress.separator",
+      "purpose": "Gives the character that divides the mailbox name from the host domain in an email address, the at sign.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the at sign, \"@\".",
+        "condition": "result == \"@\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EmailAddress.parse",
+      "purpose": "Turns a text such as user@example.com into an email address object split into its mailbox (local part) and host (domain), rejecting text that lacks either.",
+      "needs": [
+       {
+        "text": "The text has something both before and after its last \"@\".",
+        "condition": "all(text.rpartition(cls.separator)[::2])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The local part is everything before the last \"@\" of the text and the domain is everything after it.",
+        "condition": "(result.local_part, result.domain) == text.rpartition(cls.separator)[::2]"
+       },
+       {
+        "text": "Writing the result as a string gives back the original text unchanged.",
+        "condition": "str(result) == text"
+       },
+       {
+        "text": "The result is an instance of the class the method was called on.",
+        "condition": "type(result) is cls"
+       }
+      ],
+      "raises": [
+       "MalformedEmailAddressError: when the text has no \"@\", or nothing before or nothing after its last \"@\""
+      ],
+      "effects": []
+     },
+     {
+      "function": "EmailAddress.is_well_formed",
+      "purpose": "Checks, without raising an error, whether a text has the local-part@domain shape needed to be parsed as an email address.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the last \"@\" in the text is neither its first nor its last character, and false when there is no \"@\".",
+        "condition": "result == (0 < text.rfind(cls.separator) < len(text) - 1)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 8.3
+}

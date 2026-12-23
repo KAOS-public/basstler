@@ -1,0 +1,87 @@
+{
+ "finding": {
+  "added": "packages/github/src/basstler/github/pull_request_state.py::PullRequestRecord.conflicts_with_base",
+  "existing": "packages/hub/src/basstler/plan_site/item_classifier.py::ItemClassifier._readiness_of",
+  "rating": "nearly",
+  "reason": "_readiness_of already decides a conflict the same way: mergeable_state is DIRTY, or the needs-resolution label while the state is None or UNKNOWN. The logic is inline there, so it had to be extracted to be shared. The pull request may have done exactly that extraction.",
+  "question": "Where do we already decide whether a pull request conflicts, falling back to the label while GitHub's verdict is unread?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 9752,
+  "duration_api_ms": 9565,
+  "total_cost_usd": 0.1717184,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 18578,
+   "cache_read_input_tokens": 10992,
+   "output_tokens": 1044,
+   "output_tokens_details": {
+    "thinking_tokens": 239
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 18578,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 709,
+     "cache_read_input_tokens": 6430,
+     "cache_creation_input_tokens": 16710,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 16710
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The conflict rule is the same: item_classifier.py:170 and 179-180 treat DIRTY as a conflict, and use the label only while the state is None or UNKNOWN. But the new method could not reasonably have called `_readiness_of`. That is a private method of ItemClassifier in the hub package. It takes an item, a record and a fork lineage, and returns a whole PromotionReadiness covering branch status, parent landed, withheld and checks failed. The conflict rule is only an inline expression for one of those arguments. The hub package imports PullRequestRecord from the lower-level github package, so a method on that record calling back into ItemClassifier would reverse the dependency. A search found no existing standalone helper for the rule; Stack.needs_resolution checks only the label. The sensible way to share the rule is to move it down onto PullRequestRecord with the label as a parameter, which is what the added method does. It therefore looks like an extraction of the inline logic, not a rebuild of a callable function. I could not confirm that the pull request also changed `_readiness_of` to call the new method, because only the pre-merge source is here. If it did not, the fix would be for `_readiness_of` to call the new method, not the reverse.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The conflict rule is the same: item_classifier.py:170 and 179-180 treat DIRTY as a conflict, and use the label only while the state is None or UNKNOWN. But the new method could not reasonably have called `_readiness_of`. That is a private method of ItemClassifier in the hub package. It takes an item, a record and a fork lineage, and returns a whole PromotionReadiness covering branch status, parent landed, withheld and checks failed. The conflict rule is only an inline expression for one of those arguments. The hub package imports PullRequestRecord from the lower-level github package, so a method on that record calling back into ItemClassifier would reverse the dependency. A search found no existing standalone helper for the rule; Stack.needs_resolution checks only the label. The sensible way to share the rule is to move it down onto PullRequestRecord with the label as a parameter, which is what the added method does. It therefore looks like an extraction of the inline logic, not a rebuild of a callable function. I could not confirm that the pull request also changed `_readiness_of` to call the new method, because only the pre-merge source is here. If it did not, the fix would be for `_readiness_of` to call the new method, not the reverse."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/hub/src/basstler/plan_site/item_classifier.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "MergeableState|needs_resolution|mergeable_state|conflicts_with_base|NEEDS_RESOLUTION",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/github/src/basstler/github/pull_request_state.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The conflict rule is the same: item_classifier.py:170 and 179-180 treat DIRTY as a conflict, and use the label only while the state is None or UNKNOWN. But the new method could not reasonably have called `_readiness_of`. That is a private method of ItemClassifier in the hub package. It takes an item, a record and a fork lineage, and returns a whole PromotionReadiness covering branch status, parent landed, withheld and checks failed. The conflict rule is only an inline expression for one of those arguments. The hub package imports PullRequestRecord from the lower-level github package, so a method on that record calling back into ItemClassifier would reverse the dependency. A search found no existing standalone helper for the rule; Stack.needs_resolution checks only the label. The sensible way to share the rule is to move it down onto PullRequestRecord with the label as a parameter, which is what the added method does. It therefore looks like an extraction of the inline logic, not a rebuild of a callable function. I could not confirm that the pull request also changed `_readiness_of` to call the new method, because only the pre-merge source is here. If it did not, the fix would be for `_readiness_of` to call the new method, not the reverse."
+   }
+  }
+ ],
+ "seconds": 10.6
+}

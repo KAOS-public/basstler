@@ -1,0 +1,278 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 11023,
+  "duration_api_ms": 10972,
+  "total_cost_usd": 0.035067100000000004,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3875,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1928,
+   "output_tokens_details": {
+    "thinking_tokens": 521
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3875,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1928,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3875,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3875
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"EnvironmentVariable.read\",\"purpose\":\"Get the current value of an environment variable from this process's environment, or None if it is not set.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the value the process environment holds under this variable's name, or None when there is none.\",\"condition\":\"result == os.environ.get(self.value)\"},{\"text\":\"A variable that is set, even to an empty string, does not give None.\",\"condition\":\"(result is None) == (self.value not in os.environ)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EnvironmentVariable.is_true\",\"purpose\":\"Check whether an environment variable that switches a feature on or off is turned on.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is True exactly when the variable's value is the exact, case-sensitive string \\\"true\\\"; an unset variable or any other value gives False.\",\"condition\":\"result is (os.environ.get(self.value) == \\\"true\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubCredentialVariable.describe_credential\",\"purpose\":\"Get a human-readable phrase saying which environment variable a GitHub token comes from, for use in messages.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is \\\"the token in \\\" followed by this variable's name, and does not depend on the token's value.\",\"condition\":\"result == \\\"the token in \\\" + self.value\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubCredentialVariable.suggest_renewal\",\"purpose\":\"Get a sentence telling the user which environment variable to put a valid GitHub token in, for example after authentication fails.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the sentence \\\"Set a valid token in <variable name>.\\\" naming this variable.\",\"condition\":\"result == \\\"Set a valid token in \\\" + self.value + \\\".\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubCredentialVariable.first_set\",\"purpose\":\"Find which environment variable (GH_TOKEN first, then GITHUB_TOKEN) is supplying the GitHub token.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None exactly when none of the token variables holds a non-empty value.\",\"condition\":\"(result is None) == (not any(os.environ.get(v.value) for v in cls))\"},{\"text\":\"A returned variable holds a non-empty value, and every variable tried before it is unset or empty.\",\"condition\":\"result is None or (bool(os.environ.get(result.value)) and not any(os.environ.get(v.value) for v in list(cls)[:list(cls).index(result)]))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubCredentialVariable.first_token\",\"purpose\":\"Get the GitHub access token from the environment, preferring GH_TOKEN over GITHUB_TOKEN.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the value of the first token variable, in declaration order, that is non-empty, or None when all are unset or empty.\",\"condition\":\"result == next((os.environ[v.value] for v in cls if os.environ.get(v.value)), None)\"},{\"text\":\"An empty string is never returned as a token.\",\"condition\":\"result != \\\"\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UserDirectorySpecification.directory\",\"purpose\":\"Work out where one of the user's XDG directories (configuration, data or cache) is, honouring the environment variable override and falling back to the default under the home directory.\",\"needs\":[],\"outcomes\":[{\"text\":\"When the given environment sets the variable to a non-empty value, the result is that value as a path, unchanged even if relative.\",\"condition\":\"not environment.get(self.variable) or result == Path(environment[self.variable])\"},{\"text\":\"When the variable is unset or empty in the given environment, the result is the default location joined onto the user's home directory.\",\"condition\":\"bool(environment.get(self.variable)) or result == Path.home() / self.default_under_home\"}],\"raises\":[\"RuntimeError: when the variable is unset or empty and the home directory cannot be determined\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "EnvironmentVariable.read",
+     "purpose": "Get the current value of an environment variable from this process's environment, or None if it is not set.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the value the process environment holds under this variable's name, or None when there is none.",
+       "condition": "result == os.environ.get(self.value)"
+      },
+      {
+       "text": "A variable that is set, even to an empty string, does not give None.",
+       "condition": "(result is None) == (self.value not in os.environ)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EnvironmentVariable.is_true",
+     "purpose": "Check whether an environment variable that switches a feature on or off is turned on.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is True exactly when the variable's value is the exact, case-sensitive string \"true\"; an unset variable or any other value gives False.",
+       "condition": "result is (os.environ.get(self.value) == \"true\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubCredentialVariable.describe_credential",
+     "purpose": "Get a human-readable phrase saying which environment variable a GitHub token comes from, for use in messages.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is \"the token in \" followed by this variable's name, and does not depend on the token's value.",
+       "condition": "result == \"the token in \" + self.value"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubCredentialVariable.suggest_renewal",
+     "purpose": "Get a sentence telling the user which environment variable to put a valid GitHub token in, for example after authentication fails.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the sentence \"Set a valid token in <variable name>.\" naming this variable.",
+       "condition": "result == \"Set a valid token in \" + self.value + \".\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubCredentialVariable.first_set",
+     "purpose": "Find which environment variable (GH_TOKEN first, then GITHUB_TOKEN) is supplying the GitHub token.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when none of the token variables holds a non-empty value.",
+       "condition": "(result is None) == (not any(os.environ.get(v.value) for v in cls))"
+      },
+      {
+       "text": "A returned variable holds a non-empty value, and every variable tried before it is unset or empty.",
+       "condition": "result is None or (bool(os.environ.get(result.value)) and not any(os.environ.get(v.value) for v in list(cls)[:list(cls).index(result)]))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubCredentialVariable.first_token",
+     "purpose": "Get the GitHub access token from the environment, preferring GH_TOKEN over GITHUB_TOKEN.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the value of the first token variable, in declaration order, that is non-empty, or None when all are unset or empty.",
+       "condition": "result == next((os.environ[v.value] for v in cls if os.environ.get(v.value)), None)"
+      },
+      {
+       "text": "An empty string is never returned as a token.",
+       "condition": "result != \"\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UserDirectorySpecification.directory",
+     "purpose": "Work out where one of the user's XDG directories (configuration, data or cache) is, honouring the environment variable override and falling back to the default under the home directory.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When the given environment sets the variable to a non-empty value, the result is that value as a path, unchanged even if relative.",
+       "condition": "not environment.get(self.variable) or result == Path(environment[self.variable])"
+      },
+      {
+       "text": "When the variable is unset or empty in the given environment, the result is the default location joined onto the user's home directory.",
+       "condition": "bool(environment.get(self.variable)) or result == Path.home() / self.default_under_home"
+      }
+     ],
+     "raises": [
+      "RuntimeError: when the variable is unset or empty and the home directory cannot be determined"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "EnvironmentVariable.read",
+      "purpose": "Get the current value of an environment variable from this process's environment, or None if it is not set.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the value the process environment holds under this variable's name, or None when there is none.",
+        "condition": "result == os.environ.get(self.value)"
+       },
+       {
+        "text": "A variable that is set, even to an empty string, does not give None.",
+        "condition": "(result is None) == (self.value not in os.environ)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EnvironmentVariable.is_true",
+      "purpose": "Check whether an environment variable that switches a feature on or off is turned on.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is True exactly when the variable's value is the exact, case-sensitive string \"true\"; an unset variable or any other value gives False.",
+        "condition": "result is (os.environ.get(self.value) == \"true\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubCredentialVariable.describe_credential",
+      "purpose": "Get a human-readable phrase saying which environment variable a GitHub token comes from, for use in messages.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is \"the token in \" followed by this variable's name, and does not depend on the token's value.",
+        "condition": "result == \"the token in \" + self.value"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubCredentialVariable.suggest_renewal",
+      "purpose": "Get a sentence telling the user which environment variable to put a valid GitHub token in, for example after authentication fails.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the sentence \"Set a valid token in <variable name>.\" naming this variable.",
+        "condition": "result == \"Set a valid token in \" + self.value + \".\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubCredentialVariable.first_set",
+      "purpose": "Find which environment variable (GH_TOKEN first, then GITHUB_TOKEN) is supplying the GitHub token.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when none of the token variables holds a non-empty value.",
+        "condition": "(result is None) == (not any(os.environ.get(v.value) for v in cls))"
+       },
+       {
+        "text": "A returned variable holds a non-empty value, and every variable tried before it is unset or empty.",
+        "condition": "result is None or (bool(os.environ.get(result.value)) and not any(os.environ.get(v.value) for v in list(cls)[:list(cls).index(result)]))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubCredentialVariable.first_token",
+      "purpose": "Get the GitHub access token from the environment, preferring GH_TOKEN over GITHUB_TOKEN.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the value of the first token variable, in declaration order, that is non-empty, or None when all are unset or empty.",
+        "condition": "result == next((os.environ[v.value] for v in cls if os.environ.get(v.value)), None)"
+       },
+       {
+        "text": "An empty string is never returned as a token.",
+        "condition": "result != \"\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UserDirectorySpecification.directory",
+      "purpose": "Work out where one of the user's XDG directories (configuration, data or cache) is, honouring the environment variable override and falling back to the default under the home directory.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When the given environment sets the variable to a non-empty value, the result is that value as a path, unchanged even if relative.",
+        "condition": "not environment.get(self.variable) or result == Path(environment[self.variable])"
+       },
+       {
+        "text": "When the variable is unset or empty in the given environment, the result is the default location joined onto the user's home directory.",
+        "condition": "bool(environment.get(self.variable)) or result == Path.home() / self.default_under_home"
+       }
+      ],
+      "raises": [
+       "RuntimeError: when the variable is unset or empty and the home directory cannot be determined"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 11.6
+}

@@ -1,0 +1,264 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 27165,
+  "duration_api_ms": 27086,
+  "total_cost_usd": 0.08085909999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8938,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4482,
+   "output_tokens_details": {
+    "thinking_tokens": 2504
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8938,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4482,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 8938,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8938
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PlanValidator.dependency_problem\",\"purpose\":\"Check whether a single depends_on entry of a plan item is valid and points to an existing item, in this plan or another, and get the validation problem describing what is wrong if not.\",\"needs\":[{\"text\":\"The manifest is a mapping and each of its items is a mapping, so item ids can be collected.\",\"condition\":\"isinstance(self.manifest, dict) and all(isinstance(item, dict) for item in self.items)\"}],\"outcomes\":[{\"text\":\"There is no problem exactly when the entry is a well-formed reference string that either names an item of this manifest or resolves to an item of another plan through the plan directory.\",\"condition\":\"(result is None) == bool(isinstance(entry, str) and (ref := DependencyReference.from_text(entry)).is_well_formed and ((ref.item_identifier in list(map(self.identifier_of, self.items))) if not ref.names_another_plan else (ref.plan_id != self.plan_id and self.plan_directory is not None and self.plan_directory.plan(ref.plan_id) is not None and isinstance(self.plan_directory.resolve(ref), ResolvedDependency))))\"},{\"text\":\"A MalformedDependencyReference is returned exactly when the entry is a string that is not a well-formed reference.\",\"condition\":\"isinstance(result, MalformedDependencyReference) == bool(isinstance(entry, str) and not DependencyReference.from_text(entry).is_well_formed)\"},{\"text\":\"A SelfPlanReference is returned exactly when a well-formed entry uses the cross-plan form to name the validated plan itself.\",\"condition\":\"isinstance(result, SelfPlanReference) == bool(isinstance(entry, str) and (ref := DependencyReference.from_text(entry)).is_well_formed and ref.names_another_plan and ref.plan_id == self.plan_id)\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"PlanValidator.cycle_problems\",\"purpose\":\"Detect a circular dependency among a plan's items, following depends_on links into other plans when a plan directory is available.\",\"needs\":[{\"text\":\"The manifest is a mapping and each of its items is a mapping.\",\"condition\":\"isinstance(self.manifest, dict) and all(isinstance(item, dict) for item in self.items)\"}],\"outcomes\":[{\"text\":\"At most one problem is returned, a DependencyCycle, even if there are several cycles.\",\"condition\":\"len(result) <= 1 and all(isinstance(problem, DependencyCycle) for problem in result)\"},{\"text\":\"If no item declares any dependency, no cycle is reported.\",\"condition\":\"any(item.get(ManifestKey.DEPENDS_ON.key) for item in self.items) or result == []\"},{\"text\":\"When item ids are unique, an item that lists its own id in depends_on causes a cycle to be reported.\",\"condition\":\"len(set(map(self.identifier_of, self.items))) < len(self.items) or not any(isinstance(item.get(ManifestKey.DEPENDS_ON.key), list) and self.identifier_of(item) in item.get(ManifestKey.DEPENDS_ON.key) for item in self.items) or len(result) == 1\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"PlanValidator.wave_problems\",\"purpose\":\"Find the tracks in a plan that are assigned to a wave the plan does not declare, including tracks with no wave.\",\"needs\":[{\"text\":\"The manifest is a mapping whose declared tracks and waves are mappings.\",\"condition\":\"isinstance(self.manifest, dict) and all(isinstance(entry, dict) for entry in [*self.manifest.get(ManifestKey.TRACKS.key, []), *self.manifest.get(ManifestKey.WAVES.key, [])])\"},{\"text\":\"Every declared wave has an id.\",\"condition\":\"all(ManifestKey.IDENTIFIER.key in wave for wave in self.manifest.get(ManifestKey.WAVES.key, []))\"}],\"outcomes\":[{\"text\":\"There is one UnknownWave problem for each track whose wave is not among the declared wave ids.\",\"condition\":\"len(result) == sum(track.get(ManifestKey.WAVE.key) not in [wave[ManifestKey.IDENTIFIER.key] for wave in self.manifest.get(ManifestKey.WAVES.key, [])] for track in self.manifest.get(ManifestKey.TRACKS.key, [])) and all(isinstance(problem, UnknownWave) for problem in result)\"}],\"raises\":[\"KeyError: a declared wave has no id, or a track with an undeclared wave has no id\"],\"effects\":[]},{\"function\":\"PlanValidator.repository_problems\",\"purpose\":\"Detect that a plan is being saved from a git checkout of a different repository than the plan's default_repository.\",\"needs\":[{\"text\":\"The manifest is a mapping.\",\"condition\":\"isinstance(self.manifest, dict)\"}],\"outcomes\":[{\"text\":\"A problem is returned exactly when a checkout repository is known, default_repository is a valid full repository name, and the two differ ignoring letter case.\",\"condition\":\"bool(result) == bool(self.checkout_repository is not None and isinstance(name := self.manifest.get(ManifestKey.DEFAULT_REPOSITORY.key), str) and Repository.is_full_name(name) and name.casefold() != self.checkout_repository.full_name.casefold())\"},{\"text\":\"At most one problem is returned, a PlanInAnotherRepository.\",\"condition\":\"len(result) <= 1 and all(isinstance(problem, PlanInAnotherRepository) for problem in result)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PlanValidator.dependency_problem",
+     "purpose": "Check whether a single depends_on entry of a plan item is valid and points to an existing item, in this plan or another, and get the validation problem describing what is wrong if not.",
+     "needs": [
+      {
+       "text": "The manifest is a mapping and each of its items is a mapping, so item ids can be collected.",
+       "condition": "isinstance(self.manifest, dict) and all(isinstance(item, dict) for item in self.items)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is no problem exactly when the entry is a well-formed reference string that either names an item of this manifest or resolves to an item of another plan through the plan directory.",
+       "condition": "(result is None) == bool(isinstance(entry, str) and (ref := DependencyReference.from_text(entry)).is_well_formed and ((ref.item_identifier in list(map(self.identifier_of, self.items))) if not ref.names_another_plan else (ref.plan_id != self.plan_id and self.plan_directory is not None and self.plan_directory.plan(ref.plan_id) is not None and isinstance(self.plan_directory.resolve(ref), ResolvedDependency))))"
+      },
+      {
+       "text": "A MalformedDependencyReference is returned exactly when the entry is a string that is not a well-formed reference.",
+       "condition": "isinstance(result, MalformedDependencyReference) == bool(isinstance(entry, str) and not DependencyReference.from_text(entry).is_well_formed)"
+      },
+      {
+       "text": "A SelfPlanReference is returned exactly when a well-formed entry uses the cross-plan form to name the validated plan itself.",
+       "condition": "isinstance(result, SelfPlanReference) == bool(isinstance(entry, str) and (ref := DependencyReference.from_text(entry)).is_well_formed and ref.names_another_plan and ref.plan_id == self.plan_id)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanValidator.cycle_problems",
+     "purpose": "Detect a circular dependency among a plan's items, following depends_on links into other plans when a plan directory is available.",
+     "needs": [
+      {
+       "text": "The manifest is a mapping and each of its items is a mapping.",
+       "condition": "isinstance(self.manifest, dict) and all(isinstance(item, dict) for item in self.items)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "At most one problem is returned, a DependencyCycle, even if there are several cycles.",
+       "condition": "len(result) <= 1 and all(isinstance(problem, DependencyCycle) for problem in result)"
+      },
+      {
+       "text": "If no item declares any dependency, no cycle is reported.",
+       "condition": "any(item.get(ManifestKey.DEPENDS_ON.key) for item in self.items) or result == []"
+      },
+      {
+       "text": "When item ids are unique, an item that lists its own id in depends_on causes a cycle to be reported.",
+       "condition": "len(set(map(self.identifier_of, self.items))) < len(self.items) or not any(isinstance(item.get(ManifestKey.DEPENDS_ON.key), list) and self.identifier_of(item) in item.get(ManifestKey.DEPENDS_ON.key) for item in self.items) or len(result) == 1"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanValidator.wave_problems",
+     "purpose": "Find the tracks in a plan that are assigned to a wave the plan does not declare, including tracks with no wave.",
+     "needs": [
+      {
+       "text": "The manifest is a mapping whose declared tracks and waves are mappings.",
+       "condition": "isinstance(self.manifest, dict) and all(isinstance(entry, dict) for entry in [*self.manifest.get(ManifestKey.TRACKS.key, []), *self.manifest.get(ManifestKey.WAVES.key, [])])"
+      },
+      {
+       "text": "Every declared wave has an id.",
+       "condition": "all(ManifestKey.IDENTIFIER.key in wave for wave in self.manifest.get(ManifestKey.WAVES.key, []))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is one UnknownWave problem for each track whose wave is not among the declared wave ids.",
+       "condition": "len(result) == sum(track.get(ManifestKey.WAVE.key) not in [wave[ManifestKey.IDENTIFIER.key] for wave in self.manifest.get(ManifestKey.WAVES.key, [])] for track in self.manifest.get(ManifestKey.TRACKS.key, [])) and all(isinstance(problem, UnknownWave) for problem in result)"
+      }
+     ],
+     "raises": [
+      "KeyError: a declared wave has no id, or a track with an undeclared wave has no id"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanValidator.repository_problems",
+     "purpose": "Detect that a plan is being saved from a git checkout of a different repository than the plan's default_repository.",
+     "needs": [
+      {
+       "text": "The manifest is a mapping.",
+       "condition": "isinstance(self.manifest, dict)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A problem is returned exactly when a checkout repository is known, default_repository is a valid full repository name, and the two differ ignoring letter case.",
+       "condition": "bool(result) == bool(self.checkout_repository is not None and isinstance(name := self.manifest.get(ManifestKey.DEFAULT_REPOSITORY.key), str) and Repository.is_full_name(name) and name.casefold() != self.checkout_repository.full_name.casefold())"
+      },
+      {
+       "text": "At most one problem is returned, a PlanInAnotherRepository.",
+       "condition": "len(result) <= 1 and all(isinstance(problem, PlanInAnotherRepository) for problem in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PlanValidator.dependency_problem",
+      "purpose": "Check whether a single depends_on entry of a plan item is valid and points to an existing item, in this plan or another, and get the validation problem describing what is wrong if not.",
+      "needs": [
+       {
+        "text": "The manifest is a mapping and each of its items is a mapping, so item ids can be collected.",
+        "condition": "isinstance(self.manifest, dict) and all(isinstance(item, dict) for item in self.items)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is no problem exactly when the entry is a well-formed reference string that either names an item of this manifest or resolves to an item of another plan through the plan directory.",
+        "condition": "(result is None) == bool(isinstance(entry, str) and (ref := DependencyReference.from_text(entry)).is_well_formed and ((ref.item_identifier in list(map(self.identifier_of, self.items))) if not ref.names_another_plan else (ref.plan_id != self.plan_id and self.plan_directory is not None and self.plan_directory.plan(ref.plan_id) is not None and isinstance(self.plan_directory.resolve(ref), ResolvedDependency))))"
+       },
+       {
+        "text": "A MalformedDependencyReference is returned exactly when the entry is a string that is not a well-formed reference.",
+        "condition": "isinstance(result, MalformedDependencyReference) == bool(isinstance(entry, str) and not DependencyReference.from_text(entry).is_well_formed)"
+       },
+       {
+        "text": "A SelfPlanReference is returned exactly when a well-formed entry uses the cross-plan form to name the validated plan itself.",
+        "condition": "isinstance(result, SelfPlanReference) == bool(isinstance(entry, str) and (ref := DependencyReference.from_text(entry)).is_well_formed and ref.names_another_plan and ref.plan_id == self.plan_id)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanValidator.cycle_problems",
+      "purpose": "Detect a circular dependency among a plan's items, following depends_on links into other plans when a plan directory is available.",
+      "needs": [
+       {
+        "text": "The manifest is a mapping and each of its items is a mapping.",
+        "condition": "isinstance(self.manifest, dict) and all(isinstance(item, dict) for item in self.items)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "At most one problem is returned, a DependencyCycle, even if there are several cycles.",
+        "condition": "len(result) <= 1 and all(isinstance(problem, DependencyCycle) for problem in result)"
+       },
+       {
+        "text": "If no item declares any dependency, no cycle is reported.",
+        "condition": "any(item.get(ManifestKey.DEPENDS_ON.key) for item in self.items) or result == []"
+       },
+       {
+        "text": "When item ids are unique, an item that lists its own id in depends_on causes a cycle to be reported.",
+        "condition": "len(set(map(self.identifier_of, self.items))) < len(self.items) or not any(isinstance(item.get(ManifestKey.DEPENDS_ON.key), list) and self.identifier_of(item) in item.get(ManifestKey.DEPENDS_ON.key) for item in self.items) or len(result) == 1"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanValidator.wave_problems",
+      "purpose": "Find the tracks in a plan that are assigned to a wave the plan does not declare, including tracks with no wave.",
+      "needs": [
+       {
+        "text": "The manifest is a mapping whose declared tracks and waves are mappings.",
+        "condition": "isinstance(self.manifest, dict) and all(isinstance(entry, dict) for entry in [*self.manifest.get(ManifestKey.TRACKS.key, []), *self.manifest.get(ManifestKey.WAVES.key, [])])"
+       },
+       {
+        "text": "Every declared wave has an id.",
+        "condition": "all(ManifestKey.IDENTIFIER.key in wave for wave in self.manifest.get(ManifestKey.WAVES.key, []))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is one UnknownWave problem for each track whose wave is not among the declared wave ids.",
+        "condition": "len(result) == sum(track.get(ManifestKey.WAVE.key) not in [wave[ManifestKey.IDENTIFIER.key] for wave in self.manifest.get(ManifestKey.WAVES.key, [])] for track in self.manifest.get(ManifestKey.TRACKS.key, [])) and all(isinstance(problem, UnknownWave) for problem in result)"
+       }
+      ],
+      "raises": [
+       "KeyError: a declared wave has no id, or a track with an undeclared wave has no id"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanValidator.repository_problems",
+      "purpose": "Detect that a plan is being saved from a git checkout of a different repository than the plan's default_repository.",
+      "needs": [
+       {
+        "text": "The manifest is a mapping.",
+        "condition": "isinstance(self.manifest, dict)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A problem is returned exactly when a checkout repository is known, default_repository is a valid full repository name, and the two differ ignoring letter case.",
+        "condition": "bool(result) == bool(self.checkout_repository is not None and isinstance(name := self.manifest.get(ManifestKey.DEFAULT_REPOSITORY.key), str) and Repository.is_full_name(name) and name.casefold() != self.checkout_repository.full_name.casefold())"
+       },
+       {
+        "text": "At most one problem is returned, a PlanInAnotherRepository.",
+        "condition": "len(result) <= 1 and all(isinstance(problem, PlanInAnotherRepository) for problem in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 27.9
+}

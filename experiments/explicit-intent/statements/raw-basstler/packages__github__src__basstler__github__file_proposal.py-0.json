@@ -1,0 +1,454 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 27522,
+  "duration_api_ms": 27481,
+  "total_cost_usd": 0.0718611,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6436,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4583,
+   "output_tokens_details": {
+    "thinking_tokens": 2291
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6436,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4583,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 6436,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6436
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"FileRead.path\",\"purpose\":\"Gives the REST API path for reading one file of a repository at a particular branch or commit.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the repository's contents path for this file at the requested revision.\",\"condition\":\"result == self.repository.contents_path(self.file_path_from_repository_root, self.revision)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FileWrite.method\",\"purpose\":\"Gives the HTTP method used to create or replace a file through the contents API.\",\"needs\":[],\"outcomes\":[{\"text\":\"The method is PUT.\",\"condition\":\"result == HttpMethod.PUT\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FileWrite.path\",\"purpose\":\"Gives the REST API path to which a file's creation or replacement is sent.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the repository's contents path for this file, with no revision in it, since the branch is not part of the path.\",\"condition\":\"result == self.repository.contents_path(self.file_path_from_repository_root)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FileCommit.read_at\",\"purpose\":\"Builds the request that reads this commit's file at a chosen branch or commit, without sending it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The read targets the same file path on the repository of the commit's branch, at the given revision.\",\"condition\":\"isinstance(result, FileRead) and result.repository == self.branch.repository and result.file_path_from_repository_root == self.file_path_from_repository_root and result.revision == revision\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FileCommit.write_replacing\",\"purpose\":\"Builds the write request that creates the file, or replaces the existing one, so the branch holds this commit's text, without sending it.\",\"needs\":[{\"text\":\"The given current file is the one now at this path on the commit's branch, or None when there is no file there.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The write carries this commit's whole text and message to its file path on its branch.\",\"condition\":\"result.text == self.text and result.message == self.message and result.file_path_from_repository_root == self.file_path_from_repository_root and result.branch == self.branch and result.repository == self.branch.repository\"},{\"text\":\"The write names the current file's blob hash as the one to replace, or no hash when the file is to be created.\",\"condition\":\"result.replaced_object_hash == (None if current is None else current.object_hash)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BranchReferenceRead.path\",\"purpose\":\"Gives the REST API path for looking up which commit a branch points at.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the repository's reference path for this branch.\",\"condition\":\"result == self.repository.branch_reference_path(self.branch)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NewBranch.method\",\"purpose\":\"Gives the HTTP method used to create a new branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The method is POST.\",\"condition\":\"result == HttpMethod.POST\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NewBranch.path\",\"purpose\":\"Gives the REST API path to which the creation of a new branch is sent.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the repository's git references path, which does not depend on the new branch's name.\",\"condition\":\"result == self.repository.git_references_path\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FileProposal.opening\",\"purpose\":\"Builds the request for a ready-for-review (not draft) pull request that proposes the committed file for the base branch, without sending it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pull request goes from the commit's branch into the base branch.\",\"condition\":\"result.base == self.base and result.head == self.commit.branch\"},{\"text\":\"It is titled with the commit message, described by the proposal's description, and is not a draft.\",\"condition\":\"result.title == self.commit.message and result.body == self.description and result.draft is False\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FileProposal.form\",\"purpose\":\"Builds GitHub's prefilled new pull request form for the proposed file, so that a person can open the pull request by hand.\",\"needs\":[],\"outcomes\":[{\"text\":\"The form is filled with the base branch, the commit's branch, the commit message as title and the proposal's description.\",\"condition\":\"result == PullRequestForm(self.base, self.commit.branch, self.commit.message, self.description)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FileProposal.open_pull_requests_path\",\"purpose\":\"Gives the REST API path that lists all open pull requests on the repository the file is proposed to.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path lists open pull requests on the base branch's repository, whatever their source or target branch.\",\"condition\":\"result == PullRequestListState.OPEN.path_on(self.base.repository)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FileProposal.open_from_branch_path\",\"purpose\":\"Gives the REST API path that finds an already open pull request from the commit's branch into the base branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path lists only open pull requests between the branches of this proposal's pull request.\",\"condition\":\"result == PullRequestListState.OPEN.path_between(self.opening)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FileProposal.propose\",\"purpose\":\"Proposes a file change to a repository through a pull request: reuses an open one that already carries the file, or else commits the file to a separate branch (on the repository or a fork), creating the branch if needed, and opens a pull request.\",\"needs\":[{\"text\":\"The branch the file is committed to is not the base branch itself.\",\"condition\":\"self.commit.branch != self.base\"}],\"outcomes\":[{\"text\":\"The outcome holds either a pull request or the failure that prevented one, never both and never neither.\",\"condition\":\"(result.pull_request is None) == (result.failure is not None)\"},{\"text\":\"It is marked as opened now only for a pull request this call opened, and names another target branch only for a found pull request that merges into a branch other than the base.\",\"condition\":\"(not result.opened_now or (result.pull_request is not None and result.merges_into is None)) and (result.merges_into is None or (result.pull_request is not None and result.merges_into.name != self.base.name))\"},{\"text\":\"A form link for opening the pull request by hand is given only after a failure, and it is the link of this proposal's prefilled form.\",\"condition\":\"not result.form_url or (result.failure is not None and self.form.link is not None and result.form_url == self.form.link.url)\"}],\"raises\":[],\"effects\":[\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "FileRead.path",
+     "purpose": "Gives the REST API path for reading one file of a repository at a particular branch or commit.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the repository's contents path for this file at the requested revision.",
+       "condition": "result == self.repository.contents_path(self.file_path_from_repository_root, self.revision)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FileWrite.method",
+     "purpose": "Gives the HTTP method used to create or replace a file through the contents API.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The method is PUT.",
+       "condition": "result == HttpMethod.PUT"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FileWrite.path",
+     "purpose": "Gives the REST API path to which a file's creation or replacement is sent.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the repository's contents path for this file, with no revision in it, since the branch is not part of the path.",
+       "condition": "result == self.repository.contents_path(self.file_path_from_repository_root)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FileCommit.read_at",
+     "purpose": "Builds the request that reads this commit's file at a chosen branch or commit, without sending it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The read targets the same file path on the repository of the commit's branch, at the given revision.",
+       "condition": "isinstance(result, FileRead) and result.repository == self.branch.repository and result.file_path_from_repository_root == self.file_path_from_repository_root and result.revision == revision"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FileCommit.write_replacing",
+     "purpose": "Builds the write request that creates the file, or replaces the existing one, so the branch holds this commit's text, without sending it.",
+     "needs": [
+      {
+       "text": "The given current file is the one now at this path on the commit's branch, or None when there is no file there.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The write carries this commit's whole text and message to its file path on its branch.",
+       "condition": "result.text == self.text and result.message == self.message and result.file_path_from_repository_root == self.file_path_from_repository_root and result.branch == self.branch and result.repository == self.branch.repository"
+      },
+      {
+       "text": "The write names the current file's blob hash as the one to replace, or no hash when the file is to be created.",
+       "condition": "result.replaced_object_hash == (None if current is None else current.object_hash)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BranchReferenceRead.path",
+     "purpose": "Gives the REST API path for looking up which commit a branch points at.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the repository's reference path for this branch.",
+       "condition": "result == self.repository.branch_reference_path(self.branch)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NewBranch.method",
+     "purpose": "Gives the HTTP method used to create a new branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The method is POST.",
+       "condition": "result == HttpMethod.POST"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NewBranch.path",
+     "purpose": "Gives the REST API path to which the creation of a new branch is sent.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the repository's git references path, which does not depend on the new branch's name.",
+       "condition": "result == self.repository.git_references_path"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FileProposal.opening",
+     "purpose": "Builds the request for a ready-for-review (not draft) pull request that proposes the committed file for the base branch, without sending it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pull request goes from the commit's branch into the base branch.",
+       "condition": "result.base == self.base and result.head == self.commit.branch"
+      },
+      {
+       "text": "It is titled with the commit message, described by the proposal's description, and is not a draft.",
+       "condition": "result.title == self.commit.message and result.body == self.description and result.draft is False"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FileProposal.form",
+     "purpose": "Builds GitHub's prefilled new pull request form for the proposed file, so that a person can open the pull request by hand.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The form is filled with the base branch, the commit's branch, the commit message as title and the proposal's description.",
+       "condition": "result == PullRequestForm(self.base, self.commit.branch, self.commit.message, self.description)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FileProposal.open_pull_requests_path",
+     "purpose": "Gives the REST API path that lists all open pull requests on the repository the file is proposed to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path lists open pull requests on the base branch's repository, whatever their source or target branch.",
+       "condition": "result == PullRequestListState.OPEN.path_on(self.base.repository)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FileProposal.open_from_branch_path",
+     "purpose": "Gives the REST API path that finds an already open pull request from the commit's branch into the base branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path lists only open pull requests between the branches of this proposal's pull request.",
+       "condition": "result == PullRequestListState.OPEN.path_between(self.opening)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FileProposal.propose",
+     "purpose": "Proposes a file change to a repository through a pull request: reuses an open one that already carries the file, or else commits the file to a separate branch (on the repository or a fork), creating the branch if needed, and opens a pull request.",
+     "needs": [
+      {
+       "text": "The branch the file is committed to is not the base branch itself.",
+       "condition": "self.commit.branch != self.base"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The outcome holds either a pull request or the failure that prevented one, never both and never neither.",
+       "condition": "(result.pull_request is None) == (result.failure is not None)"
+      },
+      {
+       "text": "It is marked as opened now only for a pull request this call opened, and names another target branch only for a found pull request that merges into a branch other than the base.",
+       "condition": "(not result.opened_now or (result.pull_request is not None and result.merges_into is None)) and (result.merges_into is None or (result.pull_request is not None and result.merges_into.name != self.base.name))"
+      },
+      {
+       "text": "A form link for opening the pull request by hand is given only after a failure, and it is the link of this proposal's prefilled form.",
+       "condition": "not result.form_url or (result.failure is not None and self.form.link is not None and result.form_url == self.form.link.url)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "FileRead.path",
+      "purpose": "Gives the REST API path for reading one file of a repository at a particular branch or commit.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the repository's contents path for this file at the requested revision.",
+        "condition": "result == self.repository.contents_path(self.file_path_from_repository_root, self.revision)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FileWrite.method",
+      "purpose": "Gives the HTTP method used to create or replace a file through the contents API.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The method is PUT.",
+        "condition": "result == HttpMethod.PUT"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FileWrite.path",
+      "purpose": "Gives the REST API path to which a file's creation or replacement is sent.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the repository's contents path for this file, with no revision in it, since the branch is not part of the path.",
+        "condition": "result == self.repository.contents_path(self.file_path_from_repository_root)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FileCommit.read_at",
+      "purpose": "Builds the request that reads this commit's file at a chosen branch or commit, without sending it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The read targets the same file path on the repository of the commit's branch, at the given revision.",
+        "condition": "isinstance(result, FileRead) and result.repository == self.branch.repository and result.file_path_from_repository_root == self.file_path_from_repository_root and result.revision == revision"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FileCommit.write_replacing",
+      "purpose": "Builds the write request that creates the file, or replaces the existing one, so the branch holds this commit's text, without sending it.",
+      "needs": [
+       {
+        "text": "The given current file is the one now at this path on the commit's branch, or None when there is no file there.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The write carries this commit's whole text and message to its file path on its branch.",
+        "condition": "result.text == self.text and result.message == self.message and result.file_path_from_repository_root == self.file_path_from_repository_root and result.branch == self.branch and result.repository == self.branch.repository"
+       },
+       {
+        "text": "The write names the current file's blob hash as the one to replace, or no hash when the file is to be created.",
+        "condition": "result.replaced_object_hash == (None if current is None else current.object_hash)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BranchReferenceRead.path",
+      "purpose": "Gives the REST API path for looking up which commit a branch points at.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the repository's reference path for this branch.",
+        "condition": "result == self.repository.branch_reference_path(self.branch)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NewBranch.method",
+      "purpose": "Gives the HTTP method used to create a new branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The method is POST.",
+        "condition": "result == HttpMethod.POST"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NewBranch.path",
+      "purpose": "Gives the REST API path to which the creation of a new branch is sent.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the repository's git references path, which does not depend on the new branch's name.",
+        "condition": "result == self.repository.git_references_path"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FileProposal.opening",
+      "purpose": "Builds the request for a ready-for-review (not draft) pull request that proposes the committed file for the base branch, without sending it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pull request goes from the commit's branch into the base branch.",
+        "condition": "result.base == self.base and result.head == self.commit.branch"
+       },
+       {
+        "text": "It is titled with the commit message, described by the proposal's description, and is not a draft.",
+        "condition": "result.title == self.commit.message and result.body == self.description and result.draft is False"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FileProposal.form",
+      "purpose": "Builds GitHub's prefilled new pull request form for the proposed file, so that a person can open the pull request by hand.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The form is filled with the base branch, the commit's branch, the commit message as title and the proposal's description.",
+        "condition": "result == PullRequestForm(self.base, self.commit.branch, self.commit.message, self.description)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FileProposal.open_pull_requests_path",
+      "purpose": "Gives the REST API path that lists all open pull requests on the repository the file is proposed to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path lists open pull requests on the base branch's repository, whatever their source or target branch.",
+        "condition": "result == PullRequestListState.OPEN.path_on(self.base.repository)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FileProposal.open_from_branch_path",
+      "purpose": "Gives the REST API path that finds an already open pull request from the commit's branch into the base branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path lists only open pull requests between the branches of this proposal's pull request.",
+        "condition": "result == PullRequestListState.OPEN.path_between(self.opening)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FileProposal.propose",
+      "purpose": "Proposes a file change to a repository through a pull request: reuses an open one that already carries the file, or else commits the file to a separate branch (on the repository or a fork), creating the branch if needed, and opens a pull request.",
+      "needs": [
+       {
+        "text": "The branch the file is committed to is not the base branch itself.",
+        "condition": "self.commit.branch != self.base"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The outcome holds either a pull request or the failure that prevented one, never both and never neither.",
+        "condition": "(result.pull_request is None) == (result.failure is not None)"
+       },
+       {
+        "text": "It is marked as opened now only for a pull request this call opened, and names another target branch only for a found pull request that merges into a branch other than the base.",
+        "condition": "(not result.opened_now or (result.pull_request is not None and result.merges_into is None)) and (result.merges_into is None or (result.pull_request is not None and result.merges_into.name != self.base.name))"
+       },
+       {
+        "text": "A form link for opening the pull request by hand is given only after a failure, and it is the link of this proposal's prefilled form.",
+        "condition": "not result.form_url or (result.failure is not None and self.form.link is not None and result.form_url == self.form.link.url)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 28.0
+}

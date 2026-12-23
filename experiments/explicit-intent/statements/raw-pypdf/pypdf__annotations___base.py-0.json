@@ -1,0 +1,98 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 5727,
+  "duration_api_ms": 5688,
+  "total_cost_usd": 0.0172031,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2124,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 842,
+   "output_tokens_details": {
+    "thinking_tokens": 500
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2124,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 842,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2124,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2124
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"AnnotationDictionary.flags\",\"purpose\":\"Read or set a PDF annotation's flag bits (the /F entry, such as hidden, print or read-only), with no flags as the default when none are stored.\",\"needs\":[],\"outcomes\":[{\"text\":\"Reading gives the value stored under /F, or AnnotationFlag(0) if there is no /F entry. Assigning a value stores it under /F.\",\"condition\":\"result == self.get(NameObject('/F'), AnnotationFlag(0)) if result is not None else self[NameObject('/F')] == value\"},{\"text\":\"Assigning stores the flags under /F as a PDF number object (NumberObject), not as the AnnotationFlag passed in.\",\"condition\":\"result is not None or isinstance(self[NameObject('/F')], NumberObject)\"}],\"raises\":[],\"effects\":[\"changes its object\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "AnnotationDictionary.flags",
+     "purpose": "Read or set a PDF annotation's flag bits (the /F entry, such as hidden, print or read-only), with no flags as the default when none are stored.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Reading gives the value stored under /F, or AnnotationFlag(0) if there is no /F entry. Assigning a value stores it under /F.",
+       "condition": "result == self.get(NameObject('/F'), AnnotationFlag(0)) if result is not None else self[NameObject('/F')] == value"
+      },
+      {
+       "text": "Assigning stores the flags under /F as a PDF number object (NumberObject), not as the AnnotationFlag passed in.",
+       "condition": "result is not None or isinstance(self[NameObject('/F')], NumberObject)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "AnnotationDictionary.flags",
+      "purpose": "Read or set a PDF annotation's flag bits (the /F entry, such as hidden, print or read-only), with no flags as the default when none are stored.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Reading gives the value stored under /F, or AnnotationFlag(0) if there is no /F entry. Assigning a value stores it under /F.",
+        "condition": "result == self.get(NameObject('/F'), AnnotationFlag(0)) if result is not None else self[NameObject('/F')] == value"
+       },
+       {
+        "text": "Assigning stores the flags under /F as a PDF number object (NumberObject), not as the AnnotationFlag passed in.",
+        "condition": "result is not None or isinstance(self[NameObject('/F')], NumberObject)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 6.3
+}

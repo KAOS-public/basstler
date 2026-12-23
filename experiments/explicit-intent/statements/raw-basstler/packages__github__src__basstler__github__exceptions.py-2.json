@@ -1,0 +1,290 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 9772,
+  "duration_api_ms": 9728,
+  "total_cost_usd": 0.0458271,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7130,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1702,
+   "output_tokens_details": {
+    "thinking_tokens": 326
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7130,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1702,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7130,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7130
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"MissingBudgetFunction.suggest_correction\",\"purpose\":\"Gives advice on fixing a budget file that lacks its budget-returning function: define the named function so that it returns an ActionsBudget.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says to define the function named by the error's `function` field, written as a call with empty parentheses.\",\"condition\":\"result.startswith(f\\\"define {self.function}()\\\")\"},{\"text\":\"The advice says that the function has to return an ActionsBudget.\",\"condition\":\"result.endswith(\\\"returning its ActionsBudget\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BodyIsNotAKnownTemplate.error_message\",\"purpose\":\"Describes the error of giving an issue or comment a body that is not a post object, naming the type that was given instead.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says that an issue or comment body was given as the type named in `given_type`, not as a post.\",\"condition\":\"result == f\\\"an issue or comment body was given as {self.given_type}, not a post\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BodyIsNotAKnownTemplate.suggest_correction\",\"purpose\":\"Gives advice on fixing a rejected issue or comment body: build it from a GitHubPost subclass, declaring a new one if none fits.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice points to the GitHubPost base class in the basstler.github.post module.\",\"condition\":\"\\\"GitHubPost\\\" in result and \\\"basstler.github.post\\\" in result\"},{\"text\":\"The advice says to declare a new subclass for this post if no existing one fits.\",\"condition\":\"\\\"declaring one\\\" in result and \\\"if none fits\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PostKindMismatch.error_message\",\"purpose\":\"Describes the error of reading a body as a kind of post whose opening marker it does not have.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the kind of post the body was read as.\",\"condition\":\"f\\\"not a {self.kind} post\\\" in result\"},{\"text\":\"The message gives the reason as the body not opening with that post's marker.\",\"condition\":\"result.endswith(\\\"it does not open with its marker\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PostKindMismatch.suggest_correction\",\"purpose\":\"Gives advice on reading a body that turned out not to be the expected kind of post: read it as the post its marker names, or as text a person wrote.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says to read the body as the post that its own marker names.\",\"condition\":\"\\\"the post its marker names\\\" in result\"},{\"text\":\"The advice offers reading the body as prose a person wrote as the alternative.\",\"condition\":\"\\\"prose a person wrote\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SectionlessPostField.error_message\",\"purpose\":\"Describes the error of a post class having a field that is not annotated with a section, naming the class and the field.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message identifies the offending field as the post class name and field name joined by a dot.\",\"condition\":\"result.startswith(f\\\"{self.post}.{self.field_name} \\\")\"},{\"text\":\"The message says that the field has no PostSection annotation.\",\"condition\":\"result.endswith(\\\"is annotated with no PostSection\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SectionlessPostField.suggest_correction\",\"purpose\":\"Gives advice on fixing a post field that has no section: annotate it with a PostSection, or move it off the post class.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice shows the annotation to use, a str annotated with a PostSection.\",\"condition\":\"\\\"Annotated[str, PostSection(...)]\\\" in result\"},{\"text\":\"The advice offers moving the field off the post as the alternative.\",\"condition\":\"\\\"move it off the post\\\" in result\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "MissingBudgetFunction.suggest_correction",
+     "purpose": "Gives advice on fixing a budget file that lacks its budget-returning function: define the named function so that it returns an ActionsBudget.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says to define the function named by the error's `function` field, written as a call with empty parentheses.",
+       "condition": "result.startswith(f\"define {self.function}()\")"
+      },
+      {
+       "text": "The advice says that the function has to return an ActionsBudget.",
+       "condition": "result.endswith(\"returning its ActionsBudget\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BodyIsNotAKnownTemplate.error_message",
+     "purpose": "Describes the error of giving an issue or comment a body that is not a post object, naming the type that was given instead.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says that an issue or comment body was given as the type named in `given_type`, not as a post.",
+       "condition": "result == f\"an issue or comment body was given as {self.given_type}, not a post\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BodyIsNotAKnownTemplate.suggest_correction",
+     "purpose": "Gives advice on fixing a rejected issue or comment body: build it from a GitHubPost subclass, declaring a new one if none fits.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice points to the GitHubPost base class in the basstler.github.post module.",
+       "condition": "\"GitHubPost\" in result and \"basstler.github.post\" in result"
+      },
+      {
+       "text": "The advice says to declare a new subclass for this post if no existing one fits.",
+       "condition": "\"declaring one\" in result and \"if none fits\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PostKindMismatch.error_message",
+     "purpose": "Describes the error of reading a body as a kind of post whose opening marker it does not have.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the kind of post the body was read as.",
+       "condition": "f\"not a {self.kind} post\" in result"
+      },
+      {
+       "text": "The message gives the reason as the body not opening with that post's marker.",
+       "condition": "result.endswith(\"it does not open with its marker\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PostKindMismatch.suggest_correction",
+     "purpose": "Gives advice on reading a body that turned out not to be the expected kind of post: read it as the post its marker names, or as text a person wrote.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says to read the body as the post that its own marker names.",
+       "condition": "\"the post its marker names\" in result"
+      },
+      {
+       "text": "The advice offers reading the body as prose a person wrote as the alternative.",
+       "condition": "\"prose a person wrote\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SectionlessPostField.error_message",
+     "purpose": "Describes the error of a post class having a field that is not annotated with a section, naming the class and the field.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message identifies the offending field as the post class name and field name joined by a dot.",
+       "condition": "result.startswith(f\"{self.post}.{self.field_name} \")"
+      },
+      {
+       "text": "The message says that the field has no PostSection annotation.",
+       "condition": "result.endswith(\"is annotated with no PostSection\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SectionlessPostField.suggest_correction",
+     "purpose": "Gives advice on fixing a post field that has no section: annotate it with a PostSection, or move it off the post class.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice shows the annotation to use, a str annotated with a PostSection.",
+       "condition": "\"Annotated[str, PostSection(...)]\" in result"
+      },
+      {
+       "text": "The advice offers moving the field off the post as the alternative.",
+       "condition": "\"move it off the post\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "MissingBudgetFunction.suggest_correction",
+      "purpose": "Gives advice on fixing a budget file that lacks its budget-returning function: define the named function so that it returns an ActionsBudget.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says to define the function named by the error's `function` field, written as a call with empty parentheses.",
+        "condition": "result.startswith(f\"define {self.function}()\")"
+       },
+       {
+        "text": "The advice says that the function has to return an ActionsBudget.",
+        "condition": "result.endswith(\"returning its ActionsBudget\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BodyIsNotAKnownTemplate.error_message",
+      "purpose": "Describes the error of giving an issue or comment a body that is not a post object, naming the type that was given instead.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says that an issue or comment body was given as the type named in `given_type`, not as a post.",
+        "condition": "result == f\"an issue or comment body was given as {self.given_type}, not a post\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BodyIsNotAKnownTemplate.suggest_correction",
+      "purpose": "Gives advice on fixing a rejected issue or comment body: build it from a GitHubPost subclass, declaring a new one if none fits.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice points to the GitHubPost base class in the basstler.github.post module.",
+        "condition": "\"GitHubPost\" in result and \"basstler.github.post\" in result"
+       },
+       {
+        "text": "The advice says to declare a new subclass for this post if no existing one fits.",
+        "condition": "\"declaring one\" in result and \"if none fits\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PostKindMismatch.error_message",
+      "purpose": "Describes the error of reading a body as a kind of post whose opening marker it does not have.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the kind of post the body was read as.",
+        "condition": "f\"not a {self.kind} post\" in result"
+       },
+       {
+        "text": "The message gives the reason as the body not opening with that post's marker.",
+        "condition": "result.endswith(\"it does not open with its marker\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PostKindMismatch.suggest_correction",
+      "purpose": "Gives advice on reading a body that turned out not to be the expected kind of post: read it as the post its marker names, or as text a person wrote.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says to read the body as the post that its own marker names.",
+        "condition": "\"the post its marker names\" in result"
+       },
+       {
+        "text": "The advice offers reading the body as prose a person wrote as the alternative.",
+        "condition": "\"prose a person wrote\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SectionlessPostField.error_message",
+      "purpose": "Describes the error of a post class having a field that is not annotated with a section, naming the class and the field.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message identifies the offending field as the post class name and field name joined by a dot.",
+        "condition": "result.startswith(f\"{self.post}.{self.field_name} \")"
+       },
+       {
+        "text": "The message says that the field has no PostSection annotation.",
+        "condition": "result.endswith(\"is annotated with no PostSection\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SectionlessPostField.suggest_correction",
+      "purpose": "Gives advice on fixing a post field that has no section: annotate it with a PostSection, or move it off the post class.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice shows the annotation to use, a str annotated with a PostSection.",
+        "condition": "\"Annotated[str, PostSection(...)]\" in result"
+       },
+       {
+        "text": "The advice offers moving the field off the post as the alternative.",
+        "condition": "\"move it off the post\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 10.2
+}

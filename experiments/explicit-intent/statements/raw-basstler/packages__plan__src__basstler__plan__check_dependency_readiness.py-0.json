@@ -1,0 +1,166 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 13191,
+  "duration_api_ms": 13145,
+  "total_cost_usd": 0.0331371,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2865,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2139,
+   "output_tokens_details": {
+    "thinking_tokens": 1115
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2865,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2139,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2865,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2865
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"DependencyReadiness.to_json\",\"purpose\":\"Serializes one dependency into a dictionary giving its identifier, title, live state and whether it is ready to be built on.\",\"needs\":[],\"outcomes\":[{\"text\":\"The dictionary has exactly the ReadinessField keys, with the identifier taken from the dependency's reference text and the title taken from the dependency.\",\"condition\":\"set(result) == {field.value for field in ReadinessField} and result[ReadinessField.IDENTIFIER.value] == self.dependency.reference.text and result[ReadinessField.TITLE.value] == self.dependency.title\"},{\"text\":\"The live state is the string value of the dependency's live state, or None when it has none.\",\"condition\":\"result[ReadinessField.LIVE_STATE.value] == (self.dependency.live_state.value if self.dependency.live_state else None)\"},{\"text\":\"The ready flag says whether the dependency is ready to unblock the items that depend on it.\",\"condition\":\"result[ReadinessField.IS_READY.value] == self.dependency.is_ready_to_unblock_dependents()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DependencyReadiness.of_item\",\"purpose\":\"Lists every dependency of one plan item with its live state classified, so you can tell which are ready to build on and which are still blocking it.\",\"needs\":[{\"text\":\"The item identifier (an item's id or branch) names an item in the plan.\",\"condition\":\"item_identifier in plan.items_by_identifier\"},{\"text\":\"The live pull request data covers every repository referenced by the plan's items and by any plan they depend on.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"There is one readiness for each entry in the item's depends_on.\",\"condition\":\"len(result) == len(plan.items_by_identifier[item_identifier].depends_on) and all(isinstance(readiness, cls) for readiness in result)\"},{\"text\":\"The readinesses follow the order in which the item's dependencies are resolved from its depends_on.\",\"condition\":\"[readiness.dependency.reference.text for readiness in result] == [dependency.reference.text for dependency in DependencyResolver(plan=plan, plan_directory=plan_directory).dependencies_of(plan.items_by_identifier[item_identifier])]\"},{\"text\":\"Each dependency carries the live state classified from the supplied pull request data, resolving dependencies on other plans through the plan directory when one is given.\",\"condition\":\"(lambda resolver: (resolver.classify_live_states(live_pull_requests), [dependency.live_state for dependency in resolver.dependencies_of(plan.items_by_identifier[item_identifier])])[1])(DependencyResolver(plan=plan, plan_directory=plan_directory)) == [readiness.dependency.live_state for readiness in result]\"}],\"raises\":[\"UnknownItemError: when item_identifier is not an item in the plan\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "DependencyReadiness.to_json",
+     "purpose": "Serializes one dependency into a dictionary giving its identifier, title, live state and whether it is ready to be built on.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The dictionary has exactly the ReadinessField keys, with the identifier taken from the dependency's reference text and the title taken from the dependency.",
+       "condition": "set(result) == {field.value for field in ReadinessField} and result[ReadinessField.IDENTIFIER.value] == self.dependency.reference.text and result[ReadinessField.TITLE.value] == self.dependency.title"
+      },
+      {
+       "text": "The live state is the string value of the dependency's live state, or None when it has none.",
+       "condition": "result[ReadinessField.LIVE_STATE.value] == (self.dependency.live_state.value if self.dependency.live_state else None)"
+      },
+      {
+       "text": "The ready flag says whether the dependency is ready to unblock the items that depend on it.",
+       "condition": "result[ReadinessField.IS_READY.value] == self.dependency.is_ready_to_unblock_dependents()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DependencyReadiness.of_item",
+     "purpose": "Lists every dependency of one plan item with its live state classified, so you can tell which are ready to build on and which are still blocking it.",
+     "needs": [
+      {
+       "text": "The item identifier (an item's id or branch) names an item in the plan.",
+       "condition": "item_identifier in plan.items_by_identifier"
+      },
+      {
+       "text": "The live pull request data covers every repository referenced by the plan's items and by any plan they depend on.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is one readiness for each entry in the item's depends_on.",
+       "condition": "len(result) == len(plan.items_by_identifier[item_identifier].depends_on) and all(isinstance(readiness, cls) for readiness in result)"
+      },
+      {
+       "text": "The readinesses follow the order in which the item's dependencies are resolved from its depends_on.",
+       "condition": "[readiness.dependency.reference.text for readiness in result] == [dependency.reference.text for dependency in DependencyResolver(plan=plan, plan_directory=plan_directory).dependencies_of(plan.items_by_identifier[item_identifier])]"
+      },
+      {
+       "text": "Each dependency carries the live state classified from the supplied pull request data, resolving dependencies on other plans through the plan directory when one is given.",
+       "condition": "(lambda resolver: (resolver.classify_live_states(live_pull_requests), [dependency.live_state for dependency in resolver.dependencies_of(plan.items_by_identifier[item_identifier])])[1])(DependencyResolver(plan=plan, plan_directory=plan_directory)) == [readiness.dependency.live_state for readiness in result]"
+      }
+     ],
+     "raises": [
+      "UnknownItemError: when item_identifier is not an item in the plan"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "DependencyReadiness.to_json",
+      "purpose": "Serializes one dependency into a dictionary giving its identifier, title, live state and whether it is ready to be built on.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The dictionary has exactly the ReadinessField keys, with the identifier taken from the dependency's reference text and the title taken from the dependency.",
+        "condition": "set(result) == {field.value for field in ReadinessField} and result[ReadinessField.IDENTIFIER.value] == self.dependency.reference.text and result[ReadinessField.TITLE.value] == self.dependency.title"
+       },
+       {
+        "text": "The live state is the string value of the dependency's live state, or None when it has none.",
+        "condition": "result[ReadinessField.LIVE_STATE.value] == (self.dependency.live_state.value if self.dependency.live_state else None)"
+       },
+       {
+        "text": "The ready flag says whether the dependency is ready to unblock the items that depend on it.",
+        "condition": "result[ReadinessField.IS_READY.value] == self.dependency.is_ready_to_unblock_dependents()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DependencyReadiness.of_item",
+      "purpose": "Lists every dependency of one plan item with its live state classified, so you can tell which are ready to build on and which are still blocking it.",
+      "needs": [
+       {
+        "text": "The item identifier (an item's id or branch) names an item in the plan.",
+        "condition": "item_identifier in plan.items_by_identifier"
+       },
+       {
+        "text": "The live pull request data covers every repository referenced by the plan's items and by any plan they depend on.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is one readiness for each entry in the item's depends_on.",
+        "condition": "len(result) == len(plan.items_by_identifier[item_identifier].depends_on) and all(isinstance(readiness, cls) for readiness in result)"
+       },
+       {
+        "text": "The readinesses follow the order in which the item's dependencies are resolved from its depends_on.",
+        "condition": "[readiness.dependency.reference.text for readiness in result] == [dependency.reference.text for dependency in DependencyResolver(plan=plan, plan_directory=plan_directory).dependencies_of(plan.items_by_identifier[item_identifier])]"
+       },
+       {
+        "text": "Each dependency carries the live state classified from the supplied pull request data, resolving dependencies on other plans through the plan directory when one is given.",
+        "condition": "(lambda resolver: (resolver.classify_live_states(live_pull_requests), [dependency.live_state for dependency in resolver.dependencies_of(plan.items_by_identifier[item_identifier])])[1])(DependencyResolver(plan=plan, plan_directory=plan_directory)) == [readiness.dependency.live_state for readiness in result]"
+       }
+      ],
+      "raises": [
+       "UnknownItemError: when item_identifier is not an item in the plan"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 13.7
+}

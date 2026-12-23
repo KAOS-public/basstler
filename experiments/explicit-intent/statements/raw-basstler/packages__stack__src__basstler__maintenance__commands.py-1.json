@@ -1,0 +1,536 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 26660,
+  "duration_api_ms": 26622,
+  "total_cost_usd": 0.0819311,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 9426,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4394,
+   "output_tokens_details": {
+    "thinking_tokens": 2027
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9426,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4394,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 9426,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9426
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PushCommand.run\",\"purpose\":\"Safely push the currently checked-out git branch to the same-named branch on the fork, but only if the commit-move safety checks allow it.\",\"needs\":[{\"text\":\"A branch is checked out in the repository that maintenance.git works on.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"A success exit code means the checked-out branch was pushed to the branch of the same name on the configured fork remote.\",\"condition\":\"\"},{\"text\":\"If the move checks refuse the push, nothing is pushed and their non-success verdict is returned.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: when the fork rejects the push\",\"ActionUnavailable: when upstream pull requests are read through the fork's Action and it cannot answer\"],\"effects\":[\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"PromoteCommand.description\",\"purpose\":\"Get the --help text of the command that records upstream links on branches ready for promotion.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text says the command records the upstream link on every promotable branch.\",\"condition\":\"result == 'record the upstream link on every promotable branch'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromoteCommand.declare_arguments\",\"purpose\":\"Add the --summaries option, a JSON file giving upstream pull request points and titles, to a command-line parser.\",\"needs\":[{\"text\":\"The parser does not already declare --summaries.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The parser accepts --summaries, converts its value to a Path and defaults it to None.\",\"condition\":\"any('--summaries' in action.option_strings and action.type is Path and action.default is None for action in parser._actions)\"}],\"raises\":[\"argparse.ArgumentError: when the parser already declares --summaries\"],\"effects\":[\"changes an argument\"]},{\"function\":\"PromoteCommand.run\",\"purpose\":\"Promote every ready fork branch by recording its upstream link, clear spent promotion labels and bring in-review labels in step with the upstream.\",\"needs\":[{\"text\":\"The parsed arguments carry summaries, either None or a Path to the summaries document.\",\"condition\":\"arguments.summaries is None or isinstance(arguments.summaries, Path)\"}],\"outcomes\":[{\"text\":\"Ready branches of a freshly exported stack are promoted, using any given summaries, and labels are synchronized.\",\"condition\":\"\"},{\"text\":\"A summary of the promotion is printed and the exit code is the one that report implies.\",\"condition\":\"\"}],\"raises\":[\"ActionUnavailable: when upstream pull requests are read through the fork's Action and it cannot answer\",\"OSError: when the summaries file cannot be read\"],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"ChecksCommand.description\",\"purpose\":\"Get the --help text of the command that reports the CI check status of all open branches.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text says the command reports how many open branches' checks pass, run or fail, naming the rest.\",\"condition\":\"result == \\\"report how many open branches' checks pass, run or fail, naming the rest\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ChecksCommand.run\",\"purpose\":\"Report how many open pull request branches have CI checks passing, running or failing, without restacking or promoting anything.\",\"needs\":[],\"outcomes\":[{\"text\":\"An overview of the check verdicts from a freshly built stack is printed.\",\"condition\":\"\"},{\"text\":\"No board file remains at the run's board path.\",\"condition\":\"not maintenance.board.exists()\"},{\"text\":\"The exit code is success even when some branches' checks fail.\",\"condition\":\"result is StackExitCode.SUCCESS\"}],\"raises\":[\"ActionUnavailable: when upstream pull requests are read through the fork's Action and it cannot answer\"],\"effects\":[\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"RunReportCommand.description\",\"purpose\":\"Get the --help text of the command that performs the whole maintenance pass and reports it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text says the command performs the whole pass and reports it.\",\"condition\":\"result == 'perform the whole pass and report it'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RunReportCommand.declare_arguments\",\"purpose\":\"Add the whole-pass command's options (--stacked-on, --summaries and --json) to a command-line parser.\",\"needs\":[{\"text\":\"The parser does not already declare any of these three options.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The parser accepts --stacked-on, --summaries and --json.\",\"condition\":\"{'--stacked-on', '--summaries', '--json'} <= {option for action in parser._actions for option in action.option_strings}\"},{\"text\":\"--json is a flag that is off by default.\",\"condition\":\"parser.get_default('json') is False\"}],\"raises\":[\"argparse.ArgumentError: when the parser already declares one of these options\"],\"effects\":[\"changes an argument\"]},{\"function\":\"RunReportCommand.run\",\"purpose\":\"Run the whole stack maintenance pass from parsed command-line arguments and get its process exit code.\",\"needs\":[{\"text\":\"The parsed arguments carry json, summaries and stacked_on.\",\"condition\":\"all(hasattr(arguments, name) for name in ('json', 'summaries', 'stacked_on'))\"}],\"outcomes\":[{\"text\":\"The whole report is written to the run's full report path.\",\"condition\":\"maintenance.full_report.is_file()\"},{\"text\":\"The exported board file is gone afterwards.\",\"condition\":\"not maintenance.board.exists()\"},{\"text\":\"The exit code is the one implied by the report of the pass.\",\"condition\":\"\"}],\"raises\":[\"ActionUnavailable: when upstream pull requests are read through the fork's Action and it cannot answer\",\"OSError: when the summaries file cannot be read or the report cannot be written\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"RunReportCommand.perform\",\"purpose\":\"Do a full maintenance pass (fast-forward, restack, promote, synchronize labels, close landed pull requests), for all branches or one branch's stack, and get the report object.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned report, as JSON followed by a newline, is what the full report file holds.\",\"condition\":\"maintenance.full_report.read_text(encoding='utf-8') == result.as_json() + '\\\\n'\"},{\"text\":\"The exported board file is gone afterwards.\",\"condition\":\"not maintenance.board.exists()\"},{\"text\":\"The report is printed as JSON when as_json is true, and otherwise as a Markdown finish summary.\",\"condition\":\"\"}],\"raises\":[\"ActionUnavailable: when upstream pull requests are read through the fork's Action and it cannot answer\",\"OSError: when the full report cannot be written\"],\"effects\":[\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PushCommand.run",
+     "purpose": "Safely push the currently checked-out git branch to the same-named branch on the fork, but only if the commit-move safety checks allow it.",
+     "needs": [
+      {
+       "text": "A branch is checked out in the repository that maintenance.git works on.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A success exit code means the checked-out branch was pushed to the branch of the same name on the configured fork remote.",
+       "condition": ""
+      },
+      {
+       "text": "If the move checks refuse the push, nothing is pushed and their non-success verdict is returned.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when the fork rejects the push",
+      "ActionUnavailable: when upstream pull requests are read through the fork's Action and it cannot answer"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PromoteCommand.description",
+     "purpose": "Get the --help text of the command that records upstream links on branches ready for promotion.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text says the command records the upstream link on every promotable branch.",
+       "condition": "result == 'record the upstream link on every promotable branch'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromoteCommand.declare_arguments",
+     "purpose": "Add the --summaries option, a JSON file giving upstream pull request points and titles, to a command-line parser.",
+     "needs": [
+      {
+       "text": "The parser does not already declare --summaries.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The parser accepts --summaries, converts its value to a Path and defaults it to None.",
+       "condition": "any('--summaries' in action.option_strings and action.type is Path and action.default is None for action in parser._actions)"
+      }
+     ],
+     "raises": [
+      "argparse.ArgumentError: when the parser already declares --summaries"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PromoteCommand.run",
+     "purpose": "Promote every ready fork branch by recording its upstream link, clear spent promotion labels and bring in-review labels in step with the upstream.",
+     "needs": [
+      {
+       "text": "The parsed arguments carry summaries, either None or a Path to the summaries document.",
+       "condition": "arguments.summaries is None or isinstance(arguments.summaries, Path)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Ready branches of a freshly exported stack are promoted, using any given summaries, and labels are synchronized.",
+       "condition": ""
+      },
+      {
+       "text": "A summary of the promotion is printed and the exit code is the one that report implies.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ActionUnavailable: when upstream pull requests are read through the fork's Action and it cannot answer",
+      "OSError: when the summaries file cannot be read"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "ChecksCommand.description",
+     "purpose": "Get the --help text of the command that reports the CI check status of all open branches.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text says the command reports how many open branches' checks pass, run or fail, naming the rest.",
+       "condition": "result == \"report how many open branches' checks pass, run or fail, naming the rest\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ChecksCommand.run",
+     "purpose": "Report how many open pull request branches have CI checks passing, running or failing, without restacking or promoting anything.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An overview of the check verdicts from a freshly built stack is printed.",
+       "condition": ""
+      },
+      {
+       "text": "No board file remains at the run's board path.",
+       "condition": "not maintenance.board.exists()"
+      },
+      {
+       "text": "The exit code is success even when some branches' checks fail.",
+       "condition": "result is StackExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "ActionUnavailable: when upstream pull requests are read through the fork's Action and it cannot answer"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "RunReportCommand.description",
+     "purpose": "Get the --help text of the command that performs the whole maintenance pass and reports it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text says the command performs the whole pass and reports it.",
+       "condition": "result == 'perform the whole pass and report it'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RunReportCommand.declare_arguments",
+     "purpose": "Add the whole-pass command's options (--stacked-on, --summaries and --json) to a command-line parser.",
+     "needs": [
+      {
+       "text": "The parser does not already declare any of these three options.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The parser accepts --stacked-on, --summaries and --json.",
+       "condition": "{'--stacked-on', '--summaries', '--json'} <= {option for action in parser._actions for option in action.option_strings}"
+      },
+      {
+       "text": "--json is a flag that is off by default.",
+       "condition": "parser.get_default('json') is False"
+      }
+     ],
+     "raises": [
+      "argparse.ArgumentError: when the parser already declares one of these options"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "RunReportCommand.run",
+     "purpose": "Run the whole stack maintenance pass from parsed command-line arguments and get its process exit code.",
+     "needs": [
+      {
+       "text": "The parsed arguments carry json, summaries and stacked_on.",
+       "condition": "all(hasattr(arguments, name) for name in ('json', 'summaries', 'stacked_on'))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The whole report is written to the run's full report path.",
+       "condition": "maintenance.full_report.is_file()"
+      },
+      {
+       "text": "The exported board file is gone afterwards.",
+       "condition": "not maintenance.board.exists()"
+      },
+      {
+       "text": "The exit code is the one implied by the report of the pass.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ActionUnavailable: when upstream pull requests are read through the fork's Action and it cannot answer",
+      "OSError: when the summaries file cannot be read or the report cannot be written"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "RunReportCommand.perform",
+     "purpose": "Do a full maintenance pass (fast-forward, restack, promote, synchronize labels, close landed pull requests), for all branches or one branch's stack, and get the report object.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned report, as JSON followed by a newline, is what the full report file holds.",
+       "condition": "maintenance.full_report.read_text(encoding='utf-8') == result.as_json() + '\\n'"
+      },
+      {
+       "text": "The exported board file is gone afterwards.",
+       "condition": "not maintenance.board.exists()"
+      },
+      {
+       "text": "The report is printed as JSON when as_json is true, and otherwise as a Markdown finish summary.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ActionUnavailable: when upstream pull requests are read through the fork's Action and it cannot answer",
+      "OSError: when the full report cannot be written"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PushCommand.run",
+      "purpose": "Safely push the currently checked-out git branch to the same-named branch on the fork, but only if the commit-move safety checks allow it.",
+      "needs": [
+       {
+        "text": "A branch is checked out in the repository that maintenance.git works on.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A success exit code means the checked-out branch was pushed to the branch of the same name on the configured fork remote.",
+        "condition": ""
+       },
+       {
+        "text": "If the move checks refuse the push, nothing is pushed and their non-success verdict is returned.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when the fork rejects the push",
+       "ActionUnavailable: when upstream pull requests are read through the fork's Action and it cannot answer"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PromoteCommand.description",
+      "purpose": "Get the --help text of the command that records upstream links on branches ready for promotion.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text says the command records the upstream link on every promotable branch.",
+        "condition": "result == 'record the upstream link on every promotable branch'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromoteCommand.declare_arguments",
+      "purpose": "Add the --summaries option, a JSON file giving upstream pull request points and titles, to a command-line parser.",
+      "needs": [
+       {
+        "text": "The parser does not already declare --summaries.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The parser accepts --summaries, converts its value to a Path and defaults it to None.",
+        "condition": "any('--summaries' in action.option_strings and action.type is Path and action.default is None for action in parser._actions)"
+       }
+      ],
+      "raises": [
+       "argparse.ArgumentError: when the parser already declares --summaries"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PromoteCommand.run",
+      "purpose": "Promote every ready fork branch by recording its upstream link, clear spent promotion labels and bring in-review labels in step with the upstream.",
+      "needs": [
+       {
+        "text": "The parsed arguments carry summaries, either None or a Path to the summaries document.",
+        "condition": "arguments.summaries is None or isinstance(arguments.summaries, Path)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Ready branches of a freshly exported stack are promoted, using any given summaries, and labels are synchronized.",
+        "condition": ""
+       },
+       {
+        "text": "A summary of the promotion is printed and the exit code is the one that report implies.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ActionUnavailable: when upstream pull requests are read through the fork's Action and it cannot answer",
+       "OSError: when the summaries file cannot be read"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "ChecksCommand.description",
+      "purpose": "Get the --help text of the command that reports the CI check status of all open branches.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text says the command reports how many open branches' checks pass, run or fail, naming the rest.",
+        "condition": "result == \"report how many open branches' checks pass, run or fail, naming the rest\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ChecksCommand.run",
+      "purpose": "Report how many open pull request branches have CI checks passing, running or failing, without restacking or promoting anything.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An overview of the check verdicts from a freshly built stack is printed.",
+        "condition": ""
+       },
+       {
+        "text": "No board file remains at the run's board path.",
+        "condition": "not maintenance.board.exists()"
+       },
+       {
+        "text": "The exit code is success even when some branches' checks fail.",
+        "condition": "result is StackExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "ActionUnavailable: when upstream pull requests are read through the fork's Action and it cannot answer"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "RunReportCommand.description",
+      "purpose": "Get the --help text of the command that performs the whole maintenance pass and reports it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text says the command performs the whole pass and reports it.",
+        "condition": "result == 'perform the whole pass and report it'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RunReportCommand.declare_arguments",
+      "purpose": "Add the whole-pass command's options (--stacked-on, --summaries and --json) to a command-line parser.",
+      "needs": [
+       {
+        "text": "The parser does not already declare any of these three options.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The parser accepts --stacked-on, --summaries and --json.",
+        "condition": "{'--stacked-on', '--summaries', '--json'} <= {option for action in parser._actions for option in action.option_strings}"
+       },
+       {
+        "text": "--json is a flag that is off by default.",
+        "condition": "parser.get_default('json') is False"
+       }
+      ],
+      "raises": [
+       "argparse.ArgumentError: when the parser already declares one of these options"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "RunReportCommand.run",
+      "purpose": "Run the whole stack maintenance pass from parsed command-line arguments and get its process exit code.",
+      "needs": [
+       {
+        "text": "The parsed arguments carry json, summaries and stacked_on.",
+        "condition": "all(hasattr(arguments, name) for name in ('json', 'summaries', 'stacked_on'))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The whole report is written to the run's full report path.",
+        "condition": "maintenance.full_report.is_file()"
+       },
+       {
+        "text": "The exported board file is gone afterwards.",
+        "condition": "not maintenance.board.exists()"
+       },
+       {
+        "text": "The exit code is the one implied by the report of the pass.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ActionUnavailable: when upstream pull requests are read through the fork's Action and it cannot answer",
+       "OSError: when the summaries file cannot be read or the report cannot be written"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "RunReportCommand.perform",
+      "purpose": "Do a full maintenance pass (fast-forward, restack, promote, synchronize labels, close landed pull requests), for all branches or one branch's stack, and get the report object.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned report, as JSON followed by a newline, is what the full report file holds.",
+        "condition": "maintenance.full_report.read_text(encoding='utf-8') == result.as_json() + '\\n'"
+       },
+       {
+        "text": "The exported board file is gone afterwards.",
+        "condition": "not maintenance.board.exists()"
+       },
+       {
+        "text": "The report is printed as JSON when as_json is true, and otherwise as a Markdown finish summary.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ActionUnavailable: when upstream pull requests are read through the fork's Action and it cannot answer",
+       "OSError: when the full report cannot be written"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 27.2
+}

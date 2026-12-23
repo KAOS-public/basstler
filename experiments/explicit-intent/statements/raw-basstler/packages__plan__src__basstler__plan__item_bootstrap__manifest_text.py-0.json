@@ -1,0 +1,670 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 54239,
+  "duration_api_ms": 54189,
+  "total_cost_usd": 0.1160911,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5986,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 9186,
+   "output_tokens_details": {
+    "thinking_tokens": 4582
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5986,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9186,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5986,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5986
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ManifestText.from_text\",\"purpose\":\"Wraps a manifest's raw text as a list of lines that can be patched one line at a time without disturbing comments, ordering or quoting.\",\"needs\":[],\"outcomes\":[{\"text\":\"The lines are the text split at every newline character.\",\"condition\":\"result.lines == manifest_text.split(\\\"\\\\n\\\")\"},{\"text\":\"Joining the lines again gives back the original text exactly.\",\"condition\":\"result.text == manifest_text\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ManifestText.text\",\"purpose\":\"Gets the whole manifest back as one raw string from its lines.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the lines joined with newline characters.\",\"condition\":\"result == \\\"\\\\n\\\".join(self.lines)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ManifestText.item_block_bounds\",\"purpose\":\"Finds the line ranges of all the item entries in a manifest, in order, leaving out the entries of waves and tracks.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one range for each item-opening line inside the items section, in manifest order, and none if there is no items section.\",\"condition\":\"[s for s, _ in result] == [i for sec in [self.top_level_section(ManifestKey.ITEMS.key)] if sec is not None for i in range(sec[0] + 1, sec[1]) if ManifestLinePattern.ITEM_START.matches(self.lines[i])]\"},{\"text\":\"The ranges are non-empty and each one ends where the next begins.\",\"condition\":\"all(s < e for s, e in result) and all(a[1] == b[0] for a, b in itertools.pairwise(result))\"},{\"text\":\"Every range lies within the items section, after its key line.\",\"condition\":\"all(self.top_level_section(ManifestKey.ITEMS.key)[0] < s and e <= self.top_level_section(ManifestKey.ITEMS.key)[1] for s, e in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ManifestText.locate_item_block\",\"purpose\":\"Gets the line range of the item with a given id, raising an error if the manifest has no such item.\",\"needs\":[{\"text\":\"Some item block starts with the given id.\",\"condition\":\"self.item_block_named(item_identifier) is not None\"}],\"outcomes\":[{\"text\":\"The range is one of the manifest's item blocks.\",\"condition\":\"result in self.item_block_bounds()\"},{\"text\":\"The block's opening line carries the requested id.\",\"condition\":\"self.lines[result[0]].strip().removeprefix(f\\\"- {ManifestKey.IDENTIFIER.key}:\\\").strip() == item_identifier\"}],\"raises\":[\"UnknownItemError: when no item block starts with the given id\"],\"effects\":[]},{\"function\":\"ManifestText.item_block_named\",\"purpose\":\"Looks up the line range of the item with a given id, giving None instead of an error when it is absent.\",\"needs\":[],\"outcomes\":[{\"text\":\"A returned range is an item block whose opening line carries the requested id.\",\"condition\":\"result is None or (result in self.item_block_bounds() and self.lines[result[0]].strip().removeprefix(f\\\"- {ManifestKey.IDENTIFIER.key}:\\\").strip() == item_identifier)\"},{\"text\":\"The result is None exactly when no item block's opening line carries the id.\",\"condition\":\"(result is None) == all(self.lines[s].strip().removeprefix(f\\\"- {ManifestKey.IDENTIFIER.key}:\\\").strip() != item_identifier for s, _ in self.item_block_bounds())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ManifestText.top_level_section\",\"purpose\":\"Finds the lines that belong to one top-level key of the manifest, from its key line up to the next top-level key.\",\"needs\":[],\"outcomes\":[{\"text\":\"A returned range starts on the line that sets the requested key.\",\"condition\":\"result is None or self.lines[result[0]].split(\\\":\\\", 1)[0] == key\"},{\"text\":\"A returned range runs up to the next top-level key or the end of the manifest, with no other top-level key inside it.\",\"condition\":\"result is None or ((result[1] == len(self.lines) or bool(ManifestLinePattern.TOP_LEVEL_KEY.matches(self.lines[result[1]]))) and not any(ManifestLinePattern.TOP_LEVEL_KEY.matches(self.lines[i]) for i in range(result[0] + 1, result[1])))\"},{\"text\":\"The result is None exactly when no top-level key line sets the requested key.\",\"condition\":\"(result is None) == (not any(ManifestLinePattern.TOP_LEVEL_KEY.matches(line) and line.split(\\\":\\\", 1)[0] == key for line in self.lines))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ManifestText.with_lines_replaced\",\"purpose\":\"Produces the manifest text with a range of lines swapped for other lines, or deleted, without changing the original object.\",\"needs\":[{\"text\":\"The bounds are a half-open line range within the manifest.\",\"condition\":\"0 <= bounds[0] <= bounds[1] <= len(self.lines)\"}],\"outcomes\":[{\"text\":\"The result is the lines before the range, then the replacement, then the lines after the range, joined by newlines.\",\"condition\":\"result == \\\"\\\\n\\\".join(self.lines[:bounds[0]] + replacement + self.lines[bounds[1]:])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ManifestText.with_empty_items_written_out\",\"purpose\":\"Produces manifest text in which an items key with nothing under it is written as an empty list, so it parses as no items and not as null.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text is either unchanged or differs in exactly one line, which becomes the empty items list.\",\"condition\":\"result == self.text or (len(result.split(\\\"\\\\n\\\")) == len(self.lines) and [new for old, new in zip(self.lines, result.split(\\\"\\\\n\\\")) if old != new] == [f\\\"{ManifestKey.ITEMS.key}: []\\\"])\"},{\"text\":\"The items section of the result is not a bare key followed only by blank lines.\",\"condition\":\"all(doc.lines[sec[0]].strip() != f\\\"{ManifestKey.ITEMS.key}:\\\" or any(line.strip() for line in doc.lines[sec[0] + 1:sec[1]]) for doc in [ManifestText.from_text(result)] for sec in [doc.top_level_section(ManifestKey.ITEMS.key)] if sec is not None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ManifestText.item_indentation\",\"purpose\":\"Detects how the manifest indents an item's dash and fields, so newly written lines line up with the existing ones.\",\"needs\":[{\"text\":\"A given block is a non-empty line range starting inside the manifest.\",\"condition\":\"block is None or 0 <= block[0] < block[1] <= len(self.lines)\"}],\"outcomes\":[{\"text\":\"The marker is the leading spaces of the block's opening line followed by a dash and a space, using the first item when no block is given.\",\"condition\":\"all(result.marker == self.lines[s][:len(self.lines[s]) - len(self.lines[s].lstrip(\\\" \\\"))] + \\\"- \\\" for s, _ in ([block] if block is not None else self.item_block_bounds()[:1]))\"},{\"text\":\"The field indent is that of the first non-blank line after the opening line, or as many spaces as the marker is wide if there is none.\",\"condition\":\"all(result.field_indent == next((line[:len(line) - len(line.lstrip(\\\" \\\"))] for line in self.lines[s + 1:e] if line.strip()), \\\" \\\" * len(result.marker)) for s, e in ([block] if block is not None else self.item_block_bounds()[:1]))\"},{\"text\":\"With no block given and no items in the manifest, the default indentation is returned.\",\"condition\":\"block is not None or bool(self.item_block_bounds()) or result == ItemIndentation()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ManifestText.last_populated_line\",\"purpose\":\"Finds the last non-blank line within a block of lines, ignoring trailing blank lines.\",\"needs\":[{\"text\":\"The start and end form a non-empty line range within the manifest.\",\"condition\":\"0 <= start < end <= len(self.lines)\"}],\"outcomes\":[{\"text\":\"The index lies in the range and every line after it in the range is blank.\",\"condition\":\"start <= result < end and not any(self.lines[i].strip() for i in range(result + 1, end))\"},{\"text\":\"The indexed line is non-blank, unless the start line is returned as the fallback.\",\"condition\":\"result == start or bool(self.lines[result].strip())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ManifestText.with_item_fields\",\"purpose\":\"Produces manifest text with chosen fields of one item set or added, leaving every other line byte for byte as it was.\",\"needs\":[{\"text\":\"The item to patch has a block in the manifest.\",\"condition\":\"self.item_block_named(item_identifier) is not None\"},{\"text\":\"Each value is in the form its key's render method accepts.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"All lines before and after the item's block are unchanged.\",\"condition\":\"all(result.split(\\\"\\\\n\\\")[:s] == self.lines[:s] and result.split(\\\"\\\\n\\\")[len(result.split(\\\"\\\\n\\\")) - (len(self.lines) - e):] == self.lines[e:] for s, e in [self.item_block_named(item_identifier)])\"},{\"text\":\"Each requested value appears in the result as its key renders it with the item's indentation.\",\"condition\":\"all(k.render(v, indentation=self.item_indentation(self.item_block_named(item_identifier))).rstrip(\\\"\\\\n\\\") in result for k, v in values_by_key.items())\"}],\"raises\":[\"UnknownItemError: when the item has no block in the text\"],\"effects\":[]},{\"function\":\"ManifestText.value_end\",\"purpose\":\"Finds where a key's value stops inside an item block, including values spread over several lines such as block text or lists.\",\"needs\":[{\"text\":\"The key line is inside the item block, which ends within the manifest.\",\"condition\":\"0 <= key_line < end <= len(self.lines)\"}],\"outcomes\":[{\"text\":\"The end is past the key line and no further than the block's end, and is just past the key line for keys that are not block styled.\",\"condition\":\"key_line < result <= end and (manifest_key.is_block_styled or result == key_line + 1)\"},{\"text\":\"A value that extends past the key line ends on a non-blank line.\",\"condition\":\"result == key_line + 1 or bool(self.lines[result - 1].strip())\"},{\"text\":\"No non-blank line counted as part of the value is indented less than the key.\",\"condition\":\"all(self.indentation_width(self.lines[i]) >= self.indentation_width(self.lines[key_line]) for i in range(key_line + 1, result) if self.lines[i].strip())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ManifestText.indentation_width\",\"purpose\":\"Counts the leading whitespace characters of a line.\",\"needs\":[],\"outcomes\":[{\"text\":\"Cutting that many characters off the front of the line removes exactly its leading whitespace.\",\"condition\":\"line[result:] == line.lstrip()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ManifestText.block_scalar_style\",\"purpose\":\"Tells whether an item's multi-line text field is written in literal or folded YAML style, which parsing the manifest would lose.\",\"needs\":[{\"text\":\"The item has a block in the manifest.\",\"condition\":\"self.item_block_named(item_identifier) is not None\"}],\"outcomes\":[{\"text\":\"The result is literal exactly when the key's first line in the item block opens its value with the literal indicator.\",\"condition\":\"(result == BlockScalarStyle.LITERAL) == next((line.split(\\\":\\\", 1)[1].strip().startswith(BlockScalarStyle.LITERAL.value) for s, e in [self.item_block_named(item_identifier)] for line in self.lines[s:e] if manifest_key.pattern.match(line)), False)\"},{\"text\":\"Every other case, including a missing key or an inline value, reads as folded.\",\"condition\":\"result in (BlockScalarStyle.LITERAL, BlockScalarStyle.FOLDED)\"}],\"raises\":[\"UnknownItemError: when the item has no block in the text\"],\"effects\":[]},{\"function\":\"ManifestText.with_item\",\"purpose\":\"Produces manifest text with a new, already rendered item added after the last existing item, or at the end if there are none.\",\"needs\":[{\"text\":\"The block ends with a newline whenever manifest text follows the insertion point, so the two do not run together.\",\"condition\":\"block.endswith(\\\"\\\\n\\\") or not self.item_block_bounds() or not \\\"\\\\n\\\".join(self.lines[self.item_block_bounds()[-1][1]:])\"}],\"outcomes\":[{\"text\":\"The block follows the preceding text after one blank line, and the remaining text follows the block unchanged.\",\"condition\":\"all(result == \\\"\\\\n\\\".join(self.lines[:i]).rstrip(\\\"\\\\n\\\") + \\\"\\\\n\\\\n\\\" + block + \\\"\\\\n\\\".join(self.lines[i:]) for bounds in [self.item_block_bounds()] for i in [bounds[-1][1] if bounds else len(self.lines)])\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ManifestText.from_text",
+     "purpose": "Wraps a manifest's raw text as a list of lines that can be patched one line at a time without disturbing comments, ordering or quoting.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The lines are the text split at every newline character.",
+       "condition": "result.lines == manifest_text.split(\"\\n\")"
+      },
+      {
+       "text": "Joining the lines again gives back the original text exactly.",
+       "condition": "result.text == manifest_text"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ManifestText.text",
+     "purpose": "Gets the whole manifest back as one raw string from its lines.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the lines joined with newline characters.",
+       "condition": "result == \"\\n\".join(self.lines)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ManifestText.item_block_bounds",
+     "purpose": "Finds the line ranges of all the item entries in a manifest, in order, leaving out the entries of waves and tracks.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one range for each item-opening line inside the items section, in manifest order, and none if there is no items section.",
+       "condition": "[s for s, _ in result] == [i for sec in [self.top_level_section(ManifestKey.ITEMS.key)] if sec is not None for i in range(sec[0] + 1, sec[1]) if ManifestLinePattern.ITEM_START.matches(self.lines[i])]"
+      },
+      {
+       "text": "The ranges are non-empty and each one ends where the next begins.",
+       "condition": "all(s < e for s, e in result) and all(a[1] == b[0] for a, b in itertools.pairwise(result))"
+      },
+      {
+       "text": "Every range lies within the items section, after its key line.",
+       "condition": "all(self.top_level_section(ManifestKey.ITEMS.key)[0] < s and e <= self.top_level_section(ManifestKey.ITEMS.key)[1] for s, e in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ManifestText.locate_item_block",
+     "purpose": "Gets the line range of the item with a given id, raising an error if the manifest has no such item.",
+     "needs": [
+      {
+       "text": "Some item block starts with the given id.",
+       "condition": "self.item_block_named(item_identifier) is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The range is one of the manifest's item blocks.",
+       "condition": "result in self.item_block_bounds()"
+      },
+      {
+       "text": "The block's opening line carries the requested id.",
+       "condition": "self.lines[result[0]].strip().removeprefix(f\"- {ManifestKey.IDENTIFIER.key}:\").strip() == item_identifier"
+      }
+     ],
+     "raises": [
+      "UnknownItemError: when no item block starts with the given id"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ManifestText.item_block_named",
+     "purpose": "Looks up the line range of the item with a given id, giving None instead of an error when it is absent.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A returned range is an item block whose opening line carries the requested id.",
+       "condition": "result is None or (result in self.item_block_bounds() and self.lines[result[0]].strip().removeprefix(f\"- {ManifestKey.IDENTIFIER.key}:\").strip() == item_identifier)"
+      },
+      {
+       "text": "The result is None exactly when no item block's opening line carries the id.",
+       "condition": "(result is None) == all(self.lines[s].strip().removeprefix(f\"- {ManifestKey.IDENTIFIER.key}:\").strip() != item_identifier for s, _ in self.item_block_bounds())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ManifestText.top_level_section",
+     "purpose": "Finds the lines that belong to one top-level key of the manifest, from its key line up to the next top-level key.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A returned range starts on the line that sets the requested key.",
+       "condition": "result is None or self.lines[result[0]].split(\":\", 1)[0] == key"
+      },
+      {
+       "text": "A returned range runs up to the next top-level key or the end of the manifest, with no other top-level key inside it.",
+       "condition": "result is None or ((result[1] == len(self.lines) or bool(ManifestLinePattern.TOP_LEVEL_KEY.matches(self.lines[result[1]]))) and not any(ManifestLinePattern.TOP_LEVEL_KEY.matches(self.lines[i]) for i in range(result[0] + 1, result[1])))"
+      },
+      {
+       "text": "The result is None exactly when no top-level key line sets the requested key.",
+       "condition": "(result is None) == (not any(ManifestLinePattern.TOP_LEVEL_KEY.matches(line) and line.split(\":\", 1)[0] == key for line in self.lines))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ManifestText.with_lines_replaced",
+     "purpose": "Produces the manifest text with a range of lines swapped for other lines, or deleted, without changing the original object.",
+     "needs": [
+      {
+       "text": "The bounds are a half-open line range within the manifest.",
+       "condition": "0 <= bounds[0] <= bounds[1] <= len(self.lines)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the lines before the range, then the replacement, then the lines after the range, joined by newlines.",
+       "condition": "result == \"\\n\".join(self.lines[:bounds[0]] + replacement + self.lines[bounds[1]:])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ManifestText.with_empty_items_written_out",
+     "purpose": "Produces manifest text in which an items key with nothing under it is written as an empty list, so it parses as no items and not as null.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text is either unchanged or differs in exactly one line, which becomes the empty items list.",
+       "condition": "result == self.text or (len(result.split(\"\\n\")) == len(self.lines) and [new for old, new in zip(self.lines, result.split(\"\\n\")) if old != new] == [f\"{ManifestKey.ITEMS.key}: []\"])"
+      },
+      {
+       "text": "The items section of the result is not a bare key followed only by blank lines.",
+       "condition": "all(doc.lines[sec[0]].strip() != f\"{ManifestKey.ITEMS.key}:\" or any(line.strip() for line in doc.lines[sec[0] + 1:sec[1]]) for doc in [ManifestText.from_text(result)] for sec in [doc.top_level_section(ManifestKey.ITEMS.key)] if sec is not None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ManifestText.item_indentation",
+     "purpose": "Detects how the manifest indents an item's dash and fields, so newly written lines line up with the existing ones.",
+     "needs": [
+      {
+       "text": "A given block is a non-empty line range starting inside the manifest.",
+       "condition": "block is None or 0 <= block[0] < block[1] <= len(self.lines)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The marker is the leading spaces of the block's opening line followed by a dash and a space, using the first item when no block is given.",
+       "condition": "all(result.marker == self.lines[s][:len(self.lines[s]) - len(self.lines[s].lstrip(\" \"))] + \"- \" for s, _ in ([block] if block is not None else self.item_block_bounds()[:1]))"
+      },
+      {
+       "text": "The field indent is that of the first non-blank line after the opening line, or as many spaces as the marker is wide if there is none.",
+       "condition": "all(result.field_indent == next((line[:len(line) - len(line.lstrip(\" \"))] for line in self.lines[s + 1:e] if line.strip()), \" \" * len(result.marker)) for s, e in ([block] if block is not None else self.item_block_bounds()[:1]))"
+      },
+      {
+       "text": "With no block given and no items in the manifest, the default indentation is returned.",
+       "condition": "block is not None or bool(self.item_block_bounds()) or result == ItemIndentation()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ManifestText.last_populated_line",
+     "purpose": "Finds the last non-blank line within a block of lines, ignoring trailing blank lines.",
+     "needs": [
+      {
+       "text": "The start and end form a non-empty line range within the manifest.",
+       "condition": "0 <= start < end <= len(self.lines)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The index lies in the range and every line after it in the range is blank.",
+       "condition": "start <= result < end and not any(self.lines[i].strip() for i in range(result + 1, end))"
+      },
+      {
+       "text": "The indexed line is non-blank, unless the start line is returned as the fallback.",
+       "condition": "result == start or bool(self.lines[result].strip())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ManifestText.with_item_fields",
+     "purpose": "Produces manifest text with chosen fields of one item set or added, leaving every other line byte for byte as it was.",
+     "needs": [
+      {
+       "text": "The item to patch has a block in the manifest.",
+       "condition": "self.item_block_named(item_identifier) is not None"
+      },
+      {
+       "text": "Each value is in the form its key's render method accepts.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "All lines before and after the item's block are unchanged.",
+       "condition": "all(result.split(\"\\n\")[:s] == self.lines[:s] and result.split(\"\\n\")[len(result.split(\"\\n\")) - (len(self.lines) - e):] == self.lines[e:] for s, e in [self.item_block_named(item_identifier)])"
+      },
+      {
+       "text": "Each requested value appears in the result as its key renders it with the item's indentation.",
+       "condition": "all(k.render(v, indentation=self.item_indentation(self.item_block_named(item_identifier))).rstrip(\"\\n\") in result for k, v in values_by_key.items())"
+      }
+     ],
+     "raises": [
+      "UnknownItemError: when the item has no block in the text"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ManifestText.value_end",
+     "purpose": "Finds where a key's value stops inside an item block, including values spread over several lines such as block text or lists.",
+     "needs": [
+      {
+       "text": "The key line is inside the item block, which ends within the manifest.",
+       "condition": "0 <= key_line < end <= len(self.lines)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The end is past the key line and no further than the block's end, and is just past the key line for keys that are not block styled.",
+       "condition": "key_line < result <= end and (manifest_key.is_block_styled or result == key_line + 1)"
+      },
+      {
+       "text": "A value that extends past the key line ends on a non-blank line.",
+       "condition": "result == key_line + 1 or bool(self.lines[result - 1].strip())"
+      },
+      {
+       "text": "No non-blank line counted as part of the value is indented less than the key.",
+       "condition": "all(self.indentation_width(self.lines[i]) >= self.indentation_width(self.lines[key_line]) for i in range(key_line + 1, result) if self.lines[i].strip())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ManifestText.indentation_width",
+     "purpose": "Counts the leading whitespace characters of a line.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Cutting that many characters off the front of the line removes exactly its leading whitespace.",
+       "condition": "line[result:] == line.lstrip()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ManifestText.block_scalar_style",
+     "purpose": "Tells whether an item's multi-line text field is written in literal or folded YAML style, which parsing the manifest would lose.",
+     "needs": [
+      {
+       "text": "The item has a block in the manifest.",
+       "condition": "self.item_block_named(item_identifier) is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is literal exactly when the key's first line in the item block opens its value with the literal indicator.",
+       "condition": "(result == BlockScalarStyle.LITERAL) == next((line.split(\":\", 1)[1].strip().startswith(BlockScalarStyle.LITERAL.value) for s, e in [self.item_block_named(item_identifier)] for line in self.lines[s:e] if manifest_key.pattern.match(line)), False)"
+      },
+      {
+       "text": "Every other case, including a missing key or an inline value, reads as folded.",
+       "condition": "result in (BlockScalarStyle.LITERAL, BlockScalarStyle.FOLDED)"
+      }
+     ],
+     "raises": [
+      "UnknownItemError: when the item has no block in the text"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ManifestText.with_item",
+     "purpose": "Produces manifest text with a new, already rendered item added after the last existing item, or at the end if there are none.",
+     "needs": [
+      {
+       "text": "The block ends with a newline whenever manifest text follows the insertion point, so the two do not run together.",
+       "condition": "block.endswith(\"\\n\") or not self.item_block_bounds() or not \"\\n\".join(self.lines[self.item_block_bounds()[-1][1]:])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The block follows the preceding text after one blank line, and the remaining text follows the block unchanged.",
+       "condition": "all(result == \"\\n\".join(self.lines[:i]).rstrip(\"\\n\") + \"\\n\\n\" + block + \"\\n\".join(self.lines[i:]) for bounds in [self.item_block_bounds()] for i in [bounds[-1][1] if bounds else len(self.lines)])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ManifestText.from_text",
+      "purpose": "Wraps a manifest's raw text as a list of lines that can be patched one line at a time without disturbing comments, ordering or quoting.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The lines are the text split at every newline character.",
+        "condition": "result.lines == manifest_text.split(\"\\n\")"
+       },
+       {
+        "text": "Joining the lines again gives back the original text exactly.",
+        "condition": "result.text == manifest_text"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ManifestText.text",
+      "purpose": "Gets the whole manifest back as one raw string from its lines.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the lines joined with newline characters.",
+        "condition": "result == \"\\n\".join(self.lines)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ManifestText.item_block_bounds",
+      "purpose": "Finds the line ranges of all the item entries in a manifest, in order, leaving out the entries of waves and tracks.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one range for each item-opening line inside the items section, in manifest order, and none if there is no items section.",
+        "condition": "[s for s, _ in result] == [i for sec in [self.top_level_section(ManifestKey.ITEMS.key)] if sec is not None for i in range(sec[0] + 1, sec[1]) if ManifestLinePattern.ITEM_START.matches(self.lines[i])]"
+       },
+       {
+        "text": "The ranges are non-empty and each one ends where the next begins.",
+        "condition": "all(s < e for s, e in result) and all(a[1] == b[0] for a, b in itertools.pairwise(result))"
+       },
+       {
+        "text": "Every range lies within the items section, after its key line.",
+        "condition": "all(self.top_level_section(ManifestKey.ITEMS.key)[0] < s and e <= self.top_level_section(ManifestKey.ITEMS.key)[1] for s, e in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ManifestText.locate_item_block",
+      "purpose": "Gets the line range of the item with a given id, raising an error if the manifest has no such item.",
+      "needs": [
+       {
+        "text": "Some item block starts with the given id.",
+        "condition": "self.item_block_named(item_identifier) is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The range is one of the manifest's item blocks.",
+        "condition": "result in self.item_block_bounds()"
+       },
+       {
+        "text": "The block's opening line carries the requested id.",
+        "condition": "self.lines[result[0]].strip().removeprefix(f\"- {ManifestKey.IDENTIFIER.key}:\").strip() == item_identifier"
+       }
+      ],
+      "raises": [
+       "UnknownItemError: when no item block starts with the given id"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ManifestText.item_block_named",
+      "purpose": "Looks up the line range of the item with a given id, giving None instead of an error when it is absent.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A returned range is an item block whose opening line carries the requested id.",
+        "condition": "result is None or (result in self.item_block_bounds() and self.lines[result[0]].strip().removeprefix(f\"- {ManifestKey.IDENTIFIER.key}:\").strip() == item_identifier)"
+       },
+       {
+        "text": "The result is None exactly when no item block's opening line carries the id.",
+        "condition": "(result is None) == all(self.lines[s].strip().removeprefix(f\"- {ManifestKey.IDENTIFIER.key}:\").strip() != item_identifier for s, _ in self.item_block_bounds())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ManifestText.top_level_section",
+      "purpose": "Finds the lines that belong to one top-level key of the manifest, from its key line up to the next top-level key.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A returned range starts on the line that sets the requested key.",
+        "condition": "result is None or self.lines[result[0]].split(\":\", 1)[0] == key"
+       },
+       {
+        "text": "A returned range runs up to the next top-level key or the end of the manifest, with no other top-level key inside it.",
+        "condition": "result is None or ((result[1] == len(self.lines) or bool(ManifestLinePattern.TOP_LEVEL_KEY.matches(self.lines[result[1]]))) and not any(ManifestLinePattern.TOP_LEVEL_KEY.matches(self.lines[i]) for i in range(result[0] + 1, result[1])))"
+       },
+       {
+        "text": "The result is None exactly when no top-level key line sets the requested key.",
+        "condition": "(result is None) == (not any(ManifestLinePattern.TOP_LEVEL_KEY.matches(line) and line.split(\":\", 1)[0] == key for line in self.lines))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ManifestText.with_lines_replaced",
+      "purpose": "Produces the manifest text with a range of lines swapped for other lines, or deleted, without changing the original object.",
+      "needs": [
+       {
+        "text": "The bounds are a half-open line range within the manifest.",
+        "condition": "0 <= bounds[0] <= bounds[1] <= len(self.lines)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the lines before the range, then the replacement, then the lines after the range, joined by newlines.",
+        "condition": "result == \"\\n\".join(self.lines[:bounds[0]] + replacement + self.lines[bounds[1]:])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ManifestText.with_empty_items_written_out",
+      "purpose": "Produces manifest text in which an items key with nothing under it is written as an empty list, so it parses as no items and not as null.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text is either unchanged or differs in exactly one line, which becomes the empty items list.",
+        "condition": "result == self.text or (len(result.split(\"\\n\")) == len(self.lines) and [new for old, new in zip(self.lines, result.split(\"\\n\")) if old != new] == [f\"{ManifestKey.ITEMS.key}: []\"])"
+       },
+       {
+        "text": "The items section of the result is not a bare key followed only by blank lines.",
+        "condition": "all(doc.lines[sec[0]].strip() != f\"{ManifestKey.ITEMS.key}:\" or any(line.strip() for line in doc.lines[sec[0] + 1:sec[1]]) for doc in [ManifestText.from_text(result)] for sec in [doc.top_level_section(ManifestKey.ITEMS.key)] if sec is not None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ManifestText.item_indentation",
+      "purpose": "Detects how the manifest indents an item's dash and fields, so newly written lines line up with the existing ones.",
+      "needs": [
+       {
+        "text": "A given block is a non-empty line range starting inside the manifest.",
+        "condition": "block is None or 0 <= block[0] < block[1] <= len(self.lines)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The marker is the leading spaces of the block's opening line followed by a dash and a space, using the first item when no block is given.",
+        "condition": "all(result.marker == self.lines[s][:len(self.lines[s]) - len(self.lines[s].lstrip(\" \"))] + \"- \" for s, _ in ([block] if block is not None else self.item_block_bounds()[:1]))"
+       },
+       {
+        "text": "The field indent is that of the first non-blank line after the opening line, or as many spaces as the marker is wide if there is none.",
+        "condition": "all(result.field_indent == next((line[:len(line) - len(line.lstrip(\" \"))] for line in self.lines[s + 1:e] if line.strip()), \" \" * len(result.marker)) for s, e in ([block] if block is not None else self.item_block_bounds()[:1]))"
+       },
+       {
+        "text": "With no block given and no items in the manifest, the default indentation is returned.",
+        "condition": "block is not None or bool(self.item_block_bounds()) or result == ItemIndentation()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ManifestText.last_populated_line",
+      "purpose": "Finds the last non-blank line within a block of lines, ignoring trailing blank lines.",
+      "needs": [
+       {
+        "text": "The start and end form a non-empty line range within the manifest.",
+        "condition": "0 <= start < end <= len(self.lines)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The index lies in the range and every line after it in the range is blank.",
+        "condition": "start <= result < end and not any(self.lines[i].strip() for i in range(result + 1, end))"
+       },
+       {
+        "text": "The indexed line is non-blank, unless the start line is returned as the fallback.",
+        "condition": "result == start or bool(self.lines[result].strip())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ManifestText.with_item_fields",
+      "purpose": "Produces manifest text with chosen fields of one item set or added, leaving every other line byte for byte as it was.",
+      "needs": [
+       {
+        "text": "The item to patch has a block in the manifest.",
+        "condition": "self.item_block_named(item_identifier) is not None"
+       },
+       {
+        "text": "Each value is in the form its key's render method accepts.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "All lines before and after the item's block are unchanged.",
+        "condition": "all(result.split(\"\\n\")[:s] == self.lines[:s] and result.split(\"\\n\")[len(result.split(\"\\n\")) - (len(self.lines) - e):] == self.lines[e:] for s, e in [self.item_block_named(item_identifier)])"
+       },
+       {
+        "text": "Each requested value appears in the result as its key renders it with the item's indentation.",
+        "condition": "all(k.render(v, indentation=self.item_indentation(self.item_block_named(item_identifier))).rstrip(\"\\n\") in result for k, v in values_by_key.items())"
+       }
+      ],
+      "raises": [
+       "UnknownItemError: when the item has no block in the text"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ManifestText.value_end",
+      "purpose": "Finds where a key's value stops inside an item block, including values spread over several lines such as block text or lists.",
+      "needs": [
+       {
+        "text": "The key line is inside the item block, which ends within the manifest.",
+        "condition": "0 <= key_line < end <= len(self.lines)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The end is past the key line and no further than the block's end, and is just past the key line for keys that are not block styled.",
+        "condition": "key_line < result <= end and (manifest_key.is_block_styled or result == key_line + 1)"
+       },
+       {
+        "text": "A value that extends past the key line ends on a non-blank line.",
+        "condition": "result == key_line + 1 or bool(self.lines[result - 1].strip())"
+       },
+       {
+        "text": "No non-blank line counted as part of the value is indented less than the key.",
+        "condition": "all(self.indentation_width(self.lines[i]) >= self.indentation_width(self.lines[key_line]) for i in range(key_line + 1, result) if self.lines[i].strip())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ManifestText.indentation_width",
+      "purpose": "Counts the leading whitespace characters of a line.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Cutting that many characters off the front of the line removes exactly its leading whitespace.",
+        "condition": "line[result:] == line.lstrip()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ManifestText.block_scalar_style",
+      "purpose": "Tells whether an item's multi-line text field is written in literal or folded YAML style, which parsing the manifest would lose.",
+      "needs": [
+       {
+        "text": "The item has a block in the manifest.",
+        "condition": "self.item_block_named(item_identifier) is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is literal exactly when the key's first line in the item block opens its value with the literal indicator.",
+        "condition": "(result == BlockScalarStyle.LITERAL) == next((line.split(\":\", 1)[1].strip().startswith(BlockScalarStyle.LITERAL.value) for s, e in [self.item_block_named(item_identifier)] for line in self.lines[s:e] if manifest_key.pattern.match(line)), False)"
+       },
+       {
+        "text": "Every other case, including a missing key or an inline value, reads as folded.",
+        "condition": "result in (BlockScalarStyle.LITERAL, BlockScalarStyle.FOLDED)"
+       }
+      ],
+      "raises": [
+       "UnknownItemError: when the item has no block in the text"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ManifestText.with_item",
+      "purpose": "Produces manifest text with a new, already rendered item added after the last existing item, or at the end if there are none.",
+      "needs": [
+       {
+        "text": "The block ends with a newline whenever manifest text follows the insertion point, so the two do not run together.",
+        "condition": "block.endswith(\"\\n\") or not self.item_block_bounds() or not \"\\n\".join(self.lines[self.item_block_bounds()[-1][1]:])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The block follows the preceding text after one blank line, and the remaining text follows the block unchanged.",
+        "condition": "all(result == \"\\n\".join(self.lines[:i]).rstrip(\"\\n\") + \"\\n\\n\" + block + \"\\n\".join(self.lines[i:]) for bounds in [self.item_block_bounds()] for i in [bounds[-1][1] if bounds else len(self.lines)])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 54.9
+}

@@ -1,0 +1,942 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 38527,
+  "duration_api_ms": 38489,
+  "total_cost_usd": 0.1033911,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8811,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6786,
+   "output_tokens_details": {
+    "thinking_tokens": 2196
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8811,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6786,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 8811,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8811
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"GitCommandFailed.exit_code\",\"purpose\":\"Gives the process exit status that a command should end with when it fails because a git command failed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the stack's 'git command failed' exit code.\",\"condition\":\"result is StackExitCode.GIT_COMMAND_FAILED\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitCommandFailed.call\",\"purpose\":\"Gives the full git command line of a failed command as one string, for showing in an error message or rerunning by hand.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is 'git ' followed by the invoked arguments joined with single spaces, without shell quoting.\",\"condition\":\"result == 'git ' + ' '.join(self.arguments)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitCommandFailed.suggest_correction\",\"purpose\":\"Gives advice on how to fix or investigate a failed git command, pointing at remote access and credentials when the command talks to a remote.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice quotes the failed command line so it can be rerun.\",\"condition\":\"self.call in result\"},{\"text\":\"The advice says to check that the remote is reachable exactly when the subcommand is fetch, ls-remote or push.\",\"condition\":\"('check that the remote is reachable' in result) == (bool(self.arguments) and self.arguments[0] in set(RemoteSubcommand))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitCommandResult.succeeded\",\"purpose\":\"Tells whether a finished git command worked.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when git's exit status was zero.\",\"condition\":\"result == (self.exit_status == 0)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitCommandResult.raise_if_failed\",\"purpose\":\"Turns a failed git command result into an exception and passes a successful one through, so calls can be chained.\",\"needs\":[],\"outcomes\":[{\"text\":\"The very same result object is returned.\",\"condition\":\"result is self\"},{\"text\":\"A normal return means git exited with status zero.\",\"condition\":\"self.exit_status == 0\"}],\"raises\":[\"GitCommandFailed: when the exit status is not zero; it carries the status, git's stderr and the arguments\"],\"effects\":[]},{\"function\":\"ProposedPush.publishing\",\"purpose\":\"Builds the description of a push that publishes a branch to the same-named branch on a remote, deciding whether it may overwrite published history (force with lease) after a restack.\",\"needs\":[],\"outcomes\":[{\"text\":\"The push goes to the given remote and publishes the branch under its own name.\",\"condition\":\"result.remote == remote and result.refspec == f'{branch}:{branch}'\"},{\"text\":\"Overwriting with a lease is authorised exactly when the parent was integrated by rebase or the integration replaced superseded merges.\",\"condition\":\"result.with_lease == (strategy is IntegrationStrategy.REBASE or replaces_superseded_merges)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitCommandRunner.attempt\",\"purpose\":\"Runs any git command in the checkout and returns its exit status, stdout and stderr without raising when git fails.\",\"needs\":[{\"text\":\"The working directory exists.\",\"condition\":\"self.working_directory.is_dir()\"},{\"text\":\"The git executable is available on the PATH.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result records exactly the arguments that were given to git.\",\"condition\":\"result.arguments == arguments\"},{\"text\":\"Git's stdout and stderr are returned with leading and trailing whitespace stripped.\",\"condition\":\"result.output == result.output.strip() and result.error_output == result.error_output.strip()\"},{\"text\":\"The given environment variables are added on top of the process environment for this command only.\",\"condition\":\"\"}],\"raises\":[\"FileNotFoundError: when git or the working directory does not exist\",\"NotADirectoryError: when the working directory is not a directory\",\"UnicodeDecodeError: when git's output is not valid UTF-8\"],\"effects\":[\"runs a program\",\"reads files\",\"writes files\",\"uses the network\"]},{\"function\":\"GitCommandRunner.run\",\"purpose\":\"Runs any git command in the checkout and returns its stdout, raising an error if git fails.\",\"needs\":[{\"text\":\"The working directory exists.\",\"condition\":\"self.working_directory.is_dir()\"}],\"outcomes\":[{\"text\":\"The result is git's stdout with leading and trailing whitespace stripped, and git exited with status zero.\",\"condition\":\"result == result.strip()\"}],\"raises\":[\"GitCommandFailed: when git exits non-zero\",\"FileNotFoundError: when git or the working directory does not exist\",\"UnicodeDecodeError: when git's output is not valid UTF-8\"],\"effects\":[\"runs a program\",\"reads files\",\"writes files\",\"uses the network\"]},{\"function\":\"GitCommandRunner.repository_state_path\",\"purpose\":\"Gives the path where a per-repository scratch or state file lives, inside the git common directory shared by all worktrees of the checkout.\",\"needs\":[{\"text\":\"The working directory is inside a git repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The path is absolute and ends with the given state file location.\",\"condition\":\"result.is_absolute() and result.parts[-len(PurePath(location).parts):] == PurePath(location).parts\"},{\"text\":\"The location is placed directly under the repository's git common directory, not under an individual worktree's git directory.\",\"condition\":\"(result.parents[len(PurePath(location).parts) - 1] / 'HEAD').is_file()\"}],\"raises\":[\"GitCommandFailed: when the working directory is not in a git repository\"],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"GitCommandRunner.fetch\",\"purpose\":\"Downloads the latest branches from a remote, either all of the configured ones or only those named, so the checkout knows the remote's current state.\",\"needs\":[{\"text\":\"The remote is reachable and any named references exist on it.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The named references, or the remote's configured set when none is named, have been fetched from the remote.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: when the remote is unknown or unreachable, or a named reference does not exist on it\"],\"effects\":[\"runs a program\",\"uses the network\",\"reads files\",\"writes files\"]},{\"function\":\"GitCommandRunner.fetch_branch\",\"purpose\":\"Fetches a single branch from a remote name or URL into a chosen remote-tracking ref without touching FETCH_HEAD, reporting failure in the result instead of raising.\",\"needs\":[],\"outcomes\":[{\"text\":\"The fetch force-updates refs/remotes/<tracking_remote>/<branch> from that branch at the location, without writing FETCH_HEAD.\",\"condition\":\"result.arguments == ('fetch', '--quiet', '--no-write-fetch-head', location, f'+refs/heads/{branch}:refs/remotes/{tracking_remote}/{branch}')\"},{\"text\":\"A failed fetch is returned as a result with a non-zero exit status rather than raised.\",\"condition\":\"\"}],\"raises\":[\"FileNotFoundError: when git or the working directory does not exist\"],\"effects\":[\"runs a program\",\"uses the network\",\"reads files\",\"writes files\"]},{\"function\":\"GitCommandRunner.configured_remote_url\",\"purpose\":\"Looks up the URL configured for a named git remote, as written in the config and without url.insteadOf rewriting.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the configured value of remote.<name>.url, or None when it cannot be read, such as for a remote that does not exist.\",\"condition\":\"\"}],\"raises\":[\"FileNotFoundError: when git or the working directory does not exist\"],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"GitCommandRunner.commit_or_none\",\"purpose\":\"Resolves a ref that may not exist to its object id, returning None instead of raising when it cannot be resolved.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None or a full hexadecimal object id; an annotated tag gives the tag object's id, and a full-length object id is accepted even if no such object exists.\",\"condition\":\"result is None or (len(result) in (40, 64) and all(c in '0123456789abcdef' for c in result))\"}],\"raises\":[\"FileNotFoundError: when git or the working directory does not exist\"],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"GitCommandRunner.commit_at\",\"purpose\":\"Resolves a reference that must exist, such as a branch, HEAD or short hash, to its full object id.\",\"needs\":[{\"text\":\"The reference is one git can resolve to a single object.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is a full hexadecimal object id; an annotated tag gives the tag object's id rather than the commit it points to.\",\"condition\":\"len(result) in (40, 64) and all(c in '0123456789abcdef' for c in result)\"}],\"raises\":[\"GitCommandFailed: when git cannot resolve the reference\"],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"GitCommandRunner.local_commit\",\"purpose\":\"Gives the commit that the local branch of a given name points to, ignoring remote-tracking branches and tags, or None if there is no local branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None when there is no refs/heads/<branch>, otherwise that ref's full hexadecimal commit id.\",\"condition\":\"result is None or (len(result) in (40, 64) and all(c in '0123456789abcdef' for c in result))\"}],\"raises\":[\"FileNotFoundError: when git or the working directory does not exist\"],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"GitCommandRunner.restore_branch\",\"purpose\":\"Resets a local branch ref to an earlier commit, or deletes it if it did not exist before, to roll back a change without checking anything out.\",\"needs\":[{\"text\":\"A given commit exists in the repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The local branch points at the given commit.\",\"condition\":\"\"},{\"text\":\"When the commit is None, the local branch no longer exists.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: when git refuses to update or delete the ref, for example because the commit does not exist\"],\"effects\":[\"runs a program\",\"reads files\",\"writes files\"]},{\"function\":\"GitCommandRunner.file_at\",\"purpose\":\"Reads the contents of a file as it was in a given commit, without checking it out, returning None if it cannot be shown.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None when git cannot show the path in that commit, otherwise the text with all leading and trailing whitespace stripped, not only the final newline.\",\"condition\":\"result is None or result == result.strip()\"}],\"raises\":[\"UnicodeDecodeError: when the file is not valid UTF-8\",\"FileNotFoundError: when git or the working directory does not exist\"],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"GitCommandRunner.commit_files\",\"purpose\":\"Creates a commit that adds or overwrites the given files on top of a parent commit, without touching the working tree, index or any branch.\",\"needs\":[{\"text\":\"The file paths are relative to the repository root.\",\"condition\":\"all(not PurePosixPath(path).is_absolute() for path in files)\"},{\"text\":\"The parent and merged parents exist as commits, and git has an author and committer identity.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the full id of the new commit, which no branch is moved to.\",\"condition\":\"len(result) in (40, 64) and all(c in '0123456789abcdef' for c in result)\"},{\"text\":\"The commit holds the parent's files plus each given file, written as a regular non-executable file with a newline appended.\",\"condition\":\"\"},{\"text\":\"The commit's parents are the parent (if any) followed by the merged parents, whose files are not brought in.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: when a parent cannot be read, a path is invalid or git cannot create the commit\",\"OSError: when the temporary scratch files cannot be written\"],\"effects\":[\"runs a program\",\"reads files\",\"writes files\"]},{\"function\":\"GitCommandRunner.parents_of\",\"purpose\":\"Lists the parent commit ids of a commit in order, to tell for example whether it is a root or a merge commit.\",\"needs\":[{\"text\":\"The reference resolves to a commit.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result holds the full ids of the commit's parents, first parent first, and is empty for a commit with no visible parent.\",\"condition\":\"all(len(parent) in (40, 64) and all(c in '0123456789abcdef' for c in parent) for parent in result)\"}],\"raises\":[\"GitCommandFailed: when the reference cannot be resolved to a commit\"],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"GitCommandRunner.tree_of\",\"purpose\":\"Gives the tree id of a commit, which can be compared to see whether two commits have identical file contents.\",\"needs\":[{\"text\":\"The reference resolves to a commit.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the full id of the tree the commit records, not of the commit itself.\",\"condition\":\"len(result) in (40, 64) and all(c in '0123456789abcdef' for c in result) and result != commit\"}],\"raises\":[\"GitCommandFailed: when the reference cannot be resolved to a tree\"],\"effects\":[\"runs a program\",\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "GitCommandFailed.exit_code",
+     "purpose": "Gives the process exit status that a command should end with when it fails because a git command failed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the stack's 'git command failed' exit code.",
+       "condition": "result is StackExitCode.GIT_COMMAND_FAILED"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitCommandFailed.call",
+     "purpose": "Gives the full git command line of a failed command as one string, for showing in an error message or rerunning by hand.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is 'git ' followed by the invoked arguments joined with single spaces, without shell quoting.",
+       "condition": "result == 'git ' + ' '.join(self.arguments)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitCommandFailed.suggest_correction",
+     "purpose": "Gives advice on how to fix or investigate a failed git command, pointing at remote access and credentials when the command talks to a remote.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice quotes the failed command line so it can be rerun.",
+       "condition": "self.call in result"
+      },
+      {
+       "text": "The advice says to check that the remote is reachable exactly when the subcommand is fetch, ls-remote or push.",
+       "condition": "('check that the remote is reachable' in result) == (bool(self.arguments) and self.arguments[0] in set(RemoteSubcommand))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitCommandResult.succeeded",
+     "purpose": "Tells whether a finished git command worked.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when git's exit status was zero.",
+       "condition": "result == (self.exit_status == 0)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitCommandResult.raise_if_failed",
+     "purpose": "Turns a failed git command result into an exception and passes a successful one through, so calls can be chained.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The very same result object is returned.",
+       "condition": "result is self"
+      },
+      {
+       "text": "A normal return means git exited with status zero.",
+       "condition": "self.exit_status == 0"
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when the exit status is not zero; it carries the status, git's stderr and the arguments"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ProposedPush.publishing",
+     "purpose": "Builds the description of a push that publishes a branch to the same-named branch on a remote, deciding whether it may overwrite published history (force with lease) after a restack.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The push goes to the given remote and publishes the branch under its own name.",
+       "condition": "result.remote == remote and result.refspec == f'{branch}:{branch}'"
+      },
+      {
+       "text": "Overwriting with a lease is authorised exactly when the parent was integrated by rebase or the integration replaced superseded merges.",
+       "condition": "result.with_lease == (strategy is IntegrationStrategy.REBASE or replaces_superseded_merges)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitCommandRunner.attempt",
+     "purpose": "Runs any git command in the checkout and returns its exit status, stdout and stderr without raising when git fails.",
+     "needs": [
+      {
+       "text": "The working directory exists.",
+       "condition": "self.working_directory.is_dir()"
+      },
+      {
+       "text": "The git executable is available on the PATH.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result records exactly the arguments that were given to git.",
+       "condition": "result.arguments == arguments"
+      },
+      {
+       "text": "Git's stdout and stderr are returned with leading and trailing whitespace stripped.",
+       "condition": "result.output == result.output.strip() and result.error_output == result.error_output.strip()"
+      },
+      {
+       "text": "The given environment variables are added on top of the process environment for this command only.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when git or the working directory does not exist",
+      "NotADirectoryError: when the working directory is not a directory",
+      "UnicodeDecodeError: when git's output is not valid UTF-8"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files",
+      "writes files",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.run",
+     "purpose": "Runs any git command in the checkout and returns its stdout, raising an error if git fails.",
+     "needs": [
+      {
+       "text": "The working directory exists.",
+       "condition": "self.working_directory.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is git's stdout with leading and trailing whitespace stripped, and git exited with status zero.",
+       "condition": "result == result.strip()"
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when git exits non-zero",
+      "FileNotFoundError: when git or the working directory does not exist",
+      "UnicodeDecodeError: when git's output is not valid UTF-8"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files",
+      "writes files",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.repository_state_path",
+     "purpose": "Gives the path where a per-repository scratch or state file lives, inside the git common directory shared by all worktrees of the checkout.",
+     "needs": [
+      {
+       "text": "The working directory is inside a git repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The path is absolute and ends with the given state file location.",
+       "condition": "result.is_absolute() and result.parts[-len(PurePath(location).parts):] == PurePath(location).parts"
+      },
+      {
+       "text": "The location is placed directly under the repository's git common directory, not under an individual worktree's git directory.",
+       "condition": "(result.parents[len(PurePath(location).parts) - 1] / 'HEAD').is_file()"
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when the working directory is not in a git repository"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.fetch",
+     "purpose": "Downloads the latest branches from a remote, either all of the configured ones or only those named, so the checkout knows the remote's current state.",
+     "needs": [
+      {
+       "text": "The remote is reachable and any named references exist on it.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The named references, or the remote's configured set when none is named, have been fetched from the remote.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when the remote is unknown or unreachable, or a named reference does not exist on it"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.fetch_branch",
+     "purpose": "Fetches a single branch from a remote name or URL into a chosen remote-tracking ref without touching FETCH_HEAD, reporting failure in the result instead of raising.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The fetch force-updates refs/remotes/<tracking_remote>/<branch> from that branch at the location, without writing FETCH_HEAD.",
+       "condition": "result.arguments == ('fetch', '--quiet', '--no-write-fetch-head', location, f'+refs/heads/{branch}:refs/remotes/{tracking_remote}/{branch}')"
+      },
+      {
+       "text": "A failed fetch is returned as a result with a non-zero exit status rather than raised.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when git or the working directory does not exist"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.configured_remote_url",
+     "purpose": "Looks up the URL configured for a named git remote, as written in the config and without url.insteadOf rewriting.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the configured value of remote.<name>.url, or None when it cannot be read, such as for a remote that does not exist.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when git or the working directory does not exist"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.commit_or_none",
+     "purpose": "Resolves a ref that may not exist to its object id, returning None instead of raising when it cannot be resolved.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None or a full hexadecimal object id; an annotated tag gives the tag object's id, and a full-length object id is accepted even if no such object exists.",
+       "condition": "result is None or (len(result) in (40, 64) and all(c in '0123456789abcdef' for c in result))"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when git or the working directory does not exist"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.commit_at",
+     "purpose": "Resolves a reference that must exist, such as a branch, HEAD or short hash, to its full object id.",
+     "needs": [
+      {
+       "text": "The reference is one git can resolve to a single object.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a full hexadecimal object id; an annotated tag gives the tag object's id rather than the commit it points to.",
+       "condition": "len(result) in (40, 64) and all(c in '0123456789abcdef' for c in result)"
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when git cannot resolve the reference"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.local_commit",
+     "purpose": "Gives the commit that the local branch of a given name points to, ignoring remote-tracking branches and tags, or None if there is no local branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None when there is no refs/heads/<branch>, otherwise that ref's full hexadecimal commit id.",
+       "condition": "result is None or (len(result) in (40, 64) and all(c in '0123456789abcdef' for c in result))"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when git or the working directory does not exist"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.restore_branch",
+     "purpose": "Resets a local branch ref to an earlier commit, or deletes it if it did not exist before, to roll back a change without checking anything out.",
+     "needs": [
+      {
+       "text": "A given commit exists in the repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The local branch points at the given commit.",
+       "condition": ""
+      },
+      {
+       "text": "When the commit is None, the local branch no longer exists.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when git refuses to update or delete the ref, for example because the commit does not exist"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.file_at",
+     "purpose": "Reads the contents of a file as it was in a given commit, without checking it out, returning None if it cannot be shown.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None when git cannot show the path in that commit, otherwise the text with all leading and trailing whitespace stripped, not only the final newline.",
+       "condition": "result is None or result == result.strip()"
+      }
+     ],
+     "raises": [
+      "UnicodeDecodeError: when the file is not valid UTF-8",
+      "FileNotFoundError: when git or the working directory does not exist"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.commit_files",
+     "purpose": "Creates a commit that adds or overwrites the given files on top of a parent commit, without touching the working tree, index or any branch.",
+     "needs": [
+      {
+       "text": "The file paths are relative to the repository root.",
+       "condition": "all(not PurePosixPath(path).is_absolute() for path in files)"
+      },
+      {
+       "text": "The parent and merged parents exist as commits, and git has an author and committer identity.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the full id of the new commit, which no branch is moved to.",
+       "condition": "len(result) in (40, 64) and all(c in '0123456789abcdef' for c in result)"
+      },
+      {
+       "text": "The commit holds the parent's files plus each given file, written as a regular non-executable file with a newline appended.",
+       "condition": ""
+      },
+      {
+       "text": "The commit's parents are the parent (if any) followed by the merged parents, whose files are not brought in.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when a parent cannot be read, a path is invalid or git cannot create the commit",
+      "OSError: when the temporary scratch files cannot be written"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.parents_of",
+     "purpose": "Lists the parent commit ids of a commit in order, to tell for example whether it is a root or a merge commit.",
+     "needs": [
+      {
+       "text": "The reference resolves to a commit.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result holds the full ids of the commit's parents, first parent first, and is empty for a commit with no visible parent.",
+       "condition": "all(len(parent) in (40, 64) and all(c in '0123456789abcdef' for c in parent) for parent in result)"
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when the reference cannot be resolved to a commit"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.tree_of",
+     "purpose": "Gives the tree id of a commit, which can be compared to see whether two commits have identical file contents.",
+     "needs": [
+      {
+       "text": "The reference resolves to a commit.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the full id of the tree the commit records, not of the commit itself.",
+       "condition": "len(result) in (40, 64) and all(c in '0123456789abcdef' for c in result) and result != commit"
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when the reference cannot be resolved to a tree"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "GitCommandFailed.exit_code",
+      "purpose": "Gives the process exit status that a command should end with when it fails because a git command failed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the stack's 'git command failed' exit code.",
+        "condition": "result is StackExitCode.GIT_COMMAND_FAILED"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitCommandFailed.call",
+      "purpose": "Gives the full git command line of a failed command as one string, for showing in an error message or rerunning by hand.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is 'git ' followed by the invoked arguments joined with single spaces, without shell quoting.",
+        "condition": "result == 'git ' + ' '.join(self.arguments)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitCommandFailed.suggest_correction",
+      "purpose": "Gives advice on how to fix or investigate a failed git command, pointing at remote access and credentials when the command talks to a remote.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice quotes the failed command line so it can be rerun.",
+        "condition": "self.call in result"
+       },
+       {
+        "text": "The advice says to check that the remote is reachable exactly when the subcommand is fetch, ls-remote or push.",
+        "condition": "('check that the remote is reachable' in result) == (bool(self.arguments) and self.arguments[0] in set(RemoteSubcommand))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitCommandResult.succeeded",
+      "purpose": "Tells whether a finished git command worked.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when git's exit status was zero.",
+        "condition": "result == (self.exit_status == 0)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitCommandResult.raise_if_failed",
+      "purpose": "Turns a failed git command result into an exception and passes a successful one through, so calls can be chained.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The very same result object is returned.",
+        "condition": "result is self"
+       },
+       {
+        "text": "A normal return means git exited with status zero.",
+        "condition": "self.exit_status == 0"
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when the exit status is not zero; it carries the status, git's stderr and the arguments"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ProposedPush.publishing",
+      "purpose": "Builds the description of a push that publishes a branch to the same-named branch on a remote, deciding whether it may overwrite published history (force with lease) after a restack.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The push goes to the given remote and publishes the branch under its own name.",
+        "condition": "result.remote == remote and result.refspec == f'{branch}:{branch}'"
+       },
+       {
+        "text": "Overwriting with a lease is authorised exactly when the parent was integrated by rebase or the integration replaced superseded merges.",
+        "condition": "result.with_lease == (strategy is IntegrationStrategy.REBASE or replaces_superseded_merges)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitCommandRunner.attempt",
+      "purpose": "Runs any git command in the checkout and returns its exit status, stdout and stderr without raising when git fails.",
+      "needs": [
+       {
+        "text": "The working directory exists.",
+        "condition": "self.working_directory.is_dir()"
+       },
+       {
+        "text": "The git executable is available on the PATH.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result records exactly the arguments that were given to git.",
+        "condition": "result.arguments == arguments"
+       },
+       {
+        "text": "Git's stdout and stderr are returned with leading and trailing whitespace stripped.",
+        "condition": "result.output == result.output.strip() and result.error_output == result.error_output.strip()"
+       },
+       {
+        "text": "The given environment variables are added on top of the process environment for this command only.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when git or the working directory does not exist",
+       "NotADirectoryError: when the working directory is not a directory",
+       "UnicodeDecodeError: when git's output is not valid UTF-8"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files",
+       "writes files",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.run",
+      "purpose": "Runs any git command in the checkout and returns its stdout, raising an error if git fails.",
+      "needs": [
+       {
+        "text": "The working directory exists.",
+        "condition": "self.working_directory.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is git's stdout with leading and trailing whitespace stripped, and git exited with status zero.",
+        "condition": "result == result.strip()"
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when git exits non-zero",
+       "FileNotFoundError: when git or the working directory does not exist",
+       "UnicodeDecodeError: when git's output is not valid UTF-8"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files",
+       "writes files",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.repository_state_path",
+      "purpose": "Gives the path where a per-repository scratch or state file lives, inside the git common directory shared by all worktrees of the checkout.",
+      "needs": [
+       {
+        "text": "The working directory is inside a git repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The path is absolute and ends with the given state file location.",
+        "condition": "result.is_absolute() and result.parts[-len(PurePath(location).parts):] == PurePath(location).parts"
+       },
+       {
+        "text": "The location is placed directly under the repository's git common directory, not under an individual worktree's git directory.",
+        "condition": "(result.parents[len(PurePath(location).parts) - 1] / 'HEAD').is_file()"
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when the working directory is not in a git repository"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.fetch",
+      "purpose": "Downloads the latest branches from a remote, either all of the configured ones or only those named, so the checkout knows the remote's current state.",
+      "needs": [
+       {
+        "text": "The remote is reachable and any named references exist on it.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The named references, or the remote's configured set when none is named, have been fetched from the remote.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when the remote is unknown or unreachable, or a named reference does not exist on it"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.fetch_branch",
+      "purpose": "Fetches a single branch from a remote name or URL into a chosen remote-tracking ref without touching FETCH_HEAD, reporting failure in the result instead of raising.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The fetch force-updates refs/remotes/<tracking_remote>/<branch> from that branch at the location, without writing FETCH_HEAD.",
+        "condition": "result.arguments == ('fetch', '--quiet', '--no-write-fetch-head', location, f'+refs/heads/{branch}:refs/remotes/{tracking_remote}/{branch}')"
+       },
+       {
+        "text": "A failed fetch is returned as a result with a non-zero exit status rather than raised.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when git or the working directory does not exist"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.configured_remote_url",
+      "purpose": "Looks up the URL configured for a named git remote, as written in the config and without url.insteadOf rewriting.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the configured value of remote.<name>.url, or None when it cannot be read, such as for a remote that does not exist.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when git or the working directory does not exist"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.commit_or_none",
+      "purpose": "Resolves a ref that may not exist to its object id, returning None instead of raising when it cannot be resolved.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None or a full hexadecimal object id; an annotated tag gives the tag object's id, and a full-length object id is accepted even if no such object exists.",
+        "condition": "result is None or (len(result) in (40, 64) and all(c in '0123456789abcdef' for c in result))"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when git or the working directory does not exist"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.commit_at",
+      "purpose": "Resolves a reference that must exist, such as a branch, HEAD or short hash, to its full object id.",
+      "needs": [
+       {
+        "text": "The reference is one git can resolve to a single object.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a full hexadecimal object id; an annotated tag gives the tag object's id rather than the commit it points to.",
+        "condition": "len(result) in (40, 64) and all(c in '0123456789abcdef' for c in result)"
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when git cannot resolve the reference"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.local_commit",
+      "purpose": "Gives the commit that the local branch of a given name points to, ignoring remote-tracking branches and tags, or None if there is no local branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None when there is no refs/heads/<branch>, otherwise that ref's full hexadecimal commit id.",
+        "condition": "result is None or (len(result) in (40, 64) and all(c in '0123456789abcdef' for c in result))"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when git or the working directory does not exist"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.restore_branch",
+      "purpose": "Resets a local branch ref to an earlier commit, or deletes it if it did not exist before, to roll back a change without checking anything out.",
+      "needs": [
+       {
+        "text": "A given commit exists in the repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The local branch points at the given commit.",
+        "condition": ""
+       },
+       {
+        "text": "When the commit is None, the local branch no longer exists.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when git refuses to update or delete the ref, for example because the commit does not exist"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.file_at",
+      "purpose": "Reads the contents of a file as it was in a given commit, without checking it out, returning None if it cannot be shown.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None when git cannot show the path in that commit, otherwise the text with all leading and trailing whitespace stripped, not only the final newline.",
+        "condition": "result is None or result == result.strip()"
+       }
+      ],
+      "raises": [
+       "UnicodeDecodeError: when the file is not valid UTF-8",
+       "FileNotFoundError: when git or the working directory does not exist"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.commit_files",
+      "purpose": "Creates a commit that adds or overwrites the given files on top of a parent commit, without touching the working tree, index or any branch.",
+      "needs": [
+       {
+        "text": "The file paths are relative to the repository root.",
+        "condition": "all(not PurePosixPath(path).is_absolute() for path in files)"
+       },
+       {
+        "text": "The parent and merged parents exist as commits, and git has an author and committer identity.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the full id of the new commit, which no branch is moved to.",
+        "condition": "len(result) in (40, 64) and all(c in '0123456789abcdef' for c in result)"
+       },
+       {
+        "text": "The commit holds the parent's files plus each given file, written as a regular non-executable file with a newline appended.",
+        "condition": ""
+       },
+       {
+        "text": "The commit's parents are the parent (if any) followed by the merged parents, whose files are not brought in.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when a parent cannot be read, a path is invalid or git cannot create the commit",
+       "OSError: when the temporary scratch files cannot be written"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.parents_of",
+      "purpose": "Lists the parent commit ids of a commit in order, to tell for example whether it is a root or a merge commit.",
+      "needs": [
+       {
+        "text": "The reference resolves to a commit.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result holds the full ids of the commit's parents, first parent first, and is empty for a commit with no visible parent.",
+        "condition": "all(len(parent) in (40, 64) and all(c in '0123456789abcdef' for c in parent) for parent in result)"
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when the reference cannot be resolved to a commit"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.tree_of",
+      "purpose": "Gives the tree id of a commit, which can be compared to see whether two commits have identical file contents.",
+      "needs": [
+       {
+        "text": "The reference resolves to a commit.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the full id of the tree the commit records, not of the commit itself.",
+        "condition": "len(result) in (40, 64) and all(c in '0123456789abcdef' for c in result) and result != commit"
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when the reference cannot be resolved to a tree"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 39.0
+}

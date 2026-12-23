@@ -1,0 +1,450 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 27114,
+  "duration_api_ms": 27061,
+  "total_cost_usd": 0.055521100000000004,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2856,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4381,
+   "output_tokens_details": {
+    "thinking_tokens": 2359
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2856,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4381,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2856,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2856
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PdfObjectProtocol.clone\",\"purpose\":\"Copy a PDF object into another document (the destination writer) so it can be used there.\",\"needs\":[],\"outcomes\":[{\"text\":\"If the returned copy has an indirect reference, that reference belongs to the destination document pdf_dest.\",\"condition\":\"getattr(result, 'indirect_reference', None) is None or result.indirect_reference.pdf == pdf_dest\"},{\"text\":\"Keys named in ignore_fields are left out of a copied dictionary, and force_duplicate asks for a new copy even if the object was already cloned into pdf_dest.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"PdfObjectProtocol.get_object\",\"purpose\":\"Resolve a PDF value to the actual object, following an indirect reference if it is one.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned value is never itself an indirect reference.\",\"condition\":\"type(result).__name__ != 'IndirectObject'\"},{\"text\":\"An object that is not an indirect reference returns itself.\",\"condition\":\"type(self).__name__ == 'IndirectObject' or result is self\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfObjectProtocol.hash_value\",\"purpose\":\"Get a byte-string fingerprint of a PDF object's content, for detecting identical or changed objects.\",\"needs\":[],\"outcomes\":[{\"text\":\"The bytes are derived from the object's type and content, so objects of the same type with the same content give the same value.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfObjectProtocol.write_to_stream\",\"purpose\":\"Serialize a single PDF object in PDF syntax into an output stream.\",\"needs\":[{\"text\":\"The stream is open for binary writing.\",\"condition\":\"not getattr(stream, 'closed', False)\"}],\"outcomes\":[{\"text\":\"The PDF-syntax representation of this object is written to the stream at its current position.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\",\"changes an argument\"]},{\"function\":\"PdfCommonDocProtocol.pdf_header\",\"purpose\":\"Get the PDF version header line of a document, such as %PDF-1.7.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the document's file header, beginning with %PDF- followed by the version number.\",\"condition\":\"result.startswith('%PDF-')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfCommonDocProtocol.pages\",\"purpose\":\"Get the list of all pages in a PDF document, for indexing, counting or iterating over them.\",\"needs\":[],\"outcomes\":[{\"text\":\"The sequence holds one page object per page of this document, in document order.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfCommonDocProtocol.root_object\",\"purpose\":\"Get the document catalog (the /Root dictionary) of a PDF, the entry point to its page tree and other document-wide structures.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is this document's catalog dictionary, whose /Type is /Catalog.\",\"condition\":\"result.get('/Type') == '/Catalog'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfCommonDocProtocol.get_object\",\"purpose\":\"Look up the object in a PDF document that an indirect reference (object number) points to.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the resolved object, not another indirect reference, or None.\",\"condition\":\"result is None or type(result).__name__ != 'IndirectObject'\"},{\"text\":\"A found object that records its own reference has the requested object number.\",\"condition\":\"result is None or getattr(result, 'indirect_reference', None) is None or result.indirect_reference.idnum == getattr(indirect_reference, 'idnum', indirect_reference)\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfCommonDocProtocol.strict\",\"purpose\":\"Tell whether a document is handled in strict mode, where PDF specification problems are treated as errors rather than tolerated.\",\"needs\":[],\"outcomes\":[{\"text\":\"True means strict handling is enabled for this document and False means lenient handling.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfReaderProtocol.xref\",\"purpose\":\"Get the cross-reference table of a PDF being read, which says where each object is located in the file.\",\"needs\":[],\"outcomes\":[{\"text\":\"The table is grouped first by generation number and then by object number.\",\"condition\":\"all(isinstance(generation, int) and all(isinstance(number, int) for number in table) for generation, table in result.items())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfReaderProtocol.trailer\",\"purpose\":\"Get the trailer dictionary of a PDF being read, which points to the catalog, document info and encryption settings.\",\"needs\":[],\"outcomes\":[{\"text\":\"The dictionary has a /Root entry referring to the document catalog.\",\"condition\":\"'/Root' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfWriterProtocol.write\",\"purpose\":\"Save the PDF document being built to a file path or an open binary stream.\",\"needs\":[],\"outcomes\":[{\"text\":\"When given a path, the first element of the result is True, meaning the writer opened the file itself.\",\"condition\":\"not isinstance(stream, (str, Path)) or result[0]\"},{\"text\":\"When the caller supplied an open stream, the first element is False and that same stream is returned as the second.\",\"condition\":\"result[0] or result[1] is stream\"},{\"text\":\"A file that the writer opened itself is closed on return.\",\"condition\":\"not result[0] or result[1].closed\"}],\"raises\":[\"OSError: when the target path cannot be opened or written\"],\"effects\":[\"writes files\",\"writes output\",\"changes an argument\",\"changes its object\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PdfObjectProtocol.clone",
+     "purpose": "Copy a PDF object into another document (the destination writer) so it can be used there.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "If the returned copy has an indirect reference, that reference belongs to the destination document pdf_dest.",
+       "condition": "getattr(result, 'indirect_reference', None) is None or result.indirect_reference.pdf == pdf_dest"
+      },
+      {
+       "text": "Keys named in ignore_fields are left out of a copied dictionary, and force_duplicate asks for a new copy even if the object was already cloned into pdf_dest.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PdfObjectProtocol.get_object",
+     "purpose": "Resolve a PDF value to the actual object, following an indirect reference if it is one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned value is never itself an indirect reference.",
+       "condition": "type(result).__name__ != 'IndirectObject'"
+      },
+      {
+       "text": "An object that is not an indirect reference returns itself.",
+       "condition": "type(self).__name__ == 'IndirectObject' or result is self"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfObjectProtocol.hash_value",
+     "purpose": "Get a byte-string fingerprint of a PDF object's content, for detecting identical or changed objects.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The bytes are derived from the object's type and content, so objects of the same type with the same content give the same value.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfObjectProtocol.write_to_stream",
+     "purpose": "Serialize a single PDF object in PDF syntax into an output stream.",
+     "needs": [
+      {
+       "text": "The stream is open for binary writing.",
+       "condition": "not getattr(stream, 'closed', False)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The PDF-syntax representation of this object is written to the stream at its current position.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PdfCommonDocProtocol.pdf_header",
+     "purpose": "Get the PDF version header line of a document, such as %PDF-1.7.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the document's file header, beginning with %PDF- followed by the version number.",
+       "condition": "result.startswith('%PDF-')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfCommonDocProtocol.pages",
+     "purpose": "Get the list of all pages in a PDF document, for indexing, counting or iterating over them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The sequence holds one page object per page of this document, in document order.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfCommonDocProtocol.root_object",
+     "purpose": "Get the document catalog (the /Root dictionary) of a PDF, the entry point to its page tree and other document-wide structures.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is this document's catalog dictionary, whose /Type is /Catalog.",
+       "condition": "result.get('/Type') == '/Catalog'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfCommonDocProtocol.get_object",
+     "purpose": "Look up the object in a PDF document that an indirect reference (object number) points to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the resolved object, not another indirect reference, or None.",
+       "condition": "result is None or type(result).__name__ != 'IndirectObject'"
+      },
+      {
+       "text": "A found object that records its own reference has the requested object number.",
+       "condition": "result is None or getattr(result, 'indirect_reference', None) is None or result.indirect_reference.idnum == getattr(indirect_reference, 'idnum', indirect_reference)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfCommonDocProtocol.strict",
+     "purpose": "Tell whether a document is handled in strict mode, where PDF specification problems are treated as errors rather than tolerated.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True means strict handling is enabled for this document and False means lenient handling.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfReaderProtocol.xref",
+     "purpose": "Get the cross-reference table of a PDF being read, which says where each object is located in the file.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The table is grouped first by generation number and then by object number.",
+       "condition": "all(isinstance(generation, int) and all(isinstance(number, int) for number in table) for generation, table in result.items())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfReaderProtocol.trailer",
+     "purpose": "Get the trailer dictionary of a PDF being read, which points to the catalog, document info and encryption settings.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The dictionary has a /Root entry referring to the document catalog.",
+       "condition": "'/Root' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfWriterProtocol.write",
+     "purpose": "Save the PDF document being built to a file path or an open binary stream.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When given a path, the first element of the result is True, meaning the writer opened the file itself.",
+       "condition": "not isinstance(stream, (str, Path)) or result[0]"
+      },
+      {
+       "text": "When the caller supplied an open stream, the first element is False and that same stream is returned as the second.",
+       "condition": "result[0] or result[1] is stream"
+      },
+      {
+       "text": "A file that the writer opened itself is closed on return.",
+       "condition": "not result[0] or result[1].closed"
+      }
+     ],
+     "raises": [
+      "OSError: when the target path cannot be opened or written"
+     ],
+     "effects": [
+      "writes files",
+      "writes output",
+      "changes an argument",
+      "changes its object"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PdfObjectProtocol.clone",
+      "purpose": "Copy a PDF object into another document (the destination writer) so it can be used there.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "If the returned copy has an indirect reference, that reference belongs to the destination document pdf_dest.",
+        "condition": "getattr(result, 'indirect_reference', None) is None or result.indirect_reference.pdf == pdf_dest"
+       },
+       {
+        "text": "Keys named in ignore_fields are left out of a copied dictionary, and force_duplicate asks for a new copy even if the object was already cloned into pdf_dest.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PdfObjectProtocol.get_object",
+      "purpose": "Resolve a PDF value to the actual object, following an indirect reference if it is one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned value is never itself an indirect reference.",
+        "condition": "type(result).__name__ != 'IndirectObject'"
+       },
+       {
+        "text": "An object that is not an indirect reference returns itself.",
+        "condition": "type(self).__name__ == 'IndirectObject' or result is self"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfObjectProtocol.hash_value",
+      "purpose": "Get a byte-string fingerprint of a PDF object's content, for detecting identical or changed objects.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The bytes are derived from the object's type and content, so objects of the same type with the same content give the same value.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfObjectProtocol.write_to_stream",
+      "purpose": "Serialize a single PDF object in PDF syntax into an output stream.",
+      "needs": [
+       {
+        "text": "The stream is open for binary writing.",
+        "condition": "not getattr(stream, 'closed', False)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The PDF-syntax representation of this object is written to the stream at its current position.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PdfCommonDocProtocol.pdf_header",
+      "purpose": "Get the PDF version header line of a document, such as %PDF-1.7.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the document's file header, beginning with %PDF- followed by the version number.",
+        "condition": "result.startswith('%PDF-')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfCommonDocProtocol.pages",
+      "purpose": "Get the list of all pages in a PDF document, for indexing, counting or iterating over them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The sequence holds one page object per page of this document, in document order.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfCommonDocProtocol.root_object",
+      "purpose": "Get the document catalog (the /Root dictionary) of a PDF, the entry point to its page tree and other document-wide structures.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is this document's catalog dictionary, whose /Type is /Catalog.",
+        "condition": "result.get('/Type') == '/Catalog'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfCommonDocProtocol.get_object",
+      "purpose": "Look up the object in a PDF document that an indirect reference (object number) points to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the resolved object, not another indirect reference, or None.",
+        "condition": "result is None or type(result).__name__ != 'IndirectObject'"
+       },
+       {
+        "text": "A found object that records its own reference has the requested object number.",
+        "condition": "result is None or getattr(result, 'indirect_reference', None) is None or result.indirect_reference.idnum == getattr(indirect_reference, 'idnum', indirect_reference)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfCommonDocProtocol.strict",
+      "purpose": "Tell whether a document is handled in strict mode, where PDF specification problems are treated as errors rather than tolerated.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True means strict handling is enabled for this document and False means lenient handling.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfReaderProtocol.xref",
+      "purpose": "Get the cross-reference table of a PDF being read, which says where each object is located in the file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The table is grouped first by generation number and then by object number.",
+        "condition": "all(isinstance(generation, int) and all(isinstance(number, int) for number in table) for generation, table in result.items())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfReaderProtocol.trailer",
+      "purpose": "Get the trailer dictionary of a PDF being read, which points to the catalog, document info and encryption settings.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The dictionary has a /Root entry referring to the document catalog.",
+        "condition": "'/Root' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfWriterProtocol.write",
+      "purpose": "Save the PDF document being built to a file path or an open binary stream.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When given a path, the first element of the result is True, meaning the writer opened the file itself.",
+        "condition": "not isinstance(stream, (str, Path)) or result[0]"
+       },
+       {
+        "text": "When the caller supplied an open stream, the first element is False and that same stream is returned as the second.",
+        "condition": "result[0] or result[1] is stream"
+       },
+       {
+        "text": "A file that the writer opened itself is closed on return.",
+        "condition": "not result[0] or result[1].closed"
+       }
+      ],
+      "raises": [
+       "OSError: when the target path cannot be opened or written"
+      ],
+      "effects": [
+       "writes files",
+       "writes output",
+       "changes an argument",
+       "changes its object"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 27.6
+}

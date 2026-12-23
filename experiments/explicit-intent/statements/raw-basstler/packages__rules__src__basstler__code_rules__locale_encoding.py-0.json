@@ -1,0 +1,506 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 31712,
+  "duration_api_ms": 31657,
+  "total_cost_usd": 0.0772011,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5441,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5515,
+   "output_tokens_details": {
+    "thinking_tokens": 2186
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5441,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5515,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5441,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5441
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"UTF8EncodingFix.behaviour\",\"purpose\":\"Tells how applying the UTF-8 encoding fix changes what the code does: text is read and written as UTF-8 rather than in the locale encoding.\",\"needs\":[],\"outcomes\":[{\"text\":\"The declaration says behaviour is changed, and that nothing changes where the locale encoding is already UTF-8.\",\"condition\":\"result == BehaviourDeclaration(BehaviourEffect.CHANGED, \\\"Text is read and written as UTF-8 instead of in the locale encoding; nothing changes where the locale encoding is UTF-8.\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UTF8EncodingFix.keyword\",\"purpose\":\"Gives the name of the keyword argument the fix adds to a call to set its text encoding.\",\"needs\":[],\"outcomes\":[{\"text\":\"The keyword is 'encoding'.\",\"condition\":\"result == TextKeyword.ENCODING\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UTF8EncodingFix.value\",\"purpose\":\"Gives the source code expression for UTF-8 that the fix passes as the encoding argument.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a string literal syntax node whose value is the UTF-8 encoding name.\",\"condition\":\"isinstance(result, libcst.SimpleString) and result.evaluated_value == UTF_8\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NonEncodingArgument.matcher\",\"purpose\":\"Gives a syntax pattern for any call argument other than the encoding keyword argument.\",\"needs\":[],\"outcomes\":[{\"text\":\"A positional argument matches, and an argument passed as encoding= does not.\",\"condition\":\"matchers.matches(libcst.Arg(libcst.Name('x')), result) and not matchers.matches(libcst.Arg(libcst.Name('x'), keyword=libcst.Name('encoding')), result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ConstantPositionalArgument.matcher\",\"purpose\":\"Gives a syntax pattern for a plain positional call argument whose value is a constant.\",\"needs\":[],\"outcomes\":[{\"text\":\"A positional string literal matches, while a positional ordinary variable does not.\",\"condition\":\"matchers.matches(libcst.Arg(libcst.SimpleString(\\\"'r'\\\")), result) and not matchers.matches(libcst.Arg(libcst.Name('request')), result)\"},{\"text\":\"A constant passed by keyword or unpacked with a star does not match.\",\"condition\":\"not matchers.matches(libcst.Arg(libcst.SimpleString(\\\"'r'\\\"), keyword=libcst.Name('mode')), result) and not matchers.matches(libcst.Arg(libcst.SimpleString(\\\"'r'\\\"), star='*'), result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SubprocessTextSwitch.saved_switch_name\",\"purpose\":\"Gives the key under which the subprocess pattern saves the text=True argument it captured.\",\"needs\":[],\"outcomes\":[{\"text\":\"The key is 'switch'.\",\"condition\":\"result == 'switch'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SubprocessTextSwitch.matcher\",\"purpose\":\"Gives a syntax pattern that finds subprocess calls using text=True without naming an encoding.\",\"needs\":[],\"outcomes\":[{\"text\":\"A subprocess call with text=True and no encoding is found.\",\"condition\":\"len(matchers.findall(libcst.MetadataWrapper(libcst.parse_module('import subprocess\\\\nsubprocess.run(command, text=True)\\\\n')), result)) == 1\"},{\"text\":\"A subprocess call that also names an encoding, or passes text=False, is not found.\",\"condition\":\"not matchers.findall(libcst.MetadataWrapper(libcst.parse_module(\\\"import subprocess\\\\nsubprocess.run(command, text=True, encoding='utf-8')\\\\nsubprocess.run(command, text=False)\\\\n\\\")), result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BinaryModeArgument.matcher\",\"purpose\":\"Gives a syntax pattern for a call argument that is a literal file mode containing 'b', meaning binary.\",\"needs\":[],\"outcomes\":[{\"text\":\"A literal 'rb' argument matches and a literal 'r' argument does not.\",\"condition\":\"matchers.matches(libcst.Arg(libcst.SimpleString(\\\"'rb'\\\")), result) and not matchers.matches(libcst.Arg(libcst.SimpleString(\\\"'r'\\\")), result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BinaryOpen.matcher\",\"purpose\":\"Gives a syntax pattern for open() or .open() calls that open a file in binary mode.\",\"needs\":[],\"outcomes\":[{\"text\":\"A binary mode is recognised as the second argument of open, the first argument of an .open method, or the mode keyword.\",\"condition\":\"all(matchers.matches(libcst.parse_expression(code), result) for code in (\\\"open(p, 'rb')\\\", \\\"p.open('wb')\\\", \\\"open(p, mode='ab')\\\"))\"},{\"text\":\"A text mode open is not matched, nor is open() whose file name merely contains the letter b.\",\"condition\":\"not any(matchers.matches(libcst.parse_expression(code), result) for code in (\\\"open(p, 'r')\\\", \\\"p.open()\\\", \\\"open('b.txt')\\\"))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FileOpen.matcher\",\"purpose\":\"Gives a syntax pattern for file open calls, open() or a Path-like .open(), that name no encoding.\",\"needs\":[],\"outcomes\":[{\"text\":\"open() and an .open method given only constants are matched when no encoding keyword is passed.\",\"condition\":\"all(matchers.matches(libcst.parse_expression(code), result) for code in ('open(p)', \\\"p.open('w')\\\", 'p.open()'))\"},{\"text\":\"A call naming its encoding, or an .open method handed a variable such as a request, is not matched.\",\"condition\":\"not any(matchers.matches(libcst.parse_expression(code), result) for code in (\\\"open(p, encoding='utf-8')\\\", \\\"p.open(encoding='utf-8')\\\", 'opener.open(request)'))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PathReadOrWrite.matcher\",\"purpose\":\"Gives a syntax pattern for read_text or write_text calls that pass no encoding keyword.\",\"needs\":[],\"outcomes\":[{\"text\":\"read_text and write_text calls without an encoding keyword are matched.\",\"condition\":\"all(matchers.matches(libcst.parse_expression(code), result) for code in ('p.read_text()', 'p.write_text(content)', 'read_text()'))\"},{\"text\":\"Calls that name their encoding by keyword are not matched.\",\"condition\":\"not any(matchers.matches(libcst.parse_expression(code), result) for code in (\\\"p.read_text(encoding='utf-8')\\\", \\\"p.write_text(content, encoding='utf-8')\\\"))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LocaleTextCall.matcher\",\"purpose\":\"Gives one syntax pattern for every kind of call that reads or writes text without naming its encoding: subprocess text=True, file open, and read_text or write_text.\",\"needs\":[],\"outcomes\":[{\"text\":\"All three kinds of call are found when they name no encoding.\",\"condition\":\"len(matchers.findall(libcst.MetadataWrapper(libcst.parse_module('import subprocess\\\\nsubprocess.run(command, text=True)\\\\nopen(path)\\\\npath.read_text()\\\\n')), result)) == 3\"},{\"text\":\"The same kinds of call are not found when they name an encoding.\",\"condition\":\"not matchers.findall(libcst.MetadataWrapper(libcst.parse_module(\\\"import subprocess\\\\nsubprocess.run(command, text=True, encoding='utf-8')\\\\nopen(path, encoding='utf-8')\\\\npath.read_text(encoding='utf-8')\\\\n\\\")), result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LocaleEncodingChecker.fix\",\"purpose\":\"Gives the automatic fix for locale-encoding violations, which makes the call use UTF-8.\",\"needs\":[],\"outcomes\":[{\"text\":\"The fix is a UTF-8 encoding fix.\",\"condition\":\"isinstance(result, UTF8EncodingFix)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LocaleEncodingChecker.violation_description\",\"purpose\":\"Gives the message explaining why a call relying on the locale encoding is a problem and how to correct it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message mentions the locale encoding and tells the reader to pass UTF-8 as the encoding argument.\",\"condition\":\"'locale encoding' in result and f'{TextKeyword.ENCODING}=\\\"{UTF_8}\\\"' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LocaleEncodingChecker.specifications_of_module\",\"purpose\":\"Finds every place in a parsed Python module where text is read or written without an explicit encoding, with what is needed to fix each one.\",\"needs\":[],\"outcomes\":[{\"text\":\"It lazily yields one item, with location and call node, for each call in the module that names no encoding, leaving out opens in binary mode.\",\"condition\":\"\"},{\"text\":\"For a subprocess call using text=True, the item also carries that argument so the fix can replace it with the encoding.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "UTF8EncodingFix.behaviour",
+     "purpose": "Tells how applying the UTF-8 encoding fix changes what the code does: text is read and written as UTF-8 rather than in the locale encoding.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The declaration says behaviour is changed, and that nothing changes where the locale encoding is already UTF-8.",
+       "condition": "result == BehaviourDeclaration(BehaviourEffect.CHANGED, \"Text is read and written as UTF-8 instead of in the locale encoding; nothing changes where the locale encoding is UTF-8.\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UTF8EncodingFix.keyword",
+     "purpose": "Gives the name of the keyword argument the fix adds to a call to set its text encoding.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The keyword is 'encoding'.",
+       "condition": "result == TextKeyword.ENCODING"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UTF8EncodingFix.value",
+     "purpose": "Gives the source code expression for UTF-8 that the fix passes as the encoding argument.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a string literal syntax node whose value is the UTF-8 encoding name.",
+       "condition": "isinstance(result, libcst.SimpleString) and result.evaluated_value == UTF_8"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NonEncodingArgument.matcher",
+     "purpose": "Gives a syntax pattern for any call argument other than the encoding keyword argument.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A positional argument matches, and an argument passed as encoding= does not.",
+       "condition": "matchers.matches(libcst.Arg(libcst.Name('x')), result) and not matchers.matches(libcst.Arg(libcst.Name('x'), keyword=libcst.Name('encoding')), result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ConstantPositionalArgument.matcher",
+     "purpose": "Gives a syntax pattern for a plain positional call argument whose value is a constant.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A positional string literal matches, while a positional ordinary variable does not.",
+       "condition": "matchers.matches(libcst.Arg(libcst.SimpleString(\"'r'\")), result) and not matchers.matches(libcst.Arg(libcst.Name('request')), result)"
+      },
+      {
+       "text": "A constant passed by keyword or unpacked with a star does not match.",
+       "condition": "not matchers.matches(libcst.Arg(libcst.SimpleString(\"'r'\"), keyword=libcst.Name('mode')), result) and not matchers.matches(libcst.Arg(libcst.SimpleString(\"'r'\"), star='*'), result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SubprocessTextSwitch.saved_switch_name",
+     "purpose": "Gives the key under which the subprocess pattern saves the text=True argument it captured.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The key is 'switch'.",
+       "condition": "result == 'switch'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SubprocessTextSwitch.matcher",
+     "purpose": "Gives a syntax pattern that finds subprocess calls using text=True without naming an encoding.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A subprocess call with text=True and no encoding is found.",
+       "condition": "len(matchers.findall(libcst.MetadataWrapper(libcst.parse_module('import subprocess\\nsubprocess.run(command, text=True)\\n')), result)) == 1"
+      },
+      {
+       "text": "A subprocess call that also names an encoding, or passes text=False, is not found.",
+       "condition": "not matchers.findall(libcst.MetadataWrapper(libcst.parse_module(\"import subprocess\\nsubprocess.run(command, text=True, encoding='utf-8')\\nsubprocess.run(command, text=False)\\n\")), result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BinaryModeArgument.matcher",
+     "purpose": "Gives a syntax pattern for a call argument that is a literal file mode containing 'b', meaning binary.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A literal 'rb' argument matches and a literal 'r' argument does not.",
+       "condition": "matchers.matches(libcst.Arg(libcst.SimpleString(\"'rb'\")), result) and not matchers.matches(libcst.Arg(libcst.SimpleString(\"'r'\")), result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BinaryOpen.matcher",
+     "purpose": "Gives a syntax pattern for open() or .open() calls that open a file in binary mode.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A binary mode is recognised as the second argument of open, the first argument of an .open method, or the mode keyword.",
+       "condition": "all(matchers.matches(libcst.parse_expression(code), result) for code in (\"open(p, 'rb')\", \"p.open('wb')\", \"open(p, mode='ab')\"))"
+      },
+      {
+       "text": "A text mode open is not matched, nor is open() whose file name merely contains the letter b.",
+       "condition": "not any(matchers.matches(libcst.parse_expression(code), result) for code in (\"open(p, 'r')\", \"p.open()\", \"open('b.txt')\"))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FileOpen.matcher",
+     "purpose": "Gives a syntax pattern for file open calls, open() or a Path-like .open(), that name no encoding.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "open() and an .open method given only constants are matched when no encoding keyword is passed.",
+       "condition": "all(matchers.matches(libcst.parse_expression(code), result) for code in ('open(p)', \"p.open('w')\", 'p.open()'))"
+      },
+      {
+       "text": "A call naming its encoding, or an .open method handed a variable such as a request, is not matched.",
+       "condition": "not any(matchers.matches(libcst.parse_expression(code), result) for code in (\"open(p, encoding='utf-8')\", \"p.open(encoding='utf-8')\", 'opener.open(request)'))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PathReadOrWrite.matcher",
+     "purpose": "Gives a syntax pattern for read_text or write_text calls that pass no encoding keyword.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "read_text and write_text calls without an encoding keyword are matched.",
+       "condition": "all(matchers.matches(libcst.parse_expression(code), result) for code in ('p.read_text()', 'p.write_text(content)', 'read_text()'))"
+      },
+      {
+       "text": "Calls that name their encoding by keyword are not matched.",
+       "condition": "not any(matchers.matches(libcst.parse_expression(code), result) for code in (\"p.read_text(encoding='utf-8')\", \"p.write_text(content, encoding='utf-8')\"))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LocaleTextCall.matcher",
+     "purpose": "Gives one syntax pattern for every kind of call that reads or writes text without naming its encoding: subprocess text=True, file open, and read_text or write_text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "All three kinds of call are found when they name no encoding.",
+       "condition": "len(matchers.findall(libcst.MetadataWrapper(libcst.parse_module('import subprocess\\nsubprocess.run(command, text=True)\\nopen(path)\\npath.read_text()\\n')), result)) == 3"
+      },
+      {
+       "text": "The same kinds of call are not found when they name an encoding.",
+       "condition": "not matchers.findall(libcst.MetadataWrapper(libcst.parse_module(\"import subprocess\\nsubprocess.run(command, text=True, encoding='utf-8')\\nopen(path, encoding='utf-8')\\npath.read_text(encoding='utf-8')\\n\")), result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LocaleEncodingChecker.fix",
+     "purpose": "Gives the automatic fix for locale-encoding violations, which makes the call use UTF-8.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The fix is a UTF-8 encoding fix.",
+       "condition": "isinstance(result, UTF8EncodingFix)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LocaleEncodingChecker.violation_description",
+     "purpose": "Gives the message explaining why a call relying on the locale encoding is a problem and how to correct it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message mentions the locale encoding and tells the reader to pass UTF-8 as the encoding argument.",
+       "condition": "'locale encoding' in result and f'{TextKeyword.ENCODING}=\"{UTF_8}\"' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LocaleEncodingChecker.specifications_of_module",
+     "purpose": "Finds every place in a parsed Python module where text is read or written without an explicit encoding, with what is needed to fix each one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It lazily yields one item, with location and call node, for each call in the module that names no encoding, leaving out opens in binary mode.",
+       "condition": ""
+      },
+      {
+       "text": "For a subprocess call using text=True, the item also carries that argument so the fix can replace it with the encoding.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "UTF8EncodingFix.behaviour",
+      "purpose": "Tells how applying the UTF-8 encoding fix changes what the code does: text is read and written as UTF-8 rather than in the locale encoding.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The declaration says behaviour is changed, and that nothing changes where the locale encoding is already UTF-8.",
+        "condition": "result == BehaviourDeclaration(BehaviourEffect.CHANGED, \"Text is read and written as UTF-8 instead of in the locale encoding; nothing changes where the locale encoding is UTF-8.\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UTF8EncodingFix.keyword",
+      "purpose": "Gives the name of the keyword argument the fix adds to a call to set its text encoding.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The keyword is 'encoding'.",
+        "condition": "result == TextKeyword.ENCODING"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UTF8EncodingFix.value",
+      "purpose": "Gives the source code expression for UTF-8 that the fix passes as the encoding argument.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a string literal syntax node whose value is the UTF-8 encoding name.",
+        "condition": "isinstance(result, libcst.SimpleString) and result.evaluated_value == UTF_8"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NonEncodingArgument.matcher",
+      "purpose": "Gives a syntax pattern for any call argument other than the encoding keyword argument.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A positional argument matches, and an argument passed as encoding= does not.",
+        "condition": "matchers.matches(libcst.Arg(libcst.Name('x')), result) and not matchers.matches(libcst.Arg(libcst.Name('x'), keyword=libcst.Name('encoding')), result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ConstantPositionalArgument.matcher",
+      "purpose": "Gives a syntax pattern for a plain positional call argument whose value is a constant.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A positional string literal matches, while a positional ordinary variable does not.",
+        "condition": "matchers.matches(libcst.Arg(libcst.SimpleString(\"'r'\")), result) and not matchers.matches(libcst.Arg(libcst.Name('request')), result)"
+       },
+       {
+        "text": "A constant passed by keyword or unpacked with a star does not match.",
+        "condition": "not matchers.matches(libcst.Arg(libcst.SimpleString(\"'r'\"), keyword=libcst.Name('mode')), result) and not matchers.matches(libcst.Arg(libcst.SimpleString(\"'r'\"), star='*'), result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SubprocessTextSwitch.saved_switch_name",
+      "purpose": "Gives the key under which the subprocess pattern saves the text=True argument it captured.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The key is 'switch'.",
+        "condition": "result == 'switch'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SubprocessTextSwitch.matcher",
+      "purpose": "Gives a syntax pattern that finds subprocess calls using text=True without naming an encoding.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A subprocess call with text=True and no encoding is found.",
+        "condition": "len(matchers.findall(libcst.MetadataWrapper(libcst.parse_module('import subprocess\\nsubprocess.run(command, text=True)\\n')), result)) == 1"
+       },
+       {
+        "text": "A subprocess call that also names an encoding, or passes text=False, is not found.",
+        "condition": "not matchers.findall(libcst.MetadataWrapper(libcst.parse_module(\"import subprocess\\nsubprocess.run(command, text=True, encoding='utf-8')\\nsubprocess.run(command, text=False)\\n\")), result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BinaryModeArgument.matcher",
+      "purpose": "Gives a syntax pattern for a call argument that is a literal file mode containing 'b', meaning binary.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A literal 'rb' argument matches and a literal 'r' argument does not.",
+        "condition": "matchers.matches(libcst.Arg(libcst.SimpleString(\"'rb'\")), result) and not matchers.matches(libcst.Arg(libcst.SimpleString(\"'r'\")), result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BinaryOpen.matcher",
+      "purpose": "Gives a syntax pattern for open() or .open() calls that open a file in binary mode.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A binary mode is recognised as the second argument of open, the first argument of an .open method, or the mode keyword.",
+        "condition": "all(matchers.matches(libcst.parse_expression(code), result) for code in (\"open(p, 'rb')\", \"p.open('wb')\", \"open(p, mode='ab')\"))"
+       },
+       {
+        "text": "A text mode open is not matched, nor is open() whose file name merely contains the letter b.",
+        "condition": "not any(matchers.matches(libcst.parse_expression(code), result) for code in (\"open(p, 'r')\", \"p.open()\", \"open('b.txt')\"))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FileOpen.matcher",
+      "purpose": "Gives a syntax pattern for file open calls, open() or a Path-like .open(), that name no encoding.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "open() and an .open method given only constants are matched when no encoding keyword is passed.",
+        "condition": "all(matchers.matches(libcst.parse_expression(code), result) for code in ('open(p)', \"p.open('w')\", 'p.open()'))"
+       },
+       {
+        "text": "A call naming its encoding, or an .open method handed a variable such as a request, is not matched.",
+        "condition": "not any(matchers.matches(libcst.parse_expression(code), result) for code in (\"open(p, encoding='utf-8')\", \"p.open(encoding='utf-8')\", 'opener.open(request)'))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PathReadOrWrite.matcher",
+      "purpose": "Gives a syntax pattern for read_text or write_text calls that pass no encoding keyword.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "read_text and write_text calls without an encoding keyword are matched.",
+        "condition": "all(matchers.matches(libcst.parse_expression(code), result) for code in ('p.read_text()', 'p.write_text(content)', 'read_text()'))"
+       },
+       {
+        "text": "Calls that name their encoding by keyword are not matched.",
+        "condition": "not any(matchers.matches(libcst.parse_expression(code), result) for code in (\"p.read_text(encoding='utf-8')\", \"p.write_text(content, encoding='utf-8')\"))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LocaleTextCall.matcher",
+      "purpose": "Gives one syntax pattern for every kind of call that reads or writes text without naming its encoding: subprocess text=True, file open, and read_text or write_text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "All three kinds of call are found when they name no encoding.",
+        "condition": "len(matchers.findall(libcst.MetadataWrapper(libcst.parse_module('import subprocess\\nsubprocess.run(command, text=True)\\nopen(path)\\npath.read_text()\\n')), result)) == 3"
+       },
+       {
+        "text": "The same kinds of call are not found when they name an encoding.",
+        "condition": "not matchers.findall(libcst.MetadataWrapper(libcst.parse_module(\"import subprocess\\nsubprocess.run(command, text=True, encoding='utf-8')\\nopen(path, encoding='utf-8')\\npath.read_text(encoding='utf-8')\\n\")), result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LocaleEncodingChecker.fix",
+      "purpose": "Gives the automatic fix for locale-encoding violations, which makes the call use UTF-8.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The fix is a UTF-8 encoding fix.",
+        "condition": "isinstance(result, UTF8EncodingFix)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LocaleEncodingChecker.violation_description",
+      "purpose": "Gives the message explaining why a call relying on the locale encoding is a problem and how to correct it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message mentions the locale encoding and tells the reader to pass UTF-8 as the encoding argument.",
+        "condition": "'locale encoding' in result and f'{TextKeyword.ENCODING}=\"{UTF_8}\"' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LocaleEncodingChecker.specifications_of_module",
+      "purpose": "Finds every place in a parsed Python module where text is read or written without an explicit encoding, with what is needed to fix each one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It lazily yields one item, with location and call node, for each call in the module that names no encoding, leaving out opens in binary mode.",
+        "condition": ""
+       },
+       {
+        "text": "For a subprocess call using text=True, the item also carries that argument so the fix can replace it with the encoding.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 32.2
+}

@@ -1,0 +1,314 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 25187,
+  "duration_api_ms": 25022,
+  "total_cost_usd": 0.0529191,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3343,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3926,
+   "output_tokens_details": {
+    "thinking_tokens": 1962
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3343,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3926,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3343,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3343
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"AffectedDistributions.directories\",\"purpose\":\"Maps every distribution (package) in the workspace to its folder, given relative to the workspace root.\",\"needs\":[{\"text\":\"Every package directory of the workspace lies under the workspace root.\",\"condition\":\"all(directory.is_relative_to(self.workspace.root) for directory in self.workspace.package_directories)\"},{\"text\":\"The workspace has exactly one package directory for each declared distribution.\",\"condition\":\"len(self.workspace.package_map.declarations) == len(self.workspace.package_directories)\"}],\"outcomes\":[{\"text\":\"Each declared distribution maps to the package directory at the same position, made relative to the workspace root.\",\"condition\":\"result == {declaration.distribution: directory.relative_to(self.workspace.root) for declaration, directory in zip(self.workspace.package_map.declarations, self.workspace.package_directories)}\"}],\"raises\":[\"ValueError: when a package directory is not under the workspace root, or the numbers of declarations and package directories differ\"],\"effects\":[]},{\"function\":\"AffectedDistributions.of_changed_files\",\"purpose\":\"Lists the package folders whose tests need to run for a set of changed files, for selective testing of a pull request.\",\"needs\":[{\"text\":\"The changed file paths are relative to the workspace root.\",\"condition\":\"iter(paths) is paths or all(not path.is_absolute() for path in paths)\"}],\"outcomes\":[{\"text\":\"The result holds the directory of every distribution affected by at least one of the paths, without duplicates, in the order of the directories mapping. This can only be checked afterwards when the paths can be iterated again.\",\"condition\":\"iter(paths) is paths or result == [directory for distribution, directory in self.directories.items() if any(distribution in self.of_changed_file(path) for path in paths)]\"}],\"raises\":[\"ValueError: when the workspace's package directories cannot be matched to its declarations or are not under its root\"],\"effects\":[]},{\"function\":\"AffectedDistributions.of_changed_file\",\"purpose\":\"Tells which distributions (packages) could have their tests pass or fail because one particular file changed, including downstream dependents.\",\"needs\":[{\"text\":\"The path is relative to the workspace root.\",\"condition\":\"not path.is_absolute()\"}],\"outcomes\":[{\"text\":\"A file under its owning distribution's tests folder affects only that distribution.\",\"condition\":\"all(result == {distribution} for distribution, directory in [next(((d, p) for d, p in self.directories.items() if path.is_relative_to(p.as_posix())), (None, None))] if distribution is not None and path.is_relative_to((directory / WorkspaceLocation.TESTS.as_posix()).as_posix()))\"},{\"text\":\"Any other file inside a distribution, Markdown included, affects that distribution and everything that depends on it directly or indirectly.\",\"condition\":\"all(result == {distribution, *self.dependents_of(distribution)} for distribution, directory in [next(((d, p) for d, p in self.directories.items() if path.is_relative_to(p.as_posix())), (None, None))] if distribution is not None and not path.is_relative_to((directory / WorkspaceLocation.TESTS.as_posix()).as_posix()))\"},{\"text\":\"A file outside every distribution affects none if it is Markdown and not among the shared test helpers, and otherwise affects all distributions.\",\"condition\":\"any(path.is_relative_to(directory.as_posix()) for directory in self.directories.values()) or result == (set() if path.suffix == ProseSuffix.MARKDOWN and not path.is_relative_to(WorkspaceLocation.TEST_SUPPORT.as_posix()) else set(self.directories))\"}],\"raises\":[\"ValueError: when the workspace's package directories cannot be matched to its declarations or are not under its root\"],\"effects\":[]},{\"function\":\"AffectedDistributions.dependents_of\",\"purpose\":\"Finds all distributions that depend on a given one, directly or transitively (its reverse dependencies).\",\"needs\":[{\"text\":\"The very distribution object passed in is a node of the workspace's dependency graph; an equal copy is not enough.\",\"condition\":\"any(node is distribution for node in self.workspace.package_map.dependency_graph.nodes())\"}],\"outcomes\":[{\"text\":\"The result is exactly the distributions that have a dependency edge to the given one or to another member of the result, so it covers direct and indirect dependents.\",\"condition\":\"result == {self.workspace.package_map.dependency_graph[source] for source, target in self.workspace.package_map.dependency_graph.edge_list() if self.workspace.package_map.dependency_graph[target] is distribution or self.workspace.package_map.dependency_graph[target] in result}\"},{\"text\":\"The given distribution is not counted among its own dependents.\",\"condition\":\"distribution not in result\"}],\"raises\":[\"StopIteration: when the distribution object is not in the dependency graph\"],\"effects\":[]},{\"function\":\"print_affected_directories\",\"purpose\":\"Command-line entry point that reads changed file names from standard input and prints the package folders whose tests should run.\",\"needs\":[{\"text\":\"The root is the workspace's root directory.\",\"condition\":\"root.is_dir()\"},{\"text\":\"Standard input gives one file path per line, relative to that root.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"One line is logged with the directory of each distribution affected by the non-blank input lines, each with a trailing slash and separated by spaces; the line is empty if none is affected.\",\"condition\":\"\"},{\"text\":\"The function returns nothing.\",\"condition\":\"result is None\"}],\"raises\":[\"ValueError: when the workspace's package directories cannot be matched to its declarations or are not under its root\"],\"effects\":[\"reads files\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "AffectedDistributions.directories",
+     "purpose": "Maps every distribution (package) in the workspace to its folder, given relative to the workspace root.",
+     "needs": [
+      {
+       "text": "Every package directory of the workspace lies under the workspace root.",
+       "condition": "all(directory.is_relative_to(self.workspace.root) for directory in self.workspace.package_directories)"
+      },
+      {
+       "text": "The workspace has exactly one package directory for each declared distribution.",
+       "condition": "len(self.workspace.package_map.declarations) == len(self.workspace.package_directories)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Each declared distribution maps to the package directory at the same position, made relative to the workspace root.",
+       "condition": "result == {declaration.distribution: directory.relative_to(self.workspace.root) for declaration, directory in zip(self.workspace.package_map.declarations, self.workspace.package_directories)}"
+      }
+     ],
+     "raises": [
+      "ValueError: when a package directory is not under the workspace root, or the numbers of declarations and package directories differ"
+     ],
+     "effects": []
+    },
+    {
+     "function": "AffectedDistributions.of_changed_files",
+     "purpose": "Lists the package folders whose tests need to run for a set of changed files, for selective testing of a pull request.",
+     "needs": [
+      {
+       "text": "The changed file paths are relative to the workspace root.",
+       "condition": "iter(paths) is paths or all(not path.is_absolute() for path in paths)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result holds the directory of every distribution affected by at least one of the paths, without duplicates, in the order of the directories mapping. This can only be checked afterwards when the paths can be iterated again.",
+       "condition": "iter(paths) is paths or result == [directory for distribution, directory in self.directories.items() if any(distribution in self.of_changed_file(path) for path in paths)]"
+      }
+     ],
+     "raises": [
+      "ValueError: when the workspace's package directories cannot be matched to its declarations or are not under its root"
+     ],
+     "effects": []
+    },
+    {
+     "function": "AffectedDistributions.of_changed_file",
+     "purpose": "Tells which distributions (packages) could have their tests pass or fail because one particular file changed, including downstream dependents.",
+     "needs": [
+      {
+       "text": "The path is relative to the workspace root.",
+       "condition": "not path.is_absolute()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A file under its owning distribution's tests folder affects only that distribution.",
+       "condition": "all(result == {distribution} for distribution, directory in [next(((d, p) for d, p in self.directories.items() if path.is_relative_to(p.as_posix())), (None, None))] if distribution is not None and path.is_relative_to((directory / WorkspaceLocation.TESTS.as_posix()).as_posix()))"
+      },
+      {
+       "text": "Any other file inside a distribution, Markdown included, affects that distribution and everything that depends on it directly or indirectly.",
+       "condition": "all(result == {distribution, *self.dependents_of(distribution)} for distribution, directory in [next(((d, p) for d, p in self.directories.items() if path.is_relative_to(p.as_posix())), (None, None))] if distribution is not None and not path.is_relative_to((directory / WorkspaceLocation.TESTS.as_posix()).as_posix()))"
+      },
+      {
+       "text": "A file outside every distribution affects none if it is Markdown and not among the shared test helpers, and otherwise affects all distributions.",
+       "condition": "any(path.is_relative_to(directory.as_posix()) for directory in self.directories.values()) or result == (set() if path.suffix == ProseSuffix.MARKDOWN and not path.is_relative_to(WorkspaceLocation.TEST_SUPPORT.as_posix()) else set(self.directories))"
+      }
+     ],
+     "raises": [
+      "ValueError: when the workspace's package directories cannot be matched to its declarations or are not under its root"
+     ],
+     "effects": []
+    },
+    {
+     "function": "AffectedDistributions.dependents_of",
+     "purpose": "Finds all distributions that depend on a given one, directly or transitively (its reverse dependencies).",
+     "needs": [
+      {
+       "text": "The very distribution object passed in is a node of the workspace's dependency graph; an equal copy is not enough.",
+       "condition": "any(node is distribution for node in self.workspace.package_map.dependency_graph.nodes())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is exactly the distributions that have a dependency edge to the given one or to another member of the result, so it covers direct and indirect dependents.",
+       "condition": "result == {self.workspace.package_map.dependency_graph[source] for source, target in self.workspace.package_map.dependency_graph.edge_list() if self.workspace.package_map.dependency_graph[target] is distribution or self.workspace.package_map.dependency_graph[target] in result}"
+      },
+      {
+       "text": "The given distribution is not counted among its own dependents.",
+       "condition": "distribution not in result"
+      }
+     ],
+     "raises": [
+      "StopIteration: when the distribution object is not in the dependency graph"
+     ],
+     "effects": []
+    },
+    {
+     "function": "print_affected_directories",
+     "purpose": "Command-line entry point that reads changed file names from standard input and prints the package folders whose tests should run.",
+     "needs": [
+      {
+       "text": "The root is the workspace's root directory.",
+       "condition": "root.is_dir()"
+      },
+      {
+       "text": "Standard input gives one file path per line, relative to that root.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "One line is logged with the directory of each distribution affected by the non-blank input lines, each with a trailing slash and separated by spaces; the line is empty if none is affected.",
+       "condition": ""
+      },
+      {
+       "text": "The function returns nothing.",
+       "condition": "result is None"
+      }
+     ],
+     "raises": [
+      "ValueError: when the workspace's package directories cannot be matched to its declarations or are not under its root"
+     ],
+     "effects": [
+      "reads files",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "AffectedDistributions.directories",
+      "purpose": "Maps every distribution (package) in the workspace to its folder, given relative to the workspace root.",
+      "needs": [
+       {
+        "text": "Every package directory of the workspace lies under the workspace root.",
+        "condition": "all(directory.is_relative_to(self.workspace.root) for directory in self.workspace.package_directories)"
+       },
+       {
+        "text": "The workspace has exactly one package directory for each declared distribution.",
+        "condition": "len(self.workspace.package_map.declarations) == len(self.workspace.package_directories)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Each declared distribution maps to the package directory at the same position, made relative to the workspace root.",
+        "condition": "result == {declaration.distribution: directory.relative_to(self.workspace.root) for declaration, directory in zip(self.workspace.package_map.declarations, self.workspace.package_directories)}"
+       }
+      ],
+      "raises": [
+       "ValueError: when a package directory is not under the workspace root, or the numbers of declarations and package directories differ"
+      ],
+      "effects": []
+     },
+     {
+      "function": "AffectedDistributions.of_changed_files",
+      "purpose": "Lists the package folders whose tests need to run for a set of changed files, for selective testing of a pull request.",
+      "needs": [
+       {
+        "text": "The changed file paths are relative to the workspace root.",
+        "condition": "iter(paths) is paths or all(not path.is_absolute() for path in paths)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result holds the directory of every distribution affected by at least one of the paths, without duplicates, in the order of the directories mapping. This can only be checked afterwards when the paths can be iterated again.",
+        "condition": "iter(paths) is paths or result == [directory for distribution, directory in self.directories.items() if any(distribution in self.of_changed_file(path) for path in paths)]"
+       }
+      ],
+      "raises": [
+       "ValueError: when the workspace's package directories cannot be matched to its declarations or are not under its root"
+      ],
+      "effects": []
+     },
+     {
+      "function": "AffectedDistributions.of_changed_file",
+      "purpose": "Tells which distributions (packages) could have their tests pass or fail because one particular file changed, including downstream dependents.",
+      "needs": [
+       {
+        "text": "The path is relative to the workspace root.",
+        "condition": "not path.is_absolute()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A file under its owning distribution's tests folder affects only that distribution.",
+        "condition": "all(result == {distribution} for distribution, directory in [next(((d, p) for d, p in self.directories.items() if path.is_relative_to(p.as_posix())), (None, None))] if distribution is not None and path.is_relative_to((directory / WorkspaceLocation.TESTS.as_posix()).as_posix()))"
+       },
+       {
+        "text": "Any other file inside a distribution, Markdown included, affects that distribution and everything that depends on it directly or indirectly.",
+        "condition": "all(result == {distribution, *self.dependents_of(distribution)} for distribution, directory in [next(((d, p) for d, p in self.directories.items() if path.is_relative_to(p.as_posix())), (None, None))] if distribution is not None and not path.is_relative_to((directory / WorkspaceLocation.TESTS.as_posix()).as_posix()))"
+       },
+       {
+        "text": "A file outside every distribution affects none if it is Markdown and not among the shared test helpers, and otherwise affects all distributions.",
+        "condition": "any(path.is_relative_to(directory.as_posix()) for directory in self.directories.values()) or result == (set() if path.suffix == ProseSuffix.MARKDOWN and not path.is_relative_to(WorkspaceLocation.TEST_SUPPORT.as_posix()) else set(self.directories))"
+       }
+      ],
+      "raises": [
+       "ValueError: when the workspace's package directories cannot be matched to its declarations or are not under its root"
+      ],
+      "effects": []
+     },
+     {
+      "function": "AffectedDistributions.dependents_of",
+      "purpose": "Finds all distributions that depend on a given one, directly or transitively (its reverse dependencies).",
+      "needs": [
+       {
+        "text": "The very distribution object passed in is a node of the workspace's dependency graph; an equal copy is not enough.",
+        "condition": "any(node is distribution for node in self.workspace.package_map.dependency_graph.nodes())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is exactly the distributions that have a dependency edge to the given one or to another member of the result, so it covers direct and indirect dependents.",
+        "condition": "result == {self.workspace.package_map.dependency_graph[source] for source, target in self.workspace.package_map.dependency_graph.edge_list() if self.workspace.package_map.dependency_graph[target] is distribution or self.workspace.package_map.dependency_graph[target] in result}"
+       },
+       {
+        "text": "The given distribution is not counted among its own dependents.",
+        "condition": "distribution not in result"
+       }
+      ],
+      "raises": [
+       "StopIteration: when the distribution object is not in the dependency graph"
+      ],
+      "effects": []
+     },
+     {
+      "function": "print_affected_directories",
+      "purpose": "Command-line entry point that reads changed file names from standard input and prints the package folders whose tests should run.",
+      "needs": [
+       {
+        "text": "The root is the workspace's root directory.",
+        "condition": "root.is_dir()"
+       },
+       {
+        "text": "Standard input gives one file path per line, relative to that root.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "One line is logged with the directory of each distribution affected by the non-blank input lines, each with a trailing slash and separated by spaces; the line is empty if none is affected.",
+        "condition": ""
+       },
+       {
+        "text": "The function returns nothing.",
+        "condition": "result is None"
+       }
+      ],
+      "raises": [
+       "ValueError: when the workspace's package directories cannot be matched to its declarations or are not under its root"
+      ],
+      "effects": [
+       "reads files",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 26.1
+}

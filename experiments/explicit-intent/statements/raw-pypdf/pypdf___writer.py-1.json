@@ -1,0 +1,940 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 69617,
+  "duration_api_ms": 69572,
+  "total_cost_usd": 0.16557909999999998,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 12308,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 11606,
+   "output_tokens_details": {
+    "thinking_tokens": 5846
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 12308,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 11606,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 12308,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 12308
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PdfWriter.generate_file_identifiers\",\"purpose\":\"Sets the PDF's file ID pair (the trailer /ID) used to recognise this file and its versions, keeping an existing first ID and computing a fresh second one.\",\"needs\":[],\"outcomes\":[{\"text\":\"The writer's file ID is an array of exactly two identifiers.\",\"condition\":\"isinstance(self._ID, ArrayObject) and len(self._ID) == 2\"},{\"text\":\"The second identifier is computed from the current document content (checkable while no encryption is set).\",\"condition\":\"self._encryption is not None or self._ID[1] == self._compute_document_identifier()\"},{\"text\":\"A previously existing first identifier is kept; if there was none, both identifiers are the same newly computed value.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.encrypt\",\"purpose\":\"Password-protects the PDF to be written, with a user password, an owner password, permission flags and a chosen RC4 or AES algorithm.\",\"needs\":[{\"text\":\"The algorithm, if given, names a supported encryption algorithm (hyphens allowed).\",\"condition\":\"algorithm is None or hasattr(EncryptAlgorithm, algorithm.replace('-', '_'))\"}],\"outcomes\":[{\"text\":\"The writer holds an encryption handler, and its encryption dictionary is stored among the document objects, replacing any from an earlier call.\",\"condition\":\"self._encryption is not None and self._objects[self._encrypt_entry.indirect_reference.idnum - 1] is self._encrypt_entry\"},{\"text\":\"Without an explicit algorithm, the key length is 128 bits if use_128bit is true and 40 bits otherwise.\",\"condition\":\"algorithm is not None or self._encrypt_entry['/Length'] == (128 if use_128bit else 40)\"},{\"text\":\"With an explicit algorithm, the encryption dictionary's version, revision and key length are that algorithm's, and use_128bit is ignored.\",\"condition\":\"algorithm is None or (self._encrypt_entry['/V'], self._encrypt_entry['/R'], self._encrypt_entry['/Length']) == tuple(getattr(EncryptAlgorithm, algorithm.replace('-', '_')))\"}],\"raises\":[\"ValueError: when the algorithm name is not supported\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.write_stream\",\"purpose\":\"Serialises the PDF into an already open binary stream, either as a complete file or, in incremental mode, as the original file followed by the changes.\",\"needs\":[{\"text\":\"The stream is writable in binary mode (a non-binary mode only triggers a warning, but output may be wrong).\",\"condition\":\"not hasattr(stream, 'mode') or 'b' in stream.mode\"}],\"outcomes\":[{\"text\":\"In non-incremental mode a complete PDF is written, starting with the writer's PDF header and ending with the %%EOF marker.\",\"condition\":\"self.incremental or not isinstance(stream, BytesIO) or (self.pdf_header.encode() + b'\\\\n' in stream.getvalue() and stream.getvalue()[:stream.tell()].endswith(b'%%EOF\\\\n'))\"},{\"text\":\"In incremental mode the original file's bytes are copied unchanged into the output, followed by new or modified objects only if there are any.\",\"condition\":\"not self.incremental or not isinstance(stream, BytesIO) or not isinstance(self._reader.stream, BytesIO) or self._reader.stream.getvalue() in stream.getvalue()\"}],\"raises\":[],\"effects\":[\"writes output\",\"writes files\",\"changes its object\",\"changes an argument\"]},{\"function\":\"PdfWriter.write\",\"purpose\":\"Saves the PDF to a file path or to a file-like object.\",\"needs\":[{\"text\":\"The destination is not an empty string.\",\"condition\":\"stream != ''\"}],\"outcomes\":[{\"text\":\"For a path (str or Path), the function opens the file itself, writes it and closes it, returning True as the first item.\",\"condition\":\"not result[0] or (isinstance(result[1], FileIO) and result[1].closed)\"},{\"text\":\"The second item returned is the stream written to; a caller-supplied stream is flushed and left open, with False as the first item.\",\"condition\":\"result[1] is stream\"}],\"raises\":[\"ValueError: when the destination is an empty string\",\"OSError: when the file cannot be opened or written\"],\"effects\":[\"writes files\",\"writes output\",\"changes its object\",\"changes an argument\"]},{\"function\":\"PdfWriter.list_objects_in_increment\",\"purpose\":\"Lists references to the objects that are new or modified compared with the original document, i.e. what an incremental save would write.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every returned reference points to an object that was added after loading or whose hash differs from the original.\",\"condition\":\"all(r.idnum > len(self._original_hash) or self._objects[r.idnum - 1].hash_bin() != self._original_hash[r.idnum - 1] for r in result)\"},{\"text\":\"All new or modified objects are listed; deleted objects are not.\",\"condition\":\"len(result) == sum(1 for i, o in enumerate(self._objects) if o is not None and (i >= len(self._original_hash) or o.hash_bin() != self._original_hash[i]))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfWriter.metadata\",\"purpose\":\"Reads, replaces or removes the PDF's document information (title, author and other /Info entries).\",\"needs\":[],\"outcomes\":[{\"text\":\"Reading gives None exactly when the writer has no document information dictionary.\",\"condition\":\"'value' in locals() or (result is None) == (self._info is None)\"},{\"text\":\"Assigning None removes the /Info dictionary; assigning a dictionary leaves one present.\",\"condition\":\"'value' not in locals() or (self._info is None) == (value is None)\"},{\"text\":\"Assigning a dictionary replaces the old entries, so only the assigned keys remain.\",\"condition\":\"'value' not in locals() or value is None or value is self._info or set(self._info.keys()) == set(value.keys())\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.add_metadata\",\"purpose\":\"Adds or updates custom document information fields (such as /Title or /Author) while keeping the other existing fields.\",\"needs\":[{\"text\":\"Every key is a PDF name starting with a slash.\",\"condition\":\"all(str(k).startswith('/') for k in infos.keys())\"}],\"outcomes\":[{\"text\":\"Each given key is in the document information with the string form of its value (indirect values are resolved first).\",\"condition\":\"all(self._info[NameObject(k)] == create_string_object(str(v.get_object() if isinstance(v, PdfObject) else v)) for k, v in infos.items())\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.compress_identical_objects\",\"purpose\":\"Shrinks the PDF by merging duplicate objects so they are shared and by dropping unreferenced objects.\",\"needs\":[],\"outcomes\":[{\"text\":\"When remove_identicals is true, every duplicate of an object with the same hash is removed from the object list and references are redirected to the first one.\",\"condition\":\"not remove_identicals or all(self._objects[d.idnum - 1] is None for first, dups in self._idnum_hash.values() for d in dups)\"},{\"text\":\"The document catalog is never removed as an orphan.\",\"condition\":\"self._objects[self.root_object.indirect_reference.idnum - 1] is not None\"},{\"text\":\"Objects that no other object references (apart from the catalog, document info and file ID) are removed, even if remove_orphans is false because that flag is ignored.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.compress_identical_objects.<locals>.replace_in_obj\",\"purpose\":\"Rewrites indirect references inside a PDF dictionary or array, including nested direct containers, according to an old-to-new reference mapping.\",\"needs\":[{\"text\":\"No replacement reference is itself a key of the mapping.\",\"condition\":\"all(v not in crossref for v in crossref.values())\"}],\"outcomes\":[{\"text\":\"No direct entry of the dictionary or array still holds a reference that the mapping says to replace.\",\"condition\":\"not isinstance(obj, (DictionaryObject, ArrayObject)) or all(v not in crossref for v in (obj.values() if isinstance(obj, DictionaryObject) else obj) if isinstance(v, IndirectObject))\"},{\"text\":\"Every object referenced from the container is marked as not an orphan in the enclosing function's list.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"PdfWriter.get_reference\",\"purpose\":\"Finds the indirect reference (object number) of an object already stored in the writer.\",\"needs\":[{\"text\":\"The object, or one equal to it, is among the writer's objects.\",\"condition\":\"obj in self._objects\"}],\"outcomes\":[{\"text\":\"The reference's number is the 1-based position of the first stored object equal to obj, with generation 0.\",\"condition\":\"result.idnum == self._objects.index(obj) + 1 and result.generation == 0\"},{\"text\":\"Resolving the reference gives an object equal to obj.\",\"condition\":\"result.get_object() == obj\"}],\"raises\":[\"ValueError: when the object is not stored in the writer\"],\"effects\":[]},{\"function\":\"PdfWriter.get_outline_root\",\"purpose\":\"Gets the root of the bookmarks (outline) tree, creating an empty one if the document has none.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned tree object is the one the document catalog's /Outlines entry points to.\",\"condition\":\"isinstance(result, TreeObject) and self._root_object[CO.OUTLINES] is result\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.get_threads_root\",\"purpose\":\"Gets the document's list of article threads, adding an empty /Threads array to the catalog if there is none.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned array is the catalog's /Threads entry itself, so changes to it change the document.\",\"condition\":\"self._root_object[CO.THREADS] is result\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.threads\",\"purpose\":\"Property giving the document's article threads as an array, which is created empty if missing.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned array is the catalog's /Threads entry itself.\",\"condition\":\"self._root_object[CO.THREADS] is result\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.add_outline_item_destination\",\"purpose\":\"Inserts an existing destination or tree object (or a bookmark for a given page) into the bookmarks tree, under a parent and optionally before a sibling.\",\"needs\":[],\"outcomes\":[{\"text\":\"For a non-page argument, that object itself is added as a child of the given parent (or the outline root) and its reference is returned, with its open state set from is_open and a /Count entry.\",\"condition\":\"isinstance(page_destination, PageObject) or (result.get_object() is page_destination and page_destination['/Parent'] == parent.get_object() and page_destination['/%is_open%'] == BooleanObject(is_open) and '/Count' in page_destination)\"},{\"text\":\"For a page, a new fit-page bookmark titled 'page #N' is added at the outline root, ignoring parent, before and is_open.\",\"condition\":\"not isinstance(page_destination, PageObject) or result.get_object()['/Title'] == f'page #{page_destination.page_number}'\"}],\"raises\":[],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"PdfWriter.add_outline_item_dict\",\"purpose\":\"Adds a bookmark built from a dictionary of outline entries to the bookmarks tree.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned reference is to a new tree object containing all the dictionary's keys.\",\"condition\":\"isinstance(result.get_object(), TreeObject) and result.get_object() is not outline_item and all(k in result.get_object() for k in outline_item.keys())\"},{\"text\":\"The new item's open state is set from is_open.\",\"condition\":\"result.get_object()['/%is_open%'] == BooleanObject(is_open)\"}],\"raises\":[],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"PdfWriter.add_outline_item\",\"purpose\":\"Adds a bookmark with a title that jumps to a page, optionally nested under a parent and styled with colour, bold or italic.\",\"needs\":[{\"text\":\"The page is given as a page number, a page object, an indirect reference or None.\",\"condition\":\"page_number is None or isinstance(page_number, (int, PageObject, IndirectObject))\"}],\"outcomes\":[{\"text\":\"The returned bookmark has the given title and the open state from is_open.\",\"condition\":\"result.get_object()['/Title'] == title and result.get_object()['/%is_open%'] == BooleanObject(is_open)\"},{\"text\":\"For an in-range page number, the bookmark's go-to action targets that page.\",\"condition\":\"not isinstance(page_number, int) or not 0 <= page_number < len(self.pages) or result.get_object()['/A']['/D'][0] == self.pages[page_number].indirect_reference\"},{\"text\":\"Without a page number the bookmark has no action; otherwise it has a /GoTo action.\",\"condition\":\"('/A' not in result.get_object()) if page_number is None else result.get_object()['/A']['/S'] == '/GoTo'\"}],\"raises\":[],\"effects\":[\"changes its object\",\"changes an argument\",\"writes output\"]},{\"function\":\"PdfWriter.add_outline\",\"purpose\":\"Unimplemented placeholder that always fails; use add_outline_item to add bookmarks.\",\"needs\":[],\"outcomes\":[],\"raises\":[\"NotImplementedError: always\"],\"effects\":[]},{\"function\":\"PdfWriter.add_named_destination_array\",\"purpose\":\"Registers a destination under a name in the document's named-destinations list.\",\"needs\":[{\"text\":\"The title is a PDF text string object.\",\"condition\":\"isinstance(title, TextStringObject)\"}],\"outcomes\":[{\"text\":\"The named-destinations array holds the title immediately followed by the destination.\",\"condition\":\"any(self.get_named_dest_root()[i] == title and self.get_named_dest_root()[i + 1] == destination for i in range(0, len(self.get_named_dest_root()) - 1, 2))\"},{\"text\":\"The pair is inserted before the first existing name that sorts after the title, or appended at the end, so a sorted list stays sorted.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.add_named_destination_object\",\"purpose\":\"Adds a Destination object to the PDF as a named destination under its own title.\",\"needs\":[{\"text\":\"The argument is a destination with a destination array and a /Title.\",\"condition\":\"hasattr(page_destination, 'dest_array') and '/Title' in page_destination\"}],\"outcomes\":[{\"text\":\"The returned reference is to the stored destination array of the argument.\",\"condition\":\"result.get_object() == page_destination.dest_array\"},{\"text\":\"The destination's title is listed in the named destinations, immediately followed by the returned reference.\",\"condition\":\"any(self.get_named_dest_root()[i] == page_destination['/Title'] and self.get_named_dest_root()[i + 1] == result for i in range(0, len(self.get_named_dest_root()) - 1, 2))\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.add_named_destination\",\"purpose\":\"Creates a named destination (link target) with the given name pointing at a page given by number.\",\"needs\":[{\"text\":\"The page number is a valid index into the top-level /Kids of the page tree.\",\"condition\":\"-len(self.get_object(self._pages)[PagesAttributes.KIDS]) <= page_number < len(self.get_object(self._pages)[PagesAttributes.KIDS])\"}],\"outcomes\":[{\"text\":\"The returned reference is to a /GoTo action targeting that page with a fit-width (/FitH) view at height 826.\",\"condition\":\"result.get_object()['/S'] == '/GoTo' and list(result.get_object()['/D']) == [self.get_object(self._pages)[PagesAttributes.KIDS][page_number], TypFitArguments.FIT_H, 826]\"},{\"text\":\"The title is listed in the named destinations, immediately followed by the returned reference.\",\"condition\":\"any(self.get_named_dest_root()[i] == str(title) and self.get_named_dest_root()[i + 1] == result for i in range(0, len(self.get_named_dest_root()) - 1, 2))\"}],\"raises\":[\"IndexError: when the page number is out of range\"],\"effects\":[\"changes its object\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PdfWriter.generate_file_identifiers",
+     "purpose": "Sets the PDF's file ID pair (the trailer /ID) used to recognise this file and its versions, keeping an existing first ID and computing a fresh second one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The writer's file ID is an array of exactly two identifiers.",
+       "condition": "isinstance(self._ID, ArrayObject) and len(self._ID) == 2"
+      },
+      {
+       "text": "The second identifier is computed from the current document content (checkable while no encryption is set).",
+       "condition": "self._encryption is not None or self._ID[1] == self._compute_document_identifier()"
+      },
+      {
+       "text": "A previously existing first identifier is kept; if there was none, both identifiers are the same newly computed value.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.encrypt",
+     "purpose": "Password-protects the PDF to be written, with a user password, an owner password, permission flags and a chosen RC4 or AES algorithm.",
+     "needs": [
+      {
+       "text": "The algorithm, if given, names a supported encryption algorithm (hyphens allowed).",
+       "condition": "algorithm is None or hasattr(EncryptAlgorithm, algorithm.replace('-', '_'))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The writer holds an encryption handler, and its encryption dictionary is stored among the document objects, replacing any from an earlier call.",
+       "condition": "self._encryption is not None and self._objects[self._encrypt_entry.indirect_reference.idnum - 1] is self._encrypt_entry"
+      },
+      {
+       "text": "Without an explicit algorithm, the key length is 128 bits if use_128bit is true and 40 bits otherwise.",
+       "condition": "algorithm is not None or self._encrypt_entry['/Length'] == (128 if use_128bit else 40)"
+      },
+      {
+       "text": "With an explicit algorithm, the encryption dictionary's version, revision and key length are that algorithm's, and use_128bit is ignored.",
+       "condition": "algorithm is None or (self._encrypt_entry['/V'], self._encrypt_entry['/R'], self._encrypt_entry['/Length']) == tuple(getattr(EncryptAlgorithm, algorithm.replace('-', '_')))"
+      }
+     ],
+     "raises": [
+      "ValueError: when the algorithm name is not supported"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.write_stream",
+     "purpose": "Serialises the PDF into an already open binary stream, either as a complete file or, in incremental mode, as the original file followed by the changes.",
+     "needs": [
+      {
+       "text": "The stream is writable in binary mode (a non-binary mode only triggers a warning, but output may be wrong).",
+       "condition": "not hasattr(stream, 'mode') or 'b' in stream.mode"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "In non-incremental mode a complete PDF is written, starting with the writer's PDF header and ending with the %%EOF marker.",
+       "condition": "self.incremental or not isinstance(stream, BytesIO) or (self.pdf_header.encode() + b'\\n' in stream.getvalue() and stream.getvalue()[:stream.tell()].endswith(b'%%EOF\\n'))"
+      },
+      {
+       "text": "In incremental mode the original file's bytes are copied unchanged into the output, followed by new or modified objects only if there are any.",
+       "condition": "not self.incremental or not isinstance(stream, BytesIO) or not isinstance(self._reader.stream, BytesIO) or self._reader.stream.getvalue() in stream.getvalue()"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output",
+      "writes files",
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PdfWriter.write",
+     "purpose": "Saves the PDF to a file path or to a file-like object.",
+     "needs": [
+      {
+       "text": "The destination is not an empty string.",
+       "condition": "stream != ''"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "For a path (str or Path), the function opens the file itself, writes it and closes it, returning True as the first item.",
+       "condition": "not result[0] or (isinstance(result[1], FileIO) and result[1].closed)"
+      },
+      {
+       "text": "The second item returned is the stream written to; a caller-supplied stream is flushed and left open, with False as the first item.",
+       "condition": "result[1] is stream"
+      }
+     ],
+     "raises": [
+      "ValueError: when the destination is an empty string",
+      "OSError: when the file cannot be opened or written"
+     ],
+     "effects": [
+      "writes files",
+      "writes output",
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PdfWriter.list_objects_in_increment",
+     "purpose": "Lists references to the objects that are new or modified compared with the original document, i.e. what an incremental save would write.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every returned reference points to an object that was added after loading or whose hash differs from the original.",
+       "condition": "all(r.idnum > len(self._original_hash) or self._objects[r.idnum - 1].hash_bin() != self._original_hash[r.idnum - 1] for r in result)"
+      },
+      {
+       "text": "All new or modified objects are listed; deleted objects are not.",
+       "condition": "len(result) == sum(1 for i, o in enumerate(self._objects) if o is not None and (i >= len(self._original_hash) or o.hash_bin() != self._original_hash[i]))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfWriter.metadata",
+     "purpose": "Reads, replaces or removes the PDF's document information (title, author and other /Info entries).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Reading gives None exactly when the writer has no document information dictionary.",
+       "condition": "'value' in locals() or (result is None) == (self._info is None)"
+      },
+      {
+       "text": "Assigning None removes the /Info dictionary; assigning a dictionary leaves one present.",
+       "condition": "'value' not in locals() or (self._info is None) == (value is None)"
+      },
+      {
+       "text": "Assigning a dictionary replaces the old entries, so only the assigned keys remain.",
+       "condition": "'value' not in locals() or value is None or value is self._info or set(self._info.keys()) == set(value.keys())"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.add_metadata",
+     "purpose": "Adds or updates custom document information fields (such as /Title or /Author) while keeping the other existing fields.",
+     "needs": [
+      {
+       "text": "Every key is a PDF name starting with a slash.",
+       "condition": "all(str(k).startswith('/') for k in infos.keys())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Each given key is in the document information with the string form of its value (indirect values are resolved first).",
+       "condition": "all(self._info[NameObject(k)] == create_string_object(str(v.get_object() if isinstance(v, PdfObject) else v)) for k, v in infos.items())"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.compress_identical_objects",
+     "purpose": "Shrinks the PDF by merging duplicate objects so they are shared and by dropping unreferenced objects.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When remove_identicals is true, every duplicate of an object with the same hash is removed from the object list and references are redirected to the first one.",
+       "condition": "not remove_identicals or all(self._objects[d.idnum - 1] is None for first, dups in self._idnum_hash.values() for d in dups)"
+      },
+      {
+       "text": "The document catalog is never removed as an orphan.",
+       "condition": "self._objects[self.root_object.indirect_reference.idnum - 1] is not None"
+      },
+      {
+       "text": "Objects that no other object references (apart from the catalog, document info and file ID) are removed, even if remove_orphans is false because that flag is ignored.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.compress_identical_objects.<locals>.replace_in_obj",
+     "purpose": "Rewrites indirect references inside a PDF dictionary or array, including nested direct containers, according to an old-to-new reference mapping.",
+     "needs": [
+      {
+       "text": "No replacement reference is itself a key of the mapping.",
+       "condition": "all(v not in crossref for v in crossref.values())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "No direct entry of the dictionary or array still holds a reference that the mapping says to replace.",
+       "condition": "not isinstance(obj, (DictionaryObject, ArrayObject)) or all(v not in crossref for v in (obj.values() if isinstance(obj, DictionaryObject) else obj) if isinstance(v, IndirectObject))"
+      },
+      {
+       "text": "Every object referenced from the container is marked as not an orphan in the enclosing function's list.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PdfWriter.get_reference",
+     "purpose": "Finds the indirect reference (object number) of an object already stored in the writer.",
+     "needs": [
+      {
+       "text": "The object, or one equal to it, is among the writer's objects.",
+       "condition": "obj in self._objects"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The reference's number is the 1-based position of the first stored object equal to obj, with generation 0.",
+       "condition": "result.idnum == self._objects.index(obj) + 1 and result.generation == 0"
+      },
+      {
+       "text": "Resolving the reference gives an object equal to obj.",
+       "condition": "result.get_object() == obj"
+      }
+     ],
+     "raises": [
+      "ValueError: when the object is not stored in the writer"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PdfWriter.get_outline_root",
+     "purpose": "Gets the root of the bookmarks (outline) tree, creating an empty one if the document has none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned tree object is the one the document catalog's /Outlines entry points to.",
+       "condition": "isinstance(result, TreeObject) and self._root_object[CO.OUTLINES] is result"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.get_threads_root",
+     "purpose": "Gets the document's list of article threads, adding an empty /Threads array to the catalog if there is none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned array is the catalog's /Threads entry itself, so changes to it change the document.",
+       "condition": "self._root_object[CO.THREADS] is result"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.threads",
+     "purpose": "Property giving the document's article threads as an array, which is created empty if missing.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned array is the catalog's /Threads entry itself.",
+       "condition": "self._root_object[CO.THREADS] is result"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.add_outline_item_destination",
+     "purpose": "Inserts an existing destination or tree object (or a bookmark for a given page) into the bookmarks tree, under a parent and optionally before a sibling.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "For a non-page argument, that object itself is added as a child of the given parent (or the outline root) and its reference is returned, with its open state set from is_open and a /Count entry.",
+       "condition": "isinstance(page_destination, PageObject) or (result.get_object() is page_destination and page_destination['/Parent'] == parent.get_object() and page_destination['/%is_open%'] == BooleanObject(is_open) and '/Count' in page_destination)"
+      },
+      {
+       "text": "For a page, a new fit-page bookmark titled 'page #N' is added at the outline root, ignoring parent, before and is_open.",
+       "condition": "not isinstance(page_destination, PageObject) or result.get_object()['/Title'] == f'page #{page_destination.page_number}'"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PdfWriter.add_outline_item_dict",
+     "purpose": "Adds a bookmark built from a dictionary of outline entries to the bookmarks tree.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned reference is to a new tree object containing all the dictionary's keys.",
+       "condition": "isinstance(result.get_object(), TreeObject) and result.get_object() is not outline_item and all(k in result.get_object() for k in outline_item.keys())"
+      },
+      {
+       "text": "The new item's open state is set from is_open.",
+       "condition": "result.get_object()['/%is_open%'] == BooleanObject(is_open)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PdfWriter.add_outline_item",
+     "purpose": "Adds a bookmark with a title that jumps to a page, optionally nested under a parent and styled with colour, bold or italic.",
+     "needs": [
+      {
+       "text": "The page is given as a page number, a page object, an indirect reference or None.",
+       "condition": "page_number is None or isinstance(page_number, (int, PageObject, IndirectObject))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned bookmark has the given title and the open state from is_open.",
+       "condition": "result.get_object()['/Title'] == title and result.get_object()['/%is_open%'] == BooleanObject(is_open)"
+      },
+      {
+       "text": "For an in-range page number, the bookmark's go-to action targets that page.",
+       "condition": "not isinstance(page_number, int) or not 0 <= page_number < len(self.pages) or result.get_object()['/A']['/D'][0] == self.pages[page_number].indirect_reference"
+      },
+      {
+       "text": "Without a page number the bookmark has no action; otherwise it has a /GoTo action.",
+       "condition": "('/A' not in result.get_object()) if page_number is None else result.get_object()['/A']['/S'] == '/GoTo'"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object",
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PdfWriter.add_outline",
+     "purpose": "Unimplemented placeholder that always fails; use add_outline_item to add bookmarks.",
+     "needs": [],
+     "outcomes": [],
+     "raises": [
+      "NotImplementedError: always"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PdfWriter.add_named_destination_array",
+     "purpose": "Registers a destination under a name in the document's named-destinations list.",
+     "needs": [
+      {
+       "text": "The title is a PDF text string object.",
+       "condition": "isinstance(title, TextStringObject)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The named-destinations array holds the title immediately followed by the destination.",
+       "condition": "any(self.get_named_dest_root()[i] == title and self.get_named_dest_root()[i + 1] == destination for i in range(0, len(self.get_named_dest_root()) - 1, 2))"
+      },
+      {
+       "text": "The pair is inserted before the first existing name that sorts after the title, or appended at the end, so a sorted list stays sorted.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.add_named_destination_object",
+     "purpose": "Adds a Destination object to the PDF as a named destination under its own title.",
+     "needs": [
+      {
+       "text": "The argument is a destination with a destination array and a /Title.",
+       "condition": "hasattr(page_destination, 'dest_array') and '/Title' in page_destination"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned reference is to the stored destination array of the argument.",
+       "condition": "result.get_object() == page_destination.dest_array"
+      },
+      {
+       "text": "The destination's title is listed in the named destinations, immediately followed by the returned reference.",
+       "condition": "any(self.get_named_dest_root()[i] == page_destination['/Title'] and self.get_named_dest_root()[i + 1] == result for i in range(0, len(self.get_named_dest_root()) - 1, 2))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.add_named_destination",
+     "purpose": "Creates a named destination (link target) with the given name pointing at a page given by number.",
+     "needs": [
+      {
+       "text": "The page number is a valid index into the top-level /Kids of the page tree.",
+       "condition": "-len(self.get_object(self._pages)[PagesAttributes.KIDS]) <= page_number < len(self.get_object(self._pages)[PagesAttributes.KIDS])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned reference is to a /GoTo action targeting that page with a fit-width (/FitH) view at height 826.",
+       "condition": "result.get_object()['/S'] == '/GoTo' and list(result.get_object()['/D']) == [self.get_object(self._pages)[PagesAttributes.KIDS][page_number], TypFitArguments.FIT_H, 826]"
+      },
+      {
+       "text": "The title is listed in the named destinations, immediately followed by the returned reference.",
+       "condition": "any(self.get_named_dest_root()[i] == str(title) and self.get_named_dest_root()[i + 1] == result for i in range(0, len(self.get_named_dest_root()) - 1, 2))"
+      }
+     ],
+     "raises": [
+      "IndexError: when the page number is out of range"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PdfWriter.generate_file_identifiers",
+      "purpose": "Sets the PDF's file ID pair (the trailer /ID) used to recognise this file and its versions, keeping an existing first ID and computing a fresh second one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The writer's file ID is an array of exactly two identifiers.",
+        "condition": "isinstance(self._ID, ArrayObject) and len(self._ID) == 2"
+       },
+       {
+        "text": "The second identifier is computed from the current document content (checkable while no encryption is set).",
+        "condition": "self._encryption is not None or self._ID[1] == self._compute_document_identifier()"
+       },
+       {
+        "text": "A previously existing first identifier is kept; if there was none, both identifiers are the same newly computed value.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.encrypt",
+      "purpose": "Password-protects the PDF to be written, with a user password, an owner password, permission flags and a chosen RC4 or AES algorithm.",
+      "needs": [
+       {
+        "text": "The algorithm, if given, names a supported encryption algorithm (hyphens allowed).",
+        "condition": "algorithm is None or hasattr(EncryptAlgorithm, algorithm.replace('-', '_'))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The writer holds an encryption handler, and its encryption dictionary is stored among the document objects, replacing any from an earlier call.",
+        "condition": "self._encryption is not None and self._objects[self._encrypt_entry.indirect_reference.idnum - 1] is self._encrypt_entry"
+       },
+       {
+        "text": "Without an explicit algorithm, the key length is 128 bits if use_128bit is true and 40 bits otherwise.",
+        "condition": "algorithm is not None or self._encrypt_entry['/Length'] == (128 if use_128bit else 40)"
+       },
+       {
+        "text": "With an explicit algorithm, the encryption dictionary's version, revision and key length are that algorithm's, and use_128bit is ignored.",
+        "condition": "algorithm is None or (self._encrypt_entry['/V'], self._encrypt_entry['/R'], self._encrypt_entry['/Length']) == tuple(getattr(EncryptAlgorithm, algorithm.replace('-', '_')))"
+       }
+      ],
+      "raises": [
+       "ValueError: when the algorithm name is not supported"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.write_stream",
+      "purpose": "Serialises the PDF into an already open binary stream, either as a complete file or, in incremental mode, as the original file followed by the changes.",
+      "needs": [
+       {
+        "text": "The stream is writable in binary mode (a non-binary mode only triggers a warning, but output may be wrong).",
+        "condition": "not hasattr(stream, 'mode') or 'b' in stream.mode"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "In non-incremental mode a complete PDF is written, starting with the writer's PDF header and ending with the %%EOF marker.",
+        "condition": "self.incremental or not isinstance(stream, BytesIO) or (self.pdf_header.encode() + b'\\n' in stream.getvalue() and stream.getvalue()[:stream.tell()].endswith(b'%%EOF\\n'))"
+       },
+       {
+        "text": "In incremental mode the original file's bytes are copied unchanged into the output, followed by new or modified objects only if there are any.",
+        "condition": "not self.incremental or not isinstance(stream, BytesIO) or not isinstance(self._reader.stream, BytesIO) or self._reader.stream.getvalue() in stream.getvalue()"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output",
+       "writes files",
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PdfWriter.write",
+      "purpose": "Saves the PDF to a file path or to a file-like object.",
+      "needs": [
+       {
+        "text": "The destination is not an empty string.",
+        "condition": "stream != ''"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "For a path (str or Path), the function opens the file itself, writes it and closes it, returning True as the first item.",
+        "condition": "not result[0] or (isinstance(result[1], FileIO) and result[1].closed)"
+       },
+       {
+        "text": "The second item returned is the stream written to; a caller-supplied stream is flushed and left open, with False as the first item.",
+        "condition": "result[1] is stream"
+       }
+      ],
+      "raises": [
+       "ValueError: when the destination is an empty string",
+       "OSError: when the file cannot be opened or written"
+      ],
+      "effects": [
+       "writes files",
+       "writes output",
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PdfWriter.list_objects_in_increment",
+      "purpose": "Lists references to the objects that are new or modified compared with the original document, i.e. what an incremental save would write.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every returned reference points to an object that was added after loading or whose hash differs from the original.",
+        "condition": "all(r.idnum > len(self._original_hash) or self._objects[r.idnum - 1].hash_bin() != self._original_hash[r.idnum - 1] for r in result)"
+       },
+       {
+        "text": "All new or modified objects are listed; deleted objects are not.",
+        "condition": "len(result) == sum(1 for i, o in enumerate(self._objects) if o is not None and (i >= len(self._original_hash) or o.hash_bin() != self._original_hash[i]))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfWriter.metadata",
+      "purpose": "Reads, replaces or removes the PDF's document information (title, author and other /Info entries).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Reading gives None exactly when the writer has no document information dictionary.",
+        "condition": "'value' in locals() or (result is None) == (self._info is None)"
+       },
+       {
+        "text": "Assigning None removes the /Info dictionary; assigning a dictionary leaves one present.",
+        "condition": "'value' not in locals() or (self._info is None) == (value is None)"
+       },
+       {
+        "text": "Assigning a dictionary replaces the old entries, so only the assigned keys remain.",
+        "condition": "'value' not in locals() or value is None or value is self._info or set(self._info.keys()) == set(value.keys())"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.add_metadata",
+      "purpose": "Adds or updates custom document information fields (such as /Title or /Author) while keeping the other existing fields.",
+      "needs": [
+       {
+        "text": "Every key is a PDF name starting with a slash.",
+        "condition": "all(str(k).startswith('/') for k in infos.keys())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Each given key is in the document information with the string form of its value (indirect values are resolved first).",
+        "condition": "all(self._info[NameObject(k)] == create_string_object(str(v.get_object() if isinstance(v, PdfObject) else v)) for k, v in infos.items())"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.compress_identical_objects",
+      "purpose": "Shrinks the PDF by merging duplicate objects so they are shared and by dropping unreferenced objects.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When remove_identicals is true, every duplicate of an object with the same hash is removed from the object list and references are redirected to the first one.",
+        "condition": "not remove_identicals or all(self._objects[d.idnum - 1] is None for first, dups in self._idnum_hash.values() for d in dups)"
+       },
+       {
+        "text": "The document catalog is never removed as an orphan.",
+        "condition": "self._objects[self.root_object.indirect_reference.idnum - 1] is not None"
+       },
+       {
+        "text": "Objects that no other object references (apart from the catalog, document info and file ID) are removed, even if remove_orphans is false because that flag is ignored.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.compress_identical_objects.<locals>.replace_in_obj",
+      "purpose": "Rewrites indirect references inside a PDF dictionary or array, including nested direct containers, according to an old-to-new reference mapping.",
+      "needs": [
+       {
+        "text": "No replacement reference is itself a key of the mapping.",
+        "condition": "all(v not in crossref for v in crossref.values())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "No direct entry of the dictionary or array still holds a reference that the mapping says to replace.",
+        "condition": "not isinstance(obj, (DictionaryObject, ArrayObject)) or all(v not in crossref for v in (obj.values() if isinstance(obj, DictionaryObject) else obj) if isinstance(v, IndirectObject))"
+       },
+       {
+        "text": "Every object referenced from the container is marked as not an orphan in the enclosing function's list.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PdfWriter.get_reference",
+      "purpose": "Finds the indirect reference (object number) of an object already stored in the writer.",
+      "needs": [
+       {
+        "text": "The object, or one equal to it, is among the writer's objects.",
+        "condition": "obj in self._objects"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The reference's number is the 1-based position of the first stored object equal to obj, with generation 0.",
+        "condition": "result.idnum == self._objects.index(obj) + 1 and result.generation == 0"
+       },
+       {
+        "text": "Resolving the reference gives an object equal to obj.",
+        "condition": "result.get_object() == obj"
+       }
+      ],
+      "raises": [
+       "ValueError: when the object is not stored in the writer"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PdfWriter.get_outline_root",
+      "purpose": "Gets the root of the bookmarks (outline) tree, creating an empty one if the document has none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned tree object is the one the document catalog's /Outlines entry points to.",
+        "condition": "isinstance(result, TreeObject) and self._root_object[CO.OUTLINES] is result"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.get_threads_root",
+      "purpose": "Gets the document's list of article threads, adding an empty /Threads array to the catalog if there is none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned array is the catalog's /Threads entry itself, so changes to it change the document.",
+        "condition": "self._root_object[CO.THREADS] is result"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.threads",
+      "purpose": "Property giving the document's article threads as an array, which is created empty if missing.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned array is the catalog's /Threads entry itself.",
+        "condition": "self._root_object[CO.THREADS] is result"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.add_outline_item_destination",
+      "purpose": "Inserts an existing destination or tree object (or a bookmark for a given page) into the bookmarks tree, under a parent and optionally before a sibling.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "For a non-page argument, that object itself is added as a child of the given parent (or the outline root) and its reference is returned, with its open state set from is_open and a /Count entry.",
+        "condition": "isinstance(page_destination, PageObject) or (result.get_object() is page_destination and page_destination['/Parent'] == parent.get_object() and page_destination['/%is_open%'] == BooleanObject(is_open) and '/Count' in page_destination)"
+       },
+       {
+        "text": "For a page, a new fit-page bookmark titled 'page #N' is added at the outline root, ignoring parent, before and is_open.",
+        "condition": "not isinstance(page_destination, PageObject) or result.get_object()['/Title'] == f'page #{page_destination.page_number}'"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PdfWriter.add_outline_item_dict",
+      "purpose": "Adds a bookmark built from a dictionary of outline entries to the bookmarks tree.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned reference is to a new tree object containing all the dictionary's keys.",
+        "condition": "isinstance(result.get_object(), TreeObject) and result.get_object() is not outline_item and all(k in result.get_object() for k in outline_item.keys())"
+       },
+       {
+        "text": "The new item's open state is set from is_open.",
+        "condition": "result.get_object()['/%is_open%'] == BooleanObject(is_open)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PdfWriter.add_outline_item",
+      "purpose": "Adds a bookmark with a title that jumps to a page, optionally nested under a parent and styled with colour, bold or italic.",
+      "needs": [
+       {
+        "text": "The page is given as a page number, a page object, an indirect reference or None.",
+        "condition": "page_number is None or isinstance(page_number, (int, PageObject, IndirectObject))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned bookmark has the given title and the open state from is_open.",
+        "condition": "result.get_object()['/Title'] == title and result.get_object()['/%is_open%'] == BooleanObject(is_open)"
+       },
+       {
+        "text": "For an in-range page number, the bookmark's go-to action targets that page.",
+        "condition": "not isinstance(page_number, int) or not 0 <= page_number < len(self.pages) or result.get_object()['/A']['/D'][0] == self.pages[page_number].indirect_reference"
+       },
+       {
+        "text": "Without a page number the bookmark has no action; otherwise it has a /GoTo action.",
+        "condition": "('/A' not in result.get_object()) if page_number is None else result.get_object()['/A']['/S'] == '/GoTo'"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object",
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PdfWriter.add_outline",
+      "purpose": "Unimplemented placeholder that always fails; use add_outline_item to add bookmarks.",
+      "needs": [],
+      "outcomes": [],
+      "raises": [
+       "NotImplementedError: always"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PdfWriter.add_named_destination_array",
+      "purpose": "Registers a destination under a name in the document's named-destinations list.",
+      "needs": [
+       {
+        "text": "The title is a PDF text string object.",
+        "condition": "isinstance(title, TextStringObject)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The named-destinations array holds the title immediately followed by the destination.",
+        "condition": "any(self.get_named_dest_root()[i] == title and self.get_named_dest_root()[i + 1] == destination for i in range(0, len(self.get_named_dest_root()) - 1, 2))"
+       },
+       {
+        "text": "The pair is inserted before the first existing name that sorts after the title, or appended at the end, so a sorted list stays sorted.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.add_named_destination_object",
+      "purpose": "Adds a Destination object to the PDF as a named destination under its own title.",
+      "needs": [
+       {
+        "text": "The argument is a destination with a destination array and a /Title.",
+        "condition": "hasattr(page_destination, 'dest_array') and '/Title' in page_destination"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned reference is to the stored destination array of the argument.",
+        "condition": "result.get_object() == page_destination.dest_array"
+       },
+       {
+        "text": "The destination's title is listed in the named destinations, immediately followed by the returned reference.",
+        "condition": "any(self.get_named_dest_root()[i] == page_destination['/Title'] and self.get_named_dest_root()[i + 1] == result for i in range(0, len(self.get_named_dest_root()) - 1, 2))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.add_named_destination",
+      "purpose": "Creates a named destination (link target) with the given name pointing at a page given by number.",
+      "needs": [
+       {
+        "text": "The page number is a valid index into the top-level /Kids of the page tree.",
+        "condition": "-len(self.get_object(self._pages)[PagesAttributes.KIDS]) <= page_number < len(self.get_object(self._pages)[PagesAttributes.KIDS])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned reference is to a /GoTo action targeting that page with a fit-width (/FitH) view at height 826.",
+        "condition": "result.get_object()['/S'] == '/GoTo' and list(result.get_object()['/D']) == [self.get_object(self._pages)[PagesAttributes.KIDS][page_number], TypFitArguments.FIT_H, 826]"
+       },
+       {
+        "text": "The title is listed in the named destinations, immediately followed by the returned reference.",
+        "condition": "any(self.get_named_dest_root()[i] == str(title) and self.get_named_dest_root()[i + 1] == result for i in range(0, len(self.get_named_dest_root()) - 1, 2))"
+       }
+      ],
+      "raises": [
+       "IndexError: when the page number is out of range"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 70.1
+}

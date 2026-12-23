@@ -1,0 +1,962 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 57900,
+  "duration_api_ms": 57845,
+  "total_cost_usd": 0.1985031,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 24904,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 9860,
+   "output_tokens_details": {
+    "thinking_tokens": 4964
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 24904,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9860,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 24904,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 24904
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ArrayObject.replicate\",\"purpose\":\"Copy a PDF array and its elements into a destination PDF writer, replicating each element that supports it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned array has as many elements as the source.\",\"condition\":\"len(result) == len(self)\"},{\"text\":\"Elements without a replicate method are carried over as the very same objects.\",\"condition\":\"all(hasattr(x, 'replicate') or y is x for x, y in zip(self, result))\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"ArrayObject.clone\",\"purpose\":\"Deep-copy a PDF array into another PDF writer, or get the same array back if it already belongs to that writer.\",\"needs\":[],\"outcomes\":[{\"text\":\"The array itself is returned exactly when it already belongs to pdf_dest and force_duplicate is false; otherwise a different array is returned.\",\"condition\":\"(result is self) == bool(getattr(getattr(self, 'indirect_reference', None), 'pdf', None) == pdf_dest and not force_duplicate)\"},{\"text\":\"The result has as many elements as the source.\",\"condition\":\"len(result) == len(self)\"},{\"text\":\"In a new copy, each element that was a stream object is stored as an indirect reference.\",\"condition\":\"result is self or all(isinstance(y, IndirectObject) for x, y in zip(self, result) if isinstance(x, StreamObject))\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"ArrayObject.hash_bin\",\"purpose\":\"Compute a hash of a PDF array from its type and element contents, used to detect whether it was modified.\",\"needs\":[{\"text\":\"Every element provides hash_bin.\",\"condition\":\"all(hasattr(x, 'hash_bin') for x in self)\"}],\"outcomes\":[{\"text\":\"The hash combines the array's class with the ordered hashes of its elements.\",\"condition\":\"any(isinstance(x, (ArrayObject, DictionaryObject)) for x in self) or result == hash((self.__class__, tuple(x.hash_bin() for x in self)))\"}],\"raises\":[\"AttributeError: when an element has no hash_bin method\"],\"effects\":[]},{\"function\":\"ArrayObject.items\",\"purpose\":\"Iterate over a PDF array as (index, element) pairs, the way dictionary items are iterated.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result lazily yields each element paired with its zero-based position, in array order.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ArrayObject.write_to_stream\",\"purpose\":\"Serialize a PDF array in PDF syntax, with square brackets, into a binary stream.\",\"needs\":[{\"text\":\"The removed encryption_key parameter is not used.\",\"condition\":\"encryption_key is None\"},{\"text\":\"Every element can write itself to a stream.\",\"condition\":\"all(hasattr(x, 'write_to_stream') for x in self)\"}],\"outcomes\":[{\"text\":\"The stream has received '[', each element preceded by a space, and then ' ]'.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b' ]')\"}],\"raises\":[\"DeprecationError: when encryption_key is not None\"],\"effects\":[\"changes an argument\",\"writes output\"]},{\"function\":\"ArrayObject.read_from_stream\",\"purpose\":\"Parse a PDF array starting at the current position of a binary stream into an ArrayObject.\",\"needs\":[{\"text\":\"The stream is positioned at the opening '[' of the array.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The stream has been consumed through the closing ']', or to its end if the array is never closed.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[stream.tell() - 1:stream.tell()] == b']' or stream.tell() >= len(stream.getvalue())\"},{\"text\":\"The result is an ArrayObject holding the parsed elements in order, with comments and whitespace skipped.\",\"condition\":\"isinstance(result, ArrayObject)\"}],\"raises\":[\"PdfReadError: when the stream does not start with '[' or an element is invalid\"],\"effects\":[\"changes an argument\"]},{\"function\":\"DictionaryObject.replicate\",\"purpose\":\"Copy a PDF dictionary and its entries into a destination PDF writer, keeping the same class.\",\"needs\":[{\"text\":\"The dictionary's class can be constructed without arguments.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result has the same class as the source.\",\"condition\":\"type(result) is type(self)\"},{\"text\":\"Every key of the source is present in the result.\",\"condition\":\"all(k in result for k in self)\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"DictionaryObject.clone\",\"purpose\":\"Deep-copy a PDF dictionary into another PDF writer, optionally skipping some fields, or get the same object back if it already belongs there.\",\"needs\":[],\"outcomes\":[{\"text\":\"The dictionary itself is returned exactly when it already belongs to pdf_dest and force_duplicate is false.\",\"condition\":\"(result is self) == bool(getattr(getattr(self, 'indirect_reference', None), 'pdf', None) == pdf_dest and not force_duplicate)\"},{\"text\":\"Every source key not listed in ignore_fields is present in the result.\",\"condition\":\"all(k in result for k in self if k not in (ignore_fields or []))\"}],\"raises\":[],\"effects\":[\"changes an argument\",\"changes its object\"]},{\"function\":\"DictionaryObject.hash_bin\",\"purpose\":\"Compute a hash of a PDF dictionary from its type, keys and values, used to detect whether it was modified.\",\"needs\":[{\"text\":\"Every value provides hash_bin.\",\"condition\":\"all(hasattr(v, 'hash_bin') for v in dict.values(self))\"}],\"outcomes\":[{\"text\":\"The hash combines the class with each key and the hash of its value, in insertion order.\",\"condition\":\"any(isinstance(v, (ArrayObject, DictionaryObject)) for v in dict.values(self)) or result == hash((self.__class__, tuple((k, v.hash_bin()) for k, v in self.items())))\"}],\"raises\":[\"AttributeError: when a value has no hash_bin method\"],\"effects\":[]},{\"function\":\"DictionaryObject.raw_get\",\"purpose\":\"Get the value stored under a dictionary key as it is, without resolving an indirect reference.\",\"needs\":[{\"text\":\"The key is in the dictionary.\",\"condition\":\"key in self\"}],\"outcomes\":[{\"text\":\"The result is the stored object itself, so an indirect reference stays a reference.\",\"condition\":\"result is dict.__getitem__(self, key)\"}],\"raises\":[\"KeyError: when the key is not in the dictionary\"],\"effects\":[]},{\"function\":\"DictionaryObject.get_inherited\",\"purpose\":\"Look up a key in a PDF dictionary or, failing that, in its chain of /Parent ancestors, with a fallback default.\",\"needs\":[],\"outcomes\":[{\"text\":\"A key present in this dictionary gives its own resolved value.\",\"condition\":\"key not in self or result == self[key]\"},{\"text\":\"A key absent here, with no /Parent, gives the default.\",\"condition\":\"key in self or '/Parent' in self or result is default\"},{\"text\":\"A key absent here is otherwise looked up recursively in the parent.\",\"condition\":\"\"}],\"raises\":[\"AttributeError: when /Parent resolves to an object that is not a dictionary\"],\"effects\":[]},{\"function\":\"DictionaryObject.setdefault\",\"purpose\":\"Get the value for a key in a PDF dictionary, first inserting the given PDF object if the key is missing.\",\"needs\":[{\"text\":\"The key is a PdfObject.\",\"condition\":\"isinstance(key, PdfObject)\"},{\"text\":\"The value is a PdfObject, even if the key already exists, so the default None is rejected.\",\"condition\":\"isinstance(value, PdfObject)\"}],\"outcomes\":[{\"text\":\"The key is now present and the result is the object stored under it, without resolving references.\",\"condition\":\"key in self and result is dict.__getitem__(self, key)\"}],\"raises\":[\"ValueError: when key or value is not a PdfObject\"],\"effects\":[\"changes its object\"]},{\"function\":\"DictionaryObject.xmp_metadata\",\"purpose\":\"Read the XMP metadata attached to a PDF object such as the document root, if there is any.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None exactly when /Metadata is missing or null.\",\"condition\":\"(result is None) == is_null_or_none(self.get('/Metadata', None))\"},{\"text\":\"Otherwise the result is an XmpInformation built from the /Metadata stream.\",\"condition\":\"result is None or result.stream == self['/Metadata']\"}],\"raises\":[\"PdfReadError: when the metadata XML is invalid\"],\"effects\":[]},{\"function\":\"DictionaryObject.write_to_stream\",\"purpose\":\"Serialize a PDF dictionary in PDF syntax, between << and >>, into a binary stream.\",\"needs\":[{\"text\":\"The removed encryption_key parameter is not used.\",\"condition\":\"encryption_key is None\"}],\"outcomes\":[{\"text\":\"The stream has received the dictionary, ending with '>>'.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'>>')\"},{\"text\":\"Each entry is written on its own line, except keys of the form /%...%, which are left out.\",\"condition\":\"\"}],\"raises\":[\"DeprecationError: when encryption_key is not None\"],\"effects\":[\"changes an argument\",\"writes output\"]},{\"function\":\"DictionaryObject.read_from_stream\",\"purpose\":\"Parse a PDF dictionary, or a stream object with its data, from the current position of a binary stream.\",\"needs\":[{\"text\":\"The stream is positioned at the opening '<<'.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"A dictionary followed by the 'stream' keyword comes back as a stream object, encoded if it has /Filter and decoded otherwise.\",\"condition\":\"not isinstance(result, StreamObject) or isinstance(result, EncodedStreamObject) == (SA.FILTER in result)\"},{\"text\":\"Without stream data the result is a plain DictionaryObject.\",\"condition\":\"isinstance(result, StreamObject) or type(result) is DictionaryObject\"},{\"text\":\"In non-strict mode a malformed entry can yield a partial dictionary instead of an error.\",\"condition\":\"\"}],\"raises\":[\"PdfReadError: when the input does not start with '<<', 'endstream' cannot be found, or in strict mode the dictionary is malformed or repeats a key\",\"PdfStreamError: when the input is truncated, 'stream' is not followed by a newline, or in strict mode the stream length is missing\"],\"effects\":[\"changes an argument\",\"writes output\"]},{\"function\":\"TreeObject.has_children\",\"purpose\":\"Check whether a PDF tree node, such as an outline item, has any child nodes.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the node has a /First entry.\",\"condition\":\"result == ('/First' in self)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TreeObject.children\",\"purpose\":\"Iterate over the direct child nodes of a PDF tree node, such as the entries under an outline item.\",\"needs\":[{\"text\":\"A node with /First also has /Last.\",\"condition\":\"'/First' not in self or '/Last' in self\"}],\"outcomes\":[{\"text\":\"The generator yields children from /First along /Next links until /Last or a missing link, and yields nothing without /First.\",\"condition\":\"\"},{\"text\":\"A cycle in the sibling chain stops iteration with a logged warning.\",\"condition\":\"\"}],\"raises\":[\"KeyError: when iterating a node that has /First but no /Last\"],\"effects\":[\"writes output\"]},{\"function\":\"TreeObject.add_child\",\"purpose\":\"Append a node as the last child of a PDF tree node, for example adding an outline entry.\",\"needs\":[{\"text\":\"The child is an indirect object with a reference.\",\"condition\":\"getattr(child, 'indirect_reference', None) is not None\"},{\"text\":\"This tree node has an indirect reference to use as the child's parent.\",\"condition\":\"getattr(self, 'indirect_reference', None) is not None\"}],\"outcomes\":[{\"text\":\"The child is now the last child of this node.\",\"condition\":\"self.raw_get('/Last') == child.indirect_reference\"},{\"text\":\"The child's /Parent points to this node and it has no /Next sibling.\",\"condition\":\"child.get_object().raw_get('/Parent') == self.indirect_reference and '/Next' not in child.get_object()\"}],\"raises\":[],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"TreeObject.inc_parent_counter_default\",\"purpose\":\"Add an amount to the /Count of a tree node and of its ancestors, never letting a count go below zero.\",\"needs\":[],\"outcomes\":[{\"text\":\"A parent that has /Count ends with a non-negative value.\",\"condition\":\"is_null_or_none(parent) or '/Count' not in parent.get_object() or parent.get_object()['/Count'] >= 0\"},{\"text\":\"Starting at parent and following /Parent while each node has /Count, every count becomes max(0, old + n).\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"changes an argument\",\"changes its object\"]},{\"function\":\"TreeObject.inc_parent_counter_outline\",\"purpose\":\"Update outline /Count values up the parent chain after adding entries, using a negative count for collapsed nodes.\",\"needs\":[],\"outcomes\":[{\"text\":\"A non-null parent has a /Count entry afterwards, created if it was missing.\",\"condition\":\"is_null_or_none(parent) or '/Count' in parent.get_object()\"},{\"text\":\"For a non-negative n, an open parent gets a count of zero or more and a collapsed one zero or less.\",\"condition\":\"is_null_or_none(parent) or n < 0 or (parent.get_object()['/Count'] >= 0 if parent.get_object().get('/%is_open%', True) == True else parent.get_object()['/Count'] <= 0)\"},{\"text\":\"The magnitude becomes the old absolute count plus n, and the update continues to ancestors only through open nodes.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"changes an argument\",\"changes its object\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ArrayObject.replicate",
+     "purpose": "Copy a PDF array and its elements into a destination PDF writer, replicating each element that supports it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned array has as many elements as the source.",
+       "condition": "len(result) == len(self)"
+      },
+      {
+       "text": "Elements without a replicate method are carried over as the very same objects.",
+       "condition": "all(hasattr(x, 'replicate') or y is x for x, y in zip(self, result))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "ArrayObject.clone",
+     "purpose": "Deep-copy a PDF array into another PDF writer, or get the same array back if it already belongs to that writer.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The array itself is returned exactly when it already belongs to pdf_dest and force_duplicate is false; otherwise a different array is returned.",
+       "condition": "(result is self) == bool(getattr(getattr(self, 'indirect_reference', None), 'pdf', None) == pdf_dest and not force_duplicate)"
+      },
+      {
+       "text": "The result has as many elements as the source.",
+       "condition": "len(result) == len(self)"
+      },
+      {
+       "text": "In a new copy, each element that was a stream object is stored as an indirect reference.",
+       "condition": "result is self or all(isinstance(y, IndirectObject) for x, y in zip(self, result) if isinstance(x, StreamObject))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "ArrayObject.hash_bin",
+     "purpose": "Compute a hash of a PDF array from its type and element contents, used to detect whether it was modified.",
+     "needs": [
+      {
+       "text": "Every element provides hash_bin.",
+       "condition": "all(hasattr(x, 'hash_bin') for x in self)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The hash combines the array's class with the ordered hashes of its elements.",
+       "condition": "any(isinstance(x, (ArrayObject, DictionaryObject)) for x in self) or result == hash((self.__class__, tuple(x.hash_bin() for x in self)))"
+      }
+     ],
+     "raises": [
+      "AttributeError: when an element has no hash_bin method"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ArrayObject.items",
+     "purpose": "Iterate over a PDF array as (index, element) pairs, the way dictionary items are iterated.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result lazily yields each element paired with its zero-based position, in array order.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ArrayObject.write_to_stream",
+     "purpose": "Serialize a PDF array in PDF syntax, with square brackets, into a binary stream.",
+     "needs": [
+      {
+       "text": "The removed encryption_key parameter is not used.",
+       "condition": "encryption_key is None"
+      },
+      {
+       "text": "Every element can write itself to a stream.",
+       "condition": "all(hasattr(x, 'write_to_stream') for x in self)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The stream has received '[', each element preceded by a space, and then ' ]'.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b' ]')"
+      }
+     ],
+     "raises": [
+      "DeprecationError: when encryption_key is not None"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "ArrayObject.read_from_stream",
+     "purpose": "Parse a PDF array starting at the current position of a binary stream into an ArrayObject.",
+     "needs": [
+      {
+       "text": "The stream is positioned at the opening '[' of the array.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The stream has been consumed through the closing ']', or to its end if the array is never closed.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[stream.tell() - 1:stream.tell()] == b']' or stream.tell() >= len(stream.getvalue())"
+      },
+      {
+       "text": "The result is an ArrayObject holding the parsed elements in order, with comments and whitespace skipped.",
+       "condition": "isinstance(result, ArrayObject)"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the stream does not start with '[' or an element is invalid"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "DictionaryObject.replicate",
+     "purpose": "Copy a PDF dictionary and its entries into a destination PDF writer, keeping the same class.",
+     "needs": [
+      {
+       "text": "The dictionary's class can be constructed without arguments.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result has the same class as the source.",
+       "condition": "type(result) is type(self)"
+      },
+      {
+       "text": "Every key of the source is present in the result.",
+       "condition": "all(k in result for k in self)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "DictionaryObject.clone",
+     "purpose": "Deep-copy a PDF dictionary into another PDF writer, optionally skipping some fields, or get the same object back if it already belongs there.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The dictionary itself is returned exactly when it already belongs to pdf_dest and force_duplicate is false.",
+       "condition": "(result is self) == bool(getattr(getattr(self, 'indirect_reference', None), 'pdf', None) == pdf_dest and not force_duplicate)"
+      },
+      {
+       "text": "Every source key not listed in ignore_fields is present in the result.",
+       "condition": "all(k in result for k in self if k not in (ignore_fields or []))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "DictionaryObject.hash_bin",
+     "purpose": "Compute a hash of a PDF dictionary from its type, keys and values, used to detect whether it was modified.",
+     "needs": [
+      {
+       "text": "Every value provides hash_bin.",
+       "condition": "all(hasattr(v, 'hash_bin') for v in dict.values(self))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The hash combines the class with each key and the hash of its value, in insertion order.",
+       "condition": "any(isinstance(v, (ArrayObject, DictionaryObject)) for v in dict.values(self)) or result == hash((self.__class__, tuple((k, v.hash_bin()) for k, v in self.items())))"
+      }
+     ],
+     "raises": [
+      "AttributeError: when a value has no hash_bin method"
+     ],
+     "effects": []
+    },
+    {
+     "function": "DictionaryObject.raw_get",
+     "purpose": "Get the value stored under a dictionary key as it is, without resolving an indirect reference.",
+     "needs": [
+      {
+       "text": "The key is in the dictionary.",
+       "condition": "key in self"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the stored object itself, so an indirect reference stays a reference.",
+       "condition": "result is dict.__getitem__(self, key)"
+      }
+     ],
+     "raises": [
+      "KeyError: when the key is not in the dictionary"
+     ],
+     "effects": []
+    },
+    {
+     "function": "DictionaryObject.get_inherited",
+     "purpose": "Look up a key in a PDF dictionary or, failing that, in its chain of /Parent ancestors, with a fallback default.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A key present in this dictionary gives its own resolved value.",
+       "condition": "key not in self or result == self[key]"
+      },
+      {
+       "text": "A key absent here, with no /Parent, gives the default.",
+       "condition": "key in self or '/Parent' in self or result is default"
+      },
+      {
+       "text": "A key absent here is otherwise looked up recursively in the parent.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "AttributeError: when /Parent resolves to an object that is not a dictionary"
+     ],
+     "effects": []
+    },
+    {
+     "function": "DictionaryObject.setdefault",
+     "purpose": "Get the value for a key in a PDF dictionary, first inserting the given PDF object if the key is missing.",
+     "needs": [
+      {
+       "text": "The key is a PdfObject.",
+       "condition": "isinstance(key, PdfObject)"
+      },
+      {
+       "text": "The value is a PdfObject, even if the key already exists, so the default None is rejected.",
+       "condition": "isinstance(value, PdfObject)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The key is now present and the result is the object stored under it, without resolving references.",
+       "condition": "key in self and result is dict.__getitem__(self, key)"
+      }
+     ],
+     "raises": [
+      "ValueError: when key or value is not a PdfObject"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "DictionaryObject.xmp_metadata",
+     "purpose": "Read the XMP metadata attached to a PDF object such as the document root, if there is any.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when /Metadata is missing or null.",
+       "condition": "(result is None) == is_null_or_none(self.get('/Metadata', None))"
+      },
+      {
+       "text": "Otherwise the result is an XmpInformation built from the /Metadata stream.",
+       "condition": "result is None or result.stream == self['/Metadata']"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the metadata XML is invalid"
+     ],
+     "effects": []
+    },
+    {
+     "function": "DictionaryObject.write_to_stream",
+     "purpose": "Serialize a PDF dictionary in PDF syntax, between << and >>, into a binary stream.",
+     "needs": [
+      {
+       "text": "The removed encryption_key parameter is not used.",
+       "condition": "encryption_key is None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The stream has received the dictionary, ending with '>>'.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'>>')"
+      },
+      {
+       "text": "Each entry is written on its own line, except keys of the form /%...%, which are left out.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "DeprecationError: when encryption_key is not None"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "DictionaryObject.read_from_stream",
+     "purpose": "Parse a PDF dictionary, or a stream object with its data, from the current position of a binary stream.",
+     "needs": [
+      {
+       "text": "The stream is positioned at the opening '<<'.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A dictionary followed by the 'stream' keyword comes back as a stream object, encoded if it has /Filter and decoded otherwise.",
+       "condition": "not isinstance(result, StreamObject) or isinstance(result, EncodedStreamObject) == (SA.FILTER in result)"
+      },
+      {
+       "text": "Without stream data the result is a plain DictionaryObject.",
+       "condition": "isinstance(result, StreamObject) or type(result) is DictionaryObject"
+      },
+      {
+       "text": "In non-strict mode a malformed entry can yield a partial dictionary instead of an error.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the input does not start with '<<', 'endstream' cannot be found, or in strict mode the dictionary is malformed or repeats a key",
+      "PdfStreamError: when the input is truncated, 'stream' is not followed by a newline, or in strict mode the stream length is missing"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "TreeObject.has_children",
+     "purpose": "Check whether a PDF tree node, such as an outline item, has any child nodes.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the node has a /First entry.",
+       "condition": "result == ('/First' in self)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TreeObject.children",
+     "purpose": "Iterate over the direct child nodes of a PDF tree node, such as the entries under an outline item.",
+     "needs": [
+      {
+       "text": "A node with /First also has /Last.",
+       "condition": "'/First' not in self or '/Last' in self"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The generator yields children from /First along /Next links until /Last or a missing link, and yields nothing without /First.",
+       "condition": ""
+      },
+      {
+       "text": "A cycle in the sibling chain stops iteration with a logged warning.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "KeyError: when iterating a node that has /First but no /Last"
+     ],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "TreeObject.add_child",
+     "purpose": "Append a node as the last child of a PDF tree node, for example adding an outline entry.",
+     "needs": [
+      {
+       "text": "The child is an indirect object with a reference.",
+       "condition": "getattr(child, 'indirect_reference', None) is not None"
+      },
+      {
+       "text": "This tree node has an indirect reference to use as the child's parent.",
+       "condition": "getattr(self, 'indirect_reference', None) is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The child is now the last child of this node.",
+       "condition": "self.raw_get('/Last') == child.indirect_reference"
+      },
+      {
+       "text": "The child's /Parent points to this node and it has no /Next sibling.",
+       "condition": "child.get_object().raw_get('/Parent') == self.indirect_reference and '/Next' not in child.get_object()"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "TreeObject.inc_parent_counter_default",
+     "purpose": "Add an amount to the /Count of a tree node and of its ancestors, never letting a count go below zero.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A parent that has /Count ends with a non-negative value.",
+       "condition": "is_null_or_none(parent) or '/Count' not in parent.get_object() or parent.get_object()['/Count'] >= 0"
+      },
+      {
+       "text": "Starting at parent and following /Parent while each node has /Count, every count becomes max(0, old + n).",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "TreeObject.inc_parent_counter_outline",
+     "purpose": "Update outline /Count values up the parent chain after adding entries, using a negative count for collapsed nodes.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A non-null parent has a /Count entry afterwards, created if it was missing.",
+       "condition": "is_null_or_none(parent) or '/Count' in parent.get_object()"
+      },
+      {
+       "text": "For a non-negative n, an open parent gets a count of zero or more and a collapsed one zero or less.",
+       "condition": "is_null_or_none(parent) or n < 0 or (parent.get_object()['/Count'] >= 0 if parent.get_object().get('/%is_open%', True) == True else parent.get_object()['/Count'] <= 0)"
+      },
+      {
+       "text": "The magnitude becomes the old absolute count plus n, and the update continues to ancestors only through open nodes.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument",
+      "changes its object"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ArrayObject.replicate",
+      "purpose": "Copy a PDF array and its elements into a destination PDF writer, replicating each element that supports it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned array has as many elements as the source.",
+        "condition": "len(result) == len(self)"
+       },
+       {
+        "text": "Elements without a replicate method are carried over as the very same objects.",
+        "condition": "all(hasattr(x, 'replicate') or y is x for x, y in zip(self, result))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "ArrayObject.clone",
+      "purpose": "Deep-copy a PDF array into another PDF writer, or get the same array back if it already belongs to that writer.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The array itself is returned exactly when it already belongs to pdf_dest and force_duplicate is false; otherwise a different array is returned.",
+        "condition": "(result is self) == bool(getattr(getattr(self, 'indirect_reference', None), 'pdf', None) == pdf_dest and not force_duplicate)"
+       },
+       {
+        "text": "The result has as many elements as the source.",
+        "condition": "len(result) == len(self)"
+       },
+       {
+        "text": "In a new copy, each element that was a stream object is stored as an indirect reference.",
+        "condition": "result is self or all(isinstance(y, IndirectObject) for x, y in zip(self, result) if isinstance(x, StreamObject))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "ArrayObject.hash_bin",
+      "purpose": "Compute a hash of a PDF array from its type and element contents, used to detect whether it was modified.",
+      "needs": [
+       {
+        "text": "Every element provides hash_bin.",
+        "condition": "all(hasattr(x, 'hash_bin') for x in self)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The hash combines the array's class with the ordered hashes of its elements.",
+        "condition": "any(isinstance(x, (ArrayObject, DictionaryObject)) for x in self) or result == hash((self.__class__, tuple(x.hash_bin() for x in self)))"
+       }
+      ],
+      "raises": [
+       "AttributeError: when an element has no hash_bin method"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ArrayObject.items",
+      "purpose": "Iterate over a PDF array as (index, element) pairs, the way dictionary items are iterated.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result lazily yields each element paired with its zero-based position, in array order.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ArrayObject.write_to_stream",
+      "purpose": "Serialize a PDF array in PDF syntax, with square brackets, into a binary stream.",
+      "needs": [
+       {
+        "text": "The removed encryption_key parameter is not used.",
+        "condition": "encryption_key is None"
+       },
+       {
+        "text": "Every element can write itself to a stream.",
+        "condition": "all(hasattr(x, 'write_to_stream') for x in self)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The stream has received '[', each element preceded by a space, and then ' ]'.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b' ]')"
+       }
+      ],
+      "raises": [
+       "DeprecationError: when encryption_key is not None"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "ArrayObject.read_from_stream",
+      "purpose": "Parse a PDF array starting at the current position of a binary stream into an ArrayObject.",
+      "needs": [
+       {
+        "text": "The stream is positioned at the opening '[' of the array.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The stream has been consumed through the closing ']', or to its end if the array is never closed.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[stream.tell() - 1:stream.tell()] == b']' or stream.tell() >= len(stream.getvalue())"
+       },
+       {
+        "text": "The result is an ArrayObject holding the parsed elements in order, with comments and whitespace skipped.",
+        "condition": "isinstance(result, ArrayObject)"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the stream does not start with '[' or an element is invalid"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "DictionaryObject.replicate",
+      "purpose": "Copy a PDF dictionary and its entries into a destination PDF writer, keeping the same class.",
+      "needs": [
+       {
+        "text": "The dictionary's class can be constructed without arguments.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result has the same class as the source.",
+        "condition": "type(result) is type(self)"
+       },
+       {
+        "text": "Every key of the source is present in the result.",
+        "condition": "all(k in result for k in self)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "DictionaryObject.clone",
+      "purpose": "Deep-copy a PDF dictionary into another PDF writer, optionally skipping some fields, or get the same object back if it already belongs there.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The dictionary itself is returned exactly when it already belongs to pdf_dest and force_duplicate is false.",
+        "condition": "(result is self) == bool(getattr(getattr(self, 'indirect_reference', None), 'pdf', None) == pdf_dest and not force_duplicate)"
+       },
+       {
+        "text": "Every source key not listed in ignore_fields is present in the result.",
+        "condition": "all(k in result for k in self if k not in (ignore_fields or []))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "DictionaryObject.hash_bin",
+      "purpose": "Compute a hash of a PDF dictionary from its type, keys and values, used to detect whether it was modified.",
+      "needs": [
+       {
+        "text": "Every value provides hash_bin.",
+        "condition": "all(hasattr(v, 'hash_bin') for v in dict.values(self))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The hash combines the class with each key and the hash of its value, in insertion order.",
+        "condition": "any(isinstance(v, (ArrayObject, DictionaryObject)) for v in dict.values(self)) or result == hash((self.__class__, tuple((k, v.hash_bin()) for k, v in self.items())))"
+       }
+      ],
+      "raises": [
+       "AttributeError: when a value has no hash_bin method"
+      ],
+      "effects": []
+     },
+     {
+      "function": "DictionaryObject.raw_get",
+      "purpose": "Get the value stored under a dictionary key as it is, without resolving an indirect reference.",
+      "needs": [
+       {
+        "text": "The key is in the dictionary.",
+        "condition": "key in self"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the stored object itself, so an indirect reference stays a reference.",
+        "condition": "result is dict.__getitem__(self, key)"
+       }
+      ],
+      "raises": [
+       "KeyError: when the key is not in the dictionary"
+      ],
+      "effects": []
+     },
+     {
+      "function": "DictionaryObject.get_inherited",
+      "purpose": "Look up a key in a PDF dictionary or, failing that, in its chain of /Parent ancestors, with a fallback default.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A key present in this dictionary gives its own resolved value.",
+        "condition": "key not in self or result == self[key]"
+       },
+       {
+        "text": "A key absent here, with no /Parent, gives the default.",
+        "condition": "key in self or '/Parent' in self or result is default"
+       },
+       {
+        "text": "A key absent here is otherwise looked up recursively in the parent.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "AttributeError: when /Parent resolves to an object that is not a dictionary"
+      ],
+      "effects": []
+     },
+     {
+      "function": "DictionaryObject.setdefault",
+      "purpose": "Get the value for a key in a PDF dictionary, first inserting the given PDF object if the key is missing.",
+      "needs": [
+       {
+        "text": "The key is a PdfObject.",
+        "condition": "isinstance(key, PdfObject)"
+       },
+       {
+        "text": "The value is a PdfObject, even if the key already exists, so the default None is rejected.",
+        "condition": "isinstance(value, PdfObject)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The key is now present and the result is the object stored under it, without resolving references.",
+        "condition": "key in self and result is dict.__getitem__(self, key)"
+       }
+      ],
+      "raises": [
+       "ValueError: when key or value is not a PdfObject"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "DictionaryObject.xmp_metadata",
+      "purpose": "Read the XMP metadata attached to a PDF object such as the document root, if there is any.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when /Metadata is missing or null.",
+        "condition": "(result is None) == is_null_or_none(self.get('/Metadata', None))"
+       },
+       {
+        "text": "Otherwise the result is an XmpInformation built from the /Metadata stream.",
+        "condition": "result is None or result.stream == self['/Metadata']"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the metadata XML is invalid"
+      ],
+      "effects": []
+     },
+     {
+      "function": "DictionaryObject.write_to_stream",
+      "purpose": "Serialize a PDF dictionary in PDF syntax, between << and >>, into a binary stream.",
+      "needs": [
+       {
+        "text": "The removed encryption_key parameter is not used.",
+        "condition": "encryption_key is None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The stream has received the dictionary, ending with '>>'.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'>>')"
+       },
+       {
+        "text": "Each entry is written on its own line, except keys of the form /%...%, which are left out.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "DeprecationError: when encryption_key is not None"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "DictionaryObject.read_from_stream",
+      "purpose": "Parse a PDF dictionary, or a stream object with its data, from the current position of a binary stream.",
+      "needs": [
+       {
+        "text": "The stream is positioned at the opening '<<'.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A dictionary followed by the 'stream' keyword comes back as a stream object, encoded if it has /Filter and decoded otherwise.",
+        "condition": "not isinstance(result, StreamObject) or isinstance(result, EncodedStreamObject) == (SA.FILTER in result)"
+       },
+       {
+        "text": "Without stream data the result is a plain DictionaryObject.",
+        "condition": "isinstance(result, StreamObject) or type(result) is DictionaryObject"
+       },
+       {
+        "text": "In non-strict mode a malformed entry can yield a partial dictionary instead of an error.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the input does not start with '<<', 'endstream' cannot be found, or in strict mode the dictionary is malformed or repeats a key",
+       "PdfStreamError: when the input is truncated, 'stream' is not followed by a newline, or in strict mode the stream length is missing"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "TreeObject.has_children",
+      "purpose": "Check whether a PDF tree node, such as an outline item, has any child nodes.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the node has a /First entry.",
+        "condition": "result == ('/First' in self)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TreeObject.children",
+      "purpose": "Iterate over the direct child nodes of a PDF tree node, such as the entries under an outline item.",
+      "needs": [
+       {
+        "text": "A node with /First also has /Last.",
+        "condition": "'/First' not in self or '/Last' in self"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The generator yields children from /First along /Next links until /Last or a missing link, and yields nothing without /First.",
+        "condition": ""
+       },
+       {
+        "text": "A cycle in the sibling chain stops iteration with a logged warning.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "KeyError: when iterating a node that has /First but no /Last"
+      ],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "TreeObject.add_child",
+      "purpose": "Append a node as the last child of a PDF tree node, for example adding an outline entry.",
+      "needs": [
+       {
+        "text": "The child is an indirect object with a reference.",
+        "condition": "getattr(child, 'indirect_reference', None) is not None"
+       },
+       {
+        "text": "This tree node has an indirect reference to use as the child's parent.",
+        "condition": "getattr(self, 'indirect_reference', None) is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The child is now the last child of this node.",
+        "condition": "self.raw_get('/Last') == child.indirect_reference"
+       },
+       {
+        "text": "The child's /Parent points to this node and it has no /Next sibling.",
+        "condition": "child.get_object().raw_get('/Parent') == self.indirect_reference and '/Next' not in child.get_object()"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "TreeObject.inc_parent_counter_default",
+      "purpose": "Add an amount to the /Count of a tree node and of its ancestors, never letting a count go below zero.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A parent that has /Count ends with a non-negative value.",
+        "condition": "is_null_or_none(parent) or '/Count' not in parent.get_object() or parent.get_object()['/Count'] >= 0"
+       },
+       {
+        "text": "Starting at parent and following /Parent while each node has /Count, every count becomes max(0, old + n).",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "TreeObject.inc_parent_counter_outline",
+      "purpose": "Update outline /Count values up the parent chain after adding entries, using a negative count for collapsed nodes.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A non-null parent has a /Count entry afterwards, created if it was missing.",
+        "condition": "is_null_or_none(parent) or '/Count' in parent.get_object()"
+       },
+       {
+        "text": "For a non-negative n, an open parent gets a count of zero or more and a collapsed one zero or less.",
+        "condition": "is_null_or_none(parent) or n < 0 or (parent.get_object()['/Count'] >= 0 if parent.get_object().get('/%is_open%', True) == True else parent.get_object()['/Count'] <= 0)"
+       },
+       {
+        "text": "The magnitude becomes the old absolute count plus n, and the update continues to ancestors only through open nodes.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument",
+       "changes its object"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 58.5
+}

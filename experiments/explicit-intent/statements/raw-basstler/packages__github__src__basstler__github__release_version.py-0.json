@@ -1,0 +1,728 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 36988,
+  "duration_api_ms": 36935,
+  "total_cost_usd": 0.09798109999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8411,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6405,
+   "output_tokens_details": {
+    "thinking_tokens": 2551
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8411,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6405,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 8411,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8411
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"VersionPart.label_prefix\",\"purpose\":\"Gives the text that starts every pull request label asking for a particular version bump.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the fixed prefix 'release:'.\",\"condition\":\"result == 'release:'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"VersionPart.significance\",\"purpose\":\"Ranks a version part (patch, minor or major) so that the most significant of several can be chosen.\",\"needs\":[],\"outcomes\":[{\"text\":\"The rank is 0 for patch, 1 for minor and 2 for major.\",\"condition\":\"result == {VersionPart.PATCH: 0, VersionPart.MINOR: 1, VersionPart.MAJOR: 2}[self]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"VersionPart.label\",\"purpose\":\"Gives the pull request label name that asks a release to increment this version part.\",\"needs\":[],\"outcomes\":[{\"text\":\"The label is 'release:' followed by the part's name, such as 'release:minor'.\",\"condition\":\"result == 'release:' + self.value\"}],\"raises\":[],\"effects\":[]},{\"function\":\"VersionPart.labelled\",\"purpose\":\"Converts a pull request label name into the version part (patch, minor or major) it asks to bump.\",\"needs\":[],\"outcomes\":[{\"text\":\"A label that exactly names a part gives that part, and any other label gives patch.\",\"condition\":\"result is {'release:minor': VersionPart.MINOR, 'release:major': VersionPart.MAJOR}.get(label, VersionPart.PATCH)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestLabel.part\",\"purpose\":\"Tells which version bump one label on a pull request asks for.\",\"needs\":[],\"outcomes\":[{\"text\":\"'release:major' gives major, 'release:minor' gives minor, and any other label name gives patch.\",\"condition\":\"result is {'release:minor': VersionPart.MINOR, 'release:major': VersionPart.MAJOR}.get(self.name, VersionPart.PATCH)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MergedPullRequest.read_all\",\"purpose\":\"Loads merged pull requests and their labels from a JSON file, removing duplicate entries for the same pull request.\",\"needs\":[{\"text\":\"The path is an existing file.\",\"condition\":\"path.is_file()\"},{\"text\":\"The file holds a JSON array of pull request objects.\",\"condition\":\"isinstance(json.loads(path.read_text(encoding='utf-8')), list)\"}],\"outcomes\":[{\"text\":\"There is exactly one result per distinct pull request number, in order of first appearance in the file.\",\"condition\":\"[pull.number for pull in result] == list(dict.fromkeys(entry['number'] for entry in json.loads(path.read_text(encoding='utf-8'))))\"},{\"text\":\"When a number appears more than once, the last entry for it is the one kept.\",\"condition\":\"{pull.number: pull for pull in result} == {entry['number']: cls.from_json(entry) for entry in json.loads(path.read_text(encoding='utf-8'))}\"}],\"raises\":[\"FileNotFoundError: when the file does not exist\",\"JSONDecodeError: when the file is not valid JSON\",\"ValidationError: when an entry does not have the pull request shape (the exact class comes from ValidatedJSONModel, which this file does not show)\"],\"effects\":[\"reads files\"]},{\"function\":\"MergedPullRequest.part\",\"purpose\":\"Tells which version bump a merged pull request asks for, based on all of its labels.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is major if any label is 'release:major', otherwise minor if any is 'release:minor', otherwise patch, including when there are no labels.\",\"condition\":\"result is (VersionPart.MAJOR if any(label.name == 'release:major' for label in self.labels) else VersionPart.MINOR if any(label.name == 'release:minor' for label in self.labels) else VersionPart.PATCH)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MalformedVersion.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when a version string is malformed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the malformed-version exit code, 1.\",\"condition\":\"result is ReleaseVersionExitCode.MALFORMED_VERSION\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MalformedVersion.error_message\",\"purpose\":\"Builds the error message saying that the given text is not a valid major.minor.patch version.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message quotes the rejected text and names the expected <major>.<minor>.<patch> form.\",\"condition\":\"result == repr(self.text) + ' is not a <major>.<minor>.<patch> version.'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MalformedVersion.suggest_correction\",\"purpose\":\"Gives advice on how to write a version correctly after a malformed one was rejected.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice shows the example 0.1.1 and says to leave off the 'v' tag prefix.\",\"condition\":\"'0.1.1' in result and repr('v') in result and 'prefix' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ReleaseVersion.tag_prefix\",\"purpose\":\"Gives the text a release's git tag puts before the version number.\",\"needs\":[],\"outcomes\":[{\"text\":\"The prefix is 'v'.\",\"condition\":\"result == 'v'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ReleaseVersion.parse\",\"purpose\":\"Parses a version string such as '0.1.1' into a comparable major, minor and patch version, rejecting anything else.\",\"needs\":[],\"outcomes\":[{\"text\":\"The three dot-separated numbers of the text become major, minor and patch, in that order.\",\"condition\":\"[result.major, result.minor, result.patch] == [int(part) for part in text.split('.')]\"}],\"raises\":[\"MalformedVersion: when the text is not exactly three dot-separated groups of digits, including when it has a 'v' prefix\",\"ValueError: when a group passes str.isdigit but int cannot read it, such as a superscript digit\"],\"effects\":[]},{\"function\":\"ReleaseVersion.from_tag\",\"purpose\":\"Reads the version from a git tag such as 'v1.2.3', or returns None if the tag is not a release tag.\",\"needs\":[],\"outcomes\":[{\"text\":\"A version is returned only when the tag is 'v' followed by three dot-separated numbers; otherwise the result is None.\",\"condition\":\"(result is not None) == (tag.startswith('v') and len(tag[1:].split('.')) == 3 and all(part.isdigit() for part in tag[1:].split('.')))\"},{\"text\":\"A returned version has the tag's three numbers as major, minor and patch.\",\"condition\":\"result is None or [result.major, result.minor, result.patch] == [int(part) for part in tag[1:].split('.')]\"}],\"raises\":[\"ValueError: when a group passes str.isdigit but int cannot read it, such as a superscript digit\"],\"effects\":[]},{\"function\":\"ReleaseVersion.installed\",\"purpose\":\"Finds which released version of a distribution is installed, or None if the installed build is not a release.\",\"needs\":[{\"text\":\"The distribution is installed.\",\"condition\":\"next(iter(importlib.metadata.distributions(name=distribution)), None) is not None\"}],\"outcomes\":[{\"text\":\"The result is the installed package version read as a release, and None if that version is not plain major.minor.patch.\",\"condition\":\"result == cls.from_tag('v' + importlib.metadata.version(distribution))\"}],\"raises\":[\"PackageNotFoundError: when the distribution is not installed\"],\"effects\":[\"reads files\"]},{\"function\":\"ReleaseVersion.bumped\",\"purpose\":\"Computes the next version after incrementing the major, minor or patch number.\",\"needs\":[],\"outcomes\":[{\"text\":\"The chosen part goes up by one, the parts after it reset to zero and the parts before it stay the same.\",\"condition\":\"result == (ReleaseVersion(self.major + 1, 0, 0) if part is VersionPart.MAJOR else ReleaseVersion(self.major, self.minor + 1, 0) if part is VersionPart.MINOR else ReleaseVersion(self.major, self.minor, self.patch + 1))\"},{\"text\":\"The new version orders after the old one.\",\"condition\":\"result > self\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ReleaseVersion.tag\",\"purpose\":\"Gives the git tag name for a version, such as 'v1.2.3'.\",\"needs\":[],\"outcomes\":[{\"text\":\"The tag is 'v' followed by major, minor and patch separated by dots.\",\"condition\":\"result == f'v{self.major}.{self.minor}.{self.patch}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PublishedReleases.latest\",\"purpose\":\"Asks a git remote for its newest published release version.\",\"needs\":[{\"text\":\"The remote can be reached and its tags listed by the checkout's git.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the highest version among the remote's release tags, or None if it has none.\",\"condition\":\"\"}],\"raises\":[\"Exception: the git runner's error (its class is not shown in this file) when listing the remote's tags fails\"],\"effects\":[\"runs a program\",\"uses the network\"]},{\"function\":\"PublishedReleases.latest_if_reachable\",\"purpose\":\"Asks a git remote for its newest release version, returning None instead of failing when the remote cannot be reached.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the highest version among the remote's release tags.\",\"condition\":\"\"},{\"text\":\"The result is None when there are no release tags or when the git listing fails, and the two cases cannot be told apart.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"uses the network\"]},{\"function\":\"PublishedReleases.latest_listed\",\"purpose\":\"Picks the highest release version out of the text printed by git ls-remote --tags.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the numerically highest release tag listed, ignoring other tags, or None if no line names a release.\",\"condition\":\"result == max((version for version in (ReleaseVersion.from_tag(line.rpartition('refs/tags/')[2]) for line in listed.splitlines()) if version), default=None)\"}],\"raises\":[\"ValueError: when a tag's number group passes str.isdigit but int cannot read it, such as a superscript digit\"],\"effects\":[]},{\"function\":\"PublishedReleases.is_ahead_of\",\"purpose\":\"Checks whether the remote has published a release newer than the installed one, for example to tell whether an update is available.\",\"needs\":[{\"text\":\"The remote can be reached and its tags listed, even when the installed release is None.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is False whenever the installed release is None.\",\"condition\":\"installed is not None or result is False\"},{\"text\":\"The result is True exactly when an installed release is given and the remote's highest release is greater than it.\",\"condition\":\"\"}],\"raises\":[\"Exception: the git runner's error (its class is not shown in this file) when listing the remote's tags fails\"],\"effects\":[\"runs a program\",\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "VersionPart.label_prefix",
+     "purpose": "Gives the text that starts every pull request label asking for a particular version bump.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the fixed prefix 'release:'.",
+       "condition": "result == 'release:'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "VersionPart.significance",
+     "purpose": "Ranks a version part (patch, minor or major) so that the most significant of several can be chosen.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The rank is 0 for patch, 1 for minor and 2 for major.",
+       "condition": "result == {VersionPart.PATCH: 0, VersionPart.MINOR: 1, VersionPart.MAJOR: 2}[self]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "VersionPart.label",
+     "purpose": "Gives the pull request label name that asks a release to increment this version part.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The label is 'release:' followed by the part's name, such as 'release:minor'.",
+       "condition": "result == 'release:' + self.value"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "VersionPart.labelled",
+     "purpose": "Converts a pull request label name into the version part (patch, minor or major) it asks to bump.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A label that exactly names a part gives that part, and any other label gives patch.",
+       "condition": "result is {'release:minor': VersionPart.MINOR, 'release:major': VersionPart.MAJOR}.get(label, VersionPart.PATCH)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestLabel.part",
+     "purpose": "Tells which version bump one label on a pull request asks for.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "'release:major' gives major, 'release:minor' gives minor, and any other label name gives patch.",
+       "condition": "result is {'release:minor': VersionPart.MINOR, 'release:major': VersionPart.MAJOR}.get(self.name, VersionPart.PATCH)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MergedPullRequest.read_all",
+     "purpose": "Loads merged pull requests and their labels from a JSON file, removing duplicate entries for the same pull request.",
+     "needs": [
+      {
+       "text": "The path is an existing file.",
+       "condition": "path.is_file()"
+      },
+      {
+       "text": "The file holds a JSON array of pull request objects.",
+       "condition": "isinstance(json.loads(path.read_text(encoding='utf-8')), list)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is exactly one result per distinct pull request number, in order of first appearance in the file.",
+       "condition": "[pull.number for pull in result] == list(dict.fromkeys(entry['number'] for entry in json.loads(path.read_text(encoding='utf-8'))))"
+      },
+      {
+       "text": "When a number appears more than once, the last entry for it is the one kept.",
+       "condition": "{pull.number: pull for pull in result} == {entry['number']: cls.from_json(entry) for entry in json.loads(path.read_text(encoding='utf-8'))}"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the file does not exist",
+      "JSONDecodeError: when the file is not valid JSON",
+      "ValidationError: when an entry does not have the pull request shape (the exact class comes from ValidatedJSONModel, which this file does not show)"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "MergedPullRequest.part",
+     "purpose": "Tells which version bump a merged pull request asks for, based on all of its labels.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is major if any label is 'release:major', otherwise minor if any is 'release:minor', otherwise patch, including when there are no labels.",
+       "condition": "result is (VersionPart.MAJOR if any(label.name == 'release:major' for label in self.labels) else VersionPart.MINOR if any(label.name == 'release:minor' for label in self.labels) else VersionPart.PATCH)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MalformedVersion.exit_code",
+     "purpose": "Gives the process exit status a command ends with when a version string is malformed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the malformed-version exit code, 1.",
+       "condition": "result is ReleaseVersionExitCode.MALFORMED_VERSION"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MalformedVersion.error_message",
+     "purpose": "Builds the error message saying that the given text is not a valid major.minor.patch version.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message quotes the rejected text and names the expected <major>.<minor>.<patch> form.",
+       "condition": "result == repr(self.text) + ' is not a <major>.<minor>.<patch> version.'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MalformedVersion.suggest_correction",
+     "purpose": "Gives advice on how to write a version correctly after a malformed one was rejected.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice shows the example 0.1.1 and says to leave off the 'v' tag prefix.",
+       "condition": "'0.1.1' in result and repr('v') in result and 'prefix' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ReleaseVersion.tag_prefix",
+     "purpose": "Gives the text a release's git tag puts before the version number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The prefix is 'v'.",
+       "condition": "result == 'v'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ReleaseVersion.parse",
+     "purpose": "Parses a version string such as '0.1.1' into a comparable major, minor and patch version, rejecting anything else.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The three dot-separated numbers of the text become major, minor and patch, in that order.",
+       "condition": "[result.major, result.minor, result.patch] == [int(part) for part in text.split('.')]"
+      }
+     ],
+     "raises": [
+      "MalformedVersion: when the text is not exactly three dot-separated groups of digits, including when it has a 'v' prefix",
+      "ValueError: when a group passes str.isdigit but int cannot read it, such as a superscript digit"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ReleaseVersion.from_tag",
+     "purpose": "Reads the version from a git tag such as 'v1.2.3', or returns None if the tag is not a release tag.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A version is returned only when the tag is 'v' followed by three dot-separated numbers; otherwise the result is None.",
+       "condition": "(result is not None) == (tag.startswith('v') and len(tag[1:].split('.')) == 3 and all(part.isdigit() for part in tag[1:].split('.')))"
+      },
+      {
+       "text": "A returned version has the tag's three numbers as major, minor and patch.",
+       "condition": "result is None or [result.major, result.minor, result.patch] == [int(part) for part in tag[1:].split('.')]"
+      }
+     ],
+     "raises": [
+      "ValueError: when a group passes str.isdigit but int cannot read it, such as a superscript digit"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ReleaseVersion.installed",
+     "purpose": "Finds which released version of a distribution is installed, or None if the installed build is not a release.",
+     "needs": [
+      {
+       "text": "The distribution is installed.",
+       "condition": "next(iter(importlib.metadata.distributions(name=distribution)), None) is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the installed package version read as a release, and None if that version is not plain major.minor.patch.",
+       "condition": "result == cls.from_tag('v' + importlib.metadata.version(distribution))"
+      }
+     ],
+     "raises": [
+      "PackageNotFoundError: when the distribution is not installed"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "ReleaseVersion.bumped",
+     "purpose": "Computes the next version after incrementing the major, minor or patch number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The chosen part goes up by one, the parts after it reset to zero and the parts before it stay the same.",
+       "condition": "result == (ReleaseVersion(self.major + 1, 0, 0) if part is VersionPart.MAJOR else ReleaseVersion(self.major, self.minor + 1, 0) if part is VersionPart.MINOR else ReleaseVersion(self.major, self.minor, self.patch + 1))"
+      },
+      {
+       "text": "The new version orders after the old one.",
+       "condition": "result > self"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ReleaseVersion.tag",
+     "purpose": "Gives the git tag name for a version, such as 'v1.2.3'.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The tag is 'v' followed by major, minor and patch separated by dots.",
+       "condition": "result == f'v{self.major}.{self.minor}.{self.patch}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PublishedReleases.latest",
+     "purpose": "Asks a git remote for its newest published release version.",
+     "needs": [
+      {
+       "text": "The remote can be reached and its tags listed by the checkout's git.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the highest version among the remote's release tags, or None if it has none.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "Exception: the git runner's error (its class is not shown in this file) when listing the remote's tags fails"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PublishedReleases.latest_if_reachable",
+     "purpose": "Asks a git remote for its newest release version, returning None instead of failing when the remote cannot be reached.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the highest version among the remote's release tags.",
+       "condition": ""
+      },
+      {
+       "text": "The result is None when there are no release tags or when the git listing fails, and the two cases cannot be told apart.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PublishedReleases.latest_listed",
+     "purpose": "Picks the highest release version out of the text printed by git ls-remote --tags.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the numerically highest release tag listed, ignoring other tags, or None if no line names a release.",
+       "condition": "result == max((version for version in (ReleaseVersion.from_tag(line.rpartition('refs/tags/')[2]) for line in listed.splitlines()) if version), default=None)"
+      }
+     ],
+     "raises": [
+      "ValueError: when a tag's number group passes str.isdigit but int cannot read it, such as a superscript digit"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PublishedReleases.is_ahead_of",
+     "purpose": "Checks whether the remote has published a release newer than the installed one, for example to tell whether an update is available.",
+     "needs": [
+      {
+       "text": "The remote can be reached and its tags listed, even when the installed release is None.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is False whenever the installed release is None.",
+       "condition": "installed is not None or result is False"
+      },
+      {
+       "text": "The result is True exactly when an installed release is given and the remote's highest release is greater than it.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "Exception: the git runner's error (its class is not shown in this file) when listing the remote's tags fails"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "VersionPart.label_prefix",
+      "purpose": "Gives the text that starts every pull request label asking for a particular version bump.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the fixed prefix 'release:'.",
+        "condition": "result == 'release:'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "VersionPart.significance",
+      "purpose": "Ranks a version part (patch, minor or major) so that the most significant of several can be chosen.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The rank is 0 for patch, 1 for minor and 2 for major.",
+        "condition": "result == {VersionPart.PATCH: 0, VersionPart.MINOR: 1, VersionPart.MAJOR: 2}[self]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "VersionPart.label",
+      "purpose": "Gives the pull request label name that asks a release to increment this version part.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The label is 'release:' followed by the part's name, such as 'release:minor'.",
+        "condition": "result == 'release:' + self.value"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "VersionPart.labelled",
+      "purpose": "Converts a pull request label name into the version part (patch, minor or major) it asks to bump.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A label that exactly names a part gives that part, and any other label gives patch.",
+        "condition": "result is {'release:minor': VersionPart.MINOR, 'release:major': VersionPart.MAJOR}.get(label, VersionPart.PATCH)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestLabel.part",
+      "purpose": "Tells which version bump one label on a pull request asks for.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "'release:major' gives major, 'release:minor' gives minor, and any other label name gives patch.",
+        "condition": "result is {'release:minor': VersionPart.MINOR, 'release:major': VersionPart.MAJOR}.get(self.name, VersionPart.PATCH)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MergedPullRequest.read_all",
+      "purpose": "Loads merged pull requests and their labels from a JSON file, removing duplicate entries for the same pull request.",
+      "needs": [
+       {
+        "text": "The path is an existing file.",
+        "condition": "path.is_file()"
+       },
+       {
+        "text": "The file holds a JSON array of pull request objects.",
+        "condition": "isinstance(json.loads(path.read_text(encoding='utf-8')), list)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is exactly one result per distinct pull request number, in order of first appearance in the file.",
+        "condition": "[pull.number for pull in result] == list(dict.fromkeys(entry['number'] for entry in json.loads(path.read_text(encoding='utf-8'))))"
+       },
+       {
+        "text": "When a number appears more than once, the last entry for it is the one kept.",
+        "condition": "{pull.number: pull for pull in result} == {entry['number']: cls.from_json(entry) for entry in json.loads(path.read_text(encoding='utf-8'))}"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the file does not exist",
+       "JSONDecodeError: when the file is not valid JSON",
+       "ValidationError: when an entry does not have the pull request shape (the exact class comes from ValidatedJSONModel, which this file does not show)"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "MergedPullRequest.part",
+      "purpose": "Tells which version bump a merged pull request asks for, based on all of its labels.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is major if any label is 'release:major', otherwise minor if any is 'release:minor', otherwise patch, including when there are no labels.",
+        "condition": "result is (VersionPart.MAJOR if any(label.name == 'release:major' for label in self.labels) else VersionPart.MINOR if any(label.name == 'release:minor' for label in self.labels) else VersionPart.PATCH)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MalformedVersion.exit_code",
+      "purpose": "Gives the process exit status a command ends with when a version string is malformed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the malformed-version exit code, 1.",
+        "condition": "result is ReleaseVersionExitCode.MALFORMED_VERSION"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MalformedVersion.error_message",
+      "purpose": "Builds the error message saying that the given text is not a valid major.minor.patch version.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message quotes the rejected text and names the expected <major>.<minor>.<patch> form.",
+        "condition": "result == repr(self.text) + ' is not a <major>.<minor>.<patch> version.'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MalformedVersion.suggest_correction",
+      "purpose": "Gives advice on how to write a version correctly after a malformed one was rejected.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice shows the example 0.1.1 and says to leave off the 'v' tag prefix.",
+        "condition": "'0.1.1' in result and repr('v') in result and 'prefix' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ReleaseVersion.tag_prefix",
+      "purpose": "Gives the text a release's git tag puts before the version number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The prefix is 'v'.",
+        "condition": "result == 'v'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ReleaseVersion.parse",
+      "purpose": "Parses a version string such as '0.1.1' into a comparable major, minor and patch version, rejecting anything else.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The three dot-separated numbers of the text become major, minor and patch, in that order.",
+        "condition": "[result.major, result.minor, result.patch] == [int(part) for part in text.split('.')]"
+       }
+      ],
+      "raises": [
+       "MalformedVersion: when the text is not exactly three dot-separated groups of digits, including when it has a 'v' prefix",
+       "ValueError: when a group passes str.isdigit but int cannot read it, such as a superscript digit"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ReleaseVersion.from_tag",
+      "purpose": "Reads the version from a git tag such as 'v1.2.3', or returns None if the tag is not a release tag.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A version is returned only when the tag is 'v' followed by three dot-separated numbers; otherwise the result is None.",
+        "condition": "(result is not None) == (tag.startswith('v') and len(tag[1:].split('.')) == 3 and all(part.isdigit() for part in tag[1:].split('.')))"
+       },
+       {
+        "text": "A returned version has the tag's three numbers as major, minor and patch.",
+        "condition": "result is None or [result.major, result.minor, result.patch] == [int(part) for part in tag[1:].split('.')]"
+       }
+      ],
+      "raises": [
+       "ValueError: when a group passes str.isdigit but int cannot read it, such as a superscript digit"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ReleaseVersion.installed",
+      "purpose": "Finds which released version of a distribution is installed, or None if the installed build is not a release.",
+      "needs": [
+       {
+        "text": "The distribution is installed.",
+        "condition": "next(iter(importlib.metadata.distributions(name=distribution)), None) is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the installed package version read as a release, and None if that version is not plain major.minor.patch.",
+        "condition": "result == cls.from_tag('v' + importlib.metadata.version(distribution))"
+       }
+      ],
+      "raises": [
+       "PackageNotFoundError: when the distribution is not installed"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "ReleaseVersion.bumped",
+      "purpose": "Computes the next version after incrementing the major, minor or patch number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The chosen part goes up by one, the parts after it reset to zero and the parts before it stay the same.",
+        "condition": "result == (ReleaseVersion(self.major + 1, 0, 0) if part is VersionPart.MAJOR else ReleaseVersion(self.major, self.minor + 1, 0) if part is VersionPart.MINOR else ReleaseVersion(self.major, self.minor, self.patch + 1))"
+       },
+       {
+        "text": "The new version orders after the old one.",
+        "condition": "result > self"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ReleaseVersion.tag",
+      "purpose": "Gives the git tag name for a version, such as 'v1.2.3'.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The tag is 'v' followed by major, minor and patch separated by dots.",
+        "condition": "result == f'v{self.major}.{self.minor}.{self.patch}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PublishedReleases.latest",
+      "purpose": "Asks a git remote for its newest published release version.",
+      "needs": [
+       {
+        "text": "The remote can be reached and its tags listed by the checkout's git.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the highest version among the remote's release tags, or None if it has none.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "Exception: the git runner's error (its class is not shown in this file) when listing the remote's tags fails"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PublishedReleases.latest_if_reachable",
+      "purpose": "Asks a git remote for its newest release version, returning None instead of failing when the remote cannot be reached.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the highest version among the remote's release tags.",
+        "condition": ""
+       },
+       {
+        "text": "The result is None when there are no release tags or when the git listing fails, and the two cases cannot be told apart.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PublishedReleases.latest_listed",
+      "purpose": "Picks the highest release version out of the text printed by git ls-remote --tags.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the numerically highest release tag listed, ignoring other tags, or None if no line names a release.",
+        "condition": "result == max((version for version in (ReleaseVersion.from_tag(line.rpartition('refs/tags/')[2]) for line in listed.splitlines()) if version), default=None)"
+       }
+      ],
+      "raises": [
+       "ValueError: when a tag's number group passes str.isdigit but int cannot read it, such as a superscript digit"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PublishedReleases.is_ahead_of",
+      "purpose": "Checks whether the remote has published a release newer than the installed one, for example to tell whether an update is available.",
+      "needs": [
+       {
+        "text": "The remote can be reached and its tags listed, even when the installed release is None.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is False whenever the installed release is None.",
+        "condition": "installed is not None or result is False"
+       },
+       {
+        "text": "The result is True exactly when an installed release is given and the remote's highest release is greater than it.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "Exception: the git runner's error (its class is not shown in this file) when listing the remote's tags fails"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 37.5
+}

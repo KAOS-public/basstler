@@ -1,0 +1,616 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 25086,
+  "duration_api_ms": 25046,
+  "total_cost_usd": 0.0660551,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5582,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4344,
+   "output_tokens_details": {
+    "thinking_tokens": 1102
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5582,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4344,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5582,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5582
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"DataclassException.error_message\",\"purpose\":\"Defines the hook each dataclass-based exception overrides to give a human-readable description of what went wrong.\",\"needs\":[],\"outcomes\":[{\"text\":\"The abstract base implementation produces no message and returns None, so subclasses must supply the text.\",\"condition\":\"result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DataclassException.suggest_correction\",\"purpose\":\"Defines the hook each dataclass-based exception overrides to give advice on how to fix the error.\",\"needs\":[],\"outcomes\":[{\"text\":\"The abstract base implementation gives no advice and returns None, so subclasses must supply a string, empty if there is no advice.\",\"condition\":\"result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnresolvableReferenceError.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when a git reference cannot be resolved to a commit.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the one for a failed git command, whatever the reference was.\",\"condition\":\"result == StackExitCode.GIT_COMMAND_FAILED\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnresolvableReferenceError.error_message\",\"purpose\":\"Builds the message saying that git cannot resolve a particular branch or reference to a commit in this checkout.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the unresolved reference in single quotes and says git cannot resolve it to a commit in this checkout.\",\"condition\":\"result == f\\\"git cannot resolve '{self.reference}' to a commit in this checkout\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnresolvableReferenceError.suggest_correction\",\"purpose\":\"Advises how to fix a git reference that does not resolve: fetch its branch from the remote and check that it still exists.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says to fetch the branch from its remote and check that it still exists there.\",\"condition\":\"result == 'fetch the branch it names from its remote, and check that the branch still exists there'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MissingStatusLineError.error_message\",\"purpose\":\"Builds the message saying that a plan item has no status line that could be corrected.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the item by the repr of its identifier and says it has no status: line to correct.\",\"condition\":\"result == f'item {self.item_identifier!r} has no status: line to correct'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MissingStatusLineError.suggest_correction\",\"purpose\":\"Advises adding a status line to the item in plan.yaml.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to give the item a status: line in plan.yaml.\",\"condition\":\"result == 'give the item a status: line in plan.yaml'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ExternalCallFailed.call\",\"purpose\":\"Declares the name of the failed git or GitHub call, which each subclass must provide in its own way.\",\"needs\":[{\"text\":\"A name is only available from a subclass that overrides this property.\",\"condition\":\"type(self).call is not ExternalCallFailed.call\"}],\"outcomes\":[{\"text\":\"The base property never returns a value; it always raises.\",\"condition\":\"\"}],\"raises\":[\"NotImplementedError: whenever this base property is read without a subclass override\"],\"effects\":[]},{\"function\":\"ExternalCallFailed.error_message\",\"purpose\":\"Builds the message for a failed git or GitHub call, giving what was called, the status it returned and what it said.\",\"needs\":[{\"text\":\"The instance belongs to a subclass that names the call by overriding the call property.\",\"condition\":\"type(self).call is not ExternalCallFailed.call\"}],\"outcomes\":[{\"text\":\"The message reads as the call, then 'failed with' and the status, then a colon and the detail.\",\"condition\":\"result == f'{self.call} failed with {self.status}: {self.detail}'\"}],\"raises\":[\"NotImplementedError: when the class does not override the call property\"],\"effects\":[]},{\"function\":\"ExternalCallFailed.suggest_correction\",\"purpose\":\"Gives the advice for a failed git or GitHub call, which by default is none.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is an empty string, so no suggestion line is added to the exception message.\",\"condition\":\"result == ''\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MalformedEmailAddressError.error_message\",\"purpose\":\"Builds the message saying that some text is not a valid email address of the form local-part@domain.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message states the expected local-part@domain form and quotes the rejected text by its repr.\",\"condition\":\"result == f\\\"expected an email address as 'local-part@domain', got {self.text!r}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MalformedEmailAddressError.suggest_correction\",\"purpose\":\"Advises supplying the email address that commits should carry, with an example.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice asks for the address commits should carry and gives you@example.com as the example.\",\"condition\":\"result == 'give the address your commits should carry, e.g. you@example.com'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ModuleOutsideRootError.error_message\",\"purpose\":\"Builds the message saying that a Python module does not lie within the root package it was named relative to.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says the module's absolute name is not within the root's absolute name.\",\"condition\":\"result == f'{self.module.absolute} is not within {self.root.absolute}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ModuleOutsideRootError.suggest_correction\",\"purpose\":\"Advises naming a module that lies under the given root package.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to name a module that starts with the root's absolute name.\",\"condition\":\"result == f'name a module that starts with {self.root.absolute}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BashNotFoundError.error_message\",\"purpose\":\"Builds the message saying that no usable bash was found to run the plugin's scripts, listing any Windows WSL launchers that were skipped.\",\"needs\":[],\"outcomes\":[{\"text\":\"With no skipped programs, the message only says that no bash was found to run the plugin's scripts in.\",\"condition\":\"bool(self.passed_over) or result == \\\"found no bash to run the plugin's scripts in\\\"\"},{\"text\":\"With skipped programs, the message lists their paths, comma separated, and says they start WSL rather than Git Bash.\",\"condition\":\"not self.passed_over or (', '.join(map(str, self.passed_over)) in result and result.endswith('starts WSL, not Git Bash'))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BashNotFoundError.suggest_correction\",\"purpose\":\"Advises installing Git for Windows or pointing the Git Bash path variable at its bash.exe.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice names Git for Windows and the Claude Code variable for the Git Bash path, to be set to its bash.exe.\",\"condition\":\"result == f'install Git for Windows, or set {ClaudeCodeVariable.GIT_BASH_PATH} to its bash.exe'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PluginRootUnsetError.error_message\",\"purpose\":\"Builds the message saying that the plugin cannot be found because the plugin root variable is not set.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the plugin root variable as not set and says the plugin cannot be found.\",\"condition\":\"result == f'{BasstlerVariable.PLUGIN_ROOT} is not set, so the plugin cannot be found'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PluginRootUnsetError.suggest_correction\",\"purpose\":\"Advises how to set the plugin root: source the personal notes configuration script from the plugin's root, or export the variable.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice names both the configuration script to source and the plugin root variable to export.\",\"condition\":\"result == f\\\"source {PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT} from the plugin's root first, or export {BasstlerVariable.PLUGIN_ROOT} as that root\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PluginRootNotADirectoryError.error_message\",\"purpose\":\"Builds the message saying that the exported plugin root path is not a directory.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the plugin root variable and the path it holds, and says that path is not a directory.\",\"condition\":\"result == f'{BasstlerVariable.PLUGIN_ROOT} names {self.root}, which is not a directory'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PluginRootNotADirectoryError.suggest_correction\",\"purpose\":\"Advises exporting the plugin root variable as the directory that holds the plugin's hooks directory.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice names the plugin root variable and the hooks directory that the exported directory must hold.\",\"condition\":\"result == f\\\"export {BasstlerVariable.PLUGIN_ROOT} as the directory holding the plugin's {PluginLocation.HOOKS} directory\\\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "DataclassException.error_message",
+     "purpose": "Defines the hook each dataclass-based exception overrides to give a human-readable description of what went wrong.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The abstract base implementation produces no message and returns None, so subclasses must supply the text.",
+       "condition": "result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DataclassException.suggest_correction",
+     "purpose": "Defines the hook each dataclass-based exception overrides to give advice on how to fix the error.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The abstract base implementation gives no advice and returns None, so subclasses must supply a string, empty if there is no advice.",
+       "condition": "result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnresolvableReferenceError.exit_code",
+     "purpose": "Gives the process exit status a command ends with when a git reference cannot be resolved to a commit.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the one for a failed git command, whatever the reference was.",
+       "condition": "result == StackExitCode.GIT_COMMAND_FAILED"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnresolvableReferenceError.error_message",
+     "purpose": "Builds the message saying that git cannot resolve a particular branch or reference to a commit in this checkout.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the unresolved reference in single quotes and says git cannot resolve it to a commit in this checkout.",
+       "condition": "result == f\"git cannot resolve '{self.reference}' to a commit in this checkout\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnresolvableReferenceError.suggest_correction",
+     "purpose": "Advises how to fix a git reference that does not resolve: fetch its branch from the remote and check that it still exists.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says to fetch the branch from its remote and check that it still exists there.",
+       "condition": "result == 'fetch the branch it names from its remote, and check that the branch still exists there'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MissingStatusLineError.error_message",
+     "purpose": "Builds the message saying that a plan item has no status line that could be corrected.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the item by the repr of its identifier and says it has no status: line to correct.",
+       "condition": "result == f'item {self.item_identifier!r} has no status: line to correct'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MissingStatusLineError.suggest_correction",
+     "purpose": "Advises adding a status line to the item in plan.yaml.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to give the item a status: line in plan.yaml.",
+       "condition": "result == 'give the item a status: line in plan.yaml'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ExternalCallFailed.call",
+     "purpose": "Declares the name of the failed git or GitHub call, which each subclass must provide in its own way.",
+     "needs": [
+      {
+       "text": "A name is only available from a subclass that overrides this property.",
+       "condition": "type(self).call is not ExternalCallFailed.call"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The base property never returns a value; it always raises.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "NotImplementedError: whenever this base property is read without a subclass override"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ExternalCallFailed.error_message",
+     "purpose": "Builds the message for a failed git or GitHub call, giving what was called, the status it returned and what it said.",
+     "needs": [
+      {
+       "text": "The instance belongs to a subclass that names the call by overriding the call property.",
+       "condition": "type(self).call is not ExternalCallFailed.call"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The message reads as the call, then 'failed with' and the status, then a colon and the detail.",
+       "condition": "result == f'{self.call} failed with {self.status}: {self.detail}'"
+      }
+     ],
+     "raises": [
+      "NotImplementedError: when the class does not override the call property"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ExternalCallFailed.suggest_correction",
+     "purpose": "Gives the advice for a failed git or GitHub call, which by default is none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is an empty string, so no suggestion line is added to the exception message.",
+       "condition": "result == ''"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MalformedEmailAddressError.error_message",
+     "purpose": "Builds the message saying that some text is not a valid email address of the form local-part@domain.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message states the expected local-part@domain form and quotes the rejected text by its repr.",
+       "condition": "result == f\"expected an email address as 'local-part@domain', got {self.text!r}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MalformedEmailAddressError.suggest_correction",
+     "purpose": "Advises supplying the email address that commits should carry, with an example.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice asks for the address commits should carry and gives you@example.com as the example.",
+       "condition": "result == 'give the address your commits should carry, e.g. you@example.com'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ModuleOutsideRootError.error_message",
+     "purpose": "Builds the message saying that a Python module does not lie within the root package it was named relative to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says the module's absolute name is not within the root's absolute name.",
+       "condition": "result == f'{self.module.absolute} is not within {self.root.absolute}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ModuleOutsideRootError.suggest_correction",
+     "purpose": "Advises naming a module that lies under the given root package.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to name a module that starts with the root's absolute name.",
+       "condition": "result == f'name a module that starts with {self.root.absolute}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BashNotFoundError.error_message",
+     "purpose": "Builds the message saying that no usable bash was found to run the plugin's scripts, listing any Windows WSL launchers that were skipped.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "With no skipped programs, the message only says that no bash was found to run the plugin's scripts in.",
+       "condition": "bool(self.passed_over) or result == \"found no bash to run the plugin's scripts in\""
+      },
+      {
+       "text": "With skipped programs, the message lists their paths, comma separated, and says they start WSL rather than Git Bash.",
+       "condition": "not self.passed_over or (', '.join(map(str, self.passed_over)) in result and result.endswith('starts WSL, not Git Bash'))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BashNotFoundError.suggest_correction",
+     "purpose": "Advises installing Git for Windows or pointing the Git Bash path variable at its bash.exe.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice names Git for Windows and the Claude Code variable for the Git Bash path, to be set to its bash.exe.",
+       "condition": "result == f'install Git for Windows, or set {ClaudeCodeVariable.GIT_BASH_PATH} to its bash.exe'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PluginRootUnsetError.error_message",
+     "purpose": "Builds the message saying that the plugin cannot be found because the plugin root variable is not set.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the plugin root variable as not set and says the plugin cannot be found.",
+       "condition": "result == f'{BasstlerVariable.PLUGIN_ROOT} is not set, so the plugin cannot be found'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PluginRootUnsetError.suggest_correction",
+     "purpose": "Advises how to set the plugin root: source the personal notes configuration script from the plugin's root, or export the variable.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice names both the configuration script to source and the plugin root variable to export.",
+       "condition": "result == f\"source {PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT} from the plugin's root first, or export {BasstlerVariable.PLUGIN_ROOT} as that root\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PluginRootNotADirectoryError.error_message",
+     "purpose": "Builds the message saying that the exported plugin root path is not a directory.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the plugin root variable and the path it holds, and says that path is not a directory.",
+       "condition": "result == f'{BasstlerVariable.PLUGIN_ROOT} names {self.root}, which is not a directory'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PluginRootNotADirectoryError.suggest_correction",
+     "purpose": "Advises exporting the plugin root variable as the directory that holds the plugin's hooks directory.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice names the plugin root variable and the hooks directory that the exported directory must hold.",
+       "condition": "result == f\"export {BasstlerVariable.PLUGIN_ROOT} as the directory holding the plugin's {PluginLocation.HOOKS} directory\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "DataclassException.error_message",
+      "purpose": "Defines the hook each dataclass-based exception overrides to give a human-readable description of what went wrong.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The abstract base implementation produces no message and returns None, so subclasses must supply the text.",
+        "condition": "result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DataclassException.suggest_correction",
+      "purpose": "Defines the hook each dataclass-based exception overrides to give advice on how to fix the error.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The abstract base implementation gives no advice and returns None, so subclasses must supply a string, empty if there is no advice.",
+        "condition": "result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnresolvableReferenceError.exit_code",
+      "purpose": "Gives the process exit status a command ends with when a git reference cannot be resolved to a commit.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the one for a failed git command, whatever the reference was.",
+        "condition": "result == StackExitCode.GIT_COMMAND_FAILED"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnresolvableReferenceError.error_message",
+      "purpose": "Builds the message saying that git cannot resolve a particular branch or reference to a commit in this checkout.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the unresolved reference in single quotes and says git cannot resolve it to a commit in this checkout.",
+        "condition": "result == f\"git cannot resolve '{self.reference}' to a commit in this checkout\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnresolvableReferenceError.suggest_correction",
+      "purpose": "Advises how to fix a git reference that does not resolve: fetch its branch from the remote and check that it still exists.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says to fetch the branch from its remote and check that it still exists there.",
+        "condition": "result == 'fetch the branch it names from its remote, and check that the branch still exists there'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MissingStatusLineError.error_message",
+      "purpose": "Builds the message saying that a plan item has no status line that could be corrected.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the item by the repr of its identifier and says it has no status: line to correct.",
+        "condition": "result == f'item {self.item_identifier!r} has no status: line to correct'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MissingStatusLineError.suggest_correction",
+      "purpose": "Advises adding a status line to the item in plan.yaml.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to give the item a status: line in plan.yaml.",
+        "condition": "result == 'give the item a status: line in plan.yaml'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ExternalCallFailed.call",
+      "purpose": "Declares the name of the failed git or GitHub call, which each subclass must provide in its own way.",
+      "needs": [
+       {
+        "text": "A name is only available from a subclass that overrides this property.",
+        "condition": "type(self).call is not ExternalCallFailed.call"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The base property never returns a value; it always raises.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "NotImplementedError: whenever this base property is read without a subclass override"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ExternalCallFailed.error_message",
+      "purpose": "Builds the message for a failed git or GitHub call, giving what was called, the status it returned and what it said.",
+      "needs": [
+       {
+        "text": "The instance belongs to a subclass that names the call by overriding the call property.",
+        "condition": "type(self).call is not ExternalCallFailed.call"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The message reads as the call, then 'failed with' and the status, then a colon and the detail.",
+        "condition": "result == f'{self.call} failed with {self.status}: {self.detail}'"
+       }
+      ],
+      "raises": [
+       "NotImplementedError: when the class does not override the call property"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ExternalCallFailed.suggest_correction",
+      "purpose": "Gives the advice for a failed git or GitHub call, which by default is none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is an empty string, so no suggestion line is added to the exception message.",
+        "condition": "result == ''"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MalformedEmailAddressError.error_message",
+      "purpose": "Builds the message saying that some text is not a valid email address of the form local-part@domain.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message states the expected local-part@domain form and quotes the rejected text by its repr.",
+        "condition": "result == f\"expected an email address as 'local-part@domain', got {self.text!r}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MalformedEmailAddressError.suggest_correction",
+      "purpose": "Advises supplying the email address that commits should carry, with an example.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice asks for the address commits should carry and gives you@example.com as the example.",
+        "condition": "result == 'give the address your commits should carry, e.g. you@example.com'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ModuleOutsideRootError.error_message",
+      "purpose": "Builds the message saying that a Python module does not lie within the root package it was named relative to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says the module's absolute name is not within the root's absolute name.",
+        "condition": "result == f'{self.module.absolute} is not within {self.root.absolute}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ModuleOutsideRootError.suggest_correction",
+      "purpose": "Advises naming a module that lies under the given root package.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to name a module that starts with the root's absolute name.",
+        "condition": "result == f'name a module that starts with {self.root.absolute}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BashNotFoundError.error_message",
+      "purpose": "Builds the message saying that no usable bash was found to run the plugin's scripts, listing any Windows WSL launchers that were skipped.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "With no skipped programs, the message only says that no bash was found to run the plugin's scripts in.",
+        "condition": "bool(self.passed_over) or result == \"found no bash to run the plugin's scripts in\""
+       },
+       {
+        "text": "With skipped programs, the message lists their paths, comma separated, and says they start WSL rather than Git Bash.",
+        "condition": "not self.passed_over or (', '.join(map(str, self.passed_over)) in result and result.endswith('starts WSL, not Git Bash'))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BashNotFoundError.suggest_correction",
+      "purpose": "Advises installing Git for Windows or pointing the Git Bash path variable at its bash.exe.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice names Git for Windows and the Claude Code variable for the Git Bash path, to be set to its bash.exe.",
+        "condition": "result == f'install Git for Windows, or set {ClaudeCodeVariable.GIT_BASH_PATH} to its bash.exe'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PluginRootUnsetError.error_message",
+      "purpose": "Builds the message saying that the plugin cannot be found because the plugin root variable is not set.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the plugin root variable as not set and says the plugin cannot be found.",
+        "condition": "result == f'{BasstlerVariable.PLUGIN_ROOT} is not set, so the plugin cannot be found'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PluginRootUnsetError.suggest_correction",
+      "purpose": "Advises how to set the plugin root: source the personal notes configuration script from the plugin's root, or export the variable.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice names both the configuration script to source and the plugin root variable to export.",
+        "condition": "result == f\"source {PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT} from the plugin's root first, or export {BasstlerVariable.PLUGIN_ROOT} as that root\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PluginRootNotADirectoryError.error_message",
+      "purpose": "Builds the message saying that the exported plugin root path is not a directory.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the plugin root variable and the path it holds, and says that path is not a directory.",
+        "condition": "result == f'{BasstlerVariable.PLUGIN_ROOT} names {self.root}, which is not a directory'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PluginRootNotADirectoryError.suggest_correction",
+      "purpose": "Advises exporting the plugin root variable as the directory that holds the plugin's hooks directory.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice names the plugin root variable and the hooks directory that the exported directory must hold.",
+        "condition": "result == f\"export {BasstlerVariable.PLUGIN_ROOT} as the directory holding the plugin's {PluginLocation.HOOKS} directory\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 25.7
+}

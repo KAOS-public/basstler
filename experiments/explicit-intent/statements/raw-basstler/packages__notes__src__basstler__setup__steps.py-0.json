@@ -1,0 +1,668 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 32822,
+  "duration_api_ms": 32768,
+  "total_cost_usd": 0.09839909999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 9663,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5946,
+   "output_tokens_details": {
+    "thinking_tokens": 2333
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9663,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5946,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 9663,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9663
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Host.url\",\"purpose\":\"Gives the HTTPS web address of a service host (Claude, Claude Code documentation or GitHub), for building links.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the host name prefixed with https://, with no path or trailing slash.\",\"condition\":\"result == 'https://' + self.value\"}],\"raises\":[],\"effects\":[]},{\"function\":\"resolve_repository\",\"purpose\":\"Finds which GitHub repository a clone's notes remote (a remote name or a URL) points at.\",\"needs\":[],\"outcomes\":[{\"text\":\"When notes_remote is itself a GitHub URL naming a repository, the result is that repository.\",\"condition\":\"not (Host.GITHUB in notes_remote and Repository.names_a_repository(notes_remote)) or result == Repository.from_remote_url(notes_remote)\"},{\"text\":\"The URL git reports for a remote called notes_remote is tried first, then notes_remote itself; the result is None when neither is a GitHub repository URL, so nothing is guessed for other hosts.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"ForkLabels.title\",\"purpose\":\"Gives the heading of the setup step that adds this tooling's GitHub labels to a fork.\",\"needs\":[],\"outcomes\":[{\"text\":\"The heading states how many labels there are and names the repository they go in.\",\"condition\":\"result == f'Add {len(GitHubLabel)} labels to {self.repository.full_name}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ForkLabels.reason\",\"purpose\":\"Explains why a fork needs this tooling's GitHub labels created.\",\"needs\":[],\"outcomes\":[{\"text\":\"The explanation is that a fresh fork has none of the labels, so the plan site misreads landed work and applying a missing label fails.\",\"condition\":\"result.startswith('A fresh fork has none of them') and 'plan site' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ForkLabels.labels_url\",\"purpose\":\"Gives the link to the GitHub page where a repository's labels are created by hand.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the /labels page of the step's repository on github.com.\",\"condition\":\"result == f'https://github.com/{self.repository.full_name}/labels'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ForkLabels.instructions\",\"purpose\":\"Lists how to create the tooling's labels in a fork, either by hand on GitHub or with gh CLI commands.\",\"needs\":[],\"outcomes\":[{\"text\":\"The first line links to the repository's labels page for doing it by hand.\",\"condition\":\"result[0] == f'By hand: {self.labels_url}'\"},{\"text\":\"After two introductory lines comes one creation command per GitHub label, for this repository.\",\"condition\":\"result[2:] == [label.creation_command(self.repository) for label in GitHubLabel]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryAccess.title\",\"purpose\":\"Gives the heading of the setup step that connects GitHub so Claude can work in a repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The heading asks to connect GitHub and names the repository.\",\"condition\":\"result == f'Connect GitHub, so Claude can work in {self.repository.full_name}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryAccess.reason\",\"purpose\":\"Explains why Claude needs access to the user's GitHub repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The explanation is that access lets a session clone the fork, push a branch, and open and comment on pull requests.\",\"condition\":\"'clone the fork' in result and 'pull request' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryAccess.instructions\",\"purpose\":\"Lists how to authorize Claude to access GitHub repositories, including the extra step for Team or Enterprise plans.\",\"needs\":[],\"outcomes\":[{\"text\":\"The first line gives the link that opens GitHub authorization.\",\"condition\":\"result[0] == f'Authorize GitHub: {SetupLink.GITHUB_AUTHORIZATION}'\"},{\"text\":\"The list includes the admin connectors page an owner of a Team or Enterprise plan must use first.\",\"condition\":\"any(SetupLink.ORGANIZATION_CONNECTORS in line for line in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ForkActions.title\",\"purpose\":\"Gives the heading of the setup step that enables GitHub Actions on a fork.\",\"needs\":[],\"outcomes\":[{\"text\":\"The heading asks to enable Actions on the named repository if it is a fork.\",\"condition\":\"result == f'Enable Actions on {self.repository.full_name}, if it is a fork'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ForkActions.reason\",\"purpose\":\"Explains why GitHub Actions must be switched on in a fork for /upstream-reviews to work.\",\"needs\":[],\"outcomes\":[{\"text\":\"The explanation is that forks start with Actions off, while /upstream-reviews reads the upstream from a run on the fork's Action branch.\",\"condition\":\"'Actions off' in result and f'{ActionBranch.NAME} branch' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ForkActions.instructions\",\"purpose\":\"Lists how to turn on GitHub Actions for a forked repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The first line links to the repository's Actions page on GitHub.\",\"condition\":\"f'https://github.com/{self.repository.full_name}/actions' in result[0]\"},{\"text\":\"A second line says nothing is needed if workflows are already listed or the repository is not a fork.\",\"condition\":\"len(result) == 2 and result[1].startswith('Nothing to do')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PersistentVariables.comment_marker\",\"purpose\":\"Gives the character that starts a comment in an environment's .env-style variable list.\",\"needs\":[],\"outcomes\":[{\"text\":\"The marker is the hash sign.\",\"condition\":\"result == '#'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PersistentVariables.quoted_if_needed\",\"purpose\":\"Quotes an environment variable value for a .env-style list when a # in it would otherwise cut it off.\",\"needs\":[],\"outcomes\":[{\"text\":\"A value containing the comment marker is wrapped in double quotes, without escaping anything inside.\",\"condition\":\"cls.comment_marker not in value or result == '\\\"' + value + '\\\"'\"},{\"text\":\"A value without the comment marker is returned unchanged.\",\"condition\":\"cls.comment_marker in value or result == value\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PersistentVariables.resolve\",\"purpose\":\"Finds which personal-notes settings a clone has changed from their defaults, as NAME=value lines to paste into another environment.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every line assigns the environment variable of a personal-notes setting a value other than that setting's default.\",\"condition\":\"all(any(line.startswith(f'{setting.environment_variable}=') and line != f'{setting.environment_variable}={cls.quoted_if_needed(setting.default)}' for setting in PersonalNotesSetting) for line in result.variable_lines)\"},{\"text\":\"Settings still at their default are left out, so the lines are empty when nothing has been changed.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"PersistentVariables.title\",\"purpose\":\"Gives the heading of the setup step that keeps your settings in environments that clone fresh.\",\"needs\":[],\"outcomes\":[{\"text\":\"The heading is about carrying settings into freshly cloned environments.\",\"condition\":\"result == 'Carry your settings into environments that clone fresh'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PersistentVariables.reason\",\"purpose\":\"Explains why settings stored in git config do not survive between Claude Code on the web sessions.\",\"needs\":[],\"outcomes\":[{\"text\":\"The explanation is that each web session starts from a new clone, so git config set in one is gone in the next.\",\"condition\":\"'new clone every session' in result and 'git config' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PersistentVariables.instructions\",\"purpose\":\"Lists what to paste into a cloud environment's variable list so changed settings persist across sessions.\",\"needs\":[],\"outcomes\":[{\"text\":\"With no changed settings, the only line says there is nothing to paste.\",\"condition\":\"bool(self.variable_lines) or result == ['Nothing to paste: every setting is still its default.']\"},{\"text\":\"With changed settings, one line saying where to paste (with links) is followed by the variable lines in order.\",\"condition\":\"not self.variable_lines or (SetupLink.ENVIRONMENT_SELECTOR in result[0] and result[1:] == list(self.variable_lines))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ForkSetupSteps.steps_for_repository_checkout\",\"purpose\":\"Collects the manual setup steps a user still has to do for a repository checkout: fork labels, GitHub access, Actions and persistent settings.\",\"needs\":[],\"outcomes\":[{\"text\":\"The steps are either labels, access, Actions and persistent variables in that order, or persistent variables alone when no GitHub repository resolves from the notes remote.\",\"condition\":\"[type(step) for step in result] in ([PersistentVariables], [ForkLabels, RepositoryAccess, ForkActions, PersistentVariables])\"},{\"text\":\"All the repository-specific steps are about the same repository.\",\"condition\":\"len({step.repository.full_name for step in result[:-1]}) <= 1\"}],\"raises\":[],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"PersonalUpstream.setting_line\",\"purpose\":\"Gives the regular expression that finds the line naming the upstream repository in a stack.toml file.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pattern matches the whole upstream_repository line, including its line break, wherever it is in the file.\",\"condition\":\"result.search('fork = \\\"a/b\\\"\\\\nupstream_repository = \\\"o/r\\\"\\\\n')[0] == 'upstream_repository = \\\"o/r\\\"\\\\n'\"},{\"text\":\"The pattern does not match a commented-out upstream line.\",\"condition\":\"result.search('# upstream_repository = \\\"o/r\\\"\\\\n') is None\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Host.url",
+     "purpose": "Gives the HTTPS web address of a service host (Claude, Claude Code documentation or GitHub), for building links.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the host name prefixed with https://, with no path or trailing slash.",
+       "condition": "result == 'https://' + self.value"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "resolve_repository",
+     "purpose": "Finds which GitHub repository a clone's notes remote (a remote name or a URL) points at.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When notes_remote is itself a GitHub URL naming a repository, the result is that repository.",
+       "condition": "not (Host.GITHUB in notes_remote and Repository.names_a_repository(notes_remote)) or result == Repository.from_remote_url(notes_remote)"
+      },
+      {
+       "text": "The URL git reports for a remote called notes_remote is tried first, then notes_remote itself; the result is None when neither is a GitHub repository URL, so nothing is guessed for other hosts.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "ForkLabels.title",
+     "purpose": "Gives the heading of the setup step that adds this tooling's GitHub labels to a fork.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The heading states how many labels there are and names the repository they go in.",
+       "condition": "result == f'Add {len(GitHubLabel)} labels to {self.repository.full_name}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ForkLabels.reason",
+     "purpose": "Explains why a fork needs this tooling's GitHub labels created.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The explanation is that a fresh fork has none of the labels, so the plan site misreads landed work and applying a missing label fails.",
+       "condition": "result.startswith('A fresh fork has none of them') and 'plan site' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ForkLabels.labels_url",
+     "purpose": "Gives the link to the GitHub page where a repository's labels are created by hand.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the /labels page of the step's repository on github.com.",
+       "condition": "result == f'https://github.com/{self.repository.full_name}/labels'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ForkLabels.instructions",
+     "purpose": "Lists how to create the tooling's labels in a fork, either by hand on GitHub or with gh CLI commands.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The first line links to the repository's labels page for doing it by hand.",
+       "condition": "result[0] == f'By hand: {self.labels_url}'"
+      },
+      {
+       "text": "After two introductory lines comes one creation command per GitHub label, for this repository.",
+       "condition": "result[2:] == [label.creation_command(self.repository) for label in GitHubLabel]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryAccess.title",
+     "purpose": "Gives the heading of the setup step that connects GitHub so Claude can work in a repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The heading asks to connect GitHub and names the repository.",
+       "condition": "result == f'Connect GitHub, so Claude can work in {self.repository.full_name}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryAccess.reason",
+     "purpose": "Explains why Claude needs access to the user's GitHub repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The explanation is that access lets a session clone the fork, push a branch, and open and comment on pull requests.",
+       "condition": "'clone the fork' in result and 'pull request' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryAccess.instructions",
+     "purpose": "Lists how to authorize Claude to access GitHub repositories, including the extra step for Team or Enterprise plans.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The first line gives the link that opens GitHub authorization.",
+       "condition": "result[0] == f'Authorize GitHub: {SetupLink.GITHUB_AUTHORIZATION}'"
+      },
+      {
+       "text": "The list includes the admin connectors page an owner of a Team or Enterprise plan must use first.",
+       "condition": "any(SetupLink.ORGANIZATION_CONNECTORS in line for line in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ForkActions.title",
+     "purpose": "Gives the heading of the setup step that enables GitHub Actions on a fork.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The heading asks to enable Actions on the named repository if it is a fork.",
+       "condition": "result == f'Enable Actions on {self.repository.full_name}, if it is a fork'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ForkActions.reason",
+     "purpose": "Explains why GitHub Actions must be switched on in a fork for /upstream-reviews to work.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The explanation is that forks start with Actions off, while /upstream-reviews reads the upstream from a run on the fork's Action branch.",
+       "condition": "'Actions off' in result and f'{ActionBranch.NAME} branch' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ForkActions.instructions",
+     "purpose": "Lists how to turn on GitHub Actions for a forked repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The first line links to the repository's Actions page on GitHub.",
+       "condition": "f'https://github.com/{self.repository.full_name}/actions' in result[0]"
+      },
+      {
+       "text": "A second line says nothing is needed if workflows are already listed or the repository is not a fork.",
+       "condition": "len(result) == 2 and result[1].startswith('Nothing to do')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PersistentVariables.comment_marker",
+     "purpose": "Gives the character that starts a comment in an environment's .env-style variable list.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The marker is the hash sign.",
+       "condition": "result == '#'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PersistentVariables.quoted_if_needed",
+     "purpose": "Quotes an environment variable value for a .env-style list when a # in it would otherwise cut it off.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A value containing the comment marker is wrapped in double quotes, without escaping anything inside.",
+       "condition": "cls.comment_marker not in value or result == '\"' + value + '\"'"
+      },
+      {
+       "text": "A value without the comment marker is returned unchanged.",
+       "condition": "cls.comment_marker in value or result == value"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PersistentVariables.resolve",
+     "purpose": "Finds which personal-notes settings a clone has changed from their defaults, as NAME=value lines to paste into another environment.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every line assigns the environment variable of a personal-notes setting a value other than that setting's default.",
+       "condition": "all(any(line.startswith(f'{setting.environment_variable}=') and line != f'{setting.environment_variable}={cls.quoted_if_needed(setting.default)}' for setting in PersonalNotesSetting) for line in result.variable_lines)"
+      },
+      {
+       "text": "Settings still at their default are left out, so the lines are empty when nothing has been changed.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "PersistentVariables.title",
+     "purpose": "Gives the heading of the setup step that keeps your settings in environments that clone fresh.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The heading is about carrying settings into freshly cloned environments.",
+       "condition": "result == 'Carry your settings into environments that clone fresh'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PersistentVariables.reason",
+     "purpose": "Explains why settings stored in git config do not survive between Claude Code on the web sessions.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The explanation is that each web session starts from a new clone, so git config set in one is gone in the next.",
+       "condition": "'new clone every session' in result and 'git config' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PersistentVariables.instructions",
+     "purpose": "Lists what to paste into a cloud environment's variable list so changed settings persist across sessions.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "With no changed settings, the only line says there is nothing to paste.",
+       "condition": "bool(self.variable_lines) or result == ['Nothing to paste: every setting is still its default.']"
+      },
+      {
+       "text": "With changed settings, one line saying where to paste (with links) is followed by the variable lines in order.",
+       "condition": "not self.variable_lines or (SetupLink.ENVIRONMENT_SELECTOR in result[0] and result[1:] == list(self.variable_lines))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ForkSetupSteps.steps_for_repository_checkout",
+     "purpose": "Collects the manual setup steps a user still has to do for a repository checkout: fork labels, GitHub access, Actions and persistent settings.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The steps are either labels, access, Actions and persistent variables in that order, or persistent variables alone when no GitHub repository resolves from the notes remote.",
+       "condition": "[type(step) for step in result] in ([PersistentVariables], [ForkLabels, RepositoryAccess, ForkActions, PersistentVariables])"
+      },
+      {
+       "text": "All the repository-specific steps are about the same repository.",
+       "condition": "len({step.repository.full_name for step in result[:-1]}) <= 1"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "PersonalUpstream.setting_line",
+     "purpose": "Gives the regular expression that finds the line naming the upstream repository in a stack.toml file.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pattern matches the whole upstream_repository line, including its line break, wherever it is in the file.",
+       "condition": "result.search('fork = \"a/b\"\\nupstream_repository = \"o/r\"\\n')[0] == 'upstream_repository = \"o/r\"\\n'"
+      },
+      {
+       "text": "The pattern does not match a commented-out upstream line.",
+       "condition": "result.search('# upstream_repository = \"o/r\"\\n') is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Host.url",
+      "purpose": "Gives the HTTPS web address of a service host (Claude, Claude Code documentation or GitHub), for building links.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the host name prefixed with https://, with no path or trailing slash.",
+        "condition": "result == 'https://' + self.value"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "resolve_repository",
+      "purpose": "Finds which GitHub repository a clone's notes remote (a remote name or a URL) points at.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When notes_remote is itself a GitHub URL naming a repository, the result is that repository.",
+        "condition": "not (Host.GITHUB in notes_remote and Repository.names_a_repository(notes_remote)) or result == Repository.from_remote_url(notes_remote)"
+       },
+       {
+        "text": "The URL git reports for a remote called notes_remote is tried first, then notes_remote itself; the result is None when neither is a GitHub repository URL, so nothing is guessed for other hosts.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "ForkLabels.title",
+      "purpose": "Gives the heading of the setup step that adds this tooling's GitHub labels to a fork.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The heading states how many labels there are and names the repository they go in.",
+        "condition": "result == f'Add {len(GitHubLabel)} labels to {self.repository.full_name}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ForkLabels.reason",
+      "purpose": "Explains why a fork needs this tooling's GitHub labels created.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The explanation is that a fresh fork has none of the labels, so the plan site misreads landed work and applying a missing label fails.",
+        "condition": "result.startswith('A fresh fork has none of them') and 'plan site' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ForkLabels.labels_url",
+      "purpose": "Gives the link to the GitHub page where a repository's labels are created by hand.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the /labels page of the step's repository on github.com.",
+        "condition": "result == f'https://github.com/{self.repository.full_name}/labels'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ForkLabels.instructions",
+      "purpose": "Lists how to create the tooling's labels in a fork, either by hand on GitHub or with gh CLI commands.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The first line links to the repository's labels page for doing it by hand.",
+        "condition": "result[0] == f'By hand: {self.labels_url}'"
+       },
+       {
+        "text": "After two introductory lines comes one creation command per GitHub label, for this repository.",
+        "condition": "result[2:] == [label.creation_command(self.repository) for label in GitHubLabel]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryAccess.title",
+      "purpose": "Gives the heading of the setup step that connects GitHub so Claude can work in a repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The heading asks to connect GitHub and names the repository.",
+        "condition": "result == f'Connect GitHub, so Claude can work in {self.repository.full_name}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryAccess.reason",
+      "purpose": "Explains why Claude needs access to the user's GitHub repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The explanation is that access lets a session clone the fork, push a branch, and open and comment on pull requests.",
+        "condition": "'clone the fork' in result and 'pull request' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryAccess.instructions",
+      "purpose": "Lists how to authorize Claude to access GitHub repositories, including the extra step for Team or Enterprise plans.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The first line gives the link that opens GitHub authorization.",
+        "condition": "result[0] == f'Authorize GitHub: {SetupLink.GITHUB_AUTHORIZATION}'"
+       },
+       {
+        "text": "The list includes the admin connectors page an owner of a Team or Enterprise plan must use first.",
+        "condition": "any(SetupLink.ORGANIZATION_CONNECTORS in line for line in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ForkActions.title",
+      "purpose": "Gives the heading of the setup step that enables GitHub Actions on a fork.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The heading asks to enable Actions on the named repository if it is a fork.",
+        "condition": "result == f'Enable Actions on {self.repository.full_name}, if it is a fork'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ForkActions.reason",
+      "purpose": "Explains why GitHub Actions must be switched on in a fork for /upstream-reviews to work.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The explanation is that forks start with Actions off, while /upstream-reviews reads the upstream from a run on the fork's Action branch.",
+        "condition": "'Actions off' in result and f'{ActionBranch.NAME} branch' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ForkActions.instructions",
+      "purpose": "Lists how to turn on GitHub Actions for a forked repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The first line links to the repository's Actions page on GitHub.",
+        "condition": "f'https://github.com/{self.repository.full_name}/actions' in result[0]"
+       },
+       {
+        "text": "A second line says nothing is needed if workflows are already listed or the repository is not a fork.",
+        "condition": "len(result) == 2 and result[1].startswith('Nothing to do')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PersistentVariables.comment_marker",
+      "purpose": "Gives the character that starts a comment in an environment's .env-style variable list.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The marker is the hash sign.",
+        "condition": "result == '#'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PersistentVariables.quoted_if_needed",
+      "purpose": "Quotes an environment variable value for a .env-style list when a # in it would otherwise cut it off.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A value containing the comment marker is wrapped in double quotes, without escaping anything inside.",
+        "condition": "cls.comment_marker not in value or result == '\"' + value + '\"'"
+       },
+       {
+        "text": "A value without the comment marker is returned unchanged.",
+        "condition": "cls.comment_marker in value or result == value"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PersistentVariables.resolve",
+      "purpose": "Finds which personal-notes settings a clone has changed from their defaults, as NAME=value lines to paste into another environment.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every line assigns the environment variable of a personal-notes setting a value other than that setting's default.",
+        "condition": "all(any(line.startswith(f'{setting.environment_variable}=') and line != f'{setting.environment_variable}={cls.quoted_if_needed(setting.default)}' for setting in PersonalNotesSetting) for line in result.variable_lines)"
+       },
+       {
+        "text": "Settings still at their default are left out, so the lines are empty when nothing has been changed.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "PersistentVariables.title",
+      "purpose": "Gives the heading of the setup step that keeps your settings in environments that clone fresh.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The heading is about carrying settings into freshly cloned environments.",
+        "condition": "result == 'Carry your settings into environments that clone fresh'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PersistentVariables.reason",
+      "purpose": "Explains why settings stored in git config do not survive between Claude Code on the web sessions.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The explanation is that each web session starts from a new clone, so git config set in one is gone in the next.",
+        "condition": "'new clone every session' in result and 'git config' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PersistentVariables.instructions",
+      "purpose": "Lists what to paste into a cloud environment's variable list so changed settings persist across sessions.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "With no changed settings, the only line says there is nothing to paste.",
+        "condition": "bool(self.variable_lines) or result == ['Nothing to paste: every setting is still its default.']"
+       },
+       {
+        "text": "With changed settings, one line saying where to paste (with links) is followed by the variable lines in order.",
+        "condition": "not self.variable_lines or (SetupLink.ENVIRONMENT_SELECTOR in result[0] and result[1:] == list(self.variable_lines))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ForkSetupSteps.steps_for_repository_checkout",
+      "purpose": "Collects the manual setup steps a user still has to do for a repository checkout: fork labels, GitHub access, Actions and persistent settings.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The steps are either labels, access, Actions and persistent variables in that order, or persistent variables alone when no GitHub repository resolves from the notes remote.",
+        "condition": "[type(step) for step in result] in ([PersistentVariables], [ForkLabels, RepositoryAccess, ForkActions, PersistentVariables])"
+       },
+       {
+        "text": "All the repository-specific steps are about the same repository.",
+        "condition": "len({step.repository.full_name for step in result[:-1]}) <= 1"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "PersonalUpstream.setting_line",
+      "purpose": "Gives the regular expression that finds the line naming the upstream repository in a stack.toml file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pattern matches the whole upstream_repository line, including its line break, wherever it is in the file.",
+        "condition": "result.search('fork = \"a/b\"\\nupstream_repository = \"o/r\"\\n')[0] == 'upstream_repository = \"o/r\"\\n'"
+       },
+       {
+        "text": "The pattern does not match a commented-out upstream line.",
+        "condition": "result.search('# upstream_repository = \"o/r\"\\n') is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 33.4
+}

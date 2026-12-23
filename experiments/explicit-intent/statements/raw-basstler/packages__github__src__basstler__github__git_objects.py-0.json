@@ -1,0 +1,152 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 7310,
+  "duration_api_ms": 7259,
+  "total_cost_usd": 0.0201911,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2201,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1110,
+   "output_tokens_details": {
+    "thinking_tokens": 465
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2201,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1110,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2201,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2201
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"EncodedContent.text\",\"purpose\":\"Get the readable text of a file whose content is held base64-encoded, as returned by GitHub's contents API, by decoding it to a string.\",\"needs\":[{\"text\":\"The content is decodable base64 (line breaks are allowed) and the decoded bytes are valid UTF-8.\",\"condition\":\"base64.b64decode(self.content).decode(errors='ignore').encode() == base64.b64decode(self.content)\"}],\"outcomes\":[{\"text\":\"The result, encoded as UTF-8, is exactly the bytes obtained by base64-decoding the object's content.\",\"condition\":\"result.encode() == base64.b64decode(self.content)\"}],\"raises\":[\"binascii.Error: when the content is incorrectly padded or otherwise malformed base64\",\"ValueError: when the content contains non-ASCII characters\",\"UnicodeDecodeError: when the decoded bytes are not valid UTF-8, such as a binary file\"],\"effects\":[]},{\"function\":\"EncodedContent.encode\",\"purpose\":\"Turn a file's whole text into the base64 string that GitHub's contents API expects when writing a file.\",\"needs\":[{\"text\":\"The text can be encoded as UTF-8, meaning it has no lone surrogate characters.\",\"condition\":\"text.encode(errors='ignore').decode() == text\"}],\"outcomes\":[{\"text\":\"Base64-decoding the result and reading it as UTF-8 gives back the original text.\",\"condition\":\"base64.b64decode(result).decode() == text\"},{\"text\":\"The result is a single unbroken line, with no line breaks inserted.\",\"condition\":\"'\\\\n' not in result and '\\\\r' not in result\"}],\"raises\":[\"UnicodeEncodeError: when the text contains a lone surrogate character\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "EncodedContent.text",
+     "purpose": "Get the readable text of a file whose content is held base64-encoded, as returned by GitHub's contents API, by decoding it to a string.",
+     "needs": [
+      {
+       "text": "The content is decodable base64 (line breaks are allowed) and the decoded bytes are valid UTF-8.",
+       "condition": "base64.b64decode(self.content).decode(errors='ignore').encode() == base64.b64decode(self.content)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result, encoded as UTF-8, is exactly the bytes obtained by base64-decoding the object's content.",
+       "condition": "result.encode() == base64.b64decode(self.content)"
+      }
+     ],
+     "raises": [
+      "binascii.Error: when the content is incorrectly padded or otherwise malformed base64",
+      "ValueError: when the content contains non-ASCII characters",
+      "UnicodeDecodeError: when the decoded bytes are not valid UTF-8, such as a binary file"
+     ],
+     "effects": []
+    },
+    {
+     "function": "EncodedContent.encode",
+     "purpose": "Turn a file's whole text into the base64 string that GitHub's contents API expects when writing a file.",
+     "needs": [
+      {
+       "text": "The text can be encoded as UTF-8, meaning it has no lone surrogate characters.",
+       "condition": "text.encode(errors='ignore').decode() == text"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Base64-decoding the result and reading it as UTF-8 gives back the original text.",
+       "condition": "base64.b64decode(result).decode() == text"
+      },
+      {
+       "text": "The result is a single unbroken line, with no line breaks inserted.",
+       "condition": "'\\n' not in result and '\\r' not in result"
+      }
+     ],
+     "raises": [
+      "UnicodeEncodeError: when the text contains a lone surrogate character"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "EncodedContent.text",
+      "purpose": "Get the readable text of a file whose content is held base64-encoded, as returned by GitHub's contents API, by decoding it to a string.",
+      "needs": [
+       {
+        "text": "The content is decodable base64 (line breaks are allowed) and the decoded bytes are valid UTF-8.",
+        "condition": "base64.b64decode(self.content).decode(errors='ignore').encode() == base64.b64decode(self.content)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result, encoded as UTF-8, is exactly the bytes obtained by base64-decoding the object's content.",
+        "condition": "result.encode() == base64.b64decode(self.content)"
+       }
+      ],
+      "raises": [
+       "binascii.Error: when the content is incorrectly padded or otherwise malformed base64",
+       "ValueError: when the content contains non-ASCII characters",
+       "UnicodeDecodeError: when the decoded bytes are not valid UTF-8, such as a binary file"
+      ],
+      "effects": []
+     },
+     {
+      "function": "EncodedContent.encode",
+      "purpose": "Turn a file's whole text into the base64 string that GitHub's contents API expects when writing a file.",
+      "needs": [
+       {
+        "text": "The text can be encoded as UTF-8, meaning it has no lone surrogate characters.",
+        "condition": "text.encode(errors='ignore').decode() == text"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Base64-decoding the result and reading it as UTF-8 gives back the original text.",
+        "condition": "base64.b64decode(result).decode() == text"
+       },
+       {
+        "text": "The result is a single unbroken line, with no line breaks inserted.",
+        "condition": "'\\n' not in result and '\\r' not in result"
+       }
+      ],
+      "raises": [
+       "UnicodeEncodeError: when the text contains a lone surrogate character"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.8
+}

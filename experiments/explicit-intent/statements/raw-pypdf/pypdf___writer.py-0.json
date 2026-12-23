@@ -1,0 +1,940 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 56162,
+  "duration_api_ms": 56108,
+  "total_cost_usd": 0.1586991,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 15933,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 9468,
+   "output_tokens_details": {
+    "thinking_tokens": 4481
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 15933,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9468,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 15933,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 15933
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PdfWriter.is_encrypted\",\"purpose\":\"Tells whether the PDF being written counts as an encrypted file, which for a writer is always no.\",\"needs\":[],\"outcomes\":[{\"text\":\"It always returns False, whatever has been done to the writer.\",\"condition\":\"result is False\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfWriter.root_object\",\"purpose\":\"Gives direct access to the document catalog (the /Root dictionary) of the PDF being written.\",\"needs\":[],\"outcomes\":[{\"text\":\"It returns the writer's own catalog dictionary, not a copy.\",\"condition\":\"result is self._root_object\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfWriter.xmp_metadata\",\"purpose\":\"Reads the document's XMP metadata; assigning to it replaces that metadata with the given XMP object or bytes, or removes it when None is assigned.\",\"needs\":[],\"outcomes\":[{\"text\":\"Reading gives metadata only when the catalog has a /Metadata entry, and None otherwise.\",\"condition\":\"result is None or '/Metadata' in self.root_object\"}],\"raises\":[\"PdfReadError: when reading and the stored XMP data cannot be parsed as XML\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.with_as_usage\",\"purpose\":\"Deprecated flag that reads or sets whether the writer was entered through a with statement.\",\"needs\":[],\"outcomes\":[{\"text\":\"Reading returns the stored with-statement flag.\",\"condition\":\"result is None or result == self._with_as_usage\"}],\"raises\":[\"DeprecationError: when the deprecation period for this property has ended\"],\"effects\":[\"changes its object\",\"writes output\"]},{\"function\":\"PdfWriter.pdf_header\",\"purpose\":\"Reads or sets the PDF version header line, such as '%PDF-1.5', that will be written to the file.\",\"needs\":[],\"outcomes\":[{\"text\":\"Reading returns the stored header bytes decoded to a string; assigning accepts str or bytes and stores bytes.\",\"condition\":\"result is None or result == self._header.decode()\"}],\"raises\":[\"UnicodeDecodeError: when reading a header that was set to bytes that are not valid UTF-8\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.get_object\",\"purpose\":\"Looks up an object stored in the writer by its object number or indirect reference.\",\"needs\":[{\"text\":\"A reference given as an IndirectObject must belong to this writer.\",\"condition\":\"isinstance(indirect_reference, int) or indirect_reference.pdf == self\"},{\"text\":\"The object number must refer to an existing, non-empty slot, counting from 1.\",\"condition\":\"1 <= (indirect_reference if isinstance(indirect_reference, int) else indirect_reference.idnum) <= len(self._objects)\"}],\"outcomes\":[{\"text\":\"It returns the very object stored at position object number minus one.\",\"condition\":\"result is self._objects[(indirect_reference if isinstance(indirect_reference, int) else indirect_reference.idnum) - 1]\"}],\"raises\":[\"ValueError: when the reference belongs to another PDF\",\"IndexError: when the object number is beyond the stored objects\",\"AssertionError: when the slot is empty\"],\"effects\":[]},{\"function\":\"PdfWriter.set_need_appearances_writer\",\"purpose\":\"Sets the form's NeedAppearances flag, which asks PDF viewers to regenerate how filled form fields look.\",\"needs\":[],\"outcomes\":[{\"text\":\"The /AcroForm dictionary, created if missing, has /NeedAppearances equal to state.\",\"condition\":\"self._root_object['/AcroForm']['/NeedAppearances'].value == state\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.create_viewer_preferences\",\"purpose\":\"Creates a new, empty viewer preferences dictionary for the document so that display settings can be filled in.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned object is now the catalog's /ViewerPreferences, replacing any earlier one.\",\"condition\":\"self._root_object['/ViewerPreferences'] is result\"},{\"text\":\"The new preferences have no entries.\",\"condition\":\"len(result) == 0\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.add_page\",\"purpose\":\"Appends a copy of an existing page to the end of the PDF being written.\",\"needs\":[{\"text\":\"The page is a PageObject whose /Type is /Page.\",\"condition\":\"isinstance(page, PageObject) and page.get('/Type') == '/Page'\"}],\"outcomes\":[{\"text\":\"The returned page is the writer's new last page.\",\"condition\":\"result is self.flattened_pages[-1]\"},{\"text\":\"The result is a copy owned by this writer, not the page object passed in.\",\"condition\":\"result is not page and result.indirect_reference.pdf == self\"}],\"raises\":[\"ValueError: when the argument is not a valid page\",\"PyPdfError: when the page tree is nested too deeply or loops\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.insert_page\",\"purpose\":\"Inserts a copy of a page at a chosen position in the PDF being written, appending it if the position is past the end.\",\"needs\":[{\"text\":\"The page is a PageObject whose /Type is /Page.\",\"condition\":\"isinstance(page, PageObject) and page.get('/Type') == '/Page'\"},{\"text\":\"A negative index does not reach before the first page.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned copy sits at the requested position (negative counts from the end), or last if the index was past the end.\",\"condition\":\"result is self.flattened_pages[min(index, len(self.flattened_pages) - 1)]\"},{\"text\":\"The result is a copy owned by this writer, not the page object passed in.\",\"condition\":\"result is not page and result.indirect_reference.pdf == self\"}],\"raises\":[\"ValueError: when a negative index reaches before the first page or the page is invalid\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.add_blank_page\",\"purpose\":\"Appends an empty page of a given size, or the size of the last page, to the end of the PDF.\",\"needs\":[{\"text\":\"If width or height is omitted, the document already has at least one page to copy the size from.\",\"condition\":\"(width is not None and height is not None) or len(self.flattened_pages) > 1\"}],\"outcomes\":[{\"text\":\"The returned page is the new last page.\",\"condition\":\"result is self.flattened_pages[-1]\"},{\"text\":\"When both width and height are given, the page has exactly that size.\",\"condition\":\"width is None or height is None or (float(result.mediabox.width) == float(width) and float(result.mediabox.height) == float(height))\"},{\"text\":\"When either dimension is omitted, both are taken from the previous last page.\",\"condition\":\"(width is not None and height is not None) or (float(result.mediabox.width) == float(self.flattened_pages[-2].mediabox.width) and float(result.mediabox.height) == float(self.flattened_pages[-2].mediabox.height))\"}],\"raises\":[\"PageSizeNotDefinedError: when a dimension is omitted and there is no previous page\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.insert_blank_page\",\"purpose\":\"Inserts an empty page at a chosen position, using a given size or the size of the page currently at that position.\",\"needs\":[{\"text\":\"If width is omitted, a page exists at the given index to copy the size from.\",\"condition\":\"\"},{\"text\":\"A negative index does not reach before the first page.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The page stored at the requested position has the same size as the returned page (which is a separate object from the stored copy).\",\"condition\":\"self.flattened_pages[index + len(self.flattened_pages) - 1 if index < 0 else min(index, len(self.flattened_pages) - 1)].mediabox == result.mediabox\"},{\"text\":\"The page has the given width and height, or those of the page previously at the index when width, or height for an in-range index, was omitted.\",\"condition\":\"width is None or height is None or (float(result.mediabox.width) == float(width) and float(result.mediabox.height) == float(height))\"}],\"raises\":[\"IndexError: when a size must be copied from a page at an index that does not exist\",\"PageSizeNotDefinedError: when height is omitted, the index is past the end and there is no page\",\"ValueError: when a negative index reaches before the first page\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.open_destination\",\"purpose\":\"Reads where the PDF opens (its /OpenAction); assigning a name, destination or page sets that, and None removes it.\",\"needs\":[],\"outcomes\":[{\"text\":\"Reading gives a destination only when the catalog has an /OpenAction entry, and None otherwise.\",\"condition\":\"result is None or '/OpenAction' in self._root_object\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.add_js\",\"purpose\":\"Adds JavaScript to the PDF that runs when the document is opened.\",\"needs\":[],\"outcomes\":[{\"text\":\"The script is added as the last JavaScript action in the document's name tree, keeping earlier scripts.\",\"condition\":\"self._root_object['/Names']['/JavaScript']['/Names'][-1].get_object()['/JS'] == javascript\"},{\"text\":\"The new action is of type JavaScript.\",\"condition\":\"self._root_object['/Names']['/JavaScript']['/Names'][-1].get_object()['/S'] == '/JavaScript'\"}],\"raises\":[\"KeyError: when an existing /JavaScript entry has no /Names array\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.add_attachment\",\"purpose\":\"Embeds a file, given as a name and its contents, as an attachment inside the PDF.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned embedded file carries the given file name.\",\"condition\":\"result.name == filename\"},{\"text\":\"Its content is the given data, with text encoded as Latin-1.\",\"condition\":\"result.content == (data.encode('latin-1') if isinstance(data, str) else data)\"}],\"raises\":[\"UnicodeEncodeError: when text data cannot be encoded as Latin-1\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.append_pages_from_reader\",\"purpose\":\"Copies all pages of a PdfReader to the end of the writer, optionally calling a function on each newly added page.\",\"needs\":[],\"outcomes\":[{\"text\":\"The writer holds at least as many pages as the reader.\",\"condition\":\"len(self.flattened_pages) >= len(reader.pages)\"},{\"text\":\"Without a callback, the writer's last page has the same media box as the reader's last page.\",\"condition\":\"after_page_append is not None or len(reader.pages) == 0 or self.flattened_pages[-1].mediabox == reader.pages[-1].mediabox\"}],\"raises\":[\"ValueError: when a reader page is not a valid page\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.update_page_form_field_values\",\"purpose\":\"Fills in PDF form fields (text boxes, choices, checkboxes) by field name on one, several or all pages, optionally flattening them into the page content.\",\"needs\":[{\"text\":\"The document has an /AcroForm dictionary.\",\"condition\":\"'/AcroForm' in self._root_object\"},{\"text\":\"The form dictionary has a /Fields entry.\",\"condition\":\"'/Fields' in self._root_object['/AcroForm']\"}],\"outcomes\":[{\"text\":\"Widgets whose field name or qualified name is a key of fields receive the matching value and an updated appearance.\",\"condition\":\"\"},{\"text\":\"When auto_regenerate is a boolean, the form's NeedAppearances flag equals it; None leaves the flag alone.\",\"condition\":\"not isinstance(auto_regenerate, bool) or self._root_object['/AcroForm']['/NeedAppearances'].value == auto_regenerate\"},{\"text\":\"With flatten, the fields' appearances are also drawn into the page content, while the annotations remain.\",\"condition\":\"\"}],\"raises\":[\"PyPdfError: when the document has no /AcroForm or no /Fields\",\"KeyError: when a matching button widget has no appearance dictionary\"],\"effects\":[\"changes its object\",\"changes an argument\",\"writes output\"]},{\"function\":\"PdfWriter.reattach_fields\",\"purpose\":\"Finds orphaned form field widgets on a page, or on all pages, and registers them in the document's form field list.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every returned field is now listed in the /AcroForm /Fields array.\",\"condition\":\"all(field.indirect_reference in self._root_object['/AcroForm']['/Fields'] for field in result)\"},{\"text\":\"Only widget annotations that have a field type are reattached.\",\"condition\":\"all(field.get('/Subtype') == '/Widget' and '/FT' in field for field in result)\"}],\"raises\":[],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"PdfWriter.clone_reader_document_root\",\"purpose\":\"Replaces the writer's contents with a copy of a reader's whole document catalog, including pages and outlines, but not the document information.\",\"needs\":[],\"outcomes\":[{\"text\":\"The writer has the same number of pages as the reader.\",\"condition\":\"len(self.flattened_pages) == len(reader.pages)\"},{\"text\":\"The writer's catalog is its own copy of the reader's catalog.\",\"condition\":\"self._root_object is not reader.root_object and self._root_object.indirect_reference.pdf == self\"},{\"text\":\"The writer is left with no document information dictionary.\",\"condition\":\"self._info_obj is None\"}],\"raises\":[\"PdfReadError: when flattening the page tree fails, or in strict mode when there are more objects than the trailer size\"],\"effects\":[\"changes its object\",\"writes output\"]},{\"function\":\"PdfWriter.clone_document_from_reader\",\"purpose\":\"Makes the writer a full copy of a reader's PDF, including pages, catalog, document information and file ID, so it can be modified and saved.\",\"needs\":[],\"outcomes\":[{\"text\":\"Without a callback, the writer has the same number of pages as the reader.\",\"condition\":\"after_page_append is not None or len(self.flattened_pages) == len(reader.pages)\"},{\"text\":\"The writer has a document information dictionary exactly when the reader has one.\",\"condition\":\"(self._info is None) == (reader._info is None)\"}],\"raises\":[\"PdfReadError: when flattening the page tree fails, or in strict mode when there are more objects than the trailer size\"],\"effects\":[\"changes its object\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PdfWriter.is_encrypted",
+     "purpose": "Tells whether the PDF being written counts as an encrypted file, which for a writer is always no.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It always returns False, whatever has been done to the writer.",
+       "condition": "result is False"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfWriter.root_object",
+     "purpose": "Gives direct access to the document catalog (the /Root dictionary) of the PDF being written.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It returns the writer's own catalog dictionary, not a copy.",
+       "condition": "result is self._root_object"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfWriter.xmp_metadata",
+     "purpose": "Reads the document's XMP metadata; assigning to it replaces that metadata with the given XMP object or bytes, or removes it when None is assigned.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Reading gives metadata only when the catalog has a /Metadata entry, and None otherwise.",
+       "condition": "result is None or '/Metadata' in self.root_object"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when reading and the stored XMP data cannot be parsed as XML"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.with_as_usage",
+     "purpose": "Deprecated flag that reads or sets whether the writer was entered through a with statement.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Reading returns the stored with-statement flag.",
+       "condition": "result is None or result == self._with_as_usage"
+      }
+     ],
+     "raises": [
+      "DeprecationError: when the deprecation period for this property has ended"
+     ],
+     "effects": [
+      "changes its object",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PdfWriter.pdf_header",
+     "purpose": "Reads or sets the PDF version header line, such as '%PDF-1.5', that will be written to the file.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Reading returns the stored header bytes decoded to a string; assigning accepts str or bytes and stores bytes.",
+       "condition": "result is None or result == self._header.decode()"
+      }
+     ],
+     "raises": [
+      "UnicodeDecodeError: when reading a header that was set to bytes that are not valid UTF-8"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.get_object",
+     "purpose": "Looks up an object stored in the writer by its object number or indirect reference.",
+     "needs": [
+      {
+       "text": "A reference given as an IndirectObject must belong to this writer.",
+       "condition": "isinstance(indirect_reference, int) or indirect_reference.pdf == self"
+      },
+      {
+       "text": "The object number must refer to an existing, non-empty slot, counting from 1.",
+       "condition": "1 <= (indirect_reference if isinstance(indirect_reference, int) else indirect_reference.idnum) <= len(self._objects)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "It returns the very object stored at position object number minus one.",
+       "condition": "result is self._objects[(indirect_reference if isinstance(indirect_reference, int) else indirect_reference.idnum) - 1]"
+      }
+     ],
+     "raises": [
+      "ValueError: when the reference belongs to another PDF",
+      "IndexError: when the object number is beyond the stored objects",
+      "AssertionError: when the slot is empty"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PdfWriter.set_need_appearances_writer",
+     "purpose": "Sets the form's NeedAppearances flag, which asks PDF viewers to regenerate how filled form fields look.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The /AcroForm dictionary, created if missing, has /NeedAppearances equal to state.",
+       "condition": "self._root_object['/AcroForm']['/NeedAppearances'].value == state"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.create_viewer_preferences",
+     "purpose": "Creates a new, empty viewer preferences dictionary for the document so that display settings can be filled in.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned object is now the catalog's /ViewerPreferences, replacing any earlier one.",
+       "condition": "self._root_object['/ViewerPreferences'] is result"
+      },
+      {
+       "text": "The new preferences have no entries.",
+       "condition": "len(result) == 0"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.add_page",
+     "purpose": "Appends a copy of an existing page to the end of the PDF being written.",
+     "needs": [
+      {
+       "text": "The page is a PageObject whose /Type is /Page.",
+       "condition": "isinstance(page, PageObject) and page.get('/Type') == '/Page'"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned page is the writer's new last page.",
+       "condition": "result is self.flattened_pages[-1]"
+      },
+      {
+       "text": "The result is a copy owned by this writer, not the page object passed in.",
+       "condition": "result is not page and result.indirect_reference.pdf == self"
+      }
+     ],
+     "raises": [
+      "ValueError: when the argument is not a valid page",
+      "PyPdfError: when the page tree is nested too deeply or loops"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.insert_page",
+     "purpose": "Inserts a copy of a page at a chosen position in the PDF being written, appending it if the position is past the end.",
+     "needs": [
+      {
+       "text": "The page is a PageObject whose /Type is /Page.",
+       "condition": "isinstance(page, PageObject) and page.get('/Type') == '/Page'"
+      },
+      {
+       "text": "A negative index does not reach before the first page.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned copy sits at the requested position (negative counts from the end), or last if the index was past the end.",
+       "condition": "result is self.flattened_pages[min(index, len(self.flattened_pages) - 1)]"
+      },
+      {
+       "text": "The result is a copy owned by this writer, not the page object passed in.",
+       "condition": "result is not page and result.indirect_reference.pdf == self"
+      }
+     ],
+     "raises": [
+      "ValueError: when a negative index reaches before the first page or the page is invalid"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.add_blank_page",
+     "purpose": "Appends an empty page of a given size, or the size of the last page, to the end of the PDF.",
+     "needs": [
+      {
+       "text": "If width or height is omitted, the document already has at least one page to copy the size from.",
+       "condition": "(width is not None and height is not None) or len(self.flattened_pages) > 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned page is the new last page.",
+       "condition": "result is self.flattened_pages[-1]"
+      },
+      {
+       "text": "When both width and height are given, the page has exactly that size.",
+       "condition": "width is None or height is None or (float(result.mediabox.width) == float(width) and float(result.mediabox.height) == float(height))"
+      },
+      {
+       "text": "When either dimension is omitted, both are taken from the previous last page.",
+       "condition": "(width is not None and height is not None) or (float(result.mediabox.width) == float(self.flattened_pages[-2].mediabox.width) and float(result.mediabox.height) == float(self.flattened_pages[-2].mediabox.height))"
+      }
+     ],
+     "raises": [
+      "PageSizeNotDefinedError: when a dimension is omitted and there is no previous page"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.insert_blank_page",
+     "purpose": "Inserts an empty page at a chosen position, using a given size or the size of the page currently at that position.",
+     "needs": [
+      {
+       "text": "If width is omitted, a page exists at the given index to copy the size from.",
+       "condition": ""
+      },
+      {
+       "text": "A negative index does not reach before the first page.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The page stored at the requested position has the same size as the returned page (which is a separate object from the stored copy).",
+       "condition": "self.flattened_pages[index + len(self.flattened_pages) - 1 if index < 0 else min(index, len(self.flattened_pages) - 1)].mediabox == result.mediabox"
+      },
+      {
+       "text": "The page has the given width and height, or those of the page previously at the index when width, or height for an in-range index, was omitted.",
+       "condition": "width is None or height is None or (float(result.mediabox.width) == float(width) and float(result.mediabox.height) == float(height))"
+      }
+     ],
+     "raises": [
+      "IndexError: when a size must be copied from a page at an index that does not exist",
+      "PageSizeNotDefinedError: when height is omitted, the index is past the end and there is no page",
+      "ValueError: when a negative index reaches before the first page"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.open_destination",
+     "purpose": "Reads where the PDF opens (its /OpenAction); assigning a name, destination or page sets that, and None removes it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Reading gives a destination only when the catalog has an /OpenAction entry, and None otherwise.",
+       "condition": "result is None or '/OpenAction' in self._root_object"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.add_js",
+     "purpose": "Adds JavaScript to the PDF that runs when the document is opened.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The script is added as the last JavaScript action in the document's name tree, keeping earlier scripts.",
+       "condition": "self._root_object['/Names']['/JavaScript']['/Names'][-1].get_object()['/JS'] == javascript"
+      },
+      {
+       "text": "The new action is of type JavaScript.",
+       "condition": "self._root_object['/Names']['/JavaScript']['/Names'][-1].get_object()['/S'] == '/JavaScript'"
+      }
+     ],
+     "raises": [
+      "KeyError: when an existing /JavaScript entry has no /Names array"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.add_attachment",
+     "purpose": "Embeds a file, given as a name and its contents, as an attachment inside the PDF.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned embedded file carries the given file name.",
+       "condition": "result.name == filename"
+      },
+      {
+       "text": "Its content is the given data, with text encoded as Latin-1.",
+       "condition": "result.content == (data.encode('latin-1') if isinstance(data, str) else data)"
+      }
+     ],
+     "raises": [
+      "UnicodeEncodeError: when text data cannot be encoded as Latin-1"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.append_pages_from_reader",
+     "purpose": "Copies all pages of a PdfReader to the end of the writer, optionally calling a function on each newly added page.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The writer holds at least as many pages as the reader.",
+       "condition": "len(self.flattened_pages) >= len(reader.pages)"
+      },
+      {
+       "text": "Without a callback, the writer's last page has the same media box as the reader's last page.",
+       "condition": "after_page_append is not None or len(reader.pages) == 0 or self.flattened_pages[-1].mediabox == reader.pages[-1].mediabox"
+      }
+     ],
+     "raises": [
+      "ValueError: when a reader page is not a valid page"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.update_page_form_field_values",
+     "purpose": "Fills in PDF form fields (text boxes, choices, checkboxes) by field name on one, several or all pages, optionally flattening them into the page content.",
+     "needs": [
+      {
+       "text": "The document has an /AcroForm dictionary.",
+       "condition": "'/AcroForm' in self._root_object"
+      },
+      {
+       "text": "The form dictionary has a /Fields entry.",
+       "condition": "'/Fields' in self._root_object['/AcroForm']"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Widgets whose field name or qualified name is a key of fields receive the matching value and an updated appearance.",
+       "condition": ""
+      },
+      {
+       "text": "When auto_regenerate is a boolean, the form's NeedAppearances flag equals it; None leaves the flag alone.",
+       "condition": "not isinstance(auto_regenerate, bool) or self._root_object['/AcroForm']['/NeedAppearances'].value == auto_regenerate"
+      },
+      {
+       "text": "With flatten, the fields' appearances are also drawn into the page content, while the annotations remain.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PyPdfError: when the document has no /AcroForm or no /Fields",
+      "KeyError: when a matching button widget has no appearance dictionary"
+     ],
+     "effects": [
+      "changes its object",
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PdfWriter.reattach_fields",
+     "purpose": "Finds orphaned form field widgets on a page, or on all pages, and registers them in the document's form field list.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every returned field is now listed in the /AcroForm /Fields array.",
+       "condition": "all(field.indirect_reference in self._root_object['/AcroForm']['/Fields'] for field in result)"
+      },
+      {
+       "text": "Only widget annotations that have a field type are reattached.",
+       "condition": "all(field.get('/Subtype') == '/Widget' and '/FT' in field for field in result)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PdfWriter.clone_reader_document_root",
+     "purpose": "Replaces the writer's contents with a copy of a reader's whole document catalog, including pages and outlines, but not the document information.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The writer has the same number of pages as the reader.",
+       "condition": "len(self.flattened_pages) == len(reader.pages)"
+      },
+      {
+       "text": "The writer's catalog is its own copy of the reader's catalog.",
+       "condition": "self._root_object is not reader.root_object and self._root_object.indirect_reference.pdf == self"
+      },
+      {
+       "text": "The writer is left with no document information dictionary.",
+       "condition": "self._info_obj is None"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when flattening the page tree fails, or in strict mode when there are more objects than the trailer size"
+     ],
+     "effects": [
+      "changes its object",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PdfWriter.clone_document_from_reader",
+     "purpose": "Makes the writer a full copy of a reader's PDF, including pages, catalog, document information and file ID, so it can be modified and saved.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Without a callback, the writer has the same number of pages as the reader.",
+       "condition": "after_page_append is not None or len(self.flattened_pages) == len(reader.pages)"
+      },
+      {
+       "text": "The writer has a document information dictionary exactly when the reader has one.",
+       "condition": "(self._info is None) == (reader._info is None)"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when flattening the page tree fails, or in strict mode when there are more objects than the trailer size"
+     ],
+     "effects": [
+      "changes its object",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PdfWriter.is_encrypted",
+      "purpose": "Tells whether the PDF being written counts as an encrypted file, which for a writer is always no.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It always returns False, whatever has been done to the writer.",
+        "condition": "result is False"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfWriter.root_object",
+      "purpose": "Gives direct access to the document catalog (the /Root dictionary) of the PDF being written.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It returns the writer's own catalog dictionary, not a copy.",
+        "condition": "result is self._root_object"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfWriter.xmp_metadata",
+      "purpose": "Reads the document's XMP metadata; assigning to it replaces that metadata with the given XMP object or bytes, or removes it when None is assigned.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Reading gives metadata only when the catalog has a /Metadata entry, and None otherwise.",
+        "condition": "result is None or '/Metadata' in self.root_object"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when reading and the stored XMP data cannot be parsed as XML"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.with_as_usage",
+      "purpose": "Deprecated flag that reads or sets whether the writer was entered through a with statement.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Reading returns the stored with-statement flag.",
+        "condition": "result is None or result == self._with_as_usage"
+       }
+      ],
+      "raises": [
+       "DeprecationError: when the deprecation period for this property has ended"
+      ],
+      "effects": [
+       "changes its object",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PdfWriter.pdf_header",
+      "purpose": "Reads or sets the PDF version header line, such as '%PDF-1.5', that will be written to the file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Reading returns the stored header bytes decoded to a string; assigning accepts str or bytes and stores bytes.",
+        "condition": "result is None or result == self._header.decode()"
+       }
+      ],
+      "raises": [
+       "UnicodeDecodeError: when reading a header that was set to bytes that are not valid UTF-8"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.get_object",
+      "purpose": "Looks up an object stored in the writer by its object number or indirect reference.",
+      "needs": [
+       {
+        "text": "A reference given as an IndirectObject must belong to this writer.",
+        "condition": "isinstance(indirect_reference, int) or indirect_reference.pdf == self"
+       },
+       {
+        "text": "The object number must refer to an existing, non-empty slot, counting from 1.",
+        "condition": "1 <= (indirect_reference if isinstance(indirect_reference, int) else indirect_reference.idnum) <= len(self._objects)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "It returns the very object stored at position object number minus one.",
+        "condition": "result is self._objects[(indirect_reference if isinstance(indirect_reference, int) else indirect_reference.idnum) - 1]"
+       }
+      ],
+      "raises": [
+       "ValueError: when the reference belongs to another PDF",
+       "IndexError: when the object number is beyond the stored objects",
+       "AssertionError: when the slot is empty"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PdfWriter.set_need_appearances_writer",
+      "purpose": "Sets the form's NeedAppearances flag, which asks PDF viewers to regenerate how filled form fields look.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The /AcroForm dictionary, created if missing, has /NeedAppearances equal to state.",
+        "condition": "self._root_object['/AcroForm']['/NeedAppearances'].value == state"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.create_viewer_preferences",
+      "purpose": "Creates a new, empty viewer preferences dictionary for the document so that display settings can be filled in.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned object is now the catalog's /ViewerPreferences, replacing any earlier one.",
+        "condition": "self._root_object['/ViewerPreferences'] is result"
+       },
+       {
+        "text": "The new preferences have no entries.",
+        "condition": "len(result) == 0"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.add_page",
+      "purpose": "Appends a copy of an existing page to the end of the PDF being written.",
+      "needs": [
+       {
+        "text": "The page is a PageObject whose /Type is /Page.",
+        "condition": "isinstance(page, PageObject) and page.get('/Type') == '/Page'"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned page is the writer's new last page.",
+        "condition": "result is self.flattened_pages[-1]"
+       },
+       {
+        "text": "The result is a copy owned by this writer, not the page object passed in.",
+        "condition": "result is not page and result.indirect_reference.pdf == self"
+       }
+      ],
+      "raises": [
+       "ValueError: when the argument is not a valid page",
+       "PyPdfError: when the page tree is nested too deeply or loops"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.insert_page",
+      "purpose": "Inserts a copy of a page at a chosen position in the PDF being written, appending it if the position is past the end.",
+      "needs": [
+       {
+        "text": "The page is a PageObject whose /Type is /Page.",
+        "condition": "isinstance(page, PageObject) and page.get('/Type') == '/Page'"
+       },
+       {
+        "text": "A negative index does not reach before the first page.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned copy sits at the requested position (negative counts from the end), or last if the index was past the end.",
+        "condition": "result is self.flattened_pages[min(index, len(self.flattened_pages) - 1)]"
+       },
+       {
+        "text": "The result is a copy owned by this writer, not the page object passed in.",
+        "condition": "result is not page and result.indirect_reference.pdf == self"
+       }
+      ],
+      "raises": [
+       "ValueError: when a negative index reaches before the first page or the page is invalid"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.add_blank_page",
+      "purpose": "Appends an empty page of a given size, or the size of the last page, to the end of the PDF.",
+      "needs": [
+       {
+        "text": "If width or height is omitted, the document already has at least one page to copy the size from.",
+        "condition": "(width is not None and height is not None) or len(self.flattened_pages) > 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned page is the new last page.",
+        "condition": "result is self.flattened_pages[-1]"
+       },
+       {
+        "text": "When both width and height are given, the page has exactly that size.",
+        "condition": "width is None or height is None or (float(result.mediabox.width) == float(width) and float(result.mediabox.height) == float(height))"
+       },
+       {
+        "text": "When either dimension is omitted, both are taken from the previous last page.",
+        "condition": "(width is not None and height is not None) or (float(result.mediabox.width) == float(self.flattened_pages[-2].mediabox.width) and float(result.mediabox.height) == float(self.flattened_pages[-2].mediabox.height))"
+       }
+      ],
+      "raises": [
+       "PageSizeNotDefinedError: when a dimension is omitted and there is no previous page"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.insert_blank_page",
+      "purpose": "Inserts an empty page at a chosen position, using a given size or the size of the page currently at that position.",
+      "needs": [
+       {
+        "text": "If width is omitted, a page exists at the given index to copy the size from.",
+        "condition": ""
+       },
+       {
+        "text": "A negative index does not reach before the first page.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The page stored at the requested position has the same size as the returned page (which is a separate object from the stored copy).",
+        "condition": "self.flattened_pages[index + len(self.flattened_pages) - 1 if index < 0 else min(index, len(self.flattened_pages) - 1)].mediabox == result.mediabox"
+       },
+       {
+        "text": "The page has the given width and height, or those of the page previously at the index when width, or height for an in-range index, was omitted.",
+        "condition": "width is None or height is None or (float(result.mediabox.width) == float(width) and float(result.mediabox.height) == float(height))"
+       }
+      ],
+      "raises": [
+       "IndexError: when a size must be copied from a page at an index that does not exist",
+       "PageSizeNotDefinedError: when height is omitted, the index is past the end and there is no page",
+       "ValueError: when a negative index reaches before the first page"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.open_destination",
+      "purpose": "Reads where the PDF opens (its /OpenAction); assigning a name, destination or page sets that, and None removes it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Reading gives a destination only when the catalog has an /OpenAction entry, and None otherwise.",
+        "condition": "result is None or '/OpenAction' in self._root_object"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.add_js",
+      "purpose": "Adds JavaScript to the PDF that runs when the document is opened.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The script is added as the last JavaScript action in the document's name tree, keeping earlier scripts.",
+        "condition": "self._root_object['/Names']['/JavaScript']['/Names'][-1].get_object()['/JS'] == javascript"
+       },
+       {
+        "text": "The new action is of type JavaScript.",
+        "condition": "self._root_object['/Names']['/JavaScript']['/Names'][-1].get_object()['/S'] == '/JavaScript'"
+       }
+      ],
+      "raises": [
+       "KeyError: when an existing /JavaScript entry has no /Names array"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.add_attachment",
+      "purpose": "Embeds a file, given as a name and its contents, as an attachment inside the PDF.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned embedded file carries the given file name.",
+        "condition": "result.name == filename"
+       },
+       {
+        "text": "Its content is the given data, with text encoded as Latin-1.",
+        "condition": "result.content == (data.encode('latin-1') if isinstance(data, str) else data)"
+       }
+      ],
+      "raises": [
+       "UnicodeEncodeError: when text data cannot be encoded as Latin-1"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.append_pages_from_reader",
+      "purpose": "Copies all pages of a PdfReader to the end of the writer, optionally calling a function on each newly added page.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The writer holds at least as many pages as the reader.",
+        "condition": "len(self.flattened_pages) >= len(reader.pages)"
+       },
+       {
+        "text": "Without a callback, the writer's last page has the same media box as the reader's last page.",
+        "condition": "after_page_append is not None or len(reader.pages) == 0 or self.flattened_pages[-1].mediabox == reader.pages[-1].mediabox"
+       }
+      ],
+      "raises": [
+       "ValueError: when a reader page is not a valid page"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.update_page_form_field_values",
+      "purpose": "Fills in PDF form fields (text boxes, choices, checkboxes) by field name on one, several or all pages, optionally flattening them into the page content.",
+      "needs": [
+       {
+        "text": "The document has an /AcroForm dictionary.",
+        "condition": "'/AcroForm' in self._root_object"
+       },
+       {
+        "text": "The form dictionary has a /Fields entry.",
+        "condition": "'/Fields' in self._root_object['/AcroForm']"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Widgets whose field name or qualified name is a key of fields receive the matching value and an updated appearance.",
+        "condition": ""
+       },
+       {
+        "text": "When auto_regenerate is a boolean, the form's NeedAppearances flag equals it; None leaves the flag alone.",
+        "condition": "not isinstance(auto_regenerate, bool) or self._root_object['/AcroForm']['/NeedAppearances'].value == auto_regenerate"
+       },
+       {
+        "text": "With flatten, the fields' appearances are also drawn into the page content, while the annotations remain.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PyPdfError: when the document has no /AcroForm or no /Fields",
+       "KeyError: when a matching button widget has no appearance dictionary"
+      ],
+      "effects": [
+       "changes its object",
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PdfWriter.reattach_fields",
+      "purpose": "Finds orphaned form field widgets on a page, or on all pages, and registers them in the document's form field list.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every returned field is now listed in the /AcroForm /Fields array.",
+        "condition": "all(field.indirect_reference in self._root_object['/AcroForm']['/Fields'] for field in result)"
+       },
+       {
+        "text": "Only widget annotations that have a field type are reattached.",
+        "condition": "all(field.get('/Subtype') == '/Widget' and '/FT' in field for field in result)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PdfWriter.clone_reader_document_root",
+      "purpose": "Replaces the writer's contents with a copy of a reader's whole document catalog, including pages and outlines, but not the document information.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The writer has the same number of pages as the reader.",
+        "condition": "len(self.flattened_pages) == len(reader.pages)"
+       },
+       {
+        "text": "The writer's catalog is its own copy of the reader's catalog.",
+        "condition": "self._root_object is not reader.root_object and self._root_object.indirect_reference.pdf == self"
+       },
+       {
+        "text": "The writer is left with no document information dictionary.",
+        "condition": "self._info_obj is None"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when flattening the page tree fails, or in strict mode when there are more objects than the trailer size"
+      ],
+      "effects": [
+       "changes its object",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PdfWriter.clone_document_from_reader",
+      "purpose": "Makes the writer a full copy of a reader's PDF, including pages, catalog, document information and file ID, so it can be modified and saved.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Without a callback, the writer has the same number of pages as the reader.",
+        "condition": "after_page_append is not None or len(self.flattened_pages) == len(reader.pages)"
+       },
+       {
+        "text": "The writer has a document information dictionary exactly when the reader has one.",
+        "condition": "(self._info is None) == (reader._info is None)"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when flattening the page tree fails, or in strict mode when there are more objects than the trailer size"
+      ],
+      "effects": [
+       "changes its object",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 56.7
+}

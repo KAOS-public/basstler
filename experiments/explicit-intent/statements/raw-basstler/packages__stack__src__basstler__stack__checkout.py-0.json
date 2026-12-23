@@ -1,0 +1,798 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 37454,
+  "duration_api_ms": 37407,
+  "total_cost_usd": 0.08789709999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6355,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6219,
+   "output_tokens_details": {
+    "thinking_tokens": 2431
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6355,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6219,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 6355,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6355
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"CurrentCheckout.run\",\"purpose\":\"Run any git command in the current working directory and get back its exit status, stdout and stderr as text, without raising when git fails.\",\"needs\":[{\"text\":\"The git executable can be found and started.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The finished process ran git with exactly the given arguments, in order.\",\"condition\":\"list(result.args) == [GitArgument.GIT, *arguments]\"},{\"text\":\"Both stdout and stderr were captured as decoded text.\",\"condition\":\"isinstance(result.stdout, str) and isinstance(result.stderr, str)\"}],\"raises\":[\"FileNotFoundError: when git is not installed or the working directory no longer exists\",\"UnicodeDecodeError: when git's output is not valid UTF-8\"],\"effects\":[\"runs a program\",\"reads files\",\"writes files\",\"uses the network\"]},{\"function\":\"CurrentCheckout.output\",\"purpose\":\"Run a git command in the current directory and get only its standard output as a trimmed string.\",\"needs\":[{\"text\":\"The git executable can be found and started.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result has no leading or trailing whitespace.\",\"condition\":\"result == result.strip()\"},{\"text\":\"The result is whatever git printed to stdout, whether or not it succeeded. A failed command gives an empty string only if it printed nothing to stdout, despite what the docstring says.\",\"condition\":\"\"}],\"raises\":[\"FileNotFoundError: when git is not installed or the working directory no longer exists\",\"UnicodeDecodeError: when git's output is not valid UTF-8\"],\"effects\":[\"runs a program\",\"reads files\",\"writes files\",\"uses the network\"]},{\"function\":\"CurrentCheckout.succeeds\",\"purpose\":\"Check whether a git command exits successfully, as a yes-or-no test.\",\"needs\":[{\"text\":\"The git executable can be found and started.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"True exactly when git, run with the given arguments, exits with status 0. Every failure reads as False.\",\"condition\":\"\"},{\"text\":\"The answer is a plain boolean, not the process or its output.\",\"condition\":\"type(result) is bool\"}],\"raises\":[\"FileNotFoundError: when git is not installed or the working directory no longer exists\",\"UnicodeDecodeError: when git's output is not valid UTF-8\"],\"effects\":[\"runs a program\",\"reads files\",\"writes files\",\"uses the network\"]},{\"function\":\"CurrentCheckout.remote_urls\",\"purpose\":\"List the git remotes of the current checkout with the fetch URL of each.\",\"needs\":[{\"text\":\"The git executable can be found and started.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Each key is a non-empty remote name and each value is a string holding its URL.\",\"condition\":\"all(name and isinstance(url, str) for name, url in result.items())\"},{\"text\":\"Every configured remote is included with its fetch URL. The mapping is empty when there are no remotes or the listing prints nothing, such as outside a repository.\",\"condition\":\"\"}],\"raises\":[\"FileNotFoundError: when git is not installed or the working directory no longer exists\",\"UnicodeDecodeError: when git's output is not valid UTF-8\"],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"CurrentCheckout.commit_count\",\"purpose\":\"Count the commits in a git revision range, such as how far one branch is ahead of another.\",\"needs\":[{\"text\":\"The git executable can be found and started.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is a non-negative number of commits, or None.\",\"condition\":\"result is None or (type(result) is int and result >= 0)\"},{\"text\":\"None means git printed no count for the range, for example because a reference in it is missing. It is not reported as zero.\",\"condition\":\"\"}],\"raises\":[\"FileNotFoundError: when git is not installed or the working directory no longer exists\"],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"CurrentCheckout.fetch\",\"purpose\":\"Fetch the upstream base branch and the named fork branches, and learn which of those branches the fork does not have.\",\"needs\":[{\"text\":\"The current directory is inside a git checkout.\",\"condition\":\"any((folder / '.git').exists() for folder in (Path.cwd(), *Path.cwd().parents))\"}],\"outcomes\":[{\"text\":\"The missing branches are drawn from the given branches and keep their order.\",\"condition\":\"result.missing_branches == tuple(branch for branch in branches if branch in result.missing_branches)\"},{\"text\":\"With no branches given, nothing is reported missing.\",\"condition\":\"bool(branches) or result.missing_branches == ()\"},{\"text\":\"The upstream base and each given branch the fork has were requested from their remotes. Branches the fork lacks are skipped, so they do not stop the others.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: when a remote cannot be read or a fetch fails\"],\"effects\":[\"runs a program\",\"uses the network\",\"reads files\",\"writes files\"]},{\"function\":\"CurrentCheckout.published_branches\",\"purpose\":\"Find which of the given branch names actually exist on a remote, without fetching anything.\",\"needs\":[{\"text\":\"When branches are given, the remote is one that git can resolve and read from the runner's directory.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result holds only given names, in the order given.\",\"condition\":\"result == [branch for branch in branches if branch in result]\"},{\"text\":\"A name is included only if the remote has a branch with exactly that full name.\",\"condition\":\"\"},{\"text\":\"An empty list of branches gives an empty result without asking the remote.\",\"condition\":\"bool(branches) or result == []\"}],\"raises\":[\"GitCommandFailed: when the remote cannot be read\"],\"effects\":[\"runs a program\",\"uses the network\",\"reads files\"]},{\"function\":\"CurrentCheckout.ancestry_predicate\",\"purpose\":\"Build a function that tests whether a branch on the fork is already contained in a local branch or revision.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a two-argument test taking a fork branch name and then a local revision.\",\"condition\":\"callable(result) and result.__code__.co_varnames[:result.__code__.co_argcount] == ('candidate', 'descendant')\"},{\"text\":\"The test is bound to the given configuration, which names the fork remote. No git command runs until the test is called.\",\"condition\":\"any(cell.cell_contents is configuration for cell in result.__closure__)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CurrentCheckout.ancestry_predicate.<locals>.is_ancestor\",\"purpose\":\"Test whether the fork's copy of a branch is an ancestor of (merged into) a local branch or revision.\",\"needs\":[{\"text\":\"The git executable can be found and started.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"True when git finds the fork's copy of the candidate contained in the descendant.\",\"condition\":\"\"},{\"text\":\"A missing reference or any other git failure gives False rather than an error.\",\"condition\":\"\"},{\"text\":\"The answer is a plain boolean.\",\"condition\":\"type(result) is bool\"}],\"raises\":[\"FileNotFoundError: when git is not installed or the working directory no longer exists\"],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"CurrentCheckout.containment_predicate\",\"purpose\":\"Build a strict test of whether one fork branch's commits are all in another fork branch, raising an error for a missing branch instead of answering False.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a two-argument test taking the candidate and container fork branch names.\",\"condition\":\"callable(result) and result.__code__.co_varnames[:result.__code__.co_argcount] == ('candidate', 'container')\"},{\"text\":\"The test is bound to the given configuration, which names the fork remote. No git command runs until the test is called.\",\"condition\":\"any(cell.cell_contents is configuration for cell in result.__closure__)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CurrentCheckout.containment_predicate.<locals>.is_contained_by\",\"purpose\":\"Test whether all commits of one fork branch are contained in another fork branch, refusing to answer if either branch does not resolve.\",\"needs\":[],\"outcomes\":[{\"text\":\"True when the fork's copy of the candidate is an ancestor of the fork's copy of the container.\",\"condition\":\"\"},{\"text\":\"A branch is always contained in itself.\",\"condition\":\"candidate != container or result is True\"}],\"raises\":[\"UnresolvableReferenceError: when either branch's fork reference does not name a commit here\",\"FileNotFoundError: when git is not installed or the working directory no longer exists\"],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"CurrentCheckout.resolved_on_fork\",\"purpose\":\"Get the reference to a branch on the fork, after verifying that it really points to a commit in this checkout.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the configuration's fork reference for the branch.\",\"condition\":\"result == configuration.reference_on_fork(branch)\"},{\"text\":\"The returned reference names a commit in the current checkout.\",\"condition\":\"\"}],\"raises\":[\"UnresolvableReferenceError: when the reference names no commit here\",\"FileNotFoundError: when git is not installed or the working directory no longer exists\"],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"LandedBranches.from_checkout\",\"purpose\":\"Take a snapshot of which fork branches are already merged into the upstream base branch.\",\"needs\":[{\"text\":\"The current directory is inside a git checkout.\",\"condition\":\"any((folder / '.git').exists() for folder in (Path.cwd(), *Path.cwd().parents))\"},{\"text\":\"The upstream base has been fetched, so its tracking reference exists.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The snapshot keeps the given configuration.\",\"condition\":\"result.configuration is configuration\"},{\"text\":\"Every landed reference is a tracking reference of the fork remote.\",\"condition\":\"all(reference.startswith(f'{GitArgument.REMOTE_REFERENCES}/{configuration.fork_remote}/') for reference in result.landed_references)\"},{\"text\":\"The snapshot holds the fork tracking references that the local copy of the upstream base contains. Nothing is fetched first.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: when git cannot answer, such as when the upstream base was never fetched\"],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"LandedBranches.contains\",\"purpose\":\"Ask whether a fork branch had already been merged into upstream when the snapshot was taken.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when the full tracking reference of the fork's copy of the branch is among the snapshot's landed references. Git is not asked again.\",\"condition\":\"result == (f'{GitArgument.REMOTE_REFERENCES}/{self.configuration.reference_on_fork(name)}' in self.landed_references)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "CurrentCheckout.run",
+     "purpose": "Run any git command in the current working directory and get back its exit status, stdout and stderr as text, without raising when git fails.",
+     "needs": [
+      {
+       "text": "The git executable can be found and started.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The finished process ran git with exactly the given arguments, in order.",
+       "condition": "list(result.args) == [GitArgument.GIT, *arguments]"
+      },
+      {
+       "text": "Both stdout and stderr were captured as decoded text.",
+       "condition": "isinstance(result.stdout, str) and isinstance(result.stderr, str)"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when git is not installed or the working directory no longer exists",
+      "UnicodeDecodeError: when git's output is not valid UTF-8"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files",
+      "writes files",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "CurrentCheckout.output",
+     "purpose": "Run a git command in the current directory and get only its standard output as a trimmed string.",
+     "needs": [
+      {
+       "text": "The git executable can be found and started.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result has no leading or trailing whitespace.",
+       "condition": "result == result.strip()"
+      },
+      {
+       "text": "The result is whatever git printed to stdout, whether or not it succeeded. A failed command gives an empty string only if it printed nothing to stdout, despite what the docstring says.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when git is not installed or the working directory no longer exists",
+      "UnicodeDecodeError: when git's output is not valid UTF-8"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files",
+      "writes files",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "CurrentCheckout.succeeds",
+     "purpose": "Check whether a git command exits successfully, as a yes-or-no test.",
+     "needs": [
+      {
+       "text": "The git executable can be found and started.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "True exactly when git, run with the given arguments, exits with status 0. Every failure reads as False.",
+       "condition": ""
+      },
+      {
+       "text": "The answer is a plain boolean, not the process or its output.",
+       "condition": "type(result) is bool"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when git is not installed or the working directory no longer exists",
+      "UnicodeDecodeError: when git's output is not valid UTF-8"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files",
+      "writes files",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "CurrentCheckout.remote_urls",
+     "purpose": "List the git remotes of the current checkout with the fetch URL of each.",
+     "needs": [
+      {
+       "text": "The git executable can be found and started.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Each key is a non-empty remote name and each value is a string holding its URL.",
+       "condition": "all(name and isinstance(url, str) for name, url in result.items())"
+      },
+      {
+       "text": "Every configured remote is included with its fetch URL. The mapping is empty when there are no remotes or the listing prints nothing, such as outside a repository.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when git is not installed or the working directory no longer exists",
+      "UnicodeDecodeError: when git's output is not valid UTF-8"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "CurrentCheckout.commit_count",
+     "purpose": "Count the commits in a git revision range, such as how far one branch is ahead of another.",
+     "needs": [
+      {
+       "text": "The git executable can be found and started.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a non-negative number of commits, or None.",
+       "condition": "result is None or (type(result) is int and result >= 0)"
+      },
+      {
+       "text": "None means git printed no count for the range, for example because a reference in it is missing. It is not reported as zero.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when git is not installed or the working directory no longer exists"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "CurrentCheckout.fetch",
+     "purpose": "Fetch the upstream base branch and the named fork branches, and learn which of those branches the fork does not have.",
+     "needs": [
+      {
+       "text": "The current directory is inside a git checkout.",
+       "condition": "any((folder / '.git').exists() for folder in (Path.cwd(), *Path.cwd().parents))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The missing branches are drawn from the given branches and keep their order.",
+       "condition": "result.missing_branches == tuple(branch for branch in branches if branch in result.missing_branches)"
+      },
+      {
+       "text": "With no branches given, nothing is reported missing.",
+       "condition": "bool(branches) or result.missing_branches == ()"
+      },
+      {
+       "text": "The upstream base and each given branch the fork has were requested from their remotes. Branches the fork lacks are skipped, so they do not stop the others.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when a remote cannot be read or a fetch fails"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "CurrentCheckout.published_branches",
+     "purpose": "Find which of the given branch names actually exist on a remote, without fetching anything.",
+     "needs": [
+      {
+       "text": "When branches are given, the remote is one that git can resolve and read from the runner's directory.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result holds only given names, in the order given.",
+       "condition": "result == [branch for branch in branches if branch in result]"
+      },
+      {
+       "text": "A name is included only if the remote has a branch with exactly that full name.",
+       "condition": ""
+      },
+      {
+       "text": "An empty list of branches gives an empty result without asking the remote.",
+       "condition": "bool(branches) or result == []"
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when the remote cannot be read"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "reads files"
+     ]
+    },
+    {
+     "function": "CurrentCheckout.ancestry_predicate",
+     "purpose": "Build a function that tests whether a branch on the fork is already contained in a local branch or revision.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a two-argument test taking a fork branch name and then a local revision.",
+       "condition": "callable(result) and result.__code__.co_varnames[:result.__code__.co_argcount] == ('candidate', 'descendant')"
+      },
+      {
+       "text": "The test is bound to the given configuration, which names the fork remote. No git command runs until the test is called.",
+       "condition": "any(cell.cell_contents is configuration for cell in result.__closure__)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CurrentCheckout.ancestry_predicate.<locals>.is_ancestor",
+     "purpose": "Test whether the fork's copy of a branch is an ancestor of (merged into) a local branch or revision.",
+     "needs": [
+      {
+       "text": "The git executable can be found and started.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "True when git finds the fork's copy of the candidate contained in the descendant.",
+       "condition": ""
+      },
+      {
+       "text": "A missing reference or any other git failure gives False rather than an error.",
+       "condition": ""
+      },
+      {
+       "text": "The answer is a plain boolean.",
+       "condition": "type(result) is bool"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when git is not installed or the working directory no longer exists"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "CurrentCheckout.containment_predicate",
+     "purpose": "Build a strict test of whether one fork branch's commits are all in another fork branch, raising an error for a missing branch instead of answering False.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a two-argument test taking the candidate and container fork branch names.",
+       "condition": "callable(result) and result.__code__.co_varnames[:result.__code__.co_argcount] == ('candidate', 'container')"
+      },
+      {
+       "text": "The test is bound to the given configuration, which names the fork remote. No git command runs until the test is called.",
+       "condition": "any(cell.cell_contents is configuration for cell in result.__closure__)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CurrentCheckout.containment_predicate.<locals>.is_contained_by",
+     "purpose": "Test whether all commits of one fork branch are contained in another fork branch, refusing to answer if either branch does not resolve.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True when the fork's copy of the candidate is an ancestor of the fork's copy of the container.",
+       "condition": ""
+      },
+      {
+       "text": "A branch is always contained in itself.",
+       "condition": "candidate != container or result is True"
+      }
+     ],
+     "raises": [
+      "UnresolvableReferenceError: when either branch's fork reference does not name a commit here",
+      "FileNotFoundError: when git is not installed or the working directory no longer exists"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "CurrentCheckout.resolved_on_fork",
+     "purpose": "Get the reference to a branch on the fork, after verifying that it really points to a commit in this checkout.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the configuration's fork reference for the branch.",
+       "condition": "result == configuration.reference_on_fork(branch)"
+      },
+      {
+       "text": "The returned reference names a commit in the current checkout.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UnresolvableReferenceError: when the reference names no commit here",
+      "FileNotFoundError: when git is not installed or the working directory no longer exists"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "LandedBranches.from_checkout",
+     "purpose": "Take a snapshot of which fork branches are already merged into the upstream base branch.",
+     "needs": [
+      {
+       "text": "The current directory is inside a git checkout.",
+       "condition": "any((folder / '.git').exists() for folder in (Path.cwd(), *Path.cwd().parents))"
+      },
+      {
+       "text": "The upstream base has been fetched, so its tracking reference exists.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The snapshot keeps the given configuration.",
+       "condition": "result.configuration is configuration"
+      },
+      {
+       "text": "Every landed reference is a tracking reference of the fork remote.",
+       "condition": "all(reference.startswith(f'{GitArgument.REMOTE_REFERENCES}/{configuration.fork_remote}/') for reference in result.landed_references)"
+      },
+      {
+       "text": "The snapshot holds the fork tracking references that the local copy of the upstream base contains. Nothing is fetched first.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when git cannot answer, such as when the upstream base was never fetched"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "LandedBranches.contains",
+     "purpose": "Ask whether a fork branch had already been merged into upstream when the snapshot was taken.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when the full tracking reference of the fork's copy of the branch is among the snapshot's landed references. Git is not asked again.",
+       "condition": "result == (f'{GitArgument.REMOTE_REFERENCES}/{self.configuration.reference_on_fork(name)}' in self.landed_references)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "CurrentCheckout.run",
+      "purpose": "Run any git command in the current working directory and get back its exit status, stdout and stderr as text, without raising when git fails.",
+      "needs": [
+       {
+        "text": "The git executable can be found and started.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The finished process ran git with exactly the given arguments, in order.",
+        "condition": "list(result.args) == [GitArgument.GIT, *arguments]"
+       },
+       {
+        "text": "Both stdout and stderr were captured as decoded text.",
+        "condition": "isinstance(result.stdout, str) and isinstance(result.stderr, str)"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when git is not installed or the working directory no longer exists",
+       "UnicodeDecodeError: when git's output is not valid UTF-8"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files",
+       "writes files",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "CurrentCheckout.output",
+      "purpose": "Run a git command in the current directory and get only its standard output as a trimmed string.",
+      "needs": [
+       {
+        "text": "The git executable can be found and started.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result has no leading or trailing whitespace.",
+        "condition": "result == result.strip()"
+       },
+       {
+        "text": "The result is whatever git printed to stdout, whether or not it succeeded. A failed command gives an empty string only if it printed nothing to stdout, despite what the docstring says.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when git is not installed or the working directory no longer exists",
+       "UnicodeDecodeError: when git's output is not valid UTF-8"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files",
+       "writes files",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "CurrentCheckout.succeeds",
+      "purpose": "Check whether a git command exits successfully, as a yes-or-no test.",
+      "needs": [
+       {
+        "text": "The git executable can be found and started.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "True exactly when git, run with the given arguments, exits with status 0. Every failure reads as False.",
+        "condition": ""
+       },
+       {
+        "text": "The answer is a plain boolean, not the process or its output.",
+        "condition": "type(result) is bool"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when git is not installed or the working directory no longer exists",
+       "UnicodeDecodeError: when git's output is not valid UTF-8"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files",
+       "writes files",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "CurrentCheckout.remote_urls",
+      "purpose": "List the git remotes of the current checkout with the fetch URL of each.",
+      "needs": [
+       {
+        "text": "The git executable can be found and started.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Each key is a non-empty remote name and each value is a string holding its URL.",
+        "condition": "all(name and isinstance(url, str) for name, url in result.items())"
+       },
+       {
+        "text": "Every configured remote is included with its fetch URL. The mapping is empty when there are no remotes or the listing prints nothing, such as outside a repository.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when git is not installed or the working directory no longer exists",
+       "UnicodeDecodeError: when git's output is not valid UTF-8"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "CurrentCheckout.commit_count",
+      "purpose": "Count the commits in a git revision range, such as how far one branch is ahead of another.",
+      "needs": [
+       {
+        "text": "The git executable can be found and started.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a non-negative number of commits, or None.",
+        "condition": "result is None or (type(result) is int and result >= 0)"
+       },
+       {
+        "text": "None means git printed no count for the range, for example because a reference in it is missing. It is not reported as zero.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when git is not installed or the working directory no longer exists"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "CurrentCheckout.fetch",
+      "purpose": "Fetch the upstream base branch and the named fork branches, and learn which of those branches the fork does not have.",
+      "needs": [
+       {
+        "text": "The current directory is inside a git checkout.",
+        "condition": "any((folder / '.git').exists() for folder in (Path.cwd(), *Path.cwd().parents))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The missing branches are drawn from the given branches and keep their order.",
+        "condition": "result.missing_branches == tuple(branch for branch in branches if branch in result.missing_branches)"
+       },
+       {
+        "text": "With no branches given, nothing is reported missing.",
+        "condition": "bool(branches) or result.missing_branches == ()"
+       },
+       {
+        "text": "The upstream base and each given branch the fork has were requested from their remotes. Branches the fork lacks are skipped, so they do not stop the others.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when a remote cannot be read or a fetch fails"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "CurrentCheckout.published_branches",
+      "purpose": "Find which of the given branch names actually exist on a remote, without fetching anything.",
+      "needs": [
+       {
+        "text": "When branches are given, the remote is one that git can resolve and read from the runner's directory.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result holds only given names, in the order given.",
+        "condition": "result == [branch for branch in branches if branch in result]"
+       },
+       {
+        "text": "A name is included only if the remote has a branch with exactly that full name.",
+        "condition": ""
+       },
+       {
+        "text": "An empty list of branches gives an empty result without asking the remote.",
+        "condition": "bool(branches) or result == []"
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when the remote cannot be read"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "reads files"
+      ]
+     },
+     {
+      "function": "CurrentCheckout.ancestry_predicate",
+      "purpose": "Build a function that tests whether a branch on the fork is already contained in a local branch or revision.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a two-argument test taking a fork branch name and then a local revision.",
+        "condition": "callable(result) and result.__code__.co_varnames[:result.__code__.co_argcount] == ('candidate', 'descendant')"
+       },
+       {
+        "text": "The test is bound to the given configuration, which names the fork remote. No git command runs until the test is called.",
+        "condition": "any(cell.cell_contents is configuration for cell in result.__closure__)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CurrentCheckout.ancestry_predicate.<locals>.is_ancestor",
+      "purpose": "Test whether the fork's copy of a branch is an ancestor of (merged into) a local branch or revision.",
+      "needs": [
+       {
+        "text": "The git executable can be found and started.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "True when git finds the fork's copy of the candidate contained in the descendant.",
+        "condition": ""
+       },
+       {
+        "text": "A missing reference or any other git failure gives False rather than an error.",
+        "condition": ""
+       },
+       {
+        "text": "The answer is a plain boolean.",
+        "condition": "type(result) is bool"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when git is not installed or the working directory no longer exists"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "CurrentCheckout.containment_predicate",
+      "purpose": "Build a strict test of whether one fork branch's commits are all in another fork branch, raising an error for a missing branch instead of answering False.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a two-argument test taking the candidate and container fork branch names.",
+        "condition": "callable(result) and result.__code__.co_varnames[:result.__code__.co_argcount] == ('candidate', 'container')"
+       },
+       {
+        "text": "The test is bound to the given configuration, which names the fork remote. No git command runs until the test is called.",
+        "condition": "any(cell.cell_contents is configuration for cell in result.__closure__)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CurrentCheckout.containment_predicate.<locals>.is_contained_by",
+      "purpose": "Test whether all commits of one fork branch are contained in another fork branch, refusing to answer if either branch does not resolve.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True when the fork's copy of the candidate is an ancestor of the fork's copy of the container.",
+        "condition": ""
+       },
+       {
+        "text": "A branch is always contained in itself.",
+        "condition": "candidate != container or result is True"
+       }
+      ],
+      "raises": [
+       "UnresolvableReferenceError: when either branch's fork reference does not name a commit here",
+       "FileNotFoundError: when git is not installed or the working directory no longer exists"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "CurrentCheckout.resolved_on_fork",
+      "purpose": "Get the reference to a branch on the fork, after verifying that it really points to a commit in this checkout.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the configuration's fork reference for the branch.",
+        "condition": "result == configuration.reference_on_fork(branch)"
+       },
+       {
+        "text": "The returned reference names a commit in the current checkout.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UnresolvableReferenceError: when the reference names no commit here",
+       "FileNotFoundError: when git is not installed or the working directory no longer exists"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "LandedBranches.from_checkout",
+      "purpose": "Take a snapshot of which fork branches are already merged into the upstream base branch.",
+      "needs": [
+       {
+        "text": "The current directory is inside a git checkout.",
+        "condition": "any((folder / '.git').exists() for folder in (Path.cwd(), *Path.cwd().parents))"
+       },
+       {
+        "text": "The upstream base has been fetched, so its tracking reference exists.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The snapshot keeps the given configuration.",
+        "condition": "result.configuration is configuration"
+       },
+       {
+        "text": "Every landed reference is a tracking reference of the fork remote.",
+        "condition": "all(reference.startswith(f'{GitArgument.REMOTE_REFERENCES}/{configuration.fork_remote}/') for reference in result.landed_references)"
+       },
+       {
+        "text": "The snapshot holds the fork tracking references that the local copy of the upstream base contains. Nothing is fetched first.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when git cannot answer, such as when the upstream base was never fetched"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "LandedBranches.contains",
+      "purpose": "Ask whether a fork branch had already been merged into upstream when the snapshot was taken.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when the full tracking reference of the fork's copy of the branch is among the snapshot's landed references. Git is not asked again.",
+        "condition": "result == (f'{GitArgument.REMOTE_REFERENCES}/{self.configuration.reference_on_fork(name)}' in self.landed_references)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 37.9
+}

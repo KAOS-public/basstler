@@ -1,0 +1,786 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 48512,
+  "duration_api_ms": 48458,
+  "total_cost_usd": 0.2168851,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 33512,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 8255,
+   "output_tokens_details": {
+    "thinking_tokens": 3481
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 33512,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 8255,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 33512,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 33512
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Transformation.matrix\",\"purpose\":\"Get a 2D transformation as a full 3-by-3 matrix (tuple of rows) instead of the six-number form.\",\"needs\":[],\"outcomes\":[{\"text\":\"The rows are (a, b, 0), (c, d, 0) and (e, f, 1), taken in order from the six values of ctm.\",\"condition\":\"result == ((self.ctm[0], self.ctm[1], 0), (self.ctm[2], self.ctm[3], 0), (self.ctm[4], self.ctm[5], 1))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Transformation.compress\",\"purpose\":\"Convert a 3-by-3 transformation matrix into the six-number (a, b, c, d, e, f) form used by PDF.\",\"needs\":[{\"text\":\"The matrix has at least three rows with at least two entries each.\",\"condition\":\"len(matrix) >= 3 and all(len(row) >= 2 for row in matrix[:3])\"}],\"outcomes\":[{\"text\":\"The result is the first two entries of each of the three rows, in row order, and the third column is dropped.\",\"condition\":\"result == tuple(matrix[i][j] for i in range(3) for j in range(2))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Transformation.transform\",\"purpose\":\"Combine two 2D transformations into one that applies this one first and then the other.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a new Transformation whose matrix is this matrix multiplied by m's matrix, in that order.\",\"condition\":\"result is not self and result is not m and result.ctm == Transformation.compress(matrix_multiply(self.matrix, m.matrix))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Transformation.translate\",\"purpose\":\"Get a copy of a transformation that additionally shifts (moves) content by an x and y offset.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a new Transformation with the same first four values, tx added to the fifth and ty added to the sixth.\",\"condition\":\"result is not self and tuple(result.ctm) == (self.ctm[0], self.ctm[1], self.ctm[2], self.ctm[3], self.ctm[4] + tx, self.ctm[5] + ty)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Transformation.scale\",\"purpose\":\"Get a copy of a transformation that additionally resizes (enlarges or shrinks) content about the origin.\",\"needs\":[{\"text\":\"At least one of sx and sy is given.\",\"condition\":\"sx is not None or sy is not None\"}],\"outcomes\":[{\"text\":\"The result is a new Transformation in which the x components (a, c, e) are multiplied by sx and the y components (b, d, f) by sy, a missing factor taking the value of the other.\",\"condition\":\"result is not self and all(math.isclose(result.ctm[i], self.ctm[i] * ((sx if sx is not None else sy) if i % 2 == 0 else (sy if sy is not None else sx)), abs_tol=1e-9) for i in range(6))\"}],\"raises\":[\"ValueError: when both sx and sy are None\"],\"effects\":[]},{\"function\":\"Transformation.rotate\",\"purpose\":\"Get a copy of a transformation that additionally rotates content counterclockwise about the origin by an angle in degrees.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a new Transformation in which each pair (a, b), (c, d) and (e, f) is rotated counterclockwise by the given angle (the local variable rotation holds it in radians after the call).\",\"condition\":\"result is not self and all(math.isclose(result.ctm[i], self.ctm[i] * math.cos(rotation) - self.ctm[i + 1] * math.sin(rotation), abs_tol=1e-9) and math.isclose(result.ctm[i + 1], self.ctm[i] * math.sin(rotation) + self.ctm[i + 1] * math.cos(rotation), abs_tol=1e-9) for i in (0, 2, 4))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Transformation.apply_on\",\"purpose\":\"Calculate where an (x, y) point ends up after a 2D transformation.\",\"needs\":[{\"text\":\"The point has at least an x and a y value that can be converted to float.\",\"condition\":\"len(pt) >= 2\"}],\"outcomes\":[{\"text\":\"The result is the point (a*x + c*y + e, b*x + d*y + f).\",\"condition\":\"len(result) == 2 and math.isclose(result[0], float(pt[0]) * self.ctm[0] + float(pt[1]) * self.ctm[2] + self.ctm[4], rel_tol=1e-6, abs_tol=1e-6) and math.isclose(result[1], float(pt[0]) * self.ctm[1] + float(pt[1]) * self.ctm[3] + self.ctm[5], rel_tol=1e-6, abs_tol=1e-6)\"},{\"text\":\"The result is a list if pt is a list and a tuple otherwise.\",\"condition\":\"isinstance(result, list) if isinstance(pt, list) else isinstance(result, tuple)\"},{\"text\":\"The coordinates are FloatObject instances when as_object is true and plain floats otherwise.\",\"condition\":\"all(isinstance(v, FloatObject) if as_object else type(v) is float for v in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ImageFile.replace\",\"purpose\":\"Swap an image embedded in a PDF being written for a new PIL image.\",\"needs\":[{\"text\":\"Pillow is installed.\",\"condition\":\"not pil_not_imported\"},{\"text\":\"The image is not an inline image.\",\"condition\":\"self.indirect_reference is not None\"},{\"text\":\"The image belongs to a PdfWriter, not a PdfReader.\",\"condition\":\"hasattr(self.indirect_reference.pdf, '_id_translated')\"},{\"text\":\"The replacement is a PIL image.\",\"condition\":\"isinstance(new_image, Image)\"}],\"outcomes\":[{\"text\":\"This ImageFile now holds the replacement picture, with the same pixel dimensions as new_image.\",\"condition\":\"self.image is not None and self.image.size == new_image.size\"},{\"text\":\"The writer's object at the same reference is replaced, and it keeps that reference.\",\"condition\":\"self.indirect_reference.get_object().indirect_reference == self.indirect_reference\"}],\"raises\":[\"ImportError: when pillow is not installed\",\"TypeError: when the image is inline, does not belong to a PdfWriter, or new_image is not a PIL image\"],\"effects\":[\"changes its object\"]},{\"function\":\"VirtualListImages.keys\",\"purpose\":\"List the names (identifiers) of all images available in this image collection, such as those on a page.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the list of image ids supplied by the collection's ids function; an id is a string, or a list of strings for an image nested in form XObjects.\",\"condition\":\"result == self.ids_function()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"VirtualListImages.items\",\"purpose\":\"Get every image in the collection paired with its name, as (id, ImageFile) tuples.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one pair per image id, in the same order as the ids.\",\"condition\":\"[k for k, v in result] == self.ids_function()\"},{\"text\":\"The second element of each pair is the loaded ImageFile for that id.\",\"condition\":\"all(isinstance(v, ImageFile) and v.data == self.get_function(k).data for k, v in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PageObject.hash_bin\",\"purpose\":\"Get a hash of a page's dictionary contents, used to detect whether the page has been modified.\",\"needs\":[],\"outcomes\":[{\"text\":\"The hash is computed from the page's keys and the hashes of its values, typed as a plain DictionaryObject rather than a PageObject.\",\"condition\":\"result == hash((DictionaryObject, tuple((k, v.hash_bin()) for k, v in self.items())))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PageObject.hash_value_data\",\"purpose\":\"Get the bytes used to hash this page, made unique to this particular page object so identical pages stay distinct.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the dictionary's usual hash data followed by the identity number of this object.\",\"condition\":\"result == DictionaryObject.hash_value_data(self) + str(id(self)).encode()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PageObject.user_unit\",\"purpose\":\"Get the size of one page coordinate unit in multiples of 1/72 inch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the page's /UserUnit entry, or 1 when the page has none.\",\"condition\":\"result == self.get(PG.USER_UNIT, 1)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PageObject.create_blank_page\",\"purpose\":\"Make a new empty PDF page of a given size, or the same size as the last page of a document.\",\"needs\":[{\"text\":\"Both width and height are given, or pdf has at least one page to copy the size from.\",\"condition\":\"(width is not None and height is not None) or (pdf is not None and len(pdf.pages) > 0)\"}],\"outcomes\":[{\"text\":\"The page's media box starts at (0, 0) and has the requested width and height; if either was omitted, both are taken from the last page of pdf.\",\"condition\":\"float(result.mediabox.left) == 0 and float(result.mediabox.bottom) == 0 and math.isclose(float(result.mediabox.width), float(width), abs_tol=1e-3) and math.isclose(float(result.mediabox.height), float(height), abs_tol=1e-3)\"},{\"text\":\"The page is associated with pdf, has empty resources and no contents, and is not added to the document's pages by this call.\",\"condition\":\"result.pdf is pdf and len(result[PG.RESOURCES]) == 0 and PG.CONTENTS not in result\"}],\"raises\":[\"PageSizeNotDefinedError: when width or height is None and pdf is None or has no pages\"],\"effects\":[]},{\"function\":\"PageObject.images\",\"purpose\":\"Access the images on a PDF page, including inline images and images inside form XObjects, by index or name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a lazy list-like view that looks up image ids and loads images from this page only when asked.\",\"condition\":\"isinstance(result, VirtualListImages) and result.ids_function == self._get_ids_image and result.get_function == self._get_image\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PageObject.rotation\",\"purpose\":\"Read the angle in degrees by which a page is rotated when displayed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the page's own /Rotate value with any indirect reference resolved, or 0 when the page has none.\",\"condition\":\"result == (self[PG.ROTATE] if PG.ROTATE in self else 0)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PageObject.transfer_rotation_to_content\",\"purpose\":\"Bake a page's display rotation into its content and page boxes so it looks the same with rotation set to zero, for example before merging.\",\"needs\":[{\"text\":\"The page has its own media box.\",\"condition\":\"PG.MEDIABOX in self\"}],\"outcomes\":[{\"text\":\"The page's rotation is now 0.\",\"condition\":\"self.rotation == 0\"},{\"text\":\"The content and boxes are rotated and shifted so that the media box's lower-left corner is at the origin.\",\"condition\":\"math.isclose(float(self.mediabox.left), 0, abs_tol=0.01) and math.isclose(float(self.mediabox.bottom), 0, abs_tol=0.01)\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PageObject.rotate\",\"purpose\":\"Turn a page clockwise by a multiple of 90 degrees, relative to its current rotation.\",\"needs\":[{\"text\":\"The angle is a multiple of 90.\",\"condition\":\"angle % 90 == 0\"}],\"outcomes\":[{\"text\":\"The page's /Rotate entry becomes its previous rotation plus angle, without reduction modulo 360 and without altering the page content.\",\"condition\":\"\"},{\"text\":\"The same page object is returned, carrying a /Rotate entry.\",\"condition\":\"result is self and PG.ROTATE in self\"}],\"raises\":[\"ValueError: when angle is not a multiple of 90\"],\"effects\":[\"changes its object\"]},{\"function\":\"PageObject._merge_resources.<locals>.compute_unique_key\",\"purpose\":\"Choose a resource name for merging two pages that does not clash with a different existing resource, reusing a name whose value is identical.\",\"needs\":[{\"text\":\"base_key is a key in the second page's resource dictionary.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The chosen name is base_key itself or base_key followed by a dash and a number.\",\"condition\":\"result[0] == base_key or (result[0].startswith(f'{base_key}-') and result[0][len(base_key) + 1:].isdigit())\"},{\"text\":\"The flag is True when the chosen name already holds the identical value, and False when the name is still unused.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PageObject.get_contents\",\"purpose\":\"Get a page's drawing instructions (its content stream) as a parsed ContentStream object.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None exactly when the page has no /Contents entry or that entry is null.\",\"condition\":\"(result is None) == (PG.CONTENTS not in self or is_null_or_none(self[PG.CONTENTS]))\"},{\"text\":\"Otherwise the result is a newly built ContentStream from /Contents, not the stored object, so editing it does not by itself change the page.\",\"condition\":\"result is None or (isinstance(result, ContentStream) and result is not self[PG.CONTENTS].get_object())\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Transformation.matrix",
+     "purpose": "Get a 2D transformation as a full 3-by-3 matrix (tuple of rows) instead of the six-number form.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The rows are (a, b, 0), (c, d, 0) and (e, f, 1), taken in order from the six values of ctm.",
+       "condition": "result == ((self.ctm[0], self.ctm[1], 0), (self.ctm[2], self.ctm[3], 0), (self.ctm[4], self.ctm[5], 1))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Transformation.compress",
+     "purpose": "Convert a 3-by-3 transformation matrix into the six-number (a, b, c, d, e, f) form used by PDF.",
+     "needs": [
+      {
+       "text": "The matrix has at least three rows with at least two entries each.",
+       "condition": "len(matrix) >= 3 and all(len(row) >= 2 for row in matrix[:3])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the first two entries of each of the three rows, in row order, and the third column is dropped.",
+       "condition": "result == tuple(matrix[i][j] for i in range(3) for j in range(2))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Transformation.transform",
+     "purpose": "Combine two 2D transformations into one that applies this one first and then the other.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a new Transformation whose matrix is this matrix multiplied by m's matrix, in that order.",
+       "condition": "result is not self and result is not m and result.ctm == Transformation.compress(matrix_multiply(self.matrix, m.matrix))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Transformation.translate",
+     "purpose": "Get a copy of a transformation that additionally shifts (moves) content by an x and y offset.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a new Transformation with the same first four values, tx added to the fifth and ty added to the sixth.",
+       "condition": "result is not self and tuple(result.ctm) == (self.ctm[0], self.ctm[1], self.ctm[2], self.ctm[3], self.ctm[4] + tx, self.ctm[5] + ty)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Transformation.scale",
+     "purpose": "Get a copy of a transformation that additionally resizes (enlarges or shrinks) content about the origin.",
+     "needs": [
+      {
+       "text": "At least one of sx and sy is given.",
+       "condition": "sx is not None or sy is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a new Transformation in which the x components (a, c, e) are multiplied by sx and the y components (b, d, f) by sy, a missing factor taking the value of the other.",
+       "condition": "result is not self and all(math.isclose(result.ctm[i], self.ctm[i] * ((sx if sx is not None else sy) if i % 2 == 0 else (sy if sy is not None else sx)), abs_tol=1e-9) for i in range(6))"
+      }
+     ],
+     "raises": [
+      "ValueError: when both sx and sy are None"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Transformation.rotate",
+     "purpose": "Get a copy of a transformation that additionally rotates content counterclockwise about the origin by an angle in degrees.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a new Transformation in which each pair (a, b), (c, d) and (e, f) is rotated counterclockwise by the given angle (the local variable rotation holds it in radians after the call).",
+       "condition": "result is not self and all(math.isclose(result.ctm[i], self.ctm[i] * math.cos(rotation) - self.ctm[i + 1] * math.sin(rotation), abs_tol=1e-9) and math.isclose(result.ctm[i + 1], self.ctm[i] * math.sin(rotation) + self.ctm[i + 1] * math.cos(rotation), abs_tol=1e-9) for i in (0, 2, 4))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Transformation.apply_on",
+     "purpose": "Calculate where an (x, y) point ends up after a 2D transformation.",
+     "needs": [
+      {
+       "text": "The point has at least an x and a y value that can be converted to float.",
+       "condition": "len(pt) >= 2"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the point (a*x + c*y + e, b*x + d*y + f).",
+       "condition": "len(result) == 2 and math.isclose(result[0], float(pt[0]) * self.ctm[0] + float(pt[1]) * self.ctm[2] + self.ctm[4], rel_tol=1e-6, abs_tol=1e-6) and math.isclose(result[1], float(pt[0]) * self.ctm[1] + float(pt[1]) * self.ctm[3] + self.ctm[5], rel_tol=1e-6, abs_tol=1e-6)"
+      },
+      {
+       "text": "The result is a list if pt is a list and a tuple otherwise.",
+       "condition": "isinstance(result, list) if isinstance(pt, list) else isinstance(result, tuple)"
+      },
+      {
+       "text": "The coordinates are FloatObject instances when as_object is true and plain floats otherwise.",
+       "condition": "all(isinstance(v, FloatObject) if as_object else type(v) is float for v in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ImageFile.replace",
+     "purpose": "Swap an image embedded in a PDF being written for a new PIL image.",
+     "needs": [
+      {
+       "text": "Pillow is installed.",
+       "condition": "not pil_not_imported"
+      },
+      {
+       "text": "The image is not an inline image.",
+       "condition": "self.indirect_reference is not None"
+      },
+      {
+       "text": "The image belongs to a PdfWriter, not a PdfReader.",
+       "condition": "hasattr(self.indirect_reference.pdf, '_id_translated')"
+      },
+      {
+       "text": "The replacement is a PIL image.",
+       "condition": "isinstance(new_image, Image)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "This ImageFile now holds the replacement picture, with the same pixel dimensions as new_image.",
+       "condition": "self.image is not None and self.image.size == new_image.size"
+      },
+      {
+       "text": "The writer's object at the same reference is replaced, and it keeps that reference.",
+       "condition": "self.indirect_reference.get_object().indirect_reference == self.indirect_reference"
+      }
+     ],
+     "raises": [
+      "ImportError: when pillow is not installed",
+      "TypeError: when the image is inline, does not belong to a PdfWriter, or new_image is not a PIL image"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "VirtualListImages.keys",
+     "purpose": "List the names (identifiers) of all images available in this image collection, such as those on a page.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the list of image ids supplied by the collection's ids function; an id is a string, or a list of strings for an image nested in form XObjects.",
+       "condition": "result == self.ids_function()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "VirtualListImages.items",
+     "purpose": "Get every image in the collection paired with its name, as (id, ImageFile) tuples.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one pair per image id, in the same order as the ids.",
+       "condition": "[k for k, v in result] == self.ids_function()"
+      },
+      {
+       "text": "The second element of each pair is the loaded ImageFile for that id.",
+       "condition": "all(isinstance(v, ImageFile) and v.data == self.get_function(k).data for k, v in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PageObject.hash_bin",
+     "purpose": "Get a hash of a page's dictionary contents, used to detect whether the page has been modified.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The hash is computed from the page's keys and the hashes of its values, typed as a plain DictionaryObject rather than a PageObject.",
+       "condition": "result == hash((DictionaryObject, tuple((k, v.hash_bin()) for k, v in self.items())))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PageObject.hash_value_data",
+     "purpose": "Get the bytes used to hash this page, made unique to this particular page object so identical pages stay distinct.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the dictionary's usual hash data followed by the identity number of this object.",
+       "condition": "result == DictionaryObject.hash_value_data(self) + str(id(self)).encode()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PageObject.user_unit",
+     "purpose": "Get the size of one page coordinate unit in multiples of 1/72 inch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the page's /UserUnit entry, or 1 when the page has none.",
+       "condition": "result == self.get(PG.USER_UNIT, 1)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PageObject.create_blank_page",
+     "purpose": "Make a new empty PDF page of a given size, or the same size as the last page of a document.",
+     "needs": [
+      {
+       "text": "Both width and height are given, or pdf has at least one page to copy the size from.",
+       "condition": "(width is not None and height is not None) or (pdf is not None and len(pdf.pages) > 0)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The page's media box starts at (0, 0) and has the requested width and height; if either was omitted, both are taken from the last page of pdf.",
+       "condition": "float(result.mediabox.left) == 0 and float(result.mediabox.bottom) == 0 and math.isclose(float(result.mediabox.width), float(width), abs_tol=1e-3) and math.isclose(float(result.mediabox.height), float(height), abs_tol=1e-3)"
+      },
+      {
+       "text": "The page is associated with pdf, has empty resources and no contents, and is not added to the document's pages by this call.",
+       "condition": "result.pdf is pdf and len(result[PG.RESOURCES]) == 0 and PG.CONTENTS not in result"
+      }
+     ],
+     "raises": [
+      "PageSizeNotDefinedError: when width or height is None and pdf is None or has no pages"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PageObject.images",
+     "purpose": "Access the images on a PDF page, including inline images and images inside form XObjects, by index or name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a lazy list-like view that looks up image ids and loads images from this page only when asked.",
+       "condition": "isinstance(result, VirtualListImages) and result.ids_function == self._get_ids_image and result.get_function == self._get_image"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PageObject.rotation",
+     "purpose": "Read the angle in degrees by which a page is rotated when displayed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the page's own /Rotate value with any indirect reference resolved, or 0 when the page has none.",
+       "condition": "result == (self[PG.ROTATE] if PG.ROTATE in self else 0)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PageObject.transfer_rotation_to_content",
+     "purpose": "Bake a page's display rotation into its content and page boxes so it looks the same with rotation set to zero, for example before merging.",
+     "needs": [
+      {
+       "text": "The page has its own media box.",
+       "condition": "PG.MEDIABOX in self"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The page's rotation is now 0.",
+       "condition": "self.rotation == 0"
+      },
+      {
+       "text": "The content and boxes are rotated and shifted so that the media box's lower-left corner is at the origin.",
+       "condition": "math.isclose(float(self.mediabox.left), 0, abs_tol=0.01) and math.isclose(float(self.mediabox.bottom), 0, abs_tol=0.01)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PageObject.rotate",
+     "purpose": "Turn a page clockwise by a multiple of 90 degrees, relative to its current rotation.",
+     "needs": [
+      {
+       "text": "The angle is a multiple of 90.",
+       "condition": "angle % 90 == 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The page's /Rotate entry becomes its previous rotation plus angle, without reduction modulo 360 and without altering the page content.",
+       "condition": ""
+      },
+      {
+       "text": "The same page object is returned, carrying a /Rotate entry.",
+       "condition": "result is self and PG.ROTATE in self"
+      }
+     ],
+     "raises": [
+      "ValueError: when angle is not a multiple of 90"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PageObject._merge_resources.<locals>.compute_unique_key",
+     "purpose": "Choose a resource name for merging two pages that does not clash with a different existing resource, reusing a name whose value is identical.",
+     "needs": [
+      {
+       "text": "base_key is a key in the second page's resource dictionary.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The chosen name is base_key itself or base_key followed by a dash and a number.",
+       "condition": "result[0] == base_key or (result[0].startswith(f'{base_key}-') and result[0][len(base_key) + 1:].isdigit())"
+      },
+      {
+       "text": "The flag is True when the chosen name already holds the identical value, and False when the name is still unused.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PageObject.get_contents",
+     "purpose": "Get a page's drawing instructions (its content stream) as a parsed ContentStream object.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when the page has no /Contents entry or that entry is null.",
+       "condition": "(result is None) == (PG.CONTENTS not in self or is_null_or_none(self[PG.CONTENTS]))"
+      },
+      {
+       "text": "Otherwise the result is a newly built ContentStream from /Contents, not the stored object, so editing it does not by itself change the page.",
+       "condition": "result is None or (isinstance(result, ContentStream) and result is not self[PG.CONTENTS].get_object())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Transformation.matrix",
+      "purpose": "Get a 2D transformation as a full 3-by-3 matrix (tuple of rows) instead of the six-number form.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The rows are (a, b, 0), (c, d, 0) and (e, f, 1), taken in order from the six values of ctm.",
+        "condition": "result == ((self.ctm[0], self.ctm[1], 0), (self.ctm[2], self.ctm[3], 0), (self.ctm[4], self.ctm[5], 1))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Transformation.compress",
+      "purpose": "Convert a 3-by-3 transformation matrix into the six-number (a, b, c, d, e, f) form used by PDF.",
+      "needs": [
+       {
+        "text": "The matrix has at least three rows with at least two entries each.",
+        "condition": "len(matrix) >= 3 and all(len(row) >= 2 for row in matrix[:3])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the first two entries of each of the three rows, in row order, and the third column is dropped.",
+        "condition": "result == tuple(matrix[i][j] for i in range(3) for j in range(2))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Transformation.transform",
+      "purpose": "Combine two 2D transformations into one that applies this one first and then the other.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a new Transformation whose matrix is this matrix multiplied by m's matrix, in that order.",
+        "condition": "result is not self and result is not m and result.ctm == Transformation.compress(matrix_multiply(self.matrix, m.matrix))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Transformation.translate",
+      "purpose": "Get a copy of a transformation that additionally shifts (moves) content by an x and y offset.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a new Transformation with the same first four values, tx added to the fifth and ty added to the sixth.",
+        "condition": "result is not self and tuple(result.ctm) == (self.ctm[0], self.ctm[1], self.ctm[2], self.ctm[3], self.ctm[4] + tx, self.ctm[5] + ty)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Transformation.scale",
+      "purpose": "Get a copy of a transformation that additionally resizes (enlarges or shrinks) content about the origin.",
+      "needs": [
+       {
+        "text": "At least one of sx and sy is given.",
+        "condition": "sx is not None or sy is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a new Transformation in which the x components (a, c, e) are multiplied by sx and the y components (b, d, f) by sy, a missing factor taking the value of the other.",
+        "condition": "result is not self and all(math.isclose(result.ctm[i], self.ctm[i] * ((sx if sx is not None else sy) if i % 2 == 0 else (sy if sy is not None else sx)), abs_tol=1e-9) for i in range(6))"
+       }
+      ],
+      "raises": [
+       "ValueError: when both sx and sy are None"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Transformation.rotate",
+      "purpose": "Get a copy of a transformation that additionally rotates content counterclockwise about the origin by an angle in degrees.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a new Transformation in which each pair (a, b), (c, d) and (e, f) is rotated counterclockwise by the given angle (the local variable rotation holds it in radians after the call).",
+        "condition": "result is not self and all(math.isclose(result.ctm[i], self.ctm[i] * math.cos(rotation) - self.ctm[i + 1] * math.sin(rotation), abs_tol=1e-9) and math.isclose(result.ctm[i + 1], self.ctm[i] * math.sin(rotation) + self.ctm[i + 1] * math.cos(rotation), abs_tol=1e-9) for i in (0, 2, 4))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Transformation.apply_on",
+      "purpose": "Calculate where an (x, y) point ends up after a 2D transformation.",
+      "needs": [
+       {
+        "text": "The point has at least an x and a y value that can be converted to float.",
+        "condition": "len(pt) >= 2"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the point (a*x + c*y + e, b*x + d*y + f).",
+        "condition": "len(result) == 2 and math.isclose(result[0], float(pt[0]) * self.ctm[0] + float(pt[1]) * self.ctm[2] + self.ctm[4], rel_tol=1e-6, abs_tol=1e-6) and math.isclose(result[1], float(pt[0]) * self.ctm[1] + float(pt[1]) * self.ctm[3] + self.ctm[5], rel_tol=1e-6, abs_tol=1e-6)"
+       },
+       {
+        "text": "The result is a list if pt is a list and a tuple otherwise.",
+        "condition": "isinstance(result, list) if isinstance(pt, list) else isinstance(result, tuple)"
+       },
+       {
+        "text": "The coordinates are FloatObject instances when as_object is true and plain floats otherwise.",
+        "condition": "all(isinstance(v, FloatObject) if as_object else type(v) is float for v in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ImageFile.replace",
+      "purpose": "Swap an image embedded in a PDF being written for a new PIL image.",
+      "needs": [
+       {
+        "text": "Pillow is installed.",
+        "condition": "not pil_not_imported"
+       },
+       {
+        "text": "The image is not an inline image.",
+        "condition": "self.indirect_reference is not None"
+       },
+       {
+        "text": "The image belongs to a PdfWriter, not a PdfReader.",
+        "condition": "hasattr(self.indirect_reference.pdf, '_id_translated')"
+       },
+       {
+        "text": "The replacement is a PIL image.",
+        "condition": "isinstance(new_image, Image)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "This ImageFile now holds the replacement picture, with the same pixel dimensions as new_image.",
+        "condition": "self.image is not None and self.image.size == new_image.size"
+       },
+       {
+        "text": "The writer's object at the same reference is replaced, and it keeps that reference.",
+        "condition": "self.indirect_reference.get_object().indirect_reference == self.indirect_reference"
+       }
+      ],
+      "raises": [
+       "ImportError: when pillow is not installed",
+       "TypeError: when the image is inline, does not belong to a PdfWriter, or new_image is not a PIL image"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "VirtualListImages.keys",
+      "purpose": "List the names (identifiers) of all images available in this image collection, such as those on a page.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the list of image ids supplied by the collection's ids function; an id is a string, or a list of strings for an image nested in form XObjects.",
+        "condition": "result == self.ids_function()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "VirtualListImages.items",
+      "purpose": "Get every image in the collection paired with its name, as (id, ImageFile) tuples.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one pair per image id, in the same order as the ids.",
+        "condition": "[k for k, v in result] == self.ids_function()"
+       },
+       {
+        "text": "The second element of each pair is the loaded ImageFile for that id.",
+        "condition": "all(isinstance(v, ImageFile) and v.data == self.get_function(k).data for k, v in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PageObject.hash_bin",
+      "purpose": "Get a hash of a page's dictionary contents, used to detect whether the page has been modified.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The hash is computed from the page's keys and the hashes of its values, typed as a plain DictionaryObject rather than a PageObject.",
+        "condition": "result == hash((DictionaryObject, tuple((k, v.hash_bin()) for k, v in self.items())))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PageObject.hash_value_data",
+      "purpose": "Get the bytes used to hash this page, made unique to this particular page object so identical pages stay distinct.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the dictionary's usual hash data followed by the identity number of this object.",
+        "condition": "result == DictionaryObject.hash_value_data(self) + str(id(self)).encode()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PageObject.user_unit",
+      "purpose": "Get the size of one page coordinate unit in multiples of 1/72 inch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the page's /UserUnit entry, or 1 when the page has none.",
+        "condition": "result == self.get(PG.USER_UNIT, 1)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PageObject.create_blank_page",
+      "purpose": "Make a new empty PDF page of a given size, or the same size as the last page of a document.",
+      "needs": [
+       {
+        "text": "Both width and height are given, or pdf has at least one page to copy the size from.",
+        "condition": "(width is not None and height is not None) or (pdf is not None and len(pdf.pages) > 0)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The page's media box starts at (0, 0) and has the requested width and height; if either was omitted, both are taken from the last page of pdf.",
+        "condition": "float(result.mediabox.left) == 0 and float(result.mediabox.bottom) == 0 and math.isclose(float(result.mediabox.width), float(width), abs_tol=1e-3) and math.isclose(float(result.mediabox.height), float(height), abs_tol=1e-3)"
+       },
+       {
+        "text": "The page is associated with pdf, has empty resources and no contents, and is not added to the document's pages by this call.",
+        "condition": "result.pdf is pdf and len(result[PG.RESOURCES]) == 0 and PG.CONTENTS not in result"
+       }
+      ],
+      "raises": [
+       "PageSizeNotDefinedError: when width or height is None and pdf is None or has no pages"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PageObject.images",
+      "purpose": "Access the images on a PDF page, including inline images and images inside form XObjects, by index or name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a lazy list-like view that looks up image ids and loads images from this page only when asked.",
+        "condition": "isinstance(result, VirtualListImages) and result.ids_function == self._get_ids_image and result.get_function == self._get_image"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PageObject.rotation",
+      "purpose": "Read the angle in degrees by which a page is rotated when displayed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the page's own /Rotate value with any indirect reference resolved, or 0 when the page has none.",
+        "condition": "result == (self[PG.ROTATE] if PG.ROTATE in self else 0)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PageObject.transfer_rotation_to_content",
+      "purpose": "Bake a page's display rotation into its content and page boxes so it looks the same with rotation set to zero, for example before merging.",
+      "needs": [
+       {
+        "text": "The page has its own media box.",
+        "condition": "PG.MEDIABOX in self"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The page's rotation is now 0.",
+        "condition": "self.rotation == 0"
+       },
+       {
+        "text": "The content and boxes are rotated and shifted so that the media box's lower-left corner is at the origin.",
+        "condition": "math.isclose(float(self.mediabox.left), 0, abs_tol=0.01) and math.isclose(float(self.mediabox.bottom), 0, abs_tol=0.01)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PageObject.rotate",
+      "purpose": "Turn a page clockwise by a multiple of 90 degrees, relative to its current rotation.",
+      "needs": [
+       {
+        "text": "The angle is a multiple of 90.",
+        "condition": "angle % 90 == 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The page's /Rotate entry becomes its previous rotation plus angle, without reduction modulo 360 and without altering the page content.",
+        "condition": ""
+       },
+       {
+        "text": "The same page object is returned, carrying a /Rotate entry.",
+        "condition": "result is self and PG.ROTATE in self"
+       }
+      ],
+      "raises": [
+       "ValueError: when angle is not a multiple of 90"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PageObject._merge_resources.<locals>.compute_unique_key",
+      "purpose": "Choose a resource name for merging two pages that does not clash with a different existing resource, reusing a name whose value is identical.",
+      "needs": [
+       {
+        "text": "base_key is a key in the second page's resource dictionary.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The chosen name is base_key itself or base_key followed by a dash and a number.",
+        "condition": "result[0] == base_key or (result[0].startswith(f'{base_key}-') and result[0][len(base_key) + 1:].isdigit())"
+       },
+       {
+        "text": "The flag is True when the chosen name already holds the identical value, and False when the name is still unused.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PageObject.get_contents",
+      "purpose": "Get a page's drawing instructions (its content stream) as a parsed ContentStream object.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when the page has no /Contents entry or that entry is null.",
+        "condition": "(result is None) == (PG.CONTENTS not in self or is_null_or_none(self[PG.CONTENTS]))"
+       },
+       {
+        "text": "Otherwise the result is a newly built ContentStream from /Contents, not the stored object, so editing it does not by itself change the page.",
+        "condition": "result is None or (isinstance(result, ContentStream) and result is not self[PG.CONTENTS].get_object())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 49.1
+}

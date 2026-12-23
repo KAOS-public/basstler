@@ -1,0 +1,102 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2587,
+  "duration_api_ms": 2536,
+  "total_cost_usd": 0.0405351,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 9137,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 370,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9137,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 370,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 9137,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9137
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"MarkViewedSetup.target_repository\",\"purpose\":\"Tells which repository the pull requests are opened on: the explicitly configured one, else the workflow repository's parent if it is a fork, else the workflow repository itself.\",\"needs\":[],\"outcomes\":[{\"text\":\"An explicitly configured pull request repository is returned as it is.\",\"condition\":\"self.pull_request_repository is None or result == self.pull_request_repository\"},{\"text\":\"With no configured pull request repository and a parent default branch in the details, the parent's repository is returned.\",\"condition\":\"self.pull_request_repository is not None or details.parent_default_branch is None or result == details.parent_default_branch.repository\"},{\"text\":\"With neither a configured pull request repository nor a parent default branch, the workflow repository is returned.\",\"condition\":\"self.pull_request_repository is not None or details.parent_default_branch is not None or result == self.workflow_repository\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "MarkViewedSetup.target_repository",
+     "purpose": "Tells which repository the pull requests are opened on: the explicitly configured one, else the workflow repository's parent if it is a fork, else the workflow repository itself.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An explicitly configured pull request repository is returned as it is.",
+       "condition": "self.pull_request_repository is None or result == self.pull_request_repository"
+      },
+      {
+       "text": "With no configured pull request repository and a parent default branch in the details, the parent's repository is returned.",
+       "condition": "self.pull_request_repository is not None or details.parent_default_branch is None or result == details.parent_default_branch.repository"
+      },
+      {
+       "text": "With neither a configured pull request repository nor a parent default branch, the workflow repository is returned.",
+       "condition": "self.pull_request_repository is not None or details.parent_default_branch is not None or result == self.workflow_repository"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "MarkViewedSetup.target_repository",
+      "purpose": "Tells which repository the pull requests are opened on: the explicitly configured one, else the workflow repository's parent if it is a fork, else the workflow repository itself.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An explicitly configured pull request repository is returned as it is.",
+        "condition": "self.pull_request_repository is None or result == self.pull_request_repository"
+       },
+       {
+        "text": "With no configured pull request repository and a parent default branch in the details, the parent's repository is returned.",
+        "condition": "self.pull_request_repository is not None or details.parent_default_branch is None or result == details.parent_default_branch.repository"
+       },
+       {
+        "text": "With neither a configured pull request repository nor a parent default branch, the workflow repository is returned.",
+        "condition": "self.pull_request_repository is not None or details.parent_default_branch is not None or result == self.workflow_repository"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.2
+}

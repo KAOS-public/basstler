@@ -1,0 +1,296 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 18233,
+  "duration_api_ms": 18182,
+  "total_cost_usd": 0.08219710000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 13060,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2967,
+   "output_tokens_details": {
+    "thinking_tokens": 1314
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 13060,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2967,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 13060,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13060
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"UserAccessPermissions.to_dict\",\"purpose\":\"Turns a PDF user access permissions bit flag into a dictionary that says, by readable name, whether each permission (print, modify, extract and so on) is granted.\",\"needs\":[],\"outcomes\":[{\"text\":\"The keys are the lowercased names of all non-reserved permission flags; the reserved R-numbered bits are left out.\",\"condition\":\"set(result) == {n.lower() for n in UserAccessPermissions.__members__ if not (n.startswith('R') and n[1:].isdigit())}\"},{\"text\":\"Each entry is True exactly when the corresponding permission bit is set in this value.\",\"condition\":\"all(result[n.lower()] == ((self & f) == f) for n, f in UserAccessPermissions.__members__.items() if n.lower() in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UserAccessPermissions.from_dict\",\"purpose\":\"Builds the PDF user access permissions bit flag from a dictionary of readable permission names mapped to true or false.\",\"needs\":[{\"text\":\"Every key is the lowercased name of a non-reserved permission flag.\",\"condition\":\"set(value) <= {n.lower() for n in cls.__members__ if not cls._is_reserved(n)}\"}],\"outcomes\":[{\"text\":\"Each named permission bit is set exactly when its entry in the dictionary is truthy; missing entries count as not granted.\",\"condition\":\"all(bool(result & f) == bool(value.get(n.lower(), False)) for n, f in cls.__members__.items() if not cls._is_reserved(n))\"},{\"text\":\"The reserved bits take their required values whatever the input: R1 and R2 are cleared and all other reserved bits are set.\",\"condition\":\"all(bool(result & f) == (n not in {'R1', 'R2'}) for n, f in cls.__members__.items() if cls._is_reserved(n))\"}],\"raises\":[\"ValueError: when the dictionary has a key that is not the lowercased name of a non-reserved permission.\"],\"effects\":[]},{\"function\":\"UserAccessPermissions.all\",\"purpose\":\"Gives the permissions value that grants everything, for allowing all user actions on an encrypted PDF.\",\"needs\":[],\"outcomes\":[{\"text\":\"All 32 bits are set except the two reserved bits R1 and R2.\",\"condition\":\"int(result) == 0xFFFFFFFC\"},{\"text\":\"Every named permission is reported as granted.\",\"condition\":\"all(result.to_dict().values())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FieldDictionaryAttributes.attributes\",\"purpose\":\"Lists the PDF keys that can appear in any form field dictionary, such as field type, name, value and flags.\",\"needs\":[],\"outcomes\":[{\"text\":\"The tuple holds every key constant defined on the field dictionary class except /Opt.\",\"condition\":\"set(result) == {v for k, v in vars(FieldDictionaryAttributes).items() if not k.startswith('_') and isinstance(v, str)} - {FieldDictionaryAttributes.Opt}\"},{\"text\":\"No key is repeated.\",\"condition\":\"len(result) == len(set(result))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FieldDictionaryAttributes.attributes_dict\",\"purpose\":\"Maps PDF form field dictionary keys to human-readable labels, for showing field properties by name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The keys are those returned by attributes() except /Kids and /AA.\",\"condition\":\"set(result) == set(cls.attributes()) - {cls.Kids, cls.AA}\"},{\"text\":\"Each key maps to its descriptive label, for example /FT to 'Field Type', /T to 'Field Name' and /TM to 'Mapping Name'.\",\"condition\":\"result[cls.FT] == 'Field Type' and result[cls.T] == 'Field Name' and result[cls.TM] == 'Mapping Name'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CheckboxRadioButtonAttributes.attributes\",\"purpose\":\"Lists the PDF dictionary keys specific to checkbox and radio button form fields.\",\"needs\":[],\"outcomes\":[{\"text\":\"The tuple holds only the options key /Opt.\",\"condition\":\"result == (cls.Opt,)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CheckboxRadioButtonAttributes.attributes_dict\",\"purpose\":\"Maps the checkbox and radio button field keys to human-readable labels.\",\"needs\":[],\"outcomes\":[{\"text\":\"The only entry maps the /Opt key to the label 'Options'.\",\"condition\":\"result == {cls.Opt: 'Options'}\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "UserAccessPermissions.to_dict",
+     "purpose": "Turns a PDF user access permissions bit flag into a dictionary that says, by readable name, whether each permission (print, modify, extract and so on) is granted.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The keys are the lowercased names of all non-reserved permission flags; the reserved R-numbered bits are left out.",
+       "condition": "set(result) == {n.lower() for n in UserAccessPermissions.__members__ if not (n.startswith('R') and n[1:].isdigit())}"
+      },
+      {
+       "text": "Each entry is True exactly when the corresponding permission bit is set in this value.",
+       "condition": "all(result[n.lower()] == ((self & f) == f) for n, f in UserAccessPermissions.__members__.items() if n.lower() in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UserAccessPermissions.from_dict",
+     "purpose": "Builds the PDF user access permissions bit flag from a dictionary of readable permission names mapped to true or false.",
+     "needs": [
+      {
+       "text": "Every key is the lowercased name of a non-reserved permission flag.",
+       "condition": "set(value) <= {n.lower() for n in cls.__members__ if not cls._is_reserved(n)}"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Each named permission bit is set exactly when its entry in the dictionary is truthy; missing entries count as not granted.",
+       "condition": "all(bool(result & f) == bool(value.get(n.lower(), False)) for n, f in cls.__members__.items() if not cls._is_reserved(n))"
+      },
+      {
+       "text": "The reserved bits take their required values whatever the input: R1 and R2 are cleared and all other reserved bits are set.",
+       "condition": "all(bool(result & f) == (n not in {'R1', 'R2'}) for n, f in cls.__members__.items() if cls._is_reserved(n))"
+      }
+     ],
+     "raises": [
+      "ValueError: when the dictionary has a key that is not the lowercased name of a non-reserved permission."
+     ],
+     "effects": []
+    },
+    {
+     "function": "UserAccessPermissions.all",
+     "purpose": "Gives the permissions value that grants everything, for allowing all user actions on an encrypted PDF.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "All 32 bits are set except the two reserved bits R1 and R2.",
+       "condition": "int(result) == 0xFFFFFFFC"
+      },
+      {
+       "text": "Every named permission is reported as granted.",
+       "condition": "all(result.to_dict().values())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FieldDictionaryAttributes.attributes",
+     "purpose": "Lists the PDF keys that can appear in any form field dictionary, such as field type, name, value and flags.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The tuple holds every key constant defined on the field dictionary class except /Opt.",
+       "condition": "set(result) == {v for k, v in vars(FieldDictionaryAttributes).items() if not k.startswith('_') and isinstance(v, str)} - {FieldDictionaryAttributes.Opt}"
+      },
+      {
+       "text": "No key is repeated.",
+       "condition": "len(result) == len(set(result))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FieldDictionaryAttributes.attributes_dict",
+     "purpose": "Maps PDF form field dictionary keys to human-readable labels, for showing field properties by name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The keys are those returned by attributes() except /Kids and /AA.",
+       "condition": "set(result) == set(cls.attributes()) - {cls.Kids, cls.AA}"
+      },
+      {
+       "text": "Each key maps to its descriptive label, for example /FT to 'Field Type', /T to 'Field Name' and /TM to 'Mapping Name'.",
+       "condition": "result[cls.FT] == 'Field Type' and result[cls.T] == 'Field Name' and result[cls.TM] == 'Mapping Name'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CheckboxRadioButtonAttributes.attributes",
+     "purpose": "Lists the PDF dictionary keys specific to checkbox and radio button form fields.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The tuple holds only the options key /Opt.",
+       "condition": "result == (cls.Opt,)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CheckboxRadioButtonAttributes.attributes_dict",
+     "purpose": "Maps the checkbox and radio button field keys to human-readable labels.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The only entry maps the /Opt key to the label 'Options'.",
+       "condition": "result == {cls.Opt: 'Options'}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "UserAccessPermissions.to_dict",
+      "purpose": "Turns a PDF user access permissions bit flag into a dictionary that says, by readable name, whether each permission (print, modify, extract and so on) is granted.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The keys are the lowercased names of all non-reserved permission flags; the reserved R-numbered bits are left out.",
+        "condition": "set(result) == {n.lower() for n in UserAccessPermissions.__members__ if not (n.startswith('R') and n[1:].isdigit())}"
+       },
+       {
+        "text": "Each entry is True exactly when the corresponding permission bit is set in this value.",
+        "condition": "all(result[n.lower()] == ((self & f) == f) for n, f in UserAccessPermissions.__members__.items() if n.lower() in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UserAccessPermissions.from_dict",
+      "purpose": "Builds the PDF user access permissions bit flag from a dictionary of readable permission names mapped to true or false.",
+      "needs": [
+       {
+        "text": "Every key is the lowercased name of a non-reserved permission flag.",
+        "condition": "set(value) <= {n.lower() for n in cls.__members__ if not cls._is_reserved(n)}"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Each named permission bit is set exactly when its entry in the dictionary is truthy; missing entries count as not granted.",
+        "condition": "all(bool(result & f) == bool(value.get(n.lower(), False)) for n, f in cls.__members__.items() if not cls._is_reserved(n))"
+       },
+       {
+        "text": "The reserved bits take their required values whatever the input: R1 and R2 are cleared and all other reserved bits are set.",
+        "condition": "all(bool(result & f) == (n not in {'R1', 'R2'}) for n, f in cls.__members__.items() if cls._is_reserved(n))"
+       }
+      ],
+      "raises": [
+       "ValueError: when the dictionary has a key that is not the lowercased name of a non-reserved permission."
+      ],
+      "effects": []
+     },
+     {
+      "function": "UserAccessPermissions.all",
+      "purpose": "Gives the permissions value that grants everything, for allowing all user actions on an encrypted PDF.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "All 32 bits are set except the two reserved bits R1 and R2.",
+        "condition": "int(result) == 0xFFFFFFFC"
+       },
+       {
+        "text": "Every named permission is reported as granted.",
+        "condition": "all(result.to_dict().values())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FieldDictionaryAttributes.attributes",
+      "purpose": "Lists the PDF keys that can appear in any form field dictionary, such as field type, name, value and flags.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The tuple holds every key constant defined on the field dictionary class except /Opt.",
+        "condition": "set(result) == {v for k, v in vars(FieldDictionaryAttributes).items() if not k.startswith('_') and isinstance(v, str)} - {FieldDictionaryAttributes.Opt}"
+       },
+       {
+        "text": "No key is repeated.",
+        "condition": "len(result) == len(set(result))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FieldDictionaryAttributes.attributes_dict",
+      "purpose": "Maps PDF form field dictionary keys to human-readable labels, for showing field properties by name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The keys are those returned by attributes() except /Kids and /AA.",
+        "condition": "set(result) == set(cls.attributes()) - {cls.Kids, cls.AA}"
+       },
+       {
+        "text": "Each key maps to its descriptive label, for example /FT to 'Field Type', /T to 'Field Name' and /TM to 'Mapping Name'.",
+        "condition": "result[cls.FT] == 'Field Type' and result[cls.T] == 'Field Name' and result[cls.TM] == 'Mapping Name'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CheckboxRadioButtonAttributes.attributes",
+      "purpose": "Lists the PDF dictionary keys specific to checkbox and radio button form fields.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The tuple holds only the options key /Opt.",
+        "condition": "result == (cls.Opt,)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CheckboxRadioButtonAttributes.attributes_dict",
+      "purpose": "Maps the checkbox and radio button field keys to human-readable labels.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The only entry maps the /Opt key to the label 'Options'.",
+        "condition": "result == {cls.Opt: 'Options'}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 18.8
+}

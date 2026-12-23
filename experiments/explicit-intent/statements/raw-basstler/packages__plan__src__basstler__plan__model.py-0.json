@@ -1,0 +1,818 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 68228,
+  "duration_api_ms": 68158,
+  "total_cost_usd": 0.1681491,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 13663,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 11321,
+   "output_tokens_details": {
+    "thinking_tokens": 6195
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 13663,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 11321,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 13663,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13663
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ItemStatus.underscore_spellings\",\"purpose\":\"Gives a lookup from the older underscore spelling of each plan item status (such as in_progress) to the status it means.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every status appears, keyed by its value with spaces replaced by underscores.\",\"condition\":\"result == {status.value.replace(' ', '_'): status for status in cls}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ItemStatus.accepted_spellings\",\"purpose\":\"Gives every text that is allowed in a plan manifest's status field, for validating a status.\",\"needs\":[],\"outcomes\":[{\"text\":\"The set holds exactly each status value and its underscore form.\",\"condition\":\"result == {status.value for status in cls} | {status.value.replace(' ', '_') for status in cls}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanDocument.path_within_notes_branch\",\"purpose\":\"Gives the relative path of a plan's manifest or roadmap file on the personal-notes branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the plans directory, then the plan's id, then this document's file name, joined with forward slashes.\",\"condition\":\"result == (ProjectLocation.PLANS / plan_identifier / self.value).as_posix()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ItemIndentation.nested\",\"purpose\":\"Gives the whitespace that starts a line written beneath an item's key, such as a list entry or folded text.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is the item field indentation plus one YAML nesting step.\",\"condition\":\"result == self.field_indent + ItemLayout.NESTING_STEP\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Prose.paragraph_break\",\"purpose\":\"Gives a regular expression that finds the blank or whitespace-only lines separating paragraphs.\",\"needs\":[],\"outcomes\":[{\"text\":\"Splitting on it separates text at a line holding only whitespace.\",\"condition\":\"result.split('one\\\\n  \\\\ntwo') == ['one', 'two']\"},{\"text\":\"A single line break is not a paragraph break.\",\"condition\":\"result.search('one\\\\ntwo') is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Prose.wrapped_hyphen\",\"purpose\":\"Gives a regular expression that finds a hyphen immediately followed by a line break, where a hyphenated word was wrapped.\",\"needs\":[],\"outcomes\":[{\"text\":\"It matches the hyphen together with the line break after it.\",\"condition\":\"result.findall('plan-\\\\nsite') == ['-\\\\n']\"},{\"text\":\"A hyphen followed by a space on the same line is not matched.\",\"condition\":\"result.search('pre- and post') is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Prose.paragraphs\",\"purpose\":\"Splits hand-wrapped text into its paragraphs, rejoining hyphenated words that were broken across lines.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each paragraph is stripped and contains no paragraph break.\",\"condition\":\"all(p == p.strip() and self.paragraph_break.search(p) is None for p in result)\"},{\"text\":\"No paragraph still has a line break straight after a hyphen.\",\"condition\":\"all('-\\\\n' not in p for p in result)\"},{\"text\":\"Only whitespace is removed from the text; all other characters stay in order.\",\"condition\":\"''.join(''.join(result).split()) == ''.join(self.text.split())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Prose.folded\",\"purpose\":\"Word-wraps text into the indented body of a YAML folded block scalar, keeping paragraphs separate.\",\"needs\":[{\"text\":\"The line width is positive.\",\"condition\":\"self.line_width > 0\"}],\"outcomes\":[{\"text\":\"The text ends with a newline and every non-empty line starts with the given indentation.\",\"condition\":\"result.endswith('\\\\n') and all(line.startswith(indent) for line in result.split('\\\\n') if line)\"},{\"text\":\"A line is wider than the line width only when it holds a single unbreakable word.\",\"condition\":\"all(len(line) <= self.line_width or ' ' not in line[len(indent):] for line in result.split('\\\\n'))\"},{\"text\":\"The paragraphs' words appear in order and none is split.\",\"condition\":\"[word for line in result.split('\\\\n') for word in line[len(indent):].split()] == ' '.join(self.paragraphs).split()\"}],\"raises\":[\"ValueError: when the line width is zero or negative and there is text to wrap\"],\"effects\":[]},{\"function\":\"ValueStyle.spans_lines_beneath\",\"purpose\":\"Tells whether a value written in this YAML style continues on the lines below its key.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly for the folded block and sequence styles.\",\"condition\":\"result == (self.value in ('block', 'sequence'))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ManifestKey.render\",\"purpose\":\"Produces the plan.yaml text that sets this key to a value, with the right indentation, quoting and layout.\",\"needs\":[{\"text\":\"A sequence-styled key is given a collection of entries rather than a single string.\",\"condition\":\"self.style is not ValueStyle.SEQUENCE or not isinstance(value, str)\"}],\"outcomes\":[{\"text\":\"The text ends with a newline and starts with the list marker if it opens the item, else the field indentation, followed by the key.\",\"condition\":\"result.endswith('\\\\n') and result.startswith((indentation.marker if opening_the_item else indentation.field_indent) + self.key + ':')\"},{\"text\":\"For plain and double-quoted keys the text parses back to the value, as a string if double-quoted.\",\"condition\":\"self.style not in (ValueStyle.PLAIN, ValueStyle.DOUBLE_QUOTED) or yaml.safe_load(result) == ([{self.key: str(value) if self.style is ValueStyle.DOUBLE_QUOTED else value}] if opening_the_item else {self.key: str(value) if self.style is ValueStyle.DOUBLE_QUOTED else value})\"},{\"text\":\"A sequence key gets one entry per item beneath it (or [] when empty), and a block key gets the value folded beneath it.\",\"condition\":\"(self.style is not ValueStyle.SEQUENCE or result.split(self.key + ':', 1)[1] == (' []\\\\n' if not value else '\\\\n' + ''.join(self.render_sequence_entry(str(entry), indentation) for entry in value))) and (self.style is not ValueStyle.BLOCK or result.split(self.key + ':', 1)[1] == ' >\\\\n' + Prose(str(value)).folded(indentation.nested))\"}],\"raises\":[\"yaml.representer.RepresenterError: when a plain-styled value is of a type safe YAML cannot write\"],\"effects\":[]},{\"function\":\"ManifestKey.render_scalar\",\"purpose\":\"Formats a single unindented key: value YAML line for this key, quoted so the value reads back correctly.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text starts with the key and has no trailing newline.\",\"condition\":\"result.startswith(self.key + ':') and not result.endswith('\\\\n')\"},{\"text\":\"It parses back to the key mapped to the value, as a string for a double-quoted key.\",\"condition\":\"yaml.safe_load(result) == {self.key: str(value) if self.style is ValueStyle.DOUBLE_QUOTED else value}\"},{\"text\":\"A double-quoted key's value is written inside double quotes.\",\"condition\":\"self.style is not ValueStyle.DOUBLE_QUOTED or (result.startswith(self.key + ': \\\"') and result.endswith('\\\"'))\"}],\"raises\":[\"yaml.representer.RepresenterError: when the key is not double-quoted and the value is of a type safe YAML cannot write\"],\"effects\":[]},{\"function\":\"ManifestKey.render_sequence_entry\",\"purpose\":\"Formats one string as a dash list entry under a plan.yaml key, using a folded block when it is too long or awkward to quote.\",\"needs\":[],\"outcomes\":[{\"text\":\"The entry starts with the nested indentation and a dash, and ends with a newline.\",\"condition\":\"result.startswith(indentation.nested + '- ') and result.endswith('\\\\n')\"},{\"text\":\"It is a one-line double-quoted entry exactly when it fits the line width and has no newline, double quote or backslash.\",\"condition\":\"(result == f'{indentation.nested}- \\\"{entry}\\\"\\\\n') == ('\\\\n' not in entry and '\\\"' not in entry and '\\\\\\\\' not in entry and len(f'{indentation.nested}- \\\"{entry}\\\"') <= Prose(entry).line_width)\"},{\"text\":\"Text with only single spaces between words and no line breaks parses back unchanged.\",\"condition\":\"entry != ' '.join(entry.split()) or yaml.safe_load(result) == [entry]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ManifestKey.pattern\",\"purpose\":\"Gives a regular expression that finds the existing line for this key inside a plan.yaml item block.\",\"needs\":[],\"outcomes\":[{\"text\":\"It matches the whole indented key line, including its value.\",\"condition\":\"result.search(f'  - x: a\\\\n    {self.key}: v\\\\n')[0] == f'    {self.key}: v'\"},{\"text\":\"It does not match the key when it sits behind a list marker.\",\"condition\":\"result.search(f'  - {self.key}: v\\\\n') is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ManifestKey.is_block_styled\",\"purpose\":\"Tells whether this manifest key's value runs over the lines below the key.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when the key's style is folded block or sequence.\",\"condition\":\"result == (self.style in (ValueStyle.BLOCK, ValueStyle.SEQUENCE))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ManifestKey.block_styled\",\"purpose\":\"Lists all plan.yaml keys whose values span multiple lines.\",\"needs\":[],\"outcomes\":[{\"text\":\"The set holds exactly the keys with folded block or sequence style.\",\"condition\":\"result == {key for key in cls if key.style in (ValueStyle.BLOCK, ValueStyle.SEQUENCE)}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ExternalDependency.guidance\",\"purpose\":\"Gives the instruction shown to whoever continues an item that was built on work that was not handed over.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message points to the external_dependencies field.\",\"condition\":\"ManifestKey.EXTERNAL_DEPENDENCIES.key in result\"},{\"text\":\"It leaves the choice to repeat, replace, ignore or depend on that work to the person continuing.\",\"condition\":\"all(choice in result for choice in ('repeat', 'replace', 'ignore', 'depend on'))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ExternalDependency.from_item\",\"purpose\":\"Snapshots a plan item as an external dependency record, for when another plan no longer has that item alongside it.\",\"needs\":[{\"text\":\"The item has a title and a status.\",\"condition\":\"ManifestKey.TITLE.key in item.content and ManifestKey.STATUS.key in item.content\"}],\"outcomes\":[{\"text\":\"The reference is the plan id and item id joined by a slash.\",\"condition\":\"result.reference == f'{plan.identifier}/{item.identifier}'\"},{\"text\":\"Title, status, branch and plan description are taken from the item and its plan.\",\"condition\":\"(result.title, result.status, result.branch, result.plan_description) == (str(item.content[ManifestKey.TITLE.key]), item.status, item.branch, plan.description)\"},{\"text\":\"The pull request URL is built from the item's repository and number, and the URL and notes are None when there is nothing to record.\",\"condition\":\"result.pull_request_url == (plan.repository_of(item).pull_request_url(item.pull_request_number) if item.pull_request_number is not None else None) and result.notes == (item.notes or None)\"}],\"raises\":[\"KeyError: when the item lacks a title or status, the plan lacks an id, or a pull request needs a default repository the plan does not give\",\"ValueError: when the item's status is not a known spelling\"],\"effects\":[]},{\"function\":\"ExternalDependency.is_readable\",\"purpose\":\"Checks whether a parsed external_dependencies entry is well formed enough to be loaded.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly for a dict with all required fields, no unknown ones, and a status given as a current status value (underscore spellings are rejected).\",\"condition\":\"result == (isinstance(content, dict) and {'reference', 'title', 'status', 'plan_description'} <= set(content) <= {field.name for field in dataclasses.fields(cls)} and content['status'] in [status.value for status in ItemStatus])\"},{\"text\":\"An accepted entry can be loaded by from_content.\",\"condition\":\"not result or isinstance(cls.from_content(content), cls)\"}],\"raises\":[\"TypeError: when the entry has the right keys but its status is unhashable, such as a list\"],\"effects\":[]},{\"function\":\"ExternalDependency.from_content\",\"purpose\":\"Loads an external dependency record from its parsed manifest entry.\",\"needs\":[{\"text\":\"The entry has all required fields and no unknown ones.\",\"condition\":\"{'reference', 'title', 'status', 'plan_description'} <= set(content) <= {field.name for field in dataclasses.fields(cls)}\"}],\"outcomes\":[{\"text\":\"The status text is turned into an ItemStatus, underscore spellings included.\",\"condition\":\"result.status is ItemStatus(content['status'])\"},{\"text\":\"Every other field given is kept as is.\",\"condition\":\"all(getattr(result, name) == value for name, value in content.items() if name != 'status')\"},{\"text\":\"Optional fields left out of the entry are None.\",\"condition\":\"all(getattr(result, field.name) is None for field in dataclasses.fields(cls) if field.name not in content)\"}],\"raises\":[\"KeyError: when the entry has no status\",\"ValueError: when the status is not a known spelling\",\"TypeError: when a required field is missing or an unknown key is present\"],\"effects\":[]},{\"function\":\"ExternalDependency.content\",\"purpose\":\"Converts an external dependency record into the plain dict that is written to a plan manifest.\",\"needs\":[],\"outcomes\":[{\"text\":\"It holds the status and every other field that is not None, leaving empty ones out.\",\"condition\":\"set(result) == {field.name for field in dataclasses.fields(self) if getattr(self, field.name) is not None} | {'status'}\"},{\"text\":\"Each entry equals the record's field of the same name.\",\"condition\":\"all(value == getattr(self, name) for name, value in result.items())\"},{\"text\":\"The status is written as a plain string.\",\"condition\":\"type(result['status']) is str\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ItemStatus.underscore_spellings",
+     "purpose": "Gives a lookup from the older underscore spelling of each plan item status (such as in_progress) to the status it means.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every status appears, keyed by its value with spaces replaced by underscores.",
+       "condition": "result == {status.value.replace(' ', '_'): status for status in cls}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ItemStatus.accepted_spellings",
+     "purpose": "Gives every text that is allowed in a plan manifest's status field, for validating a status.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The set holds exactly each status value and its underscore form.",
+       "condition": "result == {status.value for status in cls} | {status.value.replace(' ', '_') for status in cls}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanDocument.path_within_notes_branch",
+     "purpose": "Gives the relative path of a plan's manifest or roadmap file on the personal-notes branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the plans directory, then the plan's id, then this document's file name, joined with forward slashes.",
+       "condition": "result == (ProjectLocation.PLANS / plan_identifier / self.value).as_posix()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ItemIndentation.nested",
+     "purpose": "Gives the whitespace that starts a line written beneath an item's key, such as a list entry or folded text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is the item field indentation plus one YAML nesting step.",
+       "condition": "result == self.field_indent + ItemLayout.NESTING_STEP"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Prose.paragraph_break",
+     "purpose": "Gives a regular expression that finds the blank or whitespace-only lines separating paragraphs.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Splitting on it separates text at a line holding only whitespace.",
+       "condition": "result.split('one\\n  \\ntwo') == ['one', 'two']"
+      },
+      {
+       "text": "A single line break is not a paragraph break.",
+       "condition": "result.search('one\\ntwo') is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Prose.wrapped_hyphen",
+     "purpose": "Gives a regular expression that finds a hyphen immediately followed by a line break, where a hyphenated word was wrapped.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It matches the hyphen together with the line break after it.",
+       "condition": "result.findall('plan-\\nsite') == ['-\\n']"
+      },
+      {
+       "text": "A hyphen followed by a space on the same line is not matched.",
+       "condition": "result.search('pre- and post') is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Prose.paragraphs",
+     "purpose": "Splits hand-wrapped text into its paragraphs, rejoining hyphenated words that were broken across lines.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each paragraph is stripped and contains no paragraph break.",
+       "condition": "all(p == p.strip() and self.paragraph_break.search(p) is None for p in result)"
+      },
+      {
+       "text": "No paragraph still has a line break straight after a hyphen.",
+       "condition": "all('-\\n' not in p for p in result)"
+      },
+      {
+       "text": "Only whitespace is removed from the text; all other characters stay in order.",
+       "condition": "''.join(''.join(result).split()) == ''.join(self.text.split())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Prose.folded",
+     "purpose": "Word-wraps text into the indented body of a YAML folded block scalar, keeping paragraphs separate.",
+     "needs": [
+      {
+       "text": "The line width is positive.",
+       "condition": "self.line_width > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The text ends with a newline and every non-empty line starts with the given indentation.",
+       "condition": "result.endswith('\\n') and all(line.startswith(indent) for line in result.split('\\n') if line)"
+      },
+      {
+       "text": "A line is wider than the line width only when it holds a single unbreakable word.",
+       "condition": "all(len(line) <= self.line_width or ' ' not in line[len(indent):] for line in result.split('\\n'))"
+      },
+      {
+       "text": "The paragraphs' words appear in order and none is split.",
+       "condition": "[word for line in result.split('\\n') for word in line[len(indent):].split()] == ' '.join(self.paragraphs).split()"
+      }
+     ],
+     "raises": [
+      "ValueError: when the line width is zero or negative and there is text to wrap"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ValueStyle.spans_lines_beneath",
+     "purpose": "Tells whether a value written in this YAML style continues on the lines below its key.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly for the folded block and sequence styles.",
+       "condition": "result == (self.value in ('block', 'sequence'))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ManifestKey.render",
+     "purpose": "Produces the plan.yaml text that sets this key to a value, with the right indentation, quoting and layout.",
+     "needs": [
+      {
+       "text": "A sequence-styled key is given a collection of entries rather than a single string.",
+       "condition": "self.style is not ValueStyle.SEQUENCE or not isinstance(value, str)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The text ends with a newline and starts with the list marker if it opens the item, else the field indentation, followed by the key.",
+       "condition": "result.endswith('\\n') and result.startswith((indentation.marker if opening_the_item else indentation.field_indent) + self.key + ':')"
+      },
+      {
+       "text": "For plain and double-quoted keys the text parses back to the value, as a string if double-quoted.",
+       "condition": "self.style not in (ValueStyle.PLAIN, ValueStyle.DOUBLE_QUOTED) or yaml.safe_load(result) == ([{self.key: str(value) if self.style is ValueStyle.DOUBLE_QUOTED else value}] if opening_the_item else {self.key: str(value) if self.style is ValueStyle.DOUBLE_QUOTED else value})"
+      },
+      {
+       "text": "A sequence key gets one entry per item beneath it (or [] when empty), and a block key gets the value folded beneath it.",
+       "condition": "(self.style is not ValueStyle.SEQUENCE or result.split(self.key + ':', 1)[1] == (' []\\n' if not value else '\\n' + ''.join(self.render_sequence_entry(str(entry), indentation) for entry in value))) and (self.style is not ValueStyle.BLOCK or result.split(self.key + ':', 1)[1] == ' >\\n' + Prose(str(value)).folded(indentation.nested))"
+      }
+     ],
+     "raises": [
+      "yaml.representer.RepresenterError: when a plain-styled value is of a type safe YAML cannot write"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ManifestKey.render_scalar",
+     "purpose": "Formats a single unindented key: value YAML line for this key, quoted so the value reads back correctly.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text starts with the key and has no trailing newline.",
+       "condition": "result.startswith(self.key + ':') and not result.endswith('\\n')"
+      },
+      {
+       "text": "It parses back to the key mapped to the value, as a string for a double-quoted key.",
+       "condition": "yaml.safe_load(result) == {self.key: str(value) if self.style is ValueStyle.DOUBLE_QUOTED else value}"
+      },
+      {
+       "text": "A double-quoted key's value is written inside double quotes.",
+       "condition": "self.style is not ValueStyle.DOUBLE_QUOTED or (result.startswith(self.key + ': \"') and result.endswith('\"'))"
+      }
+     ],
+     "raises": [
+      "yaml.representer.RepresenterError: when the key is not double-quoted and the value is of a type safe YAML cannot write"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ManifestKey.render_sequence_entry",
+     "purpose": "Formats one string as a dash list entry under a plan.yaml key, using a folded block when it is too long or awkward to quote.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The entry starts with the nested indentation and a dash, and ends with a newline.",
+       "condition": "result.startswith(indentation.nested + '- ') and result.endswith('\\n')"
+      },
+      {
+       "text": "It is a one-line double-quoted entry exactly when it fits the line width and has no newline, double quote or backslash.",
+       "condition": "(result == f'{indentation.nested}- \"{entry}\"\\n') == ('\\n' not in entry and '\"' not in entry and '\\\\' not in entry and len(f'{indentation.nested}- \"{entry}\"') <= Prose(entry).line_width)"
+      },
+      {
+       "text": "Text with only single spaces between words and no line breaks parses back unchanged.",
+       "condition": "entry != ' '.join(entry.split()) or yaml.safe_load(result) == [entry]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ManifestKey.pattern",
+     "purpose": "Gives a regular expression that finds the existing line for this key inside a plan.yaml item block.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It matches the whole indented key line, including its value.",
+       "condition": "result.search(f'  - x: a\\n    {self.key}: v\\n')[0] == f'    {self.key}: v'"
+      },
+      {
+       "text": "It does not match the key when it sits behind a list marker.",
+       "condition": "result.search(f'  - {self.key}: v\\n') is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ManifestKey.is_block_styled",
+     "purpose": "Tells whether this manifest key's value runs over the lines below the key.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when the key's style is folded block or sequence.",
+       "condition": "result == (self.style in (ValueStyle.BLOCK, ValueStyle.SEQUENCE))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ManifestKey.block_styled",
+     "purpose": "Lists all plan.yaml keys whose values span multiple lines.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The set holds exactly the keys with folded block or sequence style.",
+       "condition": "result == {key for key in cls if key.style in (ValueStyle.BLOCK, ValueStyle.SEQUENCE)}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ExternalDependency.guidance",
+     "purpose": "Gives the instruction shown to whoever continues an item that was built on work that was not handed over.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message points to the external_dependencies field.",
+       "condition": "ManifestKey.EXTERNAL_DEPENDENCIES.key in result"
+      },
+      {
+       "text": "It leaves the choice to repeat, replace, ignore or depend on that work to the person continuing.",
+       "condition": "all(choice in result for choice in ('repeat', 'replace', 'ignore', 'depend on'))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ExternalDependency.from_item",
+     "purpose": "Snapshots a plan item as an external dependency record, for when another plan no longer has that item alongside it.",
+     "needs": [
+      {
+       "text": "The item has a title and a status.",
+       "condition": "ManifestKey.TITLE.key in item.content and ManifestKey.STATUS.key in item.content"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The reference is the plan id and item id joined by a slash.",
+       "condition": "result.reference == f'{plan.identifier}/{item.identifier}'"
+      },
+      {
+       "text": "Title, status, branch and plan description are taken from the item and its plan.",
+       "condition": "(result.title, result.status, result.branch, result.plan_description) == (str(item.content[ManifestKey.TITLE.key]), item.status, item.branch, plan.description)"
+      },
+      {
+       "text": "The pull request URL is built from the item's repository and number, and the URL and notes are None when there is nothing to record.",
+       "condition": "result.pull_request_url == (plan.repository_of(item).pull_request_url(item.pull_request_number) if item.pull_request_number is not None else None) and result.notes == (item.notes or None)"
+      }
+     ],
+     "raises": [
+      "KeyError: when the item lacks a title or status, the plan lacks an id, or a pull request needs a default repository the plan does not give",
+      "ValueError: when the item's status is not a known spelling"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ExternalDependency.is_readable",
+     "purpose": "Checks whether a parsed external_dependencies entry is well formed enough to be loaded.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly for a dict with all required fields, no unknown ones, and a status given as a current status value (underscore spellings are rejected).",
+       "condition": "result == (isinstance(content, dict) and {'reference', 'title', 'status', 'plan_description'} <= set(content) <= {field.name for field in dataclasses.fields(cls)} and content['status'] in [status.value for status in ItemStatus])"
+      },
+      {
+       "text": "An accepted entry can be loaded by from_content.",
+       "condition": "not result or isinstance(cls.from_content(content), cls)"
+      }
+     ],
+     "raises": [
+      "TypeError: when the entry has the right keys but its status is unhashable, such as a list"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ExternalDependency.from_content",
+     "purpose": "Loads an external dependency record from its parsed manifest entry.",
+     "needs": [
+      {
+       "text": "The entry has all required fields and no unknown ones.",
+       "condition": "{'reference', 'title', 'status', 'plan_description'} <= set(content) <= {field.name for field in dataclasses.fields(cls)}"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The status text is turned into an ItemStatus, underscore spellings included.",
+       "condition": "result.status is ItemStatus(content['status'])"
+      },
+      {
+       "text": "Every other field given is kept as is.",
+       "condition": "all(getattr(result, name) == value for name, value in content.items() if name != 'status')"
+      },
+      {
+       "text": "Optional fields left out of the entry are None.",
+       "condition": "all(getattr(result, field.name) is None for field in dataclasses.fields(cls) if field.name not in content)"
+      }
+     ],
+     "raises": [
+      "KeyError: when the entry has no status",
+      "ValueError: when the status is not a known spelling",
+      "TypeError: when a required field is missing or an unknown key is present"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ExternalDependency.content",
+     "purpose": "Converts an external dependency record into the plain dict that is written to a plan manifest.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It holds the status and every other field that is not None, leaving empty ones out.",
+       "condition": "set(result) == {field.name for field in dataclasses.fields(self) if getattr(self, field.name) is not None} | {'status'}"
+      },
+      {
+       "text": "Each entry equals the record's field of the same name.",
+       "condition": "all(value == getattr(self, name) for name, value in result.items())"
+      },
+      {
+       "text": "The status is written as a plain string.",
+       "condition": "type(result['status']) is str"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ItemStatus.underscore_spellings",
+      "purpose": "Gives a lookup from the older underscore spelling of each plan item status (such as in_progress) to the status it means.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every status appears, keyed by its value with spaces replaced by underscores.",
+        "condition": "result == {status.value.replace(' ', '_'): status for status in cls}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ItemStatus.accepted_spellings",
+      "purpose": "Gives every text that is allowed in a plan manifest's status field, for validating a status.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The set holds exactly each status value and its underscore form.",
+        "condition": "result == {status.value for status in cls} | {status.value.replace(' ', '_') for status in cls}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanDocument.path_within_notes_branch",
+      "purpose": "Gives the relative path of a plan's manifest or roadmap file on the personal-notes branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the plans directory, then the plan's id, then this document's file name, joined with forward slashes.",
+        "condition": "result == (ProjectLocation.PLANS / plan_identifier / self.value).as_posix()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ItemIndentation.nested",
+      "purpose": "Gives the whitespace that starts a line written beneath an item's key, such as a list entry or folded text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is the item field indentation plus one YAML nesting step.",
+        "condition": "result == self.field_indent + ItemLayout.NESTING_STEP"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Prose.paragraph_break",
+      "purpose": "Gives a regular expression that finds the blank or whitespace-only lines separating paragraphs.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Splitting on it separates text at a line holding only whitespace.",
+        "condition": "result.split('one\\n  \\ntwo') == ['one', 'two']"
+       },
+       {
+        "text": "A single line break is not a paragraph break.",
+        "condition": "result.search('one\\ntwo') is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Prose.wrapped_hyphen",
+      "purpose": "Gives a regular expression that finds a hyphen immediately followed by a line break, where a hyphenated word was wrapped.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It matches the hyphen together with the line break after it.",
+        "condition": "result.findall('plan-\\nsite') == ['-\\n']"
+       },
+       {
+        "text": "A hyphen followed by a space on the same line is not matched.",
+        "condition": "result.search('pre- and post') is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Prose.paragraphs",
+      "purpose": "Splits hand-wrapped text into its paragraphs, rejoining hyphenated words that were broken across lines.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each paragraph is stripped and contains no paragraph break.",
+        "condition": "all(p == p.strip() and self.paragraph_break.search(p) is None for p in result)"
+       },
+       {
+        "text": "No paragraph still has a line break straight after a hyphen.",
+        "condition": "all('-\\n' not in p for p in result)"
+       },
+       {
+        "text": "Only whitespace is removed from the text; all other characters stay in order.",
+        "condition": "''.join(''.join(result).split()) == ''.join(self.text.split())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Prose.folded",
+      "purpose": "Word-wraps text into the indented body of a YAML folded block scalar, keeping paragraphs separate.",
+      "needs": [
+       {
+        "text": "The line width is positive.",
+        "condition": "self.line_width > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The text ends with a newline and every non-empty line starts with the given indentation.",
+        "condition": "result.endswith('\\n') and all(line.startswith(indent) for line in result.split('\\n') if line)"
+       },
+       {
+        "text": "A line is wider than the line width only when it holds a single unbreakable word.",
+        "condition": "all(len(line) <= self.line_width or ' ' not in line[len(indent):] for line in result.split('\\n'))"
+       },
+       {
+        "text": "The paragraphs' words appear in order and none is split.",
+        "condition": "[word for line in result.split('\\n') for word in line[len(indent):].split()] == ' '.join(self.paragraphs).split()"
+       }
+      ],
+      "raises": [
+       "ValueError: when the line width is zero or negative and there is text to wrap"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ValueStyle.spans_lines_beneath",
+      "purpose": "Tells whether a value written in this YAML style continues on the lines below its key.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly for the folded block and sequence styles.",
+        "condition": "result == (self.value in ('block', 'sequence'))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ManifestKey.render",
+      "purpose": "Produces the plan.yaml text that sets this key to a value, with the right indentation, quoting and layout.",
+      "needs": [
+       {
+        "text": "A sequence-styled key is given a collection of entries rather than a single string.",
+        "condition": "self.style is not ValueStyle.SEQUENCE or not isinstance(value, str)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The text ends with a newline and starts with the list marker if it opens the item, else the field indentation, followed by the key.",
+        "condition": "result.endswith('\\n') and result.startswith((indentation.marker if opening_the_item else indentation.field_indent) + self.key + ':')"
+       },
+       {
+        "text": "For plain and double-quoted keys the text parses back to the value, as a string if double-quoted.",
+        "condition": "self.style not in (ValueStyle.PLAIN, ValueStyle.DOUBLE_QUOTED) or yaml.safe_load(result) == ([{self.key: str(value) if self.style is ValueStyle.DOUBLE_QUOTED else value}] if opening_the_item else {self.key: str(value) if self.style is ValueStyle.DOUBLE_QUOTED else value})"
+       },
+       {
+        "text": "A sequence key gets one entry per item beneath it (or [] when empty), and a block key gets the value folded beneath it.",
+        "condition": "(self.style is not ValueStyle.SEQUENCE or result.split(self.key + ':', 1)[1] == (' []\\n' if not value else '\\n' + ''.join(self.render_sequence_entry(str(entry), indentation) for entry in value))) and (self.style is not ValueStyle.BLOCK or result.split(self.key + ':', 1)[1] == ' >\\n' + Prose(str(value)).folded(indentation.nested))"
+       }
+      ],
+      "raises": [
+       "yaml.representer.RepresenterError: when a plain-styled value is of a type safe YAML cannot write"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ManifestKey.render_scalar",
+      "purpose": "Formats a single unindented key: value YAML line for this key, quoted so the value reads back correctly.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text starts with the key and has no trailing newline.",
+        "condition": "result.startswith(self.key + ':') and not result.endswith('\\n')"
+       },
+       {
+        "text": "It parses back to the key mapped to the value, as a string for a double-quoted key.",
+        "condition": "yaml.safe_load(result) == {self.key: str(value) if self.style is ValueStyle.DOUBLE_QUOTED else value}"
+       },
+       {
+        "text": "A double-quoted key's value is written inside double quotes.",
+        "condition": "self.style is not ValueStyle.DOUBLE_QUOTED or (result.startswith(self.key + ': \"') and result.endswith('\"'))"
+       }
+      ],
+      "raises": [
+       "yaml.representer.RepresenterError: when the key is not double-quoted and the value is of a type safe YAML cannot write"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ManifestKey.render_sequence_entry",
+      "purpose": "Formats one string as a dash list entry under a plan.yaml key, using a folded block when it is too long or awkward to quote.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The entry starts with the nested indentation and a dash, and ends with a newline.",
+        "condition": "result.startswith(indentation.nested + '- ') and result.endswith('\\n')"
+       },
+       {
+        "text": "It is a one-line double-quoted entry exactly when it fits the line width and has no newline, double quote or backslash.",
+        "condition": "(result == f'{indentation.nested}- \"{entry}\"\\n') == ('\\n' not in entry and '\"' not in entry and '\\\\' not in entry and len(f'{indentation.nested}- \"{entry}\"') <= Prose(entry).line_width)"
+       },
+       {
+        "text": "Text with only single spaces between words and no line breaks parses back unchanged.",
+        "condition": "entry != ' '.join(entry.split()) or yaml.safe_load(result) == [entry]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ManifestKey.pattern",
+      "purpose": "Gives a regular expression that finds the existing line for this key inside a plan.yaml item block.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It matches the whole indented key line, including its value.",
+        "condition": "result.search(f'  - x: a\\n    {self.key}: v\\n')[0] == f'    {self.key}: v'"
+       },
+       {
+        "text": "It does not match the key when it sits behind a list marker.",
+        "condition": "result.search(f'  - {self.key}: v\\n') is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ManifestKey.is_block_styled",
+      "purpose": "Tells whether this manifest key's value runs over the lines below the key.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when the key's style is folded block or sequence.",
+        "condition": "result == (self.style in (ValueStyle.BLOCK, ValueStyle.SEQUENCE))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ManifestKey.block_styled",
+      "purpose": "Lists all plan.yaml keys whose values span multiple lines.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The set holds exactly the keys with folded block or sequence style.",
+        "condition": "result == {key for key in cls if key.style in (ValueStyle.BLOCK, ValueStyle.SEQUENCE)}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ExternalDependency.guidance",
+      "purpose": "Gives the instruction shown to whoever continues an item that was built on work that was not handed over.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message points to the external_dependencies field.",
+        "condition": "ManifestKey.EXTERNAL_DEPENDENCIES.key in result"
+       },
+       {
+        "text": "It leaves the choice to repeat, replace, ignore or depend on that work to the person continuing.",
+        "condition": "all(choice in result for choice in ('repeat', 'replace', 'ignore', 'depend on'))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ExternalDependency.from_item",
+      "purpose": "Snapshots a plan item as an external dependency record, for when another plan no longer has that item alongside it.",
+      "needs": [
+       {
+        "text": "The item has a title and a status.",
+        "condition": "ManifestKey.TITLE.key in item.content and ManifestKey.STATUS.key in item.content"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The reference is the plan id and item id joined by a slash.",
+        "condition": "result.reference == f'{plan.identifier}/{item.identifier}'"
+       },
+       {
+        "text": "Title, status, branch and plan description are taken from the item and its plan.",
+        "condition": "(result.title, result.status, result.branch, result.plan_description) == (str(item.content[ManifestKey.TITLE.key]), item.status, item.branch, plan.description)"
+       },
+       {
+        "text": "The pull request URL is built from the item's repository and number, and the URL and notes are None when there is nothing to record.",
+        "condition": "result.pull_request_url == (plan.repository_of(item).pull_request_url(item.pull_request_number) if item.pull_request_number is not None else None) and result.notes == (item.notes or None)"
+       }
+      ],
+      "raises": [
+       "KeyError: when the item lacks a title or status, the plan lacks an id, or a pull request needs a default repository the plan does not give",
+       "ValueError: when the item's status is not a known spelling"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ExternalDependency.is_readable",
+      "purpose": "Checks whether a parsed external_dependencies entry is well formed enough to be loaded.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly for a dict with all required fields, no unknown ones, and a status given as a current status value (underscore spellings are rejected).",
+        "condition": "result == (isinstance(content, dict) and {'reference', 'title', 'status', 'plan_description'} <= set(content) <= {field.name for field in dataclasses.fields(cls)} and content['status'] in [status.value for status in ItemStatus])"
+       },
+       {
+        "text": "An accepted entry can be loaded by from_content.",
+        "condition": "not result or isinstance(cls.from_content(content), cls)"
+       }
+      ],
+      "raises": [
+       "TypeError: when the entry has the right keys but its status is unhashable, such as a list"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ExternalDependency.from_content",
+      "purpose": "Loads an external dependency record from its parsed manifest entry.",
+      "needs": [
+       {
+        "text": "The entry has all required fields and no unknown ones.",
+        "condition": "{'reference', 'title', 'status', 'plan_description'} <= set(content) <= {field.name for field in dataclasses.fields(cls)}"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The status text is turned into an ItemStatus, underscore spellings included.",
+        "condition": "result.status is ItemStatus(content['status'])"
+       },
+       {
+        "text": "Every other field given is kept as is.",
+        "condition": "all(getattr(result, name) == value for name, value in content.items() if name != 'status')"
+       },
+       {
+        "text": "Optional fields left out of the entry are None.",
+        "condition": "all(getattr(result, field.name) is None for field in dataclasses.fields(cls) if field.name not in content)"
+       }
+      ],
+      "raises": [
+       "KeyError: when the entry has no status",
+       "ValueError: when the status is not a known spelling",
+       "TypeError: when a required field is missing or an unknown key is present"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ExternalDependency.content",
+      "purpose": "Converts an external dependency record into the plain dict that is written to a plan manifest.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It holds the status and every other field that is not None, leaving empty ones out.",
+        "condition": "set(result) == {field.name for field in dataclasses.fields(self) if getattr(self, field.name) is not None} | {'status'}"
+       },
+       {
+        "text": "Each entry equals the record's field of the same name.",
+        "condition": "all(value == getattr(self, name) for name, value in result.items())"
+       },
+       {
+        "text": "The status is written as a plain string.",
+        "condition": "type(result['status']) is str"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 68.8
+}

@@ -1,0 +1,190 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 6248,
+  "duration_api_ms": 6201,
+  "total_cost_usd": 0.020911100000000002,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2671,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 994,
+   "output_tokens_details": {
+    "thinking_tokens": 276
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2671,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 994,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2671,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2671
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"GraphQLNodes.read\",\"purpose\":\"Get the plain list of entries from a GitHub GraphQL connection (the list held under its `nodes` key), passing through a value that is already a list.\",\"needs\":[{\"text\":\"The value is either a list or a mapping that has a `nodes` entry.\",\"condition\":\"isinstance(value, list) or 'nodes' in value\"}],\"outcomes\":[{\"text\":\"A list is returned as the very same object; otherwise the result is what the value holds under `nodes`.\",\"condition\":\"result is (value if isinstance(value, list) else value['nodes'])\"}],\"raises\":[\"KeyError: when the value is a mapping without a `nodes` key\"],\"effects\":[]},{\"function\":\"GraphQLRequest.method\",\"purpose\":\"Get the HTTP method used to send a GraphQL query or mutation to GitHub, which is POST for both.\",\"needs\":[],\"outcomes\":[{\"text\":\"The method is POST, whatever the document or variables are.\",\"condition\":\"result == HttpMethod.POST\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GraphQLRequest.path\",\"purpose\":\"Get the API endpoint path to which a GitHub GraphQL request is sent.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is `graphql`, the same for every request.\",\"condition\":\"result == 'graphql'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GraphQLResponse.result\",\"purpose\":\"Get the data from GitHub's answer to a GraphQL request, raising an exception if GitHub reported any errors.\",\"needs\":[],\"outcomes\":[{\"text\":\"A normal return means the response reported no errors.\",\"condition\":\"not self.errors\"},{\"text\":\"The result is the response's data, or an empty dictionary when the data is absent or empty.\",\"condition\":\"result == (self.data or {})\"}],\"raises\":[\"GraphQLErrorsReturned: when the response contains one or more errors, even if it also contains data; it carries their messages\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "GraphQLNodes.read",
+     "purpose": "Get the plain list of entries from a GitHub GraphQL connection (the list held under its `nodes` key), passing through a value that is already a list.",
+     "needs": [
+      {
+       "text": "The value is either a list or a mapping that has a `nodes` entry.",
+       "condition": "isinstance(value, list) or 'nodes' in value"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A list is returned as the very same object; otherwise the result is what the value holds under `nodes`.",
+       "condition": "result is (value if isinstance(value, list) else value['nodes'])"
+      }
+     ],
+     "raises": [
+      "KeyError: when the value is a mapping without a `nodes` key"
+     ],
+     "effects": []
+    },
+    {
+     "function": "GraphQLRequest.method",
+     "purpose": "Get the HTTP method used to send a GraphQL query or mutation to GitHub, which is POST for both.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The method is POST, whatever the document or variables are.",
+       "condition": "result == HttpMethod.POST"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GraphQLRequest.path",
+     "purpose": "Get the API endpoint path to which a GitHub GraphQL request is sent.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is `graphql`, the same for every request.",
+       "condition": "result == 'graphql'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GraphQLResponse.result",
+     "purpose": "Get the data from GitHub's answer to a GraphQL request, raising an exception if GitHub reported any errors.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A normal return means the response reported no errors.",
+       "condition": "not self.errors"
+      },
+      {
+       "text": "The result is the response's data, or an empty dictionary when the data is absent or empty.",
+       "condition": "result == (self.data or {})"
+      }
+     ],
+     "raises": [
+      "GraphQLErrorsReturned: when the response contains one or more errors, even if it also contains data; it carries their messages"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "GraphQLNodes.read",
+      "purpose": "Get the plain list of entries from a GitHub GraphQL connection (the list held under its `nodes` key), passing through a value that is already a list.",
+      "needs": [
+       {
+        "text": "The value is either a list or a mapping that has a `nodes` entry.",
+        "condition": "isinstance(value, list) or 'nodes' in value"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A list is returned as the very same object; otherwise the result is what the value holds under `nodes`.",
+        "condition": "result is (value if isinstance(value, list) else value['nodes'])"
+       }
+      ],
+      "raises": [
+       "KeyError: when the value is a mapping without a `nodes` key"
+      ],
+      "effects": []
+     },
+     {
+      "function": "GraphQLRequest.method",
+      "purpose": "Get the HTTP method used to send a GraphQL query or mutation to GitHub, which is POST for both.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The method is POST, whatever the document or variables are.",
+        "condition": "result == HttpMethod.POST"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GraphQLRequest.path",
+      "purpose": "Get the API endpoint path to which a GitHub GraphQL request is sent.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is `graphql`, the same for every request.",
+        "condition": "result == 'graphql'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GraphQLResponse.result",
+      "purpose": "Get the data from GitHub's answer to a GraphQL request, raising an exception if GitHub reported any errors.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A normal return means the response reported no errors.",
+        "condition": "not self.errors"
+       },
+       {
+        "text": "The result is the response's data, or an empty dictionary when the data is absent or empty.",
+        "condition": "result == (self.data or {})"
+       }
+      ],
+      "raises": [
+       "GraphQLErrorsReturned: when the response contains one or more errors, even if it also contains data; it carries their messages"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 6.7
+}

@@ -1,0 +1,596 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 20715,
+  "duration_api_ms": 20667,
+  "total_cost_usd": 0.0798091,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 10128,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3901,
+   "output_tokens_details": {
+    "thinking_tokens": 554
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10128,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3901,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 10128,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10128
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RemovedItemStillNamed.suggest_correction\",\"purpose\":\"Get the advice for fixing a save that removes a plan item other plans still depend on or name: repoint or drop those references first, or mark a finished item done.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says to point each referrer at the item's new <plan-id>/<item-id> or drop the reference, and to save those plans before removing the item.\",\"condition\":\"'new <plan-id>/<item-id>' in result and 'drop it' in result and 'save them before removing it' in result\"},{\"text\":\"The advice says a finished item should be marked done instead of removed.\",\"condition\":\"result.endswith('mark a finished item done instead')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnknownTrack.error_message\",\"purpose\":\"Get the error text for a plan item whose track is not one of the declared tracks.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the offending item and the track value it held, both in repr form.\",\"condition\":\"result == f'item {self.item_identifier!r} has unknown track {self.track!r}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnknownStatus.error_message\",\"purpose\":\"Get the error text for a plan item whose status is not a recognised item status.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the offending item and the status value it held, both in repr form.\",\"condition\":\"result == f'item {self.item_identifier!r} has unknown status {self.status!r}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnknownRecommendedModel.error_message\",\"purpose\":\"Get the error text for a plan item whose recommended_model is not a recognised model alias.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the offending item and the recommended_model value it held, both in repr form.\",\"condition\":\"result == f'item {self.item_identifier!r} has unknown recommended_model {self.recommended_model!r}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MissingRecommendedModel.error_message\",\"purpose\":\"Get the error text for a newly added plan item that has no recommended_model.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says that the new item, named in repr form, has no recommended_model.\",\"condition\":\"result == f'new item {self.item_identifier!r} has no recommended_model'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MissingRecommendedModel.suggest_correction\",\"purpose\":\"Get the instructions for giving a new plan item a recommended model (opus, sonnet or haiku).\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice lists opus, sonnet and haiku as the models to choose from by the item's difficulty.\",\"condition\":\"'opus, sonnet or haiku' in result\"},{\"text\":\"The advice says to set recommended_model in plan.yaml or to pass --recommended-model to the item_bootstrap record or update command.\",\"condition\":\"'set recommended_model in plan.yaml' in result and '--recommended-model' in result and 'basstler.plan.item_bootstrap' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"InvalidDependsOn.error_message\",\"purpose\":\"Get the error text for a plan item whose depends_on is not a list, such as a plain string.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the item and the name of the type depends_on actually held, saying it must be a list.\",\"condition\":\"result == f'item {self.item_identifier!r} depends_on must be a list, got {self.actual_type.__name__}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"InvalidBlockers.error_message\",\"purpose\":\"Get the error text for a plan item whose blockers field is not a list, such as a plain string.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the item and the name of the type blockers actually held, saying it must be a list.\",\"condition\":\"result == f'item {self.item_identifier!r} blockers must be a list, got {self.actual_type.__name__}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"InvalidExternalDependencies.error_message\",\"purpose\":\"Get the error text for a plan item whose external_dependencies is not a list of records of the items it is stacked on.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the item and shows, in repr form, the list or list entry that is wrong.\",\"condition\":\"result == f'item {self.item_identifier!r} external_dependencies must be a list of records of the items stacked on, got {self.actual!r}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnknownDependency.error_message\",\"purpose\":\"Get the error text for a plan item that depends on an item id that does not exist.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the dependent item and the unresolvable id, both in repr form.\",\"condition\":\"result == f'item {self.item_identifier!r} depends_on unknown id {self.dependency_identifier!r}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnknownDependencyPlan.error_message\",\"purpose\":\"Get the error text for a plan item that depends on an item of a plan missing from the plans directory.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the item and the whole reference, and says the referenced plan is not in the plans directory.\",\"condition\":\"result == f'item {self.item_identifier!r} depends_on {self.dependency_identifier!r}, whose plan is not in the plans directory'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SelfPlanReference.error_message\",\"purpose\":\"Get the error text for a dependency that prefixes an item id with its own plan's id instead of using the bare id.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the item and the whole reference, and says to name this plan's item by its bare id.\",\"condition\":\"result == f'item {self.item_identifier!r} depends_on {self.dependency_identifier!r}, which is this plan - name it by its bare id'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MalformedDependencyReference.error_message\",\"purpose\":\"Get the error text for a depends_on entry that is neither a bare item id nor <plan-id>/<item-id>.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the item and shows the malformed entry as written, both in repr form.\",\"condition\":\"result == f'item {self.item_identifier!r} depends_on malformed reference {self.dependency_identifier!r}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MissingPlanDirectory.error_message\",\"purpose\":\"Get the error text for a cross-plan dependency that cannot be checked because no plans directory was given.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the item and the reference, and says no plans directory was given to resolve it against.\",\"condition\":\"result == f'item {self.item_identifier!r} depends_on {self.dependency_identifier!r} in another plan, but no plans directory was given to resolve it against'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnknownWave.error_message\",\"purpose\":\"Get the error text for a track whose wave is not one of the declared waves.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the offending track and the wave value it held, both in repr form.\",\"condition\":\"result == f'track {self.track_identifier!r} has unknown wave {self.wave!r}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanInAnotherRepository.error_message\",\"purpose\":\"Get the error text for saving a plan from a checkout of a different repository than the one the plan is for.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the plan, the repository it is for and the repository of the checkout.\",\"condition\":\"result == f'plan {self.plan_identifier!r} is for {self.default_repository} but was to be saved from a checkout of {self.checkout_repository}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanInAnotherRepository.suggest_correction\",\"purpose\":\"Get the advice naming which repository's checkout a plan should be saved from.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says to save from a checkout of the plan's default repository, not the current checkout's.\",\"condition\":\"result == f'Save the plan from a checkout of {self.default_repository}.'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OriginNamesNoRepository.error_message\",\"purpose\":\"Get the error text for a checkout whose origin remote is missing or does not name an owner/name repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message shows the configured origin URL in repr form (empty when there is no origin) and says it names no owner/name repository.\",\"condition\":\"result == f\\\"this checkout's origin {self.origin_url!r} names no owner/name repository\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OriginNamesNoRepository.suggest_correction\",\"purpose\":\"Get the advice for a checkout whose origin names no repository: point origin at the plan repository's GitHub URL.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says to set origin to the GitHub URL of the plan's repository.\",\"condition\":\"result == \\\"Set origin to the GitHub URL of the plan's repository.\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DependencyCycle.error_message\",\"purpose\":\"Get the error text showing the chain of item ids that forms a circular depends_on.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message lists the cycle's item ids in their given order, joined by arrows, after 'depends_on cycle: '.\",\"condition\":\"result == 'depends_on cycle: ' + ' -> '.join(self.cycle_identifiers)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RemovedItemStillNamed.suggest_correction",
+     "purpose": "Get the advice for fixing a save that removes a plan item other plans still depend on or name: repoint or drop those references first, or mark a finished item done.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says to point each referrer at the item's new <plan-id>/<item-id> or drop the reference, and to save those plans before removing the item.",
+       "condition": "'new <plan-id>/<item-id>' in result and 'drop it' in result and 'save them before removing it' in result"
+      },
+      {
+       "text": "The advice says a finished item should be marked done instead of removed.",
+       "condition": "result.endswith('mark a finished item done instead')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnknownTrack.error_message",
+     "purpose": "Get the error text for a plan item whose track is not one of the declared tracks.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the offending item and the track value it held, both in repr form.",
+       "condition": "result == f'item {self.item_identifier!r} has unknown track {self.track!r}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnknownStatus.error_message",
+     "purpose": "Get the error text for a plan item whose status is not a recognised item status.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the offending item and the status value it held, both in repr form.",
+       "condition": "result == f'item {self.item_identifier!r} has unknown status {self.status!r}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnknownRecommendedModel.error_message",
+     "purpose": "Get the error text for a plan item whose recommended_model is not a recognised model alias.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the offending item and the recommended_model value it held, both in repr form.",
+       "condition": "result == f'item {self.item_identifier!r} has unknown recommended_model {self.recommended_model!r}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MissingRecommendedModel.error_message",
+     "purpose": "Get the error text for a newly added plan item that has no recommended_model.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says that the new item, named in repr form, has no recommended_model.",
+       "condition": "result == f'new item {self.item_identifier!r} has no recommended_model'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MissingRecommendedModel.suggest_correction",
+     "purpose": "Get the instructions for giving a new plan item a recommended model (opus, sonnet or haiku).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice lists opus, sonnet and haiku as the models to choose from by the item's difficulty.",
+       "condition": "'opus, sonnet or haiku' in result"
+      },
+      {
+       "text": "The advice says to set recommended_model in plan.yaml or to pass --recommended-model to the item_bootstrap record or update command.",
+       "condition": "'set recommended_model in plan.yaml' in result and '--recommended-model' in result and 'basstler.plan.item_bootstrap' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "InvalidDependsOn.error_message",
+     "purpose": "Get the error text for a plan item whose depends_on is not a list, such as a plain string.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the item and the name of the type depends_on actually held, saying it must be a list.",
+       "condition": "result == f'item {self.item_identifier!r} depends_on must be a list, got {self.actual_type.__name__}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "InvalidBlockers.error_message",
+     "purpose": "Get the error text for a plan item whose blockers field is not a list, such as a plain string.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the item and the name of the type blockers actually held, saying it must be a list.",
+       "condition": "result == f'item {self.item_identifier!r} blockers must be a list, got {self.actual_type.__name__}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "InvalidExternalDependencies.error_message",
+     "purpose": "Get the error text for a plan item whose external_dependencies is not a list of records of the items it is stacked on.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the item and shows, in repr form, the list or list entry that is wrong.",
+       "condition": "result == f'item {self.item_identifier!r} external_dependencies must be a list of records of the items stacked on, got {self.actual!r}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnknownDependency.error_message",
+     "purpose": "Get the error text for a plan item that depends on an item id that does not exist.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the dependent item and the unresolvable id, both in repr form.",
+       "condition": "result == f'item {self.item_identifier!r} depends_on unknown id {self.dependency_identifier!r}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnknownDependencyPlan.error_message",
+     "purpose": "Get the error text for a plan item that depends on an item of a plan missing from the plans directory.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the item and the whole reference, and says the referenced plan is not in the plans directory.",
+       "condition": "result == f'item {self.item_identifier!r} depends_on {self.dependency_identifier!r}, whose plan is not in the plans directory'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SelfPlanReference.error_message",
+     "purpose": "Get the error text for a dependency that prefixes an item id with its own plan's id instead of using the bare id.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the item and the whole reference, and says to name this plan's item by its bare id.",
+       "condition": "result == f'item {self.item_identifier!r} depends_on {self.dependency_identifier!r}, which is this plan - name it by its bare id'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MalformedDependencyReference.error_message",
+     "purpose": "Get the error text for a depends_on entry that is neither a bare item id nor <plan-id>/<item-id>.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the item and shows the malformed entry as written, both in repr form.",
+       "condition": "result == f'item {self.item_identifier!r} depends_on malformed reference {self.dependency_identifier!r}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MissingPlanDirectory.error_message",
+     "purpose": "Get the error text for a cross-plan dependency that cannot be checked because no plans directory was given.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the item and the reference, and says no plans directory was given to resolve it against.",
+       "condition": "result == f'item {self.item_identifier!r} depends_on {self.dependency_identifier!r} in another plan, but no plans directory was given to resolve it against'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnknownWave.error_message",
+     "purpose": "Get the error text for a track whose wave is not one of the declared waves.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the offending track and the wave value it held, both in repr form.",
+       "condition": "result == f'track {self.track_identifier!r} has unknown wave {self.wave!r}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanInAnotherRepository.error_message",
+     "purpose": "Get the error text for saving a plan from a checkout of a different repository than the one the plan is for.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the plan, the repository it is for and the repository of the checkout.",
+       "condition": "result == f'plan {self.plan_identifier!r} is for {self.default_repository} but was to be saved from a checkout of {self.checkout_repository}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanInAnotherRepository.suggest_correction",
+     "purpose": "Get the advice naming which repository's checkout a plan should be saved from.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says to save from a checkout of the plan's default repository, not the current checkout's.",
+       "condition": "result == f'Save the plan from a checkout of {self.default_repository}.'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OriginNamesNoRepository.error_message",
+     "purpose": "Get the error text for a checkout whose origin remote is missing or does not name an owner/name repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message shows the configured origin URL in repr form (empty when there is no origin) and says it names no owner/name repository.",
+       "condition": "result == f\"this checkout's origin {self.origin_url!r} names no owner/name repository\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OriginNamesNoRepository.suggest_correction",
+     "purpose": "Get the advice for a checkout whose origin names no repository: point origin at the plan repository's GitHub URL.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says to set origin to the GitHub URL of the plan's repository.",
+       "condition": "result == \"Set origin to the GitHub URL of the plan's repository.\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DependencyCycle.error_message",
+     "purpose": "Get the error text showing the chain of item ids that forms a circular depends_on.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message lists the cycle's item ids in their given order, joined by arrows, after 'depends_on cycle: '.",
+       "condition": "result == 'depends_on cycle: ' + ' -> '.join(self.cycle_identifiers)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RemovedItemStillNamed.suggest_correction",
+      "purpose": "Get the advice for fixing a save that removes a plan item other plans still depend on or name: repoint or drop those references first, or mark a finished item done.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says to point each referrer at the item's new <plan-id>/<item-id> or drop the reference, and to save those plans before removing the item.",
+        "condition": "'new <plan-id>/<item-id>' in result and 'drop it' in result and 'save them before removing it' in result"
+       },
+       {
+        "text": "The advice says a finished item should be marked done instead of removed.",
+        "condition": "result.endswith('mark a finished item done instead')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnknownTrack.error_message",
+      "purpose": "Get the error text for a plan item whose track is not one of the declared tracks.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the offending item and the track value it held, both in repr form.",
+        "condition": "result == f'item {self.item_identifier!r} has unknown track {self.track!r}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnknownStatus.error_message",
+      "purpose": "Get the error text for a plan item whose status is not a recognised item status.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the offending item and the status value it held, both in repr form.",
+        "condition": "result == f'item {self.item_identifier!r} has unknown status {self.status!r}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnknownRecommendedModel.error_message",
+      "purpose": "Get the error text for a plan item whose recommended_model is not a recognised model alias.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the offending item and the recommended_model value it held, both in repr form.",
+        "condition": "result == f'item {self.item_identifier!r} has unknown recommended_model {self.recommended_model!r}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MissingRecommendedModel.error_message",
+      "purpose": "Get the error text for a newly added plan item that has no recommended_model.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says that the new item, named in repr form, has no recommended_model.",
+        "condition": "result == f'new item {self.item_identifier!r} has no recommended_model'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MissingRecommendedModel.suggest_correction",
+      "purpose": "Get the instructions for giving a new plan item a recommended model (opus, sonnet or haiku).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice lists opus, sonnet and haiku as the models to choose from by the item's difficulty.",
+        "condition": "'opus, sonnet or haiku' in result"
+       },
+       {
+        "text": "The advice says to set recommended_model in plan.yaml or to pass --recommended-model to the item_bootstrap record or update command.",
+        "condition": "'set recommended_model in plan.yaml' in result and '--recommended-model' in result and 'basstler.plan.item_bootstrap' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "InvalidDependsOn.error_message",
+      "purpose": "Get the error text for a plan item whose depends_on is not a list, such as a plain string.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the item and the name of the type depends_on actually held, saying it must be a list.",
+        "condition": "result == f'item {self.item_identifier!r} depends_on must be a list, got {self.actual_type.__name__}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "InvalidBlockers.error_message",
+      "purpose": "Get the error text for a plan item whose blockers field is not a list, such as a plain string.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the item and the name of the type blockers actually held, saying it must be a list.",
+        "condition": "result == f'item {self.item_identifier!r} blockers must be a list, got {self.actual_type.__name__}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "InvalidExternalDependencies.error_message",
+      "purpose": "Get the error text for a plan item whose external_dependencies is not a list of records of the items it is stacked on.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the item and shows, in repr form, the list or list entry that is wrong.",
+        "condition": "result == f'item {self.item_identifier!r} external_dependencies must be a list of records of the items stacked on, got {self.actual!r}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnknownDependency.error_message",
+      "purpose": "Get the error text for a plan item that depends on an item id that does not exist.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the dependent item and the unresolvable id, both in repr form.",
+        "condition": "result == f'item {self.item_identifier!r} depends_on unknown id {self.dependency_identifier!r}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnknownDependencyPlan.error_message",
+      "purpose": "Get the error text for a plan item that depends on an item of a plan missing from the plans directory.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the item and the whole reference, and says the referenced plan is not in the plans directory.",
+        "condition": "result == f'item {self.item_identifier!r} depends_on {self.dependency_identifier!r}, whose plan is not in the plans directory'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SelfPlanReference.error_message",
+      "purpose": "Get the error text for a dependency that prefixes an item id with its own plan's id instead of using the bare id.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the item and the whole reference, and says to name this plan's item by its bare id.",
+        "condition": "result == f'item {self.item_identifier!r} depends_on {self.dependency_identifier!r}, which is this plan - name it by its bare id'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MalformedDependencyReference.error_message",
+      "purpose": "Get the error text for a depends_on entry that is neither a bare item id nor <plan-id>/<item-id>.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the item and shows the malformed entry as written, both in repr form.",
+        "condition": "result == f'item {self.item_identifier!r} depends_on malformed reference {self.dependency_identifier!r}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MissingPlanDirectory.error_message",
+      "purpose": "Get the error text for a cross-plan dependency that cannot be checked because no plans directory was given.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the item and the reference, and says no plans directory was given to resolve it against.",
+        "condition": "result == f'item {self.item_identifier!r} depends_on {self.dependency_identifier!r} in another plan, but no plans directory was given to resolve it against'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnknownWave.error_message",
+      "purpose": "Get the error text for a track whose wave is not one of the declared waves.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the offending track and the wave value it held, both in repr form.",
+        "condition": "result == f'track {self.track_identifier!r} has unknown wave {self.wave!r}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanInAnotherRepository.error_message",
+      "purpose": "Get the error text for saving a plan from a checkout of a different repository than the one the plan is for.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the plan, the repository it is for and the repository of the checkout.",
+        "condition": "result == f'plan {self.plan_identifier!r} is for {self.default_repository} but was to be saved from a checkout of {self.checkout_repository}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanInAnotherRepository.suggest_correction",
+      "purpose": "Get the advice naming which repository's checkout a plan should be saved from.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says to save from a checkout of the plan's default repository, not the current checkout's.",
+        "condition": "result == f'Save the plan from a checkout of {self.default_repository}.'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OriginNamesNoRepository.error_message",
+      "purpose": "Get the error text for a checkout whose origin remote is missing or does not name an owner/name repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message shows the configured origin URL in repr form (empty when there is no origin) and says it names no owner/name repository.",
+        "condition": "result == f\"this checkout's origin {self.origin_url!r} names no owner/name repository\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OriginNamesNoRepository.suggest_correction",
+      "purpose": "Get the advice for a checkout whose origin names no repository: point origin at the plan repository's GitHub URL.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says to set origin to the GitHub URL of the plan's repository.",
+        "condition": "result == \"Set origin to the GitHub URL of the plan's repository.\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DependencyCycle.error_message",
+      "purpose": "Get the error text showing the chain of item ids that forms a circular depends_on.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message lists the cycle's item ids in their given order, joined by arrows, after 'depends_on cycle: '.",
+        "condition": "result == 'depends_on cycle: ' + ' -> '.join(self.cycle_identifiers)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 21.2
+}

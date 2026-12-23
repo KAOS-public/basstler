@@ -1,0 +1,822 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 58072,
+  "duration_api_ms": 58026,
+  "total_cost_usd": 0.1808911,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 20576,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 9830,
+   "output_tokens_details": {
+    "thinking_tokens": 4832
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 20576,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9830,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 20576,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 20576
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PdfDocCommon.metadata\",\"purpose\":\"Get the PDF's document information (title, author, subject, dates and so on) from its information dictionary.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns None exactly when the document has no information dictionary.\",\"condition\":\"(result is None) == (self._info is None)\"},{\"text\":\"Otherwise returns a new DocumentInformation holding a copy of the information dictionary's entries; XMP metadata streams are not consulted.\",\"condition\":\"result is None or (isinstance(result, DocumentInformation) and result is not self._info and dict(result) == dict(self._info))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfDocCommon.xmp_metadata\",\"purpose\":\"Placeholder for reading the document's XMP metadata; this base-class version has no implementation.\",\"needs\":[],\"outcomes\":[{\"text\":\"The base implementation always returns None.\",\"condition\":\"result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfDocCommon.viewer_preferences\",\"purpose\":\"Get the document's viewer preferences (how a PDF viewer should display it) as an editable object.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns None exactly when the catalog has no viewer preferences entry.\",\"condition\":\"(result is None) == (self.root_object.get(CD.VIEWER_PREFERENCES, None) is None)\"},{\"text\":\"Otherwise returns a ViewerPreferences that is the object now stored in the document, converting and replacing the plain dictionary if necessary, so edits to it affect the document.\",\"condition\":\"result is None or (isinstance(result, ViewerPreferences) and self.root_object[CD.VIEWER_PREFERENCES] is result)\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfDocCommon.get_num_pages\",\"purpose\":\"Count how many pages the PDF has.\",\"needs\":[],\"outcomes\":[{\"text\":\"For an unencrypted document, the count is the number of pages found by walking the page tree.\",\"condition\":\"self.is_encrypted or result == len(self.flattened_pages)\"},{\"text\":\"For an encrypted document, the count is the /Count value declared by the root of the page tree.\",\"condition\":\"not self.is_encrypted or result == self.root_object['/Pages']['/Count']\"}],\"raises\":[\"PdfReadError: when the page tree is invalid, cyclic or too deep, or restrictions prevent reading it\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfDocCommon.get_page\",\"purpose\":\"Fetch one page of the PDF by its zero-based page number.\",\"needs\":[{\"text\":\"The page number is a valid list index into the document's pages (negative numbers count from the end).\",\"condition\":\"self.flattened_pages is None or -len(self.flattened_pages) <= page_number < len(self.flattened_pages)\"}],\"outcomes\":[{\"text\":\"Returns the page object at that position in the document's flattened page list.\",\"condition\":\"result is self.flattened_pages[page_number]\"}],\"raises\":[\"IndexError: when the page number is out of range\",\"PdfReadError: when the page tree is invalid, cyclic or too deep\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfDocCommon._get_page_in_node.<locals>.recursive_call\",\"purpose\":\"Search a page-tree subtree for the wanted page number and report its parent node and position among that node's kids.\",\"needs\":[{\"text\":\"The node is a page-tree dictionary with a /Type entry.\",\"condition\":\"'/Type' in node\"}],\"outcomes\":[{\"text\":\"When no node is returned, the second value is the running page index advanced past every page under this node.\",\"condition\":\"result[0] is not None or result[1] == mi + node.get('/Count', 1)\"},{\"text\":\"When a node is returned, the second value is the index in its /Kids leading to the page, or -1 if the returned node is itself the target page or the page number lies beyond the tree.\",\"condition\":\"result[0] is None or result[1] == -1 or 0 <= result[1] < len(result[0]['/Kids'])\"},{\"text\":\"A single-page node yields either itself with -1 or nothing with the next page index.\",\"condition\":\"node['/Type'] != '/Page' or result == (node, -1) or result == (None, mi + 1)\"}],\"raises\":[\"PyPdfError: when the page should be under this node according to /Count but cannot be found in its kids\"],\"effects\":[]},{\"function\":\"PdfDocCommon.named_destinations\",\"purpose\":\"Get all named destinations (named link targets or anchors) in the PDF as a mapping from name to destination.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every value in the mapping is a Destination built from the document's destination entries.\",\"condition\":\"all(isinstance(v, Destination) for v in result.values())\"},{\"text\":\"The mapping is empty when the catalog has neither a /Dests nor a /Names entry.\",\"condition\":\"CA.DESTS in self.root_object or CA.NAMES in self.root_object or result == {}\"}],\"raises\":[\"PdfReadError: in strict mode, when a destination has an unknown fit type\"],\"effects\":[]},{\"function\":\"PdfDocCommon.get_named_dest_root\",\"purpose\":\"Get the raw array of name/destination pairs at the root of the named-destinations name tree, creating the missing structure where possible so entries can be added.\",\"needs\":[],\"outcomes\":[{\"text\":\"When the catalog has a /Names dictionary containing a /Dests dictionary, the result is that dictionary's /Names array itself, added empty if it was missing.\",\"condition\":\"not (CA.NAMES in self.root_object and isinstance(self.root_object[CA.NAMES], DictionaryObject) and CA.DESTS in self.root_object[CA.NAMES] and isinstance(self.root_object[CA.NAMES][CA.DESTS], DictionaryObject)) or result is self.root_object[CA.NAMES][CA.DESTS][CA.NAMES]\"},{\"text\":\"For a document that cannot add objects and has no /Names entry, the result is an empty array and no structure is created.\",\"condition\":\"hasattr(self, '_add_object') or CA.NAMES in self.root_object or len(result) == 0\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfDocCommon.get_fields\",\"purpose\":\"Extract all interactive form (AcroForm) fields of the PDF as a dictionary from field name to field object, optionally writing a text report of them.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns None only when the document has no AcroForm, meaning there is no form data.\",\"condition\":\"result is not None or CD.ACRO_FORM not in self.root_object\"},{\"text\":\"Otherwise maps each field's qualified name (mapping name if present, else the dotted chain of partial names) to a Field, including nested kid fields.\",\"condition\":\"result is None or all(isinstance(v, Field) for v in result.values())\"}],\"raises\":[],\"effects\":[\"writes output\",\"changes an argument\"]},{\"function\":\"PdfDocCommon.get_form_text_fields\",\"purpose\":\"Get the names and filled-in values of the PDF form's text input fields.\",\"needs\":[],\"outcomes\":[{\"text\":\"With full qualified names, the result maps the qualified name of every text (/Tx) field to its value.\",\"condition\":\"not full_qualified_name or result == {k: v.get('/V') for k, v in (self.get_fields() or {}).items() if v.get('/FT') == '/Tx'}\"},{\"text\":\"There is one entry per text field, with repeated short names told apart by suffixes .2, .3 and so on.\",\"condition\":\"len(result) == sum(1 for v in (self.get_fields() or {}).values() if v.get('/FT') == '/Tx')\"},{\"text\":\"The result is empty when the document has no form.\",\"condition\":\"CD.ACRO_FORM in self.root_object or result == {}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfDocCommon.get_form_text_fields.<locals>.indexed_key\",\"purpose\":\"Make a key that does not clash with an existing one by appending a numeric suffix to a repeated name.\",\"needs\":[],\"outcomes\":[{\"text\":\"A name not yet in the dictionary is returned unchanged.\",\"condition\":\"k in fields or result == k\"},{\"text\":\"A name already present gets a dot and the number of existing suffixed keys plus two.\",\"condition\":\"k not in fields or result == k + '.' + str(sum(1 for kk in fields if kk.startswith(k + '.')) + 2)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfDocCommon.get_pages_showing_field\",\"purpose\":\"Find which pages display a given form field's widgets.\",\"needs\":[{\"text\":\"The argument resolves to a form field or widget that has, or inherits, a field type (/FT).\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Returns a list of page objects, one for each widget page found.\",\"condition\":\"all(isinstance(p, PageObject) for p in result)\"},{\"text\":\"A field that is not itself a widget and has no kids is shown on no page.\",\"condition\":\"field.indirect_reference.get_object().get('/Subtype', '') == '/Widget' or bool(field.indirect_reference.get_object().get('/Kids')) or result == []\"},{\"text\":\"For a widget without a /P page entry, the pages returned are those whose annotations reference it.\",\"condition\":\"field.indirect_reference.get_object().get('/Subtype', '') != '/Widget' or '/P' in field.indirect_reference.get_object() or all(field.indirect_reference.get_object().indirect_reference in p.get('/Annots', '') for p in result)\"}],\"raises\":[\"ValueError: when the argument is not a usable field reference or has no inherited /FT\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfDocCommon.open_destination\",\"purpose\":\"Get where the PDF is set to open (the catalog's /OpenAction destination).\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns None when the catalog has no /OpenAction.\",\"condition\":\"'/OpenAction' in self.root_object or result is None\"},{\"text\":\"An array /OpenAction is returned as a Destination titled 'OpenAction' for its page and fit.\",\"condition\":\"'/OpenAction' not in self.root_object or not isinstance(self.root_object['/OpenAction'], ArrayObject) or (isinstance(result, Destination) and result['/Title'] == 'OpenAction')\"},{\"text\":\"A string /OpenAction is returned as a PDF string object, and any other non-array value gives None.\",\"condition\":\"'/OpenAction' not in self.root_object or isinstance(self.root_object['/OpenAction'], ArrayObject) or (isinstance(result, (TextStringObject, ByteStringObject)) if isinstance(self.root_object['/OpenAction'], (str, bytes)) else result is None)\"}],\"raises\":[\"Exception: when the destination array is invalid\"],\"effects\":[]},{\"function\":\"PdfDocCommon.outline\",\"purpose\":\"Get the PDF's bookmarks (outline or table of contents) as a nested list.\",\"needs\":[],\"outcomes\":[{\"text\":\"The list holds Destination items in document order, with each item's children as a sublist following it.\",\"condition\":\"all(isinstance(x, (Destination, list)) for x in result)\"},{\"text\":\"The list is empty when the catalog has no outlines entry.\",\"condition\":\"CO.OUTLINES in self.root_object or result == []\"}],\"raises\":[\"PdfReadError: in strict mode, when an outline item is missing its title or action target, or has an unexpected or unknown destination\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfDocCommon.threads\",\"purpose\":\"Get the PDF's article threads.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the catalog's threads array, or None when the document has no threads entry.\",\"condition\":\"result == (self.root_object[CO.THREADS] if CO.THREADS in self.root_object else None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfDocCommon.get_page_number\",\"purpose\":\"Find the zero-based page number (index) of a given page object in the document.\",\"needs\":[],\"outcomes\":[{\"text\":\"A returned number is the position of the page with the same indirect reference; None means the page was not found.\",\"condition\":\"result is None or self.flattened_pages is None or self.flattened_pages[result].indirect_reference == page.indirect_reference\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfDocCommon.get_destination_page_number\",\"purpose\":\"Find which page number a bookmark or destination points to.\",\"needs\":[],\"outcomes\":[{\"text\":\"A returned number is the position of the page the destination references; None means that page was not found.\",\"condition\":\"result is None or self.flattened_pages is None or not isinstance(destination.page, IndirectObject) or self.flattened_pages[result].indirect_reference == destination.page\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfDocCommon.pages\",\"purpose\":\"Get a list-like view of the document's pages for indexing, slicing, iterating or counting.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns a lazy virtual list that takes its length from get_num_pages and its items from get_page, without loading pages up front.\",\"condition\":\"isinstance(result, _VirtualList) and result.length_function == self.get_num_pages and result.get_function == self.get_page\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfDocCommon.page_labels\",\"purpose\":\"Get the displayed page labels (such as i, ii, 1, 2) of all pages in order.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one label per page of the document.\",\"condition\":\"len(result) == self.get_num_pages()\"},{\"text\":\"The label at each position is the one derived from the document's page labelling rules for that page index.\",\"condition\":\"result == [page_index2page_label(self, i) for i in range(len(result))]\"}],\"raises\":[\"PdfReadError: when the page tree is invalid, cyclic or too deep\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfDocCommon.page_layout\",\"purpose\":\"Get the page layout (single page, two columns and so on) the document asks viewers to use.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the catalog's page layout name, or None when it is not set.\",\"condition\":\"result == (self.root_object[CD.PAGE_LAYOUT] if CD.PAGE_LAYOUT in self.root_object else None)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PdfDocCommon.metadata",
+     "purpose": "Get the PDF's document information (title, author, subject, dates and so on) from its information dictionary.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns None exactly when the document has no information dictionary.",
+       "condition": "(result is None) == (self._info is None)"
+      },
+      {
+       "text": "Otherwise returns a new DocumentInformation holding a copy of the information dictionary's entries; XMP metadata streams are not consulted.",
+       "condition": "result is None or (isinstance(result, DocumentInformation) and result is not self._info and dict(result) == dict(self._info))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfDocCommon.xmp_metadata",
+     "purpose": "Placeholder for reading the document's XMP metadata; this base-class version has no implementation.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The base implementation always returns None.",
+       "condition": "result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfDocCommon.viewer_preferences",
+     "purpose": "Get the document's viewer preferences (how a PDF viewer should display it) as an editable object.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns None exactly when the catalog has no viewer preferences entry.",
+       "condition": "(result is None) == (self.root_object.get(CD.VIEWER_PREFERENCES, None) is None)"
+      },
+      {
+       "text": "Otherwise returns a ViewerPreferences that is the object now stored in the document, converting and replacing the plain dictionary if necessary, so edits to it affect the document.",
+       "condition": "result is None or (isinstance(result, ViewerPreferences) and self.root_object[CD.VIEWER_PREFERENCES] is result)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfDocCommon.get_num_pages",
+     "purpose": "Count how many pages the PDF has.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "For an unencrypted document, the count is the number of pages found by walking the page tree.",
+       "condition": "self.is_encrypted or result == len(self.flattened_pages)"
+      },
+      {
+       "text": "For an encrypted document, the count is the /Count value declared by the root of the page tree.",
+       "condition": "not self.is_encrypted or result == self.root_object['/Pages']['/Count']"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the page tree is invalid, cyclic or too deep, or restrictions prevent reading it"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfDocCommon.get_page",
+     "purpose": "Fetch one page of the PDF by its zero-based page number.",
+     "needs": [
+      {
+       "text": "The page number is a valid list index into the document's pages (negative numbers count from the end).",
+       "condition": "self.flattened_pages is None or -len(self.flattened_pages) <= page_number < len(self.flattened_pages)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Returns the page object at that position in the document's flattened page list.",
+       "condition": "result is self.flattened_pages[page_number]"
+      }
+     ],
+     "raises": [
+      "IndexError: when the page number is out of range",
+      "PdfReadError: when the page tree is invalid, cyclic or too deep"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfDocCommon._get_page_in_node.<locals>.recursive_call",
+     "purpose": "Search a page-tree subtree for the wanted page number and report its parent node and position among that node's kids.",
+     "needs": [
+      {
+       "text": "The node is a page-tree dictionary with a /Type entry.",
+       "condition": "'/Type' in node"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When no node is returned, the second value is the running page index advanced past every page under this node.",
+       "condition": "result[0] is not None or result[1] == mi + node.get('/Count', 1)"
+      },
+      {
+       "text": "When a node is returned, the second value is the index in its /Kids leading to the page, or -1 if the returned node is itself the target page or the page number lies beyond the tree.",
+       "condition": "result[0] is None or result[1] == -1 or 0 <= result[1] < len(result[0]['/Kids'])"
+      },
+      {
+       "text": "A single-page node yields either itself with -1 or nothing with the next page index.",
+       "condition": "node['/Type'] != '/Page' or result == (node, -1) or result == (None, mi + 1)"
+      }
+     ],
+     "raises": [
+      "PyPdfError: when the page should be under this node according to /Count but cannot be found in its kids"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PdfDocCommon.named_destinations",
+     "purpose": "Get all named destinations (named link targets or anchors) in the PDF as a mapping from name to destination.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every value in the mapping is a Destination built from the document's destination entries.",
+       "condition": "all(isinstance(v, Destination) for v in result.values())"
+      },
+      {
+       "text": "The mapping is empty when the catalog has neither a /Dests nor a /Names entry.",
+       "condition": "CA.DESTS in self.root_object or CA.NAMES in self.root_object or result == {}"
+      }
+     ],
+     "raises": [
+      "PdfReadError: in strict mode, when a destination has an unknown fit type"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PdfDocCommon.get_named_dest_root",
+     "purpose": "Get the raw array of name/destination pairs at the root of the named-destinations name tree, creating the missing structure where possible so entries can be added.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When the catalog has a /Names dictionary containing a /Dests dictionary, the result is that dictionary's /Names array itself, added empty if it was missing.",
+       "condition": "not (CA.NAMES in self.root_object and isinstance(self.root_object[CA.NAMES], DictionaryObject) and CA.DESTS in self.root_object[CA.NAMES] and isinstance(self.root_object[CA.NAMES][CA.DESTS], DictionaryObject)) or result is self.root_object[CA.NAMES][CA.DESTS][CA.NAMES]"
+      },
+      {
+       "text": "For a document that cannot add objects and has no /Names entry, the result is an empty array and no structure is created.",
+       "condition": "hasattr(self, '_add_object') or CA.NAMES in self.root_object or len(result) == 0"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfDocCommon.get_fields",
+     "purpose": "Extract all interactive form (AcroForm) fields of the PDF as a dictionary from field name to field object, optionally writing a text report of them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns None only when the document has no AcroForm, meaning there is no form data.",
+       "condition": "result is not None or CD.ACRO_FORM not in self.root_object"
+      },
+      {
+       "text": "Otherwise maps each field's qualified name (mapping name if present, else the dotted chain of partial names) to a Field, including nested kid fields.",
+       "condition": "result is None or all(isinstance(v, Field) for v in result.values())"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PdfDocCommon.get_form_text_fields",
+     "purpose": "Get the names and filled-in values of the PDF form's text input fields.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "With full qualified names, the result maps the qualified name of every text (/Tx) field to its value.",
+       "condition": "not full_qualified_name or result == {k: v.get('/V') for k, v in (self.get_fields() or {}).items() if v.get('/FT') == '/Tx'}"
+      },
+      {
+       "text": "There is one entry per text field, with repeated short names told apart by suffixes .2, .3 and so on.",
+       "condition": "len(result) == sum(1 for v in (self.get_fields() or {}).values() if v.get('/FT') == '/Tx')"
+      },
+      {
+       "text": "The result is empty when the document has no form.",
+       "condition": "CD.ACRO_FORM in self.root_object or result == {}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfDocCommon.get_form_text_fields.<locals>.indexed_key",
+     "purpose": "Make a key that does not clash with an existing one by appending a numeric suffix to a repeated name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A name not yet in the dictionary is returned unchanged.",
+       "condition": "k in fields or result == k"
+      },
+      {
+       "text": "A name already present gets a dot and the number of existing suffixed keys plus two.",
+       "condition": "k not in fields or result == k + '.' + str(sum(1 for kk in fields if kk.startswith(k + '.')) + 2)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfDocCommon.get_pages_showing_field",
+     "purpose": "Find which pages display a given form field's widgets.",
+     "needs": [
+      {
+       "text": "The argument resolves to a form field or widget that has, or inherits, a field type (/FT).",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Returns a list of page objects, one for each widget page found.",
+       "condition": "all(isinstance(p, PageObject) for p in result)"
+      },
+      {
+       "text": "A field that is not itself a widget and has no kids is shown on no page.",
+       "condition": "field.indirect_reference.get_object().get('/Subtype', '') == '/Widget' or bool(field.indirect_reference.get_object().get('/Kids')) or result == []"
+      },
+      {
+       "text": "For a widget without a /P page entry, the pages returned are those whose annotations reference it.",
+       "condition": "field.indirect_reference.get_object().get('/Subtype', '') != '/Widget' or '/P' in field.indirect_reference.get_object() or all(field.indirect_reference.get_object().indirect_reference in p.get('/Annots', '') for p in result)"
+      }
+     ],
+     "raises": [
+      "ValueError: when the argument is not a usable field reference or has no inherited /FT"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfDocCommon.open_destination",
+     "purpose": "Get where the PDF is set to open (the catalog's /OpenAction destination).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns None when the catalog has no /OpenAction.",
+       "condition": "'/OpenAction' in self.root_object or result is None"
+      },
+      {
+       "text": "An array /OpenAction is returned as a Destination titled 'OpenAction' for its page and fit.",
+       "condition": "'/OpenAction' not in self.root_object or not isinstance(self.root_object['/OpenAction'], ArrayObject) or (isinstance(result, Destination) and result['/Title'] == 'OpenAction')"
+      },
+      {
+       "text": "A string /OpenAction is returned as a PDF string object, and any other non-array value gives None.",
+       "condition": "'/OpenAction' not in self.root_object or isinstance(self.root_object['/OpenAction'], ArrayObject) or (isinstance(result, (TextStringObject, ByteStringObject)) if isinstance(self.root_object['/OpenAction'], (str, bytes)) else result is None)"
+      }
+     ],
+     "raises": [
+      "Exception: when the destination array is invalid"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PdfDocCommon.outline",
+     "purpose": "Get the PDF's bookmarks (outline or table of contents) as a nested list.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The list holds Destination items in document order, with each item's children as a sublist following it.",
+       "condition": "all(isinstance(x, (Destination, list)) for x in result)"
+      },
+      {
+       "text": "The list is empty when the catalog has no outlines entry.",
+       "condition": "CO.OUTLINES in self.root_object or result == []"
+      }
+     ],
+     "raises": [
+      "PdfReadError: in strict mode, when an outline item is missing its title or action target, or has an unexpected or unknown destination"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfDocCommon.threads",
+     "purpose": "Get the PDF's article threads.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the catalog's threads array, or None when the document has no threads entry.",
+       "condition": "result == (self.root_object[CO.THREADS] if CO.THREADS in self.root_object else None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfDocCommon.get_page_number",
+     "purpose": "Find the zero-based page number (index) of a given page object in the document.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A returned number is the position of the page with the same indirect reference; None means the page was not found.",
+       "condition": "result is None or self.flattened_pages is None or self.flattened_pages[result].indirect_reference == page.indirect_reference"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfDocCommon.get_destination_page_number",
+     "purpose": "Find which page number a bookmark or destination points to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A returned number is the position of the page the destination references; None means that page was not found.",
+       "condition": "result is None or self.flattened_pages is None or not isinstance(destination.page, IndirectObject) or self.flattened_pages[result].indirect_reference == destination.page"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfDocCommon.pages",
+     "purpose": "Get a list-like view of the document's pages for indexing, slicing, iterating or counting.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns a lazy virtual list that takes its length from get_num_pages and its items from get_page, without loading pages up front.",
+       "condition": "isinstance(result, _VirtualList) and result.length_function == self.get_num_pages and result.get_function == self.get_page"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfDocCommon.page_labels",
+     "purpose": "Get the displayed page labels (such as i, ii, 1, 2) of all pages in order.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one label per page of the document.",
+       "condition": "len(result) == self.get_num_pages()"
+      },
+      {
+       "text": "The label at each position is the one derived from the document's page labelling rules for that page index.",
+       "condition": "result == [page_index2page_label(self, i) for i in range(len(result))]"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the page tree is invalid, cyclic or too deep"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfDocCommon.page_layout",
+     "purpose": "Get the page layout (single page, two columns and so on) the document asks viewers to use.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the catalog's page layout name, or None when it is not set.",
+       "condition": "result == (self.root_object[CD.PAGE_LAYOUT] if CD.PAGE_LAYOUT in self.root_object else None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PdfDocCommon.metadata",
+      "purpose": "Get the PDF's document information (title, author, subject, dates and so on) from its information dictionary.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns None exactly when the document has no information dictionary.",
+        "condition": "(result is None) == (self._info is None)"
+       },
+       {
+        "text": "Otherwise returns a new DocumentInformation holding a copy of the information dictionary's entries; XMP metadata streams are not consulted.",
+        "condition": "result is None or (isinstance(result, DocumentInformation) and result is not self._info and dict(result) == dict(self._info))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfDocCommon.xmp_metadata",
+      "purpose": "Placeholder for reading the document's XMP metadata; this base-class version has no implementation.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The base implementation always returns None.",
+        "condition": "result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfDocCommon.viewer_preferences",
+      "purpose": "Get the document's viewer preferences (how a PDF viewer should display it) as an editable object.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns None exactly when the catalog has no viewer preferences entry.",
+        "condition": "(result is None) == (self.root_object.get(CD.VIEWER_PREFERENCES, None) is None)"
+       },
+       {
+        "text": "Otherwise returns a ViewerPreferences that is the object now stored in the document, converting and replacing the plain dictionary if necessary, so edits to it affect the document.",
+        "condition": "result is None or (isinstance(result, ViewerPreferences) and self.root_object[CD.VIEWER_PREFERENCES] is result)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfDocCommon.get_num_pages",
+      "purpose": "Count how many pages the PDF has.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "For an unencrypted document, the count is the number of pages found by walking the page tree.",
+        "condition": "self.is_encrypted or result == len(self.flattened_pages)"
+       },
+       {
+        "text": "For an encrypted document, the count is the /Count value declared by the root of the page tree.",
+        "condition": "not self.is_encrypted or result == self.root_object['/Pages']['/Count']"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the page tree is invalid, cyclic or too deep, or restrictions prevent reading it"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfDocCommon.get_page",
+      "purpose": "Fetch one page of the PDF by its zero-based page number.",
+      "needs": [
+       {
+        "text": "The page number is a valid list index into the document's pages (negative numbers count from the end).",
+        "condition": "self.flattened_pages is None or -len(self.flattened_pages) <= page_number < len(self.flattened_pages)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Returns the page object at that position in the document's flattened page list.",
+        "condition": "result is self.flattened_pages[page_number]"
+       }
+      ],
+      "raises": [
+       "IndexError: when the page number is out of range",
+       "PdfReadError: when the page tree is invalid, cyclic or too deep"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfDocCommon._get_page_in_node.<locals>.recursive_call",
+      "purpose": "Search a page-tree subtree for the wanted page number and report its parent node and position among that node's kids.",
+      "needs": [
+       {
+        "text": "The node is a page-tree dictionary with a /Type entry.",
+        "condition": "'/Type' in node"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When no node is returned, the second value is the running page index advanced past every page under this node.",
+        "condition": "result[0] is not None or result[1] == mi + node.get('/Count', 1)"
+       },
+       {
+        "text": "When a node is returned, the second value is the index in its /Kids leading to the page, or -1 if the returned node is itself the target page or the page number lies beyond the tree.",
+        "condition": "result[0] is None or result[1] == -1 or 0 <= result[1] < len(result[0]['/Kids'])"
+       },
+       {
+        "text": "A single-page node yields either itself with -1 or nothing with the next page index.",
+        "condition": "node['/Type'] != '/Page' or result == (node, -1) or result == (None, mi + 1)"
+       }
+      ],
+      "raises": [
+       "PyPdfError: when the page should be under this node according to /Count but cannot be found in its kids"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PdfDocCommon.named_destinations",
+      "purpose": "Get all named destinations (named link targets or anchors) in the PDF as a mapping from name to destination.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every value in the mapping is a Destination built from the document's destination entries.",
+        "condition": "all(isinstance(v, Destination) for v in result.values())"
+       },
+       {
+        "text": "The mapping is empty when the catalog has neither a /Dests nor a /Names entry.",
+        "condition": "CA.DESTS in self.root_object or CA.NAMES in self.root_object or result == {}"
+       }
+      ],
+      "raises": [
+       "PdfReadError: in strict mode, when a destination has an unknown fit type"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PdfDocCommon.get_named_dest_root",
+      "purpose": "Get the raw array of name/destination pairs at the root of the named-destinations name tree, creating the missing structure where possible so entries can be added.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When the catalog has a /Names dictionary containing a /Dests dictionary, the result is that dictionary's /Names array itself, added empty if it was missing.",
+        "condition": "not (CA.NAMES in self.root_object and isinstance(self.root_object[CA.NAMES], DictionaryObject) and CA.DESTS in self.root_object[CA.NAMES] and isinstance(self.root_object[CA.NAMES][CA.DESTS], DictionaryObject)) or result is self.root_object[CA.NAMES][CA.DESTS][CA.NAMES]"
+       },
+       {
+        "text": "For a document that cannot add objects and has no /Names entry, the result is an empty array and no structure is created.",
+        "condition": "hasattr(self, '_add_object') or CA.NAMES in self.root_object or len(result) == 0"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfDocCommon.get_fields",
+      "purpose": "Extract all interactive form (AcroForm) fields of the PDF as a dictionary from field name to field object, optionally writing a text report of them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns None only when the document has no AcroForm, meaning there is no form data.",
+        "condition": "result is not None or CD.ACRO_FORM not in self.root_object"
+       },
+       {
+        "text": "Otherwise maps each field's qualified name (mapping name if present, else the dotted chain of partial names) to a Field, including nested kid fields.",
+        "condition": "result is None or all(isinstance(v, Field) for v in result.values())"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PdfDocCommon.get_form_text_fields",
+      "purpose": "Get the names and filled-in values of the PDF form's text input fields.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "With full qualified names, the result maps the qualified name of every text (/Tx) field to its value.",
+        "condition": "not full_qualified_name or result == {k: v.get('/V') for k, v in (self.get_fields() or {}).items() if v.get('/FT') == '/Tx'}"
+       },
+       {
+        "text": "There is one entry per text field, with repeated short names told apart by suffixes .2, .3 and so on.",
+        "condition": "len(result) == sum(1 for v in (self.get_fields() or {}).values() if v.get('/FT') == '/Tx')"
+       },
+       {
+        "text": "The result is empty when the document has no form.",
+        "condition": "CD.ACRO_FORM in self.root_object or result == {}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfDocCommon.get_form_text_fields.<locals>.indexed_key",
+      "purpose": "Make a key that does not clash with an existing one by appending a numeric suffix to a repeated name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A name not yet in the dictionary is returned unchanged.",
+        "condition": "k in fields or result == k"
+       },
+       {
+        "text": "A name already present gets a dot and the number of existing suffixed keys plus two.",
+        "condition": "k not in fields or result == k + '.' + str(sum(1 for kk in fields if kk.startswith(k + '.')) + 2)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfDocCommon.get_pages_showing_field",
+      "purpose": "Find which pages display a given form field's widgets.",
+      "needs": [
+       {
+        "text": "The argument resolves to a form field or widget that has, or inherits, a field type (/FT).",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Returns a list of page objects, one for each widget page found.",
+        "condition": "all(isinstance(p, PageObject) for p in result)"
+       },
+       {
+        "text": "A field that is not itself a widget and has no kids is shown on no page.",
+        "condition": "field.indirect_reference.get_object().get('/Subtype', '') == '/Widget' or bool(field.indirect_reference.get_object().get('/Kids')) or result == []"
+       },
+       {
+        "text": "For a widget without a /P page entry, the pages returned are those whose annotations reference it.",
+        "condition": "field.indirect_reference.get_object().get('/Subtype', '') != '/Widget' or '/P' in field.indirect_reference.get_object() or all(field.indirect_reference.get_object().indirect_reference in p.get('/Annots', '') for p in result)"
+       }
+      ],
+      "raises": [
+       "ValueError: when the argument is not a usable field reference or has no inherited /FT"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfDocCommon.open_destination",
+      "purpose": "Get where the PDF is set to open (the catalog's /OpenAction destination).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns None when the catalog has no /OpenAction.",
+        "condition": "'/OpenAction' in self.root_object or result is None"
+       },
+       {
+        "text": "An array /OpenAction is returned as a Destination titled 'OpenAction' for its page and fit.",
+        "condition": "'/OpenAction' not in self.root_object or not isinstance(self.root_object['/OpenAction'], ArrayObject) or (isinstance(result, Destination) and result['/Title'] == 'OpenAction')"
+       },
+       {
+        "text": "A string /OpenAction is returned as a PDF string object, and any other non-array value gives None.",
+        "condition": "'/OpenAction' not in self.root_object or isinstance(self.root_object['/OpenAction'], ArrayObject) or (isinstance(result, (TextStringObject, ByteStringObject)) if isinstance(self.root_object['/OpenAction'], (str, bytes)) else result is None)"
+       }
+      ],
+      "raises": [
+       "Exception: when the destination array is invalid"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PdfDocCommon.outline",
+      "purpose": "Get the PDF's bookmarks (outline or table of contents) as a nested list.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The list holds Destination items in document order, with each item's children as a sublist following it.",
+        "condition": "all(isinstance(x, (Destination, list)) for x in result)"
+       },
+       {
+        "text": "The list is empty when the catalog has no outlines entry.",
+        "condition": "CO.OUTLINES in self.root_object or result == []"
+       }
+      ],
+      "raises": [
+       "PdfReadError: in strict mode, when an outline item is missing its title or action target, or has an unexpected or unknown destination"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfDocCommon.threads",
+      "purpose": "Get the PDF's article threads.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the catalog's threads array, or None when the document has no threads entry.",
+        "condition": "result == (self.root_object[CO.THREADS] if CO.THREADS in self.root_object else None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfDocCommon.get_page_number",
+      "purpose": "Find the zero-based page number (index) of a given page object in the document.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A returned number is the position of the page with the same indirect reference; None means the page was not found.",
+        "condition": "result is None or self.flattened_pages is None or self.flattened_pages[result].indirect_reference == page.indirect_reference"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfDocCommon.get_destination_page_number",
+      "purpose": "Find which page number a bookmark or destination points to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A returned number is the position of the page the destination references; None means that page was not found.",
+        "condition": "result is None or self.flattened_pages is None or not isinstance(destination.page, IndirectObject) or self.flattened_pages[result].indirect_reference == destination.page"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfDocCommon.pages",
+      "purpose": "Get a list-like view of the document's pages for indexing, slicing, iterating or counting.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns a lazy virtual list that takes its length from get_num_pages and its items from get_page, without loading pages up front.",
+        "condition": "isinstance(result, _VirtualList) and result.length_function == self.get_num_pages and result.get_function == self.get_page"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfDocCommon.page_labels",
+      "purpose": "Get the displayed page labels (such as i, ii, 1, 2) of all pages in order.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one label per page of the document.",
+        "condition": "len(result) == self.get_num_pages()"
+       },
+       {
+        "text": "The label at each position is the one derived from the document's page labelling rules for that page index.",
+        "condition": "result == [page_index2page_label(self, i) for i in range(len(result))]"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the page tree is invalid, cyclic or too deep"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfDocCommon.page_layout",
+      "purpose": "Get the page layout (single page, two columns and so on) the document asks viewers to use.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the catalog's page layout name, or None when it is not set.",
+        "condition": "result == (self.root_object[CD.PAGE_LAYOUT] if CD.PAGE_LAYOUT in self.root_object else None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 58.6
+}

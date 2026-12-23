@@ -1,0 +1,346 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 18347,
+  "duration_api_ms": 18298,
+  "total_cost_usd": 0.05026309999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4344,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3260,
+   "output_tokens_details": {
+    "thinking_tokens": 1282
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4344,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3260,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4344,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4344
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"NamedAsGitHub.from_github_name\",\"purpose\":\"Converts a value as GitHub spells it, in any letter case, into the matching member of the enum it is called on, and passes an existing member through unchanged.\",\"needs\":[{\"text\":\"The spelling is already a member of this enum, or its upper-case form is the name of one.\",\"condition\":\"isinstance(spelling, cls) or spelling.upper() in cls.__members__\"}],\"outcomes\":[{\"text\":\"A member passed in is returned as is; any other spelling gives the member whose name is its upper-case form.\",\"condition\":\"result is (spelling if isinstance(spelling, cls) else cls.__members__[spelling.upper()])\"}],\"raises\":[\"KeyError: when the spelling is not a member and no member name matches its upper-case form\"],\"effects\":[]},{\"function\":\"Conclusion.read\",\"purpose\":\"Turns the conclusion GitHub gives a check run or workflow run into a check outcome, treating a missing conclusion as still pending.\",\"needs\":[{\"text\":\"The value is None or empty, is already a CheckOutcome, or names a CheckOutcome member in any letter case.\",\"condition\":\"not value or isinstance(value, CheckOutcome) or value.upper() in CheckOutcome.__members__\"}],\"outcomes\":[{\"text\":\"A None or empty value reads as PENDING.\",\"condition\":\"bool(value) or result is CheckOutcome.PENDING\"},{\"text\":\"A non-empty value gives the CheckOutcome it names, or itself if it is already one.\",\"condition\":\"not value or result is (value if isinstance(value, CheckOutcome) else CheckOutcome.__members__[value.upper()])\"}],\"raises\":[\"KeyError: when a non-empty value names no CheckOutcome member\"],\"effects\":[]},{\"function\":\"CheckOutcome.from_conclusion\",\"purpose\":\"Gives the check outcome for a check run's or workflow run's GitHub conclusion, where no conclusion yet means the check is pending.\",\"needs\":[{\"text\":\"The conclusion is None or empty, is already a member of this enum, or names one in any letter case.\",\"condition\":\"not conclusion or isinstance(conclusion, cls) or conclusion.upper() in cls.__members__\"}],\"outcomes\":[{\"text\":\"A None or empty conclusion gives PENDING, so an unfinished check never reads as passing.\",\"condition\":\"bool(conclusion) or result is cls.PENDING\"},{\"text\":\"A non-empty conclusion gives the member it names, or itself if it is already a member.\",\"condition\":\"not conclusion or result is (conclusion if isinstance(conclusion, cls) else cls.__members__[conclusion.upper()])\"}],\"raises\":[\"KeyError: when a non-empty conclusion names no member\"],\"effects\":[]},{\"function\":\"CheckOutcome.combined_state\",\"purpose\":\"Tells what overall pass, fail or waiting verdict a single check outcome counts as, the way GitHub combines checks.\",\"needs\":[],\"outcomes\":[{\"text\":\"The verdict is SUCCESS exactly when the outcome is success, neutral or skipped.\",\"condition\":\"(result is CombinedCheckState.SUCCESS) == (self.name in ('SUCCESS', 'NEUTRAL', 'SKIPPED'))\"},{\"text\":\"An error, pending or expected outcome gives the verdict of the same name.\",\"condition\":\"self.name not in ('ERROR', 'PENDING', 'EXPECTED') or result is CombinedCheckState[self.name]\"},{\"text\":\"Every other outcome, such as cancelled, timed out, stale or action required, counts as FAILURE.\",\"condition\":\"self.name in ('SUCCESS', 'NEUTRAL', 'SKIPPED', 'ERROR', 'PENDING', 'EXPECTED') or result is CombinedCheckState.FAILURE\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CombinedCheckState.failed\",\"purpose\":\"Says whether a combined check verdict means something failed or errored.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly for FAILURE and ERROR, and false for pending, expected, success and not reported.\",\"condition\":\"result == (self.name in ('FAILURE', 'ERROR'))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CombinedCheckState.over\",\"purpose\":\"Computes one overall verdict for a set of check outcomes by taking the worst of them, for sources that do not report a combined state.\",\"needs\":[{\"text\":\"There is at least one check outcome.\",\"condition\":\"len(outcomes) > 0\"}],\"outcomes\":[{\"text\":\"The verdict is one that at least one of the given outcomes counts as.\",\"condition\":\"result in [outcome.combined_state for outcome in outcomes]\"},{\"text\":\"No given outcome counts as anything worse, in the order failure, error, pending, expected, success.\",\"condition\":\"cls.severity_order().index(result) == min(map(cls.severity_order().index, [outcome.combined_state for outcome in outcomes]))\"}],\"raises\":[\"StopIteration: when outcomes is empty\"],\"effects\":[]},{\"function\":\"CombinedCheckState.severity_order\",\"purpose\":\"Lists the verdicts that reported checks can give, ranked from worst to best.\",\"needs\":[],\"outcomes\":[{\"text\":\"The order is failure, error, pending, expected, success.\",\"condition\":\"[state.name for state in result] == ['FAILURE', 'ERROR', 'PENDING', 'EXPECTED', 'SUCCESS']\"},{\"text\":\"Every verdict except NOT_REPORTED is included.\",\"condition\":\"set(result) == set(cls) - {cls.NOT_REPORTED}\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "NamedAsGitHub.from_github_name",
+     "purpose": "Converts a value as GitHub spells it, in any letter case, into the matching member of the enum it is called on, and passes an existing member through unchanged.",
+     "needs": [
+      {
+       "text": "The spelling is already a member of this enum, or its upper-case form is the name of one.",
+       "condition": "isinstance(spelling, cls) or spelling.upper() in cls.__members__"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A member passed in is returned as is; any other spelling gives the member whose name is its upper-case form.",
+       "condition": "result is (spelling if isinstance(spelling, cls) else cls.__members__[spelling.upper()])"
+      }
+     ],
+     "raises": [
+      "KeyError: when the spelling is not a member and no member name matches its upper-case form"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Conclusion.read",
+     "purpose": "Turns the conclusion GitHub gives a check run or workflow run into a check outcome, treating a missing conclusion as still pending.",
+     "needs": [
+      {
+       "text": "The value is None or empty, is already a CheckOutcome, or names a CheckOutcome member in any letter case.",
+       "condition": "not value or isinstance(value, CheckOutcome) or value.upper() in CheckOutcome.__members__"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A None or empty value reads as PENDING.",
+       "condition": "bool(value) or result is CheckOutcome.PENDING"
+      },
+      {
+       "text": "A non-empty value gives the CheckOutcome it names, or itself if it is already one.",
+       "condition": "not value or result is (value if isinstance(value, CheckOutcome) else CheckOutcome.__members__[value.upper()])"
+      }
+     ],
+     "raises": [
+      "KeyError: when a non-empty value names no CheckOutcome member"
+     ],
+     "effects": []
+    },
+    {
+     "function": "CheckOutcome.from_conclusion",
+     "purpose": "Gives the check outcome for a check run's or workflow run's GitHub conclusion, where no conclusion yet means the check is pending.",
+     "needs": [
+      {
+       "text": "The conclusion is None or empty, is already a member of this enum, or names one in any letter case.",
+       "condition": "not conclusion or isinstance(conclusion, cls) or conclusion.upper() in cls.__members__"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A None or empty conclusion gives PENDING, so an unfinished check never reads as passing.",
+       "condition": "bool(conclusion) or result is cls.PENDING"
+      },
+      {
+       "text": "A non-empty conclusion gives the member it names, or itself if it is already a member.",
+       "condition": "not conclusion or result is (conclusion if isinstance(conclusion, cls) else cls.__members__[conclusion.upper()])"
+      }
+     ],
+     "raises": [
+      "KeyError: when a non-empty conclusion names no member"
+     ],
+     "effects": []
+    },
+    {
+     "function": "CheckOutcome.combined_state",
+     "purpose": "Tells what overall pass, fail or waiting verdict a single check outcome counts as, the way GitHub combines checks.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The verdict is SUCCESS exactly when the outcome is success, neutral or skipped.",
+       "condition": "(result is CombinedCheckState.SUCCESS) == (self.name in ('SUCCESS', 'NEUTRAL', 'SKIPPED'))"
+      },
+      {
+       "text": "An error, pending or expected outcome gives the verdict of the same name.",
+       "condition": "self.name not in ('ERROR', 'PENDING', 'EXPECTED') or result is CombinedCheckState[self.name]"
+      },
+      {
+       "text": "Every other outcome, such as cancelled, timed out, stale or action required, counts as FAILURE.",
+       "condition": "self.name in ('SUCCESS', 'NEUTRAL', 'SKIPPED', 'ERROR', 'PENDING', 'EXPECTED') or result is CombinedCheckState.FAILURE"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CombinedCheckState.failed",
+     "purpose": "Says whether a combined check verdict means something failed or errored.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly for FAILURE and ERROR, and false for pending, expected, success and not reported.",
+       "condition": "result == (self.name in ('FAILURE', 'ERROR'))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CombinedCheckState.over",
+     "purpose": "Computes one overall verdict for a set of check outcomes by taking the worst of them, for sources that do not report a combined state.",
+     "needs": [
+      {
+       "text": "There is at least one check outcome.",
+       "condition": "len(outcomes) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The verdict is one that at least one of the given outcomes counts as.",
+       "condition": "result in [outcome.combined_state for outcome in outcomes]"
+      },
+      {
+       "text": "No given outcome counts as anything worse, in the order failure, error, pending, expected, success.",
+       "condition": "cls.severity_order().index(result) == min(map(cls.severity_order().index, [outcome.combined_state for outcome in outcomes]))"
+      }
+     ],
+     "raises": [
+      "StopIteration: when outcomes is empty"
+     ],
+     "effects": []
+    },
+    {
+     "function": "CombinedCheckState.severity_order",
+     "purpose": "Lists the verdicts that reported checks can give, ranked from worst to best.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The order is failure, error, pending, expected, success.",
+       "condition": "[state.name for state in result] == ['FAILURE', 'ERROR', 'PENDING', 'EXPECTED', 'SUCCESS']"
+      },
+      {
+       "text": "Every verdict except NOT_REPORTED is included.",
+       "condition": "set(result) == set(cls) - {cls.NOT_REPORTED}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "NamedAsGitHub.from_github_name",
+      "purpose": "Converts a value as GitHub spells it, in any letter case, into the matching member of the enum it is called on, and passes an existing member through unchanged.",
+      "needs": [
+       {
+        "text": "The spelling is already a member of this enum, or its upper-case form is the name of one.",
+        "condition": "isinstance(spelling, cls) or spelling.upper() in cls.__members__"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A member passed in is returned as is; any other spelling gives the member whose name is its upper-case form.",
+        "condition": "result is (spelling if isinstance(spelling, cls) else cls.__members__[spelling.upper()])"
+       }
+      ],
+      "raises": [
+       "KeyError: when the spelling is not a member and no member name matches its upper-case form"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Conclusion.read",
+      "purpose": "Turns the conclusion GitHub gives a check run or workflow run into a check outcome, treating a missing conclusion as still pending.",
+      "needs": [
+       {
+        "text": "The value is None or empty, is already a CheckOutcome, or names a CheckOutcome member in any letter case.",
+        "condition": "not value or isinstance(value, CheckOutcome) or value.upper() in CheckOutcome.__members__"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A None or empty value reads as PENDING.",
+        "condition": "bool(value) or result is CheckOutcome.PENDING"
+       },
+       {
+        "text": "A non-empty value gives the CheckOutcome it names, or itself if it is already one.",
+        "condition": "not value or result is (value if isinstance(value, CheckOutcome) else CheckOutcome.__members__[value.upper()])"
+       }
+      ],
+      "raises": [
+       "KeyError: when a non-empty value names no CheckOutcome member"
+      ],
+      "effects": []
+     },
+     {
+      "function": "CheckOutcome.from_conclusion",
+      "purpose": "Gives the check outcome for a check run's or workflow run's GitHub conclusion, where no conclusion yet means the check is pending.",
+      "needs": [
+       {
+        "text": "The conclusion is None or empty, is already a member of this enum, or names one in any letter case.",
+        "condition": "not conclusion or isinstance(conclusion, cls) or conclusion.upper() in cls.__members__"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A None or empty conclusion gives PENDING, so an unfinished check never reads as passing.",
+        "condition": "bool(conclusion) or result is cls.PENDING"
+       },
+       {
+        "text": "A non-empty conclusion gives the member it names, or itself if it is already a member.",
+        "condition": "not conclusion or result is (conclusion if isinstance(conclusion, cls) else cls.__members__[conclusion.upper()])"
+       }
+      ],
+      "raises": [
+       "KeyError: when a non-empty conclusion names no member"
+      ],
+      "effects": []
+     },
+     {
+      "function": "CheckOutcome.combined_state",
+      "purpose": "Tells what overall pass, fail or waiting verdict a single check outcome counts as, the way GitHub combines checks.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The verdict is SUCCESS exactly when the outcome is success, neutral or skipped.",
+        "condition": "(result is CombinedCheckState.SUCCESS) == (self.name in ('SUCCESS', 'NEUTRAL', 'SKIPPED'))"
+       },
+       {
+        "text": "An error, pending or expected outcome gives the verdict of the same name.",
+        "condition": "self.name not in ('ERROR', 'PENDING', 'EXPECTED') or result is CombinedCheckState[self.name]"
+       },
+       {
+        "text": "Every other outcome, such as cancelled, timed out, stale or action required, counts as FAILURE.",
+        "condition": "self.name in ('SUCCESS', 'NEUTRAL', 'SKIPPED', 'ERROR', 'PENDING', 'EXPECTED') or result is CombinedCheckState.FAILURE"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CombinedCheckState.failed",
+      "purpose": "Says whether a combined check verdict means something failed or errored.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly for FAILURE and ERROR, and false for pending, expected, success and not reported.",
+        "condition": "result == (self.name in ('FAILURE', 'ERROR'))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CombinedCheckState.over",
+      "purpose": "Computes one overall verdict for a set of check outcomes by taking the worst of them, for sources that do not report a combined state.",
+      "needs": [
+       {
+        "text": "There is at least one check outcome.",
+        "condition": "len(outcomes) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The verdict is one that at least one of the given outcomes counts as.",
+        "condition": "result in [outcome.combined_state for outcome in outcomes]"
+       },
+       {
+        "text": "No given outcome counts as anything worse, in the order failure, error, pending, expected, success.",
+        "condition": "cls.severity_order().index(result) == min(map(cls.severity_order().index, [outcome.combined_state for outcome in outcomes]))"
+       }
+      ],
+      "raises": [
+       "StopIteration: when outcomes is empty"
+      ],
+      "effects": []
+     },
+     {
+      "function": "CombinedCheckState.severity_order",
+      "purpose": "Lists the verdicts that reported checks can give, ranked from worst to best.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The order is failure, error, pending, expected, success.",
+        "condition": "[state.name for state in result] == ['FAILURE', 'ERROR', 'PENDING', 'EXPECTED', 'SUCCESS']"
+       },
+       {
+        "text": "Every verdict except NOT_REPORTED is included.",
+        "condition": "set(result) == set(cls) - {cls.NOT_REPORTED}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 18.9
+}

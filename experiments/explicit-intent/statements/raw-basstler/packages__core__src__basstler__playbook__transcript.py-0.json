@@ -1,0 +1,228 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 18088,
+  "duration_api_ms": 18040,
+  "total_cost_usd": 0.04352110000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3461,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2939,
+   "output_tokens_details": {
+    "thinking_tokens": 1705
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3461,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2939,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3461,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3461
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SkillCall.runs\",\"purpose\":\"Check whether a recorded skill tool call ran a particular skill with exactly the given arguments.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when both the skill name and the argument text of this call equal those of the invocation.\",\"condition\":\"result == (self.skill_name == invocation.skill.skill_name and self.argument_text == invocation.argument_text)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TranscriptEntry.skill_calls\",\"purpose\":\"Get the skills called by a plain transcript entry (one not read as an assistant message), which is always none.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is an empty list, whatever the entry holds.\",\"condition\":\"result == []\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TranscriptEntry.from_line\",\"purpose\":\"Parse one JSON line of a Claude Code session transcript into a typed entry, keeping the message blocks of assistant entries.\",\"needs\":[],\"outcomes\":[{\"text\":\"The entry's kind is the value of the line's \\\"type\\\" field.\",\"condition\":\"result.kind == __import__('json').loads(line)['type']\"},{\"text\":\"An \\\"assistant\\\" line whose message content is a list of blocks, each with a string \\\"type\\\", is returned as an AssistantEntry.\",\"condition\":\"all(isinstance(result, AssistantEntry) for data in [__import__('json').loads(line)] if data.get('type') == 'assistant' and isinstance(data.get('message'), dict) and isinstance(data['message'].get('content'), list) and all(isinstance(block, dict) and isinstance(block.get('type'), str) for block in data['message']['content']))\"},{\"text\":\"A line of any other type is returned as a plain TranscriptEntry, not an AssistantEntry.\",\"condition\":\"result.kind == 'assistant' or type(result) is TranscriptEntry\"}],\"raises\":[\"pydantic.ValidationError: when the line is not valid JSON or is not an object with a string \\\"type\\\" field\"],\"effects\":[]},{\"function\":\"AssistantEntry.skill_calls\",\"purpose\":\"List the skills, with their arguments, that one assistant message in a transcript called.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds the call of every skill tool-use block in the message, in message order, and skips all other blocks.\",\"condition\":\"result == [block.call for block in self.message.content if isinstance(block, SkillToolUse)]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SessionTranscript.ran\",\"purpose\":\"Find out from a session's transcript file whether the session ran a given skill with given arguments.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is false when the path is not an existing file.\",\"condition\":\"self.path.is_file() or result is False\"},{\"text\":\"When the file exists, the result is true exactly when some non-blank line of it calls the skill with the same name and the same argument text as the invocation.\",\"condition\":\"not self.path.is_file() or result == any((call.skill_name, call.argument_text) == key for key, lines in [((invocation.skill.skill_name, invocation.argument_text), TextFile(self.path).read().splitlines())] for line in lines if line.strip() for call in TranscriptEntry.from_line(line).skill_calls)\"}],\"raises\":[\"pydantic.ValidationError: when a non-blank line read before a match is found is not a valid transcript entry\",\"OSError: when the transcript file exists but cannot be read\"],\"effects\":[\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SkillCall.runs",
+     "purpose": "Check whether a recorded skill tool call ran a particular skill with exactly the given arguments.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when both the skill name and the argument text of this call equal those of the invocation.",
+       "condition": "result == (self.skill_name == invocation.skill.skill_name and self.argument_text == invocation.argument_text)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TranscriptEntry.skill_calls",
+     "purpose": "Get the skills called by a plain transcript entry (one not read as an assistant message), which is always none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is an empty list, whatever the entry holds.",
+       "condition": "result == []"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TranscriptEntry.from_line",
+     "purpose": "Parse one JSON line of a Claude Code session transcript into a typed entry, keeping the message blocks of assistant entries.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The entry's kind is the value of the line's \"type\" field.",
+       "condition": "result.kind == __import__('json').loads(line)['type']"
+      },
+      {
+       "text": "An \"assistant\" line whose message content is a list of blocks, each with a string \"type\", is returned as an AssistantEntry.",
+       "condition": "all(isinstance(result, AssistantEntry) for data in [__import__('json').loads(line)] if data.get('type') == 'assistant' and isinstance(data.get('message'), dict) and isinstance(data['message'].get('content'), list) and all(isinstance(block, dict) and isinstance(block.get('type'), str) for block in data['message']['content']))"
+      },
+      {
+       "text": "A line of any other type is returned as a plain TranscriptEntry, not an AssistantEntry.",
+       "condition": "result.kind == 'assistant' or type(result) is TranscriptEntry"
+      }
+     ],
+     "raises": [
+      "pydantic.ValidationError: when the line is not valid JSON or is not an object with a string \"type\" field"
+     ],
+     "effects": []
+    },
+    {
+     "function": "AssistantEntry.skill_calls",
+     "purpose": "List the skills, with their arguments, that one assistant message in a transcript called.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds the call of every skill tool-use block in the message, in message order, and skips all other blocks.",
+       "condition": "result == [block.call for block in self.message.content if isinstance(block, SkillToolUse)]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SessionTranscript.ran",
+     "purpose": "Find out from a session's transcript file whether the session ran a given skill with given arguments.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is false when the path is not an existing file.",
+       "condition": "self.path.is_file() or result is False"
+      },
+      {
+       "text": "When the file exists, the result is true exactly when some non-blank line of it calls the skill with the same name and the same argument text as the invocation.",
+       "condition": "not self.path.is_file() or result == any((call.skill_name, call.argument_text) == key for key, lines in [((invocation.skill.skill_name, invocation.argument_text), TextFile(self.path).read().splitlines())] for line in lines if line.strip() for call in TranscriptEntry.from_line(line).skill_calls)"
+      }
+     ],
+     "raises": [
+      "pydantic.ValidationError: when a non-blank line read before a match is found is not a valid transcript entry",
+      "OSError: when the transcript file exists but cannot be read"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SkillCall.runs",
+      "purpose": "Check whether a recorded skill tool call ran a particular skill with exactly the given arguments.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when both the skill name and the argument text of this call equal those of the invocation.",
+        "condition": "result == (self.skill_name == invocation.skill.skill_name and self.argument_text == invocation.argument_text)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TranscriptEntry.skill_calls",
+      "purpose": "Get the skills called by a plain transcript entry (one not read as an assistant message), which is always none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is an empty list, whatever the entry holds.",
+        "condition": "result == []"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TranscriptEntry.from_line",
+      "purpose": "Parse one JSON line of a Claude Code session transcript into a typed entry, keeping the message blocks of assistant entries.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The entry's kind is the value of the line's \"type\" field.",
+        "condition": "result.kind == __import__('json').loads(line)['type']"
+       },
+       {
+        "text": "An \"assistant\" line whose message content is a list of blocks, each with a string \"type\", is returned as an AssistantEntry.",
+        "condition": "all(isinstance(result, AssistantEntry) for data in [__import__('json').loads(line)] if data.get('type') == 'assistant' and isinstance(data.get('message'), dict) and isinstance(data['message'].get('content'), list) and all(isinstance(block, dict) and isinstance(block.get('type'), str) for block in data['message']['content']))"
+       },
+       {
+        "text": "A line of any other type is returned as a plain TranscriptEntry, not an AssistantEntry.",
+        "condition": "result.kind == 'assistant' or type(result) is TranscriptEntry"
+       }
+      ],
+      "raises": [
+       "pydantic.ValidationError: when the line is not valid JSON or is not an object with a string \"type\" field"
+      ],
+      "effects": []
+     },
+     {
+      "function": "AssistantEntry.skill_calls",
+      "purpose": "List the skills, with their arguments, that one assistant message in a transcript called.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds the call of every skill tool-use block in the message, in message order, and skips all other blocks.",
+        "condition": "result == [block.call for block in self.message.content if isinstance(block, SkillToolUse)]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SessionTranscript.ran",
+      "purpose": "Find out from a session's transcript file whether the session ran a given skill with given arguments.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is false when the path is not an existing file.",
+        "condition": "self.path.is_file() or result is False"
+       },
+       {
+        "text": "When the file exists, the result is true exactly when some non-blank line of it calls the skill with the same name and the same argument text as the invocation.",
+        "condition": "not self.path.is_file() or result == any((call.skill_name, call.argument_text) == key for key, lines in [((invocation.skill.skill_name, invocation.argument_text), TextFile(self.path).read().splitlines())] for line in lines if line.strip() for call in TranscriptEntry.from_line(line).skill_calls)"
+       }
+      ],
+      "raises": [
+       "pydantic.ValidationError: when a non-blank line read before a match is found is not a valid transcript entry",
+       "OSError: when the transcript file exists but cannot be read"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 18.6
+}

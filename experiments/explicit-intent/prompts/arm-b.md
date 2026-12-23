@@ -1,0 +1,1 @@
+Search the source with the tools you have. The folder `STATEMENTS/` helps you find existing functions: for every source file it holds a text file stating what each public function is for, what it needs and what is true afterwards. Search there first.

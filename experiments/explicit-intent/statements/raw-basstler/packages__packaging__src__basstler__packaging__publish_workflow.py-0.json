@@ -1,0 +1,292 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 18088,
+  "duration_api_ms": 18041,
+  "total_cost_usd": 0.048297099999999996,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4285,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3087,
+   "output_tokens_details": {
+    "thinking_tokens": 1437
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4285,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3087,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4285,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4285
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ListOfOne.read\",\"purpose\":\"Turns a value that may be either a single item or a list into a list, for workflow file fields that accept both forms.\",\"needs\":[],\"outcomes\":[{\"text\":\"A value that is already a list is returned as the same object; any other value comes back as a new one-item list holding it.\",\"condition\":\"result is value if isinstance(value, list) else (isinstance(result, list) and len(result) == 1 and result[0] is value)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PublishStep.action\",\"purpose\":\"Gives the name of the GitHub action a workflow step uses, with the pinned version after '@' removed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the part of the step's `uses` before the first '@', or None when `uses` is unset or empty, as for a shell step.\",\"condition\":\"result == (self.uses.partition('@')[0] if self.uses else None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PublishJob.requests_identity_token\",\"purpose\":\"Tells whether a workflow job's own permissions let it request the OIDC identity token (id-token: write) used for trusted publishing to a package index.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the job's own permissions give the id-token scope the level write; permissions set for the whole workflow are not considered.\",\"condition\":\"result == (self.permissions.get('id-token') == 'write')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PublishJob.step_using\",\"purpose\":\"Finds the single step in a workflow job that uses a given publish, artifact upload or artifact download action, whatever version it pins.\",\"needs\":[{\"text\":\"Exactly one step of the job uses the action.\",\"condition\":\"len([step for step in self.steps if step.uses and step.uses.partition('@')[0] == action]) == 1\"}],\"outcomes\":[{\"text\":\"The result is one of the job's own steps, and its action without the version is the requested one.\",\"condition\":\"any(result is step for step in self.steps) and result.uses.partition('@')[0] == action\"}],\"raises\":[\"ValueError: when no step, or more than one step, uses the action\"],\"effects\":[]},{\"function\":\"PublishJob.identified_step\",\"purpose\":\"Looks up a step in a workflow job by its `id`, the name other steps and jobs refer to it by.\",\"needs\":[{\"text\":\"Exactly one step of the job has that id.\",\"condition\":\"len([step for step in self.steps if step.step_id == step_id]) == 1\"}],\"outcomes\":[{\"text\":\"The result is the job's own step whose id equals the requested one.\",\"condition\":\"result.step_id == step_id and any(result is step for step in self.steps)\"}],\"raises\":[\"ValueError: when no step, or more than one step, has that id\"],\"effects\":[]},{\"function\":\"PublishWorkflow.read\",\"purpose\":\"Loads and validates a GitHub Actions release-publishing workflow YAML file into its jobs, triggers and permissions.\",\"needs\":[{\"text\":\"The path is an existing file.\",\"condition\":\"path.is_file()\"},{\"text\":\"The file is YAML whose top level is a mapping with a `jobs` entry and an `on` entry.\",\"condition\":\"(lambda data: isinstance(data, dict) and 'jobs' in data and (True in data or 'on' in data))(yaml.safe_load(TextFile(path).read()))\"},{\"text\":\"The workflow is triggered both by another workflow's run (workflow_run) and by hand (workflow_dispatch).\",\"condition\":\"(lambda data: {TriggerEvent.WORKFLOW_RUN, TriggerEvent.WORKFLOW_DISPATCH} <= set(data.get(True, data.get('on'))))(yaml.safe_load(TextFile(path).read()))\"}],\"outcomes\":[{\"text\":\"The parsed workflow has exactly the jobs named in the file.\",\"condition\":\"set(result.jobs) == set(yaml.safe_load(TextFile(path).read())['jobs'])\"},{\"text\":\"The followed-run trigger lists the workflows that the file's `on` entry names under workflow_run, although YAML reads the key `on` as True.\",\"condition\":\"(lambda data: result.triggers.followed_run.workflow_names == data.get(True, data.get('on'))[TriggerEvent.WORKFLOW_RUN]['workflows'])(yaml.safe_load(TextFile(path).read()))\"}],\"raises\":[\"OSError: when the file cannot be read\",\"yaml.YAMLError: when the file is not valid YAML\",\"AttributeError: when the top level of the file is not a mapping\",\"pydantic.ValidationError: when the content does not fit the publishing workflow's structure, such as a missing workflow_run or workflow_dispatch trigger\"],\"effects\":[\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ListOfOne.read",
+     "purpose": "Turns a value that may be either a single item or a list into a list, for workflow file fields that accept both forms.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A value that is already a list is returned as the same object; any other value comes back as a new one-item list holding it.",
+       "condition": "result is value if isinstance(value, list) else (isinstance(result, list) and len(result) == 1 and result[0] is value)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PublishStep.action",
+     "purpose": "Gives the name of the GitHub action a workflow step uses, with the pinned version after '@' removed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the part of the step's `uses` before the first '@', or None when `uses` is unset or empty, as for a shell step.",
+       "condition": "result == (self.uses.partition('@')[0] if self.uses else None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PublishJob.requests_identity_token",
+     "purpose": "Tells whether a workflow job's own permissions let it request the OIDC identity token (id-token: write) used for trusted publishing to a package index.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the job's own permissions give the id-token scope the level write; permissions set for the whole workflow are not considered.",
+       "condition": "result == (self.permissions.get('id-token') == 'write')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PublishJob.step_using",
+     "purpose": "Finds the single step in a workflow job that uses a given publish, artifact upload or artifact download action, whatever version it pins.",
+     "needs": [
+      {
+       "text": "Exactly one step of the job uses the action.",
+       "condition": "len([step for step in self.steps if step.uses and step.uses.partition('@')[0] == action]) == 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is one of the job's own steps, and its action without the version is the requested one.",
+       "condition": "any(result is step for step in self.steps) and result.uses.partition('@')[0] == action"
+      }
+     ],
+     "raises": [
+      "ValueError: when no step, or more than one step, uses the action"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PublishJob.identified_step",
+     "purpose": "Looks up a step in a workflow job by its `id`, the name other steps and jobs refer to it by.",
+     "needs": [
+      {
+       "text": "Exactly one step of the job has that id.",
+       "condition": "len([step for step in self.steps if step.step_id == step_id]) == 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the job's own step whose id equals the requested one.",
+       "condition": "result.step_id == step_id and any(result is step for step in self.steps)"
+      }
+     ],
+     "raises": [
+      "ValueError: when no step, or more than one step, has that id"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PublishWorkflow.read",
+     "purpose": "Loads and validates a GitHub Actions release-publishing workflow YAML file into its jobs, triggers and permissions.",
+     "needs": [
+      {
+       "text": "The path is an existing file.",
+       "condition": "path.is_file()"
+      },
+      {
+       "text": "The file is YAML whose top level is a mapping with a `jobs` entry and an `on` entry.",
+       "condition": "(lambda data: isinstance(data, dict) and 'jobs' in data and (True in data or 'on' in data))(yaml.safe_load(TextFile(path).read()))"
+      },
+      {
+       "text": "The workflow is triggered both by another workflow's run (workflow_run) and by hand (workflow_dispatch).",
+       "condition": "(lambda data: {TriggerEvent.WORKFLOW_RUN, TriggerEvent.WORKFLOW_DISPATCH} <= set(data.get(True, data.get('on'))))(yaml.safe_load(TextFile(path).read()))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The parsed workflow has exactly the jobs named in the file.",
+       "condition": "set(result.jobs) == set(yaml.safe_load(TextFile(path).read())['jobs'])"
+      },
+      {
+       "text": "The followed-run trigger lists the workflows that the file's `on` entry names under workflow_run, although YAML reads the key `on` as True.",
+       "condition": "(lambda data: result.triggers.followed_run.workflow_names == data.get(True, data.get('on'))[TriggerEvent.WORKFLOW_RUN]['workflows'])(yaml.safe_load(TextFile(path).read()))"
+      }
+     ],
+     "raises": [
+      "OSError: when the file cannot be read",
+      "yaml.YAMLError: when the file is not valid YAML",
+      "AttributeError: when the top level of the file is not a mapping",
+      "pydantic.ValidationError: when the content does not fit the publishing workflow's structure, such as a missing workflow_run or workflow_dispatch trigger"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ListOfOne.read",
+      "purpose": "Turns a value that may be either a single item or a list into a list, for workflow file fields that accept both forms.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A value that is already a list is returned as the same object; any other value comes back as a new one-item list holding it.",
+        "condition": "result is value if isinstance(value, list) else (isinstance(result, list) and len(result) == 1 and result[0] is value)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PublishStep.action",
+      "purpose": "Gives the name of the GitHub action a workflow step uses, with the pinned version after '@' removed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the part of the step's `uses` before the first '@', or None when `uses` is unset or empty, as for a shell step.",
+        "condition": "result == (self.uses.partition('@')[0] if self.uses else None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PublishJob.requests_identity_token",
+      "purpose": "Tells whether a workflow job's own permissions let it request the OIDC identity token (id-token: write) used for trusted publishing to a package index.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the job's own permissions give the id-token scope the level write; permissions set for the whole workflow are not considered.",
+        "condition": "result == (self.permissions.get('id-token') == 'write')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PublishJob.step_using",
+      "purpose": "Finds the single step in a workflow job that uses a given publish, artifact upload or artifact download action, whatever version it pins.",
+      "needs": [
+       {
+        "text": "Exactly one step of the job uses the action.",
+        "condition": "len([step for step in self.steps if step.uses and step.uses.partition('@')[0] == action]) == 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is one of the job's own steps, and its action without the version is the requested one.",
+        "condition": "any(result is step for step in self.steps) and result.uses.partition('@')[0] == action"
+       }
+      ],
+      "raises": [
+       "ValueError: when no step, or more than one step, uses the action"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PublishJob.identified_step",
+      "purpose": "Looks up a step in a workflow job by its `id`, the name other steps and jobs refer to it by.",
+      "needs": [
+       {
+        "text": "Exactly one step of the job has that id.",
+        "condition": "len([step for step in self.steps if step.step_id == step_id]) == 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the job's own step whose id equals the requested one.",
+        "condition": "result.step_id == step_id and any(result is step for step in self.steps)"
+       }
+      ],
+      "raises": [
+       "ValueError: when no step, or more than one step, has that id"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PublishWorkflow.read",
+      "purpose": "Loads and validates a GitHub Actions release-publishing workflow YAML file into its jobs, triggers and permissions.",
+      "needs": [
+       {
+        "text": "The path is an existing file.",
+        "condition": "path.is_file()"
+       },
+       {
+        "text": "The file is YAML whose top level is a mapping with a `jobs` entry and an `on` entry.",
+        "condition": "(lambda data: isinstance(data, dict) and 'jobs' in data and (True in data or 'on' in data))(yaml.safe_load(TextFile(path).read()))"
+       },
+       {
+        "text": "The workflow is triggered both by another workflow's run (workflow_run) and by hand (workflow_dispatch).",
+        "condition": "(lambda data: {TriggerEvent.WORKFLOW_RUN, TriggerEvent.WORKFLOW_DISPATCH} <= set(data.get(True, data.get('on'))))(yaml.safe_load(TextFile(path).read()))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The parsed workflow has exactly the jobs named in the file.",
+        "condition": "set(result.jobs) == set(yaml.safe_load(TextFile(path).read())['jobs'])"
+       },
+       {
+        "text": "The followed-run trigger lists the workflows that the file's `on` entry names under workflow_run, although YAML reads the key `on` as True.",
+        "condition": "(lambda data: result.triggers.followed_run.workflow_names == data.get(True, data.get('on'))[TriggerEvent.WORKFLOW_RUN]['workflows'])(yaml.safe_load(TextFile(path).read()))"
+       }
+      ],
+      "raises": [
+       "OSError: when the file cannot be read",
+       "yaml.YAMLError: when the file is not valid YAML",
+       "AttributeError: when the top level of the file is not a mapping",
+       "pydantic.ValidationError: when the content does not fit the publishing workflow's structure, such as a missing workflow_run or workflow_dispatch trigger"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 18.9
+}

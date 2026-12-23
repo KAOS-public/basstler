@@ -1,0 +1,97 @@
+{
+ "finding": {
+  "added": "packages/plan/src/basstler/plan/item_live_state.py::CheckedSection.shortened",
+  "existing": "packages/stack/src/basstler/maintenance/promotion_context.py::PromotionContextReader.shortened",
+  "rating": "nearly",
+  "reason": "Both return text unchanged if it fits a maximum length, and otherwise cut it and append a cut marker. The new one first takes the first line, cuts mid-word and uses '\u2026' within the limit. The existing one cuts at a word boundary and appends ' [...]'. Sharing them would mean moving the method to a common helper with the marker and cut style as options, so this is a weaker match.",
+  "question": "Is there already something that cuts long text to a character limit and marks that it was cut?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 7703,
+  "duration_api_ms": 7647,
+  "total_cost_usd": 0.0784652,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 7274,
+   "cache_read_input_tokens": 10986,
+   "output_tokens": 903,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7274,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 460,
+     "cache_read_input_tokens": 6424,
+     "cache_creation_input_tokens": 5412,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5412
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The claim is refuted: the two functions share only the generic \\\"return if it fits, else slice and add a marker\\\" idiom. The existing PromotionContextReader.shortened (promotion_context.py:212-221) is an instance method on a frozen dataclass that needs a stack, a git runner and a fork reader. It keeps a multi-line PR description of up to 1200 characters, cuts it at a word boundary, and appends ' [...]' beyond the limit. The new method reduces a finding to its stripped first line and hard-caps it, with a one-character ellipsis counted inside the limit. Calling the old method would keep multi-line text and exceed the cap. Matching the wanted behaviour would need parameters for limit, marker, cut style and marker accounting, plus separate first-line extraction, leaving almost no shared logic. The layering also blocks reuse: the existing method lives in basstler-stack, and packages/plan/pyproject.toml lists core, git, github, notes and reviews but not stack. No file in packages/plan imports basstler.maintenance. Reuse would therefore mean extracting a new helper into a shared package for about two lines of code, not calling an existing function after a small change.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The claim is refuted: the two functions share only the generic \"return if it fits, else slice and add a marker\" idiom. The existing PromotionContextReader.shortened (promotion_context.py:212-221) is an instance method on a frozen dataclass that needs a stack, a git runner and a fork reader. It keeps a multi-line PR description of up to 1200 characters, cuts it at a word boundary, and appends ' [...]' beyond the limit. The new method reduces a finding to its stripped first line and hard-caps it, with a one-character ellipsis counted inside the limit. Calling the old method would keep multi-line text and exceed the cap. Matching the wanted behaviour would need parameters for limit, marker, cut style and marker accounting, plus separate first-line extraction, leaving almost no shared logic. The layering also blocks reuse: the existing method lives in basstler-stack, and packages/plan/pyproject.toml lists core, git, github, notes and reviews but not stack. No file in packages/plan imports basstler.maintenance. Reuse would therefore mean extracting a new helper into a shared package for about two lines of code, not calling an existing function after a small change."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "shortened|\\[\\.\\.\\.\\]|\"\u2026\"|textwrap\\.shorten",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-406/packages/stack/src/basstler/maintenance/promotion_context.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "basstler|dependencies",
+    "glob": "packages/{plan,stack}/pyproject.toml",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "basstler\\.maintenance",
+    "path": "packages/plan",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The claim is refuted: the two functions share only the generic \"return if it fits, else slice and add a marker\" idiom. The existing PromotionContextReader.shortened (promotion_context.py:212-221) is an instance method on a frozen dataclass that needs a stack, a git runner and a fork reader. It keeps a multi-line PR description of up to 1200 characters, cuts it at a word boundary, and appends ' [...]' beyond the limit. The new method reduces a finding to its stripped first line and hard-caps it, with a one-character ellipsis counted inside the limit. Calling the old method would keep multi-line text and exceed the cap. Matching the wanted behaviour would need parameters for limit, marker, cut style and marker accounting, plus separate first-line extraction, leaving almost no shared logic. The layering also blocks reuse: the existing method lives in basstler-stack, and packages/plan/pyproject.toml lists core, git, github, notes and reviews but not stack. No file in packages/plan imports basstler.maintenance. Reuse would therefore mean extracting a new helper into a shared package for about two lines of code, not calling an existing function after a small change."
+   }
+  }
+ ],
+ "seconds": 8.3
+}

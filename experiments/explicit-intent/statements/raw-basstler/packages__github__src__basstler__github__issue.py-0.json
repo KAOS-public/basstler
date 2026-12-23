@@ -1,0 +1,416 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 14147,
+  "duration_api_ms": 14092,
+  "total_cost_usd": 0.039861100000000003,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3551,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2537,
+   "output_tokens_details": {
+    "thinking_tokens": 712
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3551,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2537,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3551,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3551
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Issue.from_json\",\"purpose\":\"Builds an issue record, holding its number and web page address, from the JSON GitHub returns for an issue.\",\"needs\":[{\"text\":\"The data has the issue's number under 'number' and its page address under 'html_url'.\",\"condition\":\"'number' in data and 'html_url' in data\"}],\"outcomes\":[{\"text\":\"The issue's number is the data's 'number'.\",\"condition\":\"result.number == data['number']\"},{\"text\":\"The issue's url is the web page 'html_url', not the API 'url' field.\",\"condition\":\"result.url == data['html_url']\"}],\"raises\":[\"KeyError: when 'number' or 'html_url' is missing from the data\"],\"effects\":[]},{\"function\":\"NewIssue.method\",\"purpose\":\"Tells which HTTP method is used to open a new GitHub issue.\",\"needs\":[],\"outcomes\":[{\"text\":\"The method is POST.\",\"condition\":\"result == HttpMethod.POST\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NewIssue.path\",\"purpose\":\"Gives the API path a request is sent to in order to open a new issue in the repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the repository's issues path, with no issue number.\",\"condition\":\"result == self.repository.issues_path\"}],\"raises\":[],\"effects\":[]},{\"function\":\"IssueComment.method\",\"purpose\":\"Tells which HTTP method is used to post a comment on an issue or pull request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The method is POST.\",\"condition\":\"result == HttpMethod.POST\"}],\"raises\":[],\"effects\":[]},{\"function\":\"IssueComment.path\",\"purpose\":\"Gives the API path a comment on a particular issue or pull request is posted to.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the repository's comments path for this issue or pull request number.\",\"condition\":\"result == self.repository.issue_comments_path(self.number)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PostedIssueComment.from_json\",\"purpose\":\"Reads an existing issue comment, with its text, author login and posting time, from the JSON GitHub returns.\",\"needs\":[{\"text\":\"The data has the comment's 'body' and 'created_at'.\",\"condition\":\"'body' in data and 'created_at' in data\"},{\"text\":\"The data has a 'user' object containing the author's 'login'.\",\"condition\":\"'user' in data and data['user'] is not None and 'login' in data['user']\"}],\"outcomes\":[{\"text\":\"The comment's body and posting time are copied unchanged from the data.\",\"condition\":\"result.body == data['body'] and result.created_at == data['created_at']\"},{\"text\":\"The author login is taken from the nested user object.\",\"condition\":\"result.author_login == data['user']['login']\"}],\"raises\":[\"KeyError: when 'body', 'user', 'created_at' or the user's 'login' is missing\",\"TypeError: when 'user' is null\"],\"effects\":[]},{\"function\":\"PostedIssueComment.to_json\",\"purpose\":\"Turns a recorded issue comment back into a dictionary shaped like GitHub's issue-comments API response.\",\"needs\":[],\"outcomes\":[{\"text\":\"The dictionary holds the body and creation time, with the author login nested under 'user'.\",\"condition\":\"result == {'body': self.body, 'user': {'login': self.author_login}, 'created_at': self.created_at}\"},{\"text\":\"Reading the dictionary as GitHub JSON gives back an equal comment.\",\"condition\":\"PostedIssueComment.from_json(result) == self\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PostedIssueComment.formatted\",\"purpose\":\"Renders a comment as readable text, with a header line naming who posted it and when, followed by the comment itself.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text starts with a '[<login> @ <created_at>]' line.\",\"condition\":\"result.startswith('[' + self.author_login + ' @ ' + self.created_at + ']\\\\n')\"},{\"text\":\"The body follows the header line unchanged, with nothing after it.\",\"condition\":\"result == '[' + self.author_login + ' @ ' + self.created_at + ']\\\\n' + self.body\"}],\"raises\":[],\"effects\":[]},{\"function\":\"IssueClosing.method\",\"purpose\":\"Tells which HTTP method is used to close a GitHub issue.\",\"needs\":[],\"outcomes\":[{\"text\":\"The method is PATCH.\",\"condition\":\"result == HttpMethod.PATCH\"}],\"raises\":[],\"effects\":[]},{\"function\":\"IssueClosing.path\",\"purpose\":\"Gives the API path of the particular issue that a close request is sent to.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the repository's path for this issue number.\",\"condition\":\"result == self.repository.issue_path(self.number)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"IssueListing.query\",\"purpose\":\"Builds the URL-encoded query string that filters a repository's issue list by label and state and sets the page size.\",\"needs\":[],\"outcomes\":[{\"text\":\"The query encodes labels, state and per_page, in that order, with no leading question mark.\",\"condition\":\"result == urlencode({'labels': self.labels, 'state': self.state, 'per_page': self.per_page})\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Issue.from_json",
+     "purpose": "Builds an issue record, holding its number and web page address, from the JSON GitHub returns for an issue.",
+     "needs": [
+      {
+       "text": "The data has the issue's number under 'number' and its page address under 'html_url'.",
+       "condition": "'number' in data and 'html_url' in data"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The issue's number is the data's 'number'.",
+       "condition": "result.number == data['number']"
+      },
+      {
+       "text": "The issue's url is the web page 'html_url', not the API 'url' field.",
+       "condition": "result.url == data['html_url']"
+      }
+     ],
+     "raises": [
+      "KeyError: when 'number' or 'html_url' is missing from the data"
+     ],
+     "effects": []
+    },
+    {
+     "function": "NewIssue.method",
+     "purpose": "Tells which HTTP method is used to open a new GitHub issue.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The method is POST.",
+       "condition": "result == HttpMethod.POST"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NewIssue.path",
+     "purpose": "Gives the API path a request is sent to in order to open a new issue in the repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the repository's issues path, with no issue number.",
+       "condition": "result == self.repository.issues_path"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "IssueComment.method",
+     "purpose": "Tells which HTTP method is used to post a comment on an issue or pull request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The method is POST.",
+       "condition": "result == HttpMethod.POST"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "IssueComment.path",
+     "purpose": "Gives the API path a comment on a particular issue or pull request is posted to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the repository's comments path for this issue or pull request number.",
+       "condition": "result == self.repository.issue_comments_path(self.number)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PostedIssueComment.from_json",
+     "purpose": "Reads an existing issue comment, with its text, author login and posting time, from the JSON GitHub returns.",
+     "needs": [
+      {
+       "text": "The data has the comment's 'body' and 'created_at'.",
+       "condition": "'body' in data and 'created_at' in data"
+      },
+      {
+       "text": "The data has a 'user' object containing the author's 'login'.",
+       "condition": "'user' in data and data['user'] is not None and 'login' in data['user']"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The comment's body and posting time are copied unchanged from the data.",
+       "condition": "result.body == data['body'] and result.created_at == data['created_at']"
+      },
+      {
+       "text": "The author login is taken from the nested user object.",
+       "condition": "result.author_login == data['user']['login']"
+      }
+     ],
+     "raises": [
+      "KeyError: when 'body', 'user', 'created_at' or the user's 'login' is missing",
+      "TypeError: when 'user' is null"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PostedIssueComment.to_json",
+     "purpose": "Turns a recorded issue comment back into a dictionary shaped like GitHub's issue-comments API response.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The dictionary holds the body and creation time, with the author login nested under 'user'.",
+       "condition": "result == {'body': self.body, 'user': {'login': self.author_login}, 'created_at': self.created_at}"
+      },
+      {
+       "text": "Reading the dictionary as GitHub JSON gives back an equal comment.",
+       "condition": "PostedIssueComment.from_json(result) == self"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PostedIssueComment.formatted",
+     "purpose": "Renders a comment as readable text, with a header line naming who posted it and when, followed by the comment itself.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text starts with a '[<login> @ <created_at>]' line.",
+       "condition": "result.startswith('[' + self.author_login + ' @ ' + self.created_at + ']\\n')"
+      },
+      {
+       "text": "The body follows the header line unchanged, with nothing after it.",
+       "condition": "result == '[' + self.author_login + ' @ ' + self.created_at + ']\\n' + self.body"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "IssueClosing.method",
+     "purpose": "Tells which HTTP method is used to close a GitHub issue.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The method is PATCH.",
+       "condition": "result == HttpMethod.PATCH"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "IssueClosing.path",
+     "purpose": "Gives the API path of the particular issue that a close request is sent to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the repository's path for this issue number.",
+       "condition": "result == self.repository.issue_path(self.number)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "IssueListing.query",
+     "purpose": "Builds the URL-encoded query string that filters a repository's issue list by label and state and sets the page size.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The query encodes labels, state and per_page, in that order, with no leading question mark.",
+       "condition": "result == urlencode({'labels': self.labels, 'state': self.state, 'per_page': self.per_page})"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Issue.from_json",
+      "purpose": "Builds an issue record, holding its number and web page address, from the JSON GitHub returns for an issue.",
+      "needs": [
+       {
+        "text": "The data has the issue's number under 'number' and its page address under 'html_url'.",
+        "condition": "'number' in data and 'html_url' in data"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The issue's number is the data's 'number'.",
+        "condition": "result.number == data['number']"
+       },
+       {
+        "text": "The issue's url is the web page 'html_url', not the API 'url' field.",
+        "condition": "result.url == data['html_url']"
+       }
+      ],
+      "raises": [
+       "KeyError: when 'number' or 'html_url' is missing from the data"
+      ],
+      "effects": []
+     },
+     {
+      "function": "NewIssue.method",
+      "purpose": "Tells which HTTP method is used to open a new GitHub issue.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The method is POST.",
+        "condition": "result == HttpMethod.POST"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NewIssue.path",
+      "purpose": "Gives the API path a request is sent to in order to open a new issue in the repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the repository's issues path, with no issue number.",
+        "condition": "result == self.repository.issues_path"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "IssueComment.method",
+      "purpose": "Tells which HTTP method is used to post a comment on an issue or pull request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The method is POST.",
+        "condition": "result == HttpMethod.POST"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "IssueComment.path",
+      "purpose": "Gives the API path a comment on a particular issue or pull request is posted to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the repository's comments path for this issue or pull request number.",
+        "condition": "result == self.repository.issue_comments_path(self.number)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PostedIssueComment.from_json",
+      "purpose": "Reads an existing issue comment, with its text, author login and posting time, from the JSON GitHub returns.",
+      "needs": [
+       {
+        "text": "The data has the comment's 'body' and 'created_at'.",
+        "condition": "'body' in data and 'created_at' in data"
+       },
+       {
+        "text": "The data has a 'user' object containing the author's 'login'.",
+        "condition": "'user' in data and data['user'] is not None and 'login' in data['user']"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The comment's body and posting time are copied unchanged from the data.",
+        "condition": "result.body == data['body'] and result.created_at == data['created_at']"
+       },
+       {
+        "text": "The author login is taken from the nested user object.",
+        "condition": "result.author_login == data['user']['login']"
+       }
+      ],
+      "raises": [
+       "KeyError: when 'body', 'user', 'created_at' or the user's 'login' is missing",
+       "TypeError: when 'user' is null"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PostedIssueComment.to_json",
+      "purpose": "Turns a recorded issue comment back into a dictionary shaped like GitHub's issue-comments API response.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The dictionary holds the body and creation time, with the author login nested under 'user'.",
+        "condition": "result == {'body': self.body, 'user': {'login': self.author_login}, 'created_at': self.created_at}"
+       },
+       {
+        "text": "Reading the dictionary as GitHub JSON gives back an equal comment.",
+        "condition": "PostedIssueComment.from_json(result) == self"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PostedIssueComment.formatted",
+      "purpose": "Renders a comment as readable text, with a header line naming who posted it and when, followed by the comment itself.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text starts with a '[<login> @ <created_at>]' line.",
+        "condition": "result.startswith('[' + self.author_login + ' @ ' + self.created_at + ']\\n')"
+       },
+       {
+        "text": "The body follows the header line unchanged, with nothing after it.",
+        "condition": "result == '[' + self.author_login + ' @ ' + self.created_at + ']\\n' + self.body"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "IssueClosing.method",
+      "purpose": "Tells which HTTP method is used to close a GitHub issue.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The method is PATCH.",
+        "condition": "result == HttpMethod.PATCH"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "IssueClosing.path",
+      "purpose": "Gives the API path of the particular issue that a close request is sent to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the repository's path for this issue number.",
+        "condition": "result == self.repository.issue_path(self.number)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "IssueListing.query",
+      "purpose": "Builds the URL-encoded query string that filters a repository's issue list by label and state and sets the page size.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The query encodes labels, state and per_page, in that order, with no leading question mark.",
+        "condition": "result == urlencode({'labels': self.labels, 'state': self.state, 'per_page': self.per_page})"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 14.7
+}

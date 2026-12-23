@@ -1,0 +1,105 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 10171,
+  "duration_api_ms": 9812,
+  "total_cost_usd": 0.09946949999999999,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 20301,
+   "cache_read_input_tokens": 69055,
+   "output_tokens": 1134,
+   "output_tokens_details": {
+    "thinking_tokens": 265
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 20301,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 284,
+     "cache_read_input_tokens": 21339,
+     "cache_creation_input_tokens": 3958,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3958
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"findings\":[]}",
+  "structured_output": {
+   "findings": []
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-549/packages/rules/src/basstler/code_rules/checker.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "checked_file|find_changed_lines|\\.match\\(|full_match|fnmatch|\\.staged\\b|checkers",
+    "output_mode": "content",
+    "glob": "**/*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-549/packages/rules/src/basstler/code_rules/fixes.py",
+    "offset": 260
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-549/packages/rules/src/basstler/code_rules/command_line.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def checks|\\.checks\\(|class FixableChecker|def \\w*(reading|for_path|applies|applicable|has_\\w*(changes|lines))\\w*\\(",
+    "output_mode": "content",
+    "glob": "**/*.py",
+    "-B": 3,
+    "-A": 12
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def checks\\(|\\.checks\\(|class FixableChecker",
+    "output_mode": "content",
+    "glob": "**/*.py",
+    "-B": 3,
+    "-A": 15
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "findings": []
+   }
+  }
+ ],
+ "seconds": 11.0
+}

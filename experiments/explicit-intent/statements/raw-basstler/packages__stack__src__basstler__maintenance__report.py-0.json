@@ -1,0 +1,472 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 22943,
+  "duration_api_ms": 22880,
+  "total_cost_usd": 0.06398309999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5729,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4078,
+   "output_tokens_details": {
+    "thinking_tokens": 1196
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5729,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4078,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5729,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5729
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"MaintenanceReport.of_pass\",\"purpose\":\"Builds a single report of a maintenance pass from what was done and from what the stack still leaves to do, such as base retargets, landed branches and branches ready for promotion.\",\"needs\":[],\"outcomes\":[{\"text\":\"The outcomes passed in are recorded in the report, with each sequence stored as a tuple.\",\"condition\":\"result.fast_forward == fast_forward_report and result.restacked == tuple(restacked) and result.promoted == tuple(promoted) and result.promotion_labels_cleared == tuple(promotion_labels_cleared) and result.upstream_pull_request_synchronization_changes == tuple(upstream_pull_request_synchronization_changes) and result.closed_as_landed == tuple(closed_as_landed) and result.closing_follow_ups == tuple(closing_follow_ups)\"},{\"text\":\"The pending retargets, promotable branch names, skipped pull requests and fork refresh are read from the stack.\",\"condition\":\"result.reparents == tuple(stack.reparents()) and result.promotable == tuple(branch.name for branch in stack.promotion_order()) and result.skipped == tuple(stack.skipped_pull_requests()) and result.fork_refresh == stack.fork_refresh\"},{\"text\":\"The landed list names the stack's landed branches, leaving out those whose pull request was closed as landed in this pass.\",\"condition\":\"result.landed == tuple(branch.name for branch in stack.landed_branches() if branch.name not in {closed.branch for closed in closed_as_landed})\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MaintenanceReport.as_json\",\"purpose\":\"Serializes a maintenance pass report, together with its exit status, into an indented machine-readable JSON document.\",\"needs\":[],\"outcomes\":[{\"text\":\"The document gives the exit status both by its caller-facing name and as the numeric process exit code.\",\"condition\":\"json.loads(result)['status'] == self.exit_code.name_for_a_caller and json.loads(result)['exit_code'] == int(self.exit_code)\"},{\"text\":\"The document's top-level keys are the status, the exit code and every field of the report.\",\"condition\":\"set(json.loads(result)) == {'status', 'exit_code'} | set(asdict(self))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MaintenanceReport.branches_left_unpublished\",\"purpose\":\"Lists the restack results for branches that failed to end up pushed or already up to date, so they can be followed up.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds, in their original order, exactly the restack outcomes that are neither pushed nor up to date.\",\"condition\":\"result == tuple(item for item in self.restacked if item.outcome not in (RestackOutcome.PUSHED, RestackOutcome.UP_TO_DATE))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MaintenanceReport.fast_forward_was_refused\",\"purpose\":\"Tells whether the fork's base branch was left behind upstream because updating it would not have been a fast-forward.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true only when a fast-forward was attempted and was refused as not a fast-forward.\",\"condition\":\"result == (self.fast_forward is not None and self.fast_forward.outcome is FastForwardOutcome.REFUSED_NOT_FAST_FORWARD)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MaintenanceReport.exit_code\",\"purpose\":\"Determines the process exit status of a maintenance pass from whether the base fast-forward and each branch restack succeeded.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is NOT_FAST_FORWARD exactly when the base fast-forward was refused, which takes priority over any branch problem.\",\"condition\":\"(result is StackExitCode.NOT_FAST_FORWARD) == (self.fast_forward is not None and self.fast_forward.outcome is FastForwardOutcome.REFUSED_NOT_FAST_FORWARD)\"},{\"text\":\"The status is SUCCESS exactly when the fast-forward was not refused and every restacked branch was pushed or already up to date.\",\"condition\":\"(result is StackExitCode.SUCCESS) == (not self.fast_forward_was_refused and all(item.outcome in (RestackOutcome.PUSHED, RestackOutcome.UP_TO_DATE) for item in self.restacked))\"},{\"text\":\"When the fast-forward was not refused but some branch was left unpublished, the status is MOVE_REFUSED if any branch move was refused and BRANCH_NEEDS_ATTENTION otherwise.\",\"condition\":\"self.fast_forward_was_refused or not self.branches_left_unpublished or result is (StackExitCode.MOVE_REFUSED if any(item.outcome is RestackOutcome.REFUSED for item in self.restacked) else StackExitCode.BRANCH_NEEDS_ATTENTION)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MaintenanceReport.print_summary\",\"purpose\":\"Prints a human-readable, line-by-line summary of everything a maintenance pass did.\",\"needs\":[],\"outcomes\":[{\"text\":\"The fast-forward, restack, promotion, upstream synchronization, skipped pull request and missing branch lines are printed in that order.\",\"condition\":\"\"},{\"text\":\"The pending retargets, landed branches, closed pull requests, closing follow-ups and promotable branches are not printed by this summary.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]},{\"function\":\"MaintenanceReport.print_fast_forward\",\"purpose\":\"Prints what happened when the pass tried to fast-forward the fork's base branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"If a fast-forward was attempted, a tab-separated line with the fork reference, outcome and commit is logged, and otherwise nothing is printed.\",\"condition\":\"\"},{\"text\":\"If the fast-forward report carries an explanation, it is also logged as an error.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]},{\"function\":\"MaintenanceReport.print_restack\",\"purpose\":\"Prints the restack result of each branch with the most relevant detail about it.\",\"needs\":[],\"outcomes\":[{\"text\":\"One tab-separated line with the branch, outcome and detail is logged for each restack outcome, in order.\",\"condition\":\"\"},{\"text\":\"The detail is the first non-empty of the conflicting paths, the refusals, the pushed commit and the explanation, or else empty.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]},{\"function\":\"MaintenanceReport.print_promotions\",\"purpose\":\"Prints the upstream pull request links built during the pass and the spent link labels that were removed.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each promotion is logged with its branch, pull request number and URL, followed by an error line if its prefilled description was truncated.\",\"condition\":\"\"},{\"text\":\"After the promotions, one link-label-cleared line is logged for each branch whose label was removed.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]},{\"function\":\"MaintenanceReport.print_upstream_pull_request_synchronization_changes\",\"purpose\":\"Prints the in-review label and upstream link updates written to pull requests during the pass.\",\"needs\":[],\"outcomes\":[{\"text\":\"One tab-separated line with the branch, pull request number and action is logged for each synchronization change, in order.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]},{\"function\":\"MaintenanceReport.print_skipped\",\"purpose\":\"Prints the pull requests the pass left alone, with the reason and the repository where each head branch lives.\",\"needs\":[],\"outcomes\":[{\"text\":\"One tab-separated line with the head, pull request number, reason and head repository (empty if unknown) is logged for each skipped pull request.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]},{\"function\":\"MaintenanceReport.print_missing_on_fork\",\"purpose\":\"Warns about branches that the board names but the fork does not have, whose state may therefore be stale.\",\"needs\":[],\"outcomes\":[{\"text\":\"One warning is logged for each missing branch recorded in the fork refresh, and nothing is printed when there are none.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "MaintenanceReport.of_pass",
+     "purpose": "Builds a single report of a maintenance pass from what was done and from what the stack still leaves to do, such as base retargets, landed branches and branches ready for promotion.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The outcomes passed in are recorded in the report, with each sequence stored as a tuple.",
+       "condition": "result.fast_forward == fast_forward_report and result.restacked == tuple(restacked) and result.promoted == tuple(promoted) and result.promotion_labels_cleared == tuple(promotion_labels_cleared) and result.upstream_pull_request_synchronization_changes == tuple(upstream_pull_request_synchronization_changes) and result.closed_as_landed == tuple(closed_as_landed) and result.closing_follow_ups == tuple(closing_follow_ups)"
+      },
+      {
+       "text": "The pending retargets, promotable branch names, skipped pull requests and fork refresh are read from the stack.",
+       "condition": "result.reparents == tuple(stack.reparents()) and result.promotable == tuple(branch.name for branch in stack.promotion_order()) and result.skipped == tuple(stack.skipped_pull_requests()) and result.fork_refresh == stack.fork_refresh"
+      },
+      {
+       "text": "The landed list names the stack's landed branches, leaving out those whose pull request was closed as landed in this pass.",
+       "condition": "result.landed == tuple(branch.name for branch in stack.landed_branches() if branch.name not in {closed.branch for closed in closed_as_landed})"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MaintenanceReport.as_json",
+     "purpose": "Serializes a maintenance pass report, together with its exit status, into an indented machine-readable JSON document.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The document gives the exit status both by its caller-facing name and as the numeric process exit code.",
+       "condition": "json.loads(result)['status'] == self.exit_code.name_for_a_caller and json.loads(result)['exit_code'] == int(self.exit_code)"
+      },
+      {
+       "text": "The document's top-level keys are the status, the exit code and every field of the report.",
+       "condition": "set(json.loads(result)) == {'status', 'exit_code'} | set(asdict(self))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MaintenanceReport.branches_left_unpublished",
+     "purpose": "Lists the restack results for branches that failed to end up pushed or already up to date, so they can be followed up.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds, in their original order, exactly the restack outcomes that are neither pushed nor up to date.",
+       "condition": "result == tuple(item for item in self.restacked if item.outcome not in (RestackOutcome.PUSHED, RestackOutcome.UP_TO_DATE))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MaintenanceReport.fast_forward_was_refused",
+     "purpose": "Tells whether the fork's base branch was left behind upstream because updating it would not have been a fast-forward.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true only when a fast-forward was attempted and was refused as not a fast-forward.",
+       "condition": "result == (self.fast_forward is not None and self.fast_forward.outcome is FastForwardOutcome.REFUSED_NOT_FAST_FORWARD)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MaintenanceReport.exit_code",
+     "purpose": "Determines the process exit status of a maintenance pass from whether the base fast-forward and each branch restack succeeded.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is NOT_FAST_FORWARD exactly when the base fast-forward was refused, which takes priority over any branch problem.",
+       "condition": "(result is StackExitCode.NOT_FAST_FORWARD) == (self.fast_forward is not None and self.fast_forward.outcome is FastForwardOutcome.REFUSED_NOT_FAST_FORWARD)"
+      },
+      {
+       "text": "The status is SUCCESS exactly when the fast-forward was not refused and every restacked branch was pushed or already up to date.",
+       "condition": "(result is StackExitCode.SUCCESS) == (not self.fast_forward_was_refused and all(item.outcome in (RestackOutcome.PUSHED, RestackOutcome.UP_TO_DATE) for item in self.restacked))"
+      },
+      {
+       "text": "When the fast-forward was not refused but some branch was left unpublished, the status is MOVE_REFUSED if any branch move was refused and BRANCH_NEEDS_ATTENTION otherwise.",
+       "condition": "self.fast_forward_was_refused or not self.branches_left_unpublished or result is (StackExitCode.MOVE_REFUSED if any(item.outcome is RestackOutcome.REFUSED for item in self.restacked) else StackExitCode.BRANCH_NEEDS_ATTENTION)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MaintenanceReport.print_summary",
+     "purpose": "Prints a human-readable, line-by-line summary of everything a maintenance pass did.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The fast-forward, restack, promotion, upstream synchronization, skipped pull request and missing branch lines are printed in that order.",
+       "condition": ""
+      },
+      {
+       "text": "The pending retargets, landed branches, closed pull requests, closing follow-ups and promotable branches are not printed by this summary.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "MaintenanceReport.print_fast_forward",
+     "purpose": "Prints what happened when the pass tried to fast-forward the fork's base branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "If a fast-forward was attempted, a tab-separated line with the fork reference, outcome and commit is logged, and otherwise nothing is printed.",
+       "condition": ""
+      },
+      {
+       "text": "If the fast-forward report carries an explanation, it is also logged as an error.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "MaintenanceReport.print_restack",
+     "purpose": "Prints the restack result of each branch with the most relevant detail about it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "One tab-separated line with the branch, outcome and detail is logged for each restack outcome, in order.",
+       "condition": ""
+      },
+      {
+       "text": "The detail is the first non-empty of the conflicting paths, the refusals, the pushed commit and the explanation, or else empty.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "MaintenanceReport.print_promotions",
+     "purpose": "Prints the upstream pull request links built during the pass and the spent link labels that were removed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each promotion is logged with its branch, pull request number and URL, followed by an error line if its prefilled description was truncated.",
+       "condition": ""
+      },
+      {
+       "text": "After the promotions, one link-label-cleared line is logged for each branch whose label was removed.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "MaintenanceReport.print_upstream_pull_request_synchronization_changes",
+     "purpose": "Prints the in-review label and upstream link updates written to pull requests during the pass.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "One tab-separated line with the branch, pull request number and action is logged for each synchronization change, in order.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "MaintenanceReport.print_skipped",
+     "purpose": "Prints the pull requests the pass left alone, with the reason and the repository where each head branch lives.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "One tab-separated line with the head, pull request number, reason and head repository (empty if unknown) is logged for each skipped pull request.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "MaintenanceReport.print_missing_on_fork",
+     "purpose": "Warns about branches that the board names but the fork does not have, whose state may therefore be stale.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "One warning is logged for each missing branch recorded in the fork refresh, and nothing is printed when there are none.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "MaintenanceReport.of_pass",
+      "purpose": "Builds a single report of a maintenance pass from what was done and from what the stack still leaves to do, such as base retargets, landed branches and branches ready for promotion.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The outcomes passed in are recorded in the report, with each sequence stored as a tuple.",
+        "condition": "result.fast_forward == fast_forward_report and result.restacked == tuple(restacked) and result.promoted == tuple(promoted) and result.promotion_labels_cleared == tuple(promotion_labels_cleared) and result.upstream_pull_request_synchronization_changes == tuple(upstream_pull_request_synchronization_changes) and result.closed_as_landed == tuple(closed_as_landed) and result.closing_follow_ups == tuple(closing_follow_ups)"
+       },
+       {
+        "text": "The pending retargets, promotable branch names, skipped pull requests and fork refresh are read from the stack.",
+        "condition": "result.reparents == tuple(stack.reparents()) and result.promotable == tuple(branch.name for branch in stack.promotion_order()) and result.skipped == tuple(stack.skipped_pull_requests()) and result.fork_refresh == stack.fork_refresh"
+       },
+       {
+        "text": "The landed list names the stack's landed branches, leaving out those whose pull request was closed as landed in this pass.",
+        "condition": "result.landed == tuple(branch.name for branch in stack.landed_branches() if branch.name not in {closed.branch for closed in closed_as_landed})"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MaintenanceReport.as_json",
+      "purpose": "Serializes a maintenance pass report, together with its exit status, into an indented machine-readable JSON document.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The document gives the exit status both by its caller-facing name and as the numeric process exit code.",
+        "condition": "json.loads(result)['status'] == self.exit_code.name_for_a_caller and json.loads(result)['exit_code'] == int(self.exit_code)"
+       },
+       {
+        "text": "The document's top-level keys are the status, the exit code and every field of the report.",
+        "condition": "set(json.loads(result)) == {'status', 'exit_code'} | set(asdict(self))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MaintenanceReport.branches_left_unpublished",
+      "purpose": "Lists the restack results for branches that failed to end up pushed or already up to date, so they can be followed up.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds, in their original order, exactly the restack outcomes that are neither pushed nor up to date.",
+        "condition": "result == tuple(item for item in self.restacked if item.outcome not in (RestackOutcome.PUSHED, RestackOutcome.UP_TO_DATE))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MaintenanceReport.fast_forward_was_refused",
+      "purpose": "Tells whether the fork's base branch was left behind upstream because updating it would not have been a fast-forward.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true only when a fast-forward was attempted and was refused as not a fast-forward.",
+        "condition": "result == (self.fast_forward is not None and self.fast_forward.outcome is FastForwardOutcome.REFUSED_NOT_FAST_FORWARD)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MaintenanceReport.exit_code",
+      "purpose": "Determines the process exit status of a maintenance pass from whether the base fast-forward and each branch restack succeeded.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is NOT_FAST_FORWARD exactly when the base fast-forward was refused, which takes priority over any branch problem.",
+        "condition": "(result is StackExitCode.NOT_FAST_FORWARD) == (self.fast_forward is not None and self.fast_forward.outcome is FastForwardOutcome.REFUSED_NOT_FAST_FORWARD)"
+       },
+       {
+        "text": "The status is SUCCESS exactly when the fast-forward was not refused and every restacked branch was pushed or already up to date.",
+        "condition": "(result is StackExitCode.SUCCESS) == (not self.fast_forward_was_refused and all(item.outcome in (RestackOutcome.PUSHED, RestackOutcome.UP_TO_DATE) for item in self.restacked))"
+       },
+       {
+        "text": "When the fast-forward was not refused but some branch was left unpublished, the status is MOVE_REFUSED if any branch move was refused and BRANCH_NEEDS_ATTENTION otherwise.",
+        "condition": "self.fast_forward_was_refused or not self.branches_left_unpublished or result is (StackExitCode.MOVE_REFUSED if any(item.outcome is RestackOutcome.REFUSED for item in self.restacked) else StackExitCode.BRANCH_NEEDS_ATTENTION)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MaintenanceReport.print_summary",
+      "purpose": "Prints a human-readable, line-by-line summary of everything a maintenance pass did.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The fast-forward, restack, promotion, upstream synchronization, skipped pull request and missing branch lines are printed in that order.",
+        "condition": ""
+       },
+       {
+        "text": "The pending retargets, landed branches, closed pull requests, closing follow-ups and promotable branches are not printed by this summary.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "MaintenanceReport.print_fast_forward",
+      "purpose": "Prints what happened when the pass tried to fast-forward the fork's base branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "If a fast-forward was attempted, a tab-separated line with the fork reference, outcome and commit is logged, and otherwise nothing is printed.",
+        "condition": ""
+       },
+       {
+        "text": "If the fast-forward report carries an explanation, it is also logged as an error.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "MaintenanceReport.print_restack",
+      "purpose": "Prints the restack result of each branch with the most relevant detail about it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "One tab-separated line with the branch, outcome and detail is logged for each restack outcome, in order.",
+        "condition": ""
+       },
+       {
+        "text": "The detail is the first non-empty of the conflicting paths, the refusals, the pushed commit and the explanation, or else empty.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "MaintenanceReport.print_promotions",
+      "purpose": "Prints the upstream pull request links built during the pass and the spent link labels that were removed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each promotion is logged with its branch, pull request number and URL, followed by an error line if its prefilled description was truncated.",
+        "condition": ""
+       },
+       {
+        "text": "After the promotions, one link-label-cleared line is logged for each branch whose label was removed.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "MaintenanceReport.print_upstream_pull_request_synchronization_changes",
+      "purpose": "Prints the in-review label and upstream link updates written to pull requests during the pass.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "One tab-separated line with the branch, pull request number and action is logged for each synchronization change, in order.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "MaintenanceReport.print_skipped",
+      "purpose": "Prints the pull requests the pass left alone, with the reason and the repository where each head branch lives.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "One tab-separated line with the head, pull request number, reason and head repository (empty if unknown) is logged for each skipped pull request.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "MaintenanceReport.print_missing_on_fork",
+      "purpose": "Warns about branches that the board names but the fork does not have, whose state may therefore be stale.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "One warning is logged for each missing branch recorded in the fork refresh, and nothing is printed when there are none.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 23.5
+}

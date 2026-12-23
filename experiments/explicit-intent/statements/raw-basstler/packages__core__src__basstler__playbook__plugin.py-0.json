@@ -1,0 +1,722 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 40290,
+  "duration_api_ms": 40250,
+  "total_cost_usd": 0.0939511,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5856,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7024,
+   "output_tokens_details": {
+    "thinking_tokens": 3108
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5856,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7024,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5856,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5856
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"HookCommand.command_line\",\"purpose\":\"Gives the command string a plugin hook registration should run, with the plugin's root left as a placeholder for Claude Code to fill in.\",\"needs\":[],\"outcomes\":[{\"text\":\"The command refers to the plugin's root through the placeholder, not a concrete path.\",\"condition\":\"self.plugin_root_placeholder in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HookCommand.plugin_root_placeholder\",\"purpose\":\"Gives the ${...} variable text that Claude Code replaces with the plugin's root directory in a hook command.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the plugin-root variable of Claude Code wrapped in ${ and }.\",\"condition\":\"result == '${' + format(ClaudeCodeVariable.PLUGIN_ROOT) + '}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PluginScriptCommand.command_line\",\"purpose\":\"Builds the hook command that runs one of the plugin's own scripts with no arguments.\",\"needs\":[],\"outcomes\":[{\"text\":\"The command is the plugin-root placeholder, a slash and the script's path with forward slashes, with nothing after it.\",\"condition\":\"result == self.plugin_root_placeholder + '/' + self.script.as_posix()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PackageModuleCommand.hook_flag\",\"purpose\":\"Gives the command-line flag that tells the plugin's entry point to run a module as a hook, which silently succeeds outside a git work tree.\",\"needs\":[],\"outcomes\":[{\"text\":\"The flag is --hook.\",\"condition\":\"result == '--hook'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PackageModuleCommand.command_line\",\"purpose\":\"Builds the hook command that runs a module of the basstler package as a hook through the plugin's entry-point script.\",\"needs\":[{\"text\":\"The module has an import spec, from which its name is read.\",\"condition\":\"self.module.__spec__ is not None\"}],\"outcomes\":[{\"text\":\"The command starts by invoking the plugin's entry-point script under the plugin-root placeholder.\",\"condition\":\"result.startswith(self.plugin_root_placeholder + '/' + PluginLocation.ENTRY_POINT_SCRIPT.as_posix() + ' ')\"},{\"text\":\"The command ends with the hook flag and the module's dotted name, without the leading package directory prefix.\",\"condition\":\"result.endswith(' ' + self.hook_flag + ' ' + self.module.__spec__.name.removeprefix(PackageLocation.DIRECTORY.name + '.'))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HookDefinition.event\",\"purpose\":\"Tells which Claude Code event a plugin hook runs on; each kind of hook defines its own.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the one HookEvent that this kind of hook is registered under.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HookDefinition.matcher_group\",\"purpose\":\"Turns a hook into its entry for the plugin's hook registrations, running for every tool and call.\",\"needs\":[],\"outcomes\":[{\"text\":\"The entry holds exactly one handler, which runs the hook's command line.\",\"condition\":\"len(result.hooks) == 1 and result.hooks[0].command == self.command.command_line\"},{\"text\":\"The entry has no tool matcher and its handler has no call condition.\",\"condition\":\"result.matcher is None and result.hooks[0].condition is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SessionStartHook.event\",\"purpose\":\"Says that this hook runs when a Claude Code session starts or resumes.\",\"needs\":[],\"outcomes\":[{\"text\":\"The event is SessionStart.\",\"condition\":\"result == HookEvent.SESSION_START\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StopHook.event\",\"purpose\":\"Says that this hook runs when a Claude Code turn ends.\",\"needs\":[],\"outcomes\":[{\"text\":\"The event is Stop.\",\"condition\":\"result == HookEvent.STOP\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PreToolUseHook.event\",\"purpose\":\"Says that this hook runs before a tool call, where it may allow, ask about or deny it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The event is PreToolUse.\",\"condition\":\"result == HookEvent.PRE_TOOL_USE\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PreToolUseHook.matcher_group\",\"purpose\":\"Turns a pre-tool-use hook into its registration entry, limited to the tool names and calls the hook selects.\",\"needs\":[],\"outcomes\":[{\"text\":\"The entry holds exactly one handler, which runs the hook's command line.\",\"condition\":\"len(result.hooks) == 1 and result.hooks[0].command == self.command.command_line\"},{\"text\":\"The entry's matcher is the hook's matcher, and the handler's condition is the hook's permission rule.\",\"condition\":\"result.matcher == self.matcher and result.hooks[0].condition == self.condition\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HookRegistrations.to_json\",\"purpose\":\"Converts the plugin's hook registrations to the JSON-ready dictionary Claude Code reads, leaving out unset settings.\",\"needs\":[],\"outcomes\":[{\"text\":\"Under \\\"hooks\\\" there is one key for each event that has registrations, spelled as the event's name.\",\"condition\":\"set(result['hooks']) == {event.value for event in self.hooks}\"},{\"text\":\"No matcher group or handler carries a key whose value is null.\",\"condition\":\"all(value is not None for groups in result['hooks'].values() for group in groups for entry in [group, *group['hooks']] for value in entry.values())\"},{\"text\":\"Handlers are written with the file's key names, \\\"type\\\" and \\\"if\\\", not the Python field names.\",\"condition\":\"all('type' in handler and 'handler_kind' not in handler and 'condition' not in handler for groups in result['hooks'].values() for group in groups for handler in group['hooks'])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HookRegistrationsFile.path\",\"purpose\":\"Gives where the plugin's hook registrations file is located on disk.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the hook registrations location inside this plugin's root.\",\"condition\":\"result == self.plugin_root.path_of(PluginLocation.HOOK_REGISTRATIONS)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HookRegistrationsFile.text\",\"purpose\":\"Renders the exact content the plugin's hook registrations JSON file must hold, without writing it.\",\"needs\":[],\"outcomes\":[{\"text\":\"Parsing the text as JSON gives back the registrations in their JSON form.\",\"condition\":\"json.loads(result) == self.registrations.to_json()\"},{\"text\":\"The JSON is indented by two spaces and ends with a newline.\",\"condition\":\"result == json.dumps(json.loads(result), indent=2) + '\\\\n'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PluginFiles.from_playbook\",\"purpose\":\"Collects from a playbook the skills and hooks a plugin must ship, to work out that plugin's files.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is for the given plugin root.\",\"condition\":\"isinstance(result, cls) and result.plugin_root == plugin_root\"},{\"text\":\"Its skills and hooks are the playbook's Skill and HookDefinition components.\",\"condition\":\"result.skills == playbook.components_of(Skill) and result.hooks == playbook.components_of(HookDefinition)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PluginFiles.hook_registrations\",\"purpose\":\"Builds the plugin's complete hook registrations from all its hooks, grouped by the event they run on.\",\"needs\":[],\"outcomes\":[{\"text\":\"Only events that have at least one hook are listed.\",\"condition\":\"set(result.hooks) == {hook.event for hook in self.hooks}\"},{\"text\":\"The events are listed in the order HookEvent declares them.\",\"condition\":\"list(result.hooks) == sorted(result.hooks, key=list(HookEvent).index)\"},{\"text\":\"Every hook contributes its matcher group under its event, keeping the hooks' order within each event.\",\"condition\":\"sum(result.hooks.values(), ()) == tuple(hook.matcher_group for hook in sorted(self.hooks, key=lambda item: list(HookEvent).index(item.event)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PluginFiles.generated_files\",\"purpose\":\"Lists the files that are generated for the plugin: its hook registrations and the instructions of each skill it already ships.\",\"needs\":[],\"outcomes\":[{\"text\":\"The first file is the hook registrations file for this plugin's hooks.\",\"condition\":\"result[0] == HookRegistrationsFile(self.plugin_root, self.hook_registrations)\"},{\"text\":\"The rest are the skill instructions of the declared skills in order, leaving out skills whose directory has no instructions file.\",\"condition\":\"result[1:] == tuple(SkillInstructions(root, skill) for root, skills, missing in [(self.plugin_root, self.skills, self.missing_skills)] for skill in skills if skill not in missing)\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"PluginFiles.stale_files\",\"purpose\":\"Finds which of the plugin's generated files are out of date on disk and need regenerating.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is exactly the generated files that do not currently hold their expected text, in generation order.\",\"condition\":\"result == tuple(file for file in self.generated_files if not file.is_current())\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"PluginFiles.shipped_skill_names\",\"purpose\":\"Iterates over the names of the skills actually present on disk in the plugin, meaning skill directories that contain an instructions file.\",\"needs\":[{\"text\":\"The plugin's skills directory exists when the result is iterated.\",\"condition\":\"self.plugin_root.path_of(PluginSkillLocation.SKILLS).is_dir()\"}],\"outcomes\":[{\"text\":\"Iterating yields, in sorted order, the name of each directory under the plugin's skills directory that holds a skill instructions file, whether or not the skill is declared.\",\"condition\":\"\"}],\"raises\":[\"FileNotFoundError: when the result is iterated and the plugin's skills directory does not exist\"],\"effects\":[\"reads files\"]},{\"function\":\"PluginFiles.undeclared_skill_names\",\"purpose\":\"Finds skills that the plugin ships on disk but that no Skill in the playbook declares.\",\"needs\":[{\"text\":\"The plugin's skills directory exists.\",\"condition\":\"self.plugin_root.path_of(PluginSkillLocation.SKILLS).is_dir()\"}],\"outcomes\":[{\"text\":\"The result is every shipped skill name except those of the declared skills.\",\"condition\":\"set(result) == set(self.shipped_skill_names()) - {skill.skill_name for skill in self.skills}\"},{\"text\":\"The names are in sorted order.\",\"condition\":\"list(result) == sorted(result)\"}],\"raises\":[\"FileNotFoundError: when the plugin's skills directory does not exist\"],\"effects\":[\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "HookCommand.command_line",
+     "purpose": "Gives the command string a plugin hook registration should run, with the plugin's root left as a placeholder for Claude Code to fill in.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The command refers to the plugin's root through the placeholder, not a concrete path.",
+       "condition": "self.plugin_root_placeholder in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HookCommand.plugin_root_placeholder",
+     "purpose": "Gives the ${...} variable text that Claude Code replaces with the plugin's root directory in a hook command.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the plugin-root variable of Claude Code wrapped in ${ and }.",
+       "condition": "result == '${' + format(ClaudeCodeVariable.PLUGIN_ROOT) + '}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PluginScriptCommand.command_line",
+     "purpose": "Builds the hook command that runs one of the plugin's own scripts with no arguments.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The command is the plugin-root placeholder, a slash and the script's path with forward slashes, with nothing after it.",
+       "condition": "result == self.plugin_root_placeholder + '/' + self.script.as_posix()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PackageModuleCommand.hook_flag",
+     "purpose": "Gives the command-line flag that tells the plugin's entry point to run a module as a hook, which silently succeeds outside a git work tree.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The flag is --hook.",
+       "condition": "result == '--hook'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PackageModuleCommand.command_line",
+     "purpose": "Builds the hook command that runs a module of the basstler package as a hook through the plugin's entry-point script.",
+     "needs": [
+      {
+       "text": "The module has an import spec, from which its name is read.",
+       "condition": "self.module.__spec__ is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The command starts by invoking the plugin's entry-point script under the plugin-root placeholder.",
+       "condition": "result.startswith(self.plugin_root_placeholder + '/' + PluginLocation.ENTRY_POINT_SCRIPT.as_posix() + ' ')"
+      },
+      {
+       "text": "The command ends with the hook flag and the module's dotted name, without the leading package directory prefix.",
+       "condition": "result.endswith(' ' + self.hook_flag + ' ' + self.module.__spec__.name.removeprefix(PackageLocation.DIRECTORY.name + '.'))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HookDefinition.event",
+     "purpose": "Tells which Claude Code event a plugin hook runs on; each kind of hook defines its own.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the one HookEvent that this kind of hook is registered under.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HookDefinition.matcher_group",
+     "purpose": "Turns a hook into its entry for the plugin's hook registrations, running for every tool and call.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The entry holds exactly one handler, which runs the hook's command line.",
+       "condition": "len(result.hooks) == 1 and result.hooks[0].command == self.command.command_line"
+      },
+      {
+       "text": "The entry has no tool matcher and its handler has no call condition.",
+       "condition": "result.matcher is None and result.hooks[0].condition is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SessionStartHook.event",
+     "purpose": "Says that this hook runs when a Claude Code session starts or resumes.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The event is SessionStart.",
+       "condition": "result == HookEvent.SESSION_START"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StopHook.event",
+     "purpose": "Says that this hook runs when a Claude Code turn ends.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The event is Stop.",
+       "condition": "result == HookEvent.STOP"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PreToolUseHook.event",
+     "purpose": "Says that this hook runs before a tool call, where it may allow, ask about or deny it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The event is PreToolUse.",
+       "condition": "result == HookEvent.PRE_TOOL_USE"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PreToolUseHook.matcher_group",
+     "purpose": "Turns a pre-tool-use hook into its registration entry, limited to the tool names and calls the hook selects.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The entry holds exactly one handler, which runs the hook's command line.",
+       "condition": "len(result.hooks) == 1 and result.hooks[0].command == self.command.command_line"
+      },
+      {
+       "text": "The entry's matcher is the hook's matcher, and the handler's condition is the hook's permission rule.",
+       "condition": "result.matcher == self.matcher and result.hooks[0].condition == self.condition"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HookRegistrations.to_json",
+     "purpose": "Converts the plugin's hook registrations to the JSON-ready dictionary Claude Code reads, leaving out unset settings.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Under \"hooks\" there is one key for each event that has registrations, spelled as the event's name.",
+       "condition": "set(result['hooks']) == {event.value for event in self.hooks}"
+      },
+      {
+       "text": "No matcher group or handler carries a key whose value is null.",
+       "condition": "all(value is not None for groups in result['hooks'].values() for group in groups for entry in [group, *group['hooks']] for value in entry.values())"
+      },
+      {
+       "text": "Handlers are written with the file's key names, \"type\" and \"if\", not the Python field names.",
+       "condition": "all('type' in handler and 'handler_kind' not in handler and 'condition' not in handler for groups in result['hooks'].values() for group in groups for handler in group['hooks'])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HookRegistrationsFile.path",
+     "purpose": "Gives where the plugin's hook registrations file is located on disk.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the hook registrations location inside this plugin's root.",
+       "condition": "result == self.plugin_root.path_of(PluginLocation.HOOK_REGISTRATIONS)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HookRegistrationsFile.text",
+     "purpose": "Renders the exact content the plugin's hook registrations JSON file must hold, without writing it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Parsing the text as JSON gives back the registrations in their JSON form.",
+       "condition": "json.loads(result) == self.registrations.to_json()"
+      },
+      {
+       "text": "The JSON is indented by two spaces and ends with a newline.",
+       "condition": "result == json.dumps(json.loads(result), indent=2) + '\\n'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PluginFiles.from_playbook",
+     "purpose": "Collects from a playbook the skills and hooks a plugin must ship, to work out that plugin's files.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is for the given plugin root.",
+       "condition": "isinstance(result, cls) and result.plugin_root == plugin_root"
+      },
+      {
+       "text": "Its skills and hooks are the playbook's Skill and HookDefinition components.",
+       "condition": "result.skills == playbook.components_of(Skill) and result.hooks == playbook.components_of(HookDefinition)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PluginFiles.hook_registrations",
+     "purpose": "Builds the plugin's complete hook registrations from all its hooks, grouped by the event they run on.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Only events that have at least one hook are listed.",
+       "condition": "set(result.hooks) == {hook.event for hook in self.hooks}"
+      },
+      {
+       "text": "The events are listed in the order HookEvent declares them.",
+       "condition": "list(result.hooks) == sorted(result.hooks, key=list(HookEvent).index)"
+      },
+      {
+       "text": "Every hook contributes its matcher group under its event, keeping the hooks' order within each event.",
+       "condition": "sum(result.hooks.values(), ()) == tuple(hook.matcher_group for hook in sorted(self.hooks, key=lambda item: list(HookEvent).index(item.event)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PluginFiles.generated_files",
+     "purpose": "Lists the files that are generated for the plugin: its hook registrations and the instructions of each skill it already ships.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The first file is the hook registrations file for this plugin's hooks.",
+       "condition": "result[0] == HookRegistrationsFile(self.plugin_root, self.hook_registrations)"
+      },
+      {
+       "text": "The rest are the skill instructions of the declared skills in order, leaving out skills whose directory has no instructions file.",
+       "condition": "result[1:] == tuple(SkillInstructions(root, skill) for root, skills, missing in [(self.plugin_root, self.skills, self.missing_skills)] for skill in skills if skill not in missing)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PluginFiles.stale_files",
+     "purpose": "Finds which of the plugin's generated files are out of date on disk and need regenerating.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is exactly the generated files that do not currently hold their expected text, in generation order.",
+       "condition": "result == tuple(file for file in self.generated_files if not file.is_current())"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PluginFiles.shipped_skill_names",
+     "purpose": "Iterates over the names of the skills actually present on disk in the plugin, meaning skill directories that contain an instructions file.",
+     "needs": [
+      {
+       "text": "The plugin's skills directory exists when the result is iterated.",
+       "condition": "self.plugin_root.path_of(PluginSkillLocation.SKILLS).is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Iterating yields, in sorted order, the name of each directory under the plugin's skills directory that holds a skill instructions file, whether or not the skill is declared.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the result is iterated and the plugin's skills directory does not exist"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PluginFiles.undeclared_skill_names",
+     "purpose": "Finds skills that the plugin ships on disk but that no Skill in the playbook declares.",
+     "needs": [
+      {
+       "text": "The plugin's skills directory exists.",
+       "condition": "self.plugin_root.path_of(PluginSkillLocation.SKILLS).is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is every shipped skill name except those of the declared skills.",
+       "condition": "set(result) == set(self.shipped_skill_names()) - {skill.skill_name for skill in self.skills}"
+      },
+      {
+       "text": "The names are in sorted order.",
+       "condition": "list(result) == sorted(result)"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the plugin's skills directory does not exist"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "HookCommand.command_line",
+      "purpose": "Gives the command string a plugin hook registration should run, with the plugin's root left as a placeholder for Claude Code to fill in.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The command refers to the plugin's root through the placeholder, not a concrete path.",
+        "condition": "self.plugin_root_placeholder in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HookCommand.plugin_root_placeholder",
+      "purpose": "Gives the ${...} variable text that Claude Code replaces with the plugin's root directory in a hook command.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the plugin-root variable of Claude Code wrapped in ${ and }.",
+        "condition": "result == '${' + format(ClaudeCodeVariable.PLUGIN_ROOT) + '}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PluginScriptCommand.command_line",
+      "purpose": "Builds the hook command that runs one of the plugin's own scripts with no arguments.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The command is the plugin-root placeholder, a slash and the script's path with forward slashes, with nothing after it.",
+        "condition": "result == self.plugin_root_placeholder + '/' + self.script.as_posix()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PackageModuleCommand.hook_flag",
+      "purpose": "Gives the command-line flag that tells the plugin's entry point to run a module as a hook, which silently succeeds outside a git work tree.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The flag is --hook.",
+        "condition": "result == '--hook'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PackageModuleCommand.command_line",
+      "purpose": "Builds the hook command that runs a module of the basstler package as a hook through the plugin's entry-point script.",
+      "needs": [
+       {
+        "text": "The module has an import spec, from which its name is read.",
+        "condition": "self.module.__spec__ is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The command starts by invoking the plugin's entry-point script under the plugin-root placeholder.",
+        "condition": "result.startswith(self.plugin_root_placeholder + '/' + PluginLocation.ENTRY_POINT_SCRIPT.as_posix() + ' ')"
+       },
+       {
+        "text": "The command ends with the hook flag and the module's dotted name, without the leading package directory prefix.",
+        "condition": "result.endswith(' ' + self.hook_flag + ' ' + self.module.__spec__.name.removeprefix(PackageLocation.DIRECTORY.name + '.'))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HookDefinition.event",
+      "purpose": "Tells which Claude Code event a plugin hook runs on; each kind of hook defines its own.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the one HookEvent that this kind of hook is registered under.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HookDefinition.matcher_group",
+      "purpose": "Turns a hook into its entry for the plugin's hook registrations, running for every tool and call.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The entry holds exactly one handler, which runs the hook's command line.",
+        "condition": "len(result.hooks) == 1 and result.hooks[0].command == self.command.command_line"
+       },
+       {
+        "text": "The entry has no tool matcher and its handler has no call condition.",
+        "condition": "result.matcher is None and result.hooks[0].condition is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SessionStartHook.event",
+      "purpose": "Says that this hook runs when a Claude Code session starts or resumes.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The event is SessionStart.",
+        "condition": "result == HookEvent.SESSION_START"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StopHook.event",
+      "purpose": "Says that this hook runs when a Claude Code turn ends.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The event is Stop.",
+        "condition": "result == HookEvent.STOP"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PreToolUseHook.event",
+      "purpose": "Says that this hook runs before a tool call, where it may allow, ask about or deny it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The event is PreToolUse.",
+        "condition": "result == HookEvent.PRE_TOOL_USE"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PreToolUseHook.matcher_group",
+      "purpose": "Turns a pre-tool-use hook into its registration entry, limited to the tool names and calls the hook selects.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The entry holds exactly one handler, which runs the hook's command line.",
+        "condition": "len(result.hooks) == 1 and result.hooks[0].command == self.command.command_line"
+       },
+       {
+        "text": "The entry's matcher is the hook's matcher, and the handler's condition is the hook's permission rule.",
+        "condition": "result.matcher == self.matcher and result.hooks[0].condition == self.condition"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HookRegistrations.to_json",
+      "purpose": "Converts the plugin's hook registrations to the JSON-ready dictionary Claude Code reads, leaving out unset settings.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Under \"hooks\" there is one key for each event that has registrations, spelled as the event's name.",
+        "condition": "set(result['hooks']) == {event.value for event in self.hooks}"
+       },
+       {
+        "text": "No matcher group or handler carries a key whose value is null.",
+        "condition": "all(value is not None for groups in result['hooks'].values() for group in groups for entry in [group, *group['hooks']] for value in entry.values())"
+       },
+       {
+        "text": "Handlers are written with the file's key names, \"type\" and \"if\", not the Python field names.",
+        "condition": "all('type' in handler and 'handler_kind' not in handler and 'condition' not in handler for groups in result['hooks'].values() for group in groups for handler in group['hooks'])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HookRegistrationsFile.path",
+      "purpose": "Gives where the plugin's hook registrations file is located on disk.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the hook registrations location inside this plugin's root.",
+        "condition": "result == self.plugin_root.path_of(PluginLocation.HOOK_REGISTRATIONS)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HookRegistrationsFile.text",
+      "purpose": "Renders the exact content the plugin's hook registrations JSON file must hold, without writing it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Parsing the text as JSON gives back the registrations in their JSON form.",
+        "condition": "json.loads(result) == self.registrations.to_json()"
+       },
+       {
+        "text": "The JSON is indented by two spaces and ends with a newline.",
+        "condition": "result == json.dumps(json.loads(result), indent=2) + '\\n'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PluginFiles.from_playbook",
+      "purpose": "Collects from a playbook the skills and hooks a plugin must ship, to work out that plugin's files.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is for the given plugin root.",
+        "condition": "isinstance(result, cls) and result.plugin_root == plugin_root"
+       },
+       {
+        "text": "Its skills and hooks are the playbook's Skill and HookDefinition components.",
+        "condition": "result.skills == playbook.components_of(Skill) and result.hooks == playbook.components_of(HookDefinition)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PluginFiles.hook_registrations",
+      "purpose": "Builds the plugin's complete hook registrations from all its hooks, grouped by the event they run on.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Only events that have at least one hook are listed.",
+        "condition": "set(result.hooks) == {hook.event for hook in self.hooks}"
+       },
+       {
+        "text": "The events are listed in the order HookEvent declares them.",
+        "condition": "list(result.hooks) == sorted(result.hooks, key=list(HookEvent).index)"
+       },
+       {
+        "text": "Every hook contributes its matcher group under its event, keeping the hooks' order within each event.",
+        "condition": "sum(result.hooks.values(), ()) == tuple(hook.matcher_group for hook in sorted(self.hooks, key=lambda item: list(HookEvent).index(item.event)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PluginFiles.generated_files",
+      "purpose": "Lists the files that are generated for the plugin: its hook registrations and the instructions of each skill it already ships.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The first file is the hook registrations file for this plugin's hooks.",
+        "condition": "result[0] == HookRegistrationsFile(self.plugin_root, self.hook_registrations)"
+       },
+       {
+        "text": "The rest are the skill instructions of the declared skills in order, leaving out skills whose directory has no instructions file.",
+        "condition": "result[1:] == tuple(SkillInstructions(root, skill) for root, skills, missing in [(self.plugin_root, self.skills, self.missing_skills)] for skill in skills if skill not in missing)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PluginFiles.stale_files",
+      "purpose": "Finds which of the plugin's generated files are out of date on disk and need regenerating.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is exactly the generated files that do not currently hold their expected text, in generation order.",
+        "condition": "result == tuple(file for file in self.generated_files if not file.is_current())"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PluginFiles.shipped_skill_names",
+      "purpose": "Iterates over the names of the skills actually present on disk in the plugin, meaning skill directories that contain an instructions file.",
+      "needs": [
+       {
+        "text": "The plugin's skills directory exists when the result is iterated.",
+        "condition": "self.plugin_root.path_of(PluginSkillLocation.SKILLS).is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Iterating yields, in sorted order, the name of each directory under the plugin's skills directory that holds a skill instructions file, whether or not the skill is declared.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the result is iterated and the plugin's skills directory does not exist"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PluginFiles.undeclared_skill_names",
+      "purpose": "Finds skills that the plugin ships on disk but that no Skill in the playbook declares.",
+      "needs": [
+       {
+        "text": "The plugin's skills directory exists.",
+        "condition": "self.plugin_root.path_of(PluginSkillLocation.SKILLS).is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is every shipped skill name except those of the declared skills.",
+        "condition": "set(result) == set(self.shipped_skill_names()) - {skill.skill_name for skill in self.skills}"
+       },
+       {
+        "text": "The names are in sorted order.",
+        "condition": "list(result) == sorted(result)"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the plugin's skills directory does not exist"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 40.8
+}

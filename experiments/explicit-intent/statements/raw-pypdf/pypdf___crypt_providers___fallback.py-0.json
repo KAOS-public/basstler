@@ -1,0 +1,412 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 18089,
+  "duration_api_ms": 18049,
+  "total_cost_usd": 0.056226,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6363,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 3077,
+   "output_tokens_details": {
+    "thinking_tokens": 1202
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6363,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3077,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 6363,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6363
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"CryptRC4.encrypt\",\"purpose\":\"Encrypts (or decrypts) bytes with the RC4 stream cipher in pure Python, using the key already set up in this object.\",\"needs\":[],\"outcomes\":[{\"text\":\"The output has exactly as many bytes as the input, with no padding, IV or header.\",\"condition\":\"isinstance(result, bytes) and len(result) == len(data)\"},{\"text\":\"The first output byte is the first input byte XORed with the first RC4 keystream byte derived from the stored key schedule, which is left unadvanced so every call starts the keystream afresh.\",\"condition\":\"not data or result[0] == data[0] ^ (lambda a: (lambda t: self.s[a] if t == 1 else a if t == a else self.s[t])((a + self.s[a]) % 256))(self.s[1])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CryptRC4.decrypt\",\"purpose\":\"Decrypts RC4-encrypted bytes in pure Python, using the key already set up in this object.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the same as applying this object's RC4 encryption to the input, because RC4 is symmetric.\",\"condition\":\"result == self.encrypt(data)\"},{\"text\":\"The output has exactly as many bytes as the input.\",\"condition\":\"len(result) == len(data)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CryptAES.encrypt\",\"purpose\":\"Placeholder for AES encryption when no cryptography library is available: it always fails with a missing-dependency error.\",\"needs\":[],\"outcomes\":[{\"text\":\"It never returns normally and encrypts nothing.\",\"condition\":\"False\"}],\"raises\":[\"DependencyError: always, because cryptography>=3.1 is required for AES\"],\"effects\":[]},{\"function\":\"CryptAES.decrypt\",\"purpose\":\"Placeholder for AES decryption when no cryptography library is available: it always fails with a missing-dependency error.\",\"needs\":[],\"outcomes\":[{\"text\":\"It never returns normally and decrypts nothing.\",\"condition\":\"False\"}],\"raises\":[\"DependencyError: always, because cryptography>=3.1 is required for AES\"],\"effects\":[]},{\"function\":\"rc4_encrypt\",\"purpose\":\"Encrypts bytes with a given key using the RC4 stream cipher in pure Python, in a single call.\",\"needs\":[{\"text\":\"The key is not empty (needed to build the RC4 key schedule).\",\"condition\":\"len(key) > 0\"}],\"outcomes\":[{\"text\":\"The result is the input encrypted by a freshly keyed RC4 cipher for this key.\",\"condition\":\"result == CryptRC4(key).encrypt(data)\"},{\"text\":\"RC4-decrypting the result with the same key gives back the input.\",\"condition\":\"rc4_decrypt(key, result) == data\"},{\"text\":\"The output has exactly as many bytes as the input.\",\"condition\":\"len(result) == len(data)\"}],\"raises\":[\"ZeroDivisionError: when the key is empty\"],\"effects\":[]},{\"function\":\"rc4_decrypt\",\"purpose\":\"Decrypts RC4-encrypted bytes with a given key in pure Python, in a single call.\",\"needs\":[{\"text\":\"The key is not empty (needed to build the RC4 key schedule).\",\"condition\":\"len(key) > 0\"}],\"outcomes\":[{\"text\":\"RC4-encrypting the result with the same key gives back the input.\",\"condition\":\"CryptRC4(key).encrypt(result) == data\"},{\"text\":\"The output has exactly as many bytes as the input.\",\"condition\":\"len(result) == len(data)\"}],\"raises\":[\"ZeroDivisionError: when the key is empty\"],\"effects\":[]},{\"function\":\"aes_ecb_encrypt\",\"purpose\":\"Placeholder for AES encryption in ECB mode when no cryptography library is available: it always fails with a missing-dependency error.\",\"needs\":[],\"outcomes\":[{\"text\":\"It never returns normally and encrypts nothing.\",\"condition\":\"False\"}],\"raises\":[\"DependencyError: always, because cryptography>=3.1 is required for AES\"],\"effects\":[]},{\"function\":\"aes_ecb_decrypt\",\"purpose\":\"Placeholder for AES decryption in ECB mode when no cryptography library is available: it always fails with a missing-dependency error.\",\"needs\":[],\"outcomes\":[{\"text\":\"It never returns normally and decrypts nothing.\",\"condition\":\"False\"}],\"raises\":[\"DependencyError: always, because cryptography>=3.1 is required for AES\"],\"effects\":[]},{\"function\":\"aes_cbc_encrypt\",\"purpose\":\"Placeholder for AES encryption in CBC mode with an initialization vector when no cryptography library is available: it always fails with a missing-dependency error.\",\"needs\":[],\"outcomes\":[{\"text\":\"It never returns normally and encrypts nothing.\",\"condition\":\"False\"}],\"raises\":[\"DependencyError: always, because cryptography>=3.1 is required for AES\"],\"effects\":[]},{\"function\":\"aes_cbc_decrypt\",\"purpose\":\"Placeholder for AES decryption in CBC mode with an initialization vector when no cryptography library is available: it always fails with a missing-dependency error.\",\"needs\":[],\"outcomes\":[{\"text\":\"It never returns normally and decrypts nothing.\",\"condition\":\"False\"}],\"raises\":[\"DependencyError: always, because cryptography>=3.1 is required for AES\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "CryptRC4.encrypt",
+     "purpose": "Encrypts (or decrypts) bytes with the RC4 stream cipher in pure Python, using the key already set up in this object.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The output has exactly as many bytes as the input, with no padding, IV or header.",
+       "condition": "isinstance(result, bytes) and len(result) == len(data)"
+      },
+      {
+       "text": "The first output byte is the first input byte XORed with the first RC4 keystream byte derived from the stored key schedule, which is left unadvanced so every call starts the keystream afresh.",
+       "condition": "not data or result[0] == data[0] ^ (lambda a: (lambda t: self.s[a] if t == 1 else a if t == a else self.s[t])((a + self.s[a]) % 256))(self.s[1])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CryptRC4.decrypt",
+     "purpose": "Decrypts RC4-encrypted bytes in pure Python, using the key already set up in this object.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the same as applying this object's RC4 encryption to the input, because RC4 is symmetric.",
+       "condition": "result == self.encrypt(data)"
+      },
+      {
+       "text": "The output has exactly as many bytes as the input.",
+       "condition": "len(result) == len(data)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CryptAES.encrypt",
+     "purpose": "Placeholder for AES encryption when no cryptography library is available: it always fails with a missing-dependency error.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It never returns normally and encrypts nothing.",
+       "condition": "False"
+      }
+     ],
+     "raises": [
+      "DependencyError: always, because cryptography>=3.1 is required for AES"
+     ],
+     "effects": []
+    },
+    {
+     "function": "CryptAES.decrypt",
+     "purpose": "Placeholder for AES decryption when no cryptography library is available: it always fails with a missing-dependency error.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It never returns normally and decrypts nothing.",
+       "condition": "False"
+      }
+     ],
+     "raises": [
+      "DependencyError: always, because cryptography>=3.1 is required for AES"
+     ],
+     "effects": []
+    },
+    {
+     "function": "rc4_encrypt",
+     "purpose": "Encrypts bytes with a given key using the RC4 stream cipher in pure Python, in a single call.",
+     "needs": [
+      {
+       "text": "The key is not empty (needed to build the RC4 key schedule).",
+       "condition": "len(key) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the input encrypted by a freshly keyed RC4 cipher for this key.",
+       "condition": "result == CryptRC4(key).encrypt(data)"
+      },
+      {
+       "text": "RC4-decrypting the result with the same key gives back the input.",
+       "condition": "rc4_decrypt(key, result) == data"
+      },
+      {
+       "text": "The output has exactly as many bytes as the input.",
+       "condition": "len(result) == len(data)"
+      }
+     ],
+     "raises": [
+      "ZeroDivisionError: when the key is empty"
+     ],
+     "effects": []
+    },
+    {
+     "function": "rc4_decrypt",
+     "purpose": "Decrypts RC4-encrypted bytes with a given key in pure Python, in a single call.",
+     "needs": [
+      {
+       "text": "The key is not empty (needed to build the RC4 key schedule).",
+       "condition": "len(key) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "RC4-encrypting the result with the same key gives back the input.",
+       "condition": "CryptRC4(key).encrypt(result) == data"
+      },
+      {
+       "text": "The output has exactly as many bytes as the input.",
+       "condition": "len(result) == len(data)"
+      }
+     ],
+     "raises": [
+      "ZeroDivisionError: when the key is empty"
+     ],
+     "effects": []
+    },
+    {
+     "function": "aes_ecb_encrypt",
+     "purpose": "Placeholder for AES encryption in ECB mode when no cryptography library is available: it always fails with a missing-dependency error.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It never returns normally and encrypts nothing.",
+       "condition": "False"
+      }
+     ],
+     "raises": [
+      "DependencyError: always, because cryptography>=3.1 is required for AES"
+     ],
+     "effects": []
+    },
+    {
+     "function": "aes_ecb_decrypt",
+     "purpose": "Placeholder for AES decryption in ECB mode when no cryptography library is available: it always fails with a missing-dependency error.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It never returns normally and decrypts nothing.",
+       "condition": "False"
+      }
+     ],
+     "raises": [
+      "DependencyError: always, because cryptography>=3.1 is required for AES"
+     ],
+     "effects": []
+    },
+    {
+     "function": "aes_cbc_encrypt",
+     "purpose": "Placeholder for AES encryption in CBC mode with an initialization vector when no cryptography library is available: it always fails with a missing-dependency error.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It never returns normally and encrypts nothing.",
+       "condition": "False"
+      }
+     ],
+     "raises": [
+      "DependencyError: always, because cryptography>=3.1 is required for AES"
+     ],
+     "effects": []
+    },
+    {
+     "function": "aes_cbc_decrypt",
+     "purpose": "Placeholder for AES decryption in CBC mode with an initialization vector when no cryptography library is available: it always fails with a missing-dependency error.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It never returns normally and decrypts nothing.",
+       "condition": "False"
+      }
+     ],
+     "raises": [
+      "DependencyError: always, because cryptography>=3.1 is required for AES"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "CryptRC4.encrypt",
+      "purpose": "Encrypts (or decrypts) bytes with the RC4 stream cipher in pure Python, using the key already set up in this object.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The output has exactly as many bytes as the input, with no padding, IV or header.",
+        "condition": "isinstance(result, bytes) and len(result) == len(data)"
+       },
+       {
+        "text": "The first output byte is the first input byte XORed with the first RC4 keystream byte derived from the stored key schedule, which is left unadvanced so every call starts the keystream afresh.",
+        "condition": "not data or result[0] == data[0] ^ (lambda a: (lambda t: self.s[a] if t == 1 else a if t == a else self.s[t])((a + self.s[a]) % 256))(self.s[1])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CryptRC4.decrypt",
+      "purpose": "Decrypts RC4-encrypted bytes in pure Python, using the key already set up in this object.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the same as applying this object's RC4 encryption to the input, because RC4 is symmetric.",
+        "condition": "result == self.encrypt(data)"
+       },
+       {
+        "text": "The output has exactly as many bytes as the input.",
+        "condition": "len(result) == len(data)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CryptAES.encrypt",
+      "purpose": "Placeholder for AES encryption when no cryptography library is available: it always fails with a missing-dependency error.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It never returns normally and encrypts nothing.",
+        "condition": "False"
+       }
+      ],
+      "raises": [
+       "DependencyError: always, because cryptography>=3.1 is required for AES"
+      ],
+      "effects": []
+     },
+     {
+      "function": "CryptAES.decrypt",
+      "purpose": "Placeholder for AES decryption when no cryptography library is available: it always fails with a missing-dependency error.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It never returns normally and decrypts nothing.",
+        "condition": "False"
+       }
+      ],
+      "raises": [
+       "DependencyError: always, because cryptography>=3.1 is required for AES"
+      ],
+      "effects": []
+     },
+     {
+      "function": "rc4_encrypt",
+      "purpose": "Encrypts bytes with a given key using the RC4 stream cipher in pure Python, in a single call.",
+      "needs": [
+       {
+        "text": "The key is not empty (needed to build the RC4 key schedule).",
+        "condition": "len(key) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the input encrypted by a freshly keyed RC4 cipher for this key.",
+        "condition": "result == CryptRC4(key).encrypt(data)"
+       },
+       {
+        "text": "RC4-decrypting the result with the same key gives back the input.",
+        "condition": "rc4_decrypt(key, result) == data"
+       },
+       {
+        "text": "The output has exactly as many bytes as the input.",
+        "condition": "len(result) == len(data)"
+       }
+      ],
+      "raises": [
+       "ZeroDivisionError: when the key is empty"
+      ],
+      "effects": []
+     },
+     {
+      "function": "rc4_decrypt",
+      "purpose": "Decrypts RC4-encrypted bytes with a given key in pure Python, in a single call.",
+      "needs": [
+       {
+        "text": "The key is not empty (needed to build the RC4 key schedule).",
+        "condition": "len(key) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "RC4-encrypting the result with the same key gives back the input.",
+        "condition": "CryptRC4(key).encrypt(result) == data"
+       },
+       {
+        "text": "The output has exactly as many bytes as the input.",
+        "condition": "len(result) == len(data)"
+       }
+      ],
+      "raises": [
+       "ZeroDivisionError: when the key is empty"
+      ],
+      "effects": []
+     },
+     {
+      "function": "aes_ecb_encrypt",
+      "purpose": "Placeholder for AES encryption in ECB mode when no cryptography library is available: it always fails with a missing-dependency error.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It never returns normally and encrypts nothing.",
+        "condition": "False"
+       }
+      ],
+      "raises": [
+       "DependencyError: always, because cryptography>=3.1 is required for AES"
+      ],
+      "effects": []
+     },
+     {
+      "function": "aes_ecb_decrypt",
+      "purpose": "Placeholder for AES decryption in ECB mode when no cryptography library is available: it always fails with a missing-dependency error.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It never returns normally and decrypts nothing.",
+        "condition": "False"
+       }
+      ],
+      "raises": [
+       "DependencyError: always, because cryptography>=3.1 is required for AES"
+      ],
+      "effects": []
+     },
+     {
+      "function": "aes_cbc_encrypt",
+      "purpose": "Placeholder for AES encryption in CBC mode with an initialization vector when no cryptography library is available: it always fails with a missing-dependency error.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It never returns normally and encrypts nothing.",
+        "condition": "False"
+       }
+      ],
+      "raises": [
+       "DependencyError: always, because cryptography>=3.1 is required for AES"
+      ],
+      "effects": []
+     },
+     {
+      "function": "aes_cbc_decrypt",
+      "purpose": "Placeholder for AES decryption in CBC mode with an initialization vector when no cryptography library is available: it always fails with a missing-dependency error.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It never returns normally and decrypts nothing.",
+        "condition": "False"
+       }
+      ],
+      "raises": [
+       "DependencyError: always, because cryptography>=3.1 is required for AES"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 18.8
+}

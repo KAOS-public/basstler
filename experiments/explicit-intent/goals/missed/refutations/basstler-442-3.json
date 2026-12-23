@@ -1,0 +1,82 @@
+{
+ "finding": {
+  "added": "packages/hub/src/basstler/plan_site/item_records.py::ItemRecord.from_item",
+  "existing": "packages/hub/src/basstler/plan_site/item_classifier.py::ItemClassifier._classify_pull_request",
+  "rating": "nearly",
+  "reason": "Part of `_classify_pull_request` builds the same optional `PullRequestReference(plan.repository_of(item), item.pull_request_number)` for an item. Extracting it, for example as a `Plan` method, would let both share it.",
+  "question": "Where else is a manifest item's pull request number turned into a reference to the pull request on its repository?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 6311,
+  "duration_api_ms": 6244,
+  "total_cost_usd": 0.0773056,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 7485,
+   "cache_read_input_tokens": 10948,
+   "output_tokens": 761,
+   "output_tokens_details": {
+    "thinking_tokens": 75
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7485,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 522,
+     "cache_read_input_tokens": 6386,
+     "cache_creation_input_tokens": 5661,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5661
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The two functions do different jobs. `_classify_pull_request` (item_classifier.py:102-124) is a private method that returns None. It mutates an Item from live GitHub data: it sets status to DONE when merged, then fills in the pull request record, upstream URL, drift description, access warning and needs_review. It needs an ItemClassifier holding LivePullRequests and a DependencyResolver. `ItemRecord.from_item` is a pure constructor that takes the anchor, status and optional pull request reference from the item as the manifest states it, with no live data. Calling the existing method would require live reads and could overwrite the manifest status, which breaks the behaviour the pull request wanted. The only overlap is a None guard around one constructor call, `PullRequestReference(plan.repository_of(item), item.pull_request_number)` (lines 109-112). That call already delegates the real logic to `Plan.repository_of` and `PullRequestReference`. Sharing it would mean adding a new helper on Plan or Item, not calling the existing function directly or after a small change. That is an optional tidy-up of a trivial expression, not a missed reuse.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The two functions do different jobs. `_classify_pull_request` (item_classifier.py:102-124) is a private method that returns None. It mutates an Item from live GitHub data: it sets status to DONE when merged, then fills in the pull request record, upstream URL, drift description, access warning and needs_review. It needs an ItemClassifier holding LivePullRequests and a DependencyResolver. `ItemRecord.from_item` is a pure constructor that takes the anchor, status and optional pull request reference from the item as the manifest states it, with no live data. Calling the existing method would require live reads and could overwrite the manifest status, which breaks the behaviour the pull request wanted. The only overlap is a None guard around one constructor call, `PullRequestReference(plan.repository_of(item), item.pull_request_number)` (lines 109-112). That call already delegates the real logic to `Plan.repository_of` and `PullRequestReference`. Sharing it would mean adding a new helper on Plan or Item, not calling the existing function directly or after a small change. That is an optional tidy-up of a trivial expression, not a missed reuse."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-442/packages/hub/src/basstler/plan_site/item_classifier.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "PullRequestReference\\(|repository_of|pull_request_number",
+    "output_mode": "content",
+    "glob": "*.py",
+    "-C": 3
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The two functions do different jobs. `_classify_pull_request` (item_classifier.py:102-124) is a private method that returns None. It mutates an Item from live GitHub data: it sets status to DONE when merged, then fills in the pull request record, upstream URL, drift description, access warning and needs_review. It needs an ItemClassifier holding LivePullRequests and a DependencyResolver. `ItemRecord.from_item` is a pure constructor that takes the anchor, status and optional pull request reference from the item as the manifest states it, with no live data. Calling the existing method would require live reads and could overwrite the manifest status, which breaks the behaviour the pull request wanted. The only overlap is a None guard around one constructor call, `PullRequestReference(plan.repository_of(item), item.pull_request_number)` (lines 109-112). That call already delegates the real logic to `Plan.repository_of` and `PullRequestReference`. Sharing it would mean adding a new helper on Plan or Item, not calling the existing function directly or after a small change. That is an optional tidy-up of a trivial expression, not a missed reuse."
+   }
+  }
+ ],
+ "seconds": 6.9
+}

@@ -1,0 +1,162 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15575,
+  "duration_api_ms": 15517,
+  "total_cost_usd": 0.0338631,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2774,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2248,
+   "output_tokens_details": {
+    "thinking_tokens": 1481
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2774,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2248,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2774,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2774
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RenameDetection.label\",\"purpose\":\"Gives the short name, \\\"diff\\\", that identifies rename detection from a pull request's diff as a source of renames.\",\"needs\":[],\"outcomes\":[{\"text\":\"The label is the string \\\"diff\\\".\",\"condition\":\"result == \\\"diff\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RenameDetection.decisions\",\"purpose\":\"Finds the identifiers a pull request renames throughout, working only from its changed Python files and its base and head commits.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each rename returned is an old-to-new identifier substitution that is consistent across all the compared Python file changes, credited to this detector and ordered by old name.\",\"condition\":\"\"},{\"text\":\"A substitution is left out if the head commit still mentions the old name or the base commit already mentions the new name.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"RenameDetection.collect\",\"purpose\":\"Records which identifiers replace which between the base and head versions of one Python file, adding them to a running set of rename candidates.\",\"needs\":[],\"outcomes\":[{\"text\":\"Identifiers are paired position by position within replaced token runs of equal length, so any such old identifier that the candidates still report as consistently renamed maps to the new identifier seen here.\",\"condition\":\"all(candidates.consistent().get(b.string, h.string) == h.string for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(a=[t.string for t in base.significant_tokens], b=[t.string for t in head.significant_tokens], autojunk=False).get_opcodes() if tag == \\\"replace\\\" and i2 - i1 == j2 - j1 for b, h in zip(base.significant_tokens[i1:i2], head.significant_tokens[j1:j2]) if PythonSource.is_identifier(b) and PythonSource.is_identifier(h))\"},{\"text\":\"Insertions, deletions, replaced runs of unequal length and pairs where either token is not an identifier add nothing to the candidates.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"changes an argument\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RenameDetection.label",
+     "purpose": "Gives the short name, \"diff\", that identifies rename detection from a pull request's diff as a source of renames.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The label is the string \"diff\".",
+       "condition": "result == \"diff\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RenameDetection.decisions",
+     "purpose": "Finds the identifiers a pull request renames throughout, working only from its changed Python files and its base and head commits.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each rename returned is an old-to-new identifier substitution that is consistent across all the compared Python file changes, credited to this detector and ordered by old name.",
+       "condition": ""
+      },
+      {
+       "text": "A substitution is left out if the head commit still mentions the old name or the base commit already mentions the new name.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "RenameDetection.collect",
+     "purpose": "Records which identifiers replace which between the base and head versions of one Python file, adding them to a running set of rename candidates.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Identifiers are paired position by position within replaced token runs of equal length, so any such old identifier that the candidates still report as consistently renamed maps to the new identifier seen here.",
+       "condition": "all(candidates.consistent().get(b.string, h.string) == h.string for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(a=[t.string for t in base.significant_tokens], b=[t.string for t in head.significant_tokens], autojunk=False).get_opcodes() if tag == \"replace\" and i2 - i1 == j2 - j1 for b, h in zip(base.significant_tokens[i1:i2], head.significant_tokens[j1:j2]) if PythonSource.is_identifier(b) and PythonSource.is_identifier(h))"
+      },
+      {
+       "text": "Insertions, deletions, replaced runs of unequal length and pairs where either token is not an identifier add nothing to the candidates.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RenameDetection.label",
+      "purpose": "Gives the short name, \"diff\", that identifies rename detection from a pull request's diff as a source of renames.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The label is the string \"diff\".",
+        "condition": "result == \"diff\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RenameDetection.decisions",
+      "purpose": "Finds the identifiers a pull request renames throughout, working only from its changed Python files and its base and head commits.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each rename returned is an old-to-new identifier substitution that is consistent across all the compared Python file changes, credited to this detector and ordered by old name.",
+        "condition": ""
+       },
+       {
+        "text": "A substitution is left out if the head commit still mentions the old name or the base commit already mentions the new name.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "RenameDetection.collect",
+      "purpose": "Records which identifiers replace which between the base and head versions of one Python file, adding them to a running set of rename candidates.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Identifiers are paired position by position within replaced token runs of equal length, so any such old identifier that the candidates still report as consistently renamed maps to the new identifier seen here.",
+        "condition": "all(candidates.consistent().get(b.string, h.string) == h.string for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(a=[t.string for t in base.significant_tokens], b=[t.string for t in head.significant_tokens], autojunk=False).get_opcodes() if tag == \"replace\" and i2 - i1 == j2 - j1 for b, h in zip(base.significant_tokens[i1:i2], head.significant_tokens[j1:j2]) if PythonSource.is_identifier(b) and PythonSource.is_identifier(h))"
+       },
+       {
+        "text": "Insertions, deletions, replaced runs of unequal length and pairs where either token is not an identifier add nothing to the candidates.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 16.1
+}

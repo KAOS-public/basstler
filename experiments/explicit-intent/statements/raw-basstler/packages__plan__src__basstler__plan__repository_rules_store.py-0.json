@@ -1,0 +1,264 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 13872,
+  "duration_api_ms": 13787,
+  "total_cost_usd": 0.0333591,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2818,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2180,
+   "output_tokens_details": {
+    "thinking_tokens": 1192
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2818,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2180,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2818,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2818
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RepositoryRulesStore.rules_path\",\"purpose\":\"Gives the location of the repository's plan rules file, relative to the root of the personal-notes branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the project's plan rules location as a POSIX-style relative path.\",\"condition\":\"result == PurePosixPath(ProjectLocation.PLAN_RULES)\"},{\"text\":\"The path is relative, so it can be resolved against the notes branch's root.\",\"condition\":\"not result.is_absolute()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryRulesStore.from_project_root\",\"purpose\":\"Creates the object for reading and writing a repository's plan rules, given the folder of a local clone whose settings say where the personal notes are.\",\"needs\":[],\"outcomes\":[{\"text\":\"The store's git commands are run for the clone at project_root.\",\"condition\":\"result.branch.git == GitCommandRunner(project_root)\"},{\"text\":\"The store's notes location is resolved from that clone's settings and the process environment.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"RepositoryRulesStore.read_fetched\",\"purpose\":\"Loads the repository's plan rules from the personal-notes branch as it was last fetched, without contacting a remote.\",\"needs\":[],\"outcomes\":[{\"text\":\"If the last fetched notes branch holds a rules file, the result is the rules parsed from that file's YAML.\",\"condition\":\"\"},{\"text\":\"If no rules file can be found on the last fetched notes branch, the result is an empty set of rules rather than an error.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"RepositoryRulesStore.read\",\"purpose\":\"Fetches the personal-notes branch from its remote and returns the latest plan rules for the repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The notes branch is fetched first, and the result is the rules on that freshly fetched branch.\",\"condition\":\"\"},{\"text\":\"If the fetched branch holds no rules file, the result is an empty set of rules.\",\"condition\":\"\"}],\"raises\":[\"NotesBranchMissingError: no remote has the notes branch\"],\"effects\":[\"uses the network\",\"runs a program\",\"reads files\",\"writes files\"]},{\"function\":\"RepositoryRulesStore.write\",\"purpose\":\"Saves a new set of plan rules to the personal-notes branch, replacing the old ones, then commits with your message and pushes.\",\"needs\":[],\"outcomes\":[{\"text\":\"The rules file on the notes branch is to hold the rendered form of the given rules, replacing its previous content.\",\"condition\":\"\"},{\"text\":\"The result reports whether anything was pushed.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\",\"runs a program\",\"reads files\",\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RepositoryRulesStore.rules_path",
+     "purpose": "Gives the location of the repository's plan rules file, relative to the root of the personal-notes branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the project's plan rules location as a POSIX-style relative path.",
+       "condition": "result == PurePosixPath(ProjectLocation.PLAN_RULES)"
+      },
+      {
+       "text": "The path is relative, so it can be resolved against the notes branch's root.",
+       "condition": "not result.is_absolute()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryRulesStore.from_project_root",
+     "purpose": "Creates the object for reading and writing a repository's plan rules, given the folder of a local clone whose settings say where the personal notes are.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The store's git commands are run for the clone at project_root.",
+       "condition": "result.branch.git == GitCommandRunner(project_root)"
+      },
+      {
+       "text": "The store's notes location is resolved from that clone's settings and the process environment.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "RepositoryRulesStore.read_fetched",
+     "purpose": "Loads the repository's plan rules from the personal-notes branch as it was last fetched, without contacting a remote.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "If the last fetched notes branch holds a rules file, the result is the rules parsed from that file's YAML.",
+       "condition": ""
+      },
+      {
+       "text": "If no rules file can be found on the last fetched notes branch, the result is an empty set of rules rather than an error.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "RepositoryRulesStore.read",
+     "purpose": "Fetches the personal-notes branch from its remote and returns the latest plan rules for the repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The notes branch is fetched first, and the result is the rules on that freshly fetched branch.",
+       "condition": ""
+      },
+      {
+       "text": "If the fetched branch holds no rules file, the result is an empty set of rules.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "NotesBranchMissingError: no remote has the notes branch"
+     ],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "RepositoryRulesStore.write",
+     "purpose": "Saves a new set of plan rules to the personal-notes branch, replacing the old ones, then commits with your message and pushes.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The rules file on the notes branch is to hold the rendered form of the given rules, replacing its previous content.",
+       "condition": ""
+      },
+      {
+       "text": "The result reports whether anything was pushed.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "reads files",
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RepositoryRulesStore.rules_path",
+      "purpose": "Gives the location of the repository's plan rules file, relative to the root of the personal-notes branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the project's plan rules location as a POSIX-style relative path.",
+        "condition": "result == PurePosixPath(ProjectLocation.PLAN_RULES)"
+       },
+       {
+        "text": "The path is relative, so it can be resolved against the notes branch's root.",
+        "condition": "not result.is_absolute()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryRulesStore.from_project_root",
+      "purpose": "Creates the object for reading and writing a repository's plan rules, given the folder of a local clone whose settings say where the personal notes are.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The store's git commands are run for the clone at project_root.",
+        "condition": "result.branch.git == GitCommandRunner(project_root)"
+       },
+       {
+        "text": "The store's notes location is resolved from that clone's settings and the process environment.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "RepositoryRulesStore.read_fetched",
+      "purpose": "Loads the repository's plan rules from the personal-notes branch as it was last fetched, without contacting a remote.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "If the last fetched notes branch holds a rules file, the result is the rules parsed from that file's YAML.",
+        "condition": ""
+       },
+       {
+        "text": "If no rules file can be found on the last fetched notes branch, the result is an empty set of rules rather than an error.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "RepositoryRulesStore.read",
+      "purpose": "Fetches the personal-notes branch from its remote and returns the latest plan rules for the repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The notes branch is fetched first, and the result is the rules on that freshly fetched branch.",
+        "condition": ""
+       },
+       {
+        "text": "If the fetched branch holds no rules file, the result is an empty set of rules.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "NotesBranchMissingError: no remote has the notes branch"
+      ],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "RepositoryRulesStore.write",
+      "purpose": "Saves a new set of plan rules to the personal-notes branch, replacing the old ones, then commits with your message and pushes.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The rules file on the notes branch is to hold the rendered form of the given rules, replacing its previous content.",
+        "condition": ""
+       },
+       {
+        "text": "The result reports whether anything was pushed.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "reads files",
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 14.5
+}

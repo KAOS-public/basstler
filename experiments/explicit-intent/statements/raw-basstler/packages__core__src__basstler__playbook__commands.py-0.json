@@ -1,0 +1,86 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2563,
+  "duration_api_ms": 2532,
+  "total_cost_usd": 0.0108311,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 1941,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 278,
+   "output_tokens_details": {
+    "thinking_tokens": 98
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 1941,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 278,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 1941,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1941
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SkillsCommand.group\",\"purpose\":\"Gives the name of the `basstler skills` command group, the word typed after `basstler` to reach the skills commands.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the fixed group name \\\"skills\\\", whatever class it is read from.\",\"condition\":\"result == \\\"skills\\\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SkillsCommand.group",
+     "purpose": "Gives the name of the `basstler skills` command group, the word typed after `basstler` to reach the skills commands.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the fixed group name \"skills\", whatever class it is read from.",
+       "condition": "result == \"skills\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SkillsCommand.group",
+      "purpose": "Gives the name of the `basstler skills` command group, the word typed after `basstler` to reach the skills commands.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the fixed group name \"skills\", whatever class it is read from.",
+        "condition": "result == \"skills\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.1
+}

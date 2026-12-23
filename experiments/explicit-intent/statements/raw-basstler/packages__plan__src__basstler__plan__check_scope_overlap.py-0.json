@@ -1,0 +1,670 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 33057,
+  "duration_api_ms": 33012,
+  "total_cost_usd": 0.0856151,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6542,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5916,
+   "output_tokens_details": {
+    "thinking_tokens": 2345
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6542,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5916,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 6542,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6542
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"UnknownBranchError.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when a git branch can't be resolved or a git command otherwise fails.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the scope-overlap 'unreadable input' exit code.\",\"condition\":\"result == ScopeOverlapExitCode.UNREADABLE_INPUT\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MalformedCandidateError.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when a --candidate argument is badly formed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the scope-overlap 'unreadable input' exit code.\",\"condition\":\"result == ScopeOverlapExitCode.UNREADABLE_INPUT\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Candidate.separator\",\"purpose\":\"Gives the character that divides the label from the branch name in a --candidate command line argument.\",\"needs\":[],\"outcomes\":[{\"text\":\"The separator is the equals sign.\",\"condition\":\"result == '='\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Candidate.parse\",\"purpose\":\"Turns a '<label>=<branch>' command line string into a candidate branch object with a label and a branch name.\",\"needs\":[{\"text\":\"The argument contains the separator, with text other than whitespace both before and after its first occurrence.\",\"condition\":\"all(part.strip() for part in argument.partition(cls.separator))\"}],\"outcomes\":[{\"text\":\"The label is the text before the first separator, with surrounding whitespace removed.\",\"condition\":\"result.label == argument.partition(cls.separator)[0].strip()\"},{\"text\":\"The branch is everything after the first separator, including any later separators, with surrounding whitespace removed.\",\"condition\":\"result.branch == argument.partition(cls.separator)[2].strip()\"}],\"raises\":[\"MalformedCandidateError: when the separator is missing, or the label or branch is empty or only whitespace\"],\"effects\":[]},{\"function\":\"CandidateOverlap.as_json\",\"purpose\":\"Converts one candidate branch's overlap result into a JSON-ready dictionary for the scope report.\",\"needs\":[],\"outcomes\":[{\"text\":\"The dictionary has exactly the label, branch, shared paths and changed paths keys.\",\"condition\":\"set(result) == {ReportKey.LABEL, ReportKey.BRANCH, ReportKey.SHARED_PATHS, ReportKey.CHANGED_PATHS}\"},{\"text\":\"The label and branch are taken from the candidate.\",\"condition\":\"result[ReportKey.LABEL] == self.candidate.label and result[ReportKey.BRANCH] == self.candidate.branch\"},{\"text\":\"The shared and changed path lists are those of this overlap.\",\"condition\":\"result[ReportKey.SHARED_PATHS] == self.shared_paths and result[ReportKey.CHANGED_PATHS] == self.changed_paths\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RequestedPath.covers\",\"purpose\":\"Tells whether a file is the requested path itself or lies anywhere inside it as a directory.\",\"needs\":[{\"text\":\"Both the requested path and the file are relative to the repository root.\",\"condition\":\"not self.path.startswith('/') and not file.startswith('/')\"}],\"outcomes\":[{\"text\":\"The answer is true exactly when the file equals the requested path or has it as a parent directory, compared by whole path components rather than string prefix.\",\"condition\":\"result == (PurePosixPath(self.path) == PurePosixPath(file) or PurePosixPath(self.path) in PurePosixPath(file).parents)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ScopeReport.as_json\",\"purpose\":\"Converts a whole scope report (paths missing from the base branch plus per-branch overlaps) into a JSON-ready dictionary.\",\"needs\":[],\"outcomes\":[{\"text\":\"The dictionary has exactly the absent paths and candidates keys.\",\"condition\":\"set(result) == {ReportKey.PATHS_ABSENT_FROM_BASE, ReportKey.CANDIDATES}\"},{\"text\":\"The absent paths are those of this report.\",\"condition\":\"result[ReportKey.PATHS_ABSENT_FROM_BASE] == self.paths_absent_from_base\"},{\"text\":\"There is one candidate entry per overlap, in the same order.\",\"condition\":\"[entry[ReportKey.LABEL] for entry in result[ReportKey.CANDIDATES]] == [overlap.candidate.label for overlap in self.candidates]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"run_git\",\"purpose\":\"Runs a git command in a repository and returns what it printed, raising an error if git fails.\",\"needs\":[{\"text\":\"The repository path is an existing directory.\",\"condition\":\"Path(repository_path).is_dir()\"}],\"outcomes\":[{\"text\":\"The returned standard output has all trailing newlines removed.\",\"condition\":\"not result.endswith('\\\\n')\"}],\"raises\":[\"UnknownBranchError: when git exits with a non-zero status for any reason, not only an unresolved revision\",\"FileNotFoundError: when the repository directory or the git executable does not exist\",\"NotADirectoryError: when the repository path is a file\",\"UnicodeDecodeError: when git's output is not valid UTF-8\"],\"effects\":[\"runs a program\"]},{\"function\":\"paths_present_on\",\"purpose\":\"Finds which of the given files or directories already exist on a git branch.\",\"needs\":[{\"text\":\"The repository path is an existing directory.\",\"condition\":\"Path(repository_path).is_dir()\"}],\"outcomes\":[{\"text\":\"Every returned path is one of the requested paths, spelled as it was given.\",\"condition\":\"result <= set(paths)\"},{\"text\":\"A requested path is returned exactly when the branch's tree holds that file or at least one file below that directory.\",\"condition\":\"\"}],\"raises\":[\"UnknownBranchError: when the branch doesn't resolve or git otherwise fails\",\"FileNotFoundError: when the repository directory or the git executable does not exist\"],\"effects\":[\"runs a program\"]},{\"function\":\"changed_paths_since_base\",\"purpose\":\"Lists the files a branch has changed since it forked from the base branch.\",\"needs\":[{\"text\":\"The repository path is an existing directory.\",\"condition\":\"Path(repository_path).is_dir()\"},{\"text\":\"The base branch and the candidate branch both resolve and share a common ancestor.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The list holds the paths git reports as differing between the merge base and the branch tip, so later commits on the base branch are not counted.\",\"condition\":\"\"},{\"text\":\"Comparing a branch with itself gives no changed paths.\",\"condition\":\"base_branch != branch or result == []\"},{\"text\":\"The list contains no empty entries.\",\"condition\":\"all(result)\"}],\"raises\":[\"UnknownBranchError: when either branch doesn't resolve, they have no common ancestor, or git otherwise fails\",\"FileNotFoundError: when the repository directory or the git executable does not exist\"],\"effects\":[\"runs a program\"]},{\"function\":\"build_scope_report\",\"purpose\":\"Checks which planned paths are missing from the base branch and which unmerged branches already change files under them, to decide whether work belongs to an existing branch.\",\"needs\":[{\"text\":\"The repository path is an existing directory.\",\"condition\":\"Path(repository_path).is_dir()\"},{\"text\":\"The base branch and every candidate branch resolve, and each candidate shares a common ancestor with the base.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"There is one overlap entry per candidate, in the order given.\",\"condition\":\"[overlap.candidate for overlap in result.candidates] == list(candidates)\"},{\"text\":\"Each candidate's shared paths are those of its changed files that equal or lie below a requested path.\",\"condition\":\"all(overlap.shared_paths == [file for file in overlap.changed_paths if any(RequestedPath(path).covers(file) for path in paths)] for overlap in result.candidates)\"},{\"text\":\"The paths absent from the base are a selection of the requested paths, kept in request order.\",\"condition\":\"result.paths_absent_from_base == [path for path in paths if path in result.paths_absent_from_base]\"}],\"raises\":[\"UnknownBranchError: when the base or a candidate branch doesn't resolve, there is no common ancestor, or git otherwise fails\",\"FileNotFoundError: when the repository directory or the git executable does not exist\"],\"effects\":[\"runs a program\"]},{\"function\":\"check\",\"purpose\":\"Command that prints, as one line of JSON, which planned paths the base branch lacks and which unmerged branches already touch them.\",\"needs\":[{\"text\":\"Every candidate argument is in '<label>=<branch>' form with neither side blank.\",\"condition\":\"all(all(part.strip() for part in candidate.partition(Candidate.separator)) for candidate in candidates)\"},{\"text\":\"The repository path is an existing directory.\",\"condition\":\"Path(repository).is_dir()\"},{\"text\":\"The base branch and every candidate branch resolve.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The command reports success, whether or not any overlap was found.\",\"condition\":\"result == ScopeOverlapExitCode.SUCCESS\"},{\"text\":\"The scope report has been logged as a single line of JSON.\",\"condition\":\"\"}],\"raises\":[\"MalformedCandidateError: when a candidate argument lacks the separator or has a blank side\",\"UnknownBranchError: when the base or a candidate branch doesn't resolve, or git otherwise fails\",\"FileNotFoundError: when the repository directory or the git executable does not exist\"],\"effects\":[\"runs a program\",\"writes output\"]},{\"function\":\"main\",\"purpose\":\"Entry point that runs the scope overlap check from the process's command line arguments and returns the exit status, logging expected failures instead of raising them.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is success or the unreadable-input status of a logged command failure, or nothing when only help or version text was requested.\",\"condition\":\"result is None or result in (ScopeOverlapExitCode.SUCCESS, ScopeOverlapExitCode.UNREADABLE_INPUT)\"},{\"text\":\"The report, the error message or the help text has been written out.\",\"condition\":\"\"}],\"raises\":[\"SystemExit: when the command line arguments are invalid\",\"FileNotFoundError: when the repository directory or the git executable does not exist\"],\"effects\":[\"runs a program\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "UnknownBranchError.exit_code",
+     "purpose": "Gives the process exit status a command ends with when a git branch can't be resolved or a git command otherwise fails.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the scope-overlap 'unreadable input' exit code.",
+       "condition": "result == ScopeOverlapExitCode.UNREADABLE_INPUT"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MalformedCandidateError.exit_code",
+     "purpose": "Gives the process exit status a command ends with when a --candidate argument is badly formed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the scope-overlap 'unreadable input' exit code.",
+       "condition": "result == ScopeOverlapExitCode.UNREADABLE_INPUT"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Candidate.separator",
+     "purpose": "Gives the character that divides the label from the branch name in a --candidate command line argument.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The separator is the equals sign.",
+       "condition": "result == '='"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Candidate.parse",
+     "purpose": "Turns a '<label>=<branch>' command line string into a candidate branch object with a label and a branch name.",
+     "needs": [
+      {
+       "text": "The argument contains the separator, with text other than whitespace both before and after its first occurrence.",
+       "condition": "all(part.strip() for part in argument.partition(cls.separator))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The label is the text before the first separator, with surrounding whitespace removed.",
+       "condition": "result.label == argument.partition(cls.separator)[0].strip()"
+      },
+      {
+       "text": "The branch is everything after the first separator, including any later separators, with surrounding whitespace removed.",
+       "condition": "result.branch == argument.partition(cls.separator)[2].strip()"
+      }
+     ],
+     "raises": [
+      "MalformedCandidateError: when the separator is missing, or the label or branch is empty or only whitespace"
+     ],
+     "effects": []
+    },
+    {
+     "function": "CandidateOverlap.as_json",
+     "purpose": "Converts one candidate branch's overlap result into a JSON-ready dictionary for the scope report.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The dictionary has exactly the label, branch, shared paths and changed paths keys.",
+       "condition": "set(result) == {ReportKey.LABEL, ReportKey.BRANCH, ReportKey.SHARED_PATHS, ReportKey.CHANGED_PATHS}"
+      },
+      {
+       "text": "The label and branch are taken from the candidate.",
+       "condition": "result[ReportKey.LABEL] == self.candidate.label and result[ReportKey.BRANCH] == self.candidate.branch"
+      },
+      {
+       "text": "The shared and changed path lists are those of this overlap.",
+       "condition": "result[ReportKey.SHARED_PATHS] == self.shared_paths and result[ReportKey.CHANGED_PATHS] == self.changed_paths"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RequestedPath.covers",
+     "purpose": "Tells whether a file is the requested path itself or lies anywhere inside it as a directory.",
+     "needs": [
+      {
+       "text": "Both the requested path and the file are relative to the repository root.",
+       "condition": "not self.path.startswith('/') and not file.startswith('/')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The answer is true exactly when the file equals the requested path or has it as a parent directory, compared by whole path components rather than string prefix.",
+       "condition": "result == (PurePosixPath(self.path) == PurePosixPath(file) or PurePosixPath(self.path) in PurePosixPath(file).parents)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ScopeReport.as_json",
+     "purpose": "Converts a whole scope report (paths missing from the base branch plus per-branch overlaps) into a JSON-ready dictionary.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The dictionary has exactly the absent paths and candidates keys.",
+       "condition": "set(result) == {ReportKey.PATHS_ABSENT_FROM_BASE, ReportKey.CANDIDATES}"
+      },
+      {
+       "text": "The absent paths are those of this report.",
+       "condition": "result[ReportKey.PATHS_ABSENT_FROM_BASE] == self.paths_absent_from_base"
+      },
+      {
+       "text": "There is one candidate entry per overlap, in the same order.",
+       "condition": "[entry[ReportKey.LABEL] for entry in result[ReportKey.CANDIDATES]] == [overlap.candidate.label for overlap in self.candidates]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "run_git",
+     "purpose": "Runs a git command in a repository and returns what it printed, raising an error if git fails.",
+     "needs": [
+      {
+       "text": "The repository path is an existing directory.",
+       "condition": "Path(repository_path).is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned standard output has all trailing newlines removed.",
+       "condition": "not result.endswith('\\n')"
+      }
+     ],
+     "raises": [
+      "UnknownBranchError: when git exits with a non-zero status for any reason, not only an unresolved revision",
+      "FileNotFoundError: when the repository directory or the git executable does not exist",
+      "NotADirectoryError: when the repository path is a file",
+      "UnicodeDecodeError: when git's output is not valid UTF-8"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "paths_present_on",
+     "purpose": "Finds which of the given files or directories already exist on a git branch.",
+     "needs": [
+      {
+       "text": "The repository path is an existing directory.",
+       "condition": "Path(repository_path).is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every returned path is one of the requested paths, spelled as it was given.",
+       "condition": "result <= set(paths)"
+      },
+      {
+       "text": "A requested path is returned exactly when the branch's tree holds that file or at least one file below that directory.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UnknownBranchError: when the branch doesn't resolve or git otherwise fails",
+      "FileNotFoundError: when the repository directory or the git executable does not exist"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "changed_paths_since_base",
+     "purpose": "Lists the files a branch has changed since it forked from the base branch.",
+     "needs": [
+      {
+       "text": "The repository path is an existing directory.",
+       "condition": "Path(repository_path).is_dir()"
+      },
+      {
+       "text": "The base branch and the candidate branch both resolve and share a common ancestor.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The list holds the paths git reports as differing between the merge base and the branch tip, so later commits on the base branch are not counted.",
+       "condition": ""
+      },
+      {
+       "text": "Comparing a branch with itself gives no changed paths.",
+       "condition": "base_branch != branch or result == []"
+      },
+      {
+       "text": "The list contains no empty entries.",
+       "condition": "all(result)"
+      }
+     ],
+     "raises": [
+      "UnknownBranchError: when either branch doesn't resolve, they have no common ancestor, or git otherwise fails",
+      "FileNotFoundError: when the repository directory or the git executable does not exist"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "build_scope_report",
+     "purpose": "Checks which planned paths are missing from the base branch and which unmerged branches already change files under them, to decide whether work belongs to an existing branch.",
+     "needs": [
+      {
+       "text": "The repository path is an existing directory.",
+       "condition": "Path(repository_path).is_dir()"
+      },
+      {
+       "text": "The base branch and every candidate branch resolve, and each candidate shares a common ancestor with the base.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is one overlap entry per candidate, in the order given.",
+       "condition": "[overlap.candidate for overlap in result.candidates] == list(candidates)"
+      },
+      {
+       "text": "Each candidate's shared paths are those of its changed files that equal or lie below a requested path.",
+       "condition": "all(overlap.shared_paths == [file for file in overlap.changed_paths if any(RequestedPath(path).covers(file) for path in paths)] for overlap in result.candidates)"
+      },
+      {
+       "text": "The paths absent from the base are a selection of the requested paths, kept in request order.",
+       "condition": "result.paths_absent_from_base == [path for path in paths if path in result.paths_absent_from_base]"
+      }
+     ],
+     "raises": [
+      "UnknownBranchError: when the base or a candidate branch doesn't resolve, there is no common ancestor, or git otherwise fails",
+      "FileNotFoundError: when the repository directory or the git executable does not exist"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "check",
+     "purpose": "Command that prints, as one line of JSON, which planned paths the base branch lacks and which unmerged branches already touch them.",
+     "needs": [
+      {
+       "text": "Every candidate argument is in '<label>=<branch>' form with neither side blank.",
+       "condition": "all(all(part.strip() for part in candidate.partition(Candidate.separator)) for candidate in candidates)"
+      },
+      {
+       "text": "The repository path is an existing directory.",
+       "condition": "Path(repository).is_dir()"
+      },
+      {
+       "text": "The base branch and every candidate branch resolve.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The command reports success, whether or not any overlap was found.",
+       "condition": "result == ScopeOverlapExitCode.SUCCESS"
+      },
+      {
+       "text": "The scope report has been logged as a single line of JSON.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "MalformedCandidateError: when a candidate argument lacks the separator or has a blank side",
+      "UnknownBranchError: when the base or a candidate branch doesn't resolve, or git otherwise fails",
+      "FileNotFoundError: when the repository directory or the git executable does not exist"
+     ],
+     "effects": [
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "main",
+     "purpose": "Entry point that runs the scope overlap check from the process's command line arguments and returns the exit status, logging expected failures instead of raising them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is success or the unreadable-input status of a logged command failure, or nothing when only help or version text was requested.",
+       "condition": "result is None or result in (ScopeOverlapExitCode.SUCCESS, ScopeOverlapExitCode.UNREADABLE_INPUT)"
+      },
+      {
+       "text": "The report, the error message or the help text has been written out.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SystemExit: when the command line arguments are invalid",
+      "FileNotFoundError: when the repository directory or the git executable does not exist"
+     ],
+     "effects": [
+      "runs a program",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "UnknownBranchError.exit_code",
+      "purpose": "Gives the process exit status a command ends with when a git branch can't be resolved or a git command otherwise fails.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the scope-overlap 'unreadable input' exit code.",
+        "condition": "result == ScopeOverlapExitCode.UNREADABLE_INPUT"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MalformedCandidateError.exit_code",
+      "purpose": "Gives the process exit status a command ends with when a --candidate argument is badly formed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the scope-overlap 'unreadable input' exit code.",
+        "condition": "result == ScopeOverlapExitCode.UNREADABLE_INPUT"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Candidate.separator",
+      "purpose": "Gives the character that divides the label from the branch name in a --candidate command line argument.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The separator is the equals sign.",
+        "condition": "result == '='"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Candidate.parse",
+      "purpose": "Turns a '<label>=<branch>' command line string into a candidate branch object with a label and a branch name.",
+      "needs": [
+       {
+        "text": "The argument contains the separator, with text other than whitespace both before and after its first occurrence.",
+        "condition": "all(part.strip() for part in argument.partition(cls.separator))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The label is the text before the first separator, with surrounding whitespace removed.",
+        "condition": "result.label == argument.partition(cls.separator)[0].strip()"
+       },
+       {
+        "text": "The branch is everything after the first separator, including any later separators, with surrounding whitespace removed.",
+        "condition": "result.branch == argument.partition(cls.separator)[2].strip()"
+       }
+      ],
+      "raises": [
+       "MalformedCandidateError: when the separator is missing, or the label or branch is empty or only whitespace"
+      ],
+      "effects": []
+     },
+     {
+      "function": "CandidateOverlap.as_json",
+      "purpose": "Converts one candidate branch's overlap result into a JSON-ready dictionary for the scope report.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The dictionary has exactly the label, branch, shared paths and changed paths keys.",
+        "condition": "set(result) == {ReportKey.LABEL, ReportKey.BRANCH, ReportKey.SHARED_PATHS, ReportKey.CHANGED_PATHS}"
+       },
+       {
+        "text": "The label and branch are taken from the candidate.",
+        "condition": "result[ReportKey.LABEL] == self.candidate.label and result[ReportKey.BRANCH] == self.candidate.branch"
+       },
+       {
+        "text": "The shared and changed path lists are those of this overlap.",
+        "condition": "result[ReportKey.SHARED_PATHS] == self.shared_paths and result[ReportKey.CHANGED_PATHS] == self.changed_paths"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RequestedPath.covers",
+      "purpose": "Tells whether a file is the requested path itself or lies anywhere inside it as a directory.",
+      "needs": [
+       {
+        "text": "Both the requested path and the file are relative to the repository root.",
+        "condition": "not self.path.startswith('/') and not file.startswith('/')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The answer is true exactly when the file equals the requested path or has it as a parent directory, compared by whole path components rather than string prefix.",
+        "condition": "result == (PurePosixPath(self.path) == PurePosixPath(file) or PurePosixPath(self.path) in PurePosixPath(file).parents)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ScopeReport.as_json",
+      "purpose": "Converts a whole scope report (paths missing from the base branch plus per-branch overlaps) into a JSON-ready dictionary.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The dictionary has exactly the absent paths and candidates keys.",
+        "condition": "set(result) == {ReportKey.PATHS_ABSENT_FROM_BASE, ReportKey.CANDIDATES}"
+       },
+       {
+        "text": "The absent paths are those of this report.",
+        "condition": "result[ReportKey.PATHS_ABSENT_FROM_BASE] == self.paths_absent_from_base"
+       },
+       {
+        "text": "There is one candidate entry per overlap, in the same order.",
+        "condition": "[entry[ReportKey.LABEL] for entry in result[ReportKey.CANDIDATES]] == [overlap.candidate.label for overlap in self.candidates]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "run_git",
+      "purpose": "Runs a git command in a repository and returns what it printed, raising an error if git fails.",
+      "needs": [
+       {
+        "text": "The repository path is an existing directory.",
+        "condition": "Path(repository_path).is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned standard output has all trailing newlines removed.",
+        "condition": "not result.endswith('\\n')"
+       }
+      ],
+      "raises": [
+       "UnknownBranchError: when git exits with a non-zero status for any reason, not only an unresolved revision",
+       "FileNotFoundError: when the repository directory or the git executable does not exist",
+       "NotADirectoryError: when the repository path is a file",
+       "UnicodeDecodeError: when git's output is not valid UTF-8"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "paths_present_on",
+      "purpose": "Finds which of the given files or directories already exist on a git branch.",
+      "needs": [
+       {
+        "text": "The repository path is an existing directory.",
+        "condition": "Path(repository_path).is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every returned path is one of the requested paths, spelled as it was given.",
+        "condition": "result <= set(paths)"
+       },
+       {
+        "text": "A requested path is returned exactly when the branch's tree holds that file or at least one file below that directory.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UnknownBranchError: when the branch doesn't resolve or git otherwise fails",
+       "FileNotFoundError: when the repository directory or the git executable does not exist"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "changed_paths_since_base",
+      "purpose": "Lists the files a branch has changed since it forked from the base branch.",
+      "needs": [
+       {
+        "text": "The repository path is an existing directory.",
+        "condition": "Path(repository_path).is_dir()"
+       },
+       {
+        "text": "The base branch and the candidate branch both resolve and share a common ancestor.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The list holds the paths git reports as differing between the merge base and the branch tip, so later commits on the base branch are not counted.",
+        "condition": ""
+       },
+       {
+        "text": "Comparing a branch with itself gives no changed paths.",
+        "condition": "base_branch != branch or result == []"
+       },
+       {
+        "text": "The list contains no empty entries.",
+        "condition": "all(result)"
+       }
+      ],
+      "raises": [
+       "UnknownBranchError: when either branch doesn't resolve, they have no common ancestor, or git otherwise fails",
+       "FileNotFoundError: when the repository directory or the git executable does not exist"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "build_scope_report",
+      "purpose": "Checks which planned paths are missing from the base branch and which unmerged branches already change files under them, to decide whether work belongs to an existing branch.",
+      "needs": [
+       {
+        "text": "The repository path is an existing directory.",
+        "condition": "Path(repository_path).is_dir()"
+       },
+       {
+        "text": "The base branch and every candidate branch resolve, and each candidate shares a common ancestor with the base.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is one overlap entry per candidate, in the order given.",
+        "condition": "[overlap.candidate for overlap in result.candidates] == list(candidates)"
+       },
+       {
+        "text": "Each candidate's shared paths are those of its changed files that equal or lie below a requested path.",
+        "condition": "all(overlap.shared_paths == [file for file in overlap.changed_paths if any(RequestedPath(path).covers(file) for path in paths)] for overlap in result.candidates)"
+       },
+       {
+        "text": "The paths absent from the base are a selection of the requested paths, kept in request order.",
+        "condition": "result.paths_absent_from_base == [path for path in paths if path in result.paths_absent_from_base]"
+       }
+      ],
+      "raises": [
+       "UnknownBranchError: when the base or a candidate branch doesn't resolve, there is no common ancestor, or git otherwise fails",
+       "FileNotFoundError: when the repository directory or the git executable does not exist"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "check",
+      "purpose": "Command that prints, as one line of JSON, which planned paths the base branch lacks and which unmerged branches already touch them.",
+      "needs": [
+       {
+        "text": "Every candidate argument is in '<label>=<branch>' form with neither side blank.",
+        "condition": "all(all(part.strip() for part in candidate.partition(Candidate.separator)) for candidate in candidates)"
+       },
+       {
+        "text": "The repository path is an existing directory.",
+        "condition": "Path(repository).is_dir()"
+       },
+       {
+        "text": "The base branch and every candidate branch resolve.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The command reports success, whether or not any overlap was found.",
+        "condition": "result == ScopeOverlapExitCode.SUCCESS"
+       },
+       {
+        "text": "The scope report has been logged as a single line of JSON.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "MalformedCandidateError: when a candidate argument lacks the separator or has a blank side",
+       "UnknownBranchError: when the base or a candidate branch doesn't resolve, or git otherwise fails",
+       "FileNotFoundError: when the repository directory or the git executable does not exist"
+      ],
+      "effects": [
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "main",
+      "purpose": "Entry point that runs the scope overlap check from the process's command line arguments and returns the exit status, logging expected failures instead of raising them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is success or the unreadable-input status of a logged command failure, or nothing when only help or version text was requested.",
+        "condition": "result is None or result in (ScopeOverlapExitCode.SUCCESS, ScopeOverlapExitCode.UNREADABLE_INPUT)"
+       },
+       {
+        "text": "The report, the error message or the help text has been written out.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SystemExit: when the command line arguments are invalid",
+       "FileNotFoundError: when the repository directory or the git executable does not exist"
+      ],
+      "effects": [
+       "runs a program",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 33.7
+}

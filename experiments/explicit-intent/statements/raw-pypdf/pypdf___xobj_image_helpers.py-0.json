@@ -1,0 +1,134 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 11825,
+  "duration_api_ms": 11786,
+  "total_cost_usd": 0.05810510000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 10262,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1677,
+   "output_tokens_details": {
+    "thinking_tokens": 973
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10262,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1677,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 10262,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10262
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"bits2byte\",\"purpose\":\"Unpacks packed low-bit-depth image samples (such as 1-, 2- or 4-bit pixels, each row starting on a new byte) into one byte per pixel.\",\"needs\":[{\"text\":\"The sample width in bits is between 1 and 8.\",\"condition\":\"1 <= bits <= 8\"},{\"text\":\"The width and height in size are not negative.\",\"condition\":\"size[0] >= 0 and size[1] >= 0\"},{\"text\":\"data holds enough bytes for every row, where size is (width, height), each byte holds 8 // bits samples and each row is padded to a whole byte.\",\"condition\":\"1 <= bits <= 8 and len(data) >= size[1] * ((size[0] + 8 // bits - 1) // (8 // bits))\"}],\"outcomes\":[{\"text\":\"The result is bytes with exactly one byte per pixel, width times height in total.\",\"condition\":\"isinstance(result, bytes) and len(result) == size[0] * size[1]\"},{\"text\":\"The byte at x + y * width is the sample at column x of row y, read from the most significant bits first, with every row starting on a new byte.\",\"condition\":\"(lambda d, w, h, b, r: all(r[x + y * w] == ((d[y * ((w + 8 // b - 1) // (8 // b)) + x // (8 // b)] >> (8 - b * (x % (8 // b) + 1))) & ((1 << b) - 1)) for y in range(h) for x in range(w)))(data, size[0], size[1], bits, result)\"},{\"text\":\"Sample values are not rescaled to the 0-255 range, so every output byte is below 2 to the power of bits.\",\"condition\":\"all(map((1 << bits).__gt__, result))\"}],\"raises\":[\"IndexError: when data is too short for the given size and bit width\",\"ValueError: when bits is negative, when bits is over 8 and there is at least one pixel, or when width times height is negative\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "bits2byte",
+     "purpose": "Unpacks packed low-bit-depth image samples (such as 1-, 2- or 4-bit pixels, each row starting on a new byte) into one byte per pixel.",
+     "needs": [
+      {
+       "text": "The sample width in bits is between 1 and 8.",
+       "condition": "1 <= bits <= 8"
+      },
+      {
+       "text": "The width and height in size are not negative.",
+       "condition": "size[0] >= 0 and size[1] >= 0"
+      },
+      {
+       "text": "data holds enough bytes for every row, where size is (width, height), each byte holds 8 // bits samples and each row is padded to a whole byte.",
+       "condition": "1 <= bits <= 8 and len(data) >= size[1] * ((size[0] + 8 // bits - 1) // (8 // bits))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is bytes with exactly one byte per pixel, width times height in total.",
+       "condition": "isinstance(result, bytes) and len(result) == size[0] * size[1]"
+      },
+      {
+       "text": "The byte at x + y * width is the sample at column x of row y, read from the most significant bits first, with every row starting on a new byte.",
+       "condition": "(lambda d, w, h, b, r: all(r[x + y * w] == ((d[y * ((w + 8 // b - 1) // (8 // b)) + x // (8 // b)] >> (8 - b * (x % (8 // b) + 1))) & ((1 << b) - 1)) for y in range(h) for x in range(w)))(data, size[0], size[1], bits, result)"
+      },
+      {
+       "text": "Sample values are not rescaled to the 0-255 range, so every output byte is below 2 to the power of bits.",
+       "condition": "all(map((1 << bits).__gt__, result))"
+      }
+     ],
+     "raises": [
+      "IndexError: when data is too short for the given size and bit width",
+      "ValueError: when bits is negative, when bits is over 8 and there is at least one pixel, or when width times height is negative"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "bits2byte",
+      "purpose": "Unpacks packed low-bit-depth image samples (such as 1-, 2- or 4-bit pixels, each row starting on a new byte) into one byte per pixel.",
+      "needs": [
+       {
+        "text": "The sample width in bits is between 1 and 8.",
+        "condition": "1 <= bits <= 8"
+       },
+       {
+        "text": "The width and height in size are not negative.",
+        "condition": "size[0] >= 0 and size[1] >= 0"
+       },
+       {
+        "text": "data holds enough bytes for every row, where size is (width, height), each byte holds 8 // bits samples and each row is padded to a whole byte.",
+        "condition": "1 <= bits <= 8 and len(data) >= size[1] * ((size[0] + 8 // bits - 1) // (8 // bits))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is bytes with exactly one byte per pixel, width times height in total.",
+        "condition": "isinstance(result, bytes) and len(result) == size[0] * size[1]"
+       },
+       {
+        "text": "The byte at x + y * width is the sample at column x of row y, read from the most significant bits first, with every row starting on a new byte.",
+        "condition": "(lambda d, w, h, b, r: all(r[x + y * w] == ((d[y * ((w + 8 // b - 1) // (8 // b)) + x // (8 // b)] >> (8 - b * (x % (8 // b) + 1))) & ((1 << b) - 1)) for y in range(h) for x in range(w)))(data, size[0], size[1], bits, result)"
+       },
+       {
+        "text": "Sample values are not rescaled to the 0-255 range, so every output byte is below 2 to the power of bits.",
+        "condition": "all(map((1 << bits).__gt__, result))"
+       }
+      ],
+      "raises": [
+       "IndexError: when data is too short for the given size and bit width",
+       "ValueError: when bits is negative, when bits is over 8 and there is at least one pixel, or when width times height is negative"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 12.3
+}

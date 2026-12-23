@@ -1,0 +1,454 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 24999,
+  "duration_api_ms": 24953,
+  "total_cost_usd": 0.06183910000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5073,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4126,
+   "output_tokens_details": {
+    "thinking_tokens": 1945
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5073,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4126,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5073,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5073
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ItemSelection.select\",\"purpose\":\"Picks the one item of a plan that should be briefed, using whatever criterion the concrete selection holds.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned item is one the plan tracks: looking up its id in the plan gives it back.\",\"condition\":\"manifest.item_named(result.identifier) == result\"}],\"raises\":[\"ItemNotTrackedError: the plan has no item matching the selection\"],\"effects\":[]},{\"function\":\"ItemByIdentifier.select\",\"purpose\":\"Finds the item of a plan that has a given item id.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned item's id is the selection's id.\",\"condition\":\"result.identifier == self.identifier\"},{\"text\":\"The result is the plan's item of that name.\",\"condition\":\"result == manifest.item_named(self.identifier)\"}],\"raises\":[\"ItemNotTrackedError: the plan has no item with this id\"],\"effects\":[]},{\"function\":\"ItemByBranch.select\",\"purpose\":\"Finds which item of a plan is being worked on a given git branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the item the plan records as worked on the selection's branch.\",\"condition\":\"result == manifest.item_on_branch(self.branch)\"}],\"raises\":[\"ItemNotTrackedError: the plan has no item on this branch\"],\"effects\":[]},{\"function\":\"ItemBrief.read\",\"purpose\":\"Gathers everything known about one plan item (its entry, whether each dependency is ready to build on, and the plan's and repository's standing rules) from the fetched notes branch and the dependencies' live pull request state.\",\"needs\":[{\"text\":\"The project root is a repository whose personal-notes branch can be fetched and holds the plan.\",\"condition\":\"\"},{\"text\":\"The pull request source can read the live state of the dependencies' pull requests.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The briefed item is the one the selection picks from the plan that was read.\",\"condition\":\"result.item == selection.select(result.manifest)\"},{\"text\":\"There is one dependency readiness for each entry of the item's depends_on.\",\"condition\":\"len(result.dependencies) == len(result.item.depends_on)\"},{\"text\":\"The standing rules are the plan's roadmap entries, and the repository rules are those read from the fetched repository rules store.\",\"condition\":\"\"}],\"raises\":[\"UnknownPlanError: the notes branch has no plan with this id\",\"ItemNotTrackedError: the plan has no such item\",\"PlanValidationError: the plan manifest breaks a rule\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"ItemBrief.render\",\"purpose\":\"Formats an item brief as YAML text giving the item's summary, its dependencies' readiness, the repository's rules and the plan's standing rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The YAML has top-level sections for dependencies, then repository rules, then standing rules, in that order, after the item's summary.\",\"condition\":\"('\\\\n' + result).index('\\\\n' + ItemBriefKey.DEPENDENCIES.value + ':') < ('\\\\n' + result).index('\\\\n' + ItemBriefKey.REPOSITORY_RULES.value + ':') < ('\\\\n' + result).index('\\\\n' + ItemBriefKey.STANDING_RULES.value + ':')\"},{\"text\":\"Guidance about external dependencies is included exactly when the item has external dependencies.\",\"condition\":\"any(line.startswith(ItemBriefKey.EXTERNAL_DEPENDENCIES_GUIDANCE.value + ':') for line in result.splitlines()) == bool(self.item.external_dependencies)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ItemBriefCommandLine.app\",\"purpose\":\"Builds the command-line parser and runner for the item brief command, so that arguments such as the plan, item or branch can be run against it.\",\"needs\":[],\"outcomes\":[{\"text\":\"Running the app with no subcommand runs this object's brief method.\",\"condition\":\"result.default_command == self.brief\"},{\"text\":\"The app is named after the item brief module.\",\"condition\":\"'basstler.plan.item_brief' in result.name\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"ItemBriefCommandLine.brief\",\"purpose\":\"Prints, as YAML, the brief for one plan item chosen by its id or by its branch.\",\"needs\":[{\"text\":\"The item is named by its id or by its branch.\",\"condition\":\"item_identifier is not None or branch is not None\"},{\"text\":\"The object's project root is a repository whose personal-notes branch holds the plan.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The item's brief is logged as YAML without trailing newlines; the item is chosen by branch when a branch is given, and by id otherwise.\",\"condition\":\"\"}],\"raises\":[\"UnknownPlanError: the notes branch has no plan with this id\",\"ItemNotTrackedError: the plan has no such item or no item on that branch\",\"PlanValidationError: the plan manifest breaks a rule\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"main\",\"purpose\":\"Command-line entry point that prints the brief for a plan item of the project in the current directory, reading dependency state from GitHub without reading a fork's upstream.\",\"needs\":[{\"text\":\"The command line names the plan with --plan.\",\"condition\":\"any(argument == ItemBriefOption.PLAN.value or argument.startswith(ItemBriefOption.PLAN.value + '=') for argument in sys.argv[1:])\"},{\"text\":\"The current directory is the project whose personal-notes branch holds the plan.\",\"condition\":\"\"},{\"text\":\"The environment carries a GitHub token.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The exit code returned is 0.\",\"condition\":\"result == 0\"},{\"text\":\"The brief asked for on the command line has been printed.\",\"condition\":\"\"}],\"raises\":[\"SystemExit: the command line arguments cannot be parsed\",\"UnknownPlanError: the notes branch has no plan with this id\",\"ItemNotTrackedError: the plan has no such item or no item on that branch\",\"PlanValidationError: the plan manifest breaks a rule\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ItemSelection.select",
+     "purpose": "Picks the one item of a plan that should be briefed, using whatever criterion the concrete selection holds.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned item is one the plan tracks: looking up its id in the plan gives it back.",
+       "condition": "manifest.item_named(result.identifier) == result"
+      }
+     ],
+     "raises": [
+      "ItemNotTrackedError: the plan has no item matching the selection"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ItemByIdentifier.select",
+     "purpose": "Finds the item of a plan that has a given item id.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned item's id is the selection's id.",
+       "condition": "result.identifier == self.identifier"
+      },
+      {
+       "text": "The result is the plan's item of that name.",
+       "condition": "result == manifest.item_named(self.identifier)"
+      }
+     ],
+     "raises": [
+      "ItemNotTrackedError: the plan has no item with this id"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ItemByBranch.select",
+     "purpose": "Finds which item of a plan is being worked on a given git branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the item the plan records as worked on the selection's branch.",
+       "condition": "result == manifest.item_on_branch(self.branch)"
+      }
+     ],
+     "raises": [
+      "ItemNotTrackedError: the plan has no item on this branch"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ItemBrief.read",
+     "purpose": "Gathers everything known about one plan item (its entry, whether each dependency is ready to build on, and the plan's and repository's standing rules) from the fetched notes branch and the dependencies' live pull request state.",
+     "needs": [
+      {
+       "text": "The project root is a repository whose personal-notes branch can be fetched and holds the plan.",
+       "condition": ""
+      },
+      {
+       "text": "The pull request source can read the live state of the dependencies' pull requests.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The briefed item is the one the selection picks from the plan that was read.",
+       "condition": "result.item == selection.select(result.manifest)"
+      },
+      {
+       "text": "There is one dependency readiness for each entry of the item's depends_on.",
+       "condition": "len(result.dependencies) == len(result.item.depends_on)"
+      },
+      {
+       "text": "The standing rules are the plan's roadmap entries, and the repository rules are those read from the fetched repository rules store.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UnknownPlanError: the notes branch has no plan with this id",
+      "ItemNotTrackedError: the plan has no such item",
+      "PlanValidationError: the plan manifest breaks a rule"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "ItemBrief.render",
+     "purpose": "Formats an item brief as YAML text giving the item's summary, its dependencies' readiness, the repository's rules and the plan's standing rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The YAML has top-level sections for dependencies, then repository rules, then standing rules, in that order, after the item's summary.",
+       "condition": "('\\n' + result).index('\\n' + ItemBriefKey.DEPENDENCIES.value + ':') < ('\\n' + result).index('\\n' + ItemBriefKey.REPOSITORY_RULES.value + ':') < ('\\n' + result).index('\\n' + ItemBriefKey.STANDING_RULES.value + ':')"
+      },
+      {
+       "text": "Guidance about external dependencies is included exactly when the item has external dependencies.",
+       "condition": "any(line.startswith(ItemBriefKey.EXTERNAL_DEPENDENCIES_GUIDANCE.value + ':') for line in result.splitlines()) == bool(self.item.external_dependencies)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ItemBriefCommandLine.app",
+     "purpose": "Builds the command-line parser and runner for the item brief command, so that arguments such as the plan, item or branch can be run against it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Running the app with no subcommand runs this object's brief method.",
+       "condition": "result.default_command == self.brief"
+      },
+      {
+       "text": "The app is named after the item brief module.",
+       "condition": "'basstler.plan.item_brief' in result.name"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "ItemBriefCommandLine.brief",
+     "purpose": "Prints, as YAML, the brief for one plan item chosen by its id or by its branch.",
+     "needs": [
+      {
+       "text": "The item is named by its id or by its branch.",
+       "condition": "item_identifier is not None or branch is not None"
+      },
+      {
+       "text": "The object's project root is a repository whose personal-notes branch holds the plan.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The item's brief is logged as YAML without trailing newlines; the item is chosen by branch when a branch is given, and by id otherwise.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UnknownPlanError: the notes branch has no plan with this id",
+      "ItemNotTrackedError: the plan has no such item or no item on that branch",
+      "PlanValidationError: the plan manifest breaks a rule"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "main",
+     "purpose": "Command-line entry point that prints the brief for a plan item of the project in the current directory, reading dependency state from GitHub without reading a fork's upstream.",
+     "needs": [
+      {
+       "text": "The command line names the plan with --plan.",
+       "condition": "any(argument == ItemBriefOption.PLAN.value or argument.startswith(ItemBriefOption.PLAN.value + '=') for argument in sys.argv[1:])"
+      },
+      {
+       "text": "The current directory is the project whose personal-notes branch holds the plan.",
+       "condition": ""
+      },
+      {
+       "text": "The environment carries a GitHub token.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The exit code returned is 0.",
+       "condition": "result == 0"
+      },
+      {
+       "text": "The brief asked for on the command line has been printed.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SystemExit: the command line arguments cannot be parsed",
+      "UnknownPlanError: the notes branch has no plan with this id",
+      "ItemNotTrackedError: the plan has no such item or no item on that branch",
+      "PlanValidationError: the plan manifest breaks a rule"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ItemSelection.select",
+      "purpose": "Picks the one item of a plan that should be briefed, using whatever criterion the concrete selection holds.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned item is one the plan tracks: looking up its id in the plan gives it back.",
+        "condition": "manifest.item_named(result.identifier) == result"
+       }
+      ],
+      "raises": [
+       "ItemNotTrackedError: the plan has no item matching the selection"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ItemByIdentifier.select",
+      "purpose": "Finds the item of a plan that has a given item id.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned item's id is the selection's id.",
+        "condition": "result.identifier == self.identifier"
+       },
+       {
+        "text": "The result is the plan's item of that name.",
+        "condition": "result == manifest.item_named(self.identifier)"
+       }
+      ],
+      "raises": [
+       "ItemNotTrackedError: the plan has no item with this id"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ItemByBranch.select",
+      "purpose": "Finds which item of a plan is being worked on a given git branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the item the plan records as worked on the selection's branch.",
+        "condition": "result == manifest.item_on_branch(self.branch)"
+       }
+      ],
+      "raises": [
+       "ItemNotTrackedError: the plan has no item on this branch"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ItemBrief.read",
+      "purpose": "Gathers everything known about one plan item (its entry, whether each dependency is ready to build on, and the plan's and repository's standing rules) from the fetched notes branch and the dependencies' live pull request state.",
+      "needs": [
+       {
+        "text": "The project root is a repository whose personal-notes branch can be fetched and holds the plan.",
+        "condition": ""
+       },
+       {
+        "text": "The pull request source can read the live state of the dependencies' pull requests.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The briefed item is the one the selection picks from the plan that was read.",
+        "condition": "result.item == selection.select(result.manifest)"
+       },
+       {
+        "text": "There is one dependency readiness for each entry of the item's depends_on.",
+        "condition": "len(result.dependencies) == len(result.item.depends_on)"
+       },
+       {
+        "text": "The standing rules are the plan's roadmap entries, and the repository rules are those read from the fetched repository rules store.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UnknownPlanError: the notes branch has no plan with this id",
+       "ItemNotTrackedError: the plan has no such item",
+       "PlanValidationError: the plan manifest breaks a rule"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "ItemBrief.render",
+      "purpose": "Formats an item brief as YAML text giving the item's summary, its dependencies' readiness, the repository's rules and the plan's standing rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The YAML has top-level sections for dependencies, then repository rules, then standing rules, in that order, after the item's summary.",
+        "condition": "('\\n' + result).index('\\n' + ItemBriefKey.DEPENDENCIES.value + ':') < ('\\n' + result).index('\\n' + ItemBriefKey.REPOSITORY_RULES.value + ':') < ('\\n' + result).index('\\n' + ItemBriefKey.STANDING_RULES.value + ':')"
+       },
+       {
+        "text": "Guidance about external dependencies is included exactly when the item has external dependencies.",
+        "condition": "any(line.startswith(ItemBriefKey.EXTERNAL_DEPENDENCIES_GUIDANCE.value + ':') for line in result.splitlines()) == bool(self.item.external_dependencies)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ItemBriefCommandLine.app",
+      "purpose": "Builds the command-line parser and runner for the item brief command, so that arguments such as the plan, item or branch can be run against it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Running the app with no subcommand runs this object's brief method.",
+        "condition": "result.default_command == self.brief"
+       },
+       {
+        "text": "The app is named after the item brief module.",
+        "condition": "'basstler.plan.item_brief' in result.name"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "ItemBriefCommandLine.brief",
+      "purpose": "Prints, as YAML, the brief for one plan item chosen by its id or by its branch.",
+      "needs": [
+       {
+        "text": "The item is named by its id or by its branch.",
+        "condition": "item_identifier is not None or branch is not None"
+       },
+       {
+        "text": "The object's project root is a repository whose personal-notes branch holds the plan.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The item's brief is logged as YAML without trailing newlines; the item is chosen by branch when a branch is given, and by id otherwise.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UnknownPlanError: the notes branch has no plan with this id",
+       "ItemNotTrackedError: the plan has no such item or no item on that branch",
+       "PlanValidationError: the plan manifest breaks a rule"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "main",
+      "purpose": "Command-line entry point that prints the brief for a plan item of the project in the current directory, reading dependency state from GitHub without reading a fork's upstream.",
+      "needs": [
+       {
+        "text": "The command line names the plan with --plan.",
+        "condition": "any(argument == ItemBriefOption.PLAN.value or argument.startswith(ItemBriefOption.PLAN.value + '=') for argument in sys.argv[1:])"
+       },
+       {
+        "text": "The current directory is the project whose personal-notes branch holds the plan.",
+        "condition": ""
+       },
+       {
+        "text": "The environment carries a GitHub token.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The exit code returned is 0.",
+        "condition": "result == 0"
+       },
+       {
+        "text": "The brief asked for on the command line has been printed.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SystemExit: the command line arguments cannot be parsed",
+       "UnknownPlanError: the notes branch has no plan with this id",
+       "ItemNotTrackedError: the plan has no such item or no item on that branch",
+       "PlanValidationError: the plan manifest breaks a rule"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 25.4
+}

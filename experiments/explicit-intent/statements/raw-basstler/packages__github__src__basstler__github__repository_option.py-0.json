@@ -1,0 +1,138 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 6877,
+  "duration_api_ms": 6848,
+  "total_cost_usd": 0.019933100000000002,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2469,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 977,
+   "output_tokens_details": {
+    "thinking_tokens": 494
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2469,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 977,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2469,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2469
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RepositoryConverter.convert_one\",\"purpose\":\"Turns the command-line value given for a GitHub repository option, written as owner/name, into a Repository object.\",\"needs\":[{\"text\":\"At least one token was given; the option is declared to take exactly one.\",\"condition\":\"len(tokens) >= 1\"}],\"outcomes\":[{\"text\":\"The result is the repository parsed from the text of the first token; any further tokens are ignored.\",\"condition\":\"result == Repository.parse(tokens[0].value)\"}],\"raises\":[\"MalformedRepositoryError: when the first token's value is not of the form owner/name\"],\"effects\":[]},{\"function\":\"RepositoryConverter.convert_each\",\"purpose\":\"Turns the values of a repeated command-line option, each naming a GitHub repository as owner/name, into a tuple of Repository objects.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one repository for every token given, with duplicates kept.\",\"condition\":\"len(result) == len(tokens)\"},{\"text\":\"Each repository is parsed from the text of the corresponding token, in the order given.\",\"condition\":\"result == tuple(Repository.parse(token.value) for token in tokens)\"}],\"raises\":[\"MalformedRepositoryError: when any token's value is not of the form owner/name\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RepositoryConverter.convert_one",
+     "purpose": "Turns the command-line value given for a GitHub repository option, written as owner/name, into a Repository object.",
+     "needs": [
+      {
+       "text": "At least one token was given; the option is declared to take exactly one.",
+       "condition": "len(tokens) >= 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the repository parsed from the text of the first token; any further tokens are ignored.",
+       "condition": "result == Repository.parse(tokens[0].value)"
+      }
+     ],
+     "raises": [
+      "MalformedRepositoryError: when the first token's value is not of the form owner/name"
+     ],
+     "effects": []
+    },
+    {
+     "function": "RepositoryConverter.convert_each",
+     "purpose": "Turns the values of a repeated command-line option, each naming a GitHub repository as owner/name, into a tuple of Repository objects.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one repository for every token given, with duplicates kept.",
+       "condition": "len(result) == len(tokens)"
+      },
+      {
+       "text": "Each repository is parsed from the text of the corresponding token, in the order given.",
+       "condition": "result == tuple(Repository.parse(token.value) for token in tokens)"
+      }
+     ],
+     "raises": [
+      "MalformedRepositoryError: when any token's value is not of the form owner/name"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RepositoryConverter.convert_one",
+      "purpose": "Turns the command-line value given for a GitHub repository option, written as owner/name, into a Repository object.",
+      "needs": [
+       {
+        "text": "At least one token was given; the option is declared to take exactly one.",
+        "condition": "len(tokens) >= 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the repository parsed from the text of the first token; any further tokens are ignored.",
+        "condition": "result == Repository.parse(tokens[0].value)"
+       }
+      ],
+      "raises": [
+       "MalformedRepositoryError: when the first token's value is not of the form owner/name"
+      ],
+      "effects": []
+     },
+     {
+      "function": "RepositoryConverter.convert_each",
+      "purpose": "Turns the values of a repeated command-line option, each naming a GitHub repository as owner/name, into a tuple of Repository objects.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one repository for every token given, with duplicates kept.",
+        "condition": "len(result) == len(tokens)"
+       },
+       {
+        "text": "Each repository is parsed from the text of the corresponding token, in the order given.",
+        "condition": "result == tuple(Repository.parse(token.value) for token in tokens)"
+       }
+      ],
+      "raises": [
+       "MalformedRepositoryError: when any token's value is not of the form owner/name"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.4
+}

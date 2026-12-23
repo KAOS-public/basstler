@@ -1,0 +1,81 @@
+{
+ "finding": {
+  "added": "packages/core/src/basstler/playbook/session_start.py::SessionStart.ordered_steps",
+  "existing": "packages/core/src/basstler/playbook/turn_end.py::TurnEnd.ordered_steps",
+  "rating": "nearly",
+  "reason": "Both return the playbook's step components of one class, sorted by phase and keeping playbook order within a phase. Only the component class differs, so a shared helper that takes the class (for example on Playbook) would serve both.",
+  "question": "Does the project already have a way to list a playbook's steps of one kind in phase order?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 9569,
+  "duration_api_ms": 9513,
+  "total_cost_usd": 0.0681386,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 5959,
+   "cache_read_input_tokens": 10853,
+   "output_tokens": 914,
+   "output_tokens_details": {
+    "thinking_tokens": 247
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5959,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 688,
+     "cache_read_input_tokens": 6291,
+     "cache_creation_input_tokens": 4230,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4230
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"This is a close call, because the two bodies are the same except for the component class. The existing function (turn_end.py:174-181) is a property on TurnEnd, hard-wired to TurnEndStep and its TurnEndPhase. SessionStart cannot call it without building a TurnEnd, and that would return the wrong steps. The non-trivial shared part, selecting a playbook's components by class in playbook order, is already factored out as Playbook.components_of, and the new code calls it. What is left is a one-expression `sorted(..., key=lambda step: step.phase)`, a generic stable-sort idiom. Sharing it would not be a small change to the existing function. PlaybookComponent is the direct base of TurnEndStep, and `phase` is declared on TurnEndStep with a turn-end-specific enum. A typed helper would therefore need a new phased-step base class or protocol plus a new generic method on Playbook or elsewhere, with both properties remaining as wrappers around it. That is an optional new abstraction to save one line, not a missed call to an existing function. The two properties also serve different lifecycle events with separate step types.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "This is a close call, because the two bodies are the same except for the component class. The existing function (turn_end.py:174-181) is a property on TurnEnd, hard-wired to TurnEndStep and its TurnEndPhase. SessionStart cannot call it without building a TurnEnd, and that would return the wrong steps. The non-trivial shared part, selecting a playbook's components by class in playbook order, is already factored out as Playbook.components_of, and the new code calls it. What is left is a one-expression `sorted(..., key=lambda step: step.phase)`, a generic stable-sort idiom. Sharing it would not be a small change to the existing function. PlaybookComponent is the direct base of TurnEndStep, and `phase` is declared on TurnEndStep with a turn-end-specific enum. A typed helper would therefore need a new phased-step base class or protocol plus a new generic method on Playbook or elsewhere, with both properties remaining as wrappers around it. That is an optional new abstraction to save one line, not a missed call to an existing function. The two properties also serve different lifecycle events with separate step types."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-508/packages/core/src/basstler/playbook/turn_end.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "components_of|ordered_steps|\\.phase\\b|SessionStartStep|TurnEndStep",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "This is a close call, because the two bodies are the same except for the component class. The existing function (turn_end.py:174-181) is a property on TurnEnd, hard-wired to TurnEndStep and its TurnEndPhase. SessionStart cannot call it without building a TurnEnd, and that would return the wrong steps. The non-trivial shared part, selecting a playbook's components by class in playbook order, is already factored out as Playbook.components_of, and the new code calls it. What is left is a one-expression `sorted(..., key=lambda step: step.phase)`, a generic stable-sort idiom. Sharing it would not be a small change to the existing function. PlaybookComponent is the direct base of TurnEndStep, and `phase` is declared on TurnEndStep with a turn-end-specific enum. A typed helper would therefore need a new phased-step base class or protocol plus a new generic method on Playbook or elsewhere, with both properties remaining as wrappers around it. That is an optional new abstraction to save one line, not a missed call to an existing function. The two properties also serve different lifecycle events with separate step types."
+   }
+  }
+ ],
+ "seconds": 10.1
+}

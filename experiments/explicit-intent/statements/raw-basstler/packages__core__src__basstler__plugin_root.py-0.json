@@ -1,0 +1,148 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 7183,
+  "duration_api_ms": 7137,
+  "total_cost_usd": 0.0199651,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2322,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1039,
+   "output_tokens_details": {
+    "thinking_tokens": 448
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2322,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1039,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2322,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2322
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PluginRoot.locate\",\"purpose\":\"Finds the plugin's root directory from the plugin root variable exported in an environment mapping, and checks that it is an existing directory.\",\"needs\":[{\"text\":\"The environment exports a non-empty plugin root.\",\"condition\":\"bool(environment.get(BasstlerVariable.PLUGIN_ROOT))\"},{\"text\":\"The exported plugin root is an existing directory.\",\"condition\":\"bool(environment.get(BasstlerVariable.PLUGIN_ROOT)) and Path(environment[BasstlerVariable.PLUGIN_ROOT]).is_dir()\"}],\"outcomes\":[{\"text\":\"The returned plugin root's directory is the path exported in the environment's plugin root variable.\",\"condition\":\"result.directory == Path(environment[BasstlerVariable.PLUGIN_ROOT])\"},{\"text\":\"The returned plugin root's directory exists and is a directory.\",\"condition\":\"result.directory.is_dir()\"}],\"raises\":[\"PluginRootUnsetError: when the environment has no plugin root variable or its value is empty\",\"PluginRootNotADirectoryError: when the exported plugin root is not a directory\"],\"effects\":[\"reads files\"]},{\"function\":\"PluginRoot.path_of\",\"purpose\":\"Gives the full path of a given plugin file, such as a script or skill file, inside this plugin's root directory, without checking that the file exists.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the plugin's root directory joined with the file's location.\",\"condition\":\"result == self.directory / location\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PluginRoot.locate",
+     "purpose": "Finds the plugin's root directory from the plugin root variable exported in an environment mapping, and checks that it is an existing directory.",
+     "needs": [
+      {
+       "text": "The environment exports a non-empty plugin root.",
+       "condition": "bool(environment.get(BasstlerVariable.PLUGIN_ROOT))"
+      },
+      {
+       "text": "The exported plugin root is an existing directory.",
+       "condition": "bool(environment.get(BasstlerVariable.PLUGIN_ROOT)) and Path(environment[BasstlerVariable.PLUGIN_ROOT]).is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned plugin root's directory is the path exported in the environment's plugin root variable.",
+       "condition": "result.directory == Path(environment[BasstlerVariable.PLUGIN_ROOT])"
+      },
+      {
+       "text": "The returned plugin root's directory exists and is a directory.",
+       "condition": "result.directory.is_dir()"
+      }
+     ],
+     "raises": [
+      "PluginRootUnsetError: when the environment has no plugin root variable or its value is empty",
+      "PluginRootNotADirectoryError: when the exported plugin root is not a directory"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PluginRoot.path_of",
+     "purpose": "Gives the full path of a given plugin file, such as a script or skill file, inside this plugin's root directory, without checking that the file exists.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the plugin's root directory joined with the file's location.",
+       "condition": "result == self.directory / location"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PluginRoot.locate",
+      "purpose": "Finds the plugin's root directory from the plugin root variable exported in an environment mapping, and checks that it is an existing directory.",
+      "needs": [
+       {
+        "text": "The environment exports a non-empty plugin root.",
+        "condition": "bool(environment.get(BasstlerVariable.PLUGIN_ROOT))"
+       },
+       {
+        "text": "The exported plugin root is an existing directory.",
+        "condition": "bool(environment.get(BasstlerVariable.PLUGIN_ROOT)) and Path(environment[BasstlerVariable.PLUGIN_ROOT]).is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned plugin root's directory is the path exported in the environment's plugin root variable.",
+        "condition": "result.directory == Path(environment[BasstlerVariable.PLUGIN_ROOT])"
+       },
+       {
+        "text": "The returned plugin root's directory exists and is a directory.",
+        "condition": "result.directory.is_dir()"
+       }
+      ],
+      "raises": [
+       "PluginRootUnsetError: when the environment has no plugin root variable or its value is empty",
+       "PluginRootNotADirectoryError: when the exported plugin root is not a directory"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PluginRoot.path_of",
+      "purpose": "Gives the full path of a given plugin file, such as a script or skill file, inside this plugin's root directory, without checking that the file exists.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the plugin's root directory joined with the file's location.",
+        "condition": "result == self.directory / location"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.7
+}

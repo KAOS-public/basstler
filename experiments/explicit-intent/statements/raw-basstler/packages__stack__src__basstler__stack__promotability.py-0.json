@@ -1,0 +1,136 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 8851,
+  "duration_api_ms": 8776,
+  "total_cost_usd": 0.0258951,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2802,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1440,
+   "output_tokens_details": {
+    "thinking_tokens": 590
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2802,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1440,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2802,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2802
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PromotionReadiness.blockers\",\"purpose\":\"Lists every reason why a branch may not be promoted to the upstream repository, such as being a draft, already in review or merged, having an unlanded parent, being withheld for conflicts, or failing checks.\",\"needs\":[],\"outcomes\":[{\"text\":\"If an upstream pull request is already open for the branch (status is in review), that is the only reason listed, whatever the other facts say.\",\"condition\":\"self.status is not BranchStatus.IN_REVIEW or result == [PromotionBlocker.IN_REVIEW]\"},{\"text\":\"A draft status gives the draft reason and a merged status gives the already-landed reason, and neither reason appears otherwise.\",\"condition\":\"(PromotionBlocker.DRAFT in result) == (self.status is BranchStatus.DRAFT) and (PromotionBlocker.MERGED in result) == (self.status is BranchStatus.MERGED)\"},{\"text\":\"Unless the branch is in review, the unlanded-parent, withheld and failed-checks reasons are each listed exactly when the parent has not landed, the branch is withheld, and its checks have failed, respectively.\",\"condition\":\"self.status is BranchStatus.IN_REVIEW or ((PromotionBlocker.PARENT_NOT_LANDED in result) == (not self.parent_landed) and (PromotionBlocker.WITHHELD in result) == bool(self.withheld) and (PromotionBlocker.CHECKS_FAILED in result) == bool(self.checks_failed))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionReadiness.is_promotable\",\"purpose\":\"Tells whether a branch may be promoted to the upstream repository right now.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is yes exactly when the branch is not a draft, in review or merged, its parent has landed, it is not withheld, and its checks have not failed.\",\"condition\":\"result == (self.status not in (BranchStatus.DRAFT, BranchStatus.IN_REVIEW, BranchStatus.MERGED) and bool(self.parent_landed) and not self.withheld and not self.checks_failed)\"},{\"text\":\"The answer is yes exactly when the list of promotion blockers is empty.\",\"condition\":\"result == (len(self.blockers) == 0)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PromotionReadiness.blockers",
+     "purpose": "Lists every reason why a branch may not be promoted to the upstream repository, such as being a draft, already in review or merged, having an unlanded parent, being withheld for conflicts, or failing checks.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "If an upstream pull request is already open for the branch (status is in review), that is the only reason listed, whatever the other facts say.",
+       "condition": "self.status is not BranchStatus.IN_REVIEW or result == [PromotionBlocker.IN_REVIEW]"
+      },
+      {
+       "text": "A draft status gives the draft reason and a merged status gives the already-landed reason, and neither reason appears otherwise.",
+       "condition": "(PromotionBlocker.DRAFT in result) == (self.status is BranchStatus.DRAFT) and (PromotionBlocker.MERGED in result) == (self.status is BranchStatus.MERGED)"
+      },
+      {
+       "text": "Unless the branch is in review, the unlanded-parent, withheld and failed-checks reasons are each listed exactly when the parent has not landed, the branch is withheld, and its checks have failed, respectively.",
+       "condition": "self.status is BranchStatus.IN_REVIEW or ((PromotionBlocker.PARENT_NOT_LANDED in result) == (not self.parent_landed) and (PromotionBlocker.WITHHELD in result) == bool(self.withheld) and (PromotionBlocker.CHECKS_FAILED in result) == bool(self.checks_failed))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionReadiness.is_promotable",
+     "purpose": "Tells whether a branch may be promoted to the upstream repository right now.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is yes exactly when the branch is not a draft, in review or merged, its parent has landed, it is not withheld, and its checks have not failed.",
+       "condition": "result == (self.status not in (BranchStatus.DRAFT, BranchStatus.IN_REVIEW, BranchStatus.MERGED) and bool(self.parent_landed) and not self.withheld and not self.checks_failed)"
+      },
+      {
+       "text": "The answer is yes exactly when the list of promotion blockers is empty.",
+       "condition": "result == (len(self.blockers) == 0)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PromotionReadiness.blockers",
+      "purpose": "Lists every reason why a branch may not be promoted to the upstream repository, such as being a draft, already in review or merged, having an unlanded parent, being withheld for conflicts, or failing checks.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "If an upstream pull request is already open for the branch (status is in review), that is the only reason listed, whatever the other facts say.",
+        "condition": "self.status is not BranchStatus.IN_REVIEW or result == [PromotionBlocker.IN_REVIEW]"
+       },
+       {
+        "text": "A draft status gives the draft reason and a merged status gives the already-landed reason, and neither reason appears otherwise.",
+        "condition": "(PromotionBlocker.DRAFT in result) == (self.status is BranchStatus.DRAFT) and (PromotionBlocker.MERGED in result) == (self.status is BranchStatus.MERGED)"
+       },
+       {
+        "text": "Unless the branch is in review, the unlanded-parent, withheld and failed-checks reasons are each listed exactly when the parent has not landed, the branch is withheld, and its checks have failed, respectively.",
+        "condition": "self.status is BranchStatus.IN_REVIEW or ((PromotionBlocker.PARENT_NOT_LANDED in result) == (not self.parent_landed) and (PromotionBlocker.WITHHELD in result) == bool(self.withheld) and (PromotionBlocker.CHECKS_FAILED in result) == bool(self.checks_failed))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionReadiness.is_promotable",
+      "purpose": "Tells whether a branch may be promoted to the upstream repository right now.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is yes exactly when the branch is not a draft, in review or merged, its parent has landed, it is not withheld, and its checks have not failed.",
+        "condition": "result == (self.status not in (BranchStatus.DRAFT, BranchStatus.IN_REVIEW, BranchStatus.MERGED) and bool(self.parent_landed) and not self.withheld and not self.checks_failed)"
+       },
+       {
+        "text": "The answer is yes exactly when the list of promotion blockers is empty.",
+        "condition": "result == (len(self.blockers) == 0)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 9.4
+}

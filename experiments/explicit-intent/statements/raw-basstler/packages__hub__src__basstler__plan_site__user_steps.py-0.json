@@ -1,0 +1,572 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 38320,
+  "duration_api_ms": 38266,
+  "total_cost_usd": 0.1025971,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8385,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6877,
+   "output_tokens_details": {
+    "thinking_tokens": 2923
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8385,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6877,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 8385,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8385
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PendingStep.render\",\"purpose\":\"Formats a manual publishing step as printable text with its warning, failure reason, latest workflow run, copyable shell command and numbered browser instructions.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text starts with a bullet naming the step and ends with the browser steps numbered from 1 in order.\",\"condition\":\"result.startswith(f\\\"- {self.step}:\\\") and result.endswith(\\\"\\\\n\\\".join(f\\\"    {number}. {text}\\\" for number, text in enumerate(self.browser_steps, start=1)))\"},{\"text\":\"A step with a command shows it as an indented bash code block; a step without one says GitHub offers no command for it.\",\"condition\":\"\\\"GitHub offers no command for this; in the browser:\\\" in result if self.line is None else textwrap.indent(CodeBlockLanguage.BASH.fenced(self.line), \\\"    \\\") in result\"},{\"text\":\"Any warning and any reason the step could not be done automatically appear in the text.\",\"condition\":\"(not self.warning or textwrap.indent(f\\\"Warning: {self.warning}\\\", \\\"    \\\") in result) and (not self.failure or textwrap.indent(f\\\"Could not be done automatically: {self.failure}\\\", \\\"    \\\") in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UserSteps.shared_token\",\"purpose\":\"Finds the single personal access token that can both start the plan site build and do other requested jobs, if any job can share it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is either nothing or a token that covers more than one use.\",\"condition\":\"result is None or len(result.uses) > 1\"},{\"text\":\"When no other uses are requested, there is no shared token.\",\"condition\":\"bool(self.shared_uses) or result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UserSteps.pending\",\"purpose\":\"Gives the command line and github.com click-by-click instructions for one manual publishing step: creating the site repository, turning on GitHub Pages, creating the token or storing it as a secret.\",\"needs\":[{\"text\":\"The step is creating the site repository, turning on Pages, creating the token or storing the token.\",\"condition\":\"step in (UserStep.CREATE_SITE_REPOSITORY, UserStep.TURN_ON_PAGES, UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN)\"}],\"outcomes\":[{\"text\":\"The result is for the requested step and carries the latest run, except that creating the site repository carries none.\",\"condition\":\"result.step is step and result.latest_run == (None if step is UserStep.CREATE_SITE_REPOSITORY else latest_run)\"},{\"text\":\"Only creating the token has no command line.\",\"condition\":\"(result.line is None) == (step is UserStep.CREATE_TOKEN)\"},{\"text\":\"Without a shared token, storing the token uses the store-token command and has one browser step for each registered repository.\",\"condition\":\"step is not UserStep.STORE_TOKEN or self.shared_token is not None or (result.line == self.store_token_command and len(result.browser_steps) == len(self.registered))\"}],\"raises\":[\"KeyError: when the step is giving the build read access or adding the merge workflow\"],\"effects\":[]},{\"function\":\"UserSteps.shared_token_steps\",\"purpose\":\"Gives the instructions for creating a token shared by several jobs and for storing it as the secret each job needs.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result has exactly the create-token and store-token steps, each filed under its own step.\",\"condition\":\"set(result) == {UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN} and all(key is value.step for key, value in result.items())\"},{\"text\":\"Both steps carry the given latest run.\",\"condition\":\"[value.latest_run for value in result.values()] == [latest_run, latest_run]\"},{\"text\":\"Creating has no command line, while storing uses the shared token's storing command and browser steps.\",\"condition\":\"result[UserStep.CREATE_TOKEN].line is None and result[UserStep.STORE_TOKEN].line == StoreToken(token).command and result[UserStep.STORE_TOKEN].browser_steps == StoreToken(token).browser_steps\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UserSteps.store_token_command\",\"purpose\":\"Gives the copyable command that stores the site build token as a secret in every registered repository, suited to a local or a cloud session.\",\"needs\":[],\"outcomes\":[{\"text\":\"Outside a cloud session, the command runs the token storage module with the current Python interpreter.\",\"condition\":\"self.in_cloud_session or result == f\\\"{sys.executable} -m {token_storage.__name__}\\\"\"},{\"text\":\"In a cloud session, the command names the site repository and all registered repositories, so it can be run on the user's own computer.\",\"condition\":\"not self.in_cloud_session or (self.site.repository.full_name in result and \\\" \\\".join(self.registered) in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LocalSiteRecommendation.text\",\"purpose\":\"Gives the advice on how to see private repositories' plans, which the published site leaves out, by serving the site on the user's own computer.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice starts by saying the published site leaves private repositories' plans out.\",\"condition\":\"result.startswith(\\\"the published site leaves private repositories' plans out; \\\")\"},{\"text\":\"In a cloud session it says to run the personal notes setup skill on the user's computer; otherwise it gives the install command and the launcher's name.\",\"condition\":\"f\\\"`/{SetupPersonalNotesSkill.skill_name}`\\\" in result if ClaudeCodeVariable.REMOTE.is_true() else (cls.install_command in result and f\\\"'{DesktopLauncher.listed_name}'\\\" in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LocalSiteRecommendation.install_command\",\"purpose\":\"Gives the shell command that installs a service keeping the plan site served on this computer, with its launcher.\",\"needs\":[],\"outcomes\":[{\"text\":\"The command runs the local commands module's install-service command with the current Python interpreter.\",\"condition\":\"result == f\\\"{sys.executable} -m {local_commands.__name__} {local_commands.LocalSiteCommand.INSTALL_SERVICE}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PrivateRepositoryAccess.classic_token_warning\",\"purpose\":\"Gives the warning about how much access a classic GitHub token grants beyond the read access the build needs.\",\"needs\":[],\"outcomes\":[{\"text\":\"The warning says the repo scope has no read-only form and advises an expiry and revocation.\",\"condition\":\"\\\"repo scope has no read-only form\\\" in result and \\\"Give it an expiry and revoke it\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PrivateRepositoryAccess.holds_back\",\"purpose\":\"Tells whether a registration must wait because it adds a private repository that the site build is known to have no token to read.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is true exactly when the token is known to be missing and at least one added repository is known to be private.\",\"condition\":\"result == (self.secret_refusal is None and any(map(registered.__contains__, self.private_repositories)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PrivateRepositoryAccess.pending\",\"purpose\":\"Gives the command and browser instructions for letting the site build read private repositories with a read-only token secret, or making them public instead.\",\"needs\":[{\"text\":\"There is at least one private repository or one whose visibility could not be read.\",\"condition\":\"bool(self.private_repositories or self.unreadable_repositories)\"}],\"outcomes\":[{\"text\":\"The step is giving the build read access, with a command that sets the read token secret on the site repository.\",\"condition\":\"result.step is UserStep.GIVE_BUILD_READ_ACCESS and f\\\"gh secret set {PlanSiteSecret.READ_TOKEN} --repo {self.site.repository.full_name}\\\" in result.line\"},{\"text\":\"Repositories of more than one owner lead to the classic token page and include the classic token warning; a single owner leads to the fine-grained token page.\",\"condition\":\"((NewTokenPage.CLASSIC.url in result.browser_steps[0] and self.classic_token_warning in result.warning) if len({repository.owner for repository in [*self.private_repositories, *self.unreadable_repositories]}) > 1 else NewTokenPage.FINE_GRAINED.url in result.browser_steps[0])\"},{\"text\":\"A failure reason is given only when the secret or some repository's visibility could not be read.\",\"condition\":\"(result.failure is None) == (self.secret_refusal is None and not self.unreadable_repositories)\"}],\"raises\":[\"IndexError: when there are neither private nor unreadable repositories\"],\"effects\":[]},{\"function\":\"MergeWorkflowProposal.opening\",\"purpose\":\"Gives the request for a ready-to-merge (not draft) pull request that proposes the merge workflow.\",\"needs\":[],\"outcomes\":[{\"text\":\"The request goes from the head branch into the base branch with this proposal's title and body, and is not a draft.\",\"condition\":\"result == NewPullRequest(self.base, self.head, self.title, self.body, draft=False)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MergeWorkflowProposal.open_pull_requests_path\",\"purpose\":\"Gives the GitHub REST API path that lists open pull requests from the proposal's head branch into its base branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the one for open pull requests between this proposal's branches.\",\"condition\":\"result == PullRequestListState.OPEN.path_between(self)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MergeWorkflowProposal.pending\",\"purpose\":\"Finds or opens the pull request adding the merge workflow and gives the step for the user to merge it, or to create and merge it by hand if opening fails.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the step for adding the merge workflow.\",\"condition\":\"result.step is UserStep.ADD_MERGE_WORKFLOW\"},{\"text\":\"When a pull request exists or was opened, there is no failure and the command merges it.\",\"condition\":\"(result.failure is None) == result.line.startswith(\\\"gh pr merge \\\")\"},{\"text\":\"When the pull request cannot be opened, the command creates it between these branches and the first browser step opens the compare page.\",\"condition\":\"result.failure is None or (result.line.startswith(f\\\"gh pr create --repo {self.base.repository.full_name} --base {self.base.name} --head {self.head.name} \\\") and self.compare_url in result.browser_steps[0])\"}],\"raises\":[\"GitHubCallFailed: when the open pull requests cannot be listed\"],\"effects\":[\"uses the network\"]},{\"function\":\"MergeWorkflowProposal.merging\",\"purpose\":\"Gives the command and browser instructions for merging the pull request that proposes the merge workflow.\",\"needs\":[],\"outcomes\":[{\"text\":\"The command merges the given pull request with a merge commit.\",\"condition\":\"result.step is UserStep.ADD_MERGE_WORKFLOW and result.line == f\\\"gh pr merge {pull_request.page_url} --merge\\\"\"},{\"text\":\"The browser steps open that pull request and click Merge.\",\"condition\":\"result.browser_steps == (f\\\"Open {pull_request.page_url}.\\\", \\\"Click Merge pull request.\\\")\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PendingStep.render",
+     "purpose": "Formats a manual publishing step as printable text with its warning, failure reason, latest workflow run, copyable shell command and numbered browser instructions.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text starts with a bullet naming the step and ends with the browser steps numbered from 1 in order.",
+       "condition": "result.startswith(f\"- {self.step}:\") and result.endswith(\"\\n\".join(f\"    {number}. {text}\" for number, text in enumerate(self.browser_steps, start=1)))"
+      },
+      {
+       "text": "A step with a command shows it as an indented bash code block; a step without one says GitHub offers no command for it.",
+       "condition": "\"GitHub offers no command for this; in the browser:\" in result if self.line is None else textwrap.indent(CodeBlockLanguage.BASH.fenced(self.line), \"    \") in result"
+      },
+      {
+       "text": "Any warning and any reason the step could not be done automatically appear in the text.",
+       "condition": "(not self.warning or textwrap.indent(f\"Warning: {self.warning}\", \"    \") in result) and (not self.failure or textwrap.indent(f\"Could not be done automatically: {self.failure}\", \"    \") in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UserSteps.shared_token",
+     "purpose": "Finds the single personal access token that can both start the plan site build and do other requested jobs, if any job can share it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is either nothing or a token that covers more than one use.",
+       "condition": "result is None or len(result.uses) > 1"
+      },
+      {
+       "text": "When no other uses are requested, there is no shared token.",
+       "condition": "bool(self.shared_uses) or result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UserSteps.pending",
+     "purpose": "Gives the command line and github.com click-by-click instructions for one manual publishing step: creating the site repository, turning on GitHub Pages, creating the token or storing it as a secret.",
+     "needs": [
+      {
+       "text": "The step is creating the site repository, turning on Pages, creating the token or storing the token.",
+       "condition": "step in (UserStep.CREATE_SITE_REPOSITORY, UserStep.TURN_ON_PAGES, UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is for the requested step and carries the latest run, except that creating the site repository carries none.",
+       "condition": "result.step is step and result.latest_run == (None if step is UserStep.CREATE_SITE_REPOSITORY else latest_run)"
+      },
+      {
+       "text": "Only creating the token has no command line.",
+       "condition": "(result.line is None) == (step is UserStep.CREATE_TOKEN)"
+      },
+      {
+       "text": "Without a shared token, storing the token uses the store-token command and has one browser step for each registered repository.",
+       "condition": "step is not UserStep.STORE_TOKEN or self.shared_token is not None or (result.line == self.store_token_command and len(result.browser_steps) == len(self.registered))"
+      }
+     ],
+     "raises": [
+      "KeyError: when the step is giving the build read access or adding the merge workflow"
+     ],
+     "effects": []
+    },
+    {
+     "function": "UserSteps.shared_token_steps",
+     "purpose": "Gives the instructions for creating a token shared by several jobs and for storing it as the secret each job needs.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result has exactly the create-token and store-token steps, each filed under its own step.",
+       "condition": "set(result) == {UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN} and all(key is value.step for key, value in result.items())"
+      },
+      {
+       "text": "Both steps carry the given latest run.",
+       "condition": "[value.latest_run for value in result.values()] == [latest_run, latest_run]"
+      },
+      {
+       "text": "Creating has no command line, while storing uses the shared token's storing command and browser steps.",
+       "condition": "result[UserStep.CREATE_TOKEN].line is None and result[UserStep.STORE_TOKEN].line == StoreToken(token).command and result[UserStep.STORE_TOKEN].browser_steps == StoreToken(token).browser_steps"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UserSteps.store_token_command",
+     "purpose": "Gives the copyable command that stores the site build token as a secret in every registered repository, suited to a local or a cloud session.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Outside a cloud session, the command runs the token storage module with the current Python interpreter.",
+       "condition": "self.in_cloud_session or result == f\"{sys.executable} -m {token_storage.__name__}\""
+      },
+      {
+       "text": "In a cloud session, the command names the site repository and all registered repositories, so it can be run on the user's own computer.",
+       "condition": "not self.in_cloud_session or (self.site.repository.full_name in result and \" \".join(self.registered) in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LocalSiteRecommendation.text",
+     "purpose": "Gives the advice on how to see private repositories' plans, which the published site leaves out, by serving the site on the user's own computer.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice starts by saying the published site leaves private repositories' plans out.",
+       "condition": "result.startswith(\"the published site leaves private repositories' plans out; \")"
+      },
+      {
+       "text": "In a cloud session it says to run the personal notes setup skill on the user's computer; otherwise it gives the install command and the launcher's name.",
+       "condition": "f\"`/{SetupPersonalNotesSkill.skill_name}`\" in result if ClaudeCodeVariable.REMOTE.is_true() else (cls.install_command in result and f\"'{DesktopLauncher.listed_name}'\" in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LocalSiteRecommendation.install_command",
+     "purpose": "Gives the shell command that installs a service keeping the plan site served on this computer, with its launcher.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The command runs the local commands module's install-service command with the current Python interpreter.",
+       "condition": "result == f\"{sys.executable} -m {local_commands.__name__} {local_commands.LocalSiteCommand.INSTALL_SERVICE}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PrivateRepositoryAccess.classic_token_warning",
+     "purpose": "Gives the warning about how much access a classic GitHub token grants beyond the read access the build needs.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The warning says the repo scope has no read-only form and advises an expiry and revocation.",
+       "condition": "\"repo scope has no read-only form\" in result and \"Give it an expiry and revoke it\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PrivateRepositoryAccess.holds_back",
+     "purpose": "Tells whether a registration must wait because it adds a private repository that the site build is known to have no token to read.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is true exactly when the token is known to be missing and at least one added repository is known to be private.",
+       "condition": "result == (self.secret_refusal is None and any(map(registered.__contains__, self.private_repositories)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PrivateRepositoryAccess.pending",
+     "purpose": "Gives the command and browser instructions for letting the site build read private repositories with a read-only token secret, or making them public instead.",
+     "needs": [
+      {
+       "text": "There is at least one private repository or one whose visibility could not be read.",
+       "condition": "bool(self.private_repositories or self.unreadable_repositories)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The step is giving the build read access, with a command that sets the read token secret on the site repository.",
+       "condition": "result.step is UserStep.GIVE_BUILD_READ_ACCESS and f\"gh secret set {PlanSiteSecret.READ_TOKEN} --repo {self.site.repository.full_name}\" in result.line"
+      },
+      {
+       "text": "Repositories of more than one owner lead to the classic token page and include the classic token warning; a single owner leads to the fine-grained token page.",
+       "condition": "((NewTokenPage.CLASSIC.url in result.browser_steps[0] and self.classic_token_warning in result.warning) if len({repository.owner for repository in [*self.private_repositories, *self.unreadable_repositories]}) > 1 else NewTokenPage.FINE_GRAINED.url in result.browser_steps[0])"
+      },
+      {
+       "text": "A failure reason is given only when the secret or some repository's visibility could not be read.",
+       "condition": "(result.failure is None) == (self.secret_refusal is None and not self.unreadable_repositories)"
+      }
+     ],
+     "raises": [
+      "IndexError: when there are neither private nor unreadable repositories"
+     ],
+     "effects": []
+    },
+    {
+     "function": "MergeWorkflowProposal.opening",
+     "purpose": "Gives the request for a ready-to-merge (not draft) pull request that proposes the merge workflow.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The request goes from the head branch into the base branch with this proposal's title and body, and is not a draft.",
+       "condition": "result == NewPullRequest(self.base, self.head, self.title, self.body, draft=False)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MergeWorkflowProposal.open_pull_requests_path",
+     "purpose": "Gives the GitHub REST API path that lists open pull requests from the proposal's head branch into its base branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the one for open pull requests between this proposal's branches.",
+       "condition": "result == PullRequestListState.OPEN.path_between(self)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MergeWorkflowProposal.pending",
+     "purpose": "Finds or opens the pull request adding the merge workflow and gives the step for the user to merge it, or to create and merge it by hand if opening fails.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the step for adding the merge workflow.",
+       "condition": "result.step is UserStep.ADD_MERGE_WORKFLOW"
+      },
+      {
+       "text": "When a pull request exists or was opened, there is no failure and the command merges it.",
+       "condition": "(result.failure is None) == result.line.startswith(\"gh pr merge \")"
+      },
+      {
+       "text": "When the pull request cannot be opened, the command creates it between these branches and the first browser step opens the compare page.",
+       "condition": "result.failure is None or (result.line.startswith(f\"gh pr create --repo {self.base.repository.full_name} --base {self.base.name} --head {self.head.name} \") and self.compare_url in result.browser_steps[0])"
+      }
+     ],
+     "raises": [
+      "GitHubCallFailed: when the open pull requests cannot be listed"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "MergeWorkflowProposal.merging",
+     "purpose": "Gives the command and browser instructions for merging the pull request that proposes the merge workflow.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The command merges the given pull request with a merge commit.",
+       "condition": "result.step is UserStep.ADD_MERGE_WORKFLOW and result.line == f\"gh pr merge {pull_request.page_url} --merge\""
+      },
+      {
+       "text": "The browser steps open that pull request and click Merge.",
+       "condition": "result.browser_steps == (f\"Open {pull_request.page_url}.\", \"Click Merge pull request.\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PendingStep.render",
+      "purpose": "Formats a manual publishing step as printable text with its warning, failure reason, latest workflow run, copyable shell command and numbered browser instructions.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text starts with a bullet naming the step and ends with the browser steps numbered from 1 in order.",
+        "condition": "result.startswith(f\"- {self.step}:\") and result.endswith(\"\\n\".join(f\"    {number}. {text}\" for number, text in enumerate(self.browser_steps, start=1)))"
+       },
+       {
+        "text": "A step with a command shows it as an indented bash code block; a step without one says GitHub offers no command for it.",
+        "condition": "\"GitHub offers no command for this; in the browser:\" in result if self.line is None else textwrap.indent(CodeBlockLanguage.BASH.fenced(self.line), \"    \") in result"
+       },
+       {
+        "text": "Any warning and any reason the step could not be done automatically appear in the text.",
+        "condition": "(not self.warning or textwrap.indent(f\"Warning: {self.warning}\", \"    \") in result) and (not self.failure or textwrap.indent(f\"Could not be done automatically: {self.failure}\", \"    \") in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UserSteps.shared_token",
+      "purpose": "Finds the single personal access token that can both start the plan site build and do other requested jobs, if any job can share it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is either nothing or a token that covers more than one use.",
+        "condition": "result is None or len(result.uses) > 1"
+       },
+       {
+        "text": "When no other uses are requested, there is no shared token.",
+        "condition": "bool(self.shared_uses) or result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UserSteps.pending",
+      "purpose": "Gives the command line and github.com click-by-click instructions for one manual publishing step: creating the site repository, turning on GitHub Pages, creating the token or storing it as a secret.",
+      "needs": [
+       {
+        "text": "The step is creating the site repository, turning on Pages, creating the token or storing the token.",
+        "condition": "step in (UserStep.CREATE_SITE_REPOSITORY, UserStep.TURN_ON_PAGES, UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is for the requested step and carries the latest run, except that creating the site repository carries none.",
+        "condition": "result.step is step and result.latest_run == (None if step is UserStep.CREATE_SITE_REPOSITORY else latest_run)"
+       },
+       {
+        "text": "Only creating the token has no command line.",
+        "condition": "(result.line is None) == (step is UserStep.CREATE_TOKEN)"
+       },
+       {
+        "text": "Without a shared token, storing the token uses the store-token command and has one browser step for each registered repository.",
+        "condition": "step is not UserStep.STORE_TOKEN or self.shared_token is not None or (result.line == self.store_token_command and len(result.browser_steps) == len(self.registered))"
+       }
+      ],
+      "raises": [
+       "KeyError: when the step is giving the build read access or adding the merge workflow"
+      ],
+      "effects": []
+     },
+     {
+      "function": "UserSteps.shared_token_steps",
+      "purpose": "Gives the instructions for creating a token shared by several jobs and for storing it as the secret each job needs.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result has exactly the create-token and store-token steps, each filed under its own step.",
+        "condition": "set(result) == {UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN} and all(key is value.step for key, value in result.items())"
+       },
+       {
+        "text": "Both steps carry the given latest run.",
+        "condition": "[value.latest_run for value in result.values()] == [latest_run, latest_run]"
+       },
+       {
+        "text": "Creating has no command line, while storing uses the shared token's storing command and browser steps.",
+        "condition": "result[UserStep.CREATE_TOKEN].line is None and result[UserStep.STORE_TOKEN].line == StoreToken(token).command and result[UserStep.STORE_TOKEN].browser_steps == StoreToken(token).browser_steps"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UserSteps.store_token_command",
+      "purpose": "Gives the copyable command that stores the site build token as a secret in every registered repository, suited to a local or a cloud session.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Outside a cloud session, the command runs the token storage module with the current Python interpreter.",
+        "condition": "self.in_cloud_session or result == f\"{sys.executable} -m {token_storage.__name__}\""
+       },
+       {
+        "text": "In a cloud session, the command names the site repository and all registered repositories, so it can be run on the user's own computer.",
+        "condition": "not self.in_cloud_session or (self.site.repository.full_name in result and \" \".join(self.registered) in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LocalSiteRecommendation.text",
+      "purpose": "Gives the advice on how to see private repositories' plans, which the published site leaves out, by serving the site on the user's own computer.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice starts by saying the published site leaves private repositories' plans out.",
+        "condition": "result.startswith(\"the published site leaves private repositories' plans out; \")"
+       },
+       {
+        "text": "In a cloud session it says to run the personal notes setup skill on the user's computer; otherwise it gives the install command and the launcher's name.",
+        "condition": "f\"`/{SetupPersonalNotesSkill.skill_name}`\" in result if ClaudeCodeVariable.REMOTE.is_true() else (cls.install_command in result and f\"'{DesktopLauncher.listed_name}'\" in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LocalSiteRecommendation.install_command",
+      "purpose": "Gives the shell command that installs a service keeping the plan site served on this computer, with its launcher.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The command runs the local commands module's install-service command with the current Python interpreter.",
+        "condition": "result == f\"{sys.executable} -m {local_commands.__name__} {local_commands.LocalSiteCommand.INSTALL_SERVICE}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PrivateRepositoryAccess.classic_token_warning",
+      "purpose": "Gives the warning about how much access a classic GitHub token grants beyond the read access the build needs.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The warning says the repo scope has no read-only form and advises an expiry and revocation.",
+        "condition": "\"repo scope has no read-only form\" in result and \"Give it an expiry and revoke it\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PrivateRepositoryAccess.holds_back",
+      "purpose": "Tells whether a registration must wait because it adds a private repository that the site build is known to have no token to read.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is true exactly when the token is known to be missing and at least one added repository is known to be private.",
+        "condition": "result == (self.secret_refusal is None and any(map(registered.__contains__, self.private_repositories)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PrivateRepositoryAccess.pending",
+      "purpose": "Gives the command and browser instructions for letting the site build read private repositories with a read-only token secret, or making them public instead.",
+      "needs": [
+       {
+        "text": "There is at least one private repository or one whose visibility could not be read.",
+        "condition": "bool(self.private_repositories or self.unreadable_repositories)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The step is giving the build read access, with a command that sets the read token secret on the site repository.",
+        "condition": "result.step is UserStep.GIVE_BUILD_READ_ACCESS and f\"gh secret set {PlanSiteSecret.READ_TOKEN} --repo {self.site.repository.full_name}\" in result.line"
+       },
+       {
+        "text": "Repositories of more than one owner lead to the classic token page and include the classic token warning; a single owner leads to the fine-grained token page.",
+        "condition": "((NewTokenPage.CLASSIC.url in result.browser_steps[0] and self.classic_token_warning in result.warning) if len({repository.owner for repository in [*self.private_repositories, *self.unreadable_repositories]}) > 1 else NewTokenPage.FINE_GRAINED.url in result.browser_steps[0])"
+       },
+       {
+        "text": "A failure reason is given only when the secret or some repository's visibility could not be read.",
+        "condition": "(result.failure is None) == (self.secret_refusal is None and not self.unreadable_repositories)"
+       }
+      ],
+      "raises": [
+       "IndexError: when there are neither private nor unreadable repositories"
+      ],
+      "effects": []
+     },
+     {
+      "function": "MergeWorkflowProposal.opening",
+      "purpose": "Gives the request for a ready-to-merge (not draft) pull request that proposes the merge workflow.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The request goes from the head branch into the base branch with this proposal's title and body, and is not a draft.",
+        "condition": "result == NewPullRequest(self.base, self.head, self.title, self.body, draft=False)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MergeWorkflowProposal.open_pull_requests_path",
+      "purpose": "Gives the GitHub REST API path that lists open pull requests from the proposal's head branch into its base branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the one for open pull requests between this proposal's branches.",
+        "condition": "result == PullRequestListState.OPEN.path_between(self)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MergeWorkflowProposal.pending",
+      "purpose": "Finds or opens the pull request adding the merge workflow and gives the step for the user to merge it, or to create and merge it by hand if opening fails.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the step for adding the merge workflow.",
+        "condition": "result.step is UserStep.ADD_MERGE_WORKFLOW"
+       },
+       {
+        "text": "When a pull request exists or was opened, there is no failure and the command merges it.",
+        "condition": "(result.failure is None) == result.line.startswith(\"gh pr merge \")"
+       },
+       {
+        "text": "When the pull request cannot be opened, the command creates it between these branches and the first browser step opens the compare page.",
+        "condition": "result.failure is None or (result.line.startswith(f\"gh pr create --repo {self.base.repository.full_name} --base {self.base.name} --head {self.head.name} \") and self.compare_url in result.browser_steps[0])"
+       }
+      ],
+      "raises": [
+       "GitHubCallFailed: when the open pull requests cannot be listed"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "MergeWorkflowProposal.merging",
+      "purpose": "Gives the command and browser instructions for merging the pull request that proposes the merge workflow.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The command merges the given pull request with a merge commit.",
+        "condition": "result.step is UserStep.ADD_MERGE_WORKFLOW and result.line == f\"gh pr merge {pull_request.page_url} --merge\""
+       },
+       {
+        "text": "The browser steps open that pull request and click Merge.",
+        "condition": "result.browser_steps == (f\"Open {pull_request.page_url}.\", \"Click Merge pull request.\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 38.8
+}

@@ -1,0 +1,718 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 45758,
+  "duration_api_ms": 45689,
+  "total_cost_usd": 0.12212509999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 9827,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 8253,
+   "output_tokens_details": {
+    "thinking_tokens": 3642
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9827,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 8253,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 9827,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9827
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Measure.violations\",\"purpose\":\"Reports whether a counted quantity is over its size limit, giving a violation that says where and by how much it was counted.\",\"needs\":[],\"outcomes\":[{\"text\":\"A count at or under the maximum gives nothing; a larger one gives exactly one violation holding this measure, the location and the count.\",\"condition\":\"result == ([] if measured <= self.maximum else [SizeViolation(measure=self, location=location, measured=measured)])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Measure.has_room\",\"purpose\":\"Tells whether one more can be added to a quantity without exceeding its size limit.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is true only when the current count is strictly below the maximum.\",\"condition\":\"result == (measured < self.maximum)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DocumentOverLimitError.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when a document is refused for being over its size limits.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the over-limit size exit code.\",\"condition\":\"result == SizeLimitExitCode.OVER_LIMIT\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MeasuredDocument.limited_document\",\"purpose\":\"Says which kind of size-limited document this is, so that a refusal can name it and say what to keep.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is one of the documents that limits are enforced on.\",\"condition\":\"isinstance(result, LimitedDocument)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MeasuredDocument.violations\",\"purpose\":\"Lists every broken limit for which a document is refused on save, as defined by each kind of document.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is a list in which every entry is a violation.\",\"condition\":\"isinstance(result, list) and all(isinstance(violation, Violation) for violation in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MeasuredDocument.warnings\",\"purpose\":\"Lists broken limits that do not get a document refused, of which there are none unless a kind of document overrides this.\",\"needs\":[],\"outcomes\":[{\"text\":\"The default answer is an empty list.\",\"condition\":\"result == []\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MeasuredDocument.check\",\"purpose\":\"Enforces the size limits on a document, refusing it with an error that lists every violation.\",\"needs\":[],\"outcomes\":[{\"text\":\"A normal return means the document has no violations that refuse it.\",\"condition\":\"not self.violations()\"}],\"raises\":[\"DocumentOverLimitError: when the document breaks a limit it is refused for\"],\"effects\":[]},{\"function\":\"RoadmapLine.matches\",\"purpose\":\"Tells whether a line of a plan's roadmap is a title, the start of a list entry, or an indented continuation, according to the shape asked about.\",\"needs\":[],\"outcomes\":[{\"text\":\"The line matches only if it starts with this shape's marker and the marker is immediately followed by a non-whitespace character.\",\"condition\":\"result == (line.startswith(RoadmapMarker[self.name]) and line[len(RoadmapMarker[self.name]):][:1].strip() != '')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Roadmap.from_text\",\"purpose\":\"Parses the Markdown text of a plan's roadmap into its list of standing rules, joining wrapped lines and recording every malformed line.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one entry for each line that starts an entry.\",\"condition\":\"len(result.entries) == sum(RoadmapLine.ENTRY.matches(line) for line in text.splitlines())\"},{\"text\":\"The entries hold, in order, the words of the entry lines without their markers and of the continuation lines that follow an entry.\",\"condition\":\"' '.join(result.entries).split() == [word for number, line in enumerate(text.splitlines()) if RoadmapLine.ENTRY.matches(line) or (RoadmapLine.CONTINUATION.matches(line) and any(RoadmapLine.ENTRY.matches(earlier) for earlier in text.splitlines()[:number])) for word in line.removeprefix(RoadmapMarker.ENTRY).split()]\"},{\"text\":\"The format violations are the non-blank lines that are not a first-line title, an entry, or a continuation following an entry.\",\"condition\":\"[violation.line_number for violation in result.format_violations] == [number for number, line in enumerate(text.splitlines(), start=1) if line.strip() and not (number == 1 and RoadmapLine.TITLE.matches(line)) and not RoadmapLine.ENTRY.matches(line) and not (RoadmapLine.CONTINUATION.matches(line) and any(RoadmapLine.ENTRY.matches(earlier) for earlier in text.splitlines()[:number - 1]))]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Roadmap.violations\",\"purpose\":\"Lists everything wrong with a plan's roadmap: malformed lines, too many entries and entries that are too long.\",\"needs\":[],\"outcomes\":[{\"text\":\"The list begins with the roadmap's format violations.\",\"condition\":\"result[:len(self.format_violations)] == self.format_violations\"},{\"text\":\"A violation of the entry count limit is present exactly when there are more entries than allowed.\",\"condition\":\"any(isinstance(violation, SizeViolation) and violation.measure is Measure.ROADMAP_ENTRY_COUNT for violation in result) == (len(self.entries) > Measure.ROADMAP_ENTRY_COUNT.maximum)\"},{\"text\":\"Each entry over the length limit is reported with its number, counted from one, and its length.\",\"condition\":\"[(violation.location.entry_number, violation.measured) for violation in result if isinstance(violation, SizeViolation) and violation.measure is Measure.ROADMAP_ENTRY_LENGTH] == [(number, len(entry)) for number, entry in enumerate(self.entries, start=1) if len(entry) > Measure.ROADMAP_ENTRY_LENGTH.maximum]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Plan.limited_document\",\"purpose\":\"Identifies a plan's manifest and roadmap as the plan document when naming it in a refusal.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is the plan document.\",\"condition\":\"result is LimitedDocument.PLAN\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Plan.item_is_changed\",\"purpose\":\"Tells whether saving a plan would add or modify a given item compared with the already saved manifest.\",\"needs\":[{\"text\":\"The item is one of this plan's items.\",\"condition\":\"item in self.manifest.items\"}],\"outcomes\":[{\"text\":\"The item counts as changed when there is no stored manifest, or no stored item is equal to it.\",\"condition\":\"result == (self.stored_manifest is None or item not in self.stored_manifest.items)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Plan.item_violations\",\"purpose\":\"Lists the size limits one plan item breaks in its notes, its number of blockers and the length of each blocker.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every violation is located at this item.\",\"condition\":\"all(violation.location == ItemLocation(item.identifier) for violation in result)\"},{\"text\":\"The violations are, in order, the notes length, the blocker count and each blocker's length, keeping only those over their maximum.\",\"condition\":\"[(violation.measure, violation.measured) for violation in result] == [(measure, count) for measure, count in [(Measure.NOTE_LENGTH, len(item.notes)), (Measure.BLOCKER_COUNT, len(item.blockers)), *((Measure.BLOCKER_LENGTH, len(blocker)) for blocker in item.blockers)] if count > measure.maximum]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Plan.manifest_violations\",\"purpose\":\"Lists the size limits a plan's manifest breaks, ignoring items that the save leaves unchanged.\",\"needs\":[],\"outcomes\":[{\"text\":\"Plan-wide violations cover an item count and a description length that are over their maximums.\",\"condition\":\"[(violation.measure, violation.measured) for violation in result if isinstance(violation.location, WholePartLocation)] == [(measure, count) for measure, count in [(Measure.ITEM_COUNT, len(self.manifest.items)), (Measure.DESCRIPTION_LENGTH, len(self.manifest.description))] if count > measure.maximum]\"},{\"text\":\"Item violations are those of the new or changed items only.\",\"condition\":\"[violation for violation in result if isinstance(violation.location, ItemLocation)] == [violation for item in self.manifest.items if self.item_is_changed(item) for violation in self.item_violations(item)]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Plan.violations\",\"purpose\":\"Lists every limit for which saving a plan is refused, across both its manifest and its roadmap.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is the manifest's violations followed by the roadmap's.\",\"condition\":\"result == self.manifest_violations() + self.roadmap.violations()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Plan.warnings\",\"purpose\":\"Lists the limits broken by already saved, unchanged plan items, which are warned about instead of refused.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer holds the violations of exactly the items that the save leaves unchanged.\",\"condition\":\"result == [violation for item in self.manifest.items if not self.item_is_changed(item) for violation in self.item_violations(item)]\"},{\"text\":\"A plan with no stored manifest has no warnings.\",\"condition\":\"self.stored_manifest is not None or result == []\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProgressNotes.from_file\",\"purpose\":\"Loads a pull request's progress notes from a file so they can be checked against their size limit.\",\"needs\":[{\"text\":\"The path is an existing file.\",\"condition\":\"path.is_file()\"}],\"outcomes\":[{\"text\":\"The notes hold the text read from the file.\",\"condition\":\"result.text == TextFile(path).read()\"}],\"raises\":[\"FileNotFoundError: when there is no file at the path\"],\"effects\":[\"reads files\"]},{\"function\":\"ProgressNotes.limited_document\",\"purpose\":\"Identifies these notes as the progress notes document when naming them in a refusal.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is the progress notes document.\",\"condition\":\"result is LimitedDocument.PROGRESS_NOTES\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProgressNotes.violations\",\"purpose\":\"Reports whether a pull request's progress notes are too long.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one violation when the text, without surrounding whitespace, is longer than the maximum, and none otherwise.\",\"condition\":\"result == ([SizeViolation(Measure.PROGRESS_LENGTH, WholePartLocation(DocumentPart.PROGRESS_NOTES), len(self.text.strip()))] if len(self.text.strip()) > Measure.PROGRESS_LENGTH.maximum else [])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanFiles.stage\",\"purpose\":\"Saves a plan's manifest and roadmap to a destination after removing landed items and enforcing size limits, deletes the plan's directory when nothing is left, and drops other plans' dependencies on landed items.\",\"needs\":[{\"text\":\"The source manifest is an existing file.\",\"condition\":\"self.manifest.is_file()\"},{\"text\":\"The destination manifest and roadmap are in the same directory.\",\"condition\":\"destination.manifest.parent == destination.roadmap.parent\"}],\"outcomes\":[{\"text\":\"A removed plan leaves no destination directory; a saved plan leaves a destination manifest and a roadmap identical to the source roadmap.\",\"condition\":\"(not destination.manifest.parent.exists()) if result == StagedPlan.REMOVED else (destination.manifest.is_file() and destination.roadmap.read_bytes() == self.roadmap.read_bytes())\"},{\"text\":\"A saved manifest is the source manifest without its landed items.\",\"condition\":\"result != StagedPlan.SAVED or PlanManifest.from_file(destination.manifest) == PlanManifest.from_file(self.manifest).without_landed_items()\"},{\"text\":\"No other plan beside the destination still depends on a landed item of this plan.\",\"condition\":\"all(PlanManifest.from_file(path).without_dependencies({DependencyReference(item_identifier=identifier, plan_id=original.identifier).text for original in [PlanManifest.from_file(self.manifest)] for identifier in original.landed_identifiers}) == PlanManifest.from_file(path) for path in destination.manifest.parent.parent.glob(f'*/{PlanDocument.MANIFEST}') if path != destination.manifest)\"}],\"raises\":[\"DocumentOverLimitError: when the pruned plan breaks a limit other than in an unchanged item\",\"FileNotFoundError: when the source manifest is missing, or the source roadmap is missing while items remain\",\"shutil.SameFileError: when a file to be copied is the same file as its destination\"],\"effects\":[\"reads files\",\"writes files\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Measure.violations",
+     "purpose": "Reports whether a counted quantity is over its size limit, giving a violation that says where and by how much it was counted.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A count at or under the maximum gives nothing; a larger one gives exactly one violation holding this measure, the location and the count.",
+       "condition": "result == ([] if measured <= self.maximum else [SizeViolation(measure=self, location=location, measured=measured)])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Measure.has_room",
+     "purpose": "Tells whether one more can be added to a quantity without exceeding its size limit.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is true only when the current count is strictly below the maximum.",
+       "condition": "result == (measured < self.maximum)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DocumentOverLimitError.exit_code",
+     "purpose": "Gives the process exit status a command ends with when a document is refused for being over its size limits.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the over-limit size exit code.",
+       "condition": "result == SizeLimitExitCode.OVER_LIMIT"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MeasuredDocument.limited_document",
+     "purpose": "Says which kind of size-limited document this is, so that a refusal can name it and say what to keep.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is one of the documents that limits are enforced on.",
+       "condition": "isinstance(result, LimitedDocument)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MeasuredDocument.violations",
+     "purpose": "Lists every broken limit for which a document is refused on save, as defined by each kind of document.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is a list in which every entry is a violation.",
+       "condition": "isinstance(result, list) and all(isinstance(violation, Violation) for violation in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MeasuredDocument.warnings",
+     "purpose": "Lists broken limits that do not get a document refused, of which there are none unless a kind of document overrides this.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The default answer is an empty list.",
+       "condition": "result == []"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MeasuredDocument.check",
+     "purpose": "Enforces the size limits on a document, refusing it with an error that lists every violation.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A normal return means the document has no violations that refuse it.",
+       "condition": "not self.violations()"
+      }
+     ],
+     "raises": [
+      "DocumentOverLimitError: when the document breaks a limit it is refused for"
+     ],
+     "effects": []
+    },
+    {
+     "function": "RoadmapLine.matches",
+     "purpose": "Tells whether a line of a plan's roadmap is a title, the start of a list entry, or an indented continuation, according to the shape asked about.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The line matches only if it starts with this shape's marker and the marker is immediately followed by a non-whitespace character.",
+       "condition": "result == (line.startswith(RoadmapMarker[self.name]) and line[len(RoadmapMarker[self.name]):][:1].strip() != '')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Roadmap.from_text",
+     "purpose": "Parses the Markdown text of a plan's roadmap into its list of standing rules, joining wrapped lines and recording every malformed line.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one entry for each line that starts an entry.",
+       "condition": "len(result.entries) == sum(RoadmapLine.ENTRY.matches(line) for line in text.splitlines())"
+      },
+      {
+       "text": "The entries hold, in order, the words of the entry lines without their markers and of the continuation lines that follow an entry.",
+       "condition": "' '.join(result.entries).split() == [word for number, line in enumerate(text.splitlines()) if RoadmapLine.ENTRY.matches(line) or (RoadmapLine.CONTINUATION.matches(line) and any(RoadmapLine.ENTRY.matches(earlier) for earlier in text.splitlines()[:number])) for word in line.removeprefix(RoadmapMarker.ENTRY).split()]"
+      },
+      {
+       "text": "The format violations are the non-blank lines that are not a first-line title, an entry, or a continuation following an entry.",
+       "condition": "[violation.line_number for violation in result.format_violations] == [number for number, line in enumerate(text.splitlines(), start=1) if line.strip() and not (number == 1 and RoadmapLine.TITLE.matches(line)) and not RoadmapLine.ENTRY.matches(line) and not (RoadmapLine.CONTINUATION.matches(line) and any(RoadmapLine.ENTRY.matches(earlier) for earlier in text.splitlines()[:number - 1]))]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Roadmap.violations",
+     "purpose": "Lists everything wrong with a plan's roadmap: malformed lines, too many entries and entries that are too long.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The list begins with the roadmap's format violations.",
+       "condition": "result[:len(self.format_violations)] == self.format_violations"
+      },
+      {
+       "text": "A violation of the entry count limit is present exactly when there are more entries than allowed.",
+       "condition": "any(isinstance(violation, SizeViolation) and violation.measure is Measure.ROADMAP_ENTRY_COUNT for violation in result) == (len(self.entries) > Measure.ROADMAP_ENTRY_COUNT.maximum)"
+      },
+      {
+       "text": "Each entry over the length limit is reported with its number, counted from one, and its length.",
+       "condition": "[(violation.location.entry_number, violation.measured) for violation in result if isinstance(violation, SizeViolation) and violation.measure is Measure.ROADMAP_ENTRY_LENGTH] == [(number, len(entry)) for number, entry in enumerate(self.entries, start=1) if len(entry) > Measure.ROADMAP_ENTRY_LENGTH.maximum]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Plan.limited_document",
+     "purpose": "Identifies a plan's manifest and roadmap as the plan document when naming it in a refusal.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is the plan document.",
+       "condition": "result is LimitedDocument.PLAN"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Plan.item_is_changed",
+     "purpose": "Tells whether saving a plan would add or modify a given item compared with the already saved manifest.",
+     "needs": [
+      {
+       "text": "The item is one of this plan's items.",
+       "condition": "item in self.manifest.items"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The item counts as changed when there is no stored manifest, or no stored item is equal to it.",
+       "condition": "result == (self.stored_manifest is None or item not in self.stored_manifest.items)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Plan.item_violations",
+     "purpose": "Lists the size limits one plan item breaks in its notes, its number of blockers and the length of each blocker.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every violation is located at this item.",
+       "condition": "all(violation.location == ItemLocation(item.identifier) for violation in result)"
+      },
+      {
+       "text": "The violations are, in order, the notes length, the blocker count and each blocker's length, keeping only those over their maximum.",
+       "condition": "[(violation.measure, violation.measured) for violation in result] == [(measure, count) for measure, count in [(Measure.NOTE_LENGTH, len(item.notes)), (Measure.BLOCKER_COUNT, len(item.blockers)), *((Measure.BLOCKER_LENGTH, len(blocker)) for blocker in item.blockers)] if count > measure.maximum]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Plan.manifest_violations",
+     "purpose": "Lists the size limits a plan's manifest breaks, ignoring items that the save leaves unchanged.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Plan-wide violations cover an item count and a description length that are over their maximums.",
+       "condition": "[(violation.measure, violation.measured) for violation in result if isinstance(violation.location, WholePartLocation)] == [(measure, count) for measure, count in [(Measure.ITEM_COUNT, len(self.manifest.items)), (Measure.DESCRIPTION_LENGTH, len(self.manifest.description))] if count > measure.maximum]"
+      },
+      {
+       "text": "Item violations are those of the new or changed items only.",
+       "condition": "[violation for violation in result if isinstance(violation.location, ItemLocation)] == [violation for item in self.manifest.items if self.item_is_changed(item) for violation in self.item_violations(item)]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Plan.violations",
+     "purpose": "Lists every limit for which saving a plan is refused, across both its manifest and its roadmap.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is the manifest's violations followed by the roadmap's.",
+       "condition": "result == self.manifest_violations() + self.roadmap.violations()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Plan.warnings",
+     "purpose": "Lists the limits broken by already saved, unchanged plan items, which are warned about instead of refused.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer holds the violations of exactly the items that the save leaves unchanged.",
+       "condition": "result == [violation for item in self.manifest.items if not self.item_is_changed(item) for violation in self.item_violations(item)]"
+      },
+      {
+       "text": "A plan with no stored manifest has no warnings.",
+       "condition": "self.stored_manifest is not None or result == []"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProgressNotes.from_file",
+     "purpose": "Loads a pull request's progress notes from a file so they can be checked against their size limit.",
+     "needs": [
+      {
+       "text": "The path is an existing file.",
+       "condition": "path.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The notes hold the text read from the file.",
+       "condition": "result.text == TextFile(path).read()"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when there is no file at the path"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "ProgressNotes.limited_document",
+     "purpose": "Identifies these notes as the progress notes document when naming them in a refusal.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is the progress notes document.",
+       "condition": "result is LimitedDocument.PROGRESS_NOTES"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProgressNotes.violations",
+     "purpose": "Reports whether a pull request's progress notes are too long.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one violation when the text, without surrounding whitespace, is longer than the maximum, and none otherwise.",
+       "condition": "result == ([SizeViolation(Measure.PROGRESS_LENGTH, WholePartLocation(DocumentPart.PROGRESS_NOTES), len(self.text.strip()))] if len(self.text.strip()) > Measure.PROGRESS_LENGTH.maximum else [])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanFiles.stage",
+     "purpose": "Saves a plan's manifest and roadmap to a destination after removing landed items and enforcing size limits, deletes the plan's directory when nothing is left, and drops other plans' dependencies on landed items.",
+     "needs": [
+      {
+       "text": "The source manifest is an existing file.",
+       "condition": "self.manifest.is_file()"
+      },
+      {
+       "text": "The destination manifest and roadmap are in the same directory.",
+       "condition": "destination.manifest.parent == destination.roadmap.parent"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A removed plan leaves no destination directory; a saved plan leaves a destination manifest and a roadmap identical to the source roadmap.",
+       "condition": "(not destination.manifest.parent.exists()) if result == StagedPlan.REMOVED else (destination.manifest.is_file() and destination.roadmap.read_bytes() == self.roadmap.read_bytes())"
+      },
+      {
+       "text": "A saved manifest is the source manifest without its landed items.",
+       "condition": "result != StagedPlan.SAVED or PlanManifest.from_file(destination.manifest) == PlanManifest.from_file(self.manifest).without_landed_items()"
+      },
+      {
+       "text": "No other plan beside the destination still depends on a landed item of this plan.",
+       "condition": "all(PlanManifest.from_file(path).without_dependencies({DependencyReference(item_identifier=identifier, plan_id=original.identifier).text for original in [PlanManifest.from_file(self.manifest)] for identifier in original.landed_identifiers}) == PlanManifest.from_file(path) for path in destination.manifest.parent.parent.glob(f'*/{PlanDocument.MANIFEST}') if path != destination.manifest)"
+      }
+     ],
+     "raises": [
+      "DocumentOverLimitError: when the pruned plan breaks a limit other than in an unchanged item",
+      "FileNotFoundError: when the source manifest is missing, or the source roadmap is missing while items remain",
+      "shutil.SameFileError: when a file to be copied is the same file as its destination"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Measure.violations",
+      "purpose": "Reports whether a counted quantity is over its size limit, giving a violation that says where and by how much it was counted.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A count at or under the maximum gives nothing; a larger one gives exactly one violation holding this measure, the location and the count.",
+        "condition": "result == ([] if measured <= self.maximum else [SizeViolation(measure=self, location=location, measured=measured)])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Measure.has_room",
+      "purpose": "Tells whether one more can be added to a quantity without exceeding its size limit.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is true only when the current count is strictly below the maximum.",
+        "condition": "result == (measured < self.maximum)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DocumentOverLimitError.exit_code",
+      "purpose": "Gives the process exit status a command ends with when a document is refused for being over its size limits.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the over-limit size exit code.",
+        "condition": "result == SizeLimitExitCode.OVER_LIMIT"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MeasuredDocument.limited_document",
+      "purpose": "Says which kind of size-limited document this is, so that a refusal can name it and say what to keep.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is one of the documents that limits are enforced on.",
+        "condition": "isinstance(result, LimitedDocument)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MeasuredDocument.violations",
+      "purpose": "Lists every broken limit for which a document is refused on save, as defined by each kind of document.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is a list in which every entry is a violation.",
+        "condition": "isinstance(result, list) and all(isinstance(violation, Violation) for violation in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MeasuredDocument.warnings",
+      "purpose": "Lists broken limits that do not get a document refused, of which there are none unless a kind of document overrides this.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The default answer is an empty list.",
+        "condition": "result == []"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MeasuredDocument.check",
+      "purpose": "Enforces the size limits on a document, refusing it with an error that lists every violation.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A normal return means the document has no violations that refuse it.",
+        "condition": "not self.violations()"
+       }
+      ],
+      "raises": [
+       "DocumentOverLimitError: when the document breaks a limit it is refused for"
+      ],
+      "effects": []
+     },
+     {
+      "function": "RoadmapLine.matches",
+      "purpose": "Tells whether a line of a plan's roadmap is a title, the start of a list entry, or an indented continuation, according to the shape asked about.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The line matches only if it starts with this shape's marker and the marker is immediately followed by a non-whitespace character.",
+        "condition": "result == (line.startswith(RoadmapMarker[self.name]) and line[len(RoadmapMarker[self.name]):][:1].strip() != '')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Roadmap.from_text",
+      "purpose": "Parses the Markdown text of a plan's roadmap into its list of standing rules, joining wrapped lines and recording every malformed line.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one entry for each line that starts an entry.",
+        "condition": "len(result.entries) == sum(RoadmapLine.ENTRY.matches(line) for line in text.splitlines())"
+       },
+       {
+        "text": "The entries hold, in order, the words of the entry lines without their markers and of the continuation lines that follow an entry.",
+        "condition": "' '.join(result.entries).split() == [word for number, line in enumerate(text.splitlines()) if RoadmapLine.ENTRY.matches(line) or (RoadmapLine.CONTINUATION.matches(line) and any(RoadmapLine.ENTRY.matches(earlier) for earlier in text.splitlines()[:number])) for word in line.removeprefix(RoadmapMarker.ENTRY).split()]"
+       },
+       {
+        "text": "The format violations are the non-blank lines that are not a first-line title, an entry, or a continuation following an entry.",
+        "condition": "[violation.line_number for violation in result.format_violations] == [number for number, line in enumerate(text.splitlines(), start=1) if line.strip() and not (number == 1 and RoadmapLine.TITLE.matches(line)) and not RoadmapLine.ENTRY.matches(line) and not (RoadmapLine.CONTINUATION.matches(line) and any(RoadmapLine.ENTRY.matches(earlier) for earlier in text.splitlines()[:number - 1]))]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Roadmap.violations",
+      "purpose": "Lists everything wrong with a plan's roadmap: malformed lines, too many entries and entries that are too long.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The list begins with the roadmap's format violations.",
+        "condition": "result[:len(self.format_violations)] == self.format_violations"
+       },
+       {
+        "text": "A violation of the entry count limit is present exactly when there are more entries than allowed.",
+        "condition": "any(isinstance(violation, SizeViolation) and violation.measure is Measure.ROADMAP_ENTRY_COUNT for violation in result) == (len(self.entries) > Measure.ROADMAP_ENTRY_COUNT.maximum)"
+       },
+       {
+        "text": "Each entry over the length limit is reported with its number, counted from one, and its length.",
+        "condition": "[(violation.location.entry_number, violation.measured) for violation in result if isinstance(violation, SizeViolation) and violation.measure is Measure.ROADMAP_ENTRY_LENGTH] == [(number, len(entry)) for number, entry in enumerate(self.entries, start=1) if len(entry) > Measure.ROADMAP_ENTRY_LENGTH.maximum]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Plan.limited_document",
+      "purpose": "Identifies a plan's manifest and roadmap as the plan document when naming it in a refusal.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is the plan document.",
+        "condition": "result is LimitedDocument.PLAN"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Plan.item_is_changed",
+      "purpose": "Tells whether saving a plan would add or modify a given item compared with the already saved manifest.",
+      "needs": [
+       {
+        "text": "The item is one of this plan's items.",
+        "condition": "item in self.manifest.items"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The item counts as changed when there is no stored manifest, or no stored item is equal to it.",
+        "condition": "result == (self.stored_manifest is None or item not in self.stored_manifest.items)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Plan.item_violations",
+      "purpose": "Lists the size limits one plan item breaks in its notes, its number of blockers and the length of each blocker.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every violation is located at this item.",
+        "condition": "all(violation.location == ItemLocation(item.identifier) for violation in result)"
+       },
+       {
+        "text": "The violations are, in order, the notes length, the blocker count and each blocker's length, keeping only those over their maximum.",
+        "condition": "[(violation.measure, violation.measured) for violation in result] == [(measure, count) for measure, count in [(Measure.NOTE_LENGTH, len(item.notes)), (Measure.BLOCKER_COUNT, len(item.blockers)), *((Measure.BLOCKER_LENGTH, len(blocker)) for blocker in item.blockers)] if count > measure.maximum]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Plan.manifest_violations",
+      "purpose": "Lists the size limits a plan's manifest breaks, ignoring items that the save leaves unchanged.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Plan-wide violations cover an item count and a description length that are over their maximums.",
+        "condition": "[(violation.measure, violation.measured) for violation in result if isinstance(violation.location, WholePartLocation)] == [(measure, count) for measure, count in [(Measure.ITEM_COUNT, len(self.manifest.items)), (Measure.DESCRIPTION_LENGTH, len(self.manifest.description))] if count > measure.maximum]"
+       },
+       {
+        "text": "Item violations are those of the new or changed items only.",
+        "condition": "[violation for violation in result if isinstance(violation.location, ItemLocation)] == [violation for item in self.manifest.items if self.item_is_changed(item) for violation in self.item_violations(item)]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Plan.violations",
+      "purpose": "Lists every limit for which saving a plan is refused, across both its manifest and its roadmap.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is the manifest's violations followed by the roadmap's.",
+        "condition": "result == self.manifest_violations() + self.roadmap.violations()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Plan.warnings",
+      "purpose": "Lists the limits broken by already saved, unchanged plan items, which are warned about instead of refused.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer holds the violations of exactly the items that the save leaves unchanged.",
+        "condition": "result == [violation for item in self.manifest.items if not self.item_is_changed(item) for violation in self.item_violations(item)]"
+       },
+       {
+        "text": "A plan with no stored manifest has no warnings.",
+        "condition": "self.stored_manifest is not None or result == []"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProgressNotes.from_file",
+      "purpose": "Loads a pull request's progress notes from a file so they can be checked against their size limit.",
+      "needs": [
+       {
+        "text": "The path is an existing file.",
+        "condition": "path.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The notes hold the text read from the file.",
+        "condition": "result.text == TextFile(path).read()"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when there is no file at the path"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "ProgressNotes.limited_document",
+      "purpose": "Identifies these notes as the progress notes document when naming them in a refusal.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is the progress notes document.",
+        "condition": "result is LimitedDocument.PROGRESS_NOTES"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProgressNotes.violations",
+      "purpose": "Reports whether a pull request's progress notes are too long.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one violation when the text, without surrounding whitespace, is longer than the maximum, and none otherwise.",
+        "condition": "result == ([SizeViolation(Measure.PROGRESS_LENGTH, WholePartLocation(DocumentPart.PROGRESS_NOTES), len(self.text.strip()))] if len(self.text.strip()) > Measure.PROGRESS_LENGTH.maximum else [])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanFiles.stage",
+      "purpose": "Saves a plan's manifest and roadmap to a destination after removing landed items and enforcing size limits, deletes the plan's directory when nothing is left, and drops other plans' dependencies on landed items.",
+      "needs": [
+       {
+        "text": "The source manifest is an existing file.",
+        "condition": "self.manifest.is_file()"
+       },
+       {
+        "text": "The destination manifest and roadmap are in the same directory.",
+        "condition": "destination.manifest.parent == destination.roadmap.parent"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A removed plan leaves no destination directory; a saved plan leaves a destination manifest and a roadmap identical to the source roadmap.",
+        "condition": "(not destination.manifest.parent.exists()) if result == StagedPlan.REMOVED else (destination.manifest.is_file() and destination.roadmap.read_bytes() == self.roadmap.read_bytes())"
+       },
+       {
+        "text": "A saved manifest is the source manifest without its landed items.",
+        "condition": "result != StagedPlan.SAVED or PlanManifest.from_file(destination.manifest) == PlanManifest.from_file(self.manifest).without_landed_items()"
+       },
+       {
+        "text": "No other plan beside the destination still depends on a landed item of this plan.",
+        "condition": "all(PlanManifest.from_file(path).without_dependencies({DependencyReference(item_identifier=identifier, plan_id=original.identifier).text for original in [PlanManifest.from_file(self.manifest)] for identifier in original.landed_identifiers}) == PlanManifest.from_file(path) for path in destination.manifest.parent.parent.glob(f'*/{PlanDocument.MANIFEST}') if path != destination.manifest)"
+       }
+      ],
+      "raises": [
+       "DocumentOverLimitError: when the pruned plan breaks a limit other than in an unchanged item",
+       "FileNotFoundError: when the source manifest is missing, or the source roadmap is missing while items remain",
+       "shutil.SameFileError: when a file to be copied is the same file as its destination"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 46.3
+}

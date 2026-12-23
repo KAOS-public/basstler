@@ -1,0 +1,596 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 19812,
+  "duration_api_ms": 19760,
+  "total_cost_usd": 0.056053099999999995,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4739,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3681,
+   "output_tokens_details": {
+    "thinking_tokens": 436
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4739,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3681,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4739,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4739
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"GitHubCommandFailed.error_message\",\"purpose\":\"Gives a readable message saying which GitHub command-line run failed, with its exit status and what it wrote to standard error.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message is the executable, the word 'exited', the exit code, a colon and the captured error output.\",\"condition\":\"result == f\\\"{self.executable} exited {self.exit_code}: {self.error_output}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubCommandFailed.suggest_correction\",\"purpose\":\"Gives advice for a failed gh command: check that gh is installed and logged in with read access to the upstream repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice tells the user to check the installation and login, and ends with the command 'gh auth status'.\",\"condition\":\"'installed and logged in' in result and result.endswith('gh auth status')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamPullRequestNotFound.error_message\",\"purpose\":\"Gives a readable message saying that no pull request on the upstream repository comes from a given fork owner's branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the upstream repository searched and the head looked for, written as 'owner:branch' in quotes.\",\"condition\":\"result == f\\\"no pull request on {self.upstream} has head '{self.fork_owner}:{self.branch}'\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamPullRequestNotFound.suggest_correction\",\"purpose\":\"Gives advice for a missing upstream pull request: the branch has probably not been promoted upstream yet, so read it once the pull request is open.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says the branch has most likely not been promoted upstream yet and to read it once its pull request is open.\",\"condition\":\"'not been promoted upstream yet' in result and 'pull request is open' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HelperOutputMissing.error_message\",\"purpose\":\"Gives a readable message saying that this session's transcript holds no output for a given helper request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says no output of the request with this identifier is in this session's transcript.\",\"condition\":\"result == f\\\"no output of helper request {self.request_identifier} in this session's transcript\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HelperOutputMissing.suggest_correction\",\"purpose\":\"Gives advice for absent helper output: read the helper session's user events first.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to read the helper session's events with list_events, restricted to the 'user' kind.\",\"condition\":\"'list_events' in result and 'kinds [\\\"user\\\"]' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HelperOutputIncomplete.error_message\",\"purpose\":\"Gives a readable message listing which chunks of a helper request's output never reached the transcript.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the request identifier and lists the missing chunk numbers.\",\"condition\":\"result == f\\\"helper request {self.request_identifier} is missing chunks {self.missing}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HelperOutputIncomplete.suggest_correction\",\"purpose\":\"Gives advice for partially received helper output: read the helper session's earlier events.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to read the helper session's earlier events.\",\"condition\":\"result == \\\"Read the helper session's earlier events\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HelperOutputUnreadable.error_message\",\"purpose\":\"Gives a readable message saying that a helper request's output could not be decoded, and why.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the request identifier, says its output is unreadable and ends with the failure reason.\",\"condition\":\"result == f\\\"helper request {self.request_identifier}'s output is unreadable: {self.reason}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HelperOutputUnreadable.suggest_correction\",\"purpose\":\"Gives advice for undecodable helper output: run 'prompt' again and start a new helper session with its message.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to run 'prompt' again and start a new helper session with its message, without mentioning a change of basstler release.\",\"condition\":\"\\\"Run 'prompt' again\\\" in result and 'new helper session' in result and 'release' not in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HelperResponseMissing.error_message\",\"purpose\":\"Gives a readable message saying that the helper's recording has no response for a requested REST path.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says the helper's recording holds no response and ends with the REST path asked for.\",\"condition\":\"result == f\\\"the helper's recording holds no response for {self.path}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HelperResponseMissing.suggest_correction\",\"purpose\":\"Gives advice for a response the helper did not record: run 'prompt' again with this basstler release and start a new helper session.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to rerun 'prompt' with this basstler release and start a new helper session with its message.\",\"condition\":\"\\\"Run 'prompt' again with this basstler release\\\" in result and 'new helper session' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NoRecordedReadRequest.error_message\",\"purpose\":\"Gives a readable message saying that no helper request has been recorded at the location where one was looked for.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says no helper request is recorded and ends with the location searched.\",\"condition\":\"result == f\\\"no helper request recorded at {self.location}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NoRecordedReadRequest.suggest_correction\",\"purpose\":\"Gives advice for reporting before any request exists: run 'prompt' first.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to run 'prompt' first.\",\"condition\":\"result == \\\"Run 'prompt' first\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionNotInstalled.error_message\",\"purpose\":\"Gives a readable message saying that a git remote lacks the branch that holds the fork's GitHub Action.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the remote in quotes and the Action branch it does not have.\",\"condition\":\"result == f\\\"'{self.remote}' has no {ActionBranch.NAME} branch\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionNotInstalled.suggest_correction\",\"purpose\":\"Tells the user which command installs the fork's GitHub Action when it is not set up.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to install the Action with the Action branch's install command.\",\"condition\":\"result == f\\\"Install it with {ActionBranch.install_command}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionRunNotStarted.error_message\",\"purpose\":\"Gives a readable message saying that GitHub started no workflow run within the time waited after a request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says no run started and gives the number of seconds waited.\",\"condition\":\"result == f\\\"no run started within {self.waited} s of the request\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionRunNotStarted.suggest_correction\",\"purpose\":\"Gives advice when no Action run starts: Actions are probably disabled on the fork, and says where to enable them.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says Actions are most likely disabled on the fork.\",\"condition\":\"'Actions are most likely disabled on the fork' in result\"},{\"text\":\"It ends by pointing to the fork's Actions URL when the fork is known, and otherwise to 'the fork's Actions page'.\",\"condition\":\"result.endswith('enable them at ' + (f\\\"{self.fork.url}/actions\\\" if self.fork else \\\"the fork's Actions page\\\"))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionResultMissing.error_message\",\"purpose\":\"Gives a readable message saying that no result for an Action request arrived within the time waited.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the unanswered request identifier and the number of seconds spent waiting.\",\"condition\":\"result == f\\\"no result for request {self.request_identifier} after {self.waited} s\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionResultMissing.suggest_correction\",\"purpose\":\"Gives advice when an Action request gets no answer: enable Actions on the fork, or look at the workflow page for a failed run.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says to enable Actions at the fork's Actions URL when the fork is known, and otherwise at 'the fork's Actions page'.\",\"condition\":\"('enable them at ' + (f\\\"{self.fork.url}/actions\\\" if self.fork else \\\"the fork's Actions page\\\")) in result\"},{\"text\":\"It ends by pointing to the workflow's own page, under the same Actions location, to inspect a failed run.\",\"condition\":\"result.endswith((f\\\"{self.fork.url}/actions\\\" if self.fork else \\\"the fork's Actions page\\\") + f\\\"/workflows/{ActionFile.WORKFLOW.file_name}\\\")\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "GitHubCommandFailed.error_message",
+     "purpose": "Gives a readable message saying which GitHub command-line run failed, with its exit status and what it wrote to standard error.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message is the executable, the word 'exited', the exit code, a colon and the captured error output.",
+       "condition": "result == f\"{self.executable} exited {self.exit_code}: {self.error_output}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubCommandFailed.suggest_correction",
+     "purpose": "Gives advice for a failed gh command: check that gh is installed and logged in with read access to the upstream repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice tells the user to check the installation and login, and ends with the command 'gh auth status'.",
+       "condition": "'installed and logged in' in result and result.endswith('gh auth status')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamPullRequestNotFound.error_message",
+     "purpose": "Gives a readable message saying that no pull request on the upstream repository comes from a given fork owner's branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the upstream repository searched and the head looked for, written as 'owner:branch' in quotes.",
+       "condition": "result == f\"no pull request on {self.upstream} has head '{self.fork_owner}:{self.branch}'\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamPullRequestNotFound.suggest_correction",
+     "purpose": "Gives advice for a missing upstream pull request: the branch has probably not been promoted upstream yet, so read it once the pull request is open.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says the branch has most likely not been promoted upstream yet and to read it once its pull request is open.",
+       "condition": "'not been promoted upstream yet' in result and 'pull request is open' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HelperOutputMissing.error_message",
+     "purpose": "Gives a readable message saying that this session's transcript holds no output for a given helper request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says no output of the request with this identifier is in this session's transcript.",
+       "condition": "result == f\"no output of helper request {self.request_identifier} in this session's transcript\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HelperOutputMissing.suggest_correction",
+     "purpose": "Gives advice for absent helper output: read the helper session's user events first.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to read the helper session's events with list_events, restricted to the 'user' kind.",
+       "condition": "'list_events' in result and 'kinds [\"user\"]' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HelperOutputIncomplete.error_message",
+     "purpose": "Gives a readable message listing which chunks of a helper request's output never reached the transcript.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the request identifier and lists the missing chunk numbers.",
+       "condition": "result == f\"helper request {self.request_identifier} is missing chunks {self.missing}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HelperOutputIncomplete.suggest_correction",
+     "purpose": "Gives advice for partially received helper output: read the helper session's earlier events.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to read the helper session's earlier events.",
+       "condition": "result == \"Read the helper session's earlier events\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HelperOutputUnreadable.error_message",
+     "purpose": "Gives a readable message saying that a helper request's output could not be decoded, and why.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the request identifier, says its output is unreadable and ends with the failure reason.",
+       "condition": "result == f\"helper request {self.request_identifier}'s output is unreadable: {self.reason}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HelperOutputUnreadable.suggest_correction",
+     "purpose": "Gives advice for undecodable helper output: run 'prompt' again and start a new helper session with its message.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to run 'prompt' again and start a new helper session with its message, without mentioning a change of basstler release.",
+       "condition": "\"Run 'prompt' again\" in result and 'new helper session' in result and 'release' not in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HelperResponseMissing.error_message",
+     "purpose": "Gives a readable message saying that the helper's recording has no response for a requested REST path.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says the helper's recording holds no response and ends with the REST path asked for.",
+       "condition": "result == f\"the helper's recording holds no response for {self.path}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HelperResponseMissing.suggest_correction",
+     "purpose": "Gives advice for a response the helper did not record: run 'prompt' again with this basstler release and start a new helper session.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to rerun 'prompt' with this basstler release and start a new helper session with its message.",
+       "condition": "\"Run 'prompt' again with this basstler release\" in result and 'new helper session' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NoRecordedReadRequest.error_message",
+     "purpose": "Gives a readable message saying that no helper request has been recorded at the location where one was looked for.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says no helper request is recorded and ends with the location searched.",
+       "condition": "result == f\"no helper request recorded at {self.location}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NoRecordedReadRequest.suggest_correction",
+     "purpose": "Gives advice for reporting before any request exists: run 'prompt' first.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to run 'prompt' first.",
+       "condition": "result == \"Run 'prompt' first\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionNotInstalled.error_message",
+     "purpose": "Gives a readable message saying that a git remote lacks the branch that holds the fork's GitHub Action.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the remote in quotes and the Action branch it does not have.",
+       "condition": "result == f\"'{self.remote}' has no {ActionBranch.NAME} branch\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionNotInstalled.suggest_correction",
+     "purpose": "Tells the user which command installs the fork's GitHub Action when it is not set up.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to install the Action with the Action branch's install command.",
+       "condition": "result == f\"Install it with {ActionBranch.install_command}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionRunNotStarted.error_message",
+     "purpose": "Gives a readable message saying that GitHub started no workflow run within the time waited after a request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says no run started and gives the number of seconds waited.",
+       "condition": "result == f\"no run started within {self.waited} s of the request\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionRunNotStarted.suggest_correction",
+     "purpose": "Gives advice when no Action run starts: Actions are probably disabled on the fork, and says where to enable them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says Actions are most likely disabled on the fork.",
+       "condition": "'Actions are most likely disabled on the fork' in result"
+      },
+      {
+       "text": "It ends by pointing to the fork's Actions URL when the fork is known, and otherwise to 'the fork's Actions page'.",
+       "condition": "result.endswith('enable them at ' + (f\"{self.fork.url}/actions\" if self.fork else \"the fork's Actions page\"))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionResultMissing.error_message",
+     "purpose": "Gives a readable message saying that no result for an Action request arrived within the time waited.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the unanswered request identifier and the number of seconds spent waiting.",
+       "condition": "result == f\"no result for request {self.request_identifier} after {self.waited} s\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionResultMissing.suggest_correction",
+     "purpose": "Gives advice when an Action request gets no answer: enable Actions on the fork, or look at the workflow page for a failed run.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says to enable Actions at the fork's Actions URL when the fork is known, and otherwise at 'the fork's Actions page'.",
+       "condition": "('enable them at ' + (f\"{self.fork.url}/actions\" if self.fork else \"the fork's Actions page\")) in result"
+      },
+      {
+       "text": "It ends by pointing to the workflow's own page, under the same Actions location, to inspect a failed run.",
+       "condition": "result.endswith((f\"{self.fork.url}/actions\" if self.fork else \"the fork's Actions page\") + f\"/workflows/{ActionFile.WORKFLOW.file_name}\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "GitHubCommandFailed.error_message",
+      "purpose": "Gives a readable message saying which GitHub command-line run failed, with its exit status and what it wrote to standard error.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message is the executable, the word 'exited', the exit code, a colon and the captured error output.",
+        "condition": "result == f\"{self.executable} exited {self.exit_code}: {self.error_output}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubCommandFailed.suggest_correction",
+      "purpose": "Gives advice for a failed gh command: check that gh is installed and logged in with read access to the upstream repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice tells the user to check the installation and login, and ends with the command 'gh auth status'.",
+        "condition": "'installed and logged in' in result and result.endswith('gh auth status')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamPullRequestNotFound.error_message",
+      "purpose": "Gives a readable message saying that no pull request on the upstream repository comes from a given fork owner's branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the upstream repository searched and the head looked for, written as 'owner:branch' in quotes.",
+        "condition": "result == f\"no pull request on {self.upstream} has head '{self.fork_owner}:{self.branch}'\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamPullRequestNotFound.suggest_correction",
+      "purpose": "Gives advice for a missing upstream pull request: the branch has probably not been promoted upstream yet, so read it once the pull request is open.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says the branch has most likely not been promoted upstream yet and to read it once its pull request is open.",
+        "condition": "'not been promoted upstream yet' in result and 'pull request is open' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HelperOutputMissing.error_message",
+      "purpose": "Gives a readable message saying that this session's transcript holds no output for a given helper request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says no output of the request with this identifier is in this session's transcript.",
+        "condition": "result == f\"no output of helper request {self.request_identifier} in this session's transcript\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HelperOutputMissing.suggest_correction",
+      "purpose": "Gives advice for absent helper output: read the helper session's user events first.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to read the helper session's events with list_events, restricted to the 'user' kind.",
+        "condition": "'list_events' in result and 'kinds [\"user\"]' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HelperOutputIncomplete.error_message",
+      "purpose": "Gives a readable message listing which chunks of a helper request's output never reached the transcript.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the request identifier and lists the missing chunk numbers.",
+        "condition": "result == f\"helper request {self.request_identifier} is missing chunks {self.missing}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HelperOutputIncomplete.suggest_correction",
+      "purpose": "Gives advice for partially received helper output: read the helper session's earlier events.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to read the helper session's earlier events.",
+        "condition": "result == \"Read the helper session's earlier events\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HelperOutputUnreadable.error_message",
+      "purpose": "Gives a readable message saying that a helper request's output could not be decoded, and why.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the request identifier, says its output is unreadable and ends with the failure reason.",
+        "condition": "result == f\"helper request {self.request_identifier}'s output is unreadable: {self.reason}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HelperOutputUnreadable.suggest_correction",
+      "purpose": "Gives advice for undecodable helper output: run 'prompt' again and start a new helper session with its message.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to run 'prompt' again and start a new helper session with its message, without mentioning a change of basstler release.",
+        "condition": "\"Run 'prompt' again\" in result and 'new helper session' in result and 'release' not in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HelperResponseMissing.error_message",
+      "purpose": "Gives a readable message saying that the helper's recording has no response for a requested REST path.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says the helper's recording holds no response and ends with the REST path asked for.",
+        "condition": "result == f\"the helper's recording holds no response for {self.path}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HelperResponseMissing.suggest_correction",
+      "purpose": "Gives advice for a response the helper did not record: run 'prompt' again with this basstler release and start a new helper session.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to rerun 'prompt' with this basstler release and start a new helper session with its message.",
+        "condition": "\"Run 'prompt' again with this basstler release\" in result and 'new helper session' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NoRecordedReadRequest.error_message",
+      "purpose": "Gives a readable message saying that no helper request has been recorded at the location where one was looked for.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says no helper request is recorded and ends with the location searched.",
+        "condition": "result == f\"no helper request recorded at {self.location}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NoRecordedReadRequest.suggest_correction",
+      "purpose": "Gives advice for reporting before any request exists: run 'prompt' first.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to run 'prompt' first.",
+        "condition": "result == \"Run 'prompt' first\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionNotInstalled.error_message",
+      "purpose": "Gives a readable message saying that a git remote lacks the branch that holds the fork's GitHub Action.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the remote in quotes and the Action branch it does not have.",
+        "condition": "result == f\"'{self.remote}' has no {ActionBranch.NAME} branch\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionNotInstalled.suggest_correction",
+      "purpose": "Tells the user which command installs the fork's GitHub Action when it is not set up.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to install the Action with the Action branch's install command.",
+        "condition": "result == f\"Install it with {ActionBranch.install_command}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionRunNotStarted.error_message",
+      "purpose": "Gives a readable message saying that GitHub started no workflow run within the time waited after a request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says no run started and gives the number of seconds waited.",
+        "condition": "result == f\"no run started within {self.waited} s of the request\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionRunNotStarted.suggest_correction",
+      "purpose": "Gives advice when no Action run starts: Actions are probably disabled on the fork, and says where to enable them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says Actions are most likely disabled on the fork.",
+        "condition": "'Actions are most likely disabled on the fork' in result"
+       },
+       {
+        "text": "It ends by pointing to the fork's Actions URL when the fork is known, and otherwise to 'the fork's Actions page'.",
+        "condition": "result.endswith('enable them at ' + (f\"{self.fork.url}/actions\" if self.fork else \"the fork's Actions page\"))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionResultMissing.error_message",
+      "purpose": "Gives a readable message saying that no result for an Action request arrived within the time waited.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the unanswered request identifier and the number of seconds spent waiting.",
+        "condition": "result == f\"no result for request {self.request_identifier} after {self.waited} s\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionResultMissing.suggest_correction",
+      "purpose": "Gives advice when an Action request gets no answer: enable Actions on the fork, or look at the workflow page for a failed run.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says to enable Actions at the fork's Actions URL when the fork is known, and otherwise at 'the fork's Actions page'.",
+        "condition": "('enable them at ' + (f\"{self.fork.url}/actions\" if self.fork else \"the fork's Actions page\")) in result"
+       },
+       {
+        "text": "It ends by pointing to the workflow's own page, under the same Actions location, to inspect a failed run.",
+        "condition": "result.endswith((f\"{self.fork.url}/actions\" if self.fork else \"the fork's Actions page\") + f\"/workflows/{ActionFile.WORKFLOW.file_name}\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 20.3
+}

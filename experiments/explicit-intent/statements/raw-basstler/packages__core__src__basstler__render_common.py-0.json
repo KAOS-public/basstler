@@ -1,0 +1,392 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 29576,
+  "duration_api_ms": 29520,
+  "total_cost_usd": 0.06800909999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4603,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4931,
+   "output_tokens_details": {
+    "thinking_tokens": 2378
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4603,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4931,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4603,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4603
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"HeadingShift.tag_pattern\",\"purpose\":\"Gives a compiled regular expression that finds opening and closing HTML heading tags (h1 to h6) and captures the slash and the level.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pattern matches every opening and closing heading tag from level 1 to 6.\",\"condition\":\"all(result.fullmatch(f'<{mark}h{level}>') for mark in ('', '/') for level in range(1, 7))\"},{\"text\":\"A match exposes the closing slash (empty for an opening tag) and the level as named groups.\",\"condition\":\"all(result.fullmatch(f'<{mark}h2>')[HeadingTagGroup.CLOSING_MARK] == mark and result.fullmatch(f'<{mark}h2>')[HeadingTagGroup.LEVEL] == '2' for mark in ('', '/'))\"},{\"text\":\"Heading levels outside 1 to 6 are not matched.\",\"condition\":\"all(result.search(tag) is None for tag in ('<h0>', '<h7>', '</h7>'))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HeadingShift.shifted\",\"purpose\":\"Demotes one matched HTML heading tag by three levels, never going deeper than h6, for use as a regex substitution callback when nesting a document's headings inside a page.\",\"needs\":[{\"text\":\"The match comes from the heading tag pattern.\",\"condition\":\"heading_tag_match.re.pattern == HeadingShift.tag_pattern().pattern\"}],\"outcomes\":[{\"text\":\"The result is the same kind of tag (opening or closing) with its level increased by LEVELS and capped at DEEPEST_LEVEL.\",\"condition\":\"result == f'<{heading_tag_match[HeadingTagGroup.CLOSING_MARK]}h{min(int(heading_tag_match[HeadingTagGroup.LEVEL]) + cls.LEVELS, cls.DEEPEST_LEVEL)}>'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"create_template_environment\",\"purpose\":\"Builds the configured Jinja2 environment that loads the package's shipped templates and auto-escapes HTML ones.\",\"needs\":[],\"outcomes\":[{\"text\":\"Templates are loaded from the installed package's template directories.\",\"condition\":\"result.loader.searchpath == [str(path) for path in INSTALLED_PACKAGE.every(ShippedPath.TEMPLATES)]\"},{\"text\":\"Autoescaping is on for .html templates and off for templates of other formats, and block lines are trimmed and left-stripped.\",\"condition\":\"result.autoescape('page.html') and not result.autoescape('page.md') and not result.autoescape('page.txt') and result.trim_blocks and result.lstrip_blocks\"},{\"text\":\"The tojson filter sorts keys and serializes dataclasses as dictionaries.\",\"condition\":\"result.policies['json.dumps_kwargs'] == {'sort_keys': True, 'default': dataclasses.asdict}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TemplatePage.template\",\"purpose\":\"Names the template file that a page class is rendered from; each concrete page subclass must define it.\",\"needs\":[{\"text\":\"The class is a concrete subclass that overrides this property.\",\"condition\":\"cls is not TemplatePage\"}],\"outcomes\":[{\"text\":\"The result is the file name of a template in the package's template directories.\",\"condition\":\"result in create_template_environment().list_templates()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TemplatePage.render_template\",\"purpose\":\"Renders this page object's own template with the given values and returns the page as a string.\",\"needs\":[{\"text\":\"The page's template exists in the package's template directories.\",\"condition\":\"self.template in create_template_environment().list_templates()\"}],\"outcomes\":[{\"text\":\"The result is the page's own template rendered with the given values in the shared template environment.\",\"condition\":\"result == create_template_environment().get_template(self.template).render(**context)\"}],\"raises\":[\"jinja2.TemplateNotFound: when the page's template file does not exist\",\"jinja2.TemplateSyntaxError: when the template is malformed\",\"jinja2.UndefinedError: when the template performs an operation on a missing value\"],\"effects\":[\"reads files\"]},{\"function\":\"TemplatePage.render_named_template\",\"purpose\":\"Renders any of the package's shipped Jinja2 templates, chosen by file name, with the given values, without needing a page object.\",\"needs\":[{\"text\":\"The named template exists in the package's template directories.\",\"condition\":\"template_name in create_template_environment().list_templates()\"}],\"outcomes\":[{\"text\":\"The result is the named template rendered with the given values in the shared template environment.\",\"condition\":\"result == create_template_environment().get_template(template_name).render(**context)\"}],\"raises\":[\"jinja2.TemplateNotFound: when no template has that name\",\"jinja2.TemplateSyntaxError: when the template is malformed\",\"jinja2.UndefinedError: when the template performs an operation on a missing value\"],\"effects\":[\"reads files\"]},{\"function\":\"render_markdown_to_html\",\"purpose\":\"Converts markdown text, with tables and fenced code blocks, into sanitized HTML that is safe to embed in a page, with headings demoted to nest under the page's own.\",\"needs\":[],\"outcomes\":[{\"text\":\"No attribute-free h1, h2 or h3 tags remain, because headings are pushed down three levels.\",\"condition\":\"re.search(r'</?h[123]>', result) is None\"},{\"text\":\"Script elements and javascript: links in the source do not survive as markup.\",\"condition\":\"'<script' not in result.lower() and re.search(r'<a\\\\s[^>]*href=\\\"\\\\s*javascript:', result, re.IGNORECASE) is None\"},{\"text\":\"The result is the markdown rendered with tables and fenced code, then sanitized, then heading-shifted.\",\"condition\":\"result == HeadingShift.tag_pattern().sub(HeadingShift.shifted, nh3.clean(markdown_library.markdown(markdown_text, extensions=['tables', 'fenced_code']), link_rel=None))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"sanitize_http_url\",\"purpose\":\"Checks that a link URL uses http or https and returns it, or None, so that javascript:, data: and other unsafe links are never put in a page.\",\"needs\":[],\"outcomes\":[{\"text\":\"An http or https URL (scheme in any letter case) is returned unchanged.\",\"condition\":\"url is None or urlsplit(url).scheme.lower() not in ('http', 'https') or result == url\"},{\"text\":\"None is returned for a missing URL or any other scheme, including relative URLs.\",\"condition\":\"(url is not None and urlsplit(url).scheme.lower() in ('http', 'https')) or result is None\"}],\"raises\":[\"ValueError: when the URL is so malformed that it cannot be split, such as an unclosed IPv6 bracket\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "HeadingShift.tag_pattern",
+     "purpose": "Gives a compiled regular expression that finds opening and closing HTML heading tags (h1 to h6) and captures the slash and the level.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pattern matches every opening and closing heading tag from level 1 to 6.",
+       "condition": "all(result.fullmatch(f'<{mark}h{level}>') for mark in ('', '/') for level in range(1, 7))"
+      },
+      {
+       "text": "A match exposes the closing slash (empty for an opening tag) and the level as named groups.",
+       "condition": "all(result.fullmatch(f'<{mark}h2>')[HeadingTagGroup.CLOSING_MARK] == mark and result.fullmatch(f'<{mark}h2>')[HeadingTagGroup.LEVEL] == '2' for mark in ('', '/'))"
+      },
+      {
+       "text": "Heading levels outside 1 to 6 are not matched.",
+       "condition": "all(result.search(tag) is None for tag in ('<h0>', '<h7>', '</h7>'))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HeadingShift.shifted",
+     "purpose": "Demotes one matched HTML heading tag by three levels, never going deeper than h6, for use as a regex substitution callback when nesting a document's headings inside a page.",
+     "needs": [
+      {
+       "text": "The match comes from the heading tag pattern.",
+       "condition": "heading_tag_match.re.pattern == HeadingShift.tag_pattern().pattern"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the same kind of tag (opening or closing) with its level increased by LEVELS and capped at DEEPEST_LEVEL.",
+       "condition": "result == f'<{heading_tag_match[HeadingTagGroup.CLOSING_MARK]}h{min(int(heading_tag_match[HeadingTagGroup.LEVEL]) + cls.LEVELS, cls.DEEPEST_LEVEL)}>'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "create_template_environment",
+     "purpose": "Builds the configured Jinja2 environment that loads the package's shipped templates and auto-escapes HTML ones.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Templates are loaded from the installed package's template directories.",
+       "condition": "result.loader.searchpath == [str(path) for path in INSTALLED_PACKAGE.every(ShippedPath.TEMPLATES)]"
+      },
+      {
+       "text": "Autoescaping is on for .html templates and off for templates of other formats, and block lines are trimmed and left-stripped.",
+       "condition": "result.autoescape('page.html') and not result.autoescape('page.md') and not result.autoescape('page.txt') and result.trim_blocks and result.lstrip_blocks"
+      },
+      {
+       "text": "The tojson filter sorts keys and serializes dataclasses as dictionaries.",
+       "condition": "result.policies['json.dumps_kwargs'] == {'sort_keys': True, 'default': dataclasses.asdict}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TemplatePage.template",
+     "purpose": "Names the template file that a page class is rendered from; each concrete page subclass must define it.",
+     "needs": [
+      {
+       "text": "The class is a concrete subclass that overrides this property.",
+       "condition": "cls is not TemplatePage"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the file name of a template in the package's template directories.",
+       "condition": "result in create_template_environment().list_templates()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TemplatePage.render_template",
+     "purpose": "Renders this page object's own template with the given values and returns the page as a string.",
+     "needs": [
+      {
+       "text": "The page's template exists in the package's template directories.",
+       "condition": "self.template in create_template_environment().list_templates()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the page's own template rendered with the given values in the shared template environment.",
+       "condition": "result == create_template_environment().get_template(self.template).render(**context)"
+      }
+     ],
+     "raises": [
+      "jinja2.TemplateNotFound: when the page's template file does not exist",
+      "jinja2.TemplateSyntaxError: when the template is malformed",
+      "jinja2.UndefinedError: when the template performs an operation on a missing value"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "TemplatePage.render_named_template",
+     "purpose": "Renders any of the package's shipped Jinja2 templates, chosen by file name, with the given values, without needing a page object.",
+     "needs": [
+      {
+       "text": "The named template exists in the package's template directories.",
+       "condition": "template_name in create_template_environment().list_templates()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the named template rendered with the given values in the shared template environment.",
+       "condition": "result == create_template_environment().get_template(template_name).render(**context)"
+      }
+     ],
+     "raises": [
+      "jinja2.TemplateNotFound: when no template has that name",
+      "jinja2.TemplateSyntaxError: when the template is malformed",
+      "jinja2.UndefinedError: when the template performs an operation on a missing value"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "render_markdown_to_html",
+     "purpose": "Converts markdown text, with tables and fenced code blocks, into sanitized HTML that is safe to embed in a page, with headings demoted to nest under the page's own.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "No attribute-free h1, h2 or h3 tags remain, because headings are pushed down three levels.",
+       "condition": "re.search(r'</?h[123]>', result) is None"
+      },
+      {
+       "text": "Script elements and javascript: links in the source do not survive as markup.",
+       "condition": "'<script' not in result.lower() and re.search(r'<a\\s[^>]*href=\"\\s*javascript:', result, re.IGNORECASE) is None"
+      },
+      {
+       "text": "The result is the markdown rendered with tables and fenced code, then sanitized, then heading-shifted.",
+       "condition": "result == HeadingShift.tag_pattern().sub(HeadingShift.shifted, nh3.clean(markdown_library.markdown(markdown_text, extensions=['tables', 'fenced_code']), link_rel=None))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "sanitize_http_url",
+     "purpose": "Checks that a link URL uses http or https and returns it, or None, so that javascript:, data: and other unsafe links are never put in a page.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An http or https URL (scheme in any letter case) is returned unchanged.",
+       "condition": "url is None or urlsplit(url).scheme.lower() not in ('http', 'https') or result == url"
+      },
+      {
+       "text": "None is returned for a missing URL or any other scheme, including relative URLs.",
+       "condition": "(url is not None and urlsplit(url).scheme.lower() in ('http', 'https')) or result is None"
+      }
+     ],
+     "raises": [
+      "ValueError: when the URL is so malformed that it cannot be split, such as an unclosed IPv6 bracket"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "HeadingShift.tag_pattern",
+      "purpose": "Gives a compiled regular expression that finds opening and closing HTML heading tags (h1 to h6) and captures the slash and the level.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pattern matches every opening and closing heading tag from level 1 to 6.",
+        "condition": "all(result.fullmatch(f'<{mark}h{level}>') for mark in ('', '/') for level in range(1, 7))"
+       },
+       {
+        "text": "A match exposes the closing slash (empty for an opening tag) and the level as named groups.",
+        "condition": "all(result.fullmatch(f'<{mark}h2>')[HeadingTagGroup.CLOSING_MARK] == mark and result.fullmatch(f'<{mark}h2>')[HeadingTagGroup.LEVEL] == '2' for mark in ('', '/'))"
+       },
+       {
+        "text": "Heading levels outside 1 to 6 are not matched.",
+        "condition": "all(result.search(tag) is None for tag in ('<h0>', '<h7>', '</h7>'))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HeadingShift.shifted",
+      "purpose": "Demotes one matched HTML heading tag by three levels, never going deeper than h6, for use as a regex substitution callback when nesting a document's headings inside a page.",
+      "needs": [
+       {
+        "text": "The match comes from the heading tag pattern.",
+        "condition": "heading_tag_match.re.pattern == HeadingShift.tag_pattern().pattern"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the same kind of tag (opening or closing) with its level increased by LEVELS and capped at DEEPEST_LEVEL.",
+        "condition": "result == f'<{heading_tag_match[HeadingTagGroup.CLOSING_MARK]}h{min(int(heading_tag_match[HeadingTagGroup.LEVEL]) + cls.LEVELS, cls.DEEPEST_LEVEL)}>'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "create_template_environment",
+      "purpose": "Builds the configured Jinja2 environment that loads the package's shipped templates and auto-escapes HTML ones.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Templates are loaded from the installed package's template directories.",
+        "condition": "result.loader.searchpath == [str(path) for path in INSTALLED_PACKAGE.every(ShippedPath.TEMPLATES)]"
+       },
+       {
+        "text": "Autoescaping is on for .html templates and off for templates of other formats, and block lines are trimmed and left-stripped.",
+        "condition": "result.autoescape('page.html') and not result.autoescape('page.md') and not result.autoescape('page.txt') and result.trim_blocks and result.lstrip_blocks"
+       },
+       {
+        "text": "The tojson filter sorts keys and serializes dataclasses as dictionaries.",
+        "condition": "result.policies['json.dumps_kwargs'] == {'sort_keys': True, 'default': dataclasses.asdict}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TemplatePage.template",
+      "purpose": "Names the template file that a page class is rendered from; each concrete page subclass must define it.",
+      "needs": [
+       {
+        "text": "The class is a concrete subclass that overrides this property.",
+        "condition": "cls is not TemplatePage"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the file name of a template in the package's template directories.",
+        "condition": "result in create_template_environment().list_templates()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TemplatePage.render_template",
+      "purpose": "Renders this page object's own template with the given values and returns the page as a string.",
+      "needs": [
+       {
+        "text": "The page's template exists in the package's template directories.",
+        "condition": "self.template in create_template_environment().list_templates()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the page's own template rendered with the given values in the shared template environment.",
+        "condition": "result == create_template_environment().get_template(self.template).render(**context)"
+       }
+      ],
+      "raises": [
+       "jinja2.TemplateNotFound: when the page's template file does not exist",
+       "jinja2.TemplateSyntaxError: when the template is malformed",
+       "jinja2.UndefinedError: when the template performs an operation on a missing value"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "TemplatePage.render_named_template",
+      "purpose": "Renders any of the package's shipped Jinja2 templates, chosen by file name, with the given values, without needing a page object.",
+      "needs": [
+       {
+        "text": "The named template exists in the package's template directories.",
+        "condition": "template_name in create_template_environment().list_templates()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the named template rendered with the given values in the shared template environment.",
+        "condition": "result == create_template_environment().get_template(template_name).render(**context)"
+       }
+      ],
+      "raises": [
+       "jinja2.TemplateNotFound: when no template has that name",
+       "jinja2.TemplateSyntaxError: when the template is malformed",
+       "jinja2.UndefinedError: when the template performs an operation on a missing value"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "render_markdown_to_html",
+      "purpose": "Converts markdown text, with tables and fenced code blocks, into sanitized HTML that is safe to embed in a page, with headings demoted to nest under the page's own.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "No attribute-free h1, h2 or h3 tags remain, because headings are pushed down three levels.",
+        "condition": "re.search(r'</?h[123]>', result) is None"
+       },
+       {
+        "text": "Script elements and javascript: links in the source do not survive as markup.",
+        "condition": "'<script' not in result.lower() and re.search(r'<a\\s[^>]*href=\"\\s*javascript:', result, re.IGNORECASE) is None"
+       },
+       {
+        "text": "The result is the markdown rendered with tables and fenced code, then sanitized, then heading-shifted.",
+        "condition": "result == HeadingShift.tag_pattern().sub(HeadingShift.shifted, nh3.clean(markdown_library.markdown(markdown_text, extensions=['tables', 'fenced_code']), link_rel=None))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "sanitize_http_url",
+      "purpose": "Checks that a link URL uses http or https and returns it, or None, so that javascript:, data: and other unsafe links are never put in a page.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An http or https URL (scheme in any letter case) is returned unchanged.",
+        "condition": "url is None or urlsplit(url).scheme.lower() not in ('http', 'https') or result == url"
+       },
+       {
+        "text": "None is returned for a missing URL or any other scheme, including relative URLs.",
+        "condition": "(url is not None and urlsplit(url).scheme.lower() in ('http', 'https')) or result is None"
+       }
+      ],
+      "raises": [
+       "ValueError: when the URL is so malformed that it cannot be split, such as an unclosed IPv6 bracket"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 30.2
+}

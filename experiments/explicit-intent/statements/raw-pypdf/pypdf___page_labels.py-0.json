@@ -1,0 +1,604 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 44932,
+  "duration_api_ms": 44887,
+  "total_cost_usd": 0.0936071,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5140,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7276,
+   "output_tokens_details": {
+    "thinking_tokens": 3519
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5140,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7276,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5140,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5140
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"number2uppercase_roman_numeral\",\"purpose\":\"Converts an integer into an uppercase Roman numeral string, such as 14 into XIV.\",\"needs\":[{\"text\":\"The number is not negative (zero gives an empty string; negative numbers give meaningless text).\",\"condition\":\"num >= 0\"}],\"outcomes\":[{\"text\":\"Reading the result as a Roman numeral, with subtractive pairs, gives back num.\",\"condition\":\"(lambda r, n, d: sum(-d[a] if d[a] < d.get(b, 0) else d[a] for a, b in zip(r, r[1:] + ' ')) == n)(result, num, {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000})\"},{\"text\":\"There is no upper limit: thousands are written as repeated M, one for each full thousand in num.\",\"condition\":\"result.count('M') - result.count('CM') == num // 1000\"}],\"raises\":[],\"effects\":[]},{\"function\":\"number2uppercase_roman_numeral.<locals>.roman_num\",\"purpose\":\"Lazily yields, from largest to smallest, the pieces that join into the uppercase Roman numeral of a number.\",\"needs\":[{\"text\":\"The number is not negative.\",\"condition\":\"num >= 0\"}],\"outcomes\":[{\"text\":\"Returns an unstarted generator whose yielded strings, concatenated, form the Roman numeral of num; some pieces may be empty.\",\"condition\":\"\"},{\"text\":\"Each piece is one Roman symbol or subtractive pair repeated as often as it fits into what remains of num, and generation stops once nothing remains.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"number2lowercase_roman_numeral\",\"purpose\":\"Converts an integer into a lowercase Roman numeral string, such as 14 into xiv.\",\"needs\":[{\"text\":\"The number is not negative (zero gives an empty string).\",\"condition\":\"number >= 0\"}],\"outcomes\":[{\"text\":\"The result is the uppercase Roman numeral of number, converted to lowercase.\",\"condition\":\"result == number2uppercase_roman_numeral(number).lower()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"number2uppercase_letter\",\"purpose\":\"Converts a positive integer into spreadsheet-column-style uppercase letters: 1 is A, 26 is Z, 27 is AA, 28 is AB.\",\"needs\":[{\"text\":\"The number passed in is positive.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Reading the result as bijective base 26 (A=1 to Z=26) gives the number passed in, so 28 becomes AB and not BB.\",\"condition\":\"\"},{\"text\":\"The result is a non-empty string made only of the letters A to Z.\",\"condition\":\"len(result) > 0 and all('A' <= c <= 'Z' for c in result)\"}],\"raises\":[\"ValueError: when number is zero or negative\"],\"effects\":[]},{\"function\":\"number2lowercase_letter\",\"purpose\":\"Converts a positive integer into spreadsheet-column-style lowercase letters: 1 is a, 26 is z, 27 is aa, 28 is ab.\",\"needs\":[{\"text\":\"The number is positive.\",\"condition\":\"number > 0\"}],\"outcomes\":[{\"text\":\"Reading the result as bijective base 26 (a=1 to z=26) gives back number.\",\"condition\":\"sum((ord(c) - ord('a') + 1) * 26 ** i for i, c in enumerate(reversed(result))) == number\"},{\"text\":\"The result is the uppercase letter form of number, converted to lowercase.\",\"condition\":\"result == number2uppercase_letter(number).lower()\"}],\"raises\":[\"ValueError: when number is zero or negative\"],\"effects\":[]},{\"function\":\"get_label_from_nums\",\"purpose\":\"Works out the displayed page label for a page index from a PDF page-label dictionary that has a /Nums array.\",\"needs\":[{\"text\":\"The dictionary has a /Nums entry.\",\"condition\":\"'/Nums' in dictionary_object\"},{\"text\":\"/Nums holds alternating keys and values, so its length is even.\",\"condition\":\"len(dictionary_object['/Nums']) % 2 == 0\"},{\"text\":\"The keys in /Nums are in increasing order.\",\"condition\":\"all(a < b for a, b in zip(dictionary_object['/Nums'][::2], dictionary_object['/Nums'][2::2]))\"}],\"outcomes\":[{\"text\":\"The label starts with the /P prefix of the applicable entry: the last one whose key does not exceed index, or the first entry if none does.\",\"condition\":\"(lambda n, k: len(n) == 0 or (lambda v: not isinstance(v, dict) or result.startswith(v.get('/P', '')))(n[2 * sum(x <= k for x in n[2::2]) + 1].get_object()))(dictionary_object['/Nums'], index)\"},{\"text\":\"After the prefix comes index minus the entry's key plus its /St (default 1), written in the /S style (decimal, Roman or letters); with no /S the label is the prefix alone.\",\"condition\":\"(lambda n, k: len(n) == 0 or (lambda j: (lambda v: not isinstance(v, dict) or result == v.get('/P', '') + {None: lambda x: '', '/D': str, '/R': number2uppercase_roman_numeral, '/r': number2lowercase_roman_numeral, '/A': number2uppercase_letter, '/a': number2lowercase_letter}[v.get('/S')](k - n[j] + v.get('/St', 1)))(n[j + 1].get_object()))(2 * sum(x <= k for x in n[2::2])))(dictionary_object['/Nums'], index)\"},{\"text\":\"If /Nums is empty or the applicable value is not a dictionary, the label is index + 1 in decimal.\",\"condition\":\"(lambda n, k, r: (len(n) > 0 and isinstance(n[2 * sum(x <= k for x in n[2::2]) + 1].get_object(), dict)) or r == str(k + 1))(dictionary_object['/Nums'], index, result)\"}],\"raises\":[\"KeyError: when /Nums is missing or the applicable entry has an unknown /S style\",\"IndexError: when /Nums has an odd number of elements and the last key is reached\",\"ValueError: when a letter style yields a number that is zero or negative\"],\"effects\":[]},{\"function\":\"index2label\",\"purpose\":\"Gets the page number label a PDF viewer would show (such as iv, 4 or A-8) for a zero-based page index of a document.\",\"needs\":[{\"text\":\"The page index is zero or greater.\",\"condition\":\"index >= 0\"}],\"outcomes\":[{\"text\":\"If the document defines no /PageLabels, the label is index + 1 in decimal.\",\"condition\":\"'/PageLabels' in reader.root_object or result == str(index + 1)\"},{\"text\":\"If the page label tree has /Nums at its top level, the label is the one those entries give for index.\",\"condition\":\"'/PageLabels' not in reader.root_object or '/Nums' not in reader.root_object['/PageLabels'].get_object() or result == get_label_from_nums(reader.root_object['/PageLabels'].get_object(), index)\"},{\"text\":\"Otherwise the /Kids nodes are searched by their /Limits for index; if no usable node is found, a warning is logged and the label is index + 1.\",\"condition\":\"\"}],\"raises\":[\"NotImplementedError: when the /Kids tree is nested 100 levels deep or more\",\"KeyError: when a kid lacks /Limits, or the applicable label entry has an unknown /S style\",\"ValueError: when a letter style yields a number that is zero or negative\"],\"effects\":[\"writes output\"]},{\"function\":\"nums_insert\",\"purpose\":\"Adds or replaces a key and value pair in a PDF number tree /Nums array, keeping the keys in order.\",\"needs\":[{\"text\":\"The array has an even number of elements.\",\"condition\":\"len(nums) % 2 == 0\"},{\"text\":\"The existing keys are in increasing order.\",\"condition\":\"all(a < b for a, b in zip(nums[::2], nums[2::2]))\"}],\"outcomes\":[{\"text\":\"key is in the array and is immediately followed by value, replacing any value it had before.\",\"condition\":\"key in nums[::2] and nums[2 * nums[::2].index(key) + 1] is value\"},{\"text\":\"The keys remain in increasing order without duplicates, since a new pair is inserted at its sorted position.\",\"condition\":\"all(a < b for a, b in zip(nums[::2], nums[2::2]))\"}],\"raises\":[\"ValueError: when nums has an odd number of elements\"],\"effects\":[\"changes an argument\"]},{\"function\":\"nums_clear_range\",\"purpose\":\"Deletes the entries of a PDF number tree /Nums array that come after a given key, up to and including a given page index.\",\"needs\":[{\"text\":\"The array has an even number of elements.\",\"condition\":\"len(nums) % 2 == 0\"},{\"text\":\"key is one of the keys in the array.\",\"condition\":\"key in nums[::2]\"},{\"text\":\"The upper page index is not below key.\",\"condition\":\"page_index_to >= key\"},{\"text\":\"The keys are in increasing order.\",\"condition\":\"all(a < b for a, b in zip(nums[::2], nums[2::2]))\"}],\"outcomes\":[{\"text\":\"The entry following key, if any, has a key greater than page_index_to.\",\"condition\":\"nums.index(key) + 2 >= len(nums) or nums[nums.index(key) + 2] > page_index_to\"},{\"text\":\"The entry for key itself and all entries before it are kept.\",\"condition\":\"key in nums[::2]\"}],\"raises\":[\"ValueError: when nums has an odd number of elements, page_index_to is less than key, or key is not in nums\"],\"effects\":[\"changes an argument\"]},{\"function\":\"nums_next\",\"purpose\":\"Finds the key and value of the entry that follows a given key in a PDF number tree /Nums array.\",\"needs\":[{\"text\":\"The array has an even number of elements.\",\"condition\":\"len(nums) % 2 == 0\"},{\"text\":\"key is one of the keys in the array.\",\"condition\":\"key in nums[::2]\"}],\"outcomes\":[{\"text\":\"Returns the key and value stored right after key's pair, or (None, None) if key's entry is the last one.\",\"condition\":\"result == ((nums[nums.index(key) + 2], nums[nums.index(key) + 3]) if nums.index(key) + 2 < len(nums) else (None, None))\"}],\"raises\":[\"ValueError: when nums has an odd number of elements or key is not in nums\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "number2uppercase_roman_numeral",
+     "purpose": "Converts an integer into an uppercase Roman numeral string, such as 14 into XIV.",
+     "needs": [
+      {
+       "text": "The number is not negative (zero gives an empty string; negative numbers give meaningless text).",
+       "condition": "num >= 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Reading the result as a Roman numeral, with subtractive pairs, gives back num.",
+       "condition": "(lambda r, n, d: sum(-d[a] if d[a] < d.get(b, 0) else d[a] for a, b in zip(r, r[1:] + ' ')) == n)(result, num, {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000})"
+      },
+      {
+       "text": "There is no upper limit: thousands are written as repeated M, one for each full thousand in num.",
+       "condition": "result.count('M') - result.count('CM') == num // 1000"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "number2uppercase_roman_numeral.<locals>.roman_num",
+     "purpose": "Lazily yields, from largest to smallest, the pieces that join into the uppercase Roman numeral of a number.",
+     "needs": [
+      {
+       "text": "The number is not negative.",
+       "condition": "num >= 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Returns an unstarted generator whose yielded strings, concatenated, form the Roman numeral of num; some pieces may be empty.",
+       "condition": ""
+      },
+      {
+       "text": "Each piece is one Roman symbol or subtractive pair repeated as often as it fits into what remains of num, and generation stops once nothing remains.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "number2lowercase_roman_numeral",
+     "purpose": "Converts an integer into a lowercase Roman numeral string, such as 14 into xiv.",
+     "needs": [
+      {
+       "text": "The number is not negative (zero gives an empty string).",
+       "condition": "number >= 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the uppercase Roman numeral of number, converted to lowercase.",
+       "condition": "result == number2uppercase_roman_numeral(number).lower()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "number2uppercase_letter",
+     "purpose": "Converts a positive integer into spreadsheet-column-style uppercase letters: 1 is A, 26 is Z, 27 is AA, 28 is AB.",
+     "needs": [
+      {
+       "text": "The number passed in is positive.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Reading the result as bijective base 26 (A=1 to Z=26) gives the number passed in, so 28 becomes AB and not BB.",
+       "condition": ""
+      },
+      {
+       "text": "The result is a non-empty string made only of the letters A to Z.",
+       "condition": "len(result) > 0 and all('A' <= c <= 'Z' for c in result)"
+      }
+     ],
+     "raises": [
+      "ValueError: when number is zero or negative"
+     ],
+     "effects": []
+    },
+    {
+     "function": "number2lowercase_letter",
+     "purpose": "Converts a positive integer into spreadsheet-column-style lowercase letters: 1 is a, 26 is z, 27 is aa, 28 is ab.",
+     "needs": [
+      {
+       "text": "The number is positive.",
+       "condition": "number > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Reading the result as bijective base 26 (a=1 to z=26) gives back number.",
+       "condition": "sum((ord(c) - ord('a') + 1) * 26 ** i for i, c in enumerate(reversed(result))) == number"
+      },
+      {
+       "text": "The result is the uppercase letter form of number, converted to lowercase.",
+       "condition": "result == number2uppercase_letter(number).lower()"
+      }
+     ],
+     "raises": [
+      "ValueError: when number is zero or negative"
+     ],
+     "effects": []
+    },
+    {
+     "function": "get_label_from_nums",
+     "purpose": "Works out the displayed page label for a page index from a PDF page-label dictionary that has a /Nums array.",
+     "needs": [
+      {
+       "text": "The dictionary has a /Nums entry.",
+       "condition": "'/Nums' in dictionary_object"
+      },
+      {
+       "text": "/Nums holds alternating keys and values, so its length is even.",
+       "condition": "len(dictionary_object['/Nums']) % 2 == 0"
+      },
+      {
+       "text": "The keys in /Nums are in increasing order.",
+       "condition": "all(a < b for a, b in zip(dictionary_object['/Nums'][::2], dictionary_object['/Nums'][2::2]))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The label starts with the /P prefix of the applicable entry: the last one whose key does not exceed index, or the first entry if none does.",
+       "condition": "(lambda n, k: len(n) == 0 or (lambda v: not isinstance(v, dict) or result.startswith(v.get('/P', '')))(n[2 * sum(x <= k for x in n[2::2]) + 1].get_object()))(dictionary_object['/Nums'], index)"
+      },
+      {
+       "text": "After the prefix comes index minus the entry's key plus its /St (default 1), written in the /S style (decimal, Roman or letters); with no /S the label is the prefix alone.",
+       "condition": "(lambda n, k: len(n) == 0 or (lambda j: (lambda v: not isinstance(v, dict) or result == v.get('/P', '') + {None: lambda x: '', '/D': str, '/R': number2uppercase_roman_numeral, '/r': number2lowercase_roman_numeral, '/A': number2uppercase_letter, '/a': number2lowercase_letter}[v.get('/S')](k - n[j] + v.get('/St', 1)))(n[j + 1].get_object()))(2 * sum(x <= k for x in n[2::2])))(dictionary_object['/Nums'], index)"
+      },
+      {
+       "text": "If /Nums is empty or the applicable value is not a dictionary, the label is index + 1 in decimal.",
+       "condition": "(lambda n, k, r: (len(n) > 0 and isinstance(n[2 * sum(x <= k for x in n[2::2]) + 1].get_object(), dict)) or r == str(k + 1))(dictionary_object['/Nums'], index, result)"
+      }
+     ],
+     "raises": [
+      "KeyError: when /Nums is missing or the applicable entry has an unknown /S style",
+      "IndexError: when /Nums has an odd number of elements and the last key is reached",
+      "ValueError: when a letter style yields a number that is zero or negative"
+     ],
+     "effects": []
+    },
+    {
+     "function": "index2label",
+     "purpose": "Gets the page number label a PDF viewer would show (such as iv, 4 or A-8) for a zero-based page index of a document.",
+     "needs": [
+      {
+       "text": "The page index is zero or greater.",
+       "condition": "index >= 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "If the document defines no /PageLabels, the label is index + 1 in decimal.",
+       "condition": "'/PageLabels' in reader.root_object or result == str(index + 1)"
+      },
+      {
+       "text": "If the page label tree has /Nums at its top level, the label is the one those entries give for index.",
+       "condition": "'/PageLabels' not in reader.root_object or '/Nums' not in reader.root_object['/PageLabels'].get_object() or result == get_label_from_nums(reader.root_object['/PageLabels'].get_object(), index)"
+      },
+      {
+       "text": "Otherwise the /Kids nodes are searched by their /Limits for index; if no usable node is found, a warning is logged and the label is index + 1.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "NotImplementedError: when the /Kids tree is nested 100 levels deep or more",
+      "KeyError: when a kid lacks /Limits, or the applicable label entry has an unknown /S style",
+      "ValueError: when a letter style yields a number that is zero or negative"
+     ],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "nums_insert",
+     "purpose": "Adds or replaces a key and value pair in a PDF number tree /Nums array, keeping the keys in order.",
+     "needs": [
+      {
+       "text": "The array has an even number of elements.",
+       "condition": "len(nums) % 2 == 0"
+      },
+      {
+       "text": "The existing keys are in increasing order.",
+       "condition": "all(a < b for a, b in zip(nums[::2], nums[2::2]))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "key is in the array and is immediately followed by value, replacing any value it had before.",
+       "condition": "key in nums[::2] and nums[2 * nums[::2].index(key) + 1] is value"
+      },
+      {
+       "text": "The keys remain in increasing order without duplicates, since a new pair is inserted at its sorted position.",
+       "condition": "all(a < b for a, b in zip(nums[::2], nums[2::2]))"
+      }
+     ],
+     "raises": [
+      "ValueError: when nums has an odd number of elements"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "nums_clear_range",
+     "purpose": "Deletes the entries of a PDF number tree /Nums array that come after a given key, up to and including a given page index.",
+     "needs": [
+      {
+       "text": "The array has an even number of elements.",
+       "condition": "len(nums) % 2 == 0"
+      },
+      {
+       "text": "key is one of the keys in the array.",
+       "condition": "key in nums[::2]"
+      },
+      {
+       "text": "The upper page index is not below key.",
+       "condition": "page_index_to >= key"
+      },
+      {
+       "text": "The keys are in increasing order.",
+       "condition": "all(a < b for a, b in zip(nums[::2], nums[2::2]))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The entry following key, if any, has a key greater than page_index_to.",
+       "condition": "nums.index(key) + 2 >= len(nums) or nums[nums.index(key) + 2] > page_index_to"
+      },
+      {
+       "text": "The entry for key itself and all entries before it are kept.",
+       "condition": "key in nums[::2]"
+      }
+     ],
+     "raises": [
+      "ValueError: when nums has an odd number of elements, page_index_to is less than key, or key is not in nums"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "nums_next",
+     "purpose": "Finds the key and value of the entry that follows a given key in a PDF number tree /Nums array.",
+     "needs": [
+      {
+       "text": "The array has an even number of elements.",
+       "condition": "len(nums) % 2 == 0"
+      },
+      {
+       "text": "key is one of the keys in the array.",
+       "condition": "key in nums[::2]"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Returns the key and value stored right after key's pair, or (None, None) if key's entry is the last one.",
+       "condition": "result == ((nums[nums.index(key) + 2], nums[nums.index(key) + 3]) if nums.index(key) + 2 < len(nums) else (None, None))"
+      }
+     ],
+     "raises": [
+      "ValueError: when nums has an odd number of elements or key is not in nums"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "number2uppercase_roman_numeral",
+      "purpose": "Converts an integer into an uppercase Roman numeral string, such as 14 into XIV.",
+      "needs": [
+       {
+        "text": "The number is not negative (zero gives an empty string; negative numbers give meaningless text).",
+        "condition": "num >= 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Reading the result as a Roman numeral, with subtractive pairs, gives back num.",
+        "condition": "(lambda r, n, d: sum(-d[a] if d[a] < d.get(b, 0) else d[a] for a, b in zip(r, r[1:] + ' ')) == n)(result, num, {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000})"
+       },
+       {
+        "text": "There is no upper limit: thousands are written as repeated M, one for each full thousand in num.",
+        "condition": "result.count('M') - result.count('CM') == num // 1000"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "number2uppercase_roman_numeral.<locals>.roman_num",
+      "purpose": "Lazily yields, from largest to smallest, the pieces that join into the uppercase Roman numeral of a number.",
+      "needs": [
+       {
+        "text": "The number is not negative.",
+        "condition": "num >= 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Returns an unstarted generator whose yielded strings, concatenated, form the Roman numeral of num; some pieces may be empty.",
+        "condition": ""
+       },
+       {
+        "text": "Each piece is one Roman symbol or subtractive pair repeated as often as it fits into what remains of num, and generation stops once nothing remains.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "number2lowercase_roman_numeral",
+      "purpose": "Converts an integer into a lowercase Roman numeral string, such as 14 into xiv.",
+      "needs": [
+       {
+        "text": "The number is not negative (zero gives an empty string).",
+        "condition": "number >= 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the uppercase Roman numeral of number, converted to lowercase.",
+        "condition": "result == number2uppercase_roman_numeral(number).lower()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "number2uppercase_letter",
+      "purpose": "Converts a positive integer into spreadsheet-column-style uppercase letters: 1 is A, 26 is Z, 27 is AA, 28 is AB.",
+      "needs": [
+       {
+        "text": "The number passed in is positive.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Reading the result as bijective base 26 (A=1 to Z=26) gives the number passed in, so 28 becomes AB and not BB.",
+        "condition": ""
+       },
+       {
+        "text": "The result is a non-empty string made only of the letters A to Z.",
+        "condition": "len(result) > 0 and all('A' <= c <= 'Z' for c in result)"
+       }
+      ],
+      "raises": [
+       "ValueError: when number is zero or negative"
+      ],
+      "effects": []
+     },
+     {
+      "function": "number2lowercase_letter",
+      "purpose": "Converts a positive integer into spreadsheet-column-style lowercase letters: 1 is a, 26 is z, 27 is aa, 28 is ab.",
+      "needs": [
+       {
+        "text": "The number is positive.",
+        "condition": "number > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Reading the result as bijective base 26 (a=1 to z=26) gives back number.",
+        "condition": "sum((ord(c) - ord('a') + 1) * 26 ** i for i, c in enumerate(reversed(result))) == number"
+       },
+       {
+        "text": "The result is the uppercase letter form of number, converted to lowercase.",
+        "condition": "result == number2uppercase_letter(number).lower()"
+       }
+      ],
+      "raises": [
+       "ValueError: when number is zero or negative"
+      ],
+      "effects": []
+     },
+     {
+      "function": "get_label_from_nums",
+      "purpose": "Works out the displayed page label for a page index from a PDF page-label dictionary that has a /Nums array.",
+      "needs": [
+       {
+        "text": "The dictionary has a /Nums entry.",
+        "condition": "'/Nums' in dictionary_object"
+       },
+       {
+        "text": "/Nums holds alternating keys and values, so its length is even.",
+        "condition": "len(dictionary_object['/Nums']) % 2 == 0"
+       },
+       {
+        "text": "The keys in /Nums are in increasing order.",
+        "condition": "all(a < b for a, b in zip(dictionary_object['/Nums'][::2], dictionary_object['/Nums'][2::2]))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The label starts with the /P prefix of the applicable entry: the last one whose key does not exceed index, or the first entry if none does.",
+        "condition": "(lambda n, k: len(n) == 0 or (lambda v: not isinstance(v, dict) or result.startswith(v.get('/P', '')))(n[2 * sum(x <= k for x in n[2::2]) + 1].get_object()))(dictionary_object['/Nums'], index)"
+       },
+       {
+        "text": "After the prefix comes index minus the entry's key plus its /St (default 1), written in the /S style (decimal, Roman or letters); with no /S the label is the prefix alone.",
+        "condition": "(lambda n, k: len(n) == 0 or (lambda j: (lambda v: not isinstance(v, dict) or result == v.get('/P', '') + {None: lambda x: '', '/D': str, '/R': number2uppercase_roman_numeral, '/r': number2lowercase_roman_numeral, '/A': number2uppercase_letter, '/a': number2lowercase_letter}[v.get('/S')](k - n[j] + v.get('/St', 1)))(n[j + 1].get_object()))(2 * sum(x <= k for x in n[2::2])))(dictionary_object['/Nums'], index)"
+       },
+       {
+        "text": "If /Nums is empty or the applicable value is not a dictionary, the label is index + 1 in decimal.",
+        "condition": "(lambda n, k, r: (len(n) > 0 and isinstance(n[2 * sum(x <= k for x in n[2::2]) + 1].get_object(), dict)) or r == str(k + 1))(dictionary_object['/Nums'], index, result)"
+       }
+      ],
+      "raises": [
+       "KeyError: when /Nums is missing or the applicable entry has an unknown /S style",
+       "IndexError: when /Nums has an odd number of elements and the last key is reached",
+       "ValueError: when a letter style yields a number that is zero or negative"
+      ],
+      "effects": []
+     },
+     {
+      "function": "index2label",
+      "purpose": "Gets the page number label a PDF viewer would show (such as iv, 4 or A-8) for a zero-based page index of a document.",
+      "needs": [
+       {
+        "text": "The page index is zero or greater.",
+        "condition": "index >= 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "If the document defines no /PageLabels, the label is index + 1 in decimal.",
+        "condition": "'/PageLabels' in reader.root_object or result == str(index + 1)"
+       },
+       {
+        "text": "If the page label tree has /Nums at its top level, the label is the one those entries give for index.",
+        "condition": "'/PageLabels' not in reader.root_object or '/Nums' not in reader.root_object['/PageLabels'].get_object() or result == get_label_from_nums(reader.root_object['/PageLabels'].get_object(), index)"
+       },
+       {
+        "text": "Otherwise the /Kids nodes are searched by their /Limits for index; if no usable node is found, a warning is logged and the label is index + 1.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "NotImplementedError: when the /Kids tree is nested 100 levels deep or more",
+       "KeyError: when a kid lacks /Limits, or the applicable label entry has an unknown /S style",
+       "ValueError: when a letter style yields a number that is zero or negative"
+      ],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "nums_insert",
+      "purpose": "Adds or replaces a key and value pair in a PDF number tree /Nums array, keeping the keys in order.",
+      "needs": [
+       {
+        "text": "The array has an even number of elements.",
+        "condition": "len(nums) % 2 == 0"
+       },
+       {
+        "text": "The existing keys are in increasing order.",
+        "condition": "all(a < b for a, b in zip(nums[::2], nums[2::2]))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "key is in the array and is immediately followed by value, replacing any value it had before.",
+        "condition": "key in nums[::2] and nums[2 * nums[::2].index(key) + 1] is value"
+       },
+       {
+        "text": "The keys remain in increasing order without duplicates, since a new pair is inserted at its sorted position.",
+        "condition": "all(a < b for a, b in zip(nums[::2], nums[2::2]))"
+       }
+      ],
+      "raises": [
+       "ValueError: when nums has an odd number of elements"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "nums_clear_range",
+      "purpose": "Deletes the entries of a PDF number tree /Nums array that come after a given key, up to and including a given page index.",
+      "needs": [
+       {
+        "text": "The array has an even number of elements.",
+        "condition": "len(nums) % 2 == 0"
+       },
+       {
+        "text": "key is one of the keys in the array.",
+        "condition": "key in nums[::2]"
+       },
+       {
+        "text": "The upper page index is not below key.",
+        "condition": "page_index_to >= key"
+       },
+       {
+        "text": "The keys are in increasing order.",
+        "condition": "all(a < b for a, b in zip(nums[::2], nums[2::2]))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The entry following key, if any, has a key greater than page_index_to.",
+        "condition": "nums.index(key) + 2 >= len(nums) or nums[nums.index(key) + 2] > page_index_to"
+       },
+       {
+        "text": "The entry for key itself and all entries before it are kept.",
+        "condition": "key in nums[::2]"
+       }
+      ],
+      "raises": [
+       "ValueError: when nums has an odd number of elements, page_index_to is less than key, or key is not in nums"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "nums_next",
+      "purpose": "Finds the key and value of the entry that follows a given key in a PDF number tree /Nums array.",
+      "needs": [
+       {
+        "text": "The array has an even number of elements.",
+        "condition": "len(nums) % 2 == 0"
+       },
+       {
+        "text": "key is one of the keys in the array.",
+        "condition": "key in nums[::2]"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Returns the key and value stored right after key's pair, or (None, None) if key's entry is the last one.",
+        "condition": "result == ((nums[nums.index(key) + 2], nums[nums.index(key) + 3]) if nums.index(key) + 2 < len(nums) else (None, None))"
+       }
+      ],
+      "raises": [
+       "ValueError: when nums has an odd number of elements or key is not in nums"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 45.5
+}

@@ -1,0 +1,768 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 42309,
+  "duration_api_ms": 42261,
+  "total_cost_usd": 0.0993511,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6586,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7272,
+   "output_tokens_details": {
+    "thinking_tokens": 3363
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6586,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7272,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 6586,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6586
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ProjectCheckout.run_git\",\"purpose\":\"Runs any git command inside the project's repository and returns what it printed.\",\"needs\":[{\"text\":\"The project root is an existing directory.\",\"condition\":\"self.project_root.is_dir()\"}],\"outcomes\":[{\"text\":\"The result is the standard output of git run with the given arguments, with all trailing newlines removed and other whitespace kept.\",\"condition\":\"not result.endswith('\\\\n')\"}],\"raises\":[\"subprocess.CalledProcessError: when git exits with an error\",\"FileNotFoundError: when git or the project root cannot be found\"],\"effects\":[\"runs a program\"]},{\"function\":\"ProjectCheckout.fetch_notes_branch\",\"purpose\":\"Downloads the latest personal-notes branch, where plans are stored, so that it can be read locally.\",\"needs\":[{\"text\":\"The project root is an existing directory.\",\"condition\":\"self.project_root.is_dir()\"}],\"outcomes\":[{\"text\":\"The fetched personal-notes reference holds the notes branch as chosen and fetched by the shell configuration's own fetch function, the same one the hook scripts use.\",\"condition\":\"\"}],\"raises\":[\"NotesBranchUnavailableError: when the fetch function exits with a failure, for example because no personal-notes branch is found\"],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]},{\"function\":\"ProjectCheckout.branch_is_published\",\"purpose\":\"Tells whether a git branch already exists on a remote, meaning it has been pushed.\",\"needs\":[{\"text\":\"The project root is an existing directory.\",\"condition\":\"self.project_root.is_dir()\"}],\"outcomes\":[{\"text\":\"The result is True when git ls-remote lists at least one head on the remote matching the branch name, including a head whose name merely ends in a slash followed by that name, and False otherwise.\",\"condition\":\"\"}],\"raises\":[\"subprocess.CalledProcessError: when git cannot query the remote\"],\"effects\":[\"runs a program\",\"uses the network\"]},{\"function\":\"ProjectCheckout.notes_branch_paths\",\"purpose\":\"Lists all files under a given directory on the already fetched personal-notes branch, without checking it out.\",\"needs\":[{\"text\":\"The personal-notes branch has already been fetched; this call does not fetch it.\",\"condition\":\"\"},{\"text\":\"The project root is an existing directory.\",\"condition\":\"self.project_root.is_dir()\"}],\"outcomes\":[{\"text\":\"Every returned path lies under the given directory and is relative to the branch root; the list is empty when the branch has no such directory.\",\"condition\":\"all(PurePosixPath(directory.as_posix()) in path.parents for path in result)\"}],\"raises\":[\"subprocess.CalledProcessError: when git cannot list the fetched notes reference, for example because it was never fetched\"],\"effects\":[\"runs a program\"]},{\"function\":\"ProjectCheckout.check_out_manifests\",\"purpose\":\"Exports the manifest of every plan on the fetched personal-notes branch into a local folder as ordinary files.\",\"needs\":[{\"text\":\"The personal-notes branch has already been fetched; this call does not fetch it.\",\"condition\":\"\"},{\"text\":\"The destination is empty or does not exist yet, since an existing plan subdirectory makes the call fail.\",\"condition\":\"not destination.exists() or not any(destination.iterdir())\"}],\"outcomes\":[{\"text\":\"The only files written are plan manifests, each placed in a subdirectory of the destination named after its plan.\",\"condition\":\"all(path.parent.parent == destination and path.name == PlanDocument.MANIFEST for path in destination.rglob('*') if path.is_file())\"},{\"text\":\"The result is a plan directory rooted at the destination.\",\"condition\":\"result == PlanDirectory(destination)\"}],\"raises\":[\"subprocess.CalledProcessError: when git cannot list or show the files on the notes reference\",\"FileExistsError: when a plan's subdirectory already exists in the destination\"],\"effects\":[\"runs a program\",\"writes files\"]},{\"function\":\"ProjectCheckout.plan_tracking\",\"purpose\":\"Finds which plan, if any, claims a given git branch, after fetching the latest notes.\",\"needs\":[{\"text\":\"The project root is an existing directory.\",\"condition\":\"self.project_root.is_dir()\"}],\"outcomes\":[{\"text\":\"The result is the id of the plan that the branch index on the freshly fetched notes branch gives for the branch.\",\"condition\":\"\"},{\"text\":\"When the lookup prints nothing, as when no plan claims the branch, the result is None and never an empty or whitespace-padded string.\",\"condition\":\"result is None or (result != '' and result == result.strip())\"}],\"raises\":[\"NotesBranchUnavailableError: when the notes branch cannot be fetched\"],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]},{\"function\":\"PlanDocuments.load\",\"purpose\":\"Reads the up-to-date manifest and roadmap of one plan from the personal-notes branch, along with the commit they were read at.\",\"needs\":[{\"text\":\"The project root is an existing directory.\",\"condition\":\"project_root.is_dir()\"}],\"outcomes\":[{\"text\":\"The returned documents belong to the requested plan.\",\"condition\":\"result.plan_identifier == plan_identifier\"},{\"text\":\"The manifest and roadmap texts are the files on the freshly fetched notes branch, each ending in a newline.\",\"condition\":\"result.manifest_text.endswith('\\\\n') and result.roadmap_text.endswith('\\\\n')\"},{\"text\":\"The read_at value is the full hash of the fetched personal-notes commit.\",\"condition\":\"len(result.read_at) in (40, 64) and set(result.read_at) <= set('0123456789abcdef')\"}],\"raises\":[\"NotesBranchUnavailableError: when the notes branch cannot be fetched\",\"UnknownPlanError: when the plan's manifest or roadmap cannot be read from the branch\"],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]},{\"function\":\"PlanDocuments.version\",\"purpose\":\"Gives the loaded manifest and roadmap texts bundled as one plan version, for comparing or merging.\",\"needs\":[],\"outcomes\":[{\"text\":\"The version holds exactly this object's manifest text and roadmap text.\",\"condition\":\"result.manifest_text == self.manifest_text and result.roadmap_text == self.roadmap_text\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanDocuments.manifest\",\"purpose\":\"Gives the plan's manifest parsed from YAML, for reading its fields.\",\"needs\":[{\"text\":\"The manifest text is YAML describing a mapping.\",\"condition\":\"isinstance(yaml.safe_load(self.manifest_text), dict)\"}],\"outcomes\":[{\"text\":\"The result is the safe YAML parse of the manifest text, so changing it does not change the stored text.\",\"condition\":\"result == yaml.safe_load(self.manifest_text)\"}],\"raises\":[\"yaml.YAMLError: when the manifest text is not valid YAML\"],\"effects\":[]},{\"function\":\"PlanDocuments.repository_for\",\"purpose\":\"Finds which repository a plan item's pull request belongs to.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository the manifest assigns to the matching item: the item's own, or else the plan's default.\",\"condition\":\"result == PlanManifest(self.manifest).repository_of(PlanItem(self.item(item_identifier)))\"}],\"raises\":[\"UnknownItemError: when no item matches the identifier\"],\"effects\":[]},{\"function\":\"PlanDocuments.item\",\"purpose\":\"Looks up one item of a plan by its id, or by its branch name if it has no id, and returns its manifest entry.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is one of the entries in the manifest's item list.\",\"condition\":\"result in self.manifest.get(ManifestKey.ITEMS.key, [])\"},{\"text\":\"The entry's id, or its branch when it has no id, equals the requested identifier.\",\"condition\":\"(result.get(ManifestKey.IDENTIFIER.key) or result.get(ManifestKey.BRANCH.key)) == item_identifier\"}],\"raises\":[\"UnknownItemError: when no item matches the identifier\"],\"effects\":[]},{\"function\":\"PlanDocuments.has_item\",\"purpose\":\"Checks whether a plan already contains an item with a given id, or branch name for items without an id.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is True exactly when some manifest item's id, or branch when it has no id, equals the identifier.\",\"condition\":\"result == (item_identifier in [entry.get(ManifestKey.IDENTIFIER.key) or entry.get(ManifestKey.BRANCH.key) for entry in self.manifest.get(ManifestKey.ITEMS.key, [])])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanDocuments.save\",\"purpose\":\"Saves an edited manifest and roadmap to the personal-notes branch and verifies that the changes actually arrived.\",\"needs\":[{\"text\":\"The new manifest text is YAML describing a mapping.\",\"condition\":\"isinstance(yaml.safe_load(manifest_text), dict)\"},{\"text\":\"The project root is an existing directory.\",\"condition\":\"project_root.is_dir()\"}],\"outcomes\":[{\"text\":\"The notes branch carries every change the given texts make relative to the documents as this object read them, with landed items removed from the manifest; this object keeps its old texts.\",\"condition\":\"\"}],\"raises\":[\"PlanSaveRefusedError: when the saving script refuses the documents\",\"PlanNotWrittenError: when the branch lacks some of the edit after saving\",\"NotesBranchUnavailableError: when the notes branch cannot be fetched for the read-back\",\"UnknownPlanError: when the plan cannot be read back from the branch\"],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]},{\"function\":\"PlanDocuments.confirm_written\",\"purpose\":\"Verifies after a save that the personal-notes branch really contains the changes that were made to a plan.\",\"needs\":[{\"text\":\"The saved contents include both the manifest and the roadmap.\",\"condition\":\"PlanDocument.MANIFEST in written and PlanDocument.ROADMAP in written\"},{\"text\":\"The project root is an existing directory.\",\"condition\":\"project_root.is_dir()\"}],\"outcomes\":[{\"text\":\"A normal return means a fresh fetch of the notes branch has no unapplied part of the changes from this object's documents to the written ones, ignoring landed items in the manifest.\",\"condition\":\"\"}],\"raises\":[\"PlanNotWrittenError: when the branch lacks a change the save made\",\"NotesBranchUnavailableError: when the notes branch cannot be fetched\",\"UnknownPlanError: when the plan cannot be read from the branch\"],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]},{\"function\":\"PlanSaveScript.run\",\"purpose\":\"Saves a plan's manifest and roadmap through the save-plan.sh script, as edits made against a known notes-branch commit, without reading them back to confirm.\",\"needs\":[{\"text\":\"The project root is an existing directory.\",\"condition\":\"project_root.is_dir()\"}],\"outcomes\":[{\"text\":\"save-plan.sh exited successfully after being given this plan's id, temporary copies of both documents and the read_at commit; if that commit lacks the plan, the plan is saved whole.\",\"condition\":\"\"}],\"raises\":[\"PlanSaveRefusedError: when the script exits with a failure\"],\"effects\":[\"writes files\",\"runs a program\",\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ProjectCheckout.run_git",
+     "purpose": "Runs any git command inside the project's repository and returns what it printed.",
+     "needs": [
+      {
+       "text": "The project root is an existing directory.",
+       "condition": "self.project_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the standard output of git run with the given arguments, with all trailing newlines removed and other whitespace kept.",
+       "condition": "not result.endswith('\\n')"
+      }
+     ],
+     "raises": [
+      "subprocess.CalledProcessError: when git exits with an error",
+      "FileNotFoundError: when git or the project root cannot be found"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "ProjectCheckout.fetch_notes_branch",
+     "purpose": "Downloads the latest personal-notes branch, where plans are stored, so that it can be read locally.",
+     "needs": [
+      {
+       "text": "The project root is an existing directory.",
+       "condition": "self.project_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The fetched personal-notes reference holds the notes branch as chosen and fetched by the shell configuration's own fetch function, the same one the hook scripts use.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "NotesBranchUnavailableError: when the fetch function exits with a failure, for example because no personal-notes branch is found"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    },
+    {
+     "function": "ProjectCheckout.branch_is_published",
+     "purpose": "Tells whether a git branch already exists on a remote, meaning it has been pushed.",
+     "needs": [
+      {
+       "text": "The project root is an existing directory.",
+       "condition": "self.project_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is True when git ls-remote lists at least one head on the remote matching the branch name, including a head whose name merely ends in a slash followed by that name, and False otherwise.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "subprocess.CalledProcessError: when git cannot query the remote"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "ProjectCheckout.notes_branch_paths",
+     "purpose": "Lists all files under a given directory on the already fetched personal-notes branch, without checking it out.",
+     "needs": [
+      {
+       "text": "The personal-notes branch has already been fetched; this call does not fetch it.",
+       "condition": ""
+      },
+      {
+       "text": "The project root is an existing directory.",
+       "condition": "self.project_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every returned path lies under the given directory and is relative to the branch root; the list is empty when the branch has no such directory.",
+       "condition": "all(PurePosixPath(directory.as_posix()) in path.parents for path in result)"
+      }
+     ],
+     "raises": [
+      "subprocess.CalledProcessError: when git cannot list the fetched notes reference, for example because it was never fetched"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "ProjectCheckout.check_out_manifests",
+     "purpose": "Exports the manifest of every plan on the fetched personal-notes branch into a local folder as ordinary files.",
+     "needs": [
+      {
+       "text": "The personal-notes branch has already been fetched; this call does not fetch it.",
+       "condition": ""
+      },
+      {
+       "text": "The destination is empty or does not exist yet, since an existing plan subdirectory makes the call fail.",
+       "condition": "not destination.exists() or not any(destination.iterdir())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The only files written are plan manifests, each placed in a subdirectory of the destination named after its plan.",
+       "condition": "all(path.parent.parent == destination and path.name == PlanDocument.MANIFEST for path in destination.rglob('*') if path.is_file())"
+      },
+      {
+       "text": "The result is a plan directory rooted at the destination.",
+       "condition": "result == PlanDirectory(destination)"
+      }
+     ],
+     "raises": [
+      "subprocess.CalledProcessError: when git cannot list or show the files on the notes reference",
+      "FileExistsError: when a plan's subdirectory already exists in the destination"
+     ],
+     "effects": [
+      "runs a program",
+      "writes files"
+     ]
+    },
+    {
+     "function": "ProjectCheckout.plan_tracking",
+     "purpose": "Finds which plan, if any, claims a given git branch, after fetching the latest notes.",
+     "needs": [
+      {
+       "text": "The project root is an existing directory.",
+       "condition": "self.project_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the id of the plan that the branch index on the freshly fetched notes branch gives for the branch.",
+       "condition": ""
+      },
+      {
+       "text": "When the lookup prints nothing, as when no plan claims the branch, the result is None and never an empty or whitespace-padded string.",
+       "condition": "result is None or (result != '' and result == result.strip())"
+      }
+     ],
+     "raises": [
+      "NotesBranchUnavailableError: when the notes branch cannot be fetched"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    },
+    {
+     "function": "PlanDocuments.load",
+     "purpose": "Reads the up-to-date manifest and roadmap of one plan from the personal-notes branch, along with the commit they were read at.",
+     "needs": [
+      {
+       "text": "The project root is an existing directory.",
+       "condition": "project_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned documents belong to the requested plan.",
+       "condition": "result.plan_identifier == plan_identifier"
+      },
+      {
+       "text": "The manifest and roadmap texts are the files on the freshly fetched notes branch, each ending in a newline.",
+       "condition": "result.manifest_text.endswith('\\n') and result.roadmap_text.endswith('\\n')"
+      },
+      {
+       "text": "The read_at value is the full hash of the fetched personal-notes commit.",
+       "condition": "len(result.read_at) in (40, 64) and set(result.read_at) <= set('0123456789abcdef')"
+      }
+     ],
+     "raises": [
+      "NotesBranchUnavailableError: when the notes branch cannot be fetched",
+      "UnknownPlanError: when the plan's manifest or roadmap cannot be read from the branch"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    },
+    {
+     "function": "PlanDocuments.version",
+     "purpose": "Gives the loaded manifest and roadmap texts bundled as one plan version, for comparing or merging.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The version holds exactly this object's manifest text and roadmap text.",
+       "condition": "result.manifest_text == self.manifest_text and result.roadmap_text == self.roadmap_text"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanDocuments.manifest",
+     "purpose": "Gives the plan's manifest parsed from YAML, for reading its fields.",
+     "needs": [
+      {
+       "text": "The manifest text is YAML describing a mapping.",
+       "condition": "isinstance(yaml.safe_load(self.manifest_text), dict)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the safe YAML parse of the manifest text, so changing it does not change the stored text.",
+       "condition": "result == yaml.safe_load(self.manifest_text)"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when the manifest text is not valid YAML"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanDocuments.repository_for",
+     "purpose": "Finds which repository a plan item's pull request belongs to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository the manifest assigns to the matching item: the item's own, or else the plan's default.",
+       "condition": "result == PlanManifest(self.manifest).repository_of(PlanItem(self.item(item_identifier)))"
+      }
+     ],
+     "raises": [
+      "UnknownItemError: when no item matches the identifier"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanDocuments.item",
+     "purpose": "Looks up one item of a plan by its id, or by its branch name if it has no id, and returns its manifest entry.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is one of the entries in the manifest's item list.",
+       "condition": "result in self.manifest.get(ManifestKey.ITEMS.key, [])"
+      },
+      {
+       "text": "The entry's id, or its branch when it has no id, equals the requested identifier.",
+       "condition": "(result.get(ManifestKey.IDENTIFIER.key) or result.get(ManifestKey.BRANCH.key)) == item_identifier"
+      }
+     ],
+     "raises": [
+      "UnknownItemError: when no item matches the identifier"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanDocuments.has_item",
+     "purpose": "Checks whether a plan already contains an item with a given id, or branch name for items without an id.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is True exactly when some manifest item's id, or branch when it has no id, equals the identifier.",
+       "condition": "result == (item_identifier in [entry.get(ManifestKey.IDENTIFIER.key) or entry.get(ManifestKey.BRANCH.key) for entry in self.manifest.get(ManifestKey.ITEMS.key, [])])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanDocuments.save",
+     "purpose": "Saves an edited manifest and roadmap to the personal-notes branch and verifies that the changes actually arrived.",
+     "needs": [
+      {
+       "text": "The new manifest text is YAML describing a mapping.",
+       "condition": "isinstance(yaml.safe_load(manifest_text), dict)"
+      },
+      {
+       "text": "The project root is an existing directory.",
+       "condition": "project_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The notes branch carries every change the given texts make relative to the documents as this object read them, with landed items removed from the manifest; this object keeps its old texts.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PlanSaveRefusedError: when the saving script refuses the documents",
+      "PlanNotWrittenError: when the branch lacks some of the edit after saving",
+      "NotesBranchUnavailableError: when the notes branch cannot be fetched for the read-back",
+      "UnknownPlanError: when the plan cannot be read back from the branch"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    },
+    {
+     "function": "PlanDocuments.confirm_written",
+     "purpose": "Verifies after a save that the personal-notes branch really contains the changes that were made to a plan.",
+     "needs": [
+      {
+       "text": "The saved contents include both the manifest and the roadmap.",
+       "condition": "PlanDocument.MANIFEST in written and PlanDocument.ROADMAP in written"
+      },
+      {
+       "text": "The project root is an existing directory.",
+       "condition": "project_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A normal return means a fresh fetch of the notes branch has no unapplied part of the changes from this object's documents to the written ones, ignoring landed items in the manifest.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PlanNotWrittenError: when the branch lacks a change the save made",
+      "NotesBranchUnavailableError: when the notes branch cannot be fetched",
+      "UnknownPlanError: when the plan cannot be read from the branch"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    },
+    {
+     "function": "PlanSaveScript.run",
+     "purpose": "Saves a plan's manifest and roadmap through the save-plan.sh script, as edits made against a known notes-branch commit, without reading them back to confirm.",
+     "needs": [
+      {
+       "text": "The project root is an existing directory.",
+       "condition": "project_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "save-plan.sh exited successfully after being given this plan's id, temporary copies of both documents and the read_at commit; if that commit lacks the plan, the plan is saved whole.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PlanSaveRefusedError: when the script exits with a failure"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ProjectCheckout.run_git",
+      "purpose": "Runs any git command inside the project's repository and returns what it printed.",
+      "needs": [
+       {
+        "text": "The project root is an existing directory.",
+        "condition": "self.project_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the standard output of git run with the given arguments, with all trailing newlines removed and other whitespace kept.",
+        "condition": "not result.endswith('\\n')"
+       }
+      ],
+      "raises": [
+       "subprocess.CalledProcessError: when git exits with an error",
+       "FileNotFoundError: when git or the project root cannot be found"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "ProjectCheckout.fetch_notes_branch",
+      "purpose": "Downloads the latest personal-notes branch, where plans are stored, so that it can be read locally.",
+      "needs": [
+       {
+        "text": "The project root is an existing directory.",
+        "condition": "self.project_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The fetched personal-notes reference holds the notes branch as chosen and fetched by the shell configuration's own fetch function, the same one the hook scripts use.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "NotesBranchUnavailableError: when the fetch function exits with a failure, for example because no personal-notes branch is found"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     },
+     {
+      "function": "ProjectCheckout.branch_is_published",
+      "purpose": "Tells whether a git branch already exists on a remote, meaning it has been pushed.",
+      "needs": [
+       {
+        "text": "The project root is an existing directory.",
+        "condition": "self.project_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is True when git ls-remote lists at least one head on the remote matching the branch name, including a head whose name merely ends in a slash followed by that name, and False otherwise.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "subprocess.CalledProcessError: when git cannot query the remote"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "ProjectCheckout.notes_branch_paths",
+      "purpose": "Lists all files under a given directory on the already fetched personal-notes branch, without checking it out.",
+      "needs": [
+       {
+        "text": "The personal-notes branch has already been fetched; this call does not fetch it.",
+        "condition": ""
+       },
+       {
+        "text": "The project root is an existing directory.",
+        "condition": "self.project_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every returned path lies under the given directory and is relative to the branch root; the list is empty when the branch has no such directory.",
+        "condition": "all(PurePosixPath(directory.as_posix()) in path.parents for path in result)"
+       }
+      ],
+      "raises": [
+       "subprocess.CalledProcessError: when git cannot list the fetched notes reference, for example because it was never fetched"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "ProjectCheckout.check_out_manifests",
+      "purpose": "Exports the manifest of every plan on the fetched personal-notes branch into a local folder as ordinary files.",
+      "needs": [
+       {
+        "text": "The personal-notes branch has already been fetched; this call does not fetch it.",
+        "condition": ""
+       },
+       {
+        "text": "The destination is empty or does not exist yet, since an existing plan subdirectory makes the call fail.",
+        "condition": "not destination.exists() or not any(destination.iterdir())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The only files written are plan manifests, each placed in a subdirectory of the destination named after its plan.",
+        "condition": "all(path.parent.parent == destination and path.name == PlanDocument.MANIFEST for path in destination.rglob('*') if path.is_file())"
+       },
+       {
+        "text": "The result is a plan directory rooted at the destination.",
+        "condition": "result == PlanDirectory(destination)"
+       }
+      ],
+      "raises": [
+       "subprocess.CalledProcessError: when git cannot list or show the files on the notes reference",
+       "FileExistsError: when a plan's subdirectory already exists in the destination"
+      ],
+      "effects": [
+       "runs a program",
+       "writes files"
+      ]
+     },
+     {
+      "function": "ProjectCheckout.plan_tracking",
+      "purpose": "Finds which plan, if any, claims a given git branch, after fetching the latest notes.",
+      "needs": [
+       {
+        "text": "The project root is an existing directory.",
+        "condition": "self.project_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the id of the plan that the branch index on the freshly fetched notes branch gives for the branch.",
+        "condition": ""
+       },
+       {
+        "text": "When the lookup prints nothing, as when no plan claims the branch, the result is None and never an empty or whitespace-padded string.",
+        "condition": "result is None or (result != '' and result == result.strip())"
+       }
+      ],
+      "raises": [
+       "NotesBranchUnavailableError: when the notes branch cannot be fetched"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     },
+     {
+      "function": "PlanDocuments.load",
+      "purpose": "Reads the up-to-date manifest and roadmap of one plan from the personal-notes branch, along with the commit they were read at.",
+      "needs": [
+       {
+        "text": "The project root is an existing directory.",
+        "condition": "project_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned documents belong to the requested plan.",
+        "condition": "result.plan_identifier == plan_identifier"
+       },
+       {
+        "text": "The manifest and roadmap texts are the files on the freshly fetched notes branch, each ending in a newline.",
+        "condition": "result.manifest_text.endswith('\\n') and result.roadmap_text.endswith('\\n')"
+       },
+       {
+        "text": "The read_at value is the full hash of the fetched personal-notes commit.",
+        "condition": "len(result.read_at) in (40, 64) and set(result.read_at) <= set('0123456789abcdef')"
+       }
+      ],
+      "raises": [
+       "NotesBranchUnavailableError: when the notes branch cannot be fetched",
+       "UnknownPlanError: when the plan's manifest or roadmap cannot be read from the branch"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     },
+     {
+      "function": "PlanDocuments.version",
+      "purpose": "Gives the loaded manifest and roadmap texts bundled as one plan version, for comparing or merging.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The version holds exactly this object's manifest text and roadmap text.",
+        "condition": "result.manifest_text == self.manifest_text and result.roadmap_text == self.roadmap_text"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanDocuments.manifest",
+      "purpose": "Gives the plan's manifest parsed from YAML, for reading its fields.",
+      "needs": [
+       {
+        "text": "The manifest text is YAML describing a mapping.",
+        "condition": "isinstance(yaml.safe_load(self.manifest_text), dict)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the safe YAML parse of the manifest text, so changing it does not change the stored text.",
+        "condition": "result == yaml.safe_load(self.manifest_text)"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when the manifest text is not valid YAML"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanDocuments.repository_for",
+      "purpose": "Finds which repository a plan item's pull request belongs to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository the manifest assigns to the matching item: the item's own, or else the plan's default.",
+        "condition": "result == PlanManifest(self.manifest).repository_of(PlanItem(self.item(item_identifier)))"
+       }
+      ],
+      "raises": [
+       "UnknownItemError: when no item matches the identifier"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanDocuments.item",
+      "purpose": "Looks up one item of a plan by its id, or by its branch name if it has no id, and returns its manifest entry.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is one of the entries in the manifest's item list.",
+        "condition": "result in self.manifest.get(ManifestKey.ITEMS.key, [])"
+       },
+       {
+        "text": "The entry's id, or its branch when it has no id, equals the requested identifier.",
+        "condition": "(result.get(ManifestKey.IDENTIFIER.key) or result.get(ManifestKey.BRANCH.key)) == item_identifier"
+       }
+      ],
+      "raises": [
+       "UnknownItemError: when no item matches the identifier"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanDocuments.has_item",
+      "purpose": "Checks whether a plan already contains an item with a given id, or branch name for items without an id.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is True exactly when some manifest item's id, or branch when it has no id, equals the identifier.",
+        "condition": "result == (item_identifier in [entry.get(ManifestKey.IDENTIFIER.key) or entry.get(ManifestKey.BRANCH.key) for entry in self.manifest.get(ManifestKey.ITEMS.key, [])])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanDocuments.save",
+      "purpose": "Saves an edited manifest and roadmap to the personal-notes branch and verifies that the changes actually arrived.",
+      "needs": [
+       {
+        "text": "The new manifest text is YAML describing a mapping.",
+        "condition": "isinstance(yaml.safe_load(manifest_text), dict)"
+       },
+       {
+        "text": "The project root is an existing directory.",
+        "condition": "project_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The notes branch carries every change the given texts make relative to the documents as this object read them, with landed items removed from the manifest; this object keeps its old texts.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PlanSaveRefusedError: when the saving script refuses the documents",
+       "PlanNotWrittenError: when the branch lacks some of the edit after saving",
+       "NotesBranchUnavailableError: when the notes branch cannot be fetched for the read-back",
+       "UnknownPlanError: when the plan cannot be read back from the branch"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     },
+     {
+      "function": "PlanDocuments.confirm_written",
+      "purpose": "Verifies after a save that the personal-notes branch really contains the changes that were made to a plan.",
+      "needs": [
+       {
+        "text": "The saved contents include both the manifest and the roadmap.",
+        "condition": "PlanDocument.MANIFEST in written and PlanDocument.ROADMAP in written"
+       },
+       {
+        "text": "The project root is an existing directory.",
+        "condition": "project_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A normal return means a fresh fetch of the notes branch has no unapplied part of the changes from this object's documents to the written ones, ignoring landed items in the manifest.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PlanNotWrittenError: when the branch lacks a change the save made",
+       "NotesBranchUnavailableError: when the notes branch cannot be fetched",
+       "UnknownPlanError: when the plan cannot be read from the branch"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     },
+     {
+      "function": "PlanSaveScript.run",
+      "purpose": "Saves a plan's manifest and roadmap through the save-plan.sh script, as edits made against a known notes-branch commit, without reading them back to confirm.",
+      "needs": [
+       {
+        "text": "The project root is an existing directory.",
+        "condition": "project_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "save-plan.sh exited successfully after being given this plan's id, temporary copies of both documents and the read_at commit; if that commit lacks the plan, the plan is saved whole.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PlanSaveRefusedError: when the script exits with a failure"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 42.8
+}

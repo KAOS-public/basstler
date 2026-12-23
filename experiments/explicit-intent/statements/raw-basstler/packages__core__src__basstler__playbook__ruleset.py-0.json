@@ -1,0 +1,94 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3559,
+  "duration_api_ms": 3512,
+  "total_cost_usd": 0.012785099999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 1992,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 453,
+   "output_tokens_details": {
+    "thinking_tokens": 218
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 1992,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 453,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 1992,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1992
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Ruleset.rules\",\"purpose\":\"Gets the rules of one kind that a distribution adds to those a project is held to, as an ordered tuple; each concrete ruleset subclass supplies them.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds this ruleset's rules in the order they are listed.\",\"condition\":\"\"},{\"text\":\"The rules come back as a tuple, a fixed sequence the caller cannot add to or remove from.\",\"condition\":\"isinstance(result, tuple)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Ruleset.rules",
+     "purpose": "Gets the rules of one kind that a distribution adds to those a project is held to, as an ordered tuple; each concrete ruleset subclass supplies them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds this ruleset's rules in the order they are listed.",
+       "condition": ""
+      },
+      {
+       "text": "The rules come back as a tuple, a fixed sequence the caller cannot add to or remove from.",
+       "condition": "isinstance(result, tuple)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Ruleset.rules",
+      "purpose": "Gets the rules of one kind that a distribution adds to those a project is held to, as an ordered tuple; each concrete ruleset subclass supplies them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds this ruleset's rules in the order they are listed.",
+        "condition": ""
+       },
+       {
+        "text": "The rules come back as a tuple, a fixed sequence the caller cannot add to or remove from.",
+        "condition": "isinstance(result, tuple)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 4.1
+}

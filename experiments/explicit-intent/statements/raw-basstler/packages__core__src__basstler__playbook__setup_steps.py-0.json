@@ -1,0 +1,292 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 19037,
+  "duration_api_ms": 18985,
+  "total_cost_usd": 0.0433191,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3188,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3028,
+   "output_tokens_details": {
+    "thinking_tokens": 1673
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3188,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3028,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3188,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3188
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SetupStep.title\",\"purpose\":\"Gives a short name for what a manual setup step changes, shown as the heading of that step.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result says in a few words which setting the step changes.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SetupStep.reason\",\"purpose\":\"Explains why a manual setup step matters, by saying what stops working until the user has done it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result says what does not work until this step is done.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SetupStep.instructions\",\"purpose\":\"Lists the actions the user has to carry out by hand to complete a setup step.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds one single-line entry per action to perform, to be printed under the step's title.\",\"condition\":\"all('\\\\n' not in line for line in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SetupStep.render\",\"purpose\":\"Formats one manual setup step as a numbered text block with its title, reason and indented instructions.\",\"needs\":[],\"outcomes\":[{\"text\":\"The block opens with the given number and the step's title, followed by the reason indented by three spaces and then a blank line.\",\"condition\":\"result.startswith(f'{number}. {self.title}\\\\n   {self.reason}\\\\n')\"},{\"text\":\"After the blank line, each instruction follows in order on its own line, indented by three spaces, and nothing else is added.\",\"condition\":\"result == f'{number}. {self.title}\\\\n   {self.reason}\\\\n' + ''.join(f'\\\\n   {line}' for line in self.instructions())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SetupSteps.steps_for_repository_checkout\",\"purpose\":\"Gets the manual setup steps that one distribution says apply to a given local repository checkout.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result contains only setup steps that apply to the given checkout.\",\"condition\":\"all(isinstance(step, SetupStep) for step in result)\"},{\"text\":\"The steps are in the order in which the user should do them.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SetupChecklist.heading\",\"purpose\":\"Gives the introductory line printed above the list of setup steps the user must do by hand.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the fixed sentence telling the reader that these steps are theirs because no script can do them.\",\"condition\":\"result == 'These steps are yours - no script can do them:'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SetupChecklist.from_repository_checkout\",\"purpose\":\"Collects every manual setup step that all of a playbook's setup-step components require for a repository checkout into one checklist.\",\"needs\":[],\"outcomes\":[{\"text\":\"The checklist holds the steps from every SetupSteps component in the playbook for this checkout, concatenated in the playbook's component order and keeping each component's own order.\",\"condition\":\"result.steps == tuple(step for pair in [(playbook, repository_checkout)] for component in pair[0].components_of(SetupSteps) for step in component.steps_for_repository_checkout(pair[1]))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SetupChecklist.render\",\"purpose\":\"Produces the full printable text of the manual setup checklist, with a heading followed by the numbered steps.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text is the heading followed by each step rendered in order, numbered from 1, with a blank line between blocks.\",\"condition\":\"result == '\\\\n\\\\n'.join([self.heading, *(step.render(number) for number, step in enumerate(self.steps, start=1))])\"},{\"text\":\"A checklist with no steps renders as the heading alone.\",\"condition\":\"bool(self.steps) or result == self.heading\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SetupStep.title",
+     "purpose": "Gives a short name for what a manual setup step changes, shown as the heading of that step.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result says in a few words which setting the step changes.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SetupStep.reason",
+     "purpose": "Explains why a manual setup step matters, by saying what stops working until the user has done it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result says what does not work until this step is done.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SetupStep.instructions",
+     "purpose": "Lists the actions the user has to carry out by hand to complete a setup step.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds one single-line entry per action to perform, to be printed under the step's title.",
+       "condition": "all('\\n' not in line for line in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SetupStep.render",
+     "purpose": "Formats one manual setup step as a numbered text block with its title, reason and indented instructions.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The block opens with the given number and the step's title, followed by the reason indented by three spaces and then a blank line.",
+       "condition": "result.startswith(f'{number}. {self.title}\\n   {self.reason}\\n')"
+      },
+      {
+       "text": "After the blank line, each instruction follows in order on its own line, indented by three spaces, and nothing else is added.",
+       "condition": "result == f'{number}. {self.title}\\n   {self.reason}\\n' + ''.join(f'\\n   {line}' for line in self.instructions())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SetupSteps.steps_for_repository_checkout",
+     "purpose": "Gets the manual setup steps that one distribution says apply to a given local repository checkout.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result contains only setup steps that apply to the given checkout.",
+       "condition": "all(isinstance(step, SetupStep) for step in result)"
+      },
+      {
+       "text": "The steps are in the order in which the user should do them.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SetupChecklist.heading",
+     "purpose": "Gives the introductory line printed above the list of setup steps the user must do by hand.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the fixed sentence telling the reader that these steps are theirs because no script can do them.",
+       "condition": "result == 'These steps are yours - no script can do them:'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SetupChecklist.from_repository_checkout",
+     "purpose": "Collects every manual setup step that all of a playbook's setup-step components require for a repository checkout into one checklist.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The checklist holds the steps from every SetupSteps component in the playbook for this checkout, concatenated in the playbook's component order and keeping each component's own order.",
+       "condition": "result.steps == tuple(step for pair in [(playbook, repository_checkout)] for component in pair[0].components_of(SetupSteps) for step in component.steps_for_repository_checkout(pair[1]))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SetupChecklist.render",
+     "purpose": "Produces the full printable text of the manual setup checklist, with a heading followed by the numbered steps.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text is the heading followed by each step rendered in order, numbered from 1, with a blank line between blocks.",
+       "condition": "result == '\\n\\n'.join([self.heading, *(step.render(number) for number, step in enumerate(self.steps, start=1))])"
+      },
+      {
+       "text": "A checklist with no steps renders as the heading alone.",
+       "condition": "bool(self.steps) or result == self.heading"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SetupStep.title",
+      "purpose": "Gives a short name for what a manual setup step changes, shown as the heading of that step.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result says in a few words which setting the step changes.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SetupStep.reason",
+      "purpose": "Explains why a manual setup step matters, by saying what stops working until the user has done it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result says what does not work until this step is done.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SetupStep.instructions",
+      "purpose": "Lists the actions the user has to carry out by hand to complete a setup step.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds one single-line entry per action to perform, to be printed under the step's title.",
+        "condition": "all('\\n' not in line for line in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SetupStep.render",
+      "purpose": "Formats one manual setup step as a numbered text block with its title, reason and indented instructions.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The block opens with the given number and the step's title, followed by the reason indented by three spaces and then a blank line.",
+        "condition": "result.startswith(f'{number}. {self.title}\\n   {self.reason}\\n')"
+       },
+       {
+        "text": "After the blank line, each instruction follows in order on its own line, indented by three spaces, and nothing else is added.",
+        "condition": "result == f'{number}. {self.title}\\n   {self.reason}\\n' + ''.join(f'\\n   {line}' for line in self.instructions())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SetupSteps.steps_for_repository_checkout",
+      "purpose": "Gets the manual setup steps that one distribution says apply to a given local repository checkout.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result contains only setup steps that apply to the given checkout.",
+        "condition": "all(isinstance(step, SetupStep) for step in result)"
+       },
+       {
+        "text": "The steps are in the order in which the user should do them.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SetupChecklist.heading",
+      "purpose": "Gives the introductory line printed above the list of setup steps the user must do by hand.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the fixed sentence telling the reader that these steps are theirs because no script can do them.",
+        "condition": "result == 'These steps are yours - no script can do them:'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SetupChecklist.from_repository_checkout",
+      "purpose": "Collects every manual setup step that all of a playbook's setup-step components require for a repository checkout into one checklist.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The checklist holds the steps from every SetupSteps component in the playbook for this checkout, concatenated in the playbook's component order and keeping each component's own order.",
+        "condition": "result.steps == tuple(step for pair in [(playbook, repository_checkout)] for component in pair[0].components_of(SetupSteps) for step in component.steps_for_repository_checkout(pair[1]))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SetupChecklist.render",
+      "purpose": "Produces the full printable text of the manual setup checklist, with a heading followed by the numbered steps.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text is the heading followed by each step rendered in order, numbered from 1, with a blank line between blocks.",
+        "condition": "result == '\\n\\n'.join([self.heading, *(step.render(number) for number, step in enumerate(self.steps, start=1))])"
+       },
+       {
+        "text": "A checklist with no steps renders as the heading alone.",
+        "condition": "bool(self.steps) or result == self.heading"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 19.5
+}

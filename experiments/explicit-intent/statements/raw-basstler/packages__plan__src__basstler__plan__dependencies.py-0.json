@@ -1,0 +1,652 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 29055,
+  "duration_api_ms": 29002,
+  "total_cost_usd": 0.0853751,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8177,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5238,
+   "output_tokens_details": {
+    "thinking_tokens": 1871
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8177,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5238,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 8177,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8177
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"DependencyReference.separator\",\"purpose\":\"Gives the character that divides the plan id from the item id in a cross-plan dependency entry.\",\"needs\":[],\"outcomes\":[{\"text\":\"The separator is a forward slash.\",\"condition\":\"result == '/'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DependencyReference.from_text\",\"purpose\":\"Parses a raw depends_on string, either an item id or plan-id/item-id, into a reference with separate plan and item ids.\",\"needs\":[],\"outcomes\":[{\"text\":\"Text without a slash becomes the item id, with no plan id.\",\"condition\":\"'/' in text or (result.plan_id is None and result.item_identifier == text)\"},{\"text\":\"Text with a slash is split at the first one: the part before is the plan id and everything after is the item id, without checking that either is valid.\",\"condition\":\"'/' not in text or (result.plan_id == text.split('/', 1)[0] and result.item_identifier == text.split('/', 1)[1])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DependencyReference.read_other_plans\",\"purpose\":\"Finds which other plans a set of raw depends_on entries refers to.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the set of distinct plan ids before the first slash of each entry that has one, leaving out the given plan's own id.\",\"condition\":\"iter(entries) is entries or result == {entry.split('/', 1)[0] for entry in entries if '/' in entry} - {plan_identifier}\"},{\"text\":\"The plan the entries are written in is never in the result.\",\"condition\":\"plan_identifier not in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DependencyReference.text\",\"purpose\":\"Turns a parsed dependency reference back into the string a manifest would write.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the bare item id when there is no plan id, and otherwise the plan id and item id joined by a slash.\",\"condition\":\"result == (self.item_identifier if self.plan_id is None else f'{self.plan_id}/{self.item_identifier}')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DependencyReference.names_another_plan\",\"purpose\":\"Tells whether a dependency reference names a plan explicitly, which marks it as pointing at another plan.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the reference has a plan id, even an empty one or that of the plan it is written in.\",\"condition\":\"result == (self.plan_id is not None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DependencyReference.is_well_formed\",\"purpose\":\"Checks whether a parsed dependency entry is syntactically valid, without checking that the plan or item exists.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the item id is non-empty and has no slash, and the plan id is either absent or also non-empty with no slash.\",\"condition\":\"result == (self.item_identifier != '' and '/' not in self.item_identifier and (self.plan_id is None or (self.plan_id != '' and '/' not in self.plan_id)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Dependency.is_in_another_plan\",\"purpose\":\"Tells whether a dependency points outside the plan being rendered.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the dependency's reference has a plan id.\",\"condition\":\"result == (self.reference.plan_id is not None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Dependency.title\",\"purpose\":\"Gives the title of the item a dependency entry refers to, if the entry resolves to one.\",\"needs\":[],\"outcomes\":[{\"text\":\"A resolved dependency gives the referenced item's title.\",\"condition\":\"not isinstance(self, ResolvedDependency) or result == self.item.title\"},{\"text\":\"An unresolved dependency gives None.\",\"condition\":\"not isinstance(self, UnresolvedDependency) or result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Dependency.live_state\",\"purpose\":\"Gives the last classified GitHub state of the item a dependency refers to.\",\"needs\":[],\"outcomes\":[{\"text\":\"A resolved dependency gives the live state stored on its item, without reading GitHub again.\",\"condition\":\"not isinstance(self, ResolvedDependency) or result == self.item.live_state\"},{\"text\":\"An unresolved dependency gives None.\",\"condition\":\"not isinstance(self, UnresolvedDependency) or result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Dependency.is_ready_to_unblock_dependents\",\"purpose\":\"Tells whether a dependent item can safely start stacking its branch on this dependency.\",\"needs\":[],\"outcomes\":[{\"text\":\"A resolved dependency answers as its referenced item does.\",\"condition\":\"not isinstance(self, ResolvedDependency) or result == self.item.is_ready_to_unblock_dependents()\"},{\"text\":\"An unresolved dependency is never ready.\",\"condition\":\"not isinstance(self, UnresolvedDependency) or result is False\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Dependency.is_ready_for_dependent_review\",\"purpose\":\"Tells whether a dependent item's pull request is worth reviewing on top of this dependency.\",\"needs\":[],\"outcomes\":[{\"text\":\"A resolved dependency answers as its referenced item does.\",\"condition\":\"not isinstance(self, ResolvedDependency) or result == self.item.is_ready_for_dependent_review()\"},{\"text\":\"An unresolved dependency is never ready for dependent review.\",\"condition\":\"not isinstance(self, UnresolvedDependency) or result is False\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Dependency.classify_live_state\",\"purpose\":\"Updates the live GitHub state of the item a dependency names from pull request data already read.\",\"needs\":[],\"outcomes\":[{\"text\":\"A resolved dependency's item gets the state classified from its pull request number against the dependency's own repository.\",\"condition\":\"not isinstance(self, ResolvedDependency) or self.item.live_state == LiveState.classify(self.item.pull_request_number, self.repository, live_pull_requests)\"},{\"text\":\"An unresolved dependency has nothing to classify and its live state stays None.\",\"condition\":\"not isinstance(self, UnresolvedDependency) or self.live_state is None\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"ResolvedDependency.repository\",\"purpose\":\"Gives the GitHub repository where a dependency's pull request lives.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the item's own repository override if it has one, and otherwise the default repository of the plan holding the item.\",\"condition\":\"result == (self.item.repository or self.plan.default_repository)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ResolvedDependency.title\",\"purpose\":\"Gives the title of the item a resolved dependency points to.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the referenced item's title.\",\"condition\":\"result == self.item.title\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ResolvedDependency.live_state\",\"purpose\":\"Gives the last classified GitHub state of the item a resolved dependency points to.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the live state currently stored on the referenced item.\",\"condition\":\"result == self.item.live_state\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ResolvedDependency.draft_pull_request\",\"purpose\":\"Finds the open draft pull request that is the only thing keeping a dependency from unblocking the items that depend on it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None exactly when the item's live state is not an open draft or the item is already effectively done.\",\"condition\":\"(result is None) == (self.item.live_state is not LiveState.OPEN_DRAFT or self.item.is_effectively_done())\"},{\"text\":\"Otherwise the result refers to the item's pull request number in the dependency's repository.\",\"condition\":\"result is None or result == PullRequestReference(Repository.parse(self.repository), self.item.pull_request_number)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ResolvedDependency.is_ready_to_unblock_dependents\",\"purpose\":\"Tells whether work depending on this existing item can start stacking a branch on it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the referenced item's own answer about being ready to unblock dependents.\",\"condition\":\"result == self.item.is_ready_to_unblock_dependents()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ResolvedDependency.is_ready_for_dependent_review\",\"purpose\":\"Tells whether a pull request depending on this existing item is worth reviewing yet.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the referenced item's own answer about being ready for dependent review.\",\"condition\":\"result == self.item.is_ready_for_dependent_review()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ResolvedDependency.classify_live_state\",\"purpose\":\"Refreshes the stored GitHub state of a dependency's item from pull request data already read.\",\"needs\":[],\"outcomes\":[{\"text\":\"The item's live state is set to the classification of its pull request number in the dependency's repository, using the supplied pull request data.\",\"condition\":\"self.item.live_state == LiveState.classify(self.item.pull_request_number, self.repository, live_pull_requests)\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"UnresolvedDependency.title\",\"purpose\":\"Gives no title for a dependency entry that names a plan or item that does not exist.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is always None.\",\"condition\":\"result is None\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "DependencyReference.separator",
+     "purpose": "Gives the character that divides the plan id from the item id in a cross-plan dependency entry.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The separator is a forward slash.",
+       "condition": "result == '/'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DependencyReference.from_text",
+     "purpose": "Parses a raw depends_on string, either an item id or plan-id/item-id, into a reference with separate plan and item ids.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Text without a slash becomes the item id, with no plan id.",
+       "condition": "'/' in text or (result.plan_id is None and result.item_identifier == text)"
+      },
+      {
+       "text": "Text with a slash is split at the first one: the part before is the plan id and everything after is the item id, without checking that either is valid.",
+       "condition": "'/' not in text or (result.plan_id == text.split('/', 1)[0] and result.item_identifier == text.split('/', 1)[1])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DependencyReference.read_other_plans",
+     "purpose": "Finds which other plans a set of raw depends_on entries refers to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the set of distinct plan ids before the first slash of each entry that has one, leaving out the given plan's own id.",
+       "condition": "iter(entries) is entries or result == {entry.split('/', 1)[0] for entry in entries if '/' in entry} - {plan_identifier}"
+      },
+      {
+       "text": "The plan the entries are written in is never in the result.",
+       "condition": "plan_identifier not in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DependencyReference.text",
+     "purpose": "Turns a parsed dependency reference back into the string a manifest would write.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the bare item id when there is no plan id, and otherwise the plan id and item id joined by a slash.",
+       "condition": "result == (self.item_identifier if self.plan_id is None else f'{self.plan_id}/{self.item_identifier}')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DependencyReference.names_another_plan",
+     "purpose": "Tells whether a dependency reference names a plan explicitly, which marks it as pointing at another plan.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the reference has a plan id, even an empty one or that of the plan it is written in.",
+       "condition": "result == (self.plan_id is not None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DependencyReference.is_well_formed",
+     "purpose": "Checks whether a parsed dependency entry is syntactically valid, without checking that the plan or item exists.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the item id is non-empty and has no slash, and the plan id is either absent or also non-empty with no slash.",
+       "condition": "result == (self.item_identifier != '' and '/' not in self.item_identifier and (self.plan_id is None or (self.plan_id != '' and '/' not in self.plan_id)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Dependency.is_in_another_plan",
+     "purpose": "Tells whether a dependency points outside the plan being rendered.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the dependency's reference has a plan id.",
+       "condition": "result == (self.reference.plan_id is not None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Dependency.title",
+     "purpose": "Gives the title of the item a dependency entry refers to, if the entry resolves to one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A resolved dependency gives the referenced item's title.",
+       "condition": "not isinstance(self, ResolvedDependency) or result == self.item.title"
+      },
+      {
+       "text": "An unresolved dependency gives None.",
+       "condition": "not isinstance(self, UnresolvedDependency) or result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Dependency.live_state",
+     "purpose": "Gives the last classified GitHub state of the item a dependency refers to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A resolved dependency gives the live state stored on its item, without reading GitHub again.",
+       "condition": "not isinstance(self, ResolvedDependency) or result == self.item.live_state"
+      },
+      {
+       "text": "An unresolved dependency gives None.",
+       "condition": "not isinstance(self, UnresolvedDependency) or result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Dependency.is_ready_to_unblock_dependents",
+     "purpose": "Tells whether a dependent item can safely start stacking its branch on this dependency.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A resolved dependency answers as its referenced item does.",
+       "condition": "not isinstance(self, ResolvedDependency) or result == self.item.is_ready_to_unblock_dependents()"
+      },
+      {
+       "text": "An unresolved dependency is never ready.",
+       "condition": "not isinstance(self, UnresolvedDependency) or result is False"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Dependency.is_ready_for_dependent_review",
+     "purpose": "Tells whether a dependent item's pull request is worth reviewing on top of this dependency.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A resolved dependency answers as its referenced item does.",
+       "condition": "not isinstance(self, ResolvedDependency) or result == self.item.is_ready_for_dependent_review()"
+      },
+      {
+       "text": "An unresolved dependency is never ready for dependent review.",
+       "condition": "not isinstance(self, UnresolvedDependency) or result is False"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Dependency.classify_live_state",
+     "purpose": "Updates the live GitHub state of the item a dependency names from pull request data already read.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A resolved dependency's item gets the state classified from its pull request number against the dependency's own repository.",
+       "condition": "not isinstance(self, ResolvedDependency) or self.item.live_state == LiveState.classify(self.item.pull_request_number, self.repository, live_pull_requests)"
+      },
+      {
+       "text": "An unresolved dependency has nothing to classify and its live state stays None.",
+       "condition": "not isinstance(self, UnresolvedDependency) or self.live_state is None"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "ResolvedDependency.repository",
+     "purpose": "Gives the GitHub repository where a dependency's pull request lives.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the item's own repository override if it has one, and otherwise the default repository of the plan holding the item.",
+       "condition": "result == (self.item.repository or self.plan.default_repository)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ResolvedDependency.title",
+     "purpose": "Gives the title of the item a resolved dependency points to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the referenced item's title.",
+       "condition": "result == self.item.title"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ResolvedDependency.live_state",
+     "purpose": "Gives the last classified GitHub state of the item a resolved dependency points to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the live state currently stored on the referenced item.",
+       "condition": "result == self.item.live_state"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ResolvedDependency.draft_pull_request",
+     "purpose": "Finds the open draft pull request that is the only thing keeping a dependency from unblocking the items that depend on it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when the item's live state is not an open draft or the item is already effectively done.",
+       "condition": "(result is None) == (self.item.live_state is not LiveState.OPEN_DRAFT or self.item.is_effectively_done())"
+      },
+      {
+       "text": "Otherwise the result refers to the item's pull request number in the dependency's repository.",
+       "condition": "result is None or result == PullRequestReference(Repository.parse(self.repository), self.item.pull_request_number)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ResolvedDependency.is_ready_to_unblock_dependents",
+     "purpose": "Tells whether work depending on this existing item can start stacking a branch on it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the referenced item's own answer about being ready to unblock dependents.",
+       "condition": "result == self.item.is_ready_to_unblock_dependents()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ResolvedDependency.is_ready_for_dependent_review",
+     "purpose": "Tells whether a pull request depending on this existing item is worth reviewing yet.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the referenced item's own answer about being ready for dependent review.",
+       "condition": "result == self.item.is_ready_for_dependent_review()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ResolvedDependency.classify_live_state",
+     "purpose": "Refreshes the stored GitHub state of a dependency's item from pull request data already read.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The item's live state is set to the classification of its pull request number in the dependency's repository, using the supplied pull request data.",
+       "condition": "self.item.live_state == LiveState.classify(self.item.pull_request_number, self.repository, live_pull_requests)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "UnresolvedDependency.title",
+     "purpose": "Gives no title for a dependency entry that names a plan or item that does not exist.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is always None.",
+       "condition": "result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "DependencyReference.separator",
+      "purpose": "Gives the character that divides the plan id from the item id in a cross-plan dependency entry.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The separator is a forward slash.",
+        "condition": "result == '/'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DependencyReference.from_text",
+      "purpose": "Parses a raw depends_on string, either an item id or plan-id/item-id, into a reference with separate plan and item ids.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Text without a slash becomes the item id, with no plan id.",
+        "condition": "'/' in text or (result.plan_id is None and result.item_identifier == text)"
+       },
+       {
+        "text": "Text with a slash is split at the first one: the part before is the plan id and everything after is the item id, without checking that either is valid.",
+        "condition": "'/' not in text or (result.plan_id == text.split('/', 1)[0] and result.item_identifier == text.split('/', 1)[1])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DependencyReference.read_other_plans",
+      "purpose": "Finds which other plans a set of raw depends_on entries refers to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the set of distinct plan ids before the first slash of each entry that has one, leaving out the given plan's own id.",
+        "condition": "iter(entries) is entries or result == {entry.split('/', 1)[0] for entry in entries if '/' in entry} - {plan_identifier}"
+       },
+       {
+        "text": "The plan the entries are written in is never in the result.",
+        "condition": "plan_identifier not in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DependencyReference.text",
+      "purpose": "Turns a parsed dependency reference back into the string a manifest would write.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the bare item id when there is no plan id, and otherwise the plan id and item id joined by a slash.",
+        "condition": "result == (self.item_identifier if self.plan_id is None else f'{self.plan_id}/{self.item_identifier}')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DependencyReference.names_another_plan",
+      "purpose": "Tells whether a dependency reference names a plan explicitly, which marks it as pointing at another plan.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the reference has a plan id, even an empty one or that of the plan it is written in.",
+        "condition": "result == (self.plan_id is not None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DependencyReference.is_well_formed",
+      "purpose": "Checks whether a parsed dependency entry is syntactically valid, without checking that the plan or item exists.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the item id is non-empty and has no slash, and the plan id is either absent or also non-empty with no slash.",
+        "condition": "result == (self.item_identifier != '' and '/' not in self.item_identifier and (self.plan_id is None or (self.plan_id != '' and '/' not in self.plan_id)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Dependency.is_in_another_plan",
+      "purpose": "Tells whether a dependency points outside the plan being rendered.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the dependency's reference has a plan id.",
+        "condition": "result == (self.reference.plan_id is not None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Dependency.title",
+      "purpose": "Gives the title of the item a dependency entry refers to, if the entry resolves to one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A resolved dependency gives the referenced item's title.",
+        "condition": "not isinstance(self, ResolvedDependency) or result == self.item.title"
+       },
+       {
+        "text": "An unresolved dependency gives None.",
+        "condition": "not isinstance(self, UnresolvedDependency) or result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Dependency.live_state",
+      "purpose": "Gives the last classified GitHub state of the item a dependency refers to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A resolved dependency gives the live state stored on its item, without reading GitHub again.",
+        "condition": "not isinstance(self, ResolvedDependency) or result == self.item.live_state"
+       },
+       {
+        "text": "An unresolved dependency gives None.",
+        "condition": "not isinstance(self, UnresolvedDependency) or result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Dependency.is_ready_to_unblock_dependents",
+      "purpose": "Tells whether a dependent item can safely start stacking its branch on this dependency.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A resolved dependency answers as its referenced item does.",
+        "condition": "not isinstance(self, ResolvedDependency) or result == self.item.is_ready_to_unblock_dependents()"
+       },
+       {
+        "text": "An unresolved dependency is never ready.",
+        "condition": "not isinstance(self, UnresolvedDependency) or result is False"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Dependency.is_ready_for_dependent_review",
+      "purpose": "Tells whether a dependent item's pull request is worth reviewing on top of this dependency.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A resolved dependency answers as its referenced item does.",
+        "condition": "not isinstance(self, ResolvedDependency) or result == self.item.is_ready_for_dependent_review()"
+       },
+       {
+        "text": "An unresolved dependency is never ready for dependent review.",
+        "condition": "not isinstance(self, UnresolvedDependency) or result is False"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Dependency.classify_live_state",
+      "purpose": "Updates the live GitHub state of the item a dependency names from pull request data already read.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A resolved dependency's item gets the state classified from its pull request number against the dependency's own repository.",
+        "condition": "not isinstance(self, ResolvedDependency) or self.item.live_state == LiveState.classify(self.item.pull_request_number, self.repository, live_pull_requests)"
+       },
+       {
+        "text": "An unresolved dependency has nothing to classify and its live state stays None.",
+        "condition": "not isinstance(self, UnresolvedDependency) or self.live_state is None"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "ResolvedDependency.repository",
+      "purpose": "Gives the GitHub repository where a dependency's pull request lives.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the item's own repository override if it has one, and otherwise the default repository of the plan holding the item.",
+        "condition": "result == (self.item.repository or self.plan.default_repository)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ResolvedDependency.title",
+      "purpose": "Gives the title of the item a resolved dependency points to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the referenced item's title.",
+        "condition": "result == self.item.title"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ResolvedDependency.live_state",
+      "purpose": "Gives the last classified GitHub state of the item a resolved dependency points to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the live state currently stored on the referenced item.",
+        "condition": "result == self.item.live_state"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ResolvedDependency.draft_pull_request",
+      "purpose": "Finds the open draft pull request that is the only thing keeping a dependency from unblocking the items that depend on it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when the item's live state is not an open draft or the item is already effectively done.",
+        "condition": "(result is None) == (self.item.live_state is not LiveState.OPEN_DRAFT or self.item.is_effectively_done())"
+       },
+       {
+        "text": "Otherwise the result refers to the item's pull request number in the dependency's repository.",
+        "condition": "result is None or result == PullRequestReference(Repository.parse(self.repository), self.item.pull_request_number)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ResolvedDependency.is_ready_to_unblock_dependents",
+      "purpose": "Tells whether work depending on this existing item can start stacking a branch on it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the referenced item's own answer about being ready to unblock dependents.",
+        "condition": "result == self.item.is_ready_to_unblock_dependents()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ResolvedDependency.is_ready_for_dependent_review",
+      "purpose": "Tells whether a pull request depending on this existing item is worth reviewing yet.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the referenced item's own answer about being ready for dependent review.",
+        "condition": "result == self.item.is_ready_for_dependent_review()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ResolvedDependency.classify_live_state",
+      "purpose": "Refreshes the stored GitHub state of a dependency's item from pull request data already read.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The item's live state is set to the classification of its pull request number in the dependency's repository, using the supplied pull request data.",
+        "condition": "self.item.live_state == LiveState.classify(self.item.pull_request_number, self.repository, live_pull_requests)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "UnresolvedDependency.title",
+      "purpose": "Gives no title for a dependency entry that names a plan or item that does not exist.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is always None.",
+        "condition": "result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 29.5
+}

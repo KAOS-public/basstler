@@ -1,0 +1,764 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 46430,
+  "duration_api_ms": 46382,
+  "total_cost_usd": 0.1342611,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 14291,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7681,
+   "output_tokens_details": {
+    "thinking_tokens": 4121
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 14291,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7681,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 14291,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 14291
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PdfObject.hash_bin\",\"purpose\":\"Placeholder for computing an integer hash of a PDF object's type and value to detect modification; the base version only raises, so subclasses must provide it.\",\"needs\":[],\"outcomes\":[{\"text\":\"It never returns normally.\",\"condition\":\"False\"}],\"raises\":[\"NotImplementedError: always, in this base implementation\"],\"effects\":[]},{\"function\":\"PdfObject.hash_value_data\",\"purpose\":\"Get the bytes that represent a PDF object's content for hashing, taken from its string form.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the object's string form encoded as UTF-8.\",\"condition\":\"result == f\\\"{self}\\\".encode()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfObject.hash_value\",\"purpose\":\"Get a type-tagged content digest (fingerprint) of a PDF object, usable to compare objects or find duplicates.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the class name, a colon, and the hex digest of hash_func (SHA-1 by default) applied to hash_value_data(), as bytes.\",\"condition\":\"result == f\\\"{self.__class__.__name__}:{self.hash_func(self.hash_value_data()).hexdigest()}\\\".encode()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfObject.replicate\",\"purpose\":\"Copy a PDF object into another PDF writer without ensuring links, as used for incremental document cloning.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is what clone(pdf_dest) gives with default options, an object of the same class as the source.\",\"condition\":\"type(result) is type(self)\"}],\"raises\":[\"NotImplementedError: when the class does not implement clone\"],\"effects\":[\"changes an argument\"]},{\"function\":\"PdfObject.clone\",\"purpose\":\"Placeholder for copying a PDF object into a PDF writer; the base version only raises, so subclasses must provide it.\",\"needs\":[],\"outcomes\":[{\"text\":\"It never returns normally.\",\"condition\":\"False\"}],\"raises\":[\"NotImplementedError: always, in this base implementation\"],\"effects\":[]},{\"function\":\"PdfObject.get_object\",\"purpose\":\"Resolve a PDF value that may be an indirect reference into the actual object; a direct object gives itself.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the object itself.\",\"condition\":\"result is self\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfObject.write_to_stream\",\"purpose\":\"Placeholder for serializing a PDF object to an output stream; the base version only raises, so subclasses must provide it.\",\"needs\":[],\"outcomes\":[{\"text\":\"It never returns normally.\",\"condition\":\"False\"}],\"raises\":[\"NotImplementedError: always, in this base implementation\"],\"effects\":[]},{\"function\":\"NullObject.clone\",\"purpose\":\"Copy a PDF null object into a PDF writer.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a NullObject.\",\"condition\":\"isinstance(result, NullObject)\"},{\"text\":\"If the source has an indirect_reference attribute, the result is an object registered in the destination, with a reference pointing to it.\",\"condition\":\"not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"NullObject.hash_bin\",\"purpose\":\"Get an integer hash of a PDF null object, the same for every instance of its class.\",\"needs\":[],\"outcomes\":[{\"text\":\"The hash depends only on the class.\",\"condition\":\"result == hash((self.__class__,))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NullObject.write_to_stream\",\"purpose\":\"Serialize a PDF null value to an output stream as the keyword null.\",\"needs\":[{\"text\":\"The deprecated encryption_key argument is not supplied.\",\"condition\":\"encryption_key is None\"}],\"outcomes\":[{\"text\":\"The bytes null have been written to the stream, ending at its current position.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'null')\"}],\"raises\":[\"DeprecationError: when encryption_key is not None\"],\"effects\":[\"changes an argument\",\"writes output\"]},{\"function\":\"NullObject.read_from_stream\",\"purpose\":\"Parse the PDF keyword null from a stream into a null object.\",\"needs\":[{\"text\":\"The stream is positioned at the start of the bytes null.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is a NullObject.\",\"condition\":\"isinstance(result, NullObject)\"},{\"text\":\"Four bytes, spelling null, have been consumed from the stream.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'null')\"}],\"raises\":[\"PdfReadError: when the next four bytes are not null\"],\"effects\":[\"changes an argument\"]},{\"function\":\"BooleanObject.clone\",\"purpose\":\"Copy a PDF boolean object into a PDF writer.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a BooleanObject with the same value as the source.\",\"condition\":\"isinstance(result, BooleanObject) and result.value == self.value\"},{\"text\":\"If the source has an indirect_reference attribute, the result is an object registered in the destination, with a reference pointing to it.\",\"condition\":\"not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"BooleanObject.hash_bin\",\"purpose\":\"Get an integer hash of a PDF boolean from its class and value, to detect modification.\",\"needs\":[],\"outcomes\":[{\"text\":\"The hash combines the class and the stored value.\",\"condition\":\"result == hash((self.__class__, self.value))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BooleanObject.write_to_stream\",\"purpose\":\"Serialize a PDF boolean to an output stream as the keyword true or false.\",\"needs\":[{\"text\":\"The deprecated encryption_key argument is not supplied.\",\"condition\":\"encryption_key is None\"}],\"outcomes\":[{\"text\":\"true is written if the value is truthy and false otherwise, ending at the stream's current position.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'true' if self.value else b'false')\"}],\"raises\":[\"DeprecationError: when encryption_key is not None\"],\"effects\":[\"changes an argument\",\"writes output\"]},{\"function\":\"BooleanObject.read_from_stream\",\"purpose\":\"Parse the PDF keyword true or false from a stream into a boolean object.\",\"needs\":[{\"text\":\"The stream is positioned at the start of true or false.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is a BooleanObject holding True or False.\",\"condition\":\"isinstance(result, BooleanObject) and (result.value is True or result.value is False)\"},{\"text\":\"For True the bytes true were consumed; for False the bytes fals plus one more byte, which is not checked.\",\"condition\":\"not hasattr(stream, 'getvalue') or (stream.getvalue()[:stream.tell()].endswith(b'true') if result.value else b'fals' in stream.getvalue()[:stream.tell()][-5:])\"}],\"raises\":[\"PdfReadError: when the next four bytes are neither true nor fals\"],\"effects\":[\"changes an argument\"]},{\"function\":\"IndirectObject.hash_bin\",\"purpose\":\"Get an integer hash identifying an indirect reference by object number, generation and owning document, without reading the referenced object.\",\"needs\":[],\"outcomes\":[{\"text\":\"The hash combines the class, object number, generation and the identity of the owning document.\",\"condition\":\"result == hash((self.__class__, self.idnum, self.generation, id(self.pdf)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"IndirectObject.replicate\",\"purpose\":\"Make a reference with the same object and generation numbers that points into another PDF writer, without copying the referenced object.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a new IndirectObject with the same idnum and generation, bound to pdf_dest.\",\"condition\":\"result is not self and type(result) is IndirectObject and result.idnum == self.idnum and result.generation == self.generation and result.pdf is pdf_dest\"}],\"raises\":[],\"effects\":[]},{\"function\":\"IndirectObject.clone\",\"purpose\":\"Copy the object behind an indirect reference into a PDF writer and get the reference to it there, reusing an earlier copy if one was made.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is an indirect reference belonging to the destination writer.\",\"condition\":\"isinstance(result, IndirectObject) and result.pdf == pdf_dest\"},{\"text\":\"A reference already belonging to the destination is returned unchanged unless force_duplicate is set.\",\"condition\":\"result is self if self.pdf == pdf_dest and not force_duplicate else True\"},{\"text\":\"A source object already translated is not copied again, even with force_duplicate; a missing referenced object is copied as a null object.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"changes an argument\"]},{\"function\":\"IndirectObject.indirect_reference\",\"purpose\":\"Get the indirect reference of an object that is itself already a reference.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the reference itself.\",\"condition\":\"result is self\"}],\"raises\":[],\"effects\":[]},{\"function\":\"IndirectObject.get_object\",\"purpose\":\"Dereference an indirect reference to fetch the actual PDF object it points to from its document.\",\"needs\":[{\"text\":\"The owning document (self.pdf) can look up objects with get_object.\",\"condition\":\"callable(getattr(self.pdf, 'get_object', None))\"}],\"outcomes\":[{\"text\":\"The result is whatever the owning document's get_object returns for this reference, which may be None.\",\"condition\":\"\"},{\"text\":\"A returned object that records its own indirect reference has the same object number as this reference.\",\"condition\":\"getattr(result, 'indirect_reference', None) is None or result.indirect_reference.idnum == self.idnum\"}],\"raises\":[\"PdfReadError: when the owning document cannot read the referenced object\"],\"effects\":[\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PdfObject.hash_bin",
+     "purpose": "Placeholder for computing an integer hash of a PDF object's type and value to detect modification; the base version only raises, so subclasses must provide it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It never returns normally.",
+       "condition": "False"
+      }
+     ],
+     "raises": [
+      "NotImplementedError: always, in this base implementation"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PdfObject.hash_value_data",
+     "purpose": "Get the bytes that represent a PDF object's content for hashing, taken from its string form.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the object's string form encoded as UTF-8.",
+       "condition": "result == f\"{self}\".encode()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfObject.hash_value",
+     "purpose": "Get a type-tagged content digest (fingerprint) of a PDF object, usable to compare objects or find duplicates.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the class name, a colon, and the hex digest of hash_func (SHA-1 by default) applied to hash_value_data(), as bytes.",
+       "condition": "result == f\"{self.__class__.__name__}:{self.hash_func(self.hash_value_data()).hexdigest()}\".encode()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfObject.replicate",
+     "purpose": "Copy a PDF object into another PDF writer without ensuring links, as used for incremental document cloning.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is what clone(pdf_dest) gives with default options, an object of the same class as the source.",
+       "condition": "type(result) is type(self)"
+      }
+     ],
+     "raises": [
+      "NotImplementedError: when the class does not implement clone"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PdfObject.clone",
+     "purpose": "Placeholder for copying a PDF object into a PDF writer; the base version only raises, so subclasses must provide it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It never returns normally.",
+       "condition": "False"
+      }
+     ],
+     "raises": [
+      "NotImplementedError: always, in this base implementation"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PdfObject.get_object",
+     "purpose": "Resolve a PDF value that may be an indirect reference into the actual object; a direct object gives itself.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the object itself.",
+       "condition": "result is self"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfObject.write_to_stream",
+     "purpose": "Placeholder for serializing a PDF object to an output stream; the base version only raises, so subclasses must provide it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It never returns normally.",
+       "condition": "False"
+      }
+     ],
+     "raises": [
+      "NotImplementedError: always, in this base implementation"
+     ],
+     "effects": []
+    },
+    {
+     "function": "NullObject.clone",
+     "purpose": "Copy a PDF null object into a PDF writer.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a NullObject.",
+       "condition": "isinstance(result, NullObject)"
+      },
+      {
+       "text": "If the source has an indirect_reference attribute, the result is an object registered in the destination, with a reference pointing to it.",
+       "condition": "not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "NullObject.hash_bin",
+     "purpose": "Get an integer hash of a PDF null object, the same for every instance of its class.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The hash depends only on the class.",
+       "condition": "result == hash((self.__class__,))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NullObject.write_to_stream",
+     "purpose": "Serialize a PDF null value to an output stream as the keyword null.",
+     "needs": [
+      {
+       "text": "The deprecated encryption_key argument is not supplied.",
+       "condition": "encryption_key is None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The bytes null have been written to the stream, ending at its current position.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'null')"
+      }
+     ],
+     "raises": [
+      "DeprecationError: when encryption_key is not None"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "NullObject.read_from_stream",
+     "purpose": "Parse the PDF keyword null from a stream into a null object.",
+     "needs": [
+      {
+       "text": "The stream is positioned at the start of the bytes null.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a NullObject.",
+       "condition": "isinstance(result, NullObject)"
+      },
+      {
+       "text": "Four bytes, spelling null, have been consumed from the stream.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'null')"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the next four bytes are not null"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "BooleanObject.clone",
+     "purpose": "Copy a PDF boolean object into a PDF writer.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a BooleanObject with the same value as the source.",
+       "condition": "isinstance(result, BooleanObject) and result.value == self.value"
+      },
+      {
+       "text": "If the source has an indirect_reference attribute, the result is an object registered in the destination, with a reference pointing to it.",
+       "condition": "not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "BooleanObject.hash_bin",
+     "purpose": "Get an integer hash of a PDF boolean from its class and value, to detect modification.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The hash combines the class and the stored value.",
+       "condition": "result == hash((self.__class__, self.value))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BooleanObject.write_to_stream",
+     "purpose": "Serialize a PDF boolean to an output stream as the keyword true or false.",
+     "needs": [
+      {
+       "text": "The deprecated encryption_key argument is not supplied.",
+       "condition": "encryption_key is None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "true is written if the value is truthy and false otherwise, ending at the stream's current position.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'true' if self.value else b'false')"
+      }
+     ],
+     "raises": [
+      "DeprecationError: when encryption_key is not None"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "BooleanObject.read_from_stream",
+     "purpose": "Parse the PDF keyword true or false from a stream into a boolean object.",
+     "needs": [
+      {
+       "text": "The stream is positioned at the start of true or false.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a BooleanObject holding True or False.",
+       "condition": "isinstance(result, BooleanObject) and (result.value is True or result.value is False)"
+      },
+      {
+       "text": "For True the bytes true were consumed; for False the bytes fals plus one more byte, which is not checked.",
+       "condition": "not hasattr(stream, 'getvalue') or (stream.getvalue()[:stream.tell()].endswith(b'true') if result.value else b'fals' in stream.getvalue()[:stream.tell()][-5:])"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the next four bytes are neither true nor fals"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "IndirectObject.hash_bin",
+     "purpose": "Get an integer hash identifying an indirect reference by object number, generation and owning document, without reading the referenced object.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The hash combines the class, object number, generation and the identity of the owning document.",
+       "condition": "result == hash((self.__class__, self.idnum, self.generation, id(self.pdf)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "IndirectObject.replicate",
+     "purpose": "Make a reference with the same object and generation numbers that points into another PDF writer, without copying the referenced object.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a new IndirectObject with the same idnum and generation, bound to pdf_dest.",
+       "condition": "result is not self and type(result) is IndirectObject and result.idnum == self.idnum and result.generation == self.generation and result.pdf is pdf_dest"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "IndirectObject.clone",
+     "purpose": "Copy the object behind an indirect reference into a PDF writer and get the reference to it there, reusing an earlier copy if one was made.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is an indirect reference belonging to the destination writer.",
+       "condition": "isinstance(result, IndirectObject) and result.pdf == pdf_dest"
+      },
+      {
+       "text": "A reference already belonging to the destination is returned unchanged unless force_duplicate is set.",
+       "condition": "result is self if self.pdf == pdf_dest and not force_duplicate else True"
+      },
+      {
+       "text": "A source object already translated is not copied again, even with force_duplicate; a missing referenced object is copied as a null object.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "IndirectObject.indirect_reference",
+     "purpose": "Get the indirect reference of an object that is itself already a reference.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the reference itself.",
+       "condition": "result is self"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "IndirectObject.get_object",
+     "purpose": "Dereference an indirect reference to fetch the actual PDF object it points to from its document.",
+     "needs": [
+      {
+       "text": "The owning document (self.pdf) can look up objects with get_object.",
+       "condition": "callable(getattr(self.pdf, 'get_object', None))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is whatever the owning document's get_object returns for this reference, which may be None.",
+       "condition": ""
+      },
+      {
+       "text": "A returned object that records its own indirect reference has the same object number as this reference.",
+       "condition": "getattr(result, 'indirect_reference', None) is None or result.indirect_reference.idnum == self.idnum"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the owning document cannot read the referenced object"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PdfObject.hash_bin",
+      "purpose": "Placeholder for computing an integer hash of a PDF object's type and value to detect modification; the base version only raises, so subclasses must provide it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It never returns normally.",
+        "condition": "False"
+       }
+      ],
+      "raises": [
+       "NotImplementedError: always, in this base implementation"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PdfObject.hash_value_data",
+      "purpose": "Get the bytes that represent a PDF object's content for hashing, taken from its string form.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the object's string form encoded as UTF-8.",
+        "condition": "result == f\"{self}\".encode()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfObject.hash_value",
+      "purpose": "Get a type-tagged content digest (fingerprint) of a PDF object, usable to compare objects or find duplicates.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the class name, a colon, and the hex digest of hash_func (SHA-1 by default) applied to hash_value_data(), as bytes.",
+        "condition": "result == f\"{self.__class__.__name__}:{self.hash_func(self.hash_value_data()).hexdigest()}\".encode()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfObject.replicate",
+      "purpose": "Copy a PDF object into another PDF writer without ensuring links, as used for incremental document cloning.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is what clone(pdf_dest) gives with default options, an object of the same class as the source.",
+        "condition": "type(result) is type(self)"
+       }
+      ],
+      "raises": [
+       "NotImplementedError: when the class does not implement clone"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PdfObject.clone",
+      "purpose": "Placeholder for copying a PDF object into a PDF writer; the base version only raises, so subclasses must provide it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It never returns normally.",
+        "condition": "False"
+       }
+      ],
+      "raises": [
+       "NotImplementedError: always, in this base implementation"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PdfObject.get_object",
+      "purpose": "Resolve a PDF value that may be an indirect reference into the actual object; a direct object gives itself.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the object itself.",
+        "condition": "result is self"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfObject.write_to_stream",
+      "purpose": "Placeholder for serializing a PDF object to an output stream; the base version only raises, so subclasses must provide it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It never returns normally.",
+        "condition": "False"
+       }
+      ],
+      "raises": [
+       "NotImplementedError: always, in this base implementation"
+      ],
+      "effects": []
+     },
+     {
+      "function": "NullObject.clone",
+      "purpose": "Copy a PDF null object into a PDF writer.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a NullObject.",
+        "condition": "isinstance(result, NullObject)"
+       },
+       {
+        "text": "If the source has an indirect_reference attribute, the result is an object registered in the destination, with a reference pointing to it.",
+        "condition": "not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "NullObject.hash_bin",
+      "purpose": "Get an integer hash of a PDF null object, the same for every instance of its class.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The hash depends only on the class.",
+        "condition": "result == hash((self.__class__,))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NullObject.write_to_stream",
+      "purpose": "Serialize a PDF null value to an output stream as the keyword null.",
+      "needs": [
+       {
+        "text": "The deprecated encryption_key argument is not supplied.",
+        "condition": "encryption_key is None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The bytes null have been written to the stream, ending at its current position.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'null')"
+       }
+      ],
+      "raises": [
+       "DeprecationError: when encryption_key is not None"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "NullObject.read_from_stream",
+      "purpose": "Parse the PDF keyword null from a stream into a null object.",
+      "needs": [
+       {
+        "text": "The stream is positioned at the start of the bytes null.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a NullObject.",
+        "condition": "isinstance(result, NullObject)"
+       },
+       {
+        "text": "Four bytes, spelling null, have been consumed from the stream.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'null')"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the next four bytes are not null"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "BooleanObject.clone",
+      "purpose": "Copy a PDF boolean object into a PDF writer.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a BooleanObject with the same value as the source.",
+        "condition": "isinstance(result, BooleanObject) and result.value == self.value"
+       },
+       {
+        "text": "If the source has an indirect_reference attribute, the result is an object registered in the destination, with a reference pointing to it.",
+        "condition": "not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "BooleanObject.hash_bin",
+      "purpose": "Get an integer hash of a PDF boolean from its class and value, to detect modification.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The hash combines the class and the stored value.",
+        "condition": "result == hash((self.__class__, self.value))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BooleanObject.write_to_stream",
+      "purpose": "Serialize a PDF boolean to an output stream as the keyword true or false.",
+      "needs": [
+       {
+        "text": "The deprecated encryption_key argument is not supplied.",
+        "condition": "encryption_key is None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "true is written if the value is truthy and false otherwise, ending at the stream's current position.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'true' if self.value else b'false')"
+       }
+      ],
+      "raises": [
+       "DeprecationError: when encryption_key is not None"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "BooleanObject.read_from_stream",
+      "purpose": "Parse the PDF keyword true or false from a stream into a boolean object.",
+      "needs": [
+       {
+        "text": "The stream is positioned at the start of true or false.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a BooleanObject holding True or False.",
+        "condition": "isinstance(result, BooleanObject) and (result.value is True or result.value is False)"
+       },
+       {
+        "text": "For True the bytes true were consumed; for False the bytes fals plus one more byte, which is not checked.",
+        "condition": "not hasattr(stream, 'getvalue') or (stream.getvalue()[:stream.tell()].endswith(b'true') if result.value else b'fals' in stream.getvalue()[:stream.tell()][-5:])"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the next four bytes are neither true nor fals"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "IndirectObject.hash_bin",
+      "purpose": "Get an integer hash identifying an indirect reference by object number, generation and owning document, without reading the referenced object.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The hash combines the class, object number, generation and the identity of the owning document.",
+        "condition": "result == hash((self.__class__, self.idnum, self.generation, id(self.pdf)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "IndirectObject.replicate",
+      "purpose": "Make a reference with the same object and generation numbers that points into another PDF writer, without copying the referenced object.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a new IndirectObject with the same idnum and generation, bound to pdf_dest.",
+        "condition": "result is not self and type(result) is IndirectObject and result.idnum == self.idnum and result.generation == self.generation and result.pdf is pdf_dest"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "IndirectObject.clone",
+      "purpose": "Copy the object behind an indirect reference into a PDF writer and get the reference to it there, reusing an earlier copy if one was made.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is an indirect reference belonging to the destination writer.",
+        "condition": "isinstance(result, IndirectObject) and result.pdf == pdf_dest"
+       },
+       {
+        "text": "A reference already belonging to the destination is returned unchanged unless force_duplicate is set.",
+        "condition": "result is self if self.pdf == pdf_dest and not force_duplicate else True"
+       },
+       {
+        "text": "A source object already translated is not copied again, even with force_duplicate; a missing referenced object is copied as a null object.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "IndirectObject.indirect_reference",
+      "purpose": "Get the indirect reference of an object that is itself already a reference.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the reference itself.",
+        "condition": "result is self"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "IndirectObject.get_object",
+      "purpose": "Dereference an indirect reference to fetch the actual PDF object it points to from its document.",
+      "needs": [
+       {
+        "text": "The owning document (self.pdf) can look up objects with get_object.",
+        "condition": "callable(getattr(self.pdf, 'get_object', None))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is whatever the owning document's get_object returns for this reference, which may be None.",
+        "condition": ""
+       },
+       {
+        "text": "A returned object that records its own indirect reference has the same object number as this reference.",
+        "condition": "getattr(result, 'indirect_reference', None) is None or result.indirect_reference.idnum == self.idnum"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the owning document cannot read the referenced object"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 46.9
+}

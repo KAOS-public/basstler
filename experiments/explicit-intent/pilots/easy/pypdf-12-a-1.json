@@ -1,0 +1,86 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 10292,
+  "duration_api_ms": 10152,
+  "total_cost_usd": 0.0507906,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 8772,
+   "cache_read_input_tokens": 30366,
+   "output_tokens": 1265,
+   "output_tokens_details": {
+    "thinking_tokens": 288
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8772,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 41,
+     "cache_read_input_tokens": 11854,
+     "cache_creation_input_tokens": 811,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 811
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "`Transformation().rotate()` and `Transformation.apply_on()`, both from `pypdf/_page.py`.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (rotate|transform|apply_on|_get_rotat|rotation)|class Transformation|math\\.(cos|sin|radians)",
+    "path": "<folder>/pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_page.py",
+    "offset": 125,
+    "limit": 200
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "Transformation\\(|\\.rotate\\(|apply_on|def .*(bbox|corner|shift|offset)",
+    "path": "<folder>/pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "from ._page import Transformation\n\n\ndef origin_shift_for_turned_box(width: float, height: float, degrees: float) -> tuple[float, float]:\n    \"\"\"\n    Return the shift which moves a turned box back to non-negative coordinates.\n\n    The box has its lower-left corner at (0, 0) and is turned counterclockwise\n    around that corner.\n\n    Args:\n        width: The width of the box.\n        height: The height of the box.\n        degrees: The angle in degrees by which the box is turned.\n\n    Returns:\n        The (x, y) shift bringing the leftmost and lowest points back to 0.\n        Both values are never negative.\n\n    \"\"\"\n    rotation = Transformation().rotate(degrees)\n    corners = [\n        rotation.apply_on(corner)\n        for corner in ((0, 0), (width, 0), (0, height), (width, height))\n    ]\n    xs, ys = zip(*corners)\n    return max(0.0, -min(xs)), max(0.0, -min(ys))\n"
+   }
+  }
+ ],
+ "seconds": 11.2,
+ "code": "from ._page import Transformation\n\n\ndef origin_shift_for_turned_box(width: float, height: float, degrees: float) -> tuple[float, float]:\n    \"\"\"\n    Return the shift which moves a turned box back to non-negative coordinates.\n\n    The box has its lower-left corner at (0, 0) and is turned counterclockwise\n    around that corner.\n\n    Args:\n        width: The width of the box.\n        height: The height of the box.\n        degrees: The angle in degrees by which the box is turned.\n\n    Returns:\n        The (x, y) shift bringing the leftmost and lowest points back to 0.\n        Both values are never negative.\n\n    \"\"\"\n    rotation = Transformation().rotate(degrees)\n    corners = [\n        rotation.apply_on(corner)\n        for corner in ((0, 0), (width, 0), (0, height), (width, height))\n    ]\n    xs, ys = zip(*corners)\n    return max(0.0, -min(xs)), max(0.0, -min(ys))\n",
+ "asked": [],
+ "goal": "pypdf-12",
+ "arm": "a",
+ "repetition": 1
+}

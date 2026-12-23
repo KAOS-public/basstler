@@ -1,0 +1,418 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 36582,
+  "duration_api_ms": 36519,
+  "total_cost_usd": 0.1428911,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 19886,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6306,
+   "output_tokens_details": {
+    "thinking_tokens": 2822
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 19886,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6306,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 19886,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 19886
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Encryption.verify_v4\",\"purpose\":\"Checks whether a password is the owner or user password of a PDF encrypted with the older RC4 or AES-128 schemes (V 1 to 4), and returns the file decryption key and which kind of password matched.\",\"needs\":[{\"text\":\"The /O and /U values of the encryption dictionary have been loaded or computed on this object.\",\"condition\":\"hasattr(self.values, 'O') and hasattr(self.values, 'U')\"}],\"outcomes\":[{\"text\":\"The password is tried as the owner password first: the reported type is OWNER_PASSWORD exactly when owner authentication yields a key.\",\"condition\":\"(result[1] == PasswordType.OWNER_PASSWORD) == bool(AlgV4.verify_owner_password(password, self.R, self.Length, self.values.O, self.values.U, self.P, self.id1_entry, self.EncryptMetadata))\"},{\"text\":\"If it is not the owner password but authenticates as the user password, the result is that key with USER_PASSWORD.\",\"condition\":\"result[1] != PasswordType.USER_PASSWORD or result[0] == AlgV4.verify_user_password(password, self.R, self.Length, self.values.O, self.values.U, self.P, self.id1_entry, self.EncryptMetadata)\"},{\"text\":\"A wrong password does not raise: the key is empty exactly when the type is NOT_DECRYPTED.\",\"condition\":\"(result[0] == b'') == (result[1] == PasswordType.NOT_DECRYPTED)\"}],\"raises\":[\"AttributeError: when the /O or /U value has not been set\"],\"effects\":[]},{\"function\":\"Encryption.verify_v5\",\"purpose\":\"Checks whether a password is the owner or user password of an AES-256 encrypted PDF (V 5), and returns the file decryption key and which kind of password matched.\",\"needs\":[{\"text\":\"The /O, /U, /OE and /UE values have been loaded or computed on this object.\",\"condition\":\"all(hasattr(self.values, name) for name in ('O', 'U', 'OE', 'UE'))\"},{\"text\":\"The /Perms value is present, as it is checked after a password matches.\",\"condition\":\"hasattr(self.values, 'Perms')\"}],\"outcomes\":[{\"text\":\"The password is tried as the owner password first: the type is OWNER_PASSWORD exactly when owner authentication yields a key.\",\"condition\":\"(result[1] == PasswordType.OWNER_PASSWORD) == bool(AlgV5.verify_owner_password(self.R, password, self.values.O, self.values.OE, self.values.U))\"},{\"text\":\"If only user authentication succeeds, the result is the key from the user check with USER_PASSWORD.\",\"condition\":\"result[1] != PasswordType.USER_PASSWORD or result[0] == AlgV5.verify_user_password(self.R, password, self.values.U, self.values.UE)\"},{\"text\":\"A wrong password gives an empty key and NOT_DECRYPTED, while a mismatching /Perms value only logs a warning and still returns the key.\",\"condition\":\"(result[0] == b'') == (result[1] == PasswordType.NOT_DECRYPTED)\"}],\"raises\":[\"AttributeError: when a required encryption value has not been set\",\"DependencyError: when AES is needed and no crypto library providing it is installed\"],\"effects\":[\"writes output\"]},{\"function\":\"Encryption.write_entry\",\"purpose\":\"Sets up encryption from a user password and an optional owner password, and builds the PDF /Encrypt dictionary to write into the file.\",\"needs\":[{\"text\":\"The key length in bits is a positive multiple of 8.\",\"condition\":\"self.Length >= 8 and self.Length % 8 == 0\"}],\"outcomes\":[{\"text\":\"The returned Standard security handler dictionary carries this object's V, R, Length, P and its newly computed /O and /U values.\",\"condition\":\"result['/Filter'] == '/Standard' and (result['/V'], result['/R'], result['/Length'], result['/P']) == (self.V, self.R, self.Length, self.P) and result['/O'].original_bytes == self.values.O and result['/U'].original_bytes == self.values.U\"},{\"text\":\"The object now holds a file key that the user password unlocks.\",\"condition\":\"(self.verify_v4 if self.V <= 4 else self.verify_v5)(self._encode_password(user_password))[0] == self._key\"},{\"text\":\"From V 4 a /StdCF crypt filter using the StmF method is declared for streams and strings, and from V 5 /OE, /UE and /Perms are included.\",\"condition\":\"(self.V < 4 or (result['/CF']['/StdCF']['/CFM'] == self.StmF and result['/StmF'] == '/StdCF' and result['/StrF'] == '/StdCF')) and (self.V < 5 or all(k in result for k in ('/OE', '/UE', '/Perms')))\"}],\"raises\":[\"DependencyError: when AES-256 is needed and no crypto library providing it is installed\"],\"effects\":[\"changes its object\"]},{\"function\":\"Encryption.compute_values_v4\",\"purpose\":\"Derives and stores the file encryption key and the /O and /U password entries from the user and owner passwords for RC4 or AES-128 encryption (V 1 to 4).\",\"needs\":[{\"text\":\"The key length in bits is at least 8, so that the derived keys are not empty.\",\"condition\":\"self.Length >= 8\"}],\"outcomes\":[{\"text\":\"The stored /O value is the user password encrypted with a key derived from the owner password.\",\"condition\":\"self.values.O == AlgV4.compute_O_value(AlgV4.compute_O_value_key(owner_password, self.R, self.Length), user_password, self.R)\"},{\"text\":\"The stored file key is derived from the user password, the new /O value, the permissions and the file ID.\",\"condition\":\"self._key == AlgV4.compute_key(user_password, self.R, self.Length, self.values.O, self.P, self.id1_entry, self.EncryptMetadata)\"},{\"text\":\"The stored /U value is computed from that file key and the file ID.\",\"condition\":\"self.values.U == AlgV4.compute_U_value(self._key, self.R, self.id1_entry)\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"Encryption.read\",\"purpose\":\"Loads the encryption settings of an existing PDF from its /Encrypt dictionary and first file ID, giving an object that can then check passwords and decrypt.\",\"needs\":[{\"text\":\"The dictionary uses the Standard security handler without a /SubFilter.\",\"condition\":\"encryption_entry.get('/Filter') == '/Standard' and '/SubFilter' not in encryption_entry\"},{\"text\":\"The algorithm version /V is between 1 and 5.\",\"condition\":\"encryption_entry.get('/V', 0) in (1, 2, 3, 4, 5)\"},{\"text\":\"The /R, /P, /O and /U entries are present.\",\"condition\":\"all(k in encryption_entry for k in ('/R', '/P', '/O', '/U'))\"}],\"outcomes\":[{\"text\":\"The result takes V, R, the permissions as an unsigned 32-bit number, /O, /U and the file ID from the input, and is not yet decrypted.\",\"condition\":\"result.V == encryption_entry['/V'] and result.R == encryption_entry['/R'] and result.P == encryption_entry['/P'] % 0x100000000 and result.values.O == encryption_entry['/O'].original_bytes and result.values.U == encryption_entry['/U'].original_bytes and result.id1_entry == first_id_entry and not result.is_decrypted()\"},{\"text\":\"The key length in bits is /Length (default 40), except for V 4 with AESV2 streams, where it is the crypt filter's byte length (default 16) times 8.\",\"condition\":\"result.Length == (encryption_entry['/CF'][encryption_entry['/StmF']].get('/Length', 16) * 8 if result.V == 4 and result.StmF == '/AESV2' else encryption_entry.get('/Length', 40))\"},{\"text\":\"The stream, string and embedded-file methods are all /V2 below V 4, and otherwise are supported methods resolved from the crypt filters.\",\"condition\":\"(result.StmF, result.StrF, result.EFF) == ('/V2', '/V2', '/V2') if result.V < 4 else all(m in ('/Identity', '/V2', '/AESV2', '/AESV3') for m in (result.StmF, result.StrF, result.EFF))\"}],\"raises\":[\"NotImplementedError: when the handler is not /Standard, /SubFilter is present, or the V value or a crypt filter method is unsupported\",\"KeyError: when a required entry such as /R, /P, /O, /U, /CF or a named crypt filter is missing\"],\"effects\":[]},{\"function\":\"Encryption.make\",\"purpose\":\"Creates fresh encryption settings for protecting a new PDF with a chosen algorithm (RC4-40, RC4-128, AES-128 or AES-256), permission flags and file ID.\",\"needs\":[],\"outcomes\":[{\"text\":\"V, R and key length come from the chosen algorithm, permissions are stored as an unsigned 32-bit number, and metadata encryption is on.\",\"condition\":\"(result.V, result.R, result.Length) == tuple(alg) and result.P == permissions % 0x100000000 and result.EncryptMetadata is True and result.id1_entry == first_id_entry\"},{\"text\":\"Streams, strings and embedded files all use one method: /AESV2 for AES-128, /AESV3 for either AES-256 variant, /V2 (RC4) otherwise.\",\"condition\":\"result.StmF == result.StrF == result.EFF == ('/AESV2' if alg == EncryptAlgorithm.AES_128 else '/AESV3' if alg in (EncryptAlgorithm.AES_256_R5, EncryptAlgorithm.AES_256) else '/V2')\"},{\"text\":\"No password values or key exist yet, so the object is not decrypted.\",\"condition\":\"not result.is_decrypted() and result._key is None and not vars(result.values)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Encryption.verify_v4",
+     "purpose": "Checks whether a password is the owner or user password of a PDF encrypted with the older RC4 or AES-128 schemes (V 1 to 4), and returns the file decryption key and which kind of password matched.",
+     "needs": [
+      {
+       "text": "The /O and /U values of the encryption dictionary have been loaded or computed on this object.",
+       "condition": "hasattr(self.values, 'O') and hasattr(self.values, 'U')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The password is tried as the owner password first: the reported type is OWNER_PASSWORD exactly when owner authentication yields a key.",
+       "condition": "(result[1] == PasswordType.OWNER_PASSWORD) == bool(AlgV4.verify_owner_password(password, self.R, self.Length, self.values.O, self.values.U, self.P, self.id1_entry, self.EncryptMetadata))"
+      },
+      {
+       "text": "If it is not the owner password but authenticates as the user password, the result is that key with USER_PASSWORD.",
+       "condition": "result[1] != PasswordType.USER_PASSWORD or result[0] == AlgV4.verify_user_password(password, self.R, self.Length, self.values.O, self.values.U, self.P, self.id1_entry, self.EncryptMetadata)"
+      },
+      {
+       "text": "A wrong password does not raise: the key is empty exactly when the type is NOT_DECRYPTED.",
+       "condition": "(result[0] == b'') == (result[1] == PasswordType.NOT_DECRYPTED)"
+      }
+     ],
+     "raises": [
+      "AttributeError: when the /O or /U value has not been set"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Encryption.verify_v5",
+     "purpose": "Checks whether a password is the owner or user password of an AES-256 encrypted PDF (V 5), and returns the file decryption key and which kind of password matched.",
+     "needs": [
+      {
+       "text": "The /O, /U, /OE and /UE values have been loaded or computed on this object.",
+       "condition": "all(hasattr(self.values, name) for name in ('O', 'U', 'OE', 'UE'))"
+      },
+      {
+       "text": "The /Perms value is present, as it is checked after a password matches.",
+       "condition": "hasattr(self.values, 'Perms')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The password is tried as the owner password first: the type is OWNER_PASSWORD exactly when owner authentication yields a key.",
+       "condition": "(result[1] == PasswordType.OWNER_PASSWORD) == bool(AlgV5.verify_owner_password(self.R, password, self.values.O, self.values.OE, self.values.U))"
+      },
+      {
+       "text": "If only user authentication succeeds, the result is the key from the user check with USER_PASSWORD.",
+       "condition": "result[1] != PasswordType.USER_PASSWORD or result[0] == AlgV5.verify_user_password(self.R, password, self.values.U, self.values.UE)"
+      },
+      {
+       "text": "A wrong password gives an empty key and NOT_DECRYPTED, while a mismatching /Perms value only logs a warning and still returns the key.",
+       "condition": "(result[0] == b'') == (result[1] == PasswordType.NOT_DECRYPTED)"
+      }
+     ],
+     "raises": [
+      "AttributeError: when a required encryption value has not been set",
+      "DependencyError: when AES is needed and no crypto library providing it is installed"
+     ],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "Encryption.write_entry",
+     "purpose": "Sets up encryption from a user password and an optional owner password, and builds the PDF /Encrypt dictionary to write into the file.",
+     "needs": [
+      {
+       "text": "The key length in bits is a positive multiple of 8.",
+       "condition": "self.Length >= 8 and self.Length % 8 == 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned Standard security handler dictionary carries this object's V, R, Length, P and its newly computed /O and /U values.",
+       "condition": "result['/Filter'] == '/Standard' and (result['/V'], result['/R'], result['/Length'], result['/P']) == (self.V, self.R, self.Length, self.P) and result['/O'].original_bytes == self.values.O and result['/U'].original_bytes == self.values.U"
+      },
+      {
+       "text": "The object now holds a file key that the user password unlocks.",
+       "condition": "(self.verify_v4 if self.V <= 4 else self.verify_v5)(self._encode_password(user_password))[0] == self._key"
+      },
+      {
+       "text": "From V 4 a /StdCF crypt filter using the StmF method is declared for streams and strings, and from V 5 /OE, /UE and /Perms are included.",
+       "condition": "(self.V < 4 or (result['/CF']['/StdCF']['/CFM'] == self.StmF and result['/StmF'] == '/StdCF' and result['/StrF'] == '/StdCF')) and (self.V < 5 or all(k in result for k in ('/OE', '/UE', '/Perms')))"
+      }
+     ],
+     "raises": [
+      "DependencyError: when AES-256 is needed and no crypto library providing it is installed"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "Encryption.compute_values_v4",
+     "purpose": "Derives and stores the file encryption key and the /O and /U password entries from the user and owner passwords for RC4 or AES-128 encryption (V 1 to 4).",
+     "needs": [
+      {
+       "text": "The key length in bits is at least 8, so that the derived keys are not empty.",
+       "condition": "self.Length >= 8"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The stored /O value is the user password encrypted with a key derived from the owner password.",
+       "condition": "self.values.O == AlgV4.compute_O_value(AlgV4.compute_O_value_key(owner_password, self.R, self.Length), user_password, self.R)"
+      },
+      {
+       "text": "The stored file key is derived from the user password, the new /O value, the permissions and the file ID.",
+       "condition": "self._key == AlgV4.compute_key(user_password, self.R, self.Length, self.values.O, self.P, self.id1_entry, self.EncryptMetadata)"
+      },
+      {
+       "text": "The stored /U value is computed from that file key and the file ID.",
+       "condition": "self.values.U == AlgV4.compute_U_value(self._key, self.R, self.id1_entry)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "Encryption.read",
+     "purpose": "Loads the encryption settings of an existing PDF from its /Encrypt dictionary and first file ID, giving an object that can then check passwords and decrypt.",
+     "needs": [
+      {
+       "text": "The dictionary uses the Standard security handler without a /SubFilter.",
+       "condition": "encryption_entry.get('/Filter') == '/Standard' and '/SubFilter' not in encryption_entry"
+      },
+      {
+       "text": "The algorithm version /V is between 1 and 5.",
+       "condition": "encryption_entry.get('/V', 0) in (1, 2, 3, 4, 5)"
+      },
+      {
+       "text": "The /R, /P, /O and /U entries are present.",
+       "condition": "all(k in encryption_entry for k in ('/R', '/P', '/O', '/U'))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result takes V, R, the permissions as an unsigned 32-bit number, /O, /U and the file ID from the input, and is not yet decrypted.",
+       "condition": "result.V == encryption_entry['/V'] and result.R == encryption_entry['/R'] and result.P == encryption_entry['/P'] % 0x100000000 and result.values.O == encryption_entry['/O'].original_bytes and result.values.U == encryption_entry['/U'].original_bytes and result.id1_entry == first_id_entry and not result.is_decrypted()"
+      },
+      {
+       "text": "The key length in bits is /Length (default 40), except for V 4 with AESV2 streams, where it is the crypt filter's byte length (default 16) times 8.",
+       "condition": "result.Length == (encryption_entry['/CF'][encryption_entry['/StmF']].get('/Length', 16) * 8 if result.V == 4 and result.StmF == '/AESV2' else encryption_entry.get('/Length', 40))"
+      },
+      {
+       "text": "The stream, string and embedded-file methods are all /V2 below V 4, and otherwise are supported methods resolved from the crypt filters.",
+       "condition": "(result.StmF, result.StrF, result.EFF) == ('/V2', '/V2', '/V2') if result.V < 4 else all(m in ('/Identity', '/V2', '/AESV2', '/AESV3') for m in (result.StmF, result.StrF, result.EFF))"
+      }
+     ],
+     "raises": [
+      "NotImplementedError: when the handler is not /Standard, /SubFilter is present, or the V value or a crypt filter method is unsupported",
+      "KeyError: when a required entry such as /R, /P, /O, /U, /CF or a named crypt filter is missing"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Encryption.make",
+     "purpose": "Creates fresh encryption settings for protecting a new PDF with a chosen algorithm (RC4-40, RC4-128, AES-128 or AES-256), permission flags and file ID.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "V, R and key length come from the chosen algorithm, permissions are stored as an unsigned 32-bit number, and metadata encryption is on.",
+       "condition": "(result.V, result.R, result.Length) == tuple(alg) and result.P == permissions % 0x100000000 and result.EncryptMetadata is True and result.id1_entry == first_id_entry"
+      },
+      {
+       "text": "Streams, strings and embedded files all use one method: /AESV2 for AES-128, /AESV3 for either AES-256 variant, /V2 (RC4) otherwise.",
+       "condition": "result.StmF == result.StrF == result.EFF == ('/AESV2' if alg == EncryptAlgorithm.AES_128 else '/AESV3' if alg in (EncryptAlgorithm.AES_256_R5, EncryptAlgorithm.AES_256) else '/V2')"
+      },
+      {
+       "text": "No password values or key exist yet, so the object is not decrypted.",
+       "condition": "not result.is_decrypted() and result._key is None and not vars(result.values)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Encryption.verify_v4",
+      "purpose": "Checks whether a password is the owner or user password of a PDF encrypted with the older RC4 or AES-128 schemes (V 1 to 4), and returns the file decryption key and which kind of password matched.",
+      "needs": [
+       {
+        "text": "The /O and /U values of the encryption dictionary have been loaded or computed on this object.",
+        "condition": "hasattr(self.values, 'O') and hasattr(self.values, 'U')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The password is tried as the owner password first: the reported type is OWNER_PASSWORD exactly when owner authentication yields a key.",
+        "condition": "(result[1] == PasswordType.OWNER_PASSWORD) == bool(AlgV4.verify_owner_password(password, self.R, self.Length, self.values.O, self.values.U, self.P, self.id1_entry, self.EncryptMetadata))"
+       },
+       {
+        "text": "If it is not the owner password but authenticates as the user password, the result is that key with USER_PASSWORD.",
+        "condition": "result[1] != PasswordType.USER_PASSWORD or result[0] == AlgV4.verify_user_password(password, self.R, self.Length, self.values.O, self.values.U, self.P, self.id1_entry, self.EncryptMetadata)"
+       },
+       {
+        "text": "A wrong password does not raise: the key is empty exactly when the type is NOT_DECRYPTED.",
+        "condition": "(result[0] == b'') == (result[1] == PasswordType.NOT_DECRYPTED)"
+       }
+      ],
+      "raises": [
+       "AttributeError: when the /O or /U value has not been set"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Encryption.verify_v5",
+      "purpose": "Checks whether a password is the owner or user password of an AES-256 encrypted PDF (V 5), and returns the file decryption key and which kind of password matched.",
+      "needs": [
+       {
+        "text": "The /O, /U, /OE and /UE values have been loaded or computed on this object.",
+        "condition": "all(hasattr(self.values, name) for name in ('O', 'U', 'OE', 'UE'))"
+       },
+       {
+        "text": "The /Perms value is present, as it is checked after a password matches.",
+        "condition": "hasattr(self.values, 'Perms')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The password is tried as the owner password first: the type is OWNER_PASSWORD exactly when owner authentication yields a key.",
+        "condition": "(result[1] == PasswordType.OWNER_PASSWORD) == bool(AlgV5.verify_owner_password(self.R, password, self.values.O, self.values.OE, self.values.U))"
+       },
+       {
+        "text": "If only user authentication succeeds, the result is the key from the user check with USER_PASSWORD.",
+        "condition": "result[1] != PasswordType.USER_PASSWORD or result[0] == AlgV5.verify_user_password(self.R, password, self.values.U, self.values.UE)"
+       },
+       {
+        "text": "A wrong password gives an empty key and NOT_DECRYPTED, while a mismatching /Perms value only logs a warning and still returns the key.",
+        "condition": "(result[0] == b'') == (result[1] == PasswordType.NOT_DECRYPTED)"
+       }
+      ],
+      "raises": [
+       "AttributeError: when a required encryption value has not been set",
+       "DependencyError: when AES is needed and no crypto library providing it is installed"
+      ],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "Encryption.write_entry",
+      "purpose": "Sets up encryption from a user password and an optional owner password, and builds the PDF /Encrypt dictionary to write into the file.",
+      "needs": [
+       {
+        "text": "The key length in bits is a positive multiple of 8.",
+        "condition": "self.Length >= 8 and self.Length % 8 == 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned Standard security handler dictionary carries this object's V, R, Length, P and its newly computed /O and /U values.",
+        "condition": "result['/Filter'] == '/Standard' and (result['/V'], result['/R'], result['/Length'], result['/P']) == (self.V, self.R, self.Length, self.P) and result['/O'].original_bytes == self.values.O and result['/U'].original_bytes == self.values.U"
+       },
+       {
+        "text": "The object now holds a file key that the user password unlocks.",
+        "condition": "(self.verify_v4 if self.V <= 4 else self.verify_v5)(self._encode_password(user_password))[0] == self._key"
+       },
+       {
+        "text": "From V 4 a /StdCF crypt filter using the StmF method is declared for streams and strings, and from V 5 /OE, /UE and /Perms are included.",
+        "condition": "(self.V < 4 or (result['/CF']['/StdCF']['/CFM'] == self.StmF and result['/StmF'] == '/StdCF' and result['/StrF'] == '/StdCF')) and (self.V < 5 or all(k in result for k in ('/OE', '/UE', '/Perms')))"
+       }
+      ],
+      "raises": [
+       "DependencyError: when AES-256 is needed and no crypto library providing it is installed"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "Encryption.compute_values_v4",
+      "purpose": "Derives and stores the file encryption key and the /O and /U password entries from the user and owner passwords for RC4 or AES-128 encryption (V 1 to 4).",
+      "needs": [
+       {
+        "text": "The key length in bits is at least 8, so that the derived keys are not empty.",
+        "condition": "self.Length >= 8"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The stored /O value is the user password encrypted with a key derived from the owner password.",
+        "condition": "self.values.O == AlgV4.compute_O_value(AlgV4.compute_O_value_key(owner_password, self.R, self.Length), user_password, self.R)"
+       },
+       {
+        "text": "The stored file key is derived from the user password, the new /O value, the permissions and the file ID.",
+        "condition": "self._key == AlgV4.compute_key(user_password, self.R, self.Length, self.values.O, self.P, self.id1_entry, self.EncryptMetadata)"
+       },
+       {
+        "text": "The stored /U value is computed from that file key and the file ID.",
+        "condition": "self.values.U == AlgV4.compute_U_value(self._key, self.R, self.id1_entry)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "Encryption.read",
+      "purpose": "Loads the encryption settings of an existing PDF from its /Encrypt dictionary and first file ID, giving an object that can then check passwords and decrypt.",
+      "needs": [
+       {
+        "text": "The dictionary uses the Standard security handler without a /SubFilter.",
+        "condition": "encryption_entry.get('/Filter') == '/Standard' and '/SubFilter' not in encryption_entry"
+       },
+       {
+        "text": "The algorithm version /V is between 1 and 5.",
+        "condition": "encryption_entry.get('/V', 0) in (1, 2, 3, 4, 5)"
+       },
+       {
+        "text": "The /R, /P, /O and /U entries are present.",
+        "condition": "all(k in encryption_entry for k in ('/R', '/P', '/O', '/U'))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result takes V, R, the permissions as an unsigned 32-bit number, /O, /U and the file ID from the input, and is not yet decrypted.",
+        "condition": "result.V == encryption_entry['/V'] and result.R == encryption_entry['/R'] and result.P == encryption_entry['/P'] % 0x100000000 and result.values.O == encryption_entry['/O'].original_bytes and result.values.U == encryption_entry['/U'].original_bytes and result.id1_entry == first_id_entry and not result.is_decrypted()"
+       },
+       {
+        "text": "The key length in bits is /Length (default 40), except for V 4 with AESV2 streams, where it is the crypt filter's byte length (default 16) times 8.",
+        "condition": "result.Length == (encryption_entry['/CF'][encryption_entry['/StmF']].get('/Length', 16) * 8 if result.V == 4 and result.StmF == '/AESV2' else encryption_entry.get('/Length', 40))"
+       },
+       {
+        "text": "The stream, string and embedded-file methods are all /V2 below V 4, and otherwise are supported methods resolved from the crypt filters.",
+        "condition": "(result.StmF, result.StrF, result.EFF) == ('/V2', '/V2', '/V2') if result.V < 4 else all(m in ('/Identity', '/V2', '/AESV2', '/AESV3') for m in (result.StmF, result.StrF, result.EFF))"
+       }
+      ],
+      "raises": [
+       "NotImplementedError: when the handler is not /Standard, /SubFilter is present, or the V value or a crypt filter method is unsupported",
+       "KeyError: when a required entry such as /R, /P, /O, /U, /CF or a named crypt filter is missing"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Encryption.make",
+      "purpose": "Creates fresh encryption settings for protecting a new PDF with a chosen algorithm (RC4-40, RC4-128, AES-128 or AES-256), permission flags and file ID.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "V, R and key length come from the chosen algorithm, permissions are stored as an unsigned 32-bit number, and metadata encryption is on.",
+        "condition": "(result.V, result.R, result.Length) == tuple(alg) and result.P == permissions % 0x100000000 and result.EncryptMetadata is True and result.id1_entry == first_id_entry"
+       },
+       {
+        "text": "Streams, strings and embedded files all use one method: /AESV2 for AES-128, /AESV3 for either AES-256 variant, /V2 (RC4) otherwise.",
+        "condition": "result.StmF == result.StrF == result.EFF == ('/AESV2' if alg == EncryptAlgorithm.AES_128 else '/AESV3' if alg in (EncryptAlgorithm.AES_256_R5, EncryptAlgorithm.AES_256) else '/V2')"
+       },
+       {
+        "text": "No password values or key exist yet, so the object is not decrypted.",
+        "condition": "not result.is_decrypted() and result._key is None and not vars(result.values)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 37.2
+}

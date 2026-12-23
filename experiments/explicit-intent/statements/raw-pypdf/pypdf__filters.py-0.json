@@ -1,0 +1,706 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 52050,
+  "duration_api_ms": 52006,
+  "total_cost_usd": 0.14495909999999998,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 13663,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 9002,
+   "output_tokens_details": {
+    "thinking_tokens": 4458
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 13663,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9002,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 13663,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13663
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"decompress\",\"purpose\":\"Inflates zlib (deflate) compressed bytes, recovering what it can from damaged or oddly terminated streams, with a cap on output size.\",\"needs\":[],\"outcomes\":[{\"text\":\"When the output limit is non-zero, the decompressed data is no longer than ZLIB_MAX_OUTPUT_LENGTH.\",\"condition\":\"not ZLIB_MAX_OUTPUT_LENGTH or len(result) <= ZLIB_MAX_OUTPUT_LENGTH\"},{\"text\":\"Empty input gives empty output.\",\"condition\":\"data != b'' or result == b''\"},{\"text\":\"A corrupt stream does not raise zlib.error: trailing bytes are cut off (up to 8), or the stream is fed byte by byte and whatever could be decompressed is returned, possibly partial or empty.\",\"condition\":\"\"}],\"raises\":[\"LimitReachedError: when the output reaches the size limit, or a zlib error occurs during byte-by-byte recovery beyond ZLIB_MAX_RECOVERY_INPUT_LENGTH input bytes\"],\"effects\":[\"writes output\"]},{\"function\":\"FlateDecode.decode\",\"purpose\":\"Decodes a PDF FlateDecode stream: zlib decompression followed by undoing any TIFF or PNG predictor given in the decode parameters.\",\"needs\":[],\"outcomes\":[{\"text\":\"Without a predictor (parameters not a DictionaryObject, or /Predictor absent or 1), the result is just the decompressed data.\",\"condition\":\"(isinstance(decode_parms, DictionaryObject) and decode_parms.get('/Predictor', 1) != 1) or result == decompress(data)\"},{\"text\":\"With the TIFF predictor (2), the result has the same length as the decompressed data.\",\"condition\":\"not (isinstance(decode_parms, DictionaryObject) and decode_parms.get('/Predictor', 1) == 2) or len(result) == len(decompress(data))\"},{\"text\":\"With a PNG predictor (10 to 15), the leading filter byte of every row is removed, with a short last row padded to full width.\",\"condition\":\"not (isinstance(decode_parms, DictionaryObject) and 10 <= decode_parms.get('/Predictor', 1) <= 15) or len(result) == math.ceil(len(decompress(data)) / (math.ceil(math.prod(FlateDecode._get_parameters(decode_parms)) / 8) + 1)) * math.ceil(math.prod(FlateDecode._get_parameters(decode_parms)) / 8)\"}],\"raises\":[\"PdfReadError: when the predictor or a PNG row filter is unsupported, or /Columns, /Colors or /BitsPerComponent is not a positive integer\",\"LimitReachedError: when decompression exceeds the configured limits\"],\"effects\":[\"writes output\"]},{\"function\":\"FlateDecode._get_parameters.<locals>.get\",\"purpose\":\"Reads one numeric decode parameter from the parameter dictionary, using a default if it is absent and rejecting anything that is not a positive integer.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned value is a positive integer.\",\"condition\":\"isinstance(result, int) and result >= 1\"},{\"text\":\"It is the resolved value stored under key in the enclosing parameters dictionary, or default when the key is missing.\",\"condition\":\"\"}],\"raises\":[\"PdfReadError: when the value (or default) is not an integer of at least 1\"],\"effects\":[]},{\"function\":\"FlateDecode.encode\",\"purpose\":\"Compresses bytes with zlib (deflate) at a chosen compression level, for writing a FlateDecode stream.\",\"needs\":[{\"text\":\"The compression level is between -1 and 9.\",\"condition\":\"-1 <= level <= 9\"}],\"outcomes\":[{\"text\":\"Decompressing the result with zlib gives back the input exactly; no predictor is applied.\",\"condition\":\"zlib.decompress(result) == data\"}],\"raises\":[\"zlib.error: when the compression level is invalid\"],\"effects\":[]},{\"function\":\"ASCIIHexDecode.decode\",\"purpose\":\"Converts ASCII hexadecimal text (PDF ASCIIHexDecode) back into the raw bytes.\",\"needs\":[{\"text\":\"Everything before the '>' end marker is a hexadecimal digit or whitespace.\",\"condition\":\"set((data.encode() if isinstance(data, str) else data).split(b'>')[0]) <= set(b'0123456789abcdefABCDEF \\\\t\\\\n\\\\r\\\\x0b\\\\x0c')\"}],\"outcomes\":[{\"text\":\"The result is the bytes spelled by the hex digits before the first '>', ignoring whitespace, with a 0 appended if the digit count is odd; a missing '>' only logs a warning.\",\"condition\":\"(lambda h, r: r == bytes.fromhex((h + b'0' * (len(h) % 2)).decode()))(b''.join((data.encode() if isinstance(data, str) else data).split(b'>')[0].split()), result)\"}],\"raises\":[\"ValueError: when the data holds characters that do not form a hexadecimal byte\"],\"effects\":[\"writes output\"]},{\"function\":\"RunLengthDecode.decode\",\"purpose\":\"Expands run-length encoded bytes (PDF RunLengthDecode) into the original data.\",\"needs\":[],\"outcomes\":[{\"text\":\"If the first length byte is below 128, the output starts with the following length+1 bytes copied literally.\",\"condition\":\"not data or data[0] >= 128 or result.startswith(data[1:data[0] + 2])\"},{\"text\":\"If the first length byte is above 128, the output starts with the next byte repeated 257 minus length times.\",\"condition\":\"not data or data[0] <= 128 or result.startswith(data[1:2] * (257 - data[0]))\"},{\"text\":\"Decoding stops at the first 128 end marker or the end of input, and the output never exceeds RUN_LENGTH_MAX_OUTPUT_LENGTH.\",\"condition\":\"len(result) <= RUN_LENGTH_MAX_OUTPUT_LENGTH\"}],\"raises\":[\"LimitReachedError: when the decoded length exceeds RUN_LENGTH_MAX_OUTPUT_LENGTH\",\"IndexError: when the data ends right after a repeat-run length byte\"],\"effects\":[\"writes output\"]},{\"function\":\"LZWDecode.Decoder.decode\",\"purpose\":\"Decompresses the LZW-compressed bytes held by this decoder object.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the LZW codec's decoding of self.data.\",\"condition\":\"result == _LzwCodec(max_output_length=LZW_MAX_OUTPUT_LENGTH).decode(self.data)\"},{\"text\":\"The output is no longer than LZW_MAX_OUTPUT_LENGTH.\",\"condition\":\"len(result) <= LZW_MAX_OUTPUT_LENGTH\"}],\"raises\":[\"LimitReachedError: when the output would exceed LZW_MAX_OUTPUT_LENGTH\"],\"effects\":[]},{\"function\":\"LZWDecode.decode\",\"purpose\":\"Decompresses LZW-encoded bytes (PDF LZWDecode filter) in one call.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the LZW codec's decoding of data; decode_parms is ignored.\",\"condition\":\"result == _LzwCodec(max_output_length=LZW_MAX_OUTPUT_LENGTH).decode(data)\"},{\"text\":\"The output is no longer than LZW_MAX_OUTPUT_LENGTH.\",\"condition\":\"len(result) <= LZW_MAX_OUTPUT_LENGTH\"}],\"raises\":[\"LimitReachedError: when the output would exceed LZW_MAX_OUTPUT_LENGTH\"],\"effects\":[]},{\"function\":\"ASCII85Decode.decode\",\"purpose\":\"Decodes ASCII85 (base85) text, as used in PDF streams, into raw bytes, tolerating whitespace and a missing end marker.\",\"needs\":[],\"outcomes\":[{\"text\":\"Input ending in '~>' is decoded as Adobe-style Ascii85, ignoring surrounding and embedded whitespace.\",\"condition\":\"(lambda d, r: not d.endswith(b'~>') or r == a85decode(d, adobe=True, ignorechars=WHITESPACES_AS_BYTES))((data.encode() if isinstance(data, str) else data).strip(WHITESPACES_AS_BYTES), result)\"},{\"text\":\"Input lacking the '~>' end marker is still decoded, with a warning.\",\"condition\":\"\"}],\"raises\":[\"ValueError: when the data is not valid Ascii85\"],\"effects\":[\"writes output\"]},{\"function\":\"DCTDecode.decode\",\"purpose\":\"Handles the DCTDecode (JPEG) filter by handing back the JPEG data still compressed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The input is returned unchanged; no JPEG decompression is done.\",\"condition\":\"result == data\"}],\"raises\":[],\"effects\":[]},{\"function\":\"JPXDecode.decode\",\"purpose\":\"Handles the JPXDecode (JPEG 2000) filter by handing back the image data still compressed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The input is returned unchanged; no JPEG 2000 decompression is done.\",\"condition\":\"result == data\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CCITTParameters.group\",\"purpose\":\"Tells whether CCITT fax data is Group 3 or Group 4 encoded, based on its K parameter.\",\"needs\":[],\"outcomes\":[{\"text\":\"The group is 4 when K is negative and 3 otherwise.\",\"condition\":\"result == (4 if self.K < 0 else 3)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CCITTFaxDecode.decode\",\"purpose\":\"Wraps raw CCITT fax (Group 3 or 4) image data in a TIFF header so that it can be opened as a TIFF image.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a little-endian TIFF header followed by the input data, which is not decompressed.\",\"condition\":\"result.startswith(b'II*\\\\x00') and result.endswith(data) and len(result) == len(data) + struct.calcsize('<2shlh' + 'hhll' * 8 + 'h')\"},{\"text\":\"The TIFF width is the column count from decode_parms (1728 by default) and the TIFF length is the given height.\",\"condition\":\"struct.unpack_from('<l', result, 18)[0] == CCITTFaxDecode._get_parameters(decode_parms, height).columns and struct.unpack_from('<l', result, 30)[0] == int(height)\"}],\"raises\":[\"TypeError: when height cannot be converted to an integer\",\"struct.error: when a parameter does not fit its TIFF header field\"],\"effects\":[]},{\"function\":\"JBIG2Decode.decode\",\"purpose\":\"Decodes JBIG2 image data into a PNG image using the external jbig2dec program, including any JBIG2Globals segment.\",\"needs\":[{\"text\":\"The jbig2dec program was found on the system.\",\"condition\":\"JBIG2DEC_BINARY is not None\"},{\"text\":\"The installed jbig2dec is version 0.19 or newer.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the PNG output that jbig2dec produced from the data, preceded by the globals stream when decode_parms supplies one.\",\"condition\":\"not result or result.startswith(b'\\\\x89PNG')\"}],\"raises\":[\"DependencyError: when jbig2dec is missing or older than 0.19\",\"LimitReachedError: when jbig2dec cannot allocate the image buffer within JBIG2_MAX_OUTPUT_LENGTH\",\"PdfStreamError: when jbig2dec exits with a non-zero code\"],\"effects\":[\"writes files\",\"runs a program\",\"writes output\"]},{\"function\":\"decode_stream_data\",\"purpose\":\"Gets the decoded contents of a PDF stream object by applying all of the filters listed in its /Filter entry.\",\"needs\":[{\"text\":\"Every filter named by the stream is supported, and any /Crypt filter has no /Name or /Type parameter.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"A stream without a /Filter entry gives its raw data unchanged.\",\"condition\":\"SA.FILTER in stream or result == stream._data\"},{\"text\":\"A stream with empty raw data gives empty data without running any filter.\",\"condition\":\"bool(stream._data) or result == stream._data\"},{\"text\":\"Otherwise the filters are applied to the raw data in listed order, each with its matching /DecodeParms; image filters such as DCT and JPX leave the data compressed.\",\"condition\":\"\"}],\"raises\":[\"NotImplementedError: when a filter is unsupported, or /Crypt has /Name or /Type\",\"PdfReadError: when filter parameters are unsupported\",\"PdfStreamError: when JBIG2 data cannot be decoded\",\"LimitReachedError: when a decoder exceeds its size limit\",\"DependencyError: when a needed jbig2dec program is missing or too old\",\"ValueError: when ASCII hex or Ascii85 data is invalid\"],\"effects\":[\"writes files\",\"runs a program\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "decompress",
+     "purpose": "Inflates zlib (deflate) compressed bytes, recovering what it can from damaged or oddly terminated streams, with a cap on output size.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When the output limit is non-zero, the decompressed data is no longer than ZLIB_MAX_OUTPUT_LENGTH.",
+       "condition": "not ZLIB_MAX_OUTPUT_LENGTH or len(result) <= ZLIB_MAX_OUTPUT_LENGTH"
+      },
+      {
+       "text": "Empty input gives empty output.",
+       "condition": "data != b'' or result == b''"
+      },
+      {
+       "text": "A corrupt stream does not raise zlib.error: trailing bytes are cut off (up to 8), or the stream is fed byte by byte and whatever could be decompressed is returned, possibly partial or empty.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "LimitReachedError: when the output reaches the size limit, or a zlib error occurs during byte-by-byte recovery beyond ZLIB_MAX_RECOVERY_INPUT_LENGTH input bytes"
+     ],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "FlateDecode.decode",
+     "purpose": "Decodes a PDF FlateDecode stream: zlib decompression followed by undoing any TIFF or PNG predictor given in the decode parameters.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Without a predictor (parameters not a DictionaryObject, or /Predictor absent or 1), the result is just the decompressed data.",
+       "condition": "(isinstance(decode_parms, DictionaryObject) and decode_parms.get('/Predictor', 1) != 1) or result == decompress(data)"
+      },
+      {
+       "text": "With the TIFF predictor (2), the result has the same length as the decompressed data.",
+       "condition": "not (isinstance(decode_parms, DictionaryObject) and decode_parms.get('/Predictor', 1) == 2) or len(result) == len(decompress(data))"
+      },
+      {
+       "text": "With a PNG predictor (10 to 15), the leading filter byte of every row is removed, with a short last row padded to full width.",
+       "condition": "not (isinstance(decode_parms, DictionaryObject) and 10 <= decode_parms.get('/Predictor', 1) <= 15) or len(result) == math.ceil(len(decompress(data)) / (math.ceil(math.prod(FlateDecode._get_parameters(decode_parms)) / 8) + 1)) * math.ceil(math.prod(FlateDecode._get_parameters(decode_parms)) / 8)"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the predictor or a PNG row filter is unsupported, or /Columns, /Colors or /BitsPerComponent is not a positive integer",
+      "LimitReachedError: when decompression exceeds the configured limits"
+     ],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "FlateDecode._get_parameters.<locals>.get",
+     "purpose": "Reads one numeric decode parameter from the parameter dictionary, using a default if it is absent and rejecting anything that is not a positive integer.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned value is a positive integer.",
+       "condition": "isinstance(result, int) and result >= 1"
+      },
+      {
+       "text": "It is the resolved value stored under key in the enclosing parameters dictionary, or default when the key is missing.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the value (or default) is not an integer of at least 1"
+     ],
+     "effects": []
+    },
+    {
+     "function": "FlateDecode.encode",
+     "purpose": "Compresses bytes with zlib (deflate) at a chosen compression level, for writing a FlateDecode stream.",
+     "needs": [
+      {
+       "text": "The compression level is between -1 and 9.",
+       "condition": "-1 <= level <= 9"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Decompressing the result with zlib gives back the input exactly; no predictor is applied.",
+       "condition": "zlib.decompress(result) == data"
+      }
+     ],
+     "raises": [
+      "zlib.error: when the compression level is invalid"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ASCIIHexDecode.decode",
+     "purpose": "Converts ASCII hexadecimal text (PDF ASCIIHexDecode) back into the raw bytes.",
+     "needs": [
+      {
+       "text": "Everything before the '>' end marker is a hexadecimal digit or whitespace.",
+       "condition": "set((data.encode() if isinstance(data, str) else data).split(b'>')[0]) <= set(b'0123456789abcdefABCDEF \\t\\n\\r\\x0b\\x0c')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the bytes spelled by the hex digits before the first '>', ignoring whitespace, with a 0 appended if the digit count is odd; a missing '>' only logs a warning.",
+       "condition": "(lambda h, r: r == bytes.fromhex((h + b'0' * (len(h) % 2)).decode()))(b''.join((data.encode() if isinstance(data, str) else data).split(b'>')[0].split()), result)"
+      }
+     ],
+     "raises": [
+      "ValueError: when the data holds characters that do not form a hexadecimal byte"
+     ],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "RunLengthDecode.decode",
+     "purpose": "Expands run-length encoded bytes (PDF RunLengthDecode) into the original data.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "If the first length byte is below 128, the output starts with the following length+1 bytes copied literally.",
+       "condition": "not data or data[0] >= 128 or result.startswith(data[1:data[0] + 2])"
+      },
+      {
+       "text": "If the first length byte is above 128, the output starts with the next byte repeated 257 minus length times.",
+       "condition": "not data or data[0] <= 128 or result.startswith(data[1:2] * (257 - data[0]))"
+      },
+      {
+       "text": "Decoding stops at the first 128 end marker or the end of input, and the output never exceeds RUN_LENGTH_MAX_OUTPUT_LENGTH.",
+       "condition": "len(result) <= RUN_LENGTH_MAX_OUTPUT_LENGTH"
+      }
+     ],
+     "raises": [
+      "LimitReachedError: when the decoded length exceeds RUN_LENGTH_MAX_OUTPUT_LENGTH",
+      "IndexError: when the data ends right after a repeat-run length byte"
+     ],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "LZWDecode.Decoder.decode",
+     "purpose": "Decompresses the LZW-compressed bytes held by this decoder object.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the LZW codec's decoding of self.data.",
+       "condition": "result == _LzwCodec(max_output_length=LZW_MAX_OUTPUT_LENGTH).decode(self.data)"
+      },
+      {
+       "text": "The output is no longer than LZW_MAX_OUTPUT_LENGTH.",
+       "condition": "len(result) <= LZW_MAX_OUTPUT_LENGTH"
+      }
+     ],
+     "raises": [
+      "LimitReachedError: when the output would exceed LZW_MAX_OUTPUT_LENGTH"
+     ],
+     "effects": []
+    },
+    {
+     "function": "LZWDecode.decode",
+     "purpose": "Decompresses LZW-encoded bytes (PDF LZWDecode filter) in one call.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the LZW codec's decoding of data; decode_parms is ignored.",
+       "condition": "result == _LzwCodec(max_output_length=LZW_MAX_OUTPUT_LENGTH).decode(data)"
+      },
+      {
+       "text": "The output is no longer than LZW_MAX_OUTPUT_LENGTH.",
+       "condition": "len(result) <= LZW_MAX_OUTPUT_LENGTH"
+      }
+     ],
+     "raises": [
+      "LimitReachedError: when the output would exceed LZW_MAX_OUTPUT_LENGTH"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ASCII85Decode.decode",
+     "purpose": "Decodes ASCII85 (base85) text, as used in PDF streams, into raw bytes, tolerating whitespace and a missing end marker.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Input ending in '~>' is decoded as Adobe-style Ascii85, ignoring surrounding and embedded whitespace.",
+       "condition": "(lambda d, r: not d.endswith(b'~>') or r == a85decode(d, adobe=True, ignorechars=WHITESPACES_AS_BYTES))((data.encode() if isinstance(data, str) else data).strip(WHITESPACES_AS_BYTES), result)"
+      },
+      {
+       "text": "Input lacking the '~>' end marker is still decoded, with a warning.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ValueError: when the data is not valid Ascii85"
+     ],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "DCTDecode.decode",
+     "purpose": "Handles the DCTDecode (JPEG) filter by handing back the JPEG data still compressed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The input is returned unchanged; no JPEG decompression is done.",
+       "condition": "result == data"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "JPXDecode.decode",
+     "purpose": "Handles the JPXDecode (JPEG 2000) filter by handing back the image data still compressed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The input is returned unchanged; no JPEG 2000 decompression is done.",
+       "condition": "result == data"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CCITTParameters.group",
+     "purpose": "Tells whether CCITT fax data is Group 3 or Group 4 encoded, based on its K parameter.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The group is 4 when K is negative and 3 otherwise.",
+       "condition": "result == (4 if self.K < 0 else 3)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CCITTFaxDecode.decode",
+     "purpose": "Wraps raw CCITT fax (Group 3 or 4) image data in a TIFF header so that it can be opened as a TIFF image.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a little-endian TIFF header followed by the input data, which is not decompressed.",
+       "condition": "result.startswith(b'II*\\x00') and result.endswith(data) and len(result) == len(data) + struct.calcsize('<2shlh' + 'hhll' * 8 + 'h')"
+      },
+      {
+       "text": "The TIFF width is the column count from decode_parms (1728 by default) and the TIFF length is the given height.",
+       "condition": "struct.unpack_from('<l', result, 18)[0] == CCITTFaxDecode._get_parameters(decode_parms, height).columns and struct.unpack_from('<l', result, 30)[0] == int(height)"
+      }
+     ],
+     "raises": [
+      "TypeError: when height cannot be converted to an integer",
+      "struct.error: when a parameter does not fit its TIFF header field"
+     ],
+     "effects": []
+    },
+    {
+     "function": "JBIG2Decode.decode",
+     "purpose": "Decodes JBIG2 image data into a PNG image using the external jbig2dec program, including any JBIG2Globals segment.",
+     "needs": [
+      {
+       "text": "The jbig2dec program was found on the system.",
+       "condition": "JBIG2DEC_BINARY is not None"
+      },
+      {
+       "text": "The installed jbig2dec is version 0.19 or newer.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the PNG output that jbig2dec produced from the data, preceded by the globals stream when decode_parms supplies one.",
+       "condition": "not result or result.startswith(b'\\x89PNG')"
+      }
+     ],
+     "raises": [
+      "DependencyError: when jbig2dec is missing or older than 0.19",
+      "LimitReachedError: when jbig2dec cannot allocate the image buffer within JBIG2_MAX_OUTPUT_LENGTH",
+      "PdfStreamError: when jbig2dec exits with a non-zero code"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "decode_stream_data",
+     "purpose": "Gets the decoded contents of a PDF stream object by applying all of the filters listed in its /Filter entry.",
+     "needs": [
+      {
+       "text": "Every filter named by the stream is supported, and any /Crypt filter has no /Name or /Type parameter.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A stream without a /Filter entry gives its raw data unchanged.",
+       "condition": "SA.FILTER in stream or result == stream._data"
+      },
+      {
+       "text": "A stream with empty raw data gives empty data without running any filter.",
+       "condition": "bool(stream._data) or result == stream._data"
+      },
+      {
+       "text": "Otherwise the filters are applied to the raw data in listed order, each with its matching /DecodeParms; image filters such as DCT and JPX leave the data compressed.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "NotImplementedError: when a filter is unsupported, or /Crypt has /Name or /Type",
+      "PdfReadError: when filter parameters are unsupported",
+      "PdfStreamError: when JBIG2 data cannot be decoded",
+      "LimitReachedError: when a decoder exceeds its size limit",
+      "DependencyError: when a needed jbig2dec program is missing or too old",
+      "ValueError: when ASCII hex or Ascii85 data is invalid"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "decompress",
+      "purpose": "Inflates zlib (deflate) compressed bytes, recovering what it can from damaged or oddly terminated streams, with a cap on output size.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When the output limit is non-zero, the decompressed data is no longer than ZLIB_MAX_OUTPUT_LENGTH.",
+        "condition": "not ZLIB_MAX_OUTPUT_LENGTH or len(result) <= ZLIB_MAX_OUTPUT_LENGTH"
+       },
+       {
+        "text": "Empty input gives empty output.",
+        "condition": "data != b'' or result == b''"
+       },
+       {
+        "text": "A corrupt stream does not raise zlib.error: trailing bytes are cut off (up to 8), or the stream is fed byte by byte and whatever could be decompressed is returned, possibly partial or empty.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "LimitReachedError: when the output reaches the size limit, or a zlib error occurs during byte-by-byte recovery beyond ZLIB_MAX_RECOVERY_INPUT_LENGTH input bytes"
+      ],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "FlateDecode.decode",
+      "purpose": "Decodes a PDF FlateDecode stream: zlib decompression followed by undoing any TIFF or PNG predictor given in the decode parameters.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Without a predictor (parameters not a DictionaryObject, or /Predictor absent or 1), the result is just the decompressed data.",
+        "condition": "(isinstance(decode_parms, DictionaryObject) and decode_parms.get('/Predictor', 1) != 1) or result == decompress(data)"
+       },
+       {
+        "text": "With the TIFF predictor (2), the result has the same length as the decompressed data.",
+        "condition": "not (isinstance(decode_parms, DictionaryObject) and decode_parms.get('/Predictor', 1) == 2) or len(result) == len(decompress(data))"
+       },
+       {
+        "text": "With a PNG predictor (10 to 15), the leading filter byte of every row is removed, with a short last row padded to full width.",
+        "condition": "not (isinstance(decode_parms, DictionaryObject) and 10 <= decode_parms.get('/Predictor', 1) <= 15) or len(result) == math.ceil(len(decompress(data)) / (math.ceil(math.prod(FlateDecode._get_parameters(decode_parms)) / 8) + 1)) * math.ceil(math.prod(FlateDecode._get_parameters(decode_parms)) / 8)"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the predictor or a PNG row filter is unsupported, or /Columns, /Colors or /BitsPerComponent is not a positive integer",
+       "LimitReachedError: when decompression exceeds the configured limits"
+      ],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "FlateDecode._get_parameters.<locals>.get",
+      "purpose": "Reads one numeric decode parameter from the parameter dictionary, using a default if it is absent and rejecting anything that is not a positive integer.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned value is a positive integer.",
+        "condition": "isinstance(result, int) and result >= 1"
+       },
+       {
+        "text": "It is the resolved value stored under key in the enclosing parameters dictionary, or default when the key is missing.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the value (or default) is not an integer of at least 1"
+      ],
+      "effects": []
+     },
+     {
+      "function": "FlateDecode.encode",
+      "purpose": "Compresses bytes with zlib (deflate) at a chosen compression level, for writing a FlateDecode stream.",
+      "needs": [
+       {
+        "text": "The compression level is between -1 and 9.",
+        "condition": "-1 <= level <= 9"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Decompressing the result with zlib gives back the input exactly; no predictor is applied.",
+        "condition": "zlib.decompress(result) == data"
+       }
+      ],
+      "raises": [
+       "zlib.error: when the compression level is invalid"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ASCIIHexDecode.decode",
+      "purpose": "Converts ASCII hexadecimal text (PDF ASCIIHexDecode) back into the raw bytes.",
+      "needs": [
+       {
+        "text": "Everything before the '>' end marker is a hexadecimal digit or whitespace.",
+        "condition": "set((data.encode() if isinstance(data, str) else data).split(b'>')[0]) <= set(b'0123456789abcdefABCDEF \\t\\n\\r\\x0b\\x0c')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the bytes spelled by the hex digits before the first '>', ignoring whitespace, with a 0 appended if the digit count is odd; a missing '>' only logs a warning.",
+        "condition": "(lambda h, r: r == bytes.fromhex((h + b'0' * (len(h) % 2)).decode()))(b''.join((data.encode() if isinstance(data, str) else data).split(b'>')[0].split()), result)"
+       }
+      ],
+      "raises": [
+       "ValueError: when the data holds characters that do not form a hexadecimal byte"
+      ],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "RunLengthDecode.decode",
+      "purpose": "Expands run-length encoded bytes (PDF RunLengthDecode) into the original data.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "If the first length byte is below 128, the output starts with the following length+1 bytes copied literally.",
+        "condition": "not data or data[0] >= 128 or result.startswith(data[1:data[0] + 2])"
+       },
+       {
+        "text": "If the first length byte is above 128, the output starts with the next byte repeated 257 minus length times.",
+        "condition": "not data or data[0] <= 128 or result.startswith(data[1:2] * (257 - data[0]))"
+       },
+       {
+        "text": "Decoding stops at the first 128 end marker or the end of input, and the output never exceeds RUN_LENGTH_MAX_OUTPUT_LENGTH.",
+        "condition": "len(result) <= RUN_LENGTH_MAX_OUTPUT_LENGTH"
+       }
+      ],
+      "raises": [
+       "LimitReachedError: when the decoded length exceeds RUN_LENGTH_MAX_OUTPUT_LENGTH",
+       "IndexError: when the data ends right after a repeat-run length byte"
+      ],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "LZWDecode.Decoder.decode",
+      "purpose": "Decompresses the LZW-compressed bytes held by this decoder object.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the LZW codec's decoding of self.data.",
+        "condition": "result == _LzwCodec(max_output_length=LZW_MAX_OUTPUT_LENGTH).decode(self.data)"
+       },
+       {
+        "text": "The output is no longer than LZW_MAX_OUTPUT_LENGTH.",
+        "condition": "len(result) <= LZW_MAX_OUTPUT_LENGTH"
+       }
+      ],
+      "raises": [
+       "LimitReachedError: when the output would exceed LZW_MAX_OUTPUT_LENGTH"
+      ],
+      "effects": []
+     },
+     {
+      "function": "LZWDecode.decode",
+      "purpose": "Decompresses LZW-encoded bytes (PDF LZWDecode filter) in one call.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the LZW codec's decoding of data; decode_parms is ignored.",
+        "condition": "result == _LzwCodec(max_output_length=LZW_MAX_OUTPUT_LENGTH).decode(data)"
+       },
+       {
+        "text": "The output is no longer than LZW_MAX_OUTPUT_LENGTH.",
+        "condition": "len(result) <= LZW_MAX_OUTPUT_LENGTH"
+       }
+      ],
+      "raises": [
+       "LimitReachedError: when the output would exceed LZW_MAX_OUTPUT_LENGTH"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ASCII85Decode.decode",
+      "purpose": "Decodes ASCII85 (base85) text, as used in PDF streams, into raw bytes, tolerating whitespace and a missing end marker.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Input ending in '~>' is decoded as Adobe-style Ascii85, ignoring surrounding and embedded whitespace.",
+        "condition": "(lambda d, r: not d.endswith(b'~>') or r == a85decode(d, adobe=True, ignorechars=WHITESPACES_AS_BYTES))((data.encode() if isinstance(data, str) else data).strip(WHITESPACES_AS_BYTES), result)"
+       },
+       {
+        "text": "Input lacking the '~>' end marker is still decoded, with a warning.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ValueError: when the data is not valid Ascii85"
+      ],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "DCTDecode.decode",
+      "purpose": "Handles the DCTDecode (JPEG) filter by handing back the JPEG data still compressed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The input is returned unchanged; no JPEG decompression is done.",
+        "condition": "result == data"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "JPXDecode.decode",
+      "purpose": "Handles the JPXDecode (JPEG 2000) filter by handing back the image data still compressed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The input is returned unchanged; no JPEG 2000 decompression is done.",
+        "condition": "result == data"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CCITTParameters.group",
+      "purpose": "Tells whether CCITT fax data is Group 3 or Group 4 encoded, based on its K parameter.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The group is 4 when K is negative and 3 otherwise.",
+        "condition": "result == (4 if self.K < 0 else 3)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CCITTFaxDecode.decode",
+      "purpose": "Wraps raw CCITT fax (Group 3 or 4) image data in a TIFF header so that it can be opened as a TIFF image.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a little-endian TIFF header followed by the input data, which is not decompressed.",
+        "condition": "result.startswith(b'II*\\x00') and result.endswith(data) and len(result) == len(data) + struct.calcsize('<2shlh' + 'hhll' * 8 + 'h')"
+       },
+       {
+        "text": "The TIFF width is the column count from decode_parms (1728 by default) and the TIFF length is the given height.",
+        "condition": "struct.unpack_from('<l', result, 18)[0] == CCITTFaxDecode._get_parameters(decode_parms, height).columns and struct.unpack_from('<l', result, 30)[0] == int(height)"
+       }
+      ],
+      "raises": [
+       "TypeError: when height cannot be converted to an integer",
+       "struct.error: when a parameter does not fit its TIFF header field"
+      ],
+      "effects": []
+     },
+     {
+      "function": "JBIG2Decode.decode",
+      "purpose": "Decodes JBIG2 image data into a PNG image using the external jbig2dec program, including any JBIG2Globals segment.",
+      "needs": [
+       {
+        "text": "The jbig2dec program was found on the system.",
+        "condition": "JBIG2DEC_BINARY is not None"
+       },
+       {
+        "text": "The installed jbig2dec is version 0.19 or newer.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the PNG output that jbig2dec produced from the data, preceded by the globals stream when decode_parms supplies one.",
+        "condition": "not result or result.startswith(b'\\x89PNG')"
+       }
+      ],
+      "raises": [
+       "DependencyError: when jbig2dec is missing or older than 0.19",
+       "LimitReachedError: when jbig2dec cannot allocate the image buffer within JBIG2_MAX_OUTPUT_LENGTH",
+       "PdfStreamError: when jbig2dec exits with a non-zero code"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "decode_stream_data",
+      "purpose": "Gets the decoded contents of a PDF stream object by applying all of the filters listed in its /Filter entry.",
+      "needs": [
+       {
+        "text": "Every filter named by the stream is supported, and any /Crypt filter has no /Name or /Type parameter.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A stream without a /Filter entry gives its raw data unchanged.",
+        "condition": "SA.FILTER in stream or result == stream._data"
+       },
+       {
+        "text": "A stream with empty raw data gives empty data without running any filter.",
+        "condition": "bool(stream._data) or result == stream._data"
+       },
+       {
+        "text": "Otherwise the filters are applied to the raw data in listed order, each with its matching /DecodeParms; image filters such as DCT and JPX leave the data compressed.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "NotImplementedError: when a filter is unsupported, or /Crypt has /Name or /Type",
+       "PdfReadError: when filter parameters are unsupported",
+       "PdfStreamError: when JBIG2 data cannot be decoded",
+       "LimitReachedError: when a decoder exceeds its size limit",
+       "DependencyError: when a needed jbig2dec program is missing or too old",
+       "ValueError: when ASCII hex or Ascii85 data is invalid"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 52.6
+}

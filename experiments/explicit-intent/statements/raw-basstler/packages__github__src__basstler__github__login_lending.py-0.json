@@ -1,0 +1,138 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 8562,
+  "duration_api_ms": 8510,
+  "total_cost_usd": 0.0209091,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2293,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1145,
+   "output_tokens_details": {
+    "thinking_tokens": 675
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2293,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1145,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2293,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2293
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"GitHubLoginLendingRunner.credential_helper\",\"purpose\":\"Gives the git credential helper setting that makes git get its credential from the GitHub CLI's (gh) login.\",\"needs\":[],\"outcomes\":[{\"text\":\"The value is the shell-command helper that runs `gh auth git-credential`.\",\"condition\":\"result == \\\"!gh auth git-credential\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubLoginLendingRunner.attempt\",\"purpose\":\"Runs a git command in a checkout so that private GitHub repositories over HTTPS can be reached (for example to fetch or push) with the gh CLI's login, without changing any git configuration.\",\"needs\":[],\"outcomes\":[{\"text\":\"Git ran with the gh credential helper added for GitHub's web address only, through temporary environment settings, and consulted after every credential helper git was already configured with.\",\"condition\":\"\"},{\"text\":\"Entries in the given environment are passed on to git and override the lent settings where the variable names are the same.\",\"condition\":\"\"},{\"text\":\"The result is what the plain git runner's attempt reports for the same arguments under that combined environment.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"uses the network\",\"reads files\",\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "GitHubLoginLendingRunner.credential_helper",
+     "purpose": "Gives the git credential helper setting that makes git get its credential from the GitHub CLI's (gh) login.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The value is the shell-command helper that runs `gh auth git-credential`.",
+       "condition": "result == \"!gh auth git-credential\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubLoginLendingRunner.attempt",
+     "purpose": "Runs a git command in a checkout so that private GitHub repositories over HTTPS can be reached (for example to fetch or push) with the gh CLI's login, without changing any git configuration.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Git ran with the gh credential helper added for GitHub's web address only, through temporary environment settings, and consulted after every credential helper git was already configured with.",
+       "condition": ""
+      },
+      {
+       "text": "Entries in the given environment are passed on to git and override the lent settings where the variable names are the same.",
+       "condition": ""
+      },
+      {
+       "text": "The result is what the plain git runner's attempt reports for the same arguments under that combined environment.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "reads files",
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "GitHubLoginLendingRunner.credential_helper",
+      "purpose": "Gives the git credential helper setting that makes git get its credential from the GitHub CLI's (gh) login.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The value is the shell-command helper that runs `gh auth git-credential`.",
+        "condition": "result == \"!gh auth git-credential\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubLoginLendingRunner.attempt",
+      "purpose": "Runs a git command in a checkout so that private GitHub repositories over HTTPS can be reached (for example to fetch or push) with the gh CLI's login, without changing any git configuration.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Git ran with the gh credential helper added for GitHub's web address only, through temporary environment settings, and consulted after every credential helper git was already configured with.",
+        "condition": ""
+       },
+       {
+        "text": "Entries in the given environment are passed on to git and override the lent settings where the variable names are the same.",
+        "condition": ""
+       },
+       {
+        "text": "The result is what the plain git runner's attempt reports for the same arguments under that combined environment.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "reads files",
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 9.0
+}

@@ -1,0 +1,210 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 11929,
+  "duration_api_ms": 11884,
+  "total_cost_usd": 0.030417100000000002,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2660,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1949,
+   "output_tokens_details": {
+    "thinking_tokens": 855
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2660,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1949,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2660,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2660
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"CodeRuleset.rules\",\"purpose\":\"Gives the top-level rule sections (of AGENTS.md) that one code ruleset's rule module declares, as a tuple.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the rule module's sections, in the module's order, as a tuple.\",\"condition\":\"result == tuple(self.rule_module.sections)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProjectCodeRules.of_project\",\"purpose\":\"Loads all the code rulesets a project is held to from the playbook it runs basstler with, given the project's root directory.\",\"needs\":[],\"outcomes\":[{\"text\":\"The rulesets are the CodeRuleset components of the project's playbook, in playbook order, with the same sections.\",\"condition\":\"[ruleset.rules for ruleset in result.rulesets] == [ruleset.rules for ruleset in PlaybookFile(project_root).read().components_of(CodeRuleset)]\"},{\"text\":\"Only code rulesets are included, not the playbook's other components.\",\"condition\":\"isinstance(result, cls) and all(isinstance(ruleset, CodeRuleset) for ruleset in result.rulesets)\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"ProjectCodeRules.sections\",\"purpose\":\"Lists every top-level rule section from all of a project's code rulesets in one flat list.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is each ruleset's sections concatenated in ruleset order, keeping each ruleset's own order and any repeats.\",\"condition\":\"result == [section for ruleset in self.rulesets for section in ruleset.rule_module.sections]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProjectCodeRules.checkers\",\"purpose\":\"Gathers the checkers for every code rule across all of a project's rulesets, for checking code against the rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a tuple of each ruleset's rule module checkers, concatenated in ruleset order.\",\"condition\":\"isinstance(result, tuple) and [type(checker) for checker in result] == [type(checker) for ruleset in self.rulesets for checker in ruleset.rule_module.checkers]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProjectCodeRules.fixable_checkers\",\"purpose\":\"Gathers only the checkers whose rule has a fix, across all of a project's rulesets, for automatically fixing rule violations.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a tuple of each ruleset's rule module fixable checkers, concatenated in ruleset order.\",\"condition\":\"isinstance(result, tuple) and [type(checker) for checker in result] == [type(checker) for ruleset in self.rulesets for checker in ruleset.rule_module.fixable_checkers]\"},{\"text\":\"Every kind of checker returned is also among the kinds in the full set of checkers.\",\"condition\":\"{type(checker) for checker in result} <= {type(checker) for checker in self.checkers}\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "CodeRuleset.rules",
+     "purpose": "Gives the top-level rule sections (of AGENTS.md) that one code ruleset's rule module declares, as a tuple.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the rule module's sections, in the module's order, as a tuple.",
+       "condition": "result == tuple(self.rule_module.sections)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProjectCodeRules.of_project",
+     "purpose": "Loads all the code rulesets a project is held to from the playbook it runs basstler with, given the project's root directory.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The rulesets are the CodeRuleset components of the project's playbook, in playbook order, with the same sections.",
+       "condition": "[ruleset.rules for ruleset in result.rulesets] == [ruleset.rules for ruleset in PlaybookFile(project_root).read().components_of(CodeRuleset)]"
+      },
+      {
+       "text": "Only code rulesets are included, not the playbook's other components.",
+       "condition": "isinstance(result, cls) and all(isinstance(ruleset, CodeRuleset) for ruleset in result.rulesets)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "ProjectCodeRules.sections",
+     "purpose": "Lists every top-level rule section from all of a project's code rulesets in one flat list.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is each ruleset's sections concatenated in ruleset order, keeping each ruleset's own order and any repeats.",
+       "condition": "result == [section for ruleset in self.rulesets for section in ruleset.rule_module.sections]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProjectCodeRules.checkers",
+     "purpose": "Gathers the checkers for every code rule across all of a project's rulesets, for checking code against the rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a tuple of each ruleset's rule module checkers, concatenated in ruleset order.",
+       "condition": "isinstance(result, tuple) and [type(checker) for checker in result] == [type(checker) for ruleset in self.rulesets for checker in ruleset.rule_module.checkers]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProjectCodeRules.fixable_checkers",
+     "purpose": "Gathers only the checkers whose rule has a fix, across all of a project's rulesets, for automatically fixing rule violations.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a tuple of each ruleset's rule module fixable checkers, concatenated in ruleset order.",
+       "condition": "isinstance(result, tuple) and [type(checker) for checker in result] == [type(checker) for ruleset in self.rulesets for checker in ruleset.rule_module.fixable_checkers]"
+      },
+      {
+       "text": "Every kind of checker returned is also among the kinds in the full set of checkers.",
+       "condition": "{type(checker) for checker in result} <= {type(checker) for checker in self.checkers}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "CodeRuleset.rules",
+      "purpose": "Gives the top-level rule sections (of AGENTS.md) that one code ruleset's rule module declares, as a tuple.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the rule module's sections, in the module's order, as a tuple.",
+        "condition": "result == tuple(self.rule_module.sections)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProjectCodeRules.of_project",
+      "purpose": "Loads all the code rulesets a project is held to from the playbook it runs basstler with, given the project's root directory.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The rulesets are the CodeRuleset components of the project's playbook, in playbook order, with the same sections.",
+        "condition": "[ruleset.rules for ruleset in result.rulesets] == [ruleset.rules for ruleset in PlaybookFile(project_root).read().components_of(CodeRuleset)]"
+       },
+       {
+        "text": "Only code rulesets are included, not the playbook's other components.",
+        "condition": "isinstance(result, cls) and all(isinstance(ruleset, CodeRuleset) for ruleset in result.rulesets)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "ProjectCodeRules.sections",
+      "purpose": "Lists every top-level rule section from all of a project's code rulesets in one flat list.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is each ruleset's sections concatenated in ruleset order, keeping each ruleset's own order and any repeats.",
+        "condition": "result == [section for ruleset in self.rulesets for section in ruleset.rule_module.sections]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProjectCodeRules.checkers",
+      "purpose": "Gathers the checkers for every code rule across all of a project's rulesets, for checking code against the rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a tuple of each ruleset's rule module checkers, concatenated in ruleset order.",
+        "condition": "isinstance(result, tuple) and [type(checker) for checker in result] == [type(checker) for ruleset in self.rulesets for checker in ruleset.rule_module.checkers]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProjectCodeRules.fixable_checkers",
+      "purpose": "Gathers only the checkers whose rule has a fix, across all of a project's rulesets, for automatically fixing rule violations.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a tuple of each ruleset's rule module fixable checkers, concatenated in ruleset order.",
+        "condition": "isinstance(result, tuple) and [type(checker) for checker in result] == [type(checker) for ruleset in self.rulesets for checker in ruleset.rule_module.fixable_checkers]"
+       },
+       {
+        "text": "Every kind of checker returned is also among the kinds in the full set of checkers.",
+        "condition": "{type(checker) for checker in result} <= {type(checker) for checker in self.checkers}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 12.4
+}

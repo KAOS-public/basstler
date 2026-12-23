@@ -1,0 +1,380 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 24880,
+  "duration_api_ms": 24828,
+  "total_cost_usd": 0.053217099999999996,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3290,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3977,
+   "output_tokens_details": {
+    "thinking_tokens": 2140
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3290,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3977,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3290,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3290
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"CodeReference.path\",\"purpose\":\"Gives the dotted import path of a referenced module, class or function, wrapped in backticks as inline Markdown code.\",\"needs\":[{\"text\":\"A target that is not a module has a qualified name.\",\"condition\":\"isinstance(self.target, ModuleType) or hasattr(self.target, '__qualname__')\"}],\"outcomes\":[{\"text\":\"For a module target, the result is the module's full name in backticks, ignoring any public module.\",\"condition\":\"not isinstance(self.target, ModuleType) or result == f'`{self.target.__name__}`'\"},{\"text\":\"For a class or function, the result is the public module's name if one is given, otherwise the defining module's name, followed by a dot and the target's qualified name, all in backticks.\",\"condition\":\"isinstance(self.target, ModuleType) or result == f'`{self.public_module.__name__ if self.public_module else self.target.__module__}.{self.target.__qualname__}`'\"}],\"raises\":[\"AttributeError: when the target is not a module and has no __qualname__, such as a functools.partial object\"],\"effects\":[]},{\"function\":\"Section.parent\",\"purpose\":\"Tells which AGENTS.md section this one is nested under, which by default is none, meaning it is top-level.\",\"needs\":[],\"outcomes\":[{\"text\":\"This default implementation reports no parent; nested sections override it.\",\"condition\":\"result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Section.title\",\"purpose\":\"Turns a section's class name into its human-readable heading text in sentence case, keeping acronyms in capitals.\",\"needs\":[{\"text\":\"The class name has at least one word left after removing a trailing 'Rules'.\",\"condition\":\"bool(cls.__name__.removesuffix('Rules'))\"}],\"outcomes\":[{\"text\":\"The result is the words of the class name without its 'Rules' suffix, joined by spaces, with the first word unchanged, all-capital words kept and other words lowercased.\",\"condition\":\"result == ' '.join([word if index == 0 or word.isupper() else word.lower() for index, word in enumerate(ClassNameWords.split(cls.__name__.removesuffix('Rules')))])\"}],\"raises\":[\"ValueError: when the class name yields no words once the 'Rules' suffix is removed\"],\"effects\":[]},{\"function\":\"Section.subsections\",\"purpose\":\"Lists the sections nested directly under this section, in the order they were defined.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is every direct subclass of Section whose parent is this section, in definition order.\",\"condition\":\"result == [section for owner in [cls] for section in Section.__subclasses__() if section.parent is owner]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Section.descendants\",\"purpose\":\"Lists a section together with all sections nested below it at any depth, for walking a whole section tree.\",\"needs\":[{\"text\":\"The parent links under this section do not form a cycle.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The section itself comes first in the result.\",\"condition\":\"result[0] is cls\"},{\"text\":\"Every other entry has its parent in the result, so the list holds only this section's subtree.\",\"condition\":\"all(section.parent in found for found in [result] for section in found[1:])\"},{\"text\":\"All direct subsections of this section are included.\",\"condition\":\"all(map(result.__contains__, cls.subsections))\"}],\"raises\":[\"RecursionError: when parent links form a cycle reachable from this section\"],\"effects\":[]},{\"function\":\"Section.depth\",\"purpose\":\"Gives the nesting level of a section, which sets its Markdown heading level, with top-level sections at 1.\",\"needs\":[{\"text\":\"The chain of parents ends at a top-level section without cycling.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is 1 exactly when the section has no parent.\",\"condition\":\"(result == 1) == (cls.parent is None)\"},{\"text\":\"A nested section's depth is one more than its parent's depth.\",\"condition\":\"\"}],\"raises\":[\"RecursionError: when the chain of parents forms a cycle\"],\"effects\":[]},{\"function\":\"Section.heading\",\"purpose\":\"Renders a section's Markdown heading line, with as many '#' marks as its nesting level followed by its title.\",\"needs\":[{\"text\":\"The class name has at least one word left after removing a trailing 'Rules'.\",\"condition\":\"bool(cls.__name__.removesuffix('Rules'))\"}],\"outcomes\":[{\"text\":\"The result is one '#' per level of depth, a space, then the section title.\",\"condition\":\"result == '#' * cls.depth + ' ' + cls.title\"}],\"raises\":[\"ValueError: when the class name yields no words for a title\",\"RecursionError: when the chain of parents forms a cycle\"],\"effects\":[]},{\"function\":\"Section.source_path\",\"purpose\":\"Gives the relative file path of the Python module that declares a section, using forward slashes on every platform.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the declaring module's dotted name with dots turned into directory separators and '.py' appended, so a package is named as a .py file rather than its __init__.py.\",\"condition\":\"result == PurePosixPath(cls.__module__.replace('.', '/') + '.py')\"},{\"text\":\"The path is relative, not absolute.\",\"condition\":\"not result.is_absolute()\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "CodeReference.path",
+     "purpose": "Gives the dotted import path of a referenced module, class or function, wrapped in backticks as inline Markdown code.",
+     "needs": [
+      {
+       "text": "A target that is not a module has a qualified name.",
+       "condition": "isinstance(self.target, ModuleType) or hasattr(self.target, '__qualname__')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "For a module target, the result is the module's full name in backticks, ignoring any public module.",
+       "condition": "not isinstance(self.target, ModuleType) or result == f'`{self.target.__name__}`'"
+      },
+      {
+       "text": "For a class or function, the result is the public module's name if one is given, otherwise the defining module's name, followed by a dot and the target's qualified name, all in backticks.",
+       "condition": "isinstance(self.target, ModuleType) or result == f'`{self.public_module.__name__ if self.public_module else self.target.__module__}.{self.target.__qualname__}`'"
+      }
+     ],
+     "raises": [
+      "AttributeError: when the target is not a module and has no __qualname__, such as a functools.partial object"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Section.parent",
+     "purpose": "Tells which AGENTS.md section this one is nested under, which by default is none, meaning it is top-level.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "This default implementation reports no parent; nested sections override it.",
+       "condition": "result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Section.title",
+     "purpose": "Turns a section's class name into its human-readable heading text in sentence case, keeping acronyms in capitals.",
+     "needs": [
+      {
+       "text": "The class name has at least one word left after removing a trailing 'Rules'.",
+       "condition": "bool(cls.__name__.removesuffix('Rules'))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the words of the class name without its 'Rules' suffix, joined by spaces, with the first word unchanged, all-capital words kept and other words lowercased.",
+       "condition": "result == ' '.join([word if index == 0 or word.isupper() else word.lower() for index, word in enumerate(ClassNameWords.split(cls.__name__.removesuffix('Rules')))])"
+      }
+     ],
+     "raises": [
+      "ValueError: when the class name yields no words once the 'Rules' suffix is removed"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Section.subsections",
+     "purpose": "Lists the sections nested directly under this section, in the order they were defined.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is every direct subclass of Section whose parent is this section, in definition order.",
+       "condition": "result == [section for owner in [cls] for section in Section.__subclasses__() if section.parent is owner]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Section.descendants",
+     "purpose": "Lists a section together with all sections nested below it at any depth, for walking a whole section tree.",
+     "needs": [
+      {
+       "text": "The parent links under this section do not form a cycle.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The section itself comes first in the result.",
+       "condition": "result[0] is cls"
+      },
+      {
+       "text": "Every other entry has its parent in the result, so the list holds only this section's subtree.",
+       "condition": "all(section.parent in found for found in [result] for section in found[1:])"
+      },
+      {
+       "text": "All direct subsections of this section are included.",
+       "condition": "all(map(result.__contains__, cls.subsections))"
+      }
+     ],
+     "raises": [
+      "RecursionError: when parent links form a cycle reachable from this section"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Section.depth",
+     "purpose": "Gives the nesting level of a section, which sets its Markdown heading level, with top-level sections at 1.",
+     "needs": [
+      {
+       "text": "The chain of parents ends at a top-level section without cycling.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is 1 exactly when the section has no parent.",
+       "condition": "(result == 1) == (cls.parent is None)"
+      },
+      {
+       "text": "A nested section's depth is one more than its parent's depth.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "RecursionError: when the chain of parents forms a cycle"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Section.heading",
+     "purpose": "Renders a section's Markdown heading line, with as many '#' marks as its nesting level followed by its title.",
+     "needs": [
+      {
+       "text": "The class name has at least one word left after removing a trailing 'Rules'.",
+       "condition": "bool(cls.__name__.removesuffix('Rules'))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is one '#' per level of depth, a space, then the section title.",
+       "condition": "result == '#' * cls.depth + ' ' + cls.title"
+      }
+     ],
+     "raises": [
+      "ValueError: when the class name yields no words for a title",
+      "RecursionError: when the chain of parents forms a cycle"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Section.source_path",
+     "purpose": "Gives the relative file path of the Python module that declares a section, using forward slashes on every platform.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the declaring module's dotted name with dots turned into directory separators and '.py' appended, so a package is named as a .py file rather than its __init__.py.",
+       "condition": "result == PurePosixPath(cls.__module__.replace('.', '/') + '.py')"
+      },
+      {
+       "text": "The path is relative, not absolute.",
+       "condition": "not result.is_absolute()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "CodeReference.path",
+      "purpose": "Gives the dotted import path of a referenced module, class or function, wrapped in backticks as inline Markdown code.",
+      "needs": [
+       {
+        "text": "A target that is not a module has a qualified name.",
+        "condition": "isinstance(self.target, ModuleType) or hasattr(self.target, '__qualname__')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "For a module target, the result is the module's full name in backticks, ignoring any public module.",
+        "condition": "not isinstance(self.target, ModuleType) or result == f'`{self.target.__name__}`'"
+       },
+       {
+        "text": "For a class or function, the result is the public module's name if one is given, otherwise the defining module's name, followed by a dot and the target's qualified name, all in backticks.",
+        "condition": "isinstance(self.target, ModuleType) or result == f'`{self.public_module.__name__ if self.public_module else self.target.__module__}.{self.target.__qualname__}`'"
+       }
+      ],
+      "raises": [
+       "AttributeError: when the target is not a module and has no __qualname__, such as a functools.partial object"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Section.parent",
+      "purpose": "Tells which AGENTS.md section this one is nested under, which by default is none, meaning it is top-level.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "This default implementation reports no parent; nested sections override it.",
+        "condition": "result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Section.title",
+      "purpose": "Turns a section's class name into its human-readable heading text in sentence case, keeping acronyms in capitals.",
+      "needs": [
+       {
+        "text": "The class name has at least one word left after removing a trailing 'Rules'.",
+        "condition": "bool(cls.__name__.removesuffix('Rules'))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the words of the class name without its 'Rules' suffix, joined by spaces, with the first word unchanged, all-capital words kept and other words lowercased.",
+        "condition": "result == ' '.join([word if index == 0 or word.isupper() else word.lower() for index, word in enumerate(ClassNameWords.split(cls.__name__.removesuffix('Rules')))])"
+       }
+      ],
+      "raises": [
+       "ValueError: when the class name yields no words once the 'Rules' suffix is removed"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Section.subsections",
+      "purpose": "Lists the sections nested directly under this section, in the order they were defined.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is every direct subclass of Section whose parent is this section, in definition order.",
+        "condition": "result == [section for owner in [cls] for section in Section.__subclasses__() if section.parent is owner]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Section.descendants",
+      "purpose": "Lists a section together with all sections nested below it at any depth, for walking a whole section tree.",
+      "needs": [
+       {
+        "text": "The parent links under this section do not form a cycle.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The section itself comes first in the result.",
+        "condition": "result[0] is cls"
+       },
+       {
+        "text": "Every other entry has its parent in the result, so the list holds only this section's subtree.",
+        "condition": "all(section.parent in found for found in [result] for section in found[1:])"
+       },
+       {
+        "text": "All direct subsections of this section are included.",
+        "condition": "all(map(result.__contains__, cls.subsections))"
+       }
+      ],
+      "raises": [
+       "RecursionError: when parent links form a cycle reachable from this section"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Section.depth",
+      "purpose": "Gives the nesting level of a section, which sets its Markdown heading level, with top-level sections at 1.",
+      "needs": [
+       {
+        "text": "The chain of parents ends at a top-level section without cycling.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is 1 exactly when the section has no parent.",
+        "condition": "(result == 1) == (cls.parent is None)"
+       },
+       {
+        "text": "A nested section's depth is one more than its parent's depth.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "RecursionError: when the chain of parents forms a cycle"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Section.heading",
+      "purpose": "Renders a section's Markdown heading line, with as many '#' marks as its nesting level followed by its title.",
+      "needs": [
+       {
+        "text": "The class name has at least one word left after removing a trailing 'Rules'.",
+        "condition": "bool(cls.__name__.removesuffix('Rules'))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is one '#' per level of depth, a space, then the section title.",
+        "condition": "result == '#' * cls.depth + ' ' + cls.title"
+       }
+      ],
+      "raises": [
+       "ValueError: when the class name yields no words for a title",
+       "RecursionError: when the chain of parents forms a cycle"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Section.source_path",
+      "purpose": "Gives the relative file path of the Python module that declares a section, using forward slashes on every platform.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the declaring module's dotted name with dots turned into directory separators and '.py' appended, so a package is named as a .py file rather than its __init__.py.",
+        "condition": "result == PurePosixPath(cls.__module__.replace('.', '/') + '.py')"
+       },
+       {
+        "text": "The path is relative, not absolute.",
+        "condition": "not result.is_absolute()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 25.5
+}

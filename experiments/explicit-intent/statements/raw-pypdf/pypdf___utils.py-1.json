@@ -1,0 +1,184 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 11582,
+  "duration_api_ms": 11530,
+  "total_cost_usd": 0.056369100000000005,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 9788,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1693,
+   "output_tokens_details": {
+    "thinking_tokens": 955
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9788,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1693,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 9788,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9788
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"logger_warning\",\"purpose\":\"Log a warning message through Python's logging system under a logger name you choose, for example to report a problem in a PDF that was worked around.\",\"needs\":[],\"outcomes\":[{\"text\":\"msg is sent at WARNING level to the logger named src; whether and where it appears depends on the logging configuration.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]},{\"function\":\"rename_kwargs\",\"purpose\":\"Support renamed, deprecated keyword arguments by moving values in a kwargs dictionary from old names to new names with a deprecation warning, or by rejecting the old names outright.\",\"needs\":[],\"outcomes\":[{\"text\":\"For each old name in aliases that was present in kwargs, its value is moved in place to the matching new name and a DeprecationWarning naming both is issued.\",\"condition\":\"\"},{\"text\":\"No old name from aliases remains as a key in kwargs, provided that name is not also a replacement name in aliases.\",\"condition\":\"all(old not in kwargs for old in aliases if old not in aliases.values())\"},{\"text\":\"When fail is true, a normal return means kwargs contains none of the old names in aliases.\",\"condition\":\"not fail or all(old not in kwargs for old in aliases)\"}],\"raises\":[\"DeprecationError: when fail is true and kwargs contains an old name from aliases\",\"TypeError: when fail is false and kwargs contains both an old name and its new name\",\"DeprecationWarning: when an old name is renamed and the warnings filter turns DeprecationWarning into an error\"],\"effects\":[\"changes an argument\",\"writes output\"]},{\"function\":\"classproperty.getter\",\"purpose\":\"Set or replace the function that computes the value of a class-level property (a property readable directly on the class).\",\"needs\":[],\"outcomes\":[{\"text\":\"method is stored as the property's getter function, replacing any previous one.\",\"condition\":\"self.fget is method\"},{\"text\":\"The same classproperty object is returned, not a copy, so it can be used as a decorator.\",\"condition\":\"result is self\"}],\"raises\":[],\"effects\":[\"changes its object\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "logger_warning",
+     "purpose": "Log a warning message through Python's logging system under a logger name you choose, for example to report a problem in a PDF that was worked around.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "msg is sent at WARNING level to the logger named src; whether and where it appears depends on the logging configuration.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "rename_kwargs",
+     "purpose": "Support renamed, deprecated keyword arguments by moving values in a kwargs dictionary from old names to new names with a deprecation warning, or by rejecting the old names outright.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "For each old name in aliases that was present in kwargs, its value is moved in place to the matching new name and a DeprecationWarning naming both is issued.",
+       "condition": ""
+      },
+      {
+       "text": "No old name from aliases remains as a key in kwargs, provided that name is not also a replacement name in aliases.",
+       "condition": "all(old not in kwargs for old in aliases if old not in aliases.values())"
+      },
+      {
+       "text": "When fail is true, a normal return means kwargs contains none of the old names in aliases.",
+       "condition": "not fail or all(old not in kwargs for old in aliases)"
+      }
+     ],
+     "raises": [
+      "DeprecationError: when fail is true and kwargs contains an old name from aliases",
+      "TypeError: when fail is false and kwargs contains both an old name and its new name",
+      "DeprecationWarning: when an old name is renamed and the warnings filter turns DeprecationWarning into an error"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "classproperty.getter",
+     "purpose": "Set or replace the function that computes the value of a class-level property (a property readable directly on the class).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "method is stored as the property's getter function, replacing any previous one.",
+       "condition": "self.fget is method"
+      },
+      {
+       "text": "The same classproperty object is returned, not a copy, so it can be used as a decorator.",
+       "condition": "result is self"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "logger_warning",
+      "purpose": "Log a warning message through Python's logging system under a logger name you choose, for example to report a problem in a PDF that was worked around.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "msg is sent at WARNING level to the logger named src; whether and where it appears depends on the logging configuration.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "rename_kwargs",
+      "purpose": "Support renamed, deprecated keyword arguments by moving values in a kwargs dictionary from old names to new names with a deprecation warning, or by rejecting the old names outright.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "For each old name in aliases that was present in kwargs, its value is moved in place to the matching new name and a DeprecationWarning naming both is issued.",
+        "condition": ""
+       },
+       {
+        "text": "No old name from aliases remains as a key in kwargs, provided that name is not also a replacement name in aliases.",
+        "condition": "all(old not in kwargs for old in aliases if old not in aliases.values())"
+       },
+       {
+        "text": "When fail is true, a normal return means kwargs contains none of the old names in aliases.",
+        "condition": "not fail or all(old not in kwargs for old in aliases)"
+       }
+      ],
+      "raises": [
+       "DeprecationError: when fail is true and kwargs contains an old name from aliases",
+       "TypeError: when fail is false and kwargs contains both an old name and its new name",
+       "DeprecationWarning: when an old name is renamed and the warnings filter turns DeprecationWarning into an error"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "classproperty.getter",
+      "purpose": "Set or replace the function that computes the value of a class-level property (a property readable directly on the class).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "method is stored as the property's getter function, replacing any previous one.",
+        "condition": "self.fget is method"
+       },
+       {
+        "text": "The same classproperty object is returned, not a copy, so it can be used as a decorator.",
+        "condition": "result is self"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 12.1
+}

@@ -1,0 +1,302 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 11041,
+  "duration_api_ms": 11002,
+  "total_cost_usd": 0.0323391,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3033,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1992,
+   "output_tokens_details": {
+    "thinking_tokens": 567
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3033,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1992,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3033,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3033
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"WorkflowRun.failed\",\"purpose\":\"Tells whether a GitHub Actions workflow run has finished without succeeding, as opposed to having succeeded or still running.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is true exactly when the run's outcome is neither success nor pending.\",\"condition\":\"result == (self.outcome not in {CheckOutcome.SUCCESS, CheckOutcome.PENDING})\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RunJob.from_json\",\"purpose\":\"Builds a record of one workflow run job, with its name and how it ended, from the job's JSON object as GitHub returns it.\",\"needs\":[{\"text\":\"The job data has a name.\",\"condition\":\"\\\"name\\\" in data\"},{\"text\":\"The job data has a conclusion entry.\",\"condition\":\"\\\"conclusion\\\" in data\"}],\"outcomes\":[{\"text\":\"The job's name is the one in the data.\",\"condition\":\"result.name == data[\\\"name\\\"]\"},{\"text\":\"The job's outcome is the check outcome that corresponds to the data's conclusion.\",\"condition\":\"result.outcome == CheckOutcome.from_conclusion(data[\\\"conclusion\\\"])\"}],\"raises\":[\"KeyError: when the data lacks \\\"name\\\" or \\\"conclusion\\\"\"],\"effects\":[]},{\"function\":\"RunJobPage.maximum_jobs_per_page\",\"purpose\":\"Gives the largest number of workflow run jobs that GitHub lists on one page of results.\",\"needs\":[],\"outcomes\":[{\"text\":\"The limit is 100 jobs.\",\"condition\":\"result == 100\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RunJobPage.path\",\"purpose\":\"Gives the GitHub REST API path for listing the jobs of one workflow run in a repository, asking for the largest page size.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the repository's path for that run, followed by /jobs and a per_page query set to the maximum jobs per page.\",\"condition\":\"result == f\\\"{repository.workflow_run_path(run)}/jobs?per_page={cls.maximum_jobs_per_page}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RunJobPage.from_json\",\"purpose\":\"Parses GitHub's JSON response listing a workflow run's jobs into a page of job records with their names and outcomes.\",\"needs\":[{\"text\":\"The response data has a list of jobs.\",\"condition\":\"\\\"jobs\\\" in data\"},{\"text\":\"Every listed job has a name and a conclusion entry.\",\"condition\":\"all(\\\"name\\\" in job and \\\"conclusion\\\" in job for job in data[\\\"jobs\\\"])\"}],\"outcomes\":[{\"text\":\"The page holds the jobs' names in the order the data lists them, one for each listed job.\",\"condition\":\"[job.name for job in result.jobs] == [job[\\\"name\\\"] for job in data[\\\"jobs\\\"]]\"},{\"text\":\"Each job's outcome corresponds to its conclusion in the data, in the same order.\",\"condition\":\"[job.outcome for job in result.jobs] == [CheckOutcome.from_conclusion(job[\\\"conclusion\\\"]) for job in data[\\\"jobs\\\"]]\"}],\"raises\":[\"KeyError: when the data lacks \\\"jobs\\\", or a listed job lacks \\\"name\\\" or \\\"conclusion\\\"\"],\"effects\":[]},{\"function\":\"WorkflowDispatch.method\",\"purpose\":\"Gives the HTTP method used to send a request that starts a GitHub Actions workflow run.\",\"needs\":[],\"outcomes\":[{\"text\":\"The method is POST.\",\"condition\":\"result == HttpMethod.POST\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WorkflowDispatch.path\",\"purpose\":\"Gives the GitHub REST API path to which a request is sent to trigger (dispatch) this workflow in its repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the repository's dispatch path for this request's workflow file.\",\"condition\":\"result == self.repository.workflow_dispatch_path(self.workflow_path)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "WorkflowRun.failed",
+     "purpose": "Tells whether a GitHub Actions workflow run has finished without succeeding, as opposed to having succeeded or still running.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is true exactly when the run's outcome is neither success nor pending.",
+       "condition": "result == (self.outcome not in {CheckOutcome.SUCCESS, CheckOutcome.PENDING})"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RunJob.from_json",
+     "purpose": "Builds a record of one workflow run job, with its name and how it ended, from the job's JSON object as GitHub returns it.",
+     "needs": [
+      {
+       "text": "The job data has a name.",
+       "condition": "\"name\" in data"
+      },
+      {
+       "text": "The job data has a conclusion entry.",
+       "condition": "\"conclusion\" in data"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The job's name is the one in the data.",
+       "condition": "result.name == data[\"name\"]"
+      },
+      {
+       "text": "The job's outcome is the check outcome that corresponds to the data's conclusion.",
+       "condition": "result.outcome == CheckOutcome.from_conclusion(data[\"conclusion\"])"
+      }
+     ],
+     "raises": [
+      "KeyError: when the data lacks \"name\" or \"conclusion\""
+     ],
+     "effects": []
+    },
+    {
+     "function": "RunJobPage.maximum_jobs_per_page",
+     "purpose": "Gives the largest number of workflow run jobs that GitHub lists on one page of results.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The limit is 100 jobs.",
+       "condition": "result == 100"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RunJobPage.path",
+     "purpose": "Gives the GitHub REST API path for listing the jobs of one workflow run in a repository, asking for the largest page size.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the repository's path for that run, followed by /jobs and a per_page query set to the maximum jobs per page.",
+       "condition": "result == f\"{repository.workflow_run_path(run)}/jobs?per_page={cls.maximum_jobs_per_page}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RunJobPage.from_json",
+     "purpose": "Parses GitHub's JSON response listing a workflow run's jobs into a page of job records with their names and outcomes.",
+     "needs": [
+      {
+       "text": "The response data has a list of jobs.",
+       "condition": "\"jobs\" in data"
+      },
+      {
+       "text": "Every listed job has a name and a conclusion entry.",
+       "condition": "all(\"name\" in job and \"conclusion\" in job for job in data[\"jobs\"])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The page holds the jobs' names in the order the data lists them, one for each listed job.",
+       "condition": "[job.name for job in result.jobs] == [job[\"name\"] for job in data[\"jobs\"]]"
+      },
+      {
+       "text": "Each job's outcome corresponds to its conclusion in the data, in the same order.",
+       "condition": "[job.outcome for job in result.jobs] == [CheckOutcome.from_conclusion(job[\"conclusion\"]) for job in data[\"jobs\"]]"
+      }
+     ],
+     "raises": [
+      "KeyError: when the data lacks \"jobs\", or a listed job lacks \"name\" or \"conclusion\""
+     ],
+     "effects": []
+    },
+    {
+     "function": "WorkflowDispatch.method",
+     "purpose": "Gives the HTTP method used to send a request that starts a GitHub Actions workflow run.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The method is POST.",
+       "condition": "result == HttpMethod.POST"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WorkflowDispatch.path",
+     "purpose": "Gives the GitHub REST API path to which a request is sent to trigger (dispatch) this workflow in its repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the repository's dispatch path for this request's workflow file.",
+       "condition": "result == self.repository.workflow_dispatch_path(self.workflow_path)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "WorkflowRun.failed",
+      "purpose": "Tells whether a GitHub Actions workflow run has finished without succeeding, as opposed to having succeeded or still running.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is true exactly when the run's outcome is neither success nor pending.",
+        "condition": "result == (self.outcome not in {CheckOutcome.SUCCESS, CheckOutcome.PENDING})"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RunJob.from_json",
+      "purpose": "Builds a record of one workflow run job, with its name and how it ended, from the job's JSON object as GitHub returns it.",
+      "needs": [
+       {
+        "text": "The job data has a name.",
+        "condition": "\"name\" in data"
+       },
+       {
+        "text": "The job data has a conclusion entry.",
+        "condition": "\"conclusion\" in data"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The job's name is the one in the data.",
+        "condition": "result.name == data[\"name\"]"
+       },
+       {
+        "text": "The job's outcome is the check outcome that corresponds to the data's conclusion.",
+        "condition": "result.outcome == CheckOutcome.from_conclusion(data[\"conclusion\"])"
+       }
+      ],
+      "raises": [
+       "KeyError: when the data lacks \"name\" or \"conclusion\""
+      ],
+      "effects": []
+     },
+     {
+      "function": "RunJobPage.maximum_jobs_per_page",
+      "purpose": "Gives the largest number of workflow run jobs that GitHub lists on one page of results.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The limit is 100 jobs.",
+        "condition": "result == 100"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RunJobPage.path",
+      "purpose": "Gives the GitHub REST API path for listing the jobs of one workflow run in a repository, asking for the largest page size.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the repository's path for that run, followed by /jobs and a per_page query set to the maximum jobs per page.",
+        "condition": "result == f\"{repository.workflow_run_path(run)}/jobs?per_page={cls.maximum_jobs_per_page}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RunJobPage.from_json",
+      "purpose": "Parses GitHub's JSON response listing a workflow run's jobs into a page of job records with their names and outcomes.",
+      "needs": [
+       {
+        "text": "The response data has a list of jobs.",
+        "condition": "\"jobs\" in data"
+       },
+       {
+        "text": "Every listed job has a name and a conclusion entry.",
+        "condition": "all(\"name\" in job and \"conclusion\" in job for job in data[\"jobs\"])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The page holds the jobs' names in the order the data lists them, one for each listed job.",
+        "condition": "[job.name for job in result.jobs] == [job[\"name\"] for job in data[\"jobs\"]]"
+       },
+       {
+        "text": "Each job's outcome corresponds to its conclusion in the data, in the same order.",
+        "condition": "[job.outcome for job in result.jobs] == [CheckOutcome.from_conclusion(job[\"conclusion\"]) for job in data[\"jobs\"]]"
+       }
+      ],
+      "raises": [
+       "KeyError: when the data lacks \"jobs\", or a listed job lacks \"name\" or \"conclusion\""
+      ],
+      "effects": []
+     },
+     {
+      "function": "WorkflowDispatch.method",
+      "purpose": "Gives the HTTP method used to send a request that starts a GitHub Actions workflow run.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The method is POST.",
+        "condition": "result == HttpMethod.POST"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WorkflowDispatch.path",
+      "purpose": "Gives the GitHub REST API path to which a request is sent to trigger (dispatch) this workflow in its repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the repository's dispatch path for this request's workflow file.",
+        "condition": "result == self.repository.workflow_dispatch_path(self.workflow_path)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 11.5
+}

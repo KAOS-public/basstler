@@ -1,0 +1,588 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 21060,
+  "duration_api_ms": 21013,
+  "total_cost_usd": 0.0693471,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7335,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3972,
+   "output_tokens_details": {
+    "thinking_tokens": 823
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7335,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3972,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7335,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7335
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"GitHubCredentialUnavailableError.exit_code\",\"purpose\":\"Gives the exit status a command ends with when no GitHub token is available to authenticate with.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the stack's credential-unavailable exit code.\",\"condition\":\"result == StackExitCode.CREDENTIAL_UNAVAILABLE\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubCallFailed.exit_code\",\"purpose\":\"Gives the exit status a command ends with when a GitHub API call did not succeed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the stack's GitHub-request-failed exit code.\",\"condition\":\"result == StackExitCode.GITHUB_REQUEST_FAILED\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubCallFailed.call\",\"purpose\":\"Gives the request line (HTTP method and API path) of a failed GitHub call, for use in messages.\",\"needs\":[],\"outcomes\":[{\"text\":\"The request line is the method, one space, then the path without the host.\",\"condition\":\"result == f'{self.method} {self.path}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubRequestFailed.for_status\",\"purpose\":\"Builds the right error object for a GitHub API refusal from its HTTP status, telling apart rejected tokens, moved repositories and other failures.\",\"needs\":[],\"outcomes\":[{\"text\":\"A 401 gives a rejected-credential error, any 3xx status gives a repository-moved error, and any other status gives an instance of the class it was called on.\",\"condition\":\"type(result) is (GitHubCredentialRejected if status == HTTPStatus.UNAUTHORIZED else GitHubRepositoryMoved if status in REDIRECTION_STATUSES else cls)\"},{\"text\":\"The error carries the given status, detail, method, path and credential origin, and is returned rather than raised.\",\"condition\":\"(result.status, result.detail, result.method, result.path, result.credential_origin) == (status, detail, method, path, credential_origin)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubRequestFailed.error_message\",\"purpose\":\"Describes a refused GitHub API call, saying which request failed, with what status, using which credential and why.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message gives the request line, the status, the description of the credential used and then the API's detail.\",\"condition\":\"result == f'{self.method} {self.path} failed with {self.status} using {self.credential_origin.describe_credential()}: {self.detail}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubCredentialRejected.error_message\",\"purpose\":\"Describes a GitHub call that failed because the token is invalid or expired, naming where the token came from.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says GitHub rejects the described credential as invalid or expired, followed by the request line and status, and leaves out the API's detail.\",\"condition\":\"result == f'GitHub rejects {self.credential_origin.describe_credential()} as invalid or expired: {self.method} {self.path} failed with {self.status}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubCredentialRejected.suggest_correction\",\"purpose\":\"Tells the user how to renew a GitHub token that was rejected, according to where the token came from.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is the renewal suggestion of the credential's origin.\",\"condition\":\"result == self.credential_origin.suggest_renewal()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubRepositoryMoved.error_message\",\"purpose\":\"Describes a GitHub call that was redirected because the repository it names was renamed or transferred.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says the request line names a moved repository and gives the status and detail GitHub answered with.\",\"condition\":\"result == f'{self.method} {self.path} names a repository that moved: GitHub answered {self.status} with {self.detail}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubRepositoryMoved.suggest_correction\",\"purpose\":\"Tells the user how to fix references to a GitHub repository that was renamed or transferred.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to look up the new owner and name and point the git remote, configuration or plan at it.\",\"condition\":\"'new owner and name' in result and 'git remote' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubUnreachableError.error_message\",\"purpose\":\"Describes a GitHub API call that got no answer, for example because the network is down.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says the request line got no answer from GitHub and gives the reason that stopped it.\",\"condition\":\"result == f'{self.method} {self.path} got no answer from GitHub: {self.reason}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubUnreachableError.suggest_correction\",\"purpose\":\"Tells the user what to do when GitHub could not be reached.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to check the network connection to GitHub and run the command again.\",\"condition\":\"'network connection' in result and 'again' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GraphQLErrorsReturned.error_message\",\"purpose\":\"Combines all the errors GitHub returned for a GraphQL request into one message.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message lists every reported error in order, separated by semicolons, after a fixed prefix.\",\"condition\":\"result == 'GitHub answered with errors: ' + '; '.join(self.messages)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GraphQLErrorsReturned.suggest_correction\",\"purpose\":\"Tells the user how to troubleshoot a GraphQL request that GitHub answered with errors.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to check that the named thing exists and that the gh account has access, using gh auth status.\",\"condition\":\"'exists' in result and 'gh auth status' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BasstlerSourceUnknown.error_message\",\"purpose\":\"Explains that an installed package's metadata does not say where its source repository is.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the distribution and lists its declared project URLs, or says 'none' if it declares none.\",\"condition\":\"result == f\\\"the {self.distribution} package's metadata names no Source among its project URLs ({', '.join(self.project_urls) or 'none'})\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BasstlerSourceUnknown.suggest_correction\",\"purpose\":\"Tells the user how to fix a package whose metadata lacks its source repository URL.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to reinstall the named distribution from its published release or repository.\",\"condition\":\"result.startswith(f'Reinstall {self.distribution} from its published release or repository')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryUnknown.error_message\",\"purpose\":\"Explains that the repository of a branch or pull request named in a payload could not be determined.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message quotes the branch or pull request text as the payload writes it.\",\"condition\":\"result == f'no repository is known for {self.owned_text!r}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryUnknown.suggest_correction\",\"purpose\":\"Tells a developer how to parse a payload so that its branches and pull requests get a repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to parse the payload through the read that served it, and notes that a pull request from a deleted head fork cannot be read.\",\"condition\":\"'through the read that was served it' in result and 'head fork was deleted' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BudgetViolation.error_message\",\"purpose\":\"Gives a message saying which workflow file breaks the GitHub Actions budget and how.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message is the workflow file name, a colon and space, then the violation's description of the problem.\",\"condition\":\"result == f'{self.workflow}: {self.problem()}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BudgetViolation.problem\",\"purpose\":\"Describes what is wrong with a workflow that breaks the Actions budget; each kind of violation supplies its own wording.\",\"needs\":[],\"outcomes\":[{\"text\":\"The base method is abstract and only declares the interface, so concrete subclasses return the description of their violation.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ScheduledWorkflow.problem\",\"purpose\":\"Describes the budget violation of a GitHub Actions workflow that runs on a schedule (cron).\",\"needs\":[],\"outcomes\":[{\"text\":\"The description says the workflow runs on a schedule, without naming the workflow file.\",\"condition\":\"result == 'runs on a schedule'\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "GitHubCredentialUnavailableError.exit_code",
+     "purpose": "Gives the exit status a command ends with when no GitHub token is available to authenticate with.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the stack's credential-unavailable exit code.",
+       "condition": "result == StackExitCode.CREDENTIAL_UNAVAILABLE"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubCallFailed.exit_code",
+     "purpose": "Gives the exit status a command ends with when a GitHub API call did not succeed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the stack's GitHub-request-failed exit code.",
+       "condition": "result == StackExitCode.GITHUB_REQUEST_FAILED"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubCallFailed.call",
+     "purpose": "Gives the request line (HTTP method and API path) of a failed GitHub call, for use in messages.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The request line is the method, one space, then the path without the host.",
+       "condition": "result == f'{self.method} {self.path}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubRequestFailed.for_status",
+     "purpose": "Builds the right error object for a GitHub API refusal from its HTTP status, telling apart rejected tokens, moved repositories and other failures.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A 401 gives a rejected-credential error, any 3xx status gives a repository-moved error, and any other status gives an instance of the class it was called on.",
+       "condition": "type(result) is (GitHubCredentialRejected if status == HTTPStatus.UNAUTHORIZED else GitHubRepositoryMoved if status in REDIRECTION_STATUSES else cls)"
+      },
+      {
+       "text": "The error carries the given status, detail, method, path and credential origin, and is returned rather than raised.",
+       "condition": "(result.status, result.detail, result.method, result.path, result.credential_origin) == (status, detail, method, path, credential_origin)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubRequestFailed.error_message",
+     "purpose": "Describes a refused GitHub API call, saying which request failed, with what status, using which credential and why.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message gives the request line, the status, the description of the credential used and then the API's detail.",
+       "condition": "result == f'{self.method} {self.path} failed with {self.status} using {self.credential_origin.describe_credential()}: {self.detail}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubCredentialRejected.error_message",
+     "purpose": "Describes a GitHub call that failed because the token is invalid or expired, naming where the token came from.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says GitHub rejects the described credential as invalid or expired, followed by the request line and status, and leaves out the API's detail.",
+       "condition": "result == f'GitHub rejects {self.credential_origin.describe_credential()} as invalid or expired: {self.method} {self.path} failed with {self.status}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubCredentialRejected.suggest_correction",
+     "purpose": "Tells the user how to renew a GitHub token that was rejected, according to where the token came from.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is the renewal suggestion of the credential's origin.",
+       "condition": "result == self.credential_origin.suggest_renewal()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubRepositoryMoved.error_message",
+     "purpose": "Describes a GitHub call that was redirected because the repository it names was renamed or transferred.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says the request line names a moved repository and gives the status and detail GitHub answered with.",
+       "condition": "result == f'{self.method} {self.path} names a repository that moved: GitHub answered {self.status} with {self.detail}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubRepositoryMoved.suggest_correction",
+     "purpose": "Tells the user how to fix references to a GitHub repository that was renamed or transferred.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to look up the new owner and name and point the git remote, configuration or plan at it.",
+       "condition": "'new owner and name' in result and 'git remote' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubUnreachableError.error_message",
+     "purpose": "Describes a GitHub API call that got no answer, for example because the network is down.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says the request line got no answer from GitHub and gives the reason that stopped it.",
+       "condition": "result == f'{self.method} {self.path} got no answer from GitHub: {self.reason}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubUnreachableError.suggest_correction",
+     "purpose": "Tells the user what to do when GitHub could not be reached.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to check the network connection to GitHub and run the command again.",
+       "condition": "'network connection' in result and 'again' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GraphQLErrorsReturned.error_message",
+     "purpose": "Combines all the errors GitHub returned for a GraphQL request into one message.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message lists every reported error in order, separated by semicolons, after a fixed prefix.",
+       "condition": "result == 'GitHub answered with errors: ' + '; '.join(self.messages)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GraphQLErrorsReturned.suggest_correction",
+     "purpose": "Tells the user how to troubleshoot a GraphQL request that GitHub answered with errors.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to check that the named thing exists and that the gh account has access, using gh auth status.",
+       "condition": "'exists' in result and 'gh auth status' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BasstlerSourceUnknown.error_message",
+     "purpose": "Explains that an installed package's metadata does not say where its source repository is.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the distribution and lists its declared project URLs, or says 'none' if it declares none.",
+       "condition": "result == f\"the {self.distribution} package's metadata names no Source among its project URLs ({', '.join(self.project_urls) or 'none'})\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BasstlerSourceUnknown.suggest_correction",
+     "purpose": "Tells the user how to fix a package whose metadata lacks its source repository URL.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to reinstall the named distribution from its published release or repository.",
+       "condition": "result.startswith(f'Reinstall {self.distribution} from its published release or repository')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryUnknown.error_message",
+     "purpose": "Explains that the repository of a branch or pull request named in a payload could not be determined.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message quotes the branch or pull request text as the payload writes it.",
+       "condition": "result == f'no repository is known for {self.owned_text!r}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryUnknown.suggest_correction",
+     "purpose": "Tells a developer how to parse a payload so that its branches and pull requests get a repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to parse the payload through the read that served it, and notes that a pull request from a deleted head fork cannot be read.",
+       "condition": "'through the read that was served it' in result and 'head fork was deleted' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BudgetViolation.error_message",
+     "purpose": "Gives a message saying which workflow file breaks the GitHub Actions budget and how.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message is the workflow file name, a colon and space, then the violation's description of the problem.",
+       "condition": "result == f'{self.workflow}: {self.problem()}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BudgetViolation.problem",
+     "purpose": "Describes what is wrong with a workflow that breaks the Actions budget; each kind of violation supplies its own wording.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The base method is abstract and only declares the interface, so concrete subclasses return the description of their violation.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ScheduledWorkflow.problem",
+     "purpose": "Describes the budget violation of a GitHub Actions workflow that runs on a schedule (cron).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The description says the workflow runs on a schedule, without naming the workflow file.",
+       "condition": "result == 'runs on a schedule'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "GitHubCredentialUnavailableError.exit_code",
+      "purpose": "Gives the exit status a command ends with when no GitHub token is available to authenticate with.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the stack's credential-unavailable exit code.",
+        "condition": "result == StackExitCode.CREDENTIAL_UNAVAILABLE"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubCallFailed.exit_code",
+      "purpose": "Gives the exit status a command ends with when a GitHub API call did not succeed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the stack's GitHub-request-failed exit code.",
+        "condition": "result == StackExitCode.GITHUB_REQUEST_FAILED"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubCallFailed.call",
+      "purpose": "Gives the request line (HTTP method and API path) of a failed GitHub call, for use in messages.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The request line is the method, one space, then the path without the host.",
+        "condition": "result == f'{self.method} {self.path}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubRequestFailed.for_status",
+      "purpose": "Builds the right error object for a GitHub API refusal from its HTTP status, telling apart rejected tokens, moved repositories and other failures.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A 401 gives a rejected-credential error, any 3xx status gives a repository-moved error, and any other status gives an instance of the class it was called on.",
+        "condition": "type(result) is (GitHubCredentialRejected if status == HTTPStatus.UNAUTHORIZED else GitHubRepositoryMoved if status in REDIRECTION_STATUSES else cls)"
+       },
+       {
+        "text": "The error carries the given status, detail, method, path and credential origin, and is returned rather than raised.",
+        "condition": "(result.status, result.detail, result.method, result.path, result.credential_origin) == (status, detail, method, path, credential_origin)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubRequestFailed.error_message",
+      "purpose": "Describes a refused GitHub API call, saying which request failed, with what status, using which credential and why.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message gives the request line, the status, the description of the credential used and then the API's detail.",
+        "condition": "result == f'{self.method} {self.path} failed with {self.status} using {self.credential_origin.describe_credential()}: {self.detail}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubCredentialRejected.error_message",
+      "purpose": "Describes a GitHub call that failed because the token is invalid or expired, naming where the token came from.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says GitHub rejects the described credential as invalid or expired, followed by the request line and status, and leaves out the API's detail.",
+        "condition": "result == f'GitHub rejects {self.credential_origin.describe_credential()} as invalid or expired: {self.method} {self.path} failed with {self.status}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubCredentialRejected.suggest_correction",
+      "purpose": "Tells the user how to renew a GitHub token that was rejected, according to where the token came from.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is the renewal suggestion of the credential's origin.",
+        "condition": "result == self.credential_origin.suggest_renewal()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubRepositoryMoved.error_message",
+      "purpose": "Describes a GitHub call that was redirected because the repository it names was renamed or transferred.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says the request line names a moved repository and gives the status and detail GitHub answered with.",
+        "condition": "result == f'{self.method} {self.path} names a repository that moved: GitHub answered {self.status} with {self.detail}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubRepositoryMoved.suggest_correction",
+      "purpose": "Tells the user how to fix references to a GitHub repository that was renamed or transferred.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to look up the new owner and name and point the git remote, configuration or plan at it.",
+        "condition": "'new owner and name' in result and 'git remote' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubUnreachableError.error_message",
+      "purpose": "Describes a GitHub API call that got no answer, for example because the network is down.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says the request line got no answer from GitHub and gives the reason that stopped it.",
+        "condition": "result == f'{self.method} {self.path} got no answer from GitHub: {self.reason}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubUnreachableError.suggest_correction",
+      "purpose": "Tells the user what to do when GitHub could not be reached.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to check the network connection to GitHub and run the command again.",
+        "condition": "'network connection' in result and 'again' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GraphQLErrorsReturned.error_message",
+      "purpose": "Combines all the errors GitHub returned for a GraphQL request into one message.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message lists every reported error in order, separated by semicolons, after a fixed prefix.",
+        "condition": "result == 'GitHub answered with errors: ' + '; '.join(self.messages)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GraphQLErrorsReturned.suggest_correction",
+      "purpose": "Tells the user how to troubleshoot a GraphQL request that GitHub answered with errors.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to check that the named thing exists and that the gh account has access, using gh auth status.",
+        "condition": "'exists' in result and 'gh auth status' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BasstlerSourceUnknown.error_message",
+      "purpose": "Explains that an installed package's metadata does not say where its source repository is.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the distribution and lists its declared project URLs, or says 'none' if it declares none.",
+        "condition": "result == f\"the {self.distribution} package's metadata names no Source among its project URLs ({', '.join(self.project_urls) or 'none'})\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BasstlerSourceUnknown.suggest_correction",
+      "purpose": "Tells the user how to fix a package whose metadata lacks its source repository URL.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to reinstall the named distribution from its published release or repository.",
+        "condition": "result.startswith(f'Reinstall {self.distribution} from its published release or repository')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryUnknown.error_message",
+      "purpose": "Explains that the repository of a branch or pull request named in a payload could not be determined.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message quotes the branch or pull request text as the payload writes it.",
+        "condition": "result == f'no repository is known for {self.owned_text!r}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryUnknown.suggest_correction",
+      "purpose": "Tells a developer how to parse a payload so that its branches and pull requests get a repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to parse the payload through the read that served it, and notes that a pull request from a deleted head fork cannot be read.",
+        "condition": "'through the read that was served it' in result and 'head fork was deleted' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BudgetViolation.error_message",
+      "purpose": "Gives a message saying which workflow file breaks the GitHub Actions budget and how.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message is the workflow file name, a colon and space, then the violation's description of the problem.",
+        "condition": "result == f'{self.workflow}: {self.problem()}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BudgetViolation.problem",
+      "purpose": "Describes what is wrong with a workflow that breaks the Actions budget; each kind of violation supplies its own wording.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The base method is abstract and only declares the interface, so concrete subclasses return the description of their violation.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ScheduledWorkflow.problem",
+      "purpose": "Describes the budget violation of a GitHub Actions workflow that runs on a schedule (cron).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The description says the workflow runs on a schedule, without naming the workflow file.",
+        "condition": "result == 'runs on a schedule'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 21.6
+}

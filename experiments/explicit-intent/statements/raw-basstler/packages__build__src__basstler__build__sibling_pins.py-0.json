@@ -1,0 +1,226 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 17436,
+  "duration_api_ms": 17348,
+  "total_cost_usd": 0.0394431,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2709,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2832,
+   "output_tokens_details": {
+    "thinking_tokens": 1412
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2709,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2832,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2709,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2709
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SiblingPinsHook.update\",\"purpose\":\"Sets a package's build metadata dependencies from the hatch hook's configuration, pinning every requirement on a sibling distribution of the same family to the exact version being built.\",\"needs\":[{\"text\":\"The metadata already holds a valid version under \\\"version\\\".\",\"condition\":\"\\\"version\\\" in metadata and Version(metadata[\\\"version\\\"]) is not None\"},{\"text\":\"The hook's configuration names the distribution family under \\\"family\\\".\",\"condition\":\"\\\"family\\\" in self.config\"},{\"text\":\"No configured requirement on a family distribution uses a direct URL, since adding a version pin to one does not give a valid requirement string.\",\"condition\":\"all(r.url is None for r in map(Requirement, self.config.get(\\\"dependencies\\\", [])) if DistributionFamily(self.config[\\\"family\\\"]).includes_distribution(r.name))\"}],\"outcomes\":[{\"text\":\"The metadata's dependencies are replaced by one entry for each configured requirement, with the same names in the same order, and are empty if none are configured.\",\"condition\":\"[Requirement(d).name for d in metadata[\\\"dependencies\\\"]] == [Requirement(s).name for s in self.config.get(\\\"dependencies\\\", [])]\"},{\"text\":\"Every dependency on a distribution of the family is pinned with == to the version being built.\",\"condition\":\"all(str(r.specifier) == f\\\"=={Version(metadata['version'])}\\\" for r in map(Requirement, metadata[\\\"dependencies\\\"]) if DistributionFamily(self.config[\\\"family\\\"]).includes_distribution(r.name))\"},{\"text\":\"Requirements on distributions outside the family keep their configured constraints, written in normalized form.\",\"condition\":\"all(d == str(Requirement(s)) for s, d in zip(self.config.get(\\\"dependencies\\\", []), metadata[\\\"dependencies\\\"]) if not DistributionFamily(self.config[\\\"family\\\"]).includes_distribution(Requirement(s).name))\"}],\"raises\":[\"KeyError: when the metadata has no \\\"version\\\" or the hook configuration has no \\\"family\\\"\",\"InvalidVersion: when the metadata's version is not a valid version\",\"InvalidRequirement: when a configured dependency is not a valid requirement string\"],\"effects\":[\"changes an argument\"]},{\"function\":\"SiblingPinsHook.pinned\",\"purpose\":\"Returns a requirement pinned to exactly the given version if it is on a sibling distribution of the family, and otherwise returns it untouched.\",\"needs\":[{\"text\":\"A requirement on a family distribution has no direct URL, since adding a version pin to one does not give a valid requirement.\",\"condition\":\"requirement.url is None or not family.includes_distribution(requirement.name)\"}],\"outcomes\":[{\"text\":\"A requirement on a distribution outside the family is returned as the very same object.\",\"condition\":\"family.includes_distribution(requirement.name) or result is requirement\"},{\"text\":\"A requirement on a family distribution comes back as a new object whose only version constraint is == the given version, leaving the original object separate.\",\"condition\":\"not family.includes_distribution(requirement.name) or (result is not requirement and str(result.specifier) == f\\\"=={version}\\\")\"},{\"text\":\"The name, extras and environment marker are the same as in the given requirement.\",\"condition\":\"result.name == requirement.name and result.extras == requirement.extras and str(result.marker) == str(requirement.marker)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"hatch_register_metadata_hook\",\"purpose\":\"Gives hatch the metadata hook class that pins sibling dependencies, so that it can be registered as a plugin under the name basstler-sibling-pins.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the SiblingPinsHook class itself, not an instance of it.\",\"condition\":\"result is SiblingPinsHook\"},{\"text\":\"The returned hook is configured in pyproject.toml under the name basstler-sibling-pins.\",\"condition\":\"result.PLUGIN_NAME == \\\"basstler-sibling-pins\\\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SiblingPinsHook.update",
+     "purpose": "Sets a package's build metadata dependencies from the hatch hook's configuration, pinning every requirement on a sibling distribution of the same family to the exact version being built.",
+     "needs": [
+      {
+       "text": "The metadata already holds a valid version under \"version\".",
+       "condition": "\"version\" in metadata and Version(metadata[\"version\"]) is not None"
+      },
+      {
+       "text": "The hook's configuration names the distribution family under \"family\".",
+       "condition": "\"family\" in self.config"
+      },
+      {
+       "text": "No configured requirement on a family distribution uses a direct URL, since adding a version pin to one does not give a valid requirement string.",
+       "condition": "all(r.url is None for r in map(Requirement, self.config.get(\"dependencies\", [])) if DistributionFamily(self.config[\"family\"]).includes_distribution(r.name))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The metadata's dependencies are replaced by one entry for each configured requirement, with the same names in the same order, and are empty if none are configured.",
+       "condition": "[Requirement(d).name for d in metadata[\"dependencies\"]] == [Requirement(s).name for s in self.config.get(\"dependencies\", [])]"
+      },
+      {
+       "text": "Every dependency on a distribution of the family is pinned with == to the version being built.",
+       "condition": "all(str(r.specifier) == f\"=={Version(metadata['version'])}\" for r in map(Requirement, metadata[\"dependencies\"]) if DistributionFamily(self.config[\"family\"]).includes_distribution(r.name))"
+      },
+      {
+       "text": "Requirements on distributions outside the family keep their configured constraints, written in normalized form.",
+       "condition": "all(d == str(Requirement(s)) for s, d in zip(self.config.get(\"dependencies\", []), metadata[\"dependencies\"]) if not DistributionFamily(self.config[\"family\"]).includes_distribution(Requirement(s).name))"
+      }
+     ],
+     "raises": [
+      "KeyError: when the metadata has no \"version\" or the hook configuration has no \"family\"",
+      "InvalidVersion: when the metadata's version is not a valid version",
+      "InvalidRequirement: when a configured dependency is not a valid requirement string"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "SiblingPinsHook.pinned",
+     "purpose": "Returns a requirement pinned to exactly the given version if it is on a sibling distribution of the family, and otherwise returns it untouched.",
+     "needs": [
+      {
+       "text": "A requirement on a family distribution has no direct URL, since adding a version pin to one does not give a valid requirement.",
+       "condition": "requirement.url is None or not family.includes_distribution(requirement.name)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A requirement on a distribution outside the family is returned as the very same object.",
+       "condition": "family.includes_distribution(requirement.name) or result is requirement"
+      },
+      {
+       "text": "A requirement on a family distribution comes back as a new object whose only version constraint is == the given version, leaving the original object separate.",
+       "condition": "not family.includes_distribution(requirement.name) or (result is not requirement and str(result.specifier) == f\"=={version}\")"
+      },
+      {
+       "text": "The name, extras and environment marker are the same as in the given requirement.",
+       "condition": "result.name == requirement.name and result.extras == requirement.extras and str(result.marker) == str(requirement.marker)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "hatch_register_metadata_hook",
+     "purpose": "Gives hatch the metadata hook class that pins sibling dependencies, so that it can be registered as a plugin under the name basstler-sibling-pins.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the SiblingPinsHook class itself, not an instance of it.",
+       "condition": "result is SiblingPinsHook"
+      },
+      {
+       "text": "The returned hook is configured in pyproject.toml under the name basstler-sibling-pins.",
+       "condition": "result.PLUGIN_NAME == \"basstler-sibling-pins\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SiblingPinsHook.update",
+      "purpose": "Sets a package's build metadata dependencies from the hatch hook's configuration, pinning every requirement on a sibling distribution of the same family to the exact version being built.",
+      "needs": [
+       {
+        "text": "The metadata already holds a valid version under \"version\".",
+        "condition": "\"version\" in metadata and Version(metadata[\"version\"]) is not None"
+       },
+       {
+        "text": "The hook's configuration names the distribution family under \"family\".",
+        "condition": "\"family\" in self.config"
+       },
+       {
+        "text": "No configured requirement on a family distribution uses a direct URL, since adding a version pin to one does not give a valid requirement string.",
+        "condition": "all(r.url is None for r in map(Requirement, self.config.get(\"dependencies\", [])) if DistributionFamily(self.config[\"family\"]).includes_distribution(r.name))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The metadata's dependencies are replaced by one entry for each configured requirement, with the same names in the same order, and are empty if none are configured.",
+        "condition": "[Requirement(d).name for d in metadata[\"dependencies\"]] == [Requirement(s).name for s in self.config.get(\"dependencies\", [])]"
+       },
+       {
+        "text": "Every dependency on a distribution of the family is pinned with == to the version being built.",
+        "condition": "all(str(r.specifier) == f\"=={Version(metadata['version'])}\" for r in map(Requirement, metadata[\"dependencies\"]) if DistributionFamily(self.config[\"family\"]).includes_distribution(r.name))"
+       },
+       {
+        "text": "Requirements on distributions outside the family keep their configured constraints, written in normalized form.",
+        "condition": "all(d == str(Requirement(s)) for s, d in zip(self.config.get(\"dependencies\", []), metadata[\"dependencies\"]) if not DistributionFamily(self.config[\"family\"]).includes_distribution(Requirement(s).name))"
+       }
+      ],
+      "raises": [
+       "KeyError: when the metadata has no \"version\" or the hook configuration has no \"family\"",
+       "InvalidVersion: when the metadata's version is not a valid version",
+       "InvalidRequirement: when a configured dependency is not a valid requirement string"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "SiblingPinsHook.pinned",
+      "purpose": "Returns a requirement pinned to exactly the given version if it is on a sibling distribution of the family, and otherwise returns it untouched.",
+      "needs": [
+       {
+        "text": "A requirement on a family distribution has no direct URL, since adding a version pin to one does not give a valid requirement.",
+        "condition": "requirement.url is None or not family.includes_distribution(requirement.name)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A requirement on a distribution outside the family is returned as the very same object.",
+        "condition": "family.includes_distribution(requirement.name) or result is requirement"
+       },
+       {
+        "text": "A requirement on a family distribution comes back as a new object whose only version constraint is == the given version, leaving the original object separate.",
+        "condition": "not family.includes_distribution(requirement.name) or (result is not requirement and str(result.specifier) == f\"=={version}\")"
+       },
+       {
+        "text": "The name, extras and environment marker are the same as in the given requirement.",
+        "condition": "result.name == requirement.name and result.extras == requirement.extras and str(result.marker) == str(requirement.marker)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "hatch_register_metadata_hook",
+      "purpose": "Gives hatch the metadata hook class that pins sibling dependencies, so that it can be registered as a plugin under the name basstler-sibling-pins.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the SiblingPinsHook class itself, not an instance of it.",
+        "condition": "result is SiblingPinsHook"
+       },
+       {
+        "text": "The returned hook is configured in pyproject.toml under the name basstler-sibling-pins.",
+        "condition": "result.PLUGIN_NAME == \"basstler-sibling-pins\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 18.5
+}

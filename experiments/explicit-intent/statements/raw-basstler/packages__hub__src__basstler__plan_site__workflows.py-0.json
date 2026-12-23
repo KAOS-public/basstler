@@ -1,0 +1,828 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 44152,
+  "duration_api_ms": 44099,
+  "total_cost_usd": 0.1099871,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7445,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7992,
+   "output_tokens_details": {
+    "thinking_tokens": 3096
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7445,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7992,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7445,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7445
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PlanSiteSecret.private_repository_correction\",\"purpose\":\"Gives the advice text telling a user how to let the plan site build read a private repository by storing a read-only token.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says to store a read-only token under the read token's secret name on the site repository.\",\"condition\":\"f\\\"store a read-only token as {cls.READ_TOKEN} on the site repository\\\" in result\"},{\"text\":\"The advice says to re-run plan_site.publication (/setup-personal-notes) so the site workflow passes the token to the build.\",\"condition\":\"\\\"re-run plan_site.publication (/setup-personal-notes)\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanSiteSecret.read_value\",\"purpose\":\"Asks the user to type a plan site token or secret at a hidden terminal prompt and returns what they entered.\",\"needs\":[{\"text\":\"Standard input is an interactive terminal.\",\"condition\":\"sys.stdin.isatty()\"}],\"outcomes\":[{\"text\":\"The returned secret is what was typed, non-empty and with surrounding whitespace removed.\",\"condition\":\"bool(result) and result == result.strip()\"}],\"raises\":[\"PlanSiteTokenNotEnteredError: when standard input is not a terminal, or nothing but whitespace is typed\"],\"effects\":[\"writes output\"]},{\"function\":\"PlanSiteTemplate.render\",\"purpose\":\"Fills one of the plan site's workflow or token-command templates with the given values and returns the text.\",\"needs\":[{\"text\":\"The context supplies the values the chosen template substitutes, by name.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is this member's template rendered with the context, with trailing newlines removed.\",\"condition\":\"result == create_template_environment().get_template(self.value).render(**context).rstrip('\\\\n')\"},{\"text\":\"The result does not end with a newline.\",\"condition\":\"not result.endswith('\\\\n')\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"WorkflowStep.from_json\",\"purpose\":\"Parses one shell-command step of a GitHub Actions job from its mapping into its command and environment variables.\",\"needs\":[{\"text\":\"The step has a run command.\",\"condition\":\"WorkflowKey.COMMAND in data\"}],\"outcomes\":[{\"text\":\"The step's command is the mapping's run value.\",\"condition\":\"result.command == data[WorkflowKey.COMMAND]\"},{\"text\":\"The step's environment is the mapping's env value, or empty when it has none.\",\"condition\":\"result.environment == data.get(WorkflowKey.ENVIRONMENT, {})\"}],\"raises\":[\"KeyError: when the step has no run command, for example a step that only uses an action\"],\"effects\":[]},{\"function\":\"WorkflowJob.from_json\",\"purpose\":\"Parses one GitHub Actions job from its mapping, whether it calls a reusable workflow or runs shell steps.\",\"needs\":[{\"text\":\"Every step of the job has a run command.\",\"condition\":\"all(WorkflowKey.COMMAND in step for step in data.get(WorkflowKey.STEPS, []))\"}],\"outcomes\":[{\"text\":\"The job's run condition and called workflow are the mapping's if and uses values, each None when absent.\",\"condition\":\"(result.condition, result.called_workflow) == (data.get(WorkflowKey.CONDITION), data.get(WorkflowKey.CALLED_WORKFLOW))\"},{\"text\":\"The job's inputs and secrets are the mapping's with and secrets values, each empty when absent.\",\"condition\":\"(result.inputs, result.secrets) == (data.get(WorkflowKey.INPUTS, {}), data.get(WorkflowKey.SECRETS, {}))\"},{\"text\":\"The job's steps run the mapping's step commands in the same order.\",\"condition\":\"[step.command for step in result.steps] == [step[WorkflowKey.COMMAND] for step in data.get(WorkflowKey.STEPS, [])]\"}],\"raises\":[\"KeyError: when a step has no run command\"],\"effects\":[]},{\"function\":\"WorkflowFile.from_yaml\",\"purpose\":\"Parses the YAML text of a GitHub Actions workflow file to find which branch pushes start it and what its jobs do.\",\"needs\":[{\"text\":\"The text is a YAML mapping with an on mapping of triggers and a jobs mapping.\",\"condition\":\"all(isinstance(yaml.load(workflow_text, Loader=yaml.BaseLoader).get(key), dict) for key in (WorkflowKey.TRIGGERS, WorkflowKey.JOBS))\"}],\"outcomes\":[{\"text\":\"The pushed branches are those listed under the push trigger, empty when there are none.\",\"condition\":\"result.pushed_branches == yaml.load(workflow_text, Loader=yaml.BaseLoader)[WorkflowKey.TRIGGERS].get(TriggerEvent.PUSH, {}).get(WorkflowKey.BRANCHES, [])\"},{\"text\":\"The parsed workflow has exactly the jobs named in the file.\",\"condition\":\"set(result.jobs) == set(yaml.load(workflow_text, Loader=yaml.BaseLoader)[WorkflowKey.JOBS])\"}],\"raises\":[\"yaml.YAMLError: when the text is not valid YAML\",\"KeyError: when the on or jobs key is missing, or a step has no run command\",\"AttributeError: when the triggers are written as a list or single name, or push has no settings under it\"],\"effects\":[]},{\"function\":\"WorkflowFile.from_json\",\"purpose\":\"Turns an already loaded GitHub Actions workflow mapping into its pushed branches and parsed jobs.\",\"needs\":[{\"text\":\"The mapping has an on mapping of triggers and a jobs mapping.\",\"condition\":\"all(isinstance(data.get(key), dict) for key in (WorkflowKey.TRIGGERS, WorkflowKey.JOBS))\"}],\"outcomes\":[{\"text\":\"The pushed branches are those listed under the push trigger, empty when there are none.\",\"condition\":\"result.pushed_branches == data[WorkflowKey.TRIGGERS].get(TriggerEvent.PUSH, {}).get(WorkflowKey.BRANCHES, [])\"},{\"text\":\"Each job in the mapping is parsed as a workflow job under the same name.\",\"condition\":\"result.jobs == {name: WorkflowJob.from_json(job) for name, job in data[WorkflowKey.JOBS].items()}\"}],\"raises\":[\"KeyError: when the on or jobs key is missing, or a step has no run command\",\"AttributeError: when the triggers or the push settings are not a mapping\"],\"effects\":[]},{\"function\":\"PlanSiteWorkflow.location\",\"purpose\":\"Says where a published plan site workflow file is written, relative to its branch's root, as defined by each concrete workflow.\",\"needs\":[{\"text\":\"A concrete subclass overrides this, because the base declaration provides no location.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"An overriding workflow gives the path its file is written to.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanSiteWorkflow.template\",\"purpose\":\"Says which template a plan site workflow file is rendered from, as defined by each concrete workflow.\",\"needs\":[{\"text\":\"A concrete subclass overrides this, because the base declaration provides no template.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"An overriding workflow gives the template it is rendered from.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanSiteWorkflow.template_values\",\"purpose\":\"Supplies the named values a plan site workflow substitutes into its template, as defined by each concrete workflow.\",\"needs\":[{\"text\":\"A concrete subclass overrides this, because the base declaration provides no values.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"An overriding workflow gives the values its template substitutes, by name.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanSiteWorkflow.text\",\"purpose\":\"Produces the full text of a plan site GitHub Actions workflow file, ready to be written.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text is this workflow's template rendered with this workflow's template values.\",\"condition\":\"result == self.template.render(**self.template_values)\"},{\"text\":\"The text does not end with a newline.\",\"condition\":\"not result.endswith('\\\\n')\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"SiteWorkflow.location\",\"purpose\":\"Gives the path where the site repository's plan site build workflow is written.\",\"needs\":[],\"outcomes\":[{\"text\":\"The location is the plan site workflow location.\",\"condition\":\"result == WorkflowLocation.PLAN_SITE\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SiteWorkflow.template\",\"purpose\":\"Gives the template used to render the site repository's build workflow.\",\"needs\":[],\"outcomes\":[{\"text\":\"The template is the site workflow template.\",\"condition\":\"result == PlanSiteTemplate.SITE_WORKFLOW\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SiteWorkflow.from_yaml\",\"purpose\":\"Reads an existing site repository workflow file back to recover which basstler branch or tag it builds with and which registry repository it uses.\",\"needs\":[{\"text\":\"The text is a workflow whose build job passes both the branch-or-tag input and the registry input.\",\"condition\":\"{BasstlerWorkflowInput.BRANCH_OR_TAG, BuildInput.REGISTRY} <= set(WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.BUILD].inputs)\"}],\"outcomes\":[{\"text\":\"The branch or tag is the one the build job passes as input.\",\"condition\":\"result.branch_or_tag == WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.BUILD].inputs[BasstlerWorkflowInput.BRANCH_OR_TAG]\"},{\"text\":\"The registry is the repository parsed from the build job's registry input.\",\"condition\":\"result.registry == Repository.parse(WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.BUILD].inputs[BuildInput.REGISTRY])\"}],\"raises\":[\"KeyError: when the build job or one of its two inputs is missing, or the file lacks on or jobs\",\"yaml.YAMLError: when the text is not valid YAML\"],\"effects\":[]},{\"function\":\"SiteWorkflow.template_values\",\"purpose\":\"Supplies the values for the site build workflow: the reusable build it calls, the inputs it passes and the read token secret.\",\"needs\":[],\"outcomes\":[{\"text\":\"The called workflow is basstler's reusable plan site build at this workflow's branch or tag.\",\"condition\":\"result['called_workflow'] == f'{BasstlerSource.REPOSITORY}/{SiteWorkflowLocation.PLAN_SITE_BUILD.as_posix()}@{self.branch_or_tag}'\"},{\"text\":\"The inputs passed are this branch or tag and the registry's full name.\",\"condition\":\"result['inputs'] == {BasstlerWorkflowInput.BRANCH_OR_TAG: self.branch_or_tag, BuildInput.REGISTRY: self.registry.full_name}\"},{\"text\":\"The build's read token is taken from the site repository's read token secret.\",\"condition\":\"result['secrets'] == {BuildSecret.READ_TOKEN: '${{ secrets.' + f'{PlanSiteSecret.READ_TOKEN}' + ' }}'}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DispatchWorkflow.location\",\"purpose\":\"Gives the path where a notes branch's workflow that triggers the site build on push is written.\",\"needs\":[],\"outcomes\":[{\"text\":\"The location is the plan site dispatch workflow location.\",\"condition\":\"result == SiteWorkflowLocation.PLAN_SITE_DISPATCH\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DispatchWorkflow.template\",\"purpose\":\"Gives the template used to render the notes branch's workflow that triggers the site build.\",\"needs\":[],\"outcomes\":[{\"text\":\"The template is the dispatch workflow template.\",\"condition\":\"result == PlanSiteTemplate.DISPATCH_WORKFLOW\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DispatchWorkflow.template_values\",\"purpose\":\"Supplies the values for the workflow that starts the site build on every push to a notes branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The values name this notes repository and branch as the source of pushes.\",\"condition\":\"(result['notes_repository'], result['notes_branch']) == (self.notes_repository.full_name, self.notes_branch)\"},{\"text\":\"The workflow to start is the site workflow on the site repository.\",\"condition\":\"(result['site_repository'], result['site_workflow_name']) == (self.site.repository.full_name, SiteWorkflow.location.name)\"},{\"text\":\"The token secret is the plan site token, with links to the site's token form and the notes repository's new-secret page.\",\"condition\":\"(result['token_secret'], result['token_form_url'], result['secrets_page']) == (PlanSiteSecret.TOKEN, self.site.token_form_url(), self.notes_repository.new_actions_secret_url)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MergeWorkflow.location\",\"purpose\":\"Gives the path where the default-branch workflow that triggers the site build on pull request changes is written.\",\"needs\":[],\"outcomes\":[{\"text\":\"The location is the plan site merge workflow location.\",\"condition\":\"result == SiteWorkflowLocation.PLAN_SITE_MERGE\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MergeWorkflow.template\",\"purpose\":\"Gives the template used to render the workflow that triggers the site build when a pull request changes state.\",\"needs\":[],\"outcomes\":[{\"text\":\"The template is the merge workflow template.\",\"condition\":\"result == PlanSiteTemplate.MERGE_WORKFLOW\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PlanSiteSecret.private_repository_correction",
+     "purpose": "Gives the advice text telling a user how to let the plan site build read a private repository by storing a read-only token.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says to store a read-only token under the read token's secret name on the site repository.",
+       "condition": "f\"store a read-only token as {cls.READ_TOKEN} on the site repository\" in result"
+      },
+      {
+       "text": "The advice says to re-run plan_site.publication (/setup-personal-notes) so the site workflow passes the token to the build.",
+       "condition": "\"re-run plan_site.publication (/setup-personal-notes)\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanSiteSecret.read_value",
+     "purpose": "Asks the user to type a plan site token or secret at a hidden terminal prompt and returns what they entered.",
+     "needs": [
+      {
+       "text": "Standard input is an interactive terminal.",
+       "condition": "sys.stdin.isatty()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned secret is what was typed, non-empty and with surrounding whitespace removed.",
+       "condition": "bool(result) and result == result.strip()"
+      }
+     ],
+     "raises": [
+      "PlanSiteTokenNotEnteredError: when standard input is not a terminal, or nothing but whitespace is typed"
+     ],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "PlanSiteTemplate.render",
+     "purpose": "Fills one of the plan site's workflow or token-command templates with the given values and returns the text.",
+     "needs": [
+      {
+       "text": "The context supplies the values the chosen template substitutes, by name.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is this member's template rendered with the context, with trailing newlines removed.",
+       "condition": "result == create_template_environment().get_template(self.value).render(**context).rstrip('\\n')"
+      },
+      {
+       "text": "The result does not end with a newline.",
+       "condition": "not result.endswith('\\n')"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "WorkflowStep.from_json",
+     "purpose": "Parses one shell-command step of a GitHub Actions job from its mapping into its command and environment variables.",
+     "needs": [
+      {
+       "text": "The step has a run command.",
+       "condition": "WorkflowKey.COMMAND in data"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The step's command is the mapping's run value.",
+       "condition": "result.command == data[WorkflowKey.COMMAND]"
+      },
+      {
+       "text": "The step's environment is the mapping's env value, or empty when it has none.",
+       "condition": "result.environment == data.get(WorkflowKey.ENVIRONMENT, {})"
+      }
+     ],
+     "raises": [
+      "KeyError: when the step has no run command, for example a step that only uses an action"
+     ],
+     "effects": []
+    },
+    {
+     "function": "WorkflowJob.from_json",
+     "purpose": "Parses one GitHub Actions job from its mapping, whether it calls a reusable workflow or runs shell steps.",
+     "needs": [
+      {
+       "text": "Every step of the job has a run command.",
+       "condition": "all(WorkflowKey.COMMAND in step for step in data.get(WorkflowKey.STEPS, []))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The job's run condition and called workflow are the mapping's if and uses values, each None when absent.",
+       "condition": "(result.condition, result.called_workflow) == (data.get(WorkflowKey.CONDITION), data.get(WorkflowKey.CALLED_WORKFLOW))"
+      },
+      {
+       "text": "The job's inputs and secrets are the mapping's with and secrets values, each empty when absent.",
+       "condition": "(result.inputs, result.secrets) == (data.get(WorkflowKey.INPUTS, {}), data.get(WorkflowKey.SECRETS, {}))"
+      },
+      {
+       "text": "The job's steps run the mapping's step commands in the same order.",
+       "condition": "[step.command for step in result.steps] == [step[WorkflowKey.COMMAND] for step in data.get(WorkflowKey.STEPS, [])]"
+      }
+     ],
+     "raises": [
+      "KeyError: when a step has no run command"
+     ],
+     "effects": []
+    },
+    {
+     "function": "WorkflowFile.from_yaml",
+     "purpose": "Parses the YAML text of a GitHub Actions workflow file to find which branch pushes start it and what its jobs do.",
+     "needs": [
+      {
+       "text": "The text is a YAML mapping with an on mapping of triggers and a jobs mapping.",
+       "condition": "all(isinstance(yaml.load(workflow_text, Loader=yaml.BaseLoader).get(key), dict) for key in (WorkflowKey.TRIGGERS, WorkflowKey.JOBS))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The pushed branches are those listed under the push trigger, empty when there are none.",
+       "condition": "result.pushed_branches == yaml.load(workflow_text, Loader=yaml.BaseLoader)[WorkflowKey.TRIGGERS].get(TriggerEvent.PUSH, {}).get(WorkflowKey.BRANCHES, [])"
+      },
+      {
+       "text": "The parsed workflow has exactly the jobs named in the file.",
+       "condition": "set(result.jobs) == set(yaml.load(workflow_text, Loader=yaml.BaseLoader)[WorkflowKey.JOBS])"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when the text is not valid YAML",
+      "KeyError: when the on or jobs key is missing, or a step has no run command",
+      "AttributeError: when the triggers are written as a list or single name, or push has no settings under it"
+     ],
+     "effects": []
+    },
+    {
+     "function": "WorkflowFile.from_json",
+     "purpose": "Turns an already loaded GitHub Actions workflow mapping into its pushed branches and parsed jobs.",
+     "needs": [
+      {
+       "text": "The mapping has an on mapping of triggers and a jobs mapping.",
+       "condition": "all(isinstance(data.get(key), dict) for key in (WorkflowKey.TRIGGERS, WorkflowKey.JOBS))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The pushed branches are those listed under the push trigger, empty when there are none.",
+       "condition": "result.pushed_branches == data[WorkflowKey.TRIGGERS].get(TriggerEvent.PUSH, {}).get(WorkflowKey.BRANCHES, [])"
+      },
+      {
+       "text": "Each job in the mapping is parsed as a workflow job under the same name.",
+       "condition": "result.jobs == {name: WorkflowJob.from_json(job) for name, job in data[WorkflowKey.JOBS].items()}"
+      }
+     ],
+     "raises": [
+      "KeyError: when the on or jobs key is missing, or a step has no run command",
+      "AttributeError: when the triggers or the push settings are not a mapping"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanSiteWorkflow.location",
+     "purpose": "Says where a published plan site workflow file is written, relative to its branch's root, as defined by each concrete workflow.",
+     "needs": [
+      {
+       "text": "A concrete subclass overrides this, because the base declaration provides no location.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "An overriding workflow gives the path its file is written to.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanSiteWorkflow.template",
+     "purpose": "Says which template a plan site workflow file is rendered from, as defined by each concrete workflow.",
+     "needs": [
+      {
+       "text": "A concrete subclass overrides this, because the base declaration provides no template.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "An overriding workflow gives the template it is rendered from.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanSiteWorkflow.template_values",
+     "purpose": "Supplies the named values a plan site workflow substitutes into its template, as defined by each concrete workflow.",
+     "needs": [
+      {
+       "text": "A concrete subclass overrides this, because the base declaration provides no values.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "An overriding workflow gives the values its template substitutes, by name.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanSiteWorkflow.text",
+     "purpose": "Produces the full text of a plan site GitHub Actions workflow file, ready to be written.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text is this workflow's template rendered with this workflow's template values.",
+       "condition": "result == self.template.render(**self.template_values)"
+      },
+      {
+       "text": "The text does not end with a newline.",
+       "condition": "not result.endswith('\\n')"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "SiteWorkflow.location",
+     "purpose": "Gives the path where the site repository's plan site build workflow is written.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The location is the plan site workflow location.",
+       "condition": "result == WorkflowLocation.PLAN_SITE"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SiteWorkflow.template",
+     "purpose": "Gives the template used to render the site repository's build workflow.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The template is the site workflow template.",
+       "condition": "result == PlanSiteTemplate.SITE_WORKFLOW"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SiteWorkflow.from_yaml",
+     "purpose": "Reads an existing site repository workflow file back to recover which basstler branch or tag it builds with and which registry repository it uses.",
+     "needs": [
+      {
+       "text": "The text is a workflow whose build job passes both the branch-or-tag input and the registry input.",
+       "condition": "{BasstlerWorkflowInput.BRANCH_OR_TAG, BuildInput.REGISTRY} <= set(WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.BUILD].inputs)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The branch or tag is the one the build job passes as input.",
+       "condition": "result.branch_or_tag == WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.BUILD].inputs[BasstlerWorkflowInput.BRANCH_OR_TAG]"
+      },
+      {
+       "text": "The registry is the repository parsed from the build job's registry input.",
+       "condition": "result.registry == Repository.parse(WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.BUILD].inputs[BuildInput.REGISTRY])"
+      }
+     ],
+     "raises": [
+      "KeyError: when the build job or one of its two inputs is missing, or the file lacks on or jobs",
+      "yaml.YAMLError: when the text is not valid YAML"
+     ],
+     "effects": []
+    },
+    {
+     "function": "SiteWorkflow.template_values",
+     "purpose": "Supplies the values for the site build workflow: the reusable build it calls, the inputs it passes and the read token secret.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The called workflow is basstler's reusable plan site build at this workflow's branch or tag.",
+       "condition": "result['called_workflow'] == f'{BasstlerSource.REPOSITORY}/{SiteWorkflowLocation.PLAN_SITE_BUILD.as_posix()}@{self.branch_or_tag}'"
+      },
+      {
+       "text": "The inputs passed are this branch or tag and the registry's full name.",
+       "condition": "result['inputs'] == {BasstlerWorkflowInput.BRANCH_OR_TAG: self.branch_or_tag, BuildInput.REGISTRY: self.registry.full_name}"
+      },
+      {
+       "text": "The build's read token is taken from the site repository's read token secret.",
+       "condition": "result['secrets'] == {BuildSecret.READ_TOKEN: '${{ secrets.' + f'{PlanSiteSecret.READ_TOKEN}' + ' }}'}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DispatchWorkflow.location",
+     "purpose": "Gives the path where a notes branch's workflow that triggers the site build on push is written.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The location is the plan site dispatch workflow location.",
+       "condition": "result == SiteWorkflowLocation.PLAN_SITE_DISPATCH"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DispatchWorkflow.template",
+     "purpose": "Gives the template used to render the notes branch's workflow that triggers the site build.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The template is the dispatch workflow template.",
+       "condition": "result == PlanSiteTemplate.DISPATCH_WORKFLOW"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DispatchWorkflow.template_values",
+     "purpose": "Supplies the values for the workflow that starts the site build on every push to a notes branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The values name this notes repository and branch as the source of pushes.",
+       "condition": "(result['notes_repository'], result['notes_branch']) == (self.notes_repository.full_name, self.notes_branch)"
+      },
+      {
+       "text": "The workflow to start is the site workflow on the site repository.",
+       "condition": "(result['site_repository'], result['site_workflow_name']) == (self.site.repository.full_name, SiteWorkflow.location.name)"
+      },
+      {
+       "text": "The token secret is the plan site token, with links to the site's token form and the notes repository's new-secret page.",
+       "condition": "(result['token_secret'], result['token_form_url'], result['secrets_page']) == (PlanSiteSecret.TOKEN, self.site.token_form_url(), self.notes_repository.new_actions_secret_url)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MergeWorkflow.location",
+     "purpose": "Gives the path where the default-branch workflow that triggers the site build on pull request changes is written.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The location is the plan site merge workflow location.",
+       "condition": "result == SiteWorkflowLocation.PLAN_SITE_MERGE"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MergeWorkflow.template",
+     "purpose": "Gives the template used to render the workflow that triggers the site build when a pull request changes state.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The template is the merge workflow template.",
+       "condition": "result == PlanSiteTemplate.MERGE_WORKFLOW"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PlanSiteSecret.private_repository_correction",
+      "purpose": "Gives the advice text telling a user how to let the plan site build read a private repository by storing a read-only token.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says to store a read-only token under the read token's secret name on the site repository.",
+        "condition": "f\"store a read-only token as {cls.READ_TOKEN} on the site repository\" in result"
+       },
+       {
+        "text": "The advice says to re-run plan_site.publication (/setup-personal-notes) so the site workflow passes the token to the build.",
+        "condition": "\"re-run plan_site.publication (/setup-personal-notes)\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanSiteSecret.read_value",
+      "purpose": "Asks the user to type a plan site token or secret at a hidden terminal prompt and returns what they entered.",
+      "needs": [
+       {
+        "text": "Standard input is an interactive terminal.",
+        "condition": "sys.stdin.isatty()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned secret is what was typed, non-empty and with surrounding whitespace removed.",
+        "condition": "bool(result) and result == result.strip()"
+       }
+      ],
+      "raises": [
+       "PlanSiteTokenNotEnteredError: when standard input is not a terminal, or nothing but whitespace is typed"
+      ],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "PlanSiteTemplate.render",
+      "purpose": "Fills one of the plan site's workflow or token-command templates with the given values and returns the text.",
+      "needs": [
+       {
+        "text": "The context supplies the values the chosen template substitutes, by name.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is this member's template rendered with the context, with trailing newlines removed.",
+        "condition": "result == create_template_environment().get_template(self.value).render(**context).rstrip('\\n')"
+       },
+       {
+        "text": "The result does not end with a newline.",
+        "condition": "not result.endswith('\\n')"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "WorkflowStep.from_json",
+      "purpose": "Parses one shell-command step of a GitHub Actions job from its mapping into its command and environment variables.",
+      "needs": [
+       {
+        "text": "The step has a run command.",
+        "condition": "WorkflowKey.COMMAND in data"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The step's command is the mapping's run value.",
+        "condition": "result.command == data[WorkflowKey.COMMAND]"
+       },
+       {
+        "text": "The step's environment is the mapping's env value, or empty when it has none.",
+        "condition": "result.environment == data.get(WorkflowKey.ENVIRONMENT, {})"
+       }
+      ],
+      "raises": [
+       "KeyError: when the step has no run command, for example a step that only uses an action"
+      ],
+      "effects": []
+     },
+     {
+      "function": "WorkflowJob.from_json",
+      "purpose": "Parses one GitHub Actions job from its mapping, whether it calls a reusable workflow or runs shell steps.",
+      "needs": [
+       {
+        "text": "Every step of the job has a run command.",
+        "condition": "all(WorkflowKey.COMMAND in step for step in data.get(WorkflowKey.STEPS, []))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The job's run condition and called workflow are the mapping's if and uses values, each None when absent.",
+        "condition": "(result.condition, result.called_workflow) == (data.get(WorkflowKey.CONDITION), data.get(WorkflowKey.CALLED_WORKFLOW))"
+       },
+       {
+        "text": "The job's inputs and secrets are the mapping's with and secrets values, each empty when absent.",
+        "condition": "(result.inputs, result.secrets) == (data.get(WorkflowKey.INPUTS, {}), data.get(WorkflowKey.SECRETS, {}))"
+       },
+       {
+        "text": "The job's steps run the mapping's step commands in the same order.",
+        "condition": "[step.command for step in result.steps] == [step[WorkflowKey.COMMAND] for step in data.get(WorkflowKey.STEPS, [])]"
+       }
+      ],
+      "raises": [
+       "KeyError: when a step has no run command"
+      ],
+      "effects": []
+     },
+     {
+      "function": "WorkflowFile.from_yaml",
+      "purpose": "Parses the YAML text of a GitHub Actions workflow file to find which branch pushes start it and what its jobs do.",
+      "needs": [
+       {
+        "text": "The text is a YAML mapping with an on mapping of triggers and a jobs mapping.",
+        "condition": "all(isinstance(yaml.load(workflow_text, Loader=yaml.BaseLoader).get(key), dict) for key in (WorkflowKey.TRIGGERS, WorkflowKey.JOBS))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The pushed branches are those listed under the push trigger, empty when there are none.",
+        "condition": "result.pushed_branches == yaml.load(workflow_text, Loader=yaml.BaseLoader)[WorkflowKey.TRIGGERS].get(TriggerEvent.PUSH, {}).get(WorkflowKey.BRANCHES, [])"
+       },
+       {
+        "text": "The parsed workflow has exactly the jobs named in the file.",
+        "condition": "set(result.jobs) == set(yaml.load(workflow_text, Loader=yaml.BaseLoader)[WorkflowKey.JOBS])"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when the text is not valid YAML",
+       "KeyError: when the on or jobs key is missing, or a step has no run command",
+       "AttributeError: when the triggers are written as a list or single name, or push has no settings under it"
+      ],
+      "effects": []
+     },
+     {
+      "function": "WorkflowFile.from_json",
+      "purpose": "Turns an already loaded GitHub Actions workflow mapping into its pushed branches and parsed jobs.",
+      "needs": [
+       {
+        "text": "The mapping has an on mapping of triggers and a jobs mapping.",
+        "condition": "all(isinstance(data.get(key), dict) for key in (WorkflowKey.TRIGGERS, WorkflowKey.JOBS))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The pushed branches are those listed under the push trigger, empty when there are none.",
+        "condition": "result.pushed_branches == data[WorkflowKey.TRIGGERS].get(TriggerEvent.PUSH, {}).get(WorkflowKey.BRANCHES, [])"
+       },
+       {
+        "text": "Each job in the mapping is parsed as a workflow job under the same name.",
+        "condition": "result.jobs == {name: WorkflowJob.from_json(job) for name, job in data[WorkflowKey.JOBS].items()}"
+       }
+      ],
+      "raises": [
+       "KeyError: when the on or jobs key is missing, or a step has no run command",
+       "AttributeError: when the triggers or the push settings are not a mapping"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanSiteWorkflow.location",
+      "purpose": "Says where a published plan site workflow file is written, relative to its branch's root, as defined by each concrete workflow.",
+      "needs": [
+       {
+        "text": "A concrete subclass overrides this, because the base declaration provides no location.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "An overriding workflow gives the path its file is written to.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanSiteWorkflow.template",
+      "purpose": "Says which template a plan site workflow file is rendered from, as defined by each concrete workflow.",
+      "needs": [
+       {
+        "text": "A concrete subclass overrides this, because the base declaration provides no template.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "An overriding workflow gives the template it is rendered from.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanSiteWorkflow.template_values",
+      "purpose": "Supplies the named values a plan site workflow substitutes into its template, as defined by each concrete workflow.",
+      "needs": [
+       {
+        "text": "A concrete subclass overrides this, because the base declaration provides no values.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "An overriding workflow gives the values its template substitutes, by name.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanSiteWorkflow.text",
+      "purpose": "Produces the full text of a plan site GitHub Actions workflow file, ready to be written.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text is this workflow's template rendered with this workflow's template values.",
+        "condition": "result == self.template.render(**self.template_values)"
+       },
+       {
+        "text": "The text does not end with a newline.",
+        "condition": "not result.endswith('\\n')"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "SiteWorkflow.location",
+      "purpose": "Gives the path where the site repository's plan site build workflow is written.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The location is the plan site workflow location.",
+        "condition": "result == WorkflowLocation.PLAN_SITE"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SiteWorkflow.template",
+      "purpose": "Gives the template used to render the site repository's build workflow.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The template is the site workflow template.",
+        "condition": "result == PlanSiteTemplate.SITE_WORKFLOW"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SiteWorkflow.from_yaml",
+      "purpose": "Reads an existing site repository workflow file back to recover which basstler branch or tag it builds with and which registry repository it uses.",
+      "needs": [
+       {
+        "text": "The text is a workflow whose build job passes both the branch-or-tag input and the registry input.",
+        "condition": "{BasstlerWorkflowInput.BRANCH_OR_TAG, BuildInput.REGISTRY} <= set(WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.BUILD].inputs)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The branch or tag is the one the build job passes as input.",
+        "condition": "result.branch_or_tag == WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.BUILD].inputs[BasstlerWorkflowInput.BRANCH_OR_TAG]"
+       },
+       {
+        "text": "The registry is the repository parsed from the build job's registry input.",
+        "condition": "result.registry == Repository.parse(WorkflowFile.from_yaml(workflow_text).jobs[PlanSiteJob.BUILD].inputs[BuildInput.REGISTRY])"
+       }
+      ],
+      "raises": [
+       "KeyError: when the build job or one of its two inputs is missing, or the file lacks on or jobs",
+       "yaml.YAMLError: when the text is not valid YAML"
+      ],
+      "effects": []
+     },
+     {
+      "function": "SiteWorkflow.template_values",
+      "purpose": "Supplies the values for the site build workflow: the reusable build it calls, the inputs it passes and the read token secret.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The called workflow is basstler's reusable plan site build at this workflow's branch or tag.",
+        "condition": "result['called_workflow'] == f'{BasstlerSource.REPOSITORY}/{SiteWorkflowLocation.PLAN_SITE_BUILD.as_posix()}@{self.branch_or_tag}'"
+       },
+       {
+        "text": "The inputs passed are this branch or tag and the registry's full name.",
+        "condition": "result['inputs'] == {BasstlerWorkflowInput.BRANCH_OR_TAG: self.branch_or_tag, BuildInput.REGISTRY: self.registry.full_name}"
+       },
+       {
+        "text": "The build's read token is taken from the site repository's read token secret.",
+        "condition": "result['secrets'] == {BuildSecret.READ_TOKEN: '${{ secrets.' + f'{PlanSiteSecret.READ_TOKEN}' + ' }}'}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DispatchWorkflow.location",
+      "purpose": "Gives the path where a notes branch's workflow that triggers the site build on push is written.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The location is the plan site dispatch workflow location.",
+        "condition": "result == SiteWorkflowLocation.PLAN_SITE_DISPATCH"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DispatchWorkflow.template",
+      "purpose": "Gives the template used to render the notes branch's workflow that triggers the site build.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The template is the dispatch workflow template.",
+        "condition": "result == PlanSiteTemplate.DISPATCH_WORKFLOW"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DispatchWorkflow.template_values",
+      "purpose": "Supplies the values for the workflow that starts the site build on every push to a notes branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The values name this notes repository and branch as the source of pushes.",
+        "condition": "(result['notes_repository'], result['notes_branch']) == (self.notes_repository.full_name, self.notes_branch)"
+       },
+       {
+        "text": "The workflow to start is the site workflow on the site repository.",
+        "condition": "(result['site_repository'], result['site_workflow_name']) == (self.site.repository.full_name, SiteWorkflow.location.name)"
+       },
+       {
+        "text": "The token secret is the plan site token, with links to the site's token form and the notes repository's new-secret page.",
+        "condition": "(result['token_secret'], result['token_form_url'], result['secrets_page']) == (PlanSiteSecret.TOKEN, self.site.token_form_url(), self.notes_repository.new_actions_secret_url)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MergeWorkflow.location",
+      "purpose": "Gives the path where the default-branch workflow that triggers the site build on pull request changes is written.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The location is the plan site merge workflow location.",
+        "condition": "result == SiteWorkflowLocation.PLAN_SITE_MERGE"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MergeWorkflow.template",
+      "purpose": "Gives the template used to render the workflow that triggers the site build when a pull request changes state.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The template is the merge workflow template.",
+        "condition": "result == PlanSiteTemplate.MERGE_WORKFLOW"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 44.7
+}

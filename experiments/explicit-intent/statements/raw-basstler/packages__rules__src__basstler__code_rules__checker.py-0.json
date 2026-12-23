@@ -1,0 +1,350 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 24728,
+  "duration_api_ms": 24675,
+  "total_cost_usd": 0.0560031,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4169,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3904,
+   "output_tokens_details": {
+    "thinking_tokens": 2088
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4169,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3904,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4169,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4169
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"CodeRuleViolation.touches\",\"purpose\":\"Tells whether a rule violation overlaps any of the given line numbers, for example to keep only violations in changed code.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when at least one given line lies between the violation's first and last line, both included.\",\"condition\":\"result == bool(set(range(self.first_line, self.last_line + 1)) & lines)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CodeRuleViolation.render\",\"purpose\":\"Formats a rule violation as a printable 'path:line: description' message.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the path, the first line number and the description, laid out as 'path:line: description', without the last line.\",\"condition\":\"result == f\\\"{self.path}:{self.first_line}: {self.description}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CodeRuleChecker.violations\",\"purpose\":\"Finds every place in one Python source file that breaks the checker's code rule; this is the abstract method each rule checker implements.\",\"needs\":[{\"text\":\"The path names an existing Python source file.\",\"condition\":\"path.is_file() and path.suffix == '.py'\"}],\"outcomes\":[{\"text\":\"The result yields one violation for each place in the given file that breaks this checker's rule.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"StagedLines.of\",\"purpose\":\"Gets the line numbers of a file that the staged git change (the commit being prepared) adds or modifies.\",\"needs\":[{\"text\":\"The path is a file inside the directory the git commands run in.\",\"condition\":\"path.resolve().is_relative_to(self.git.working_directory.resolve())\"}],\"outcomes\":[{\"text\":\"The result is the set of added or changed line numbers, as numbered in the staged version, recorded for the resolved path.\",\"condition\":\"result == self.lines_by_file.get(path.resolve(), set())\"},{\"text\":\"The result is empty for a file for which the staged change records no lines.\",\"condition\":\"path.resolve() in self.lines_by_file or result == set()\"}],\"raises\":[],\"effects\":[\"runs a program\",\"changes its object\"]},{\"function\":\"StagedLines.diff_header\",\"purpose\":\"Provides the regular expression that picks file names and changed line ranges out of the headers of a git diff made without context lines.\",\"needs\":[],\"outcomes\":[{\"text\":\"On a file header the pattern captures the path the file has after the change.\",\"condition\":\"result.match('diff --git a/old.py b/new.py')[DiffHeaderGroup.STAGED_FILE] == 'new.py'\"},{\"text\":\"On a changed block header the pattern captures the first line and the line count on the new side of the change.\",\"condition\":\"result.match('@@ -3 +7,4 @@').group(DiffHeaderGroup.FIRST_LINE, DiffHeaderGroup.LINE_COUNT) == ('7', '4')\"},{\"text\":\"The pattern finds headers on any line of a longer diff, and captures no line count when a block header omits it.\",\"condition\":\"[match.group(DiffHeaderGroup.FIRST_LINE, DiffHeaderGroup.LINE_COUNT) for match in result.finditer('text\\\\n@@ -1 +2 @@\\\\ntext')] == [('2', None)]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StagedLines.lines_by_file\",\"purpose\":\"Maps each file in the staged git change to the line numbers that the change adds or modifies.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every key of the result is a resolved file path.\",\"condition\":\"all(file == file.resolve() for file in result)\"},{\"text\":\"Every recorded line number counts from one.\",\"condition\":\"all(line >= 1 for lines in result.values() for line in lines)\"},{\"text\":\"The result holds the lines of the staged diff against the last commit, with renames detected, so a file that was only moved has no changed lines.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"changes its object\"]},{\"function\":\"CodeRulesCheck.violations\",\"purpose\":\"Runs all code rule checkers over a list of Python files and returns the violations, optionally only those in code touched by the staged git change.\",\"needs\":[{\"text\":\"Every path names an existing Python source file.\",\"condition\":\"all(path.is_file() and path.suffix == '.py' for path in paths)\"}],\"outcomes\":[{\"text\":\"When no path is repeated, the violations follow the order of the given files and, within a file, go from top to bottom by first line.\",\"condition\":\"len(set(paths)) != len(paths) or [(list(paths).index(v.path), v.first_line) for v in result] == sorted((list(paths).index(v.path), v.first_line) for v in result)\"},{\"text\":\"When a staged change is set, every returned violation overlaps a line that the change adds or modifies.\",\"condition\":\"self.staged is None or all(v.touches(self.staged.of(v.path)) for v in result)\"},{\"text\":\"When no staged change is set, every violation that every checker finds in every given file is returned.\",\"condition\":\"self.staged is not None or len(result) == sum(1 for path in paths for checker in self.checkers for _ in checker.violations(path))\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "CodeRuleViolation.touches",
+     "purpose": "Tells whether a rule violation overlaps any of the given line numbers, for example to keep only violations in changed code.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when at least one given line lies between the violation's first and last line, both included.",
+       "condition": "result == bool(set(range(self.first_line, self.last_line + 1)) & lines)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CodeRuleViolation.render",
+     "purpose": "Formats a rule violation as a printable 'path:line: description' message.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the path, the first line number and the description, laid out as 'path:line: description', without the last line.",
+       "condition": "result == f\"{self.path}:{self.first_line}: {self.description}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CodeRuleChecker.violations",
+     "purpose": "Finds every place in one Python source file that breaks the checker's code rule; this is the abstract method each rule checker implements.",
+     "needs": [
+      {
+       "text": "The path names an existing Python source file.",
+       "condition": "path.is_file() and path.suffix == '.py'"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result yields one violation for each place in the given file that breaks this checker's rule.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "StagedLines.of",
+     "purpose": "Gets the line numbers of a file that the staged git change (the commit being prepared) adds or modifies.",
+     "needs": [
+      {
+       "text": "The path is a file inside the directory the git commands run in.",
+       "condition": "path.resolve().is_relative_to(self.git.working_directory.resolve())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the set of added or changed line numbers, as numbered in the staged version, recorded for the resolved path.",
+       "condition": "result == self.lines_by_file.get(path.resolve(), set())"
+      },
+      {
+       "text": "The result is empty for a file for which the staged change records no lines.",
+       "condition": "path.resolve() in self.lines_by_file or result == set()"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "StagedLines.diff_header",
+     "purpose": "Provides the regular expression that picks file names and changed line ranges out of the headers of a git diff made without context lines.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "On a file header the pattern captures the path the file has after the change.",
+       "condition": "result.match('diff --git a/old.py b/new.py')[DiffHeaderGroup.STAGED_FILE] == 'new.py'"
+      },
+      {
+       "text": "On a changed block header the pattern captures the first line and the line count on the new side of the change.",
+       "condition": "result.match('@@ -3 +7,4 @@').group(DiffHeaderGroup.FIRST_LINE, DiffHeaderGroup.LINE_COUNT) == ('7', '4')"
+      },
+      {
+       "text": "The pattern finds headers on any line of a longer diff, and captures no line count when a block header omits it.",
+       "condition": "[match.group(DiffHeaderGroup.FIRST_LINE, DiffHeaderGroup.LINE_COUNT) for match in result.finditer('text\\n@@ -1 +2 @@\\ntext')] == [('2', None)]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StagedLines.lines_by_file",
+     "purpose": "Maps each file in the staged git change to the line numbers that the change adds or modifies.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every key of the result is a resolved file path.",
+       "condition": "all(file == file.resolve() for file in result)"
+      },
+      {
+       "text": "Every recorded line number counts from one.",
+       "condition": "all(line >= 1 for lines in result.values() for line in lines)"
+      },
+      {
+       "text": "The result holds the lines of the staged diff against the last commit, with renames detected, so a file that was only moved has no changed lines.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "CodeRulesCheck.violations",
+     "purpose": "Runs all code rule checkers over a list of Python files and returns the violations, optionally only those in code touched by the staged git change.",
+     "needs": [
+      {
+       "text": "Every path names an existing Python source file.",
+       "condition": "all(path.is_file() and path.suffix == '.py' for path in paths)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When no path is repeated, the violations follow the order of the given files and, within a file, go from top to bottom by first line.",
+       "condition": "len(set(paths)) != len(paths) or [(list(paths).index(v.path), v.first_line) for v in result] == sorted((list(paths).index(v.path), v.first_line) for v in result)"
+      },
+      {
+       "text": "When a staged change is set, every returned violation overlaps a line that the change adds or modifies.",
+       "condition": "self.staged is None or all(v.touches(self.staged.of(v.path)) for v in result)"
+      },
+      {
+       "text": "When no staged change is set, every violation that every checker finds in every given file is returned.",
+       "condition": "self.staged is not None or len(result) == sum(1 for path in paths for checker in self.checkers for _ in checker.violations(path))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "CodeRuleViolation.touches",
+      "purpose": "Tells whether a rule violation overlaps any of the given line numbers, for example to keep only violations in changed code.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when at least one given line lies between the violation's first and last line, both included.",
+        "condition": "result == bool(set(range(self.first_line, self.last_line + 1)) & lines)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CodeRuleViolation.render",
+      "purpose": "Formats a rule violation as a printable 'path:line: description' message.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the path, the first line number and the description, laid out as 'path:line: description', without the last line.",
+        "condition": "result == f\"{self.path}:{self.first_line}: {self.description}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CodeRuleChecker.violations",
+      "purpose": "Finds every place in one Python source file that breaks the checker's code rule; this is the abstract method each rule checker implements.",
+      "needs": [
+       {
+        "text": "The path names an existing Python source file.",
+        "condition": "path.is_file() and path.suffix == '.py'"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result yields one violation for each place in the given file that breaks this checker's rule.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "StagedLines.of",
+      "purpose": "Gets the line numbers of a file that the staged git change (the commit being prepared) adds or modifies.",
+      "needs": [
+       {
+        "text": "The path is a file inside the directory the git commands run in.",
+        "condition": "path.resolve().is_relative_to(self.git.working_directory.resolve())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the set of added or changed line numbers, as numbered in the staged version, recorded for the resolved path.",
+        "condition": "result == self.lines_by_file.get(path.resolve(), set())"
+       },
+       {
+        "text": "The result is empty for a file for which the staged change records no lines.",
+        "condition": "path.resolve() in self.lines_by_file or result == set()"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "StagedLines.diff_header",
+      "purpose": "Provides the regular expression that picks file names and changed line ranges out of the headers of a git diff made without context lines.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "On a file header the pattern captures the path the file has after the change.",
+        "condition": "result.match('diff --git a/old.py b/new.py')[DiffHeaderGroup.STAGED_FILE] == 'new.py'"
+       },
+       {
+        "text": "On a changed block header the pattern captures the first line and the line count on the new side of the change.",
+        "condition": "result.match('@@ -3 +7,4 @@').group(DiffHeaderGroup.FIRST_LINE, DiffHeaderGroup.LINE_COUNT) == ('7', '4')"
+       },
+       {
+        "text": "The pattern finds headers on any line of a longer diff, and captures no line count when a block header omits it.",
+        "condition": "[match.group(DiffHeaderGroup.FIRST_LINE, DiffHeaderGroup.LINE_COUNT) for match in result.finditer('text\\n@@ -1 +2 @@\\ntext')] == [('2', None)]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StagedLines.lines_by_file",
+      "purpose": "Maps each file in the staged git change to the line numbers that the change adds or modifies.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every key of the result is a resolved file path.",
+        "condition": "all(file == file.resolve() for file in result)"
+       },
+       {
+        "text": "Every recorded line number counts from one.",
+        "condition": "all(line >= 1 for lines in result.values() for line in lines)"
+       },
+       {
+        "text": "The result holds the lines of the staged diff against the last commit, with renames detected, so a file that was only moved has no changed lines.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "CodeRulesCheck.violations",
+      "purpose": "Runs all code rule checkers over a list of Python files and returns the violations, optionally only those in code touched by the staged git change.",
+      "needs": [
+       {
+        "text": "Every path names an existing Python source file.",
+        "condition": "all(path.is_file() and path.suffix == '.py' for path in paths)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When no path is repeated, the violations follow the order of the given files and, within a file, go from top to bottom by first line.",
+        "condition": "len(set(paths)) != len(paths) or [(list(paths).index(v.path), v.first_line) for v in result] == sorted((list(paths).index(v.path), v.first_line) for v in result)"
+       },
+       {
+        "text": "When a staged change is set, every returned violation overlaps a line that the change adds or modifies.",
+        "condition": "self.staged is None or all(v.touches(self.staged.of(v.path)) for v in result)"
+       },
+       {
+        "text": "When no staged change is set, every violation that every checker finds in every given file is returned.",
+        "condition": "self.staged is not None or len(result) == sum(1 for path in paths for checker in self.checkers for _ in checker.violations(path))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 25.3
+}

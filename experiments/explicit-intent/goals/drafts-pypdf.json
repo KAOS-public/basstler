@@ -1,0 +1,2848 @@
+[
+ {
+  "from": "pypdf/_encryption.py::AlgV4.compute_owner_password_value",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 7116,
+    "duration_api_ms": 7049,
+    "total_cost_usd": 0.052208000000000004,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 4590,
+     "cache_read_input_tokens": 0,
+     "output_tokens": 774,
+     "output_tokens_details": {
+      "thinking_tokens": 271
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 4590,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 774,
+       "cache_read_input_tokens": 0,
+       "cache_creation_input_tokens": 4590,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 4590
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/_crypt_providers/_cryptography.py::rc4_encrypt\"],\"signature\":\"def build_owner_entry(owner_key: bytes, padded_password: bytes, revision: int) -> bytes:\",\"imports\":\"\",\"goal\":\"When writing a password-protected PDF, we need the bytes stored in the /O entry of the encryption dictionary. The function gets the key already derived from the owner password, the user password already padded to 32 bytes, and the revision of the standard security handler. For revision 2 the result is the padded password put through the RC4 cipher once with that key; for revision 3 and above, the output goes through RC4 another 19 times, where pass i (1 to 19, ascending) uses the original key with every byte XORed with i. Each pass must start with a fresh cipher state, and the result must have the same length as the padded password.\",\"solution\":\"    value = rc4_encrypt(owner_key, padded_password)\\n    if revision >= 3:\\n        for i in range(1, 20):\\n            key = bytes(b ^ i for b in owner_key)\\n            value = rc4_encrypt(key, value)\\n    return value\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/_crypt_providers/_cryptography.py::rc4_encrypt"
+     ],
+     "signature": "def build_owner_entry(owner_key: bytes, padded_password: bytes, revision: int) -> bytes:",
+     "imports": "",
+     "goal": "When writing a password-protected PDF, we need the bytes stored in the /O entry of the encryption dictionary. The function gets the key already derived from the owner password, the user password already padded to 32 bytes, and the revision of the standard security handler. For revision 2 the result is the padded password put through the RC4 cipher once with that key; for revision 3 and above, the output goes through RC4 another 19 times, where pass i (1 to 19, ascending) uses the original key with every byte XORed with i. Each pass must start with a fresh cipher state, and the result must have the same length as the padded password.",
+     "solution": "    value = rc4_encrypt(owner_key, padded_password)\n    if revision >= 3:\n        for i in range(1, 20):\n            key = bytes(b ^ i for b in owner_key)\n            value = rc4_encrypt(key, value)\n    return value"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/_crypt_providers/_cryptography.py::rc4_encrypt"
+      ],
+      "signature": "def build_owner_entry(owner_key: bytes, padded_password: bytes, revision: int) -> bytes:",
+      "imports": "",
+      "goal": "When writing a password-protected PDF, we need the bytes stored in the /O entry of the encryption dictionary. The function gets the key already derived from the owner password, the user password already padded to 32 bytes, and the revision of the standard security handler. For revision 2 the result is the padded password put through the RC4 cipher once with that key; for revision 3 and above, the output goes through RC4 another 19 times, where pass i (1 to 19, ascending) uses the original key with every byte XORed with i. Each pass must start with a fresh cipher state, and the result must have the same length as the padded password.",
+      "solution": "    value = rc4_encrypt(owner_key, padded_password)\n    if revision >= 3:\n        for i in range(1, 20):\n            key = bytes(b ^ i for b in owner_key)\n            value = rc4_encrypt(key, value)\n    return value"
+     }
+    }
+   ],
+   "seconds": 7.9
+  }
+ },
+ {
+  "from": "pypdf/generic/_font.py::Font.from_truetype_font_file",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 7347,
+    "duration_api_ms": 7289,
+    "total_cost_usd": 0.067928,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 6575,
+     "cache_read_input_tokens": 0,
+     "output_tokens": 766,
+     "output_tokens_details": {
+      "thinking_tokens": 234
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 6575,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 766,
+       "cache_read_input_tokens": 0,
+       "cache_creation_input_tokens": 6575,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 6575
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/generic/_data_structures.py::StreamObject.set_data\"],\"signature\":\"def build_embedded_font_program(font_file: BytesIO) -> StreamObject:\",\"imports\":\"from io import BytesIO\\n\\nfrom pypdf.generic import StreamObject\",\"goal\":\"To embed a TrueType font in a PDF, the complete font file has to be carried in a PDF stream that a font descriptor can refer to. Given the font file as an in-memory binary buffer, return a new, uncompressed stream whose content is exactly the bytes of that file and whose dictionary has a `/Length1` entry, a PDF number equal to the size of the font file in bytes. The whole file must be included even if the buffer has already been partly or fully read, and the buffer must be left open and unchanged. An empty buffer gives an empty stream with a `/Length1` of 0.\",\"solution\":\"    from pypdf.generic import NameObject, NumberObject\\n\\n    raw_bytes = font_file.getvalue()\\n    font_program = StreamObject()\\n    font_program.set_data(raw_bytes)\\n    font_program.update({NameObject(\\\"/Length1\\\"): NumberObject(len(raw_bytes))})\\n    return font_program\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/generic/_data_structures.py::StreamObject.set_data"
+     ],
+     "signature": "def build_embedded_font_program(font_file: BytesIO) -> StreamObject:",
+     "imports": "from io import BytesIO\n\nfrom pypdf.generic import StreamObject",
+     "goal": "To embed a TrueType font in a PDF, the complete font file has to be carried in a PDF stream that a font descriptor can refer to. Given the font file as an in-memory binary buffer, return a new, uncompressed stream whose content is exactly the bytes of that file and whose dictionary has a `/Length1` entry, a PDF number equal to the size of the font file in bytes. The whole file must be included even if the buffer has already been partly or fully read, and the buffer must be left open and unchanged. An empty buffer gives an empty stream with a `/Length1` of 0.",
+     "solution": "    from pypdf.generic import NameObject, NumberObject\n\n    raw_bytes = font_file.getvalue()\n    font_program = StreamObject()\n    font_program.set_data(raw_bytes)\n    font_program.update({NameObject(\"/Length1\"): NumberObject(len(raw_bytes))})\n    return font_program"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/generic/_data_structures.py::StreamObject.set_data"
+      ],
+      "signature": "def build_embedded_font_program(font_file: BytesIO) -> StreamObject:",
+      "imports": "from io import BytesIO\n\nfrom pypdf.generic import StreamObject",
+      "goal": "To embed a TrueType font in a PDF, the complete font file has to be carried in a PDF stream that a font descriptor can refer to. Given the font file as an in-memory binary buffer, return a new, uncompressed stream whose content is exactly the bytes of that file and whose dictionary has a `/Length1` entry, a PDF number equal to the size of the font file in bytes. The whole file must be included even if the buffer has already been partly or fully read, and the buffer must be left open and unchanged. An empty buffer gives an empty stream with a `/Length1` of 0.",
+      "solution": "    from pypdf.generic import NameObject, NumberObject\n\n    raw_bytes = font_file.getvalue()\n    font_program = StreamObject()\n    font_program.set_data(raw_bytes)\n    font_program.update({NameObject(\"/Length1\"): NumberObject(len(raw_bytes))})\n    return font_program"
+     }
+    }
+   ],
+   "seconds": 8.0
+  }
+ },
+ {
+  "from": "pypdf/_doc_common.py::PdfDocCommon.are_permissions_valid",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 6659,
+    "duration_api_ms": 6584,
+    "total_cost_usd": 0.048032,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 4423,
+     "cache_read_input_tokens": 0,
+     "output_tokens": 632,
+     "output_tokens_details": {
+      "thinking_tokens": 208
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 4423,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 632,
+       "cache_read_input_tokens": 0,
+       "cache_creation_input_tokens": 4423,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 4423
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/_encryption.py::Encryption.is_decrypted\"],\"signature\":\"def permissions_verdict(encryption: Encryption | None, check_passed: bool) -> bool | None:\",\"imports\":\"from __future__ import annotations\\n\\nfrom pypdf._encryption import Encryption\",\"goal\":\"Report the outcome of a PDF's permissions integrity check to callers, but only when that outcome means something. The function gets the document's encryption handler, or None when the document is not protected at all, and the recorded result of the check. It must return None when there is no handler, and also when no correct user or owner password has been supplied to the handler so far, because the recorded result is then only a default. Once either password has been accepted, it returns the recorded result unchanged, whether True or False.\",\"solution\":\"    if encryption is None:\\n        return None\\n    if not encryption.is_decrypted():\\n        return None\\n    return check_passed\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/_encryption.py::Encryption.is_decrypted"
+     ],
+     "signature": "def permissions_verdict(encryption: Encryption | None, check_passed: bool) -> bool | None:",
+     "imports": "from __future__ import annotations\n\nfrom pypdf._encryption import Encryption",
+     "goal": "Report the outcome of a PDF's permissions integrity check to callers, but only when that outcome means something. The function gets the document's encryption handler, or None when the document is not protected at all, and the recorded result of the check. It must return None when there is no handler, and also when no correct user or owner password has been supplied to the handler so far, because the recorded result is then only a default. Once either password has been accepted, it returns the recorded result unchanged, whether True or False.",
+     "solution": "    if encryption is None:\n        return None\n    if not encryption.is_decrypted():\n        return None\n    return check_passed"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/_encryption.py::Encryption.is_decrypted"
+      ],
+      "signature": "def permissions_verdict(encryption: Encryption | None, check_passed: bool) -> bool | None:",
+      "imports": "from __future__ import annotations\n\nfrom pypdf._encryption import Encryption",
+      "goal": "Report the outcome of a PDF's permissions integrity check to callers, but only when that outcome means something. The function gets the document's encryption handler, or None when the document is not protected at all, and the recorded result of the check. It must return None when there is no handler, and also when no correct user or owner password has been supplied to the handler so far, because the recorded result is then only a default. Once either password has been accepted, it returns the recorded result unchanged, whether True or False.",
+      "solution": "    if encryption is None:\n        return None\n    if not encryption.is_decrypted():\n        return None\n    return check_passed"
+     }
+    }
+   ],
+   "seconds": 7.4
+  }
+ },
+ {
+  "from": "pypdf/constants.py::_CatalogDictionaryMeta.__getattribute__",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 9682,
+    "duration_api_ms": 9612,
+    "total_cost_usd": 0.053692000000000004,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 4293,
+     "cache_read_input_tokens": 0,
+     "output_tokens": 967,
+     "output_tokens_details": {
+      "thinking_tokens": 541
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 4293,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 967,
+       "cache_read_input_tokens": 0,
+       "cache_creation_input_tokens": 4293,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 4293
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/_utils.py::deprecation_with_replacement\"],\"signature\":\"def check_catalog_constant_access(attribute: str) -> None:\",\"imports\":\"\",\"goal\":\"The constants class `CatalogDictionary` is no longer part of the public API as of pypdf 7.0.0, and callers should switch to `CatalogAttributes`. Given the name of an attribute someone is reading from the old class, the function must stop the access with an exception whose message states the old class name, the class to switch to, and the version 7.0.0. The exception should be of the same kind users get for any other retired part of the library's API. Names that start with a double underscore are looked up by Python itself, so for those the function must return None without any error or warning.\",\"solution\":\"    if not attribute.startswith(\\\"__\\\"):\\n        deprecation_with_replacement(\\\"CatalogDictionary\\\", \\\"CatalogAttributes\\\", \\\"7.0.0\\\")\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/_utils.py::deprecation_with_replacement"
+     ],
+     "signature": "def check_catalog_constant_access(attribute: str) -> None:",
+     "imports": "",
+     "goal": "The constants class `CatalogDictionary` is no longer part of the public API as of pypdf 7.0.0, and callers should switch to `CatalogAttributes`. Given the name of an attribute someone is reading from the old class, the function must stop the access with an exception whose message states the old class name, the class to switch to, and the version 7.0.0. The exception should be of the same kind users get for any other retired part of the library's API. Names that start with a double underscore are looked up by Python itself, so for those the function must return None without any error or warning.",
+     "solution": "    if not attribute.startswith(\"__\"):\n        deprecation_with_replacement(\"CatalogDictionary\", \"CatalogAttributes\", \"7.0.0\")"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/_utils.py::deprecation_with_replacement"
+      ],
+      "signature": "def check_catalog_constant_access(attribute: str) -> None:",
+      "imports": "",
+      "goal": "The constants class `CatalogDictionary` is no longer part of the public API as of pypdf 7.0.0, and callers should switch to `CatalogAttributes`. Given the name of an attribute someone is reading from the old class, the function must stop the access with an exception whose message states the old class name, the class to switch to, and the version 7.0.0. The exception should be of the same kind users get for any other retired part of the library's API. Names that start with a double underscore are looked up by Python itself, so for those the function must return None without any error or warning.",
+      "solution": "    if not attribute.startswith(\"__\"):\n        deprecation_with_replacement(\"CatalogDictionary\", \"CatalogAttributes\", \"7.0.0\")"
+     }
+    }
+   ],
+   "seconds": 10.4
+  }
+ },
+ {
+  "from": "pypdf/_page.py::PageObject._parse_images_from_content_stream",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 7216,
+    "duration_api_ms": 7096,
+    "total_cost_usd": 0.06301999999999999,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 5879,
+     "cache_read_input_tokens": 0,
+     "output_tokens": 799,
+     "output_tokens_details": {
+      "thinking_tokens": 283
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 5879,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 799,
+       "cache_read_input_tokens": 0,
+       "cache_creation_input_tokens": 5879,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 5879
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/_page.py::PageObject.get_contents\",\"pypdf/generic/_base.py::is_null_or_none\"],\"signature\":\"def list_painted_xobjects(page: PageObject) -> list[str]:\",\"imports\":\"from pypdf._page import PageObject\",\"goal\":\"Given a PDF page, report which external objects (images or forms) the page really paints, as opposed to those merely declared in its resources. The result lists the operand names of the page's `Do` drawing operators as strings such as \\\"/Im0\\\", each name once, in the order it is first painted; a `Do` without an operand is ignored. It must work whether the page's drawing instructions are stored as one stream or split over an array of streams. A page that has no drawing instructions, or whose entry for them is a PDF null (directly or through a reference), gives an empty list rather than an error.\",\"solution\":\"    content = page.get_contents()\\n    if is_null_or_none(content):\\n        return []\\n    assert content is not None, \\\"mypy\\\"\\n    names = [\\n        str(operands[0])\\n        for operands, operator in content.operations\\n        if operator == b\\\"Do\\\" and operands\\n    ]\\n    return list(dict.fromkeys(names))\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/_page.py::PageObject.get_contents",
+      "pypdf/generic/_base.py::is_null_or_none"
+     ],
+     "signature": "def list_painted_xobjects(page: PageObject) -> list[str]:",
+     "imports": "from pypdf._page import PageObject",
+     "goal": "Given a PDF page, report which external objects (images or forms) the page really paints, as opposed to those merely declared in its resources. The result lists the operand names of the page's `Do` drawing operators as strings such as \"/Im0\", each name once, in the order it is first painted; a `Do` without an operand is ignored. It must work whether the page's drawing instructions are stored as one stream or split over an array of streams. A page that has no drawing instructions, or whose entry for them is a PDF null (directly or through a reference), gives an empty list rather than an error.",
+     "solution": "    content = page.get_contents()\n    if is_null_or_none(content):\n        return []\n    assert content is not None, \"mypy\"\n    names = [\n        str(operands[0])\n        for operands, operator in content.operations\n        if operator == b\"Do\" and operands\n    ]\n    return list(dict.fromkeys(names))"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/_page.py::PageObject.get_contents",
+       "pypdf/generic/_base.py::is_null_or_none"
+      ],
+      "signature": "def list_painted_xobjects(page: PageObject) -> list[str]:",
+      "imports": "from pypdf._page import PageObject",
+      "goal": "Given a PDF page, report which external objects (images or forms) the page really paints, as opposed to those merely declared in its resources. The result lists the operand names of the page's `Do` drawing operators as strings such as \"/Im0\", each name once, in the order it is first painted; a `Do` without an operand is ignored. It must work whether the page's drawing instructions are stored as one stream or split over an array of streams. A page that has no drawing instructions, or whose entry for them is a PDF null (directly or through a reference), gives an empty list rather than an error.",
+      "solution": "    content = page.get_contents()\n    if is_null_or_none(content):\n        return []\n    assert content is not None, \"mypy\"\n    names = [\n        str(operands[0])\n        for operands, operator in content.operations\n        if operator == b\"Do\" and operands\n    ]\n    return list(dict.fromkeys(names))"
+     }
+    }
+   ],
+   "seconds": 7.8
+  }
+ },
+ {
+  "from": "pypdf/_encryption.py::AlgV5.compute_user_password_value",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 7623,
+    "duration_api_ms": 7562,
+    "total_cost_usd": 0.042404800000000006,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 3040,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 881,
+     "output_tokens_details": {
+      "thinking_tokens": 313
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 3040,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 881,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 3040,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 3040
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/_encryption.py::AlgV5.calculate_hash\",\"pypdf/_crypt_providers/_cryptography.py::aes_cbc_encrypt\"],\"signature\":\"def wrap_file_key_for_user(revision: int, password: bytes, key_salt: bytes, file_key: bytes) -> bytes:\",\"imports\":\"\",\"goal\":\"When writing a PDF protected with 256-bit AES (security handler revision 5 or 6), produce the /UE entry, which lets someone who knows the user password recover the document's 32-byte file key. The function gets the revision, the already prepared password bytes, the 8-byte user key salt and the file key. It must derive a 32-byte intermediate key from the password and salt by the rule the given revision prescribes (a single SHA-256 digest for revision 5, the hardened iterative derivation for revision 6), then return the file key enciphered under it with AES-CBC, using sixteen zero bytes as the IV. The result must be exactly 32 bytes, with no padding or IV attached, and an empty password must work as well.\",\"solution\":\"    tmp_key = AlgV5.calculate_hash(revision, password, key_salt, b\\\"\\\")\\n    iv = bytes(16)\\n    return aes_cbc_encrypt(tmp_key, iv, file_key)\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/_encryption.py::AlgV5.calculate_hash",
+      "pypdf/_crypt_providers/_cryptography.py::aes_cbc_encrypt"
+     ],
+     "signature": "def wrap_file_key_for_user(revision: int, password: bytes, key_salt: bytes, file_key: bytes) -> bytes:",
+     "imports": "",
+     "goal": "When writing a PDF protected with 256-bit AES (security handler revision 5 or 6), produce the /UE entry, which lets someone who knows the user password recover the document's 32-byte file key. The function gets the revision, the already prepared password bytes, the 8-byte user key salt and the file key. It must derive a 32-byte intermediate key from the password and salt by the rule the given revision prescribes (a single SHA-256 digest for revision 5, the hardened iterative derivation for revision 6), then return the file key enciphered under it with AES-CBC, using sixteen zero bytes as the IV. The result must be exactly 32 bytes, with no padding or IV attached, and an empty password must work as well.",
+     "solution": "    tmp_key = AlgV5.calculate_hash(revision, password, key_salt, b\"\")\n    iv = bytes(16)\n    return aes_cbc_encrypt(tmp_key, iv, file_key)"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/_encryption.py::AlgV5.calculate_hash",
+       "pypdf/_crypt_providers/_cryptography.py::aes_cbc_encrypt"
+      ],
+      "signature": "def wrap_file_key_for_user(revision: int, password: bytes, key_salt: bytes, file_key: bytes) -> bytes:",
+      "imports": "",
+      "goal": "When writing a PDF protected with 256-bit AES (security handler revision 5 or 6), produce the /UE entry, which lets someone who knows the user password recover the document's 32-byte file key. The function gets the revision, the already prepared password bytes, the 8-byte user key salt and the file key. It must derive a 32-byte intermediate key from the password and salt by the rule the given revision prescribes (a single SHA-256 digest for revision 5, the hardened iterative derivation for revision 6), then return the file key enciphered under it with AES-CBC, using sixteen zero bytes as the IV. The result must be exactly 32 bytes, with no padding or IV attached, and an empty password must work as well.",
+      "solution": "    tmp_key = AlgV5.calculate_hash(revision, password, key_salt, b\"\")\n    iv = bytes(16)\n    return aes_cbc_encrypt(tmp_key, iv, file_key)"
+     }
+    }
+   ],
+   "seconds": 8.2
+  }
+ },
+ {
+  "from": "pypdf/generic/_image_xobject.py::_merge_image",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 2936,
+    "duration_api_ms": 2906,
+    "total_cost_usd": 0.0297528,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 3031,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 252,
+     "output_tokens_details": {
+      "thinking_tokens": 40
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 3031,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 252,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 3031,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 3031
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":false,\"reused\":[],\"signature\":\"\",\"imports\":\"\",\"goal\":\"\",\"solution\":\"\"}",
+    "structured_output": {
+     "usable": false,
+     "reused": [],
+     "signature": "",
+     "imports": "",
+     "goal": "",
+     "solution": ""
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": false,
+      "reused": [],
+      "signature": "",
+      "imports": "",
+      "goal": "",
+      "solution": ""
+     }
+    }
+   ],
+   "seconds": 3.5
+  }
+ },
+ {
+  "from": "pypdf/_text_extraction/__init__.py::_get_content_stream_for_text",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 8119,
+    "duration_api_ms": 8079,
+    "total_cost_usd": 0.0392888,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2658,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 878,
+     "output_tokens_details": {
+      "thinking_tokens": 420
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2658,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 878,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2658,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2658
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/generic/_data_structures.py::ContentStream.get_data\"],\"signature\":\"def may_show_text(page_content: ContentStream) -> bool:\",\"imports\":\"from pypdf.generic import ContentStream\",\"goal\":\"Before extracting text, we want a cheap check that lets us skip page content that only draws graphics, such as a large figure. Given the content of a page, return True if any of the PDF text-showing operators (Tj, TJ, ' or \\\") occurs in its serialized bytes, and False otherwise, including for empty content. Content that has not been parsed yet must not be split into individual operations just for this check, since that is the slow part we want to avoid. The answer must also be right for content whose operations were set or edited in memory and not yet written out as bytes; a false positive is acceptable, but text must never be missed.\",\"solution\":\"    raw = page_content.get_data()\\n    return any(operator in raw for operator in (b\\\"Tj\\\", b\\\"TJ\\\", b\\\"'\\\", b'\\\"'))\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/generic/_data_structures.py::ContentStream.get_data"
+     ],
+     "signature": "def may_show_text(page_content: ContentStream) -> bool:",
+     "imports": "from pypdf.generic import ContentStream",
+     "goal": "Before extracting text, we want a cheap check that lets us skip page content that only draws graphics, such as a large figure. Given the content of a page, return True if any of the PDF text-showing operators (Tj, TJ, ' or \") occurs in its serialized bytes, and False otherwise, including for empty content. Content that has not been parsed yet must not be split into individual operations just for this check, since that is the slow part we want to avoid. The answer must also be right for content whose operations were set or edited in memory and not yet written out as bytes; a false positive is acceptable, but text must never be missed.",
+     "solution": "    raw = page_content.get_data()\n    return any(operator in raw for operator in (b\"Tj\", b\"TJ\", b\"'\", b'\"'))"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/generic/_data_structures.py::ContentStream.get_data"
+      ],
+      "signature": "def may_show_text(page_content: ContentStream) -> bool:",
+      "imports": "from pypdf.generic import ContentStream",
+      "goal": "Before extracting text, we want a cheap check that lets us skip page content that only draws graphics, such as a large figure. Given the content of a page, return True if any of the PDF text-showing operators (Tj, TJ, ' or \") occurs in its serialized bytes, and False otherwise, including for empty content. Content that has not been parsed yet must not be split into individual operations just for this check, since that is the slow part we want to avoid. The answer must also be right for content whose operations were set or edited in memory and not yet written out as bytes; a false positive is acceptable, but text must never be missed.",
+      "solution": "    raw = page_content.get_data()\n    return any(operator in raw for operator in (b\"Tj\", b\"TJ\", b\"'\", b'\"'))"
+     }
+    }
+   ],
+   "seconds": 8.7
+  }
+ },
+ {
+  "from": "pypdf/_reader.py::PdfReader._find_previous_startxref_pos",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 10344,
+    "duration_api_ms": 10307,
+    "total_cost_usd": 0.0474248,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 3085,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 1114,
+     "output_tokens_details": {
+      "thinking_tokens": 577
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 3085,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 1114,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 3085,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 3085
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/_utils.py::read_previous_line\"],\"signature\":\"def recover_xref_offset(stream: IO[Any], max_rows: int) -> int | None:\",\"imports\":\"from typing import IO, Any\",\"goal\":\"When the final `startxref` pointer of a PDF is damaged, we want to fall back to the closest intact one earlier in the file. The function gets a seekable binary stream positioned at the end of the text just above the damaged pointer, and searches from there towards the start of the file for a row beginning with `startxref`, returning the integer written on the row directly below that keyword. Rows may end in CR, LF or CRLF, and the file can be very large, so it must not load everything ahead of the position into memory. Return None if the closest keyword has no plain non-negative integer below it, if the start of the file is reached, or if `max_rows` rows have been inspected without finding the keyword.\",\"solution\":\"    offset: int | None = None\\n    for _ in range(max_rows):\\n        if stream.tell() <= 0:\\n            break\\n        line = read_previous_line(stream)\\n        if line.startswith(b\\\"startxref\\\"):\\n            return offset\\n        value = line.strip()\\n        offset = int(value) if value.isdigit() else None\\n    return None\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/_utils.py::read_previous_line"
+     ],
+     "signature": "def recover_xref_offset(stream: IO[Any], max_rows: int) -> int | None:",
+     "imports": "from typing import IO, Any",
+     "goal": "When the final `startxref` pointer of a PDF is damaged, we want to fall back to the closest intact one earlier in the file. The function gets a seekable binary stream positioned at the end of the text just above the damaged pointer, and searches from there towards the start of the file for a row beginning with `startxref`, returning the integer written on the row directly below that keyword. Rows may end in CR, LF or CRLF, and the file can be very large, so it must not load everything ahead of the position into memory. Return None if the closest keyword has no plain non-negative integer below it, if the start of the file is reached, or if `max_rows` rows have been inspected without finding the keyword.",
+     "solution": "    offset: int | None = None\n    for _ in range(max_rows):\n        if stream.tell() <= 0:\n            break\n        line = read_previous_line(stream)\n        if line.startswith(b\"startxref\"):\n            return offset\n        value = line.strip()\n        offset = int(value) if value.isdigit() else None\n    return None"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/_utils.py::read_previous_line"
+      ],
+      "signature": "def recover_xref_offset(stream: IO[Any], max_rows: int) -> int | None:",
+      "imports": "from typing import IO, Any",
+      "goal": "When the final `startxref` pointer of a PDF is damaged, we want to fall back to the closest intact one earlier in the file. The function gets a seekable binary stream positioned at the end of the text just above the damaged pointer, and searches from there towards the start of the file for a row beginning with `startxref`, returning the integer written on the row directly below that keyword. Rows may end in CR, LF or CRLF, and the file can be very large, so it must not load everything ahead of the position into memory. Return None if the closest keyword has no plain non-negative integer below it, if the start of the file is reached, or if `max_rows` rows have been inspected without finding the keyword.",
+      "solution": "    offset: int | None = None\n    for _ in range(max_rows):\n        if stream.tell() <= 0:\n            break\n        line = read_previous_line(stream)\n        if line.startswith(b\"startxref\"):\n            return offset\n        value = line.strip()\n        offset = int(value) if value.isdigit() else None\n    return None"
+     }
+    }
+   ],
+   "seconds": 10.9
+  }
+ },
+ {
+  "from": "pypdf/_reader.py::PdfReader._read_standard_xref_table__handle_size",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 7920,
+    "duration_api_ms": 7884,
+    "total_cost_usd": 0.040404800000000005,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2825,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 867,
+     "output_tokens_details": {
+      "thinking_tokens": 394
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2825,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 867,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2825,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2825
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/generic/_data_structures.py::read_object\"],\"signature\":\"def parse_declared_entry_count(stream: IO[bytes], reader: Optional[PdfReaderProtocol]) -> Optional[int]:\",\"imports\":\"from typing import IO, Optional\\n\\nfrom pypdf._protocols import PdfReaderProtocol\",\"goal\":\"When loading a PDF's cross-reference table, we need the number of entries that a subsection header declares. The stream is positioned on the first byte of that value, and the function returns it as an integer, leaving the stream just after the value. Damaged files may hold any other kind of PDF value there, such as a name, a string, a dictionary, a decimal number or a reference like `1 0 R`; in that case the whole value must be consumed and None returned, so the caller can start its recovery. Bytes that are not a valid PDF value at all should raise the library's usual PDF read error.\",\"solution\":\"    value = read_object(stream, reader)\\n    if not isinstance(value, int):\\n        return None\\n    return value\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/generic/_data_structures.py::read_object"
+     ],
+     "signature": "def parse_declared_entry_count(stream: IO[bytes], reader: Optional[PdfReaderProtocol]) -> Optional[int]:",
+     "imports": "from typing import IO, Optional\n\nfrom pypdf._protocols import PdfReaderProtocol",
+     "goal": "When loading a PDF's cross-reference table, we need the number of entries that a subsection header declares. The stream is positioned on the first byte of that value, and the function returns it as an integer, leaving the stream just after the value. Damaged files may hold any other kind of PDF value there, such as a name, a string, a dictionary, a decimal number or a reference like `1 0 R`; in that case the whole value must be consumed and None returned, so the caller can start its recovery. Bytes that are not a valid PDF value at all should raise the library's usual PDF read error.",
+     "solution": "    value = read_object(stream, reader)\n    if not isinstance(value, int):\n        return None\n    return value"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/generic/_data_structures.py::read_object"
+      ],
+      "signature": "def parse_declared_entry_count(stream: IO[bytes], reader: Optional[PdfReaderProtocol]) -> Optional[int]:",
+      "imports": "from typing import IO, Optional\n\nfrom pypdf._protocols import PdfReaderProtocol",
+      "goal": "When loading a PDF's cross-reference table, we need the number of entries that a subsection header declares. The stream is positioned on the first byte of that value, and the function returns it as an integer, leaving the stream just after the value. Damaged files may hold any other kind of PDF value there, such as a name, a string, a dictionary, a decimal number or a reference like `1 0 R`; in that case the whole value must be consumed and None returned, so the caller can start its recovery. Bytes that are not a valid PDF value at all should raise the library's usual PDF read error.",
+      "solution": "    value = read_object(stream, reader)\n    if not isinstance(value, int):\n        return None\n    return value"
+     }
+    }
+   ],
+   "seconds": 8.3
+  }
+ },
+ {
+  "from": "pypdf/_text_extraction/__init__.py::measure_shown_string",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 4608,
+    "duration_api_ms": 4578,
+    "total_cost_usd": 0.0327608,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2777,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 504,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2777,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 504,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2777,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2777
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/generic/_base.py::TextStringObject.get_original_bytes\"],\"signature\":\"def count_shown_codes(operand: str | bytes, code_length: int) -> int:\",\"imports\":\"\",\"goal\":\"Character spacing is applied once per character code in the PDF file, so we need to know how many codes the operand of a text-showing operator holds, given that every code of the font is `code_length` bytes long (1 or 2). The operand may be raw bytes, or a pypdf `TextStringObject` when the content stream was already turned into text; in that case the count must be that of the codes as they stood in the file, not the number of characters in the decoded text, which differs for example for UTF-16 strings with a byte order mark. A plain Python `str` was never in the file (it is a gap we inserted ourselves) and counts as 0. An incomplete code at the end counts as one code.\",\"solution\":\"    if isinstance(operand, TextStringObject):\\n        data = operand.get_original_bytes()\\n    elif isinstance(operand, str):\\n        return 0\\n    else:\\n        data = operand\\n    return (len(data) + code_length - 1) // code_length\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/generic/_base.py::TextStringObject.get_original_bytes"
+     ],
+     "signature": "def count_shown_codes(operand: str | bytes, code_length: int) -> int:",
+     "imports": "",
+     "goal": "Character spacing is applied once per character code in the PDF file, so we need to know how many codes the operand of a text-showing operator holds, given that every code of the font is `code_length` bytes long (1 or 2). The operand may be raw bytes, or a pypdf `TextStringObject` when the content stream was already turned into text; in that case the count must be that of the codes as they stood in the file, not the number of characters in the decoded text, which differs for example for UTF-16 strings with a byte order mark. A plain Python `str` was never in the file (it is a gap we inserted ourselves) and counts as 0. An incomplete code at the end counts as one code.",
+     "solution": "    if isinstance(operand, TextStringObject):\n        data = operand.get_original_bytes()\n    elif isinstance(operand, str):\n        return 0\n    else:\n        data = operand\n    return (len(data) + code_length - 1) // code_length"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/generic/_base.py::TextStringObject.get_original_bytes"
+      ],
+      "signature": "def count_shown_codes(operand: str | bytes, code_length: int) -> int:",
+      "imports": "",
+      "goal": "Character spacing is applied once per character code in the PDF file, so we need to know how many codes the operand of a text-showing operator holds, given that every code of the font is `code_length` bytes long (1 or 2). The operand may be raw bytes, or a pypdf `TextStringObject` when the content stream was already turned into text; in that case the count must be that of the codes as they stood in the file, not the number of characters in the decoded text, which differs for example for UTF-16 strings with a byte order mark. A plain Python `str` was never in the file (it is a gap we inserted ourselves) and counts as 0. An incomplete code at the end counts as one code.",
+      "solution": "    if isinstance(operand, TextStringObject):\n        data = operand.get_original_bytes()\n    elif isinstance(operand, str):\n        return 0\n    else:\n        data = operand\n    return (len(data) + code_length - 1) // code_length"
+     }
+    }
+   ],
+   "seconds": 5.1
+  }
+ },
+ {
+  "from": "pypdf/generic/_image_inline.py::extract_inline__not_set",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 9842,
+    "duration_api_ms": 9806,
+    "total_cost_usd": 0.0498808,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 3492,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 1074,
+     "output_tokens_details": {
+      "thinking_tokens": 512
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 3492,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 1074,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 3492,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 3492
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/generic/_image_inline.py::extract_inline_default\",\"pypdf/_utils.py::read_non_whitespace\"],\"signature\":\"def take_embedded_picture_payload(stream: IO[bytes], byte_count: Optional[int]) -> bytes:\",\"imports\":\"from typing import IO, Optional\",\"goal\":\"Get the raw data of an unfiltered picture embedded directly in a PDF content stream, given the stream positioned at the first byte of that data and the data's size in bytes, or `None` if the size could not be worked out. With a known size, return exactly that many bytes; otherwise return everything up to the closing `EI` operator, including any blanks right before it. In that second case, the letters `EI` occurring by chance inside the binary pixel data must not end the picture early, and a stream that runs out before the operator appears must raise `PdfReadError`. In both cases, leave the stream positioned exactly on the `E` of the closing `EI`, even if spaces or line breaks separate it from the data.\",\"solution\":\"    if byte_count is not None:\\n        data = stream.read(byte_count)\\n    else:\\n        data = extract_inline_default(stream)\\n\\n    # Move to the `EI`.\\n    read_non_whitespace(stream)\\n    stream.seek(-1, 1)\\n\\n    return data\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/generic/_image_inline.py::extract_inline_default",
+      "pypdf/_utils.py::read_non_whitespace"
+     ],
+     "signature": "def take_embedded_picture_payload(stream: IO[bytes], byte_count: Optional[int]) -> bytes:",
+     "imports": "from typing import IO, Optional",
+     "goal": "Get the raw data of an unfiltered picture embedded directly in a PDF content stream, given the stream positioned at the first byte of that data and the data's size in bytes, or `None` if the size could not be worked out. With a known size, return exactly that many bytes; otherwise return everything up to the closing `EI` operator, including any blanks right before it. In that second case, the letters `EI` occurring by chance inside the binary pixel data must not end the picture early, and a stream that runs out before the operator appears must raise `PdfReadError`. In both cases, leave the stream positioned exactly on the `E` of the closing `EI`, even if spaces or line breaks separate it from the data.",
+     "solution": "    if byte_count is not None:\n        data = stream.read(byte_count)\n    else:\n        data = extract_inline_default(stream)\n\n    # Move to the `EI`.\n    read_non_whitespace(stream)\n    stream.seek(-1, 1)\n\n    return data"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/generic/_image_inline.py::extract_inline_default",
+       "pypdf/_utils.py::read_non_whitespace"
+      ],
+      "signature": "def take_embedded_picture_payload(stream: IO[bytes], byte_count: Optional[int]) -> bytes:",
+      "imports": "from typing import IO, Optional",
+      "goal": "Get the raw data of an unfiltered picture embedded directly in a PDF content stream, given the stream positioned at the first byte of that data and the data's size in bytes, or `None` if the size could not be worked out. With a known size, return exactly that many bytes; otherwise return everything up to the closing `EI` operator, including any blanks right before it. In that second case, the letters `EI` occurring by chance inside the binary pixel data must not end the picture early, and a stream that runs out before the operator appears must raise `PdfReadError`. In both cases, leave the stream positioned exactly on the `E` of the closing `EI`, even if spaces or line breaks separate it from the data.",
+      "solution": "    if byte_count is not None:\n        data = stream.read(byte_count)\n    else:\n        data = extract_inline_default(stream)\n\n    # Move to the `EI`.\n    read_non_whitespace(stream)\n    stream.seek(-1, 1)\n\n    return data"
+     }
+    }
+   ],
+   "seconds": 10.4
+  }
+ },
+ {
+  "from": "pypdf/generic/_appearance_stream.py::BaseStreamAppearance._add_matrix",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 8405,
+    "duration_api_ms": 8366,
+    "total_cost_usd": 0.042964800000000004,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2860,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 981,
+     "output_tokens_details": {
+      "thinking_tokens": 326
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2860,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 981,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2860,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2860
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/_page.py::Transformation.rotate\",\"pypdf/_page.py::Transformation.apply_on\"],\"signature\":\"def origin_shift_for_turned_box(width: float, height: float, degrees: float) -> tuple[float, float]:\",\"imports\":\"\",\"goal\":\"When the appearance of a form field or annotation is drawn at an angle, part of its box can end up left of or below (0, 0) and must be moved back. Given the width and height of a box whose lower-left corner sits at (0, 0), and an angle in degrees by which the box is turned counterclockwise around that corner, return the (x, y) shift that brings the leftmost and lowest points of the turned box back to 0. Both values are never negative, and a value is 0 when no corner falls below 0 on that axis, so an angle of 0 gives (0, 0), while a 100 by 20 box turned by 90 gives (20, 0) and turned by 180 gives (100, 20). Any angle must work, including negative ones and ones that are not multiples of 90; tiny floating-point differences are acceptable.\",\"solution\":\"    from pypdf import Transformation\\n\\n    matrix = Transformation().rotate(degrees)\\n    corners = [\\n        matrix.apply_on((width, 0.0)),\\n        matrix.apply_on((0.0, height)),\\n        matrix.apply_on((width, height)),\\n    ]\\n    x_shift = max(0.0, *(-corner[0] for corner in corners))\\n    y_shift = max(0.0, *(-corner[1] for corner in corners))\\n    return x_shift, y_shift\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/_page.py::Transformation.rotate",
+      "pypdf/_page.py::Transformation.apply_on"
+     ],
+     "signature": "def origin_shift_for_turned_box(width: float, height: float, degrees: float) -> tuple[float, float]:",
+     "imports": "",
+     "goal": "When the appearance of a form field or annotation is drawn at an angle, part of its box can end up left of or below (0, 0) and must be moved back. Given the width and height of a box whose lower-left corner sits at (0, 0), and an angle in degrees by which the box is turned counterclockwise around that corner, return the (x, y) shift that brings the leftmost and lowest points of the turned box back to 0. Both values are never negative, and a value is 0 when no corner falls below 0 on that axis, so an angle of 0 gives (0, 0), while a 100 by 20 box turned by 90 gives (20, 0) and turned by 180 gives (100, 20). Any angle must work, including negative ones and ones that are not multiples of 90; tiny floating-point differences are acceptable.",
+     "solution": "    from pypdf import Transformation\n\n    matrix = Transformation().rotate(degrees)\n    corners = [\n        matrix.apply_on((width, 0.0)),\n        matrix.apply_on((0.0, height)),\n        matrix.apply_on((width, height)),\n    ]\n    x_shift = max(0.0, *(-corner[0] for corner in corners))\n    y_shift = max(0.0, *(-corner[1] for corner in corners))\n    return x_shift, y_shift"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/_page.py::Transformation.rotate",
+       "pypdf/_page.py::Transformation.apply_on"
+      ],
+      "signature": "def origin_shift_for_turned_box(width: float, height: float, degrees: float) -> tuple[float, float]:",
+      "imports": "",
+      "goal": "When the appearance of a form field or annotation is drawn at an angle, part of its box can end up left of or below (0, 0) and must be moved back. Given the width and height of a box whose lower-left corner sits at (0, 0), and an angle in degrees by which the box is turned counterclockwise around that corner, return the (x, y) shift that brings the leftmost and lowest points of the turned box back to 0. Both values are never negative, and a value is 0 when no corner falls below 0 on that axis, so an angle of 0 gives (0, 0), while a 100 by 20 box turned by 90 gives (20, 0) and turned by 180 gives (100, 20). Any angle must work, including negative ones and ones that are not multiples of 90; tiny floating-point differences are acceptable.",
+      "solution": "    from pypdf import Transformation\n\n    matrix = Transformation().rotate(degrees)\n    corners = [\n        matrix.apply_on((width, 0.0)),\n        matrix.apply_on((0.0, height)),\n        matrix.apply_on((width, height)),\n    ]\n    x_shift = max(0.0, *(-corner[0] for corner in corners))\n    y_shift = max(0.0, *(-corner[1] for corner in corners))\n    return x_shift, y_shift"
+     }
+    }
+   ],
+   "seconds": 9.0
+  }
+ },
+ {
+  "from": "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::recurse_to_target_op",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 11344,
+    "duration_api_ms": 11311,
+    "total_cost_usd": 0.0851368,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 7324,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 1304,
+     "output_tokens_details": {
+      "thinking_tokens": 567
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 7324,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 1304,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 7324,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 7324
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.text_state_params\",\"pypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.displacement_matrix\",\"pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.add_trm\"],\"signature\":\"def read_kerned_array(items: list[Any], manager: TextStateManager) -> list[TextStateParams]:\",\"imports\":\"from typing import Any\\n\\nfrom pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\\nfrom pypdf._text_extraction._layout_mode._text_state_params import TextStateParams\",\"goal\":\"Process the array operand of a PDF `TJ` operator, which mixes byte strings to show with numeric kerning adjustments, for layout-mode extraction. Given the array items and the manager holding the current font and position, return one entry per byte string, in order, each carrying the decoded string and the font settings and page position in force when it is shown. Each number must move the position for everything that follows, by the width of the most recent string in the array (zero if there has been none yet) less the adjustment, which is in thousandths of the font size; the manager must keep that moved position after the call. Items that are neither byte strings nor numbers are skipped, and an array without byte strings gives an empty list, though its numbers still move the position.\",\"solution\":\"    shown: list[TextStateParams] = []\\n    current = manager.text_state_params()\\n    for item in items:\\n        if isinstance(item, bytes):\\n            current = manager.text_state_params(item)\\n            shown.append(current)\\n        elif isinstance(item, (int, float)):\\n            manager.add_trm(current.displacement_matrix(td_offset=item))\\n    return shown\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.text_state_params",
+      "pypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.displacement_matrix",
+      "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.add_trm"
+     ],
+     "signature": "def read_kerned_array(items: list[Any], manager: TextStateManager) -> list[TextStateParams]:",
+     "imports": "from typing import Any\n\nfrom pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\nfrom pypdf._text_extraction._layout_mode._text_state_params import TextStateParams",
+     "goal": "Process the array operand of a PDF `TJ` operator, which mixes byte strings to show with numeric kerning adjustments, for layout-mode extraction. Given the array items and the manager holding the current font and position, return one entry per byte string, in order, each carrying the decoded string and the font settings and page position in force when it is shown. Each number must move the position for everything that follows, by the width of the most recent string in the array (zero if there has been none yet) less the adjustment, which is in thousandths of the font size; the manager must keep that moved position after the call. Items that are neither byte strings nor numbers are skipped, and an array without byte strings gives an empty list, though its numbers still move the position.",
+     "solution": "    shown: list[TextStateParams] = []\n    current = manager.text_state_params()\n    for item in items:\n        if isinstance(item, bytes):\n            current = manager.text_state_params(item)\n            shown.append(current)\n        elif isinstance(item, (int, float)):\n            manager.add_trm(current.displacement_matrix(td_offset=item))\n    return shown"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.text_state_params",
+       "pypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.displacement_matrix",
+       "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.add_trm"
+      ],
+      "signature": "def read_kerned_array(items: list[Any], manager: TextStateManager) -> list[TextStateParams]:",
+      "imports": "from typing import Any\n\nfrom pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\nfrom pypdf._text_extraction._layout_mode._text_state_params import TextStateParams",
+      "goal": "Process the array operand of a PDF `TJ` operator, which mixes byte strings to show with numeric kerning adjustments, for layout-mode extraction. Given the array items and the manager holding the current font and position, return one entry per byte string, in order, each carrying the decoded string and the font settings and page position in force when it is shown. Each number must move the position for everything that follows, by the width of the most recent string in the array (zero if there has been none yet) less the adjustment, which is in thousandths of the font size; the manager must keep that moved position after the call. Items that are neither byte strings nor numbers are skipped, and an array without byte strings gives an empty list, though its numbers still move the position.",
+      "solution": "    shown: list[TextStateParams] = []\n    current = manager.text_state_params()\n    for item in items:\n        if isinstance(item, bytes):\n            current = manager.text_state_params(item)\n            shown.append(current)\n        elif isinstance(item, (int, float)):\n            manager.add_trm(current.displacement_matrix(td_offset=item))\n    return shown"
+     }
+    }
+   ],
+   "seconds": 11.9
+  }
+ },
+ {
+  "from": "pypdf/generic/_data_structures.py::DictionaryObject._read_stream_data",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 11160,
+    "duration_api_ms": 11111,
+    "total_cost_usd": 0.0527528,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 3431,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 1242,
+     "output_tokens_details": {
+      "thinking_tokens": 566
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 3431,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 1242,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 3431,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 3431
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/_utils.py::read_non_whitespace\",\"pypdf/_utils.py::read_until_regex\"],\"signature\":\"def extract_payload_of_unknown_length(source: IO[bytes]) -> bytes | None:\",\"imports\":\"from typing import IO\",\"goal\":\"Some damaged PDF files have a dictionary followed by binary content whose length was never declared, and we still want to recover that content. Given a seekable binary file positioned just after the dictionary, skip any blanks or line breaks and check for the keyword `stream`; if it is not there, return None and leave the file position where it was on entry. Otherwise skip any spaces after the keyword and one line ending (`\\\\n`, `\\\\r\\\\n` or a lone `\\\\r`), raising `PdfStreamError` if there is no line ending, and return every byte that comes before the first `endstream`, leaving the file positioned at the start of that marker. The content can be large and the marker can fall anywhere in it; if the file finishes without the marker, return everything that was left.\",\"solution\":\"    pos = source.tell()\\n    if read_non_whitespace(source) != b\\\"s\\\" or source.read(5) != b\\\"tream\\\":\\n        source.seek(pos, 0)\\n        return None\\n    eol = source.read(1)\\n    while eol == b\\\" \\\":\\n        eol = source.read(1)\\n    if eol not in (b\\\"\\\\n\\\", b\\\"\\\\r\\\"):\\n        raise PdfStreamError(\\\"Stream data must be followed by a newline\\\")\\n    if eol == b\\\"\\\\r\\\":\\n        following = source.read(1)\\n        if following and following != b\\\"\\\\n\\\":\\n            source.seek(-1, 1)\\n    return read_until_regex(source, re.compile(b\\\"endstream\\\"))\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/_utils.py::read_non_whitespace",
+      "pypdf/_utils.py::read_until_regex"
+     ],
+     "signature": "def extract_payload_of_unknown_length(source: IO[bytes]) -> bytes | None:",
+     "imports": "from typing import IO",
+     "goal": "Some damaged PDF files have a dictionary followed by binary content whose length was never declared, and we still want to recover that content. Given a seekable binary file positioned just after the dictionary, skip any blanks or line breaks and check for the keyword `stream`; if it is not there, return None and leave the file position where it was on entry. Otherwise skip any spaces after the keyword and one line ending (`\\n`, `\\r\\n` or a lone `\\r`), raising `PdfStreamError` if there is no line ending, and return every byte that comes before the first `endstream`, leaving the file positioned at the start of that marker. The content can be large and the marker can fall anywhere in it; if the file finishes without the marker, return everything that was left.",
+     "solution": "    pos = source.tell()\n    if read_non_whitespace(source) != b\"s\" or source.read(5) != b\"tream\":\n        source.seek(pos, 0)\n        return None\n    eol = source.read(1)\n    while eol == b\" \":\n        eol = source.read(1)\n    if eol not in (b\"\\n\", b\"\\r\"):\n        raise PdfStreamError(\"Stream data must be followed by a newline\")\n    if eol == b\"\\r\":\n        following = source.read(1)\n        if following and following != b\"\\n\":\n            source.seek(-1, 1)\n    return read_until_regex(source, re.compile(b\"endstream\"))"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/_utils.py::read_non_whitespace",
+       "pypdf/_utils.py::read_until_regex"
+      ],
+      "signature": "def extract_payload_of_unknown_length(source: IO[bytes]) -> bytes | None:",
+      "imports": "from typing import IO",
+      "goal": "Some damaged PDF files have a dictionary followed by binary content whose length was never declared, and we still want to recover that content. Given a seekable binary file positioned just after the dictionary, skip any blanks or line breaks and check for the keyword `stream`; if it is not there, return None and leave the file position where it was on entry. Otherwise skip any spaces after the keyword and one line ending (`\\n`, `\\r\\n` or a lone `\\r`), raising `PdfStreamError` if there is no line ending, and return every byte that comes before the first `endstream`, leaving the file positioned at the start of that marker. The content can be large and the marker can fall anywhere in it; if the file finishes without the marker, return everything that was left.",
+      "solution": "    pos = source.tell()\n    if read_non_whitespace(source) != b\"s\" or source.read(5) != b\"tream\":\n        source.seek(pos, 0)\n        return None\n    eol = source.read(1)\n    while eol == b\" \":\n        eol = source.read(1)\n    if eol not in (b\"\\n\", b\"\\r\"):\n        raise PdfStreamError(\"Stream data must be followed by a newline\")\n    if eol == b\"\\r\":\n        following = source.read(1)\n        if following and following != b\"\\n\":\n            source.seek(-1, 1)\n    return read_until_regex(source, re.compile(b\"endstream\"))"
+     }
+    }
+   ],
+   "seconds": 11.7
+  }
+ },
+ {
+  "from": "pypdf/generic/_image_xobject.py::_get_process_colorant_channels",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 2058,
+    "duration_api_ms": 2020,
+    "total_cost_usd": 0.0205168,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2109,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 159,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2109,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 159,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2109,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2109
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":false,\"reused\":[],\"signature\":\"\",\"imports\":\"\",\"goal\":\"\",\"solution\":\"\"}",
+    "structured_output": {
+     "usable": false,
+     "reused": [],
+     "signature": "",
+     "imports": "",
+     "goal": "",
+     "solution": ""
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": false,
+      "reused": [],
+      "signature": "",
+      "imports": "",
+      "goal": "",
+      "solution": ""
+     }
+    }
+   ],
+   "seconds": 2.7
+  }
+ },
+ {
+  "from": "pypdf/_text_extraction/__init__.py::_get_page_resources",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 4851,
+    "duration_api_ms": 4807,
+    "total_cost_usd": 0.0308168,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2469,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 530,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2469,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 530,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2469,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2469
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/generic/_data_structures.py::DictionaryObject.get_inherited\",\"pypdf/generic/_base.py::is_null_or_none\"],\"signature\":\"def effective_page_resources(page: DictionaryObject) -> DictionaryObject:\",\"imports\":\"from pypdf.generic import DictionaryObject\",\"goal\":\"Text extraction needs the /Resources dictionary that applies to a page. A page may carry its own /Resources, or leave the entry out and rely on the closest ancestor in the page tree (linked through /Parent, any number of levels up) that has one; the page's own entry wins when the key is there. Return that dictionary itself, not a reference to it. If no level has the entry, or the entry that applies is a PDF null (written directly or reached through an indirect reference, including one whose target does not exist) or is anything other than a dictionary, return a new empty dictionary instead of raising.\",\"solution\":\"    resources = page.get_inherited(\\\"/Resources\\\", None)\\n    if is_null_or_none(resources):\\n        return DictionaryObject()\\n    resources = resources.get_object()\\n    if not isinstance(resources, DictionaryObject):\\n        return DictionaryObject()\\n    return resources\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/generic/_data_structures.py::DictionaryObject.get_inherited",
+      "pypdf/generic/_base.py::is_null_or_none"
+     ],
+     "signature": "def effective_page_resources(page: DictionaryObject) -> DictionaryObject:",
+     "imports": "from pypdf.generic import DictionaryObject",
+     "goal": "Text extraction needs the /Resources dictionary that applies to a page. A page may carry its own /Resources, or leave the entry out and rely on the closest ancestor in the page tree (linked through /Parent, any number of levels up) that has one; the page's own entry wins when the key is there. Return that dictionary itself, not a reference to it. If no level has the entry, or the entry that applies is a PDF null (written directly or reached through an indirect reference, including one whose target does not exist) or is anything other than a dictionary, return a new empty dictionary instead of raising.",
+     "solution": "    resources = page.get_inherited(\"/Resources\", None)\n    if is_null_or_none(resources):\n        return DictionaryObject()\n    resources = resources.get_object()\n    if not isinstance(resources, DictionaryObject):\n        return DictionaryObject()\n    return resources"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/generic/_data_structures.py::DictionaryObject.get_inherited",
+       "pypdf/generic/_base.py::is_null_or_none"
+      ],
+      "signature": "def effective_page_resources(page: DictionaryObject) -> DictionaryObject:",
+      "imports": "from pypdf.generic import DictionaryObject",
+      "goal": "Text extraction needs the /Resources dictionary that applies to a page. A page may carry its own /Resources, or leave the entry out and rely on the closest ancestor in the page tree (linked through /Parent, any number of levels up) that has one; the page's own entry wins when the key is there. Return that dictionary itself, not a reference to it. If no level has the entry, or the entry that applies is a PDF null (written directly or reached through an indirect reference, including one whose target does not exist) or is anything other than a dictionary, return a new empty dictionary instead of raising.",
+      "solution": "    resources = page.get_inherited(\"/Resources\", None)\n    if is_null_or_none(resources):\n        return DictionaryObject()\n    resources = resources.get_object()\n    if not isinstance(resources, DictionaryObject):\n        return DictionaryObject()\n    return resources"
+     }
+    }
+   ],
+   "seconds": 5.4
+  }
+ },
+ {
+  "from": "pypdf/generic/_appearance_stream.py::transform_annotation_appearance",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 8218,
+    "duration_api_ms": 8183,
+    "total_cost_usd": 0.0410488,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2908,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 866,
+     "output_tokens_details": {
+      "thinking_tokens": 331
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2908,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 866,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2908,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2908
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/_page.py::Transformation.transform\"],\"signature\":\"def update_appearance_matrix(appearance: StreamObject, change: Transformation) -> None:\",\"imports\":\"from pypdf import Transformation\\nfrom pypdf.generic import StreamObject\",\"goal\":\"When a page is rotated, scaled or moved, the drawn content of an annotation has to follow, so the `/Matrix` entry of its appearance stream must be updated in place. The function gets one appearance stream and the geometric change made to the page. Afterwards `/Matrix` must be a PDF array of six float objects that maps any point as if the stream's old matrix acted on it first and the page change second, so whatever the stream already had is kept rather than overwritten. A stream without a `/Matrix` counts as having the identity matrix `(1, 0, 0, 1, 0, 0)`.\",\"solution\":\"    old_matrix = tuple(appearance.get(\\\"/Matrix\\\", (1, 0, 0, 1, 0, 0)))\\n    combined = Transformation(old_matrix).transform(change)\\n    appearance[NameObject(\\\"/Matrix\\\")] = ArrayObject(\\n        FloatObject(x) for x in combined.ctm\\n    )\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/_page.py::Transformation.transform"
+     ],
+     "signature": "def update_appearance_matrix(appearance: StreamObject, change: Transformation) -> None:",
+     "imports": "from pypdf import Transformation\nfrom pypdf.generic import StreamObject",
+     "goal": "When a page is rotated, scaled or moved, the drawn content of an annotation has to follow, so the `/Matrix` entry of its appearance stream must be updated in place. The function gets one appearance stream and the geometric change made to the page. Afterwards `/Matrix` must be a PDF array of six float objects that maps any point as if the stream's old matrix acted on it first and the page change second, so whatever the stream already had is kept rather than overwritten. A stream without a `/Matrix` counts as having the identity matrix `(1, 0, 0, 1, 0, 0)`.",
+     "solution": "    old_matrix = tuple(appearance.get(\"/Matrix\", (1, 0, 0, 1, 0, 0)))\n    combined = Transformation(old_matrix).transform(change)\n    appearance[NameObject(\"/Matrix\")] = ArrayObject(\n        FloatObject(x) for x in combined.ctm\n    )"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/_page.py::Transformation.transform"
+      ],
+      "signature": "def update_appearance_matrix(appearance: StreamObject, change: Transformation) -> None:",
+      "imports": "from pypdf import Transformation\nfrom pypdf.generic import StreamObject",
+      "goal": "When a page is rotated, scaled or moved, the drawn content of an annotation has to follow, so the `/Matrix` entry of its appearance stream must be updated in place. The function gets one appearance stream and the geometric change made to the page. Afterwards `/Matrix` must be a PDF array of six float objects that maps any point as if the stream's old matrix acted on it first and the page change second, so whatever the stream already had is kept rather than overwritten. A stream without a `/Matrix` counts as having the identity matrix `(1, 0, 0, 1, 0, 0)`.",
+      "solution": "    old_matrix = tuple(appearance.get(\"/Matrix\", (1, 0, 0, 1, 0, 0)))\n    combined = Transformation(old_matrix).transform(change)\n    appearance[NameObject(\"/Matrix\")] = ArrayObject(\n        FloatObject(x) for x in combined.ctm\n    )"
+     }
+    }
+   ],
+   "seconds": 8.7
+  }
+ },
+ {
+  "from": "pypdf/_writer.py::PdfWriter._add_named_destination_array_indexed",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 10100,
+    "duration_api_ms": 10062,
+    "total_cost_usd": 0.0427928,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2731,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 1024,
+     "output_tokens_details": {
+      "thinking_tokens": 494
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2731,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 1024,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2731,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2731
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/_writer.py::PdfWriter.add_named_destination_array\",\"pypdf/_doc_common.py::PdfDocCommon.get_named_dest_root\"],\"signature\":\"def register_link_target(writer: PdfWriter, title: TextStringObject, target: Union[IndirectObject, ArrayObject]) -> ArrayObject:\",\"imports\":\"from typing import Union\\n\\nfrom pypdf import PdfWriter\\nfrom pypdf.generic import ArrayObject, IndirectObject, TextStringObject\",\"goal\":\"While merging PDFs, we need to store a jump target in the output document under a title, so that links can refer to it by that title. Given the writer, the title and the target, record the pair in the document-wide flat list that alternates titles and targets, keeping an already sorted list sorted by title and placing the new pair after any existing entries with the same title. Return the list the document itself holds, not a copy, so the caller can keep its own bookkeeping in step with it. This must also work on a document that has no such list yet, in which case the list becomes part of the document and contains just the new pair.\",\"solution\":\"    writer.add_named_destination_array(title, target)\\n    return writer.get_named_dest_root()\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/_writer.py::PdfWriter.add_named_destination_array",
+      "pypdf/_doc_common.py::PdfDocCommon.get_named_dest_root"
+     ],
+     "signature": "def register_link_target(writer: PdfWriter, title: TextStringObject, target: Union[IndirectObject, ArrayObject]) -> ArrayObject:",
+     "imports": "from typing import Union\n\nfrom pypdf import PdfWriter\nfrom pypdf.generic import ArrayObject, IndirectObject, TextStringObject",
+     "goal": "While merging PDFs, we need to store a jump target in the output document under a title, so that links can refer to it by that title. Given the writer, the title and the target, record the pair in the document-wide flat list that alternates titles and targets, keeping an already sorted list sorted by title and placing the new pair after any existing entries with the same title. Return the list the document itself holds, not a copy, so the caller can keep its own bookkeeping in step with it. This must also work on a document that has no such list yet, in which case the list becomes part of the document and contains just the new pair.",
+     "solution": "    writer.add_named_destination_array(title, target)\n    return writer.get_named_dest_root()"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/_writer.py::PdfWriter.add_named_destination_array",
+       "pypdf/_doc_common.py::PdfDocCommon.get_named_dest_root"
+      ],
+      "signature": "def register_link_target(writer: PdfWriter, title: TextStringObject, target: Union[IndirectObject, ArrayObject]) -> ArrayObject:",
+      "imports": "from typing import Union\n\nfrom pypdf import PdfWriter\nfrom pypdf.generic import ArrayObject, IndirectObject, TextStringObject",
+      "goal": "While merging PDFs, we need to store a jump target in the output document under a title, so that links can refer to it by that title. Given the writer, the title and the target, record the pair in the document-wide flat list that alternates titles and targets, keeping an already sorted list sorted by title and placing the new pair after any existing entries with the same title. Return the list the document itself holds, not a copy, so the caller can keep its own bookkeeping in step with it. This must also work on a document that has no such list yet, in which case the list becomes part of the document and contains just the new pair.",
+      "solution": "    writer.add_named_destination_array(title, target)\n    return writer.get_named_dest_root()"
+     }
+    }
+   ],
+   "seconds": 10.6
+  }
+ },
+ {
+  "from": "pypdf/generic/_image_xobject.py::__handle_flate__valid_mode",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 5944,
+    "duration_api_ms": 5913,
+    "total_cost_usd": 0.042392799999999994,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 3426,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 726,
+     "output_tokens_details": {
+      "thinking_tokens": 243
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 3426,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 726,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 3426,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 3426
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/_utils.py::check_if_whitespace_only\"],\"signature\":\"def fit_color_table(lookup: bytes, expected_count: int) -> tuple[bytes, bool]:\",\"imports\":\"\",\"goal\":\"Bring the raw color lookup table of a two-color indexed PDF image to exactly `expected_count` bytes, and report whether the table was really malformed. A table that is too short is filled up with zero bytes and reported as malformed (True); a table of the right length is returned unchanged with False. A table that is too long is cut to `expected_count` bytes, and is reported as malformed only if the bytes cut off hold real data: PDF writers often leave harmless filler such as spaces, line breaks or NUL bytes after the table, and that must give False.\",\"solution\":\"    actual_count = len(lookup)\\n    if actual_count < expected_count:\\n        return lookup + bytes(expected_count - actual_count), True\\n    malformed = not check_if_whitespace_only(lookup[expected_count:])\\n    return lookup[:expected_count], malformed\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/_utils.py::check_if_whitespace_only"
+     ],
+     "signature": "def fit_color_table(lookup: bytes, expected_count: int) -> tuple[bytes, bool]:",
+     "imports": "",
+     "goal": "Bring the raw color lookup table of a two-color indexed PDF image to exactly `expected_count` bytes, and report whether the table was really malformed. A table that is too short is filled up with zero bytes and reported as malformed (True); a table of the right length is returned unchanged with False. A table that is too long is cut to `expected_count` bytes, and is reported as malformed only if the bytes cut off hold real data: PDF writers often leave harmless filler such as spaces, line breaks or NUL bytes after the table, and that must give False.",
+     "solution": "    actual_count = len(lookup)\n    if actual_count < expected_count:\n        return lookup + bytes(expected_count - actual_count), True\n    malformed = not check_if_whitespace_only(lookup[expected_count:])\n    return lookup[:expected_count], malformed"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/_utils.py::check_if_whitespace_only"
+      ],
+      "signature": "def fit_color_table(lookup: bytes, expected_count: int) -> tuple[bytes, bool]:",
+      "imports": "",
+      "goal": "Bring the raw color lookup table of a two-color indexed PDF image to exactly `expected_count` bytes, and report whether the table was really malformed. A table that is too short is filled up with zero bytes and reported as malformed (True); a table of the right length is returned unchanged with False. A table that is too long is cut to `expected_count` bytes, and is reported as malformed only if the bytes cut off hold real data: PDF writers often leave harmless filler such as spaces, line breaks or NUL bytes after the table, and that must give False.",
+      "solution": "    actual_count = len(lookup)\n    if actual_count < expected_count:\n        return lookup + bytes(expected_count - actual_count), True\n    malformed = not check_if_whitespace_only(lookup[expected_count:])\n    return lookup[:expected_count], malformed"
+     }
+    }
+   ],
+   "seconds": 6.5
+  }
+ },
+ {
+  "from": "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::set_font_operation",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 9681,
+    "duration_api_ms": 9640,
+    "total_cost_usd": 0.0394168,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2214,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 1062,
+     "output_tokens_details": {
+      "thinking_tokens": 538
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2214,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 1062,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2214,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2214
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.set_font\"],\"signature\":\"def apply_tf_operands(state_mgr: TextStateManager, typeface: Font, operands: list[Any]) -> None:\",\"imports\":\"from typing import Any\\n\\nfrom pypdf._text_extraction._layout_mode._text_state_manager import Font, TextStateManager\",\"goal\":\"While reading a page's content stream in layout mode, handle one Tf operator so that text shown afterwards is measured with the right typeface and point size. The function gets the text state tracker, the typeface already looked up for the operator, and the raw operand list, which should be [name, size] but may be damaged. Afterwards the tracker must use the given typeface together with the size from the operands. If the size is missing or is not a number (an int or float), the size already in effect stays in place, the typeface still changes, and no exception is raised, even for an empty operand list.\",\"solution\":\"    size = operands[1] if len(operands) > 1 else None\\n    if not isinstance(size, (int, float)):\\n        size = state_mgr.font_size\\n    state_mgr.set_font(typeface, float(size))\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.set_font"
+     ],
+     "signature": "def apply_tf_operands(state_mgr: TextStateManager, typeface: Font, operands: list[Any]) -> None:",
+     "imports": "from typing import Any\n\nfrom pypdf._text_extraction._layout_mode._text_state_manager import Font, TextStateManager",
+     "goal": "While reading a page's content stream in layout mode, handle one Tf operator so that text shown afterwards is measured with the right typeface and point size. The function gets the text state tracker, the typeface already looked up for the operator, and the raw operand list, which should be [name, size] but may be damaged. Afterwards the tracker must use the given typeface together with the size from the operands. If the size is missing or is not a number (an int or float), the size already in effect stays in place, the typeface still changes, and no exception is raised, even for an empty operand list.",
+     "solution": "    size = operands[1] if len(operands) > 1 else None\n    if not isinstance(size, (int, float)):\n        size = state_mgr.font_size\n    state_mgr.set_font(typeface, float(size))"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.set_font"
+      ],
+      "signature": "def apply_tf_operands(state_mgr: TextStateManager, typeface: Font, operands: list[Any]) -> None:",
+      "imports": "from typing import Any\n\nfrom pypdf._text_extraction._layout_mode._text_state_manager import Font, TextStateManager",
+      "goal": "While reading a page's content stream in layout mode, handle one Tf operator so that text shown afterwards is measured with the right typeface and point size. The function gets the text state tracker, the typeface already looked up for the operator, and the raw operand list, which should be [name, size] but may be damaged. Afterwards the tracker must use the given typeface together with the size from the operands. If the size is missing or is not a number (an int or float), the size already in effect stays in place, the typeface still changes, and no exception is raised, even for an empty operand list.",
+      "solution": "    size = operands[1] if len(operands) > 1 else None\n    if not isinstance(size, (int, float)):\n        size = state_mgr.font_size\n    state_mgr.set_font(typeface, float(size))"
+     }
+    }
+   ],
+   "seconds": 10.3
+  }
+ },
+ {
+  "from": "pypdf/generic/_image_xobject.py::_expand_low_bit_samples",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 5879,
+    "duration_api_ms": 5841,
+    "total_cost_usd": 0.0338928,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2481,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 679,
+     "output_tokens_details": {
+      "thinking_tokens": 197
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2481,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 679,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2481,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2481
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/_xobj_image_helpers.py::bits2byte\"],\"signature\":\"def expand_indexed_samples(mode: str, size: tuple[int, int], data: bytes) -> tuple[str, bytes]:\",\"imports\":\"\",\"goal\":\"Pillow cannot build an image from palette samples that are packed several to a byte, so prepare the decoded data of an indexed PDF image for it. The function gets the image mode, the (width, height) in pixels and the raw data; when the mode is \\\"2bits\\\" or \\\"4bits\\\", it returns the mode \\\"P\\\" and data holding exactly one byte per pixel, row by row, each being the unscaled palette index. Within a packed byte the leftmost pixel sits in the highest-order position, and every row starts on a fresh byte, so leftover padding at the end of a row must not show up as pixels. For any other mode, the mode and data are returned unchanged.\",\"solution\":\"    if mode not in (\\\"2bits\\\", \\\"4bits\\\"):\\n        return mode, data\\n    return \\\"P\\\", bits2byte(data, size, int(mode[0]))\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/_xobj_image_helpers.py::bits2byte"
+     ],
+     "signature": "def expand_indexed_samples(mode: str, size: tuple[int, int], data: bytes) -> tuple[str, bytes]:",
+     "imports": "",
+     "goal": "Pillow cannot build an image from palette samples that are packed several to a byte, so prepare the decoded data of an indexed PDF image for it. The function gets the image mode, the (width, height) in pixels and the raw data; when the mode is \"2bits\" or \"4bits\", it returns the mode \"P\" and data holding exactly one byte per pixel, row by row, each being the unscaled palette index. Within a packed byte the leftmost pixel sits in the highest-order position, and every row starts on a fresh byte, so leftover padding at the end of a row must not show up as pixels. For any other mode, the mode and data are returned unchanged.",
+     "solution": "    if mode not in (\"2bits\", \"4bits\"):\n        return mode, data\n    return \"P\", bits2byte(data, size, int(mode[0]))"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/_xobj_image_helpers.py::bits2byte"
+      ],
+      "signature": "def expand_indexed_samples(mode: str, size: tuple[int, int], data: bytes) -> tuple[str, bytes]:",
+      "imports": "",
+      "goal": "Pillow cannot build an image from palette samples that are packed several to a byte, so prepare the decoded data of an indexed PDF image for it. The function gets the image mode, the (width, height) in pixels and the raw data; when the mode is \"2bits\" or \"4bits\", it returns the mode \"P\" and data holding exactly one byte per pixel, row by row, each being the unscaled palette index. Within a packed byte the leftmost pixel sits in the highest-order position, and every row starts on a fresh byte, so leftover padding at the end of a row must not show up as pixels. For any other mode, the mode and data are returned unchanged.",
+      "solution": "    if mode not in (\"2bits\", \"4bits\"):\n        return mode, data\n    return \"P\", bits2byte(data, size, int(mode[0]))"
+     }
+    }
+   ],
+   "seconds": 6.4
+  }
+ },
+ {
+  "from": "pypdf/_text_extraction/__init__.py::_create_fonts",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 5121,
+    "duration_api_ms": 5080,
+    "total_cost_usd": 0.038536799999999996,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 3389,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 548,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 3389,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 548,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 3389,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 3389
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/_font.py::Font.from_font_resource\"],\"signature\":\"def load_page_typefaces(typeface_entries: DictionaryObject) -> dict[str, Font]:\",\"imports\":\"from pypdf._font import Font\\nfrom pypdf.generic import DictionaryObject\",\"goal\":\"Text extraction needs to know, for each typeface a page declares, its encoding, character map, character widths and descriptor. Given the page's /Font dictionary, which maps names such as \\\"/F1\\\" to the PDF dictionaries describing each typeface, return a dict with the same names as keys and a fully populated Font object as each value. This must work for simple typefaces (Type1, TrueType, Type3) as well as composite ones. An entry that is not a dictionary, or whose data is so malformed that reading it raises an AttributeError or TypeError, is left out without affecting the others; an empty input gives an empty dict.\",\"solution\":\"    result: dict[str, Font] = {}\\n    for name in typeface_entries:\\n        entry = typeface_entries[name]\\n        if not isinstance(entry, DictionaryObject):\\n            continue\\n        try:\\n            result[name] = Font.from_font_resource(entry)\\n        except (AttributeError, TypeError):\\n            continue\\n    return result\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/_font.py::Font.from_font_resource"
+     ],
+     "signature": "def load_page_typefaces(typeface_entries: DictionaryObject) -> dict[str, Font]:",
+     "imports": "from pypdf._font import Font\nfrom pypdf.generic import DictionaryObject",
+     "goal": "Text extraction needs to know, for each typeface a page declares, its encoding, character map, character widths and descriptor. Given the page's /Font dictionary, which maps names such as \"/F1\" to the PDF dictionaries describing each typeface, return a dict with the same names as keys and a fully populated Font object as each value. This must work for simple typefaces (Type1, TrueType, Type3) as well as composite ones. An entry that is not a dictionary, or whose data is so malformed that reading it raises an AttributeError or TypeError, is left out without affecting the others; an empty input gives an empty dict.",
+     "solution": "    result: dict[str, Font] = {}\n    for name in typeface_entries:\n        entry = typeface_entries[name]\n        if not isinstance(entry, DictionaryObject):\n            continue\n        try:\n            result[name] = Font.from_font_resource(entry)\n        except (AttributeError, TypeError):\n            continue\n    return result"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/_font.py::Font.from_font_resource"
+      ],
+      "signature": "def load_page_typefaces(typeface_entries: DictionaryObject) -> dict[str, Font]:",
+      "imports": "from pypdf._font import Font\nfrom pypdf.generic import DictionaryObject",
+      "goal": "Text extraction needs to know, for each typeface a page declares, its encoding, character map, character widths and descriptor. Given the page's /Font dictionary, which maps names such as \"/F1\" to the PDF dictionaries describing each typeface, return a dict with the same names as keys and a fully populated Font object as each value. This must work for simple typefaces (Type1, TrueType, Type3) as well as composite ones. An entry that is not a dictionary, or whose data is so malformed that reading it raises an AttributeError or TypeError, is left out without affecting the others; an empty input gives an empty dict.",
+      "solution": "    result: dict[str, Font] = {}\n    for name in typeface_entries:\n        entry = typeface_entries[name]\n        if not isinstance(entry, DictionaryObject):\n            continue\n        try:\n            result[name] = Font.from_font_resource(entry)\n        except (AttributeError, TypeError):\n            continue\n    return result"
+     }
+    }
+   ],
+   "seconds": 5.7
+  }
+ },
+ {
+  "from": "pypdf/_page.py::PageObject.inline_images",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 2475,
+    "duration_api_ms": 2444,
+    "total_cost_usd": 0.0206848,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 1950,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 231,
+     "output_tokens_details": {
+      "thinking_tokens": 71
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 1950,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 231,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 1950,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 1950
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":false,\"reused\":[],\"signature\":\"\",\"imports\":\"\",\"goal\":\"\",\"solution\":\"\"}",
+    "structured_output": {
+     "usable": false,
+     "reused": [],
+     "signature": "",
+     "imports": "",
+     "goal": "",
+     "solution": ""
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": false,
+      "reused": [],
+      "signature": "",
+      "imports": "",
+      "goal": "",
+      "solution": ""
+     }
+    }
+   ],
+   "seconds": 3.0
+  }
+ },
+ {
+  "from": "pypdf/_reader.py::PdfReader._get_trailer_offset",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 5631,
+    "duration_api_ms": 5602,
+    "total_cost_usd": 0.0301168,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2179,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 611,
+     "output_tokens_details": {
+      "thinking_tokens": 171
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2179,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 611,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2179,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2179
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/generic/_data_structures.py::DictionaryObject.raw_get\"],\"signature\":\"def trailer_byte_offset(trailer: DictionaryObject, key: str) -> int | None:\",\"imports\":\"from pypdf.generic import DictionaryObject\",\"goal\":\"While a PDF's cross-reference data is still being loaded, we need the byte offset that a trailer dictionary stores under a given key, such as the position of the previous cross-reference section. Return the offset only if the trailer itself holds an integer under that key, and return None if the key is missing or the stored value is anything else. If the entry is an indirect reference, the result must be None even when the referenced object is an integer, and the function must never try to load that object, because the tables needed to find it are not complete yet.\",\"solution\":\"    if key not in trailer:\\n        return None\\n    value = trailer.raw_get(key)\\n    if isinstance(value, int):\\n        return value\\n    return None\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/generic/_data_structures.py::DictionaryObject.raw_get"
+     ],
+     "signature": "def trailer_byte_offset(trailer: DictionaryObject, key: str) -> int | None:",
+     "imports": "from pypdf.generic import DictionaryObject",
+     "goal": "While a PDF's cross-reference data is still being loaded, we need the byte offset that a trailer dictionary stores under a given key, such as the position of the previous cross-reference section. Return the offset only if the trailer itself holds an integer under that key, and return None if the key is missing or the stored value is anything else. If the entry is an indirect reference, the result must be None even when the referenced object is an integer, and the function must never try to load that object, because the tables needed to find it are not complete yet.",
+     "solution": "    if key not in trailer:\n        return None\n    value = trailer.raw_get(key)\n    if isinstance(value, int):\n        return value\n    return None"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/generic/_data_structures.py::DictionaryObject.raw_get"
+      ],
+      "signature": "def trailer_byte_offset(trailer: DictionaryObject, key: str) -> int | None:",
+      "imports": "from pypdf.generic import DictionaryObject",
+      "goal": "While a PDF's cross-reference data is still being loaded, we need the byte offset that a trailer dictionary stores under a given key, such as the position of the previous cross-reference section. Return the offset only if the trailer itself holds an integer under that key, and return None if the key is missing or the stored value is anything else. If the entry is an indirect reference, the result must be None even when the referenced object is an integer, and the function must never try to load that object, because the tables needed to find it are not complete yet.",
+      "solution": "    if key not in trailer:\n        return None\n    value = trailer.raw_get(key)\n    if isinstance(value, int):\n        return value\n    return None"
+     }
+    }
+   ],
+   "seconds": 6.1
+  }
+ },
+ {
+  "from": "pypdf/_encryption.py::AlgV5.compute_permissions_value",
+  "new": false,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 8219,
+    "duration_api_ms": 8182,
+    "total_cost_usd": 0.0412608,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2747,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 941,
+     "output_tokens_details": {
+      "thinking_tokens": 343
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2747,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 941,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2747,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2747
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[\"pypdf/_crypt_providers/_cryptography.py::aes_ecb_encrypt\"],\"signature\":\"def build_perms_entry(file_key: bytes, permissions: int, metadata_is_protected: bool) -> bytes:\",\"imports\":\"\",\"goal\":\"When writing a PDF protected with a 256-bit key, produce the 16-byte Perms value that lets a reader detect whether the permission flags were tampered with. The function gets the 32-byte file key, the permission flags as an unsigned 32-bit integer, and whether the metadata is protected too. The plaintext is exactly 16 bytes: the flags in little-endian order, four 0xFF bytes, `T` or `F` for the metadata setting, the letters `adb`, and four fresh random bytes. The result must be that one block enciphered with AES under the file key, with no chaining, no padding and no IV prepended, so it is exactly 16 bytes long and deciphering it gives back the same plaintext.\",\"solution\":\"    import secrets\\n    import struct\\n\\n    from pypdf._crypt_providers import aes_ecb_encrypt\\n\\n    flag = b\\\"T\\\" if metadata_is_protected else b\\\"F\\\"\\n    block = struct.pack(\\\"<I\\\", permissions) + b\\\"\\\\xff\\\\xff\\\\xff\\\\xff\\\" + flag + b\\\"adb\\\" + secrets.token_bytes(4)\\n    return aes_ecb_encrypt(file_key, block)\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [
+      "pypdf/_crypt_providers/_cryptography.py::aes_ecb_encrypt"
+     ],
+     "signature": "def build_perms_entry(file_key: bytes, permissions: int, metadata_is_protected: bool) -> bytes:",
+     "imports": "",
+     "goal": "When writing a PDF protected with a 256-bit key, produce the 16-byte Perms value that lets a reader detect whether the permission flags were tampered with. The function gets the 32-byte file key, the permission flags as an unsigned 32-bit integer, and whether the metadata is protected too. The plaintext is exactly 16 bytes: the flags in little-endian order, four 0xFF bytes, `T` or `F` for the metadata setting, the letters `adb`, and four fresh random bytes. The result must be that one block enciphered with AES under the file key, with no chaining, no padding and no IV prepended, so it is exactly 16 bytes long and deciphering it gives back the same plaintext.",
+     "solution": "    import secrets\n    import struct\n\n    from pypdf._crypt_providers import aes_ecb_encrypt\n\n    flag = b\"T\" if metadata_is_protected else b\"F\"\n    block = struct.pack(\"<I\", permissions) + b\"\\xff\\xff\\xff\\xff\" + flag + b\"adb\" + secrets.token_bytes(4)\n    return aes_ecb_encrypt(file_key, block)"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [
+       "pypdf/_crypt_providers/_cryptography.py::aes_ecb_encrypt"
+      ],
+      "signature": "def build_perms_entry(file_key: bytes, permissions: int, metadata_is_protected: bool) -> bytes:",
+      "imports": "",
+      "goal": "When writing a PDF protected with a 256-bit key, produce the 16-byte Perms value that lets a reader detect whether the permission flags were tampered with. The function gets the 32-byte file key, the permission flags as an unsigned 32-bit integer, and whether the metadata is protected too. The plaintext is exactly 16 bytes: the flags in little-endian order, four 0xFF bytes, `T` or `F` for the metadata setting, the letters `adb`, and four fresh random bytes. The result must be that one block enciphered with AES under the file key, with no chaining, no padding and no IV prepended, so it is exactly 16 bytes long and deciphering it gives back the same plaintext.",
+      "solution": "    import secrets\n    import struct\n\n    from pypdf._crypt_providers import aes_ecb_encrypt\n\n    flag = b\"T\" if metadata_is_protected else b\"F\"\n    block = struct.pack(\"<I\", permissions) + b\"\\xff\\xff\\xff\\xff\" + flag + b\"adb\" + secrets.token_bytes(4)\n    return aes_ecb_encrypt(file_key, block)"
+     }
+    }
+   ],
+   "seconds": 8.7
+  }
+ },
+ {
+  "from": "pypdf/generic/_data_structures.py::ContentStream._check_limits",
+  "new": true,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 4990,
+    "duration_api_ms": 4960,
+    "total_cost_usd": 0.023884799999999998,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 1710,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 487,
+     "output_tokens_details": {
+      "thinking_tokens": 231
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 1710,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 487,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 1710,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 1710
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":false,\"reused\":[],\"signature\":\"\",\"imports\":\"\",\"goal\":\"\",\"solution\":\"\"}",
+    "structured_output": {
+     "usable": false,
+     "reused": [],
+     "signature": "",
+     "imports": "",
+     "goal": "",
+     "solution": ""
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": false,
+      "reused": [],
+      "signature": "",
+      "imports": "",
+      "goal": "",
+      "solution": ""
+     }
+    }
+   ],
+   "seconds": 5.5
+  }
+ },
+ {
+  "from": "pypdf/_crypt_providers/_cryptography.py::_needs_rc4_key_length_fallback",
+  "new": true,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 7572,
+    "duration_api_ms": 7530,
+    "total_cost_usd": 0.033120800000000006,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 1837,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 898,
+     "output_tokens_details": {
+      "thinking_tokens": 260
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 1837,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 898,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 1837,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 1837
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[],\"signature\":\"def needs_rc4_key_length_fallback(key: bytes, supported_key_sizes: Collection[int], warned_key_sizes: set[int]) -> bool:\",\"imports\":\"from collections.abc import Collection\",\"goal\":\"Decide whether an RC4 key taken from an encrypted PDF has to be handled by the pure-Python RC4 implementation because the installed crypto backend rejects its length. The function gets the raw key, the key sizes in bits that the backend supports, and a mutable set of the key sizes in bits that have already been warned about. It returns True only when the key is 40 to 128 bits long, both ends included, and its size is not among the supported ones; keys outside that range, including an empty key, and keys of a supported size return False without any warning and without changing the set. The first time an unsupported size is seen it logs one warning that names the size in bits and says the pure-Python implementation is used instead, and records the size in the set; later calls with the same size still return True but do not warn again.\",\"solution\":\"    key_size = len(key) * 8\\n    if not 40 <= key_size <= 128 or key_size in supported_key_sizes:\\n        return False\\n\\n    if key_size not in warned_key_sizes:\\n        warned_key_sizes.add(key_size)\\n        logger_warning(\\n            (\\n                \\\"The crypto backend does not support %(key_size)d-bit RC4 keys; \\\"\\n                \\\"falling back to the pure-Python RC4 implementation.\\\"\\n            ),\\n            source=__name__,\\n            key_size=key_size,\\n        )\\n    return True\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [],
+     "signature": "def needs_rc4_key_length_fallback(key: bytes, supported_key_sizes: Collection[int], warned_key_sizes: set[int]) -> bool:",
+     "imports": "from collections.abc import Collection",
+     "goal": "Decide whether an RC4 key taken from an encrypted PDF has to be handled by the pure-Python RC4 implementation because the installed crypto backend rejects its length. The function gets the raw key, the key sizes in bits that the backend supports, and a mutable set of the key sizes in bits that have already been warned about. It returns True only when the key is 40 to 128 bits long, both ends included, and its size is not among the supported ones; keys outside that range, including an empty key, and keys of a supported size return False without any warning and without changing the set. The first time an unsupported size is seen it logs one warning that names the size in bits and says the pure-Python implementation is used instead, and records the size in the set; later calls with the same size still return True but do not warn again.",
+     "solution": "    key_size = len(key) * 8\n    if not 40 <= key_size <= 128 or key_size in supported_key_sizes:\n        return False\n\n    if key_size not in warned_key_sizes:\n        warned_key_sizes.add(key_size)\n        logger_warning(\n            (\n                \"The crypto backend does not support %(key_size)d-bit RC4 keys; \"\n                \"falling back to the pure-Python RC4 implementation.\"\n            ),\n            source=__name__,\n            key_size=key_size,\n        )\n    return True"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [],
+      "signature": "def needs_rc4_key_length_fallback(key: bytes, supported_key_sizes: Collection[int], warned_key_sizes: set[int]) -> bool:",
+      "imports": "from collections.abc import Collection",
+      "goal": "Decide whether an RC4 key taken from an encrypted PDF has to be handled by the pure-Python RC4 implementation because the installed crypto backend rejects its length. The function gets the raw key, the key sizes in bits that the backend supports, and a mutable set of the key sizes in bits that have already been warned about. It returns True only when the key is 40 to 128 bits long, both ends included, and its size is not among the supported ones; keys outside that range, including an empty key, and keys of a supported size return False without any warning and without changing the set. The first time an unsupported size is seen it logs one warning that names the size in bits and says the pure-Python implementation is used instead, and records the size in the set; later calls with the same size still return True but do not warn again.",
+      "solution": "    key_size = len(key) * 8\n    if not 40 <= key_size <= 128 or key_size in supported_key_sizes:\n        return False\n\n    if key_size not in warned_key_sizes:\n        warned_key_sizes.add(key_size)\n        logger_warning(\n            (\n                \"The crypto backend does not support %(key_size)d-bit RC4 keys; \"\n                \"falling back to the pure-Python RC4 implementation.\"\n            ),\n            source=__name__,\n            key_size=key_size,\n        )\n    return True"
+     }
+    }
+   ],
+   "seconds": 8.1
+  }
+ },
+ {
+  "from": "pypdf/_text_extraction/_interpreter.py::_handle_do",
+  "new": true,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 2587,
+    "duration_api_ms": 2559,
+    "total_cost_usd": 0.018984800000000003,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 1760,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 222,
+     "output_tokens_details": {
+      "thinking_tokens": 62
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 1760,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 222,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 1760,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 1760
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":false,\"reused\":[],\"signature\":\"\",\"imports\":\"\",\"goal\":\"\",\"solution\":\"\"}",
+    "structured_output": {
+     "usable": false,
+     "reused": [],
+     "signature": "",
+     "imports": "",
+     "goal": "",
+     "solution": ""
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": false,
+      "reused": [],
+      "signature": "",
+      "imports": "",
+      "goal": "",
+      "solution": ""
+     }
+    }
+   ],
+   "seconds": 3.1
+  }
+ },
+ {
+  "from": "pypdf/generic/_image_xobject.py::_get_allocated_bytes_per_pixel",
+  "new": true,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 10350,
+    "duration_api_ms": 10315,
+    "total_cost_usd": 0.039520799999999995,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2082,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 1120,
+     "output_tokens_details": {
+      "thinking_tokens": 452
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2082,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 1120,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2082,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2082
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[],\"signature\":\"def get_allocated_bytes_per_pixel(mode: str) -> int:\",\"imports\":\"\",\"goal\":\"Given a Pillow image mode name, return how many bytes of memory Pillow allocates for each pixel of a decoded image in that mode, so that a memory limit can be checked before the image is created. This is the size of the internal pixel, not of the raw data: every mode with two or more bands (such as \\\"LA\\\", \\\"RGB\\\" or \\\"CMYK\\\") counts as 4, the single-band modes \\\"1\\\", \\\"L\\\" and \\\"P\\\" take 1, the 16-bit modes \\\"I;16\\\", \\\"I;16L\\\", \\\"I;16B\\\" and \\\"I;16N\\\" take 2, and \\\"I\\\" and \\\"F\\\" take 4. A single-band mode that Pillow knows but that is not listed here must count as 4, the safe direction for a limit. A name Pillow does not know, including the empty string, must not raise; the result is then the length of the name, so 0 for the empty string.\",\"solution\":\"    from PIL import Image\\n\\n    single_band_bytes = {\\n        \\\"1\\\": 1,\\n        \\\"L\\\": 1,\\n        \\\"P\\\": 1,\\n        \\\"I;16\\\": 2,\\n        \\\"I;16L\\\": 2,\\n        \\\"I;16B\\\": 2,\\n        \\\"I;16N\\\": 2,\\n        \\\"I\\\": 4,\\n        \\\"F\\\": 4,\\n    }\\n    try:\\n        bands = Image.getmodebands(mode)\\n    except KeyError:\\n        # Not a mode Pillow knows, for example an empty name.\\n        return len(mode)\\n    if bands > 1:\\n        # Pillow stores every multi-band mode in a four-byte pixel.\\n        return 4\\n    return single_band_bytes.get(mode, 4)\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [],
+     "signature": "def get_allocated_bytes_per_pixel(mode: str) -> int:",
+     "imports": "",
+     "goal": "Given a Pillow image mode name, return how many bytes of memory Pillow allocates for each pixel of a decoded image in that mode, so that a memory limit can be checked before the image is created. This is the size of the internal pixel, not of the raw data: every mode with two or more bands (such as \"LA\", \"RGB\" or \"CMYK\") counts as 4, the single-band modes \"1\", \"L\" and \"P\" take 1, the 16-bit modes \"I;16\", \"I;16L\", \"I;16B\" and \"I;16N\" take 2, and \"I\" and \"F\" take 4. A single-band mode that Pillow knows but that is not listed here must count as 4, the safe direction for a limit. A name Pillow does not know, including the empty string, must not raise; the result is then the length of the name, so 0 for the empty string.",
+     "solution": "    from PIL import Image\n\n    single_band_bytes = {\n        \"1\": 1,\n        \"L\": 1,\n        \"P\": 1,\n        \"I;16\": 2,\n        \"I;16L\": 2,\n        \"I;16B\": 2,\n        \"I;16N\": 2,\n        \"I\": 4,\n        \"F\": 4,\n    }\n    try:\n        bands = Image.getmodebands(mode)\n    except KeyError:\n        # Not a mode Pillow knows, for example an empty name.\n        return len(mode)\n    if bands > 1:\n        # Pillow stores every multi-band mode in a four-byte pixel.\n        return 4\n    return single_band_bytes.get(mode, 4)"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [],
+      "signature": "def get_allocated_bytes_per_pixel(mode: str) -> int:",
+      "imports": "",
+      "goal": "Given a Pillow image mode name, return how many bytes of memory Pillow allocates for each pixel of a decoded image in that mode, so that a memory limit can be checked before the image is created. This is the size of the internal pixel, not of the raw data: every mode with two or more bands (such as \"LA\", \"RGB\" or \"CMYK\") counts as 4, the single-band modes \"1\", \"L\" and \"P\" take 1, the 16-bit modes \"I;16\", \"I;16L\", \"I;16B\" and \"I;16N\" take 2, and \"I\" and \"F\" take 4. A single-band mode that Pillow knows but that is not listed here must count as 4, the safe direction for a limit. A name Pillow does not know, including the empty string, must not raise; the result is then the length of the name, so 0 for the empty string.",
+      "solution": "    from PIL import Image\n\n    single_band_bytes = {\n        \"1\": 1,\n        \"L\": 1,\n        \"P\": 1,\n        \"I;16\": 2,\n        \"I;16L\": 2,\n        \"I;16B\": 2,\n        \"I;16N\": 2,\n        \"I\": 4,\n        \"F\": 4,\n    }\n    try:\n        bands = Image.getmodebands(mode)\n    except KeyError:\n        # Not a mode Pillow knows, for example an empty name.\n        return len(mode)\n    if bands > 1:\n        # Pillow stores every multi-band mode in a four-byte pixel.\n        return 4\n    return single_band_bytes.get(mode, 4)"
+     }
+    }
+   ],
+   "seconds": 10.9
+  }
+ },
+ {
+  "from": "pypdf/generic/_font.py::Font._get_space_char",
+  "new": true,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 3903,
+    "duration_api_ms": 3869,
+    "total_cost_usd": 0.0227968,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 1654,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 455,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 1654,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 455,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 1654,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 1654
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[],\"signature\":\"def find_space_char(encoding: str | dict[int, str], character_map: dict[Any, Any]) -> str:\",\"imports\":\"from typing import Any\",\"goal\":\"Given a PDF font's encoding (either an encoding name, or a dict from integer character code to the text it stands for) and its character map (a dict from raw character key to the text it decodes to), return the raw, still-encoded character that the font uses for a space. The character map takes priority: return, as a string, the first key whose value is exactly a single space. If there is none and the encoding is a dict, return the character whose code point is the first code mapped to a single space. If neither yields a match, including when the encoding is only a name or both dicts are empty, return a plain space.\",\"solution\":\"    for key, text in character_map.items():\\n        if text == \\\" \\\":\\n            return str(key)\\n\\n    if isinstance(encoding, dict):\\n        for char_code, text in encoding.items():\\n            if text == \\\" \\\":\\n                return chr(char_code)\\n\\n    return \\\" \\\"\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [],
+     "signature": "def find_space_char(encoding: str | dict[int, str], character_map: dict[Any, Any]) -> str:",
+     "imports": "from typing import Any",
+     "goal": "Given a PDF font's encoding (either an encoding name, or a dict from integer character code to the text it stands for) and its character map (a dict from raw character key to the text it decodes to), return the raw, still-encoded character that the font uses for a space. The character map takes priority: return, as a string, the first key whose value is exactly a single space. If there is none and the encoding is a dict, return the character whose code point is the first code mapped to a single space. If neither yields a match, including when the encoding is only a name or both dicts are empty, return a plain space.",
+     "solution": "    for key, text in character_map.items():\n        if text == \" \":\n            return str(key)\n\n    if isinstance(encoding, dict):\n        for char_code, text in encoding.items():\n            if text == \" \":\n                return chr(char_code)\n\n    return \" \""
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [],
+      "signature": "def find_space_char(encoding: str | dict[int, str], character_map: dict[Any, Any]) -> str:",
+      "imports": "from typing import Any",
+      "goal": "Given a PDF font's encoding (either an encoding name, or a dict from integer character code to the text it stands for) and its character map (a dict from raw character key to the text it decodes to), return the raw, still-encoded character that the font uses for a space. The character map takes priority: return, as a string, the first key whose value is exactly a single space. If there is none and the encoding is a dict, return the character whose code point is the first code mapped to a single space. If neither yields a match, including when the encoding is only a name or both dicts are empty, return a plain space.",
+      "solution": "    for key, text in character_map.items():\n        if text == \" \":\n            return str(key)\n\n    if isinstance(encoding, dict):\n        for char_code, text in encoding.items():\n            if text == \" \":\n                return chr(char_code)\n\n    return \" \""
+     }
+    }
+   ],
+   "seconds": 4.5
+  }
+ },
+ {
+  "from": "pypdf/_cmap.py::_derive_encoding_from_type1_font_file",
+  "new": true,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 11408,
+    "duration_api_ms": 11376,
+    "total_cost_usd": 0.0445728,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2001,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 1405,
+     "output_tokens_details": {
+      "thinking_tokens": 586
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2001,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 1405,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2001,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2001
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[],\"signature\":\"def derive_encoding_from_type1_font_file(font_data: bytes) -> dict[int, str]:\",\"imports\":\"\",\"goal\":\"Given the raw bytes of an embedded Type 1 font program, work out the font's built-in encoding as a mapping from character code to the Unicode text it stands for. Only the clear-text part before `eexec` counts, and within it the `/Encoding` section, whose entries are lines such as `dup 63 /question put` (the space before the slash may be missing, and lines may end in CR, LF or both). Glyph names are resolved to Unicode through the Adobe glyph names, and names of the form `uniXXXX` through their four hex digits. Entries that are malformed, have a non-integer code or a code outside 0-255, or have a glyph name that cannot be resolved are skipped without raising, and a font with no `/Encoding` section gives an empty dict.\",\"solution\":\"    from pypdf._codecs import adobe_glyphs\\n\\n    encoding: dict[int, str] = {}\\n    clear_text = font_data.split(b\\\"eexec\\\", 1)[0]\\n    parts = clear_text.split(b\\\"/Encoding\\\")\\n    if len(parts) < 2:\\n        return encoding\\n\\n    for line in parts[1].replace(b\\\"\\\\r\\\", b\\\"\\\\n\\\").split(b\\\"\\\\n\\\"):\\n        words = line.replace(b\\\"/\\\", b\\\" /\\\").split()\\n        # Expected format: dup <code> /<glyph name> put\\n        if len(words) < 4 or words[0] != b\\\"dup\\\" or words[3] != b\\\"put\\\":\\n            continue\\n        try:\\n            code = int(words[1])\\n        except ValueError:\\n            continue\\n        if not 0 <= code <= 255:\\n            continue\\n\\n        name = words[2].decode(\\\"latin-1\\\")\\n        if not name.startswith(\\\"/\\\"):\\n            continue\\n        text = adobe_glyphs.get(name, \\\"\\\")\\n        if not text and name.startswith(\\\"/uni\\\") and len(name) == 8:\\n            try:\\n                text = chr(int(name[4:], 16))\\n            except ValueError:\\n                continue\\n        if text:\\n            encoding[code] = text\\n\\n    return encoding\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [],
+     "signature": "def derive_encoding_from_type1_font_file(font_data: bytes) -> dict[int, str]:",
+     "imports": "",
+     "goal": "Given the raw bytes of an embedded Type 1 font program, work out the font's built-in encoding as a mapping from character code to the Unicode text it stands for. Only the clear-text part before `eexec` counts, and within it the `/Encoding` section, whose entries are lines such as `dup 63 /question put` (the space before the slash may be missing, and lines may end in CR, LF or both). Glyph names are resolved to Unicode through the Adobe glyph names, and names of the form `uniXXXX` through their four hex digits. Entries that are malformed, have a non-integer code or a code outside 0-255, or have a glyph name that cannot be resolved are skipped without raising, and a font with no `/Encoding` section gives an empty dict.",
+     "solution": "    from pypdf._codecs import adobe_glyphs\n\n    encoding: dict[int, str] = {}\n    clear_text = font_data.split(b\"eexec\", 1)[0]\n    parts = clear_text.split(b\"/Encoding\")\n    if len(parts) < 2:\n        return encoding\n\n    for line in parts[1].replace(b\"\\r\", b\"\\n\").split(b\"\\n\"):\n        words = line.replace(b\"/\", b\" /\").split()\n        # Expected format: dup <code> /<glyph name> put\n        if len(words) < 4 or words[0] != b\"dup\" or words[3] != b\"put\":\n            continue\n        try:\n            code = int(words[1])\n        except ValueError:\n            continue\n        if not 0 <= code <= 255:\n            continue\n\n        name = words[2].decode(\"latin-1\")\n        if not name.startswith(\"/\"):\n            continue\n        text = adobe_glyphs.get(name, \"\")\n        if not text and name.startswith(\"/uni\") and len(name) == 8:\n            try:\n                text = chr(int(name[4:], 16))\n            except ValueError:\n                continue\n        if text:\n            encoding[code] = text\n\n    return encoding"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [],
+      "signature": "def derive_encoding_from_type1_font_file(font_data: bytes) -> dict[int, str]:",
+      "imports": "",
+      "goal": "Given the raw bytes of an embedded Type 1 font program, work out the font's built-in encoding as a mapping from character code to the Unicode text it stands for. Only the clear-text part before `eexec` counts, and within it the `/Encoding` section, whose entries are lines such as `dup 63 /question put` (the space before the slash may be missing, and lines may end in CR, LF or both). Glyph names are resolved to Unicode through the Adobe glyph names, and names of the form `uniXXXX` through their four hex digits. Entries that are malformed, have a non-integer code or a code outside 0-255, or have a glyph name that cannot be resolved are skipped without raising, and a font with no `/Encoding` section gives an empty dict.",
+      "solution": "    from pypdf._codecs import adobe_glyphs\n\n    encoding: dict[int, str] = {}\n    clear_text = font_data.split(b\"eexec\", 1)[0]\n    parts = clear_text.split(b\"/Encoding\")\n    if len(parts) < 2:\n        return encoding\n\n    for line in parts[1].replace(b\"\\r\", b\"\\n\").split(b\"\\n\"):\n        words = line.replace(b\"/\", b\" /\").split()\n        # Expected format: dup <code> /<glyph name> put\n        if len(words) < 4 or words[0] != b\"dup\" or words[3] != b\"put\":\n            continue\n        try:\n            code = int(words[1])\n        except ValueError:\n            continue\n        if not 0 <= code <= 255:\n            continue\n\n        name = words[2].decode(\"latin-1\")\n        if not name.startswith(\"/\"):\n            continue\n        text = adobe_glyphs.get(name, \"\")\n        if not text and name.startswith(\"/uni\") and len(name) == 8:\n            try:\n                text = chr(int(name[4:], 16))\n            except ValueError:\n                continue\n        if text:\n            encoding[code] = text\n\n    return encoding"
+     }
+    }
+   ],
+   "seconds": 11.9
+  }
+ },
+ {
+  "from": "pypdf/_page_labels.py::_get_label",
+  "new": true,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 23272,
+    "duration_api_ms": 23231,
+    "total_cost_usd": 0.0711968,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2154,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 2675,
+     "output_tokens_details": {
+      "thinking_tokens": 1524
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2154,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 2675,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2154,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2154
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[],\"signature\":\"def format_page_label(entry: Any, range_start: int, page_index: int, max_length: int) -> str:\",\"imports\":\"from typing import Any\",\"goal\":\"Produce the label a PDF viewer would show for the page at zero-based `page_index`, given the page label dictionary `entry` of the range that covers it and the zero-based index `range_start` of that range's first page. The label is the optional prefix `/P` followed by the page's number within the range, counted from `/St` (default 1) and written in the style `/S`: `/D` decimal, `/R` or `/r` upper- or lowercase Roman, `/A` or `/a` upper- or lowercase letters; without `/S` the label is the prefix alone. Any of these three values may be an indirect reference that has to be resolved first, and a PDF null counts as the key being omitted. The function must not raise on bad file content: if `entry` is not a dictionary, the style is unknown, the prefix is not text, the start is not an integer, the resulting number is below 1, or the label would be longer than `max_length` characters, it returns the one-based page position (`page_index + 1`) as a string, and an absurdly large `/St` must not cause a huge string to be built.\",\"solution\":\"    from pypdf._page_labels import (\\n        number2lowercase_letter,\\n        number2lowercase_roman_numeral,\\n        number2uppercase_letter,\\n        number2uppercase_roman_numeral,\\n    )\\n    from pypdf.generic import NullObject\\n\\n    fallback = str(page_index + 1)\\n    if not isinstance(entry, dict):\\n        return fallback\\n\\n    def resolve(key: str, default: Any) -> Any:\\n        value = entry.get(key)\\n        if hasattr(value, \\\"get_object\\\"):\\n            value = value.get_object()\\n        if value is None or isinstance(value, NullObject):\\n            return default\\n        return value\\n\\n    prefix = resolve(\\\"/P\\\", \\\"\\\")\\n    start = resolve(\\\"/St\\\", 1)\\n    style = resolve(\\\"/S\\\", None)\\n    if not isinstance(prefix, str) or not isinstance(start, int):\\n        return fallback\\n\\n    number = int(start) + page_index - range_start\\n    if number < 1:\\n        return fallback\\n\\n    if style is None:\\n        text = \\\"\\\"\\n    elif not isinstance(style, str):\\n        return fallback\\n    elif style == \\\"/D\\\":\\n        try:\\n            text = str(number)\\n        except ValueError:  # exceeds Python's integer-to-string digit limit\\n            return fallback\\n    else:\\n        converters = {\\n            \\\"/R\\\": number2uppercase_roman_numeral,\\n            \\\"/r\\\": number2lowercase_roman_numeral,\\n            \\\"/A\\\": number2uppercase_letter,\\n            \\\"/a\\\": number2lowercase_letter,\\n        }\\n        converter = converters.get(style)\\n        if converter is None:\\n            return fallback\\n        # Roman numerals need at least one \\\"M\\\" per thousand, so check the size\\n        # before building the string.\\n        if style in (\\\"/R\\\", \\\"/r\\\") and number // 1000 > max_length:\\n            return fallback\\n        text = converter(number)\\n\\n    label = str(prefix) + text\\n    return label if len(label) <= max_length else fallback\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [],
+     "signature": "def format_page_label(entry: Any, range_start: int, page_index: int, max_length: int) -> str:",
+     "imports": "from typing import Any",
+     "goal": "Produce the label a PDF viewer would show for the page at zero-based `page_index`, given the page label dictionary `entry` of the range that covers it and the zero-based index `range_start` of that range's first page. The label is the optional prefix `/P` followed by the page's number within the range, counted from `/St` (default 1) and written in the style `/S`: `/D` decimal, `/R` or `/r` upper- or lowercase Roman, `/A` or `/a` upper- or lowercase letters; without `/S` the label is the prefix alone. Any of these three values may be an indirect reference that has to be resolved first, and a PDF null counts as the key being omitted. The function must not raise on bad file content: if `entry` is not a dictionary, the style is unknown, the prefix is not text, the start is not an integer, the resulting number is below 1, or the label would be longer than `max_length` characters, it returns the one-based page position (`page_index + 1`) as a string, and an absurdly large `/St` must not cause a huge string to be built.",
+     "solution": "    from pypdf._page_labels import (\n        number2lowercase_letter,\n        number2lowercase_roman_numeral,\n        number2uppercase_letter,\n        number2uppercase_roman_numeral,\n    )\n    from pypdf.generic import NullObject\n\n    fallback = str(page_index + 1)\n    if not isinstance(entry, dict):\n        return fallback\n\n    def resolve(key: str, default: Any) -> Any:\n        value = entry.get(key)\n        if hasattr(value, \"get_object\"):\n            value = value.get_object()\n        if value is None or isinstance(value, NullObject):\n            return default\n        return value\n\n    prefix = resolve(\"/P\", \"\")\n    start = resolve(\"/St\", 1)\n    style = resolve(\"/S\", None)\n    if not isinstance(prefix, str) or not isinstance(start, int):\n        return fallback\n\n    number = int(start) + page_index - range_start\n    if number < 1:\n        return fallback\n\n    if style is None:\n        text = \"\"\n    elif not isinstance(style, str):\n        return fallback\n    elif style == \"/D\":\n        try:\n            text = str(number)\n        except ValueError:  # exceeds Python's integer-to-string digit limit\n            return fallback\n    else:\n        converters = {\n            \"/R\": number2uppercase_roman_numeral,\n            \"/r\": number2lowercase_roman_numeral,\n            \"/A\": number2uppercase_letter,\n            \"/a\": number2lowercase_letter,\n        }\n        converter = converters.get(style)\n        if converter is None:\n            return fallback\n        # Roman numerals need at least one \"M\" per thousand, so check the size\n        # before building the string.\n        if style in (\"/R\", \"/r\") and number // 1000 > max_length:\n            return fallback\n        text = converter(number)\n\n    label = str(prefix) + text\n    return label if len(label) <= max_length else fallback"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [],
+      "signature": "def format_page_label(entry: Any, range_start: int, page_index: int, max_length: int) -> str:",
+      "imports": "from typing import Any",
+      "goal": "Produce the label a PDF viewer would show for the page at zero-based `page_index`, given the page label dictionary `entry` of the range that covers it and the zero-based index `range_start` of that range's first page. The label is the optional prefix `/P` followed by the page's number within the range, counted from `/St` (default 1) and written in the style `/S`: `/D` decimal, `/R` or `/r` upper- or lowercase Roman, `/A` or `/a` upper- or lowercase letters; without `/S` the label is the prefix alone. Any of these three values may be an indirect reference that has to be resolved first, and a PDF null counts as the key being omitted. The function must not raise on bad file content: if `entry` is not a dictionary, the style is unknown, the prefix is not text, the start is not an integer, the resulting number is below 1, or the label would be longer than `max_length` characters, it returns the one-based page position (`page_index + 1`) as a string, and an absurdly large `/St` must not cause a huge string to be built.",
+      "solution": "    from pypdf._page_labels import (\n        number2lowercase_letter,\n        number2lowercase_roman_numeral,\n        number2uppercase_letter,\n        number2uppercase_roman_numeral,\n    )\n    from pypdf.generic import NullObject\n\n    fallback = str(page_index + 1)\n    if not isinstance(entry, dict):\n        return fallback\n\n    def resolve(key: str, default: Any) -> Any:\n        value = entry.get(key)\n        if hasattr(value, \"get_object\"):\n            value = value.get_object()\n        if value is None or isinstance(value, NullObject):\n            return default\n        return value\n\n    prefix = resolve(\"/P\", \"\")\n    start = resolve(\"/St\", 1)\n    style = resolve(\"/S\", None)\n    if not isinstance(prefix, str) or not isinstance(start, int):\n        return fallback\n\n    number = int(start) + page_index - range_start\n    if number < 1:\n        return fallback\n\n    if style is None:\n        text = \"\"\n    elif not isinstance(style, str):\n        return fallback\n    elif style == \"/D\":\n        try:\n            text = str(number)\n        except ValueError:  # exceeds Python's integer-to-string digit limit\n            return fallback\n    else:\n        converters = {\n            \"/R\": number2uppercase_roman_numeral,\n            \"/r\": number2lowercase_roman_numeral,\n            \"/A\": number2uppercase_letter,\n            \"/a\": number2lowercase_letter,\n        }\n        converter = converters.get(style)\n        if converter is None:\n            return fallback\n        # Roman numerals need at least one \"M\" per thousand, so check the size\n        # before building the string.\n        if style in (\"/R\", \"/r\") and number // 1000 > max_length:\n            return fallback\n        text = converter(number)\n\n    label = str(prefix) + text\n    return label if len(label) <= max_length else fallback"
+     }
+    }
+   ],
+   "seconds": 23.8
+  }
+ },
+ {
+  "from": "pypdf/generic/_font.py::Font._parse_bbox",
+  "new": true,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 4286,
+    "duration_api_ms": 4253,
+    "total_cost_usd": 0.023668799999999997,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 1748,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 461,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 1748,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 461,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 1748,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 1748
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[],\"signature\":\"def parse_font_bbox(raw_bbox: Any) -> tuple[float, float, float, float] | None:\",\"imports\":\"from typing import Any\",\"goal\":\"Convert the raw /FontBBox value read from a PDF font descriptor into a tuple of four floats, in their original order. The value comes from an untrusted file, so it may be anything: a sequence of numbers, a sequence of the wrong length, a sequence with entries that cannot be converted to float, or something that is not iterable at all, such as None or a single number. Return the four values as plain floats when there are exactly four entries and each converts to float; in every other one of these cases return None instead of raising, so that the caller can fall back to a default bounding box.\",\"solution\":\"    try:\\n        bbox = [float(value) for value in raw_bbox]\\n    except (TypeError, ValueError):\\n        return None\\n    if len(bbox) != 4:\\n        return None\\n    return bbox[0], bbox[1], bbox[2], bbox[3]\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [],
+     "signature": "def parse_font_bbox(raw_bbox: Any) -> tuple[float, float, float, float] | None:",
+     "imports": "from typing import Any",
+     "goal": "Convert the raw /FontBBox value read from a PDF font descriptor into a tuple of four floats, in their original order. The value comes from an untrusted file, so it may be anything: a sequence of numbers, a sequence of the wrong length, a sequence with entries that cannot be converted to float, or something that is not iterable at all, such as None or a single number. Return the four values as plain floats when there are exactly four entries and each converts to float; in every other one of these cases return None instead of raising, so that the caller can fall back to a default bounding box.",
+     "solution": "    try:\n        bbox = [float(value) for value in raw_bbox]\n    except (TypeError, ValueError):\n        return None\n    if len(bbox) != 4:\n        return None\n    return bbox[0], bbox[1], bbox[2], bbox[3]"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [],
+      "signature": "def parse_font_bbox(raw_bbox: Any) -> tuple[float, float, float, float] | None:",
+      "imports": "from typing import Any",
+      "goal": "Convert the raw /FontBBox value read from a PDF font descriptor into a tuple of four floats, in their original order. The value comes from an untrusted file, so it may be anything: a sequence of numbers, a sequence of the wrong length, a sequence with entries that cannot be converted to float, or something that is not iterable at all, such as None or a single number. Return the four values as plain floats when there are exactly four entries and each converts to float; in every other one of these cases return None instead of raising, so that the caller can fall back to a default bounding box.",
+      "solution": "    try:\n        bbox = [float(value) for value in raw_bbox]\n    except (TypeError, ValueError):\n        return None\n    if len(bbox) != 4:\n        return None\n    return bbox[0], bbox[1], bbox[2], bbox[3]"
+     }
+    }
+   ],
+   "seconds": 4.8
+  }
+ },
+ {
+  "from": "pypdf/_cmap.py::_glyph_name_to_unicode",
+  "new": true,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 10873,
+    "duration_api_ms": 10841,
+    "total_cost_usd": 0.037156800000000004,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 1674,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 1165,
+     "output_tokens_details": {
+      "thinking_tokens": 585
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 1674,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 1165,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 1674,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 1674
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[],\"signature\":\"def glyph_name_to_unicode(glyph_name: str) -> Optional[str]:\",\"imports\":\"from typing import Optional\",\"goal\":\"Translate a single glyph name from a PDF font encoding, given with its leading slash (such as \\\"/A\\\", \\\"/eacute\\\", \\\"/uni20AC\\\" or \\\"/u1F600\\\"), into the Unicode text it stands for. Names in the Adobe glyph list give the text listed there, and this takes priority even when the name happens to begin with \\\"/u\\\" or \\\"/uni\\\" (for example \\\"/union\\\" or \\\"/u\\\"). Any other name made of \\\"/uni\\\" or \\\"/u\\\" followed by a hexadecimal code point gives the character at that code point. The result is None for every remaining name, including those whose suffix is empty, is not hexadecimal or lies beyond the Unicode range; such names must not raise an exception.\",\"solution\":\"    from pypdf._codecs import adobe_glyphs\\n\\n    if glyph_name in adobe_glyphs:\\n        return adobe_glyphs[glyph_name]\\n    if glyph_name.startswith(\\\"/uni\\\"):\\n        code_point = glyph_name[4:]\\n    elif glyph_name.startswith(\\\"/u\\\"):\\n        code_point = glyph_name[2:]\\n    else:\\n        return None\\n    try:\\n        return chr(int(code_point, 16))\\n    except (ValueError, OverflowError):\\n        return None\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [],
+     "signature": "def glyph_name_to_unicode(glyph_name: str) -> Optional[str]:",
+     "imports": "from typing import Optional",
+     "goal": "Translate a single glyph name from a PDF font encoding, given with its leading slash (such as \"/A\", \"/eacute\", \"/uni20AC\" or \"/u1F600\"), into the Unicode text it stands for. Names in the Adobe glyph list give the text listed there, and this takes priority even when the name happens to begin with \"/u\" or \"/uni\" (for example \"/union\" or \"/u\"). Any other name made of \"/uni\" or \"/u\" followed by a hexadecimal code point gives the character at that code point. The result is None for every remaining name, including those whose suffix is empty, is not hexadecimal or lies beyond the Unicode range; such names must not raise an exception.",
+     "solution": "    from pypdf._codecs import adobe_glyphs\n\n    if glyph_name in adobe_glyphs:\n        return adobe_glyphs[glyph_name]\n    if glyph_name.startswith(\"/uni\"):\n        code_point = glyph_name[4:]\n    elif glyph_name.startswith(\"/u\"):\n        code_point = glyph_name[2:]\n    else:\n        return None\n    try:\n        return chr(int(code_point, 16))\n    except (ValueError, OverflowError):\n        return None"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [],
+      "signature": "def glyph_name_to_unicode(glyph_name: str) -> Optional[str]:",
+      "imports": "from typing import Optional",
+      "goal": "Translate a single glyph name from a PDF font encoding, given with its leading slash (such as \"/A\", \"/eacute\", \"/uni20AC\" or \"/u1F600\"), into the Unicode text it stands for. Names in the Adobe glyph list give the text listed there, and this takes priority even when the name happens to begin with \"/u\" or \"/uni\" (for example \"/union\" or \"/u\"). Any other name made of \"/uni\" or \"/u\" followed by a hexadecimal code point gives the character at that code point. The result is None for every remaining name, including those whose suffix is empty, is not hexadecimal or lies beyond the Unicode range; such names must not raise an exception.",
+      "solution": "    from pypdf._codecs import adobe_glyphs\n\n    if glyph_name in adobe_glyphs:\n        return adobe_glyphs[glyph_name]\n    if glyph_name.startswith(\"/uni\"):\n        code_point = glyph_name[4:]\n    elif glyph_name.startswith(\"/u\"):\n        code_point = glyph_name[2:]\n    else:\n        return None\n    try:\n        return chr(int(code_point, 16))\n    except (ValueError, OverflowError):\n        return None"
+     }
+    }
+   ],
+   "seconds": 11.4
+  }
+ },
+ {
+  "from": "pypdf/_cmap.py::_correct_encoding",
+  "new": true,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 6623,
+    "duration_api_ms": 6593,
+    "total_cost_usd": 0.025556799999999998,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 1614,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 609,
+     "output_tokens_details": {
+      "thinking_tokens": 141
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 1614,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 609,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 1614,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 1614
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[],\"signature\":\"def correct_encoding(embedded_font_encoding: dict[int, str] | None, encoding: dict[int, str] | list[str]) -> None:\",\"imports\":\"\",\"goal\":\"Correct a font's character encoding in place, using the encoding read from the embedded font program. It gets the embedded font's mapping from character code to Unicode string, which may be None or empty, and the encoding to correct, which is either a dict keyed by character code or a list indexed by character code. Afterwards every character code in the embedded mapping must have the embedded value in the encoding: existing entries are overwritten, codes missing from a dict are added, and all other entries stay as they were; a list can be assumed long enough to hold every code. If the embedded mapping is None or empty, the encoding is left unchanged, and the function always returns None.\",\"solution\":\"    if not embedded_font_encoding:\\n        return\\n\\n    for character_code, unicode_code_point in embedded_font_encoding.items():\\n        encoding[character_code] = unicode_code_point\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [],
+     "signature": "def correct_encoding(embedded_font_encoding: dict[int, str] | None, encoding: dict[int, str] | list[str]) -> None:",
+     "imports": "",
+     "goal": "Correct a font's character encoding in place, using the encoding read from the embedded font program. It gets the embedded font's mapping from character code to Unicode string, which may be None or empty, and the encoding to correct, which is either a dict keyed by character code or a list indexed by character code. Afterwards every character code in the embedded mapping must have the embedded value in the encoding: existing entries are overwritten, codes missing from a dict are added, and all other entries stay as they were; a list can be assumed long enough to hold every code. If the embedded mapping is None or empty, the encoding is left unchanged, and the function always returns None.",
+     "solution": "    if not embedded_font_encoding:\n        return\n\n    for character_code, unicode_code_point in embedded_font_encoding.items():\n        encoding[character_code] = unicode_code_point"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [],
+      "signature": "def correct_encoding(embedded_font_encoding: dict[int, str] | None, encoding: dict[int, str] | list[str]) -> None:",
+      "imports": "",
+      "goal": "Correct a font's character encoding in place, using the encoding read from the embedded font program. It gets the embedded font's mapping from character code to Unicode string, which may be None or empty, and the encoding to correct, which is either a dict keyed by character code or a list indexed by character code. Afterwards every character code in the embedded mapping must have the embedded value in the encoding: existing entries are overwritten, codes missing from a dict are added, and all other entries stay as they were; a list can be assumed long enough to hold every code. If the embedded mapping is None or empty, the encoding is left unchanged, and the function always returns None.",
+      "solution": "    if not embedded_font_encoding:\n        return\n\n    for character_code, unicode_code_point in embedded_font_encoding.items():\n        encoding[character_code] = unicode_code_point"
+     }
+    }
+   ],
+   "seconds": 7.2
+  }
+ },
+ {
+  "from": "pypdf/generic/_font.py::Font.from_core_font_name",
+  "new": true,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 12992,
+    "duration_api_ms": 12955,
+    "total_cost_usd": 0.043824800000000004,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 1850,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 1428,
+     "output_tokens_details": {
+      "thinking_tokens": 774
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 1850,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 1428,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 1850,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 1850
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[],\"signature\":\"def winansi_widths_for_core_font(core_font_name: str = \\\"/Helvetica\\\") -> dict[str, int]:\",\"imports\":\"\",\"goal\":\"Produce the character width table needed to lay out text in one of the standard PDF core fonts when the text is written with WinAnsiEncoding (Windows-1252). It gets the font's name, with or without the leading slash (`/Helvetica` and `Helvetica` are equivalent), and returns a new dictionary that maps each Unicode character to its width in that font's metrics. Only characters that Windows-1252 can encode and for which the font has a width may appear, so byte values with no assigned character are skipped, and the euro sign is keyed as `\u20ac` rather than by its byte value; the font's fallback width must also be present under the key `\\\"default\\\"`. A name that is not a core font raises `KeyError`, and changing the returned dictionary must not affect the project's shared font metrics.\",\"solution\":\"    from pypdf._codecs.core_font_metrics import CORE_FONT_METRICS\\n\\n    metrics = CORE_FONT_METRICS[core_font_name.removeprefix(\\\"/\\\")]\\n    font_widths = metrics.character_widths\\n\\n    widths: dict[str, int] = {}\\n    for code in range(256):\\n        try:\\n            character = bytes([code]).decode(\\\"cp1252\\\")\\n        except UnicodeDecodeError:\\n            continue  # byte value is not assigned in Windows-1252\\n        if character in font_widths:\\n            widths[character] = font_widths[character]\\n\\n    widths[\\\"default\\\"] = font_widths[\\\"default\\\"]\\n    return widths\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [],
+     "signature": "def winansi_widths_for_core_font(core_font_name: str = \"/Helvetica\") -> dict[str, int]:",
+     "imports": "",
+     "goal": "Produce the character width table needed to lay out text in one of the standard PDF core fonts when the text is written with WinAnsiEncoding (Windows-1252). It gets the font's name, with or without the leading slash (`/Helvetica` and `Helvetica` are equivalent), and returns a new dictionary that maps each Unicode character to its width in that font's metrics. Only characters that Windows-1252 can encode and for which the font has a width may appear, so byte values with no assigned character are skipped, and the euro sign is keyed as `\u20ac` rather than by its byte value; the font's fallback width must also be present under the key `\"default\"`. A name that is not a core font raises `KeyError`, and changing the returned dictionary must not affect the project's shared font metrics.",
+     "solution": "    from pypdf._codecs.core_font_metrics import CORE_FONT_METRICS\n\n    metrics = CORE_FONT_METRICS[core_font_name.removeprefix(\"/\")]\n    font_widths = metrics.character_widths\n\n    widths: dict[str, int] = {}\n    for code in range(256):\n        try:\n            character = bytes([code]).decode(\"cp1252\")\n        except UnicodeDecodeError:\n            continue  # byte value is not assigned in Windows-1252\n        if character in font_widths:\n            widths[character] = font_widths[character]\n\n    widths[\"default\"] = font_widths[\"default\"]\n    return widths"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [],
+      "signature": "def winansi_widths_for_core_font(core_font_name: str = \"/Helvetica\") -> dict[str, int]:",
+      "imports": "",
+      "goal": "Produce the character width table needed to lay out text in one of the standard PDF core fonts when the text is written with WinAnsiEncoding (Windows-1252). It gets the font's name, with or without the leading slash (`/Helvetica` and `Helvetica` are equivalent), and returns a new dictionary that maps each Unicode character to its width in that font's metrics. Only characters that Windows-1252 can encode and for which the font has a width may appear, so byte values with no assigned character are skipped, and the euro sign is keyed as `\u20ac` rather than by its byte value; the font's fallback width must also be present under the key `\"default\"`. A name that is not a core font raises `KeyError`, and changing the returned dictionary must not affect the project's shared font metrics.",
+      "solution": "    from pypdf._codecs.core_font_metrics import CORE_FONT_METRICS\n\n    metrics = CORE_FONT_METRICS[core_font_name.removeprefix(\"/\")]\n    font_widths = metrics.character_widths\n\n    widths: dict[str, int] = {}\n    for code in range(256):\n        try:\n            character = bytes([code]).decode(\"cp1252\")\n        except UnicodeDecodeError:\n            continue  # byte value is not assigned in Windows-1252\n        if character in font_widths:\n            widths[character] = font_widths[character]\n\n    widths[\"default\"] = font_widths[\"default\"]\n    return widths"
+     }
+    }
+   ],
+   "seconds": 13.5
+  }
+ },
+ {
+  "from": "pypdf/_cmap.py::load_fonttools_table",
+  "new": true,
+  "outcome": {
+   "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "duration_ms": 8623,
+    "duration_api_ms": 8582,
+    "total_cost_usd": 0.038744799999999996,
+    "usage": {
+     "input_tokens": 2,
+     "cache_creation_input_tokens": 2075,
+     "cache_read_input_tokens": 2284,
+     "output_tokens": 1084,
+     "output_tokens_details": {
+      "thinking_tokens": 366
+     },
+     "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+     },
+     "service_tier": "standard",
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 2075,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "inference_geo": "global",
+     "iterations": [
+      {
+       "input_tokens": 2,
+       "output_tokens": 1084,
+       "cache_read_input_tokens": 2284,
+       "cache_creation_input_tokens": 2075,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 2075
+       },
+       "type": "message"
+      }
+     ],
+     "speed": "standard",
+     "fallback_credit": null
+    },
+    "result": "{\"usable\":true,\"reused\":[],\"signature\":\"def load_font_table(font: Any, table_name: str, is_critical: bool) -> Optional[Any]:\",\"imports\":\"from typing import Any, Optional\",\"goal\":\"Fetch one named table (such as \\\"head\\\" or \\\"OS/2\\\") from an already opened fontTools font object, whose `.get(table_name)` decompiles the table on access, returns None if the table is absent, and may raise almost any exception if the embedded font data is corrupt. Return the table unchanged when it loads. If a critical table is missing or fails to decompile, raise `PdfReadError` with a message that names the table and says which of the two happened, chaining the original exception in the corrupt case; if an optional table is missing or corrupt, log a warning naming the table and return None. A `MemoryError` must always propagate unchanged, whether or not the table is critical.\",\"solution\":\"    from pypdf._utils import logger_warning\\n    from pypdf.errors import PdfReadError\\n\\n    try:\\n        table = font.get(table_name)\\n    except MemoryError:\\n        raise\\n    except Exception as exception:\\n        if is_critical:\\n            raise PdfReadError(\\n                f\\\"Font table {table_name!r} is corrupt or truncated: {exception}\\\"\\n            ) from exception\\n        logger_warning(\\n            \\\"Optional font table %(table_name)r is corrupt and will be ignored: %(exception)s\\\",\\n            source=__name__,\\n            table_name=table_name,\\n            exception=exception,\\n        )\\n        return None\\n\\n    if table is None:\\n        if is_critical:\\n            raise PdfReadError(f\\\"Font file does not have a {table_name!r} table\\\")\\n        logger_warning(\\n            \\\"Optional font table %(table_name)r is missing from font file\\\",\\n            source=__name__,\\n            table_name=table_name,\\n        )\\n        return None\\n\\n    return table\"}",
+    "structured_output": {
+     "usable": true,
+     "reused": [],
+     "signature": "def load_font_table(font: Any, table_name: str, is_critical: bool) -> Optional[Any]:",
+     "imports": "from typing import Any, Optional",
+     "goal": "Fetch one named table (such as \"head\" or \"OS/2\") from an already opened fontTools font object, whose `.get(table_name)` decompiles the table on access, returns None if the table is absent, and may raise almost any exception if the embedded font data is corrupt. Return the table unchanged when it loads. If a critical table is missing or fails to decompile, raise `PdfReadError` with a message that names the table and says which of the two happened, chaining the original exception in the corrupt case; if an optional table is missing or corrupt, log a warning naming the table and return None. A `MemoryError` must always propagate unchanged, whether or not the table is critical.",
+     "solution": "    from pypdf._utils import logger_warning\n    from pypdf.errors import PdfReadError\n\n    try:\n        table = font.get(table_name)\n    except MemoryError:\n        raise\n    except Exception as exception:\n        if is_critical:\n            raise PdfReadError(\n                f\"Font table {table_name!r} is corrupt or truncated: {exception}\"\n            ) from exception\n        logger_warning(\n            \"Optional font table %(table_name)r is corrupt and will be ignored: %(exception)s\",\n            source=__name__,\n            table_name=table_name,\n            exception=exception,\n        )\n        return None\n\n    if table is None:\n        if is_critical:\n            raise PdfReadError(f\"Font file does not have a {table_name!r} table\")\n        logger_warning(\n            \"Optional font table %(table_name)r is missing from font file\",\n            source=__name__,\n            table_name=table_name,\n        )\n        return None\n\n    return table"
+    },
+    "permission_denials": []
+   },
+   "steps": [
+    {
+     "tool": "StructuredOutput",
+     "input": {
+      "usable": true,
+      "reused": [],
+      "signature": "def load_font_table(font: Any, table_name: str, is_critical: bool) -> Optional[Any]:",
+      "imports": "from typing import Any, Optional",
+      "goal": "Fetch one named table (such as \"head\" or \"OS/2\") from an already opened fontTools font object, whose `.get(table_name)` decompiles the table on access, returns None if the table is absent, and may raise almost any exception if the embedded font data is corrupt. Return the table unchanged when it loads. If a critical table is missing or fails to decompile, raise `PdfReadError` with a message that names the table and says which of the two happened, chaining the original exception in the corrupt case; if an optional table is missing or corrupt, log a warning naming the table and return None. A `MemoryError` must always propagate unchanged, whether or not the table is critical.",
+      "solution": "    from pypdf._utils import logger_warning\n    from pypdf.errors import PdfReadError\n\n    try:\n        table = font.get(table_name)\n    except MemoryError:\n        raise\n    except Exception as exception:\n        if is_critical:\n            raise PdfReadError(\n                f\"Font table {table_name!r} is corrupt or truncated: {exception}\"\n            ) from exception\n        logger_warning(\n            \"Optional font table %(table_name)r is corrupt and will be ignored: %(exception)s\",\n            source=__name__,\n            table_name=table_name,\n            exception=exception,\n        )\n        return None\n\n    if table is None:\n        if is_critical:\n            raise PdfReadError(f\"Font file does not have a {table_name!r} table\")\n        logger_warning(\n            \"Optional font table %(table_name)r is missing from font file\",\n            source=__name__,\n            table_name=table_name,\n        )\n        return None\n\n    return table"
+     }
+    }
+   ],
+   "seconds": 9.2
+  }
+ }
+]

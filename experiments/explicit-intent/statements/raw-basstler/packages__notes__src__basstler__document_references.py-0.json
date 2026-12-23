@@ -1,0 +1,616 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 39493,
+  "duration_api_ms": 39454,
+  "total_cost_usd": 0.0963631,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6844,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6870,
+   "output_tokens_details": {
+    "thinking_tokens": 2909
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6844,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6870,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 6844,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6844
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RetiredSkill.invoked_as\",\"purpose\":\"Gives the slash command, such as /some-skill, that used to run a retired skill.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a slash followed by the member's name in lower case, with underscores turned into hyphens.\",\"condition\":\"result == '/' + self.name.lower().replace('_', '-')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RetiredSkill.retirements\",\"purpose\":\"Looks up, for every retired skill, what replaced it and which major release retired it, keyed by skill name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result maps each retired skill's hyphenated lower-case name, without the slash, to that member's value.\",\"condition\":\"result == dict(map(lambda skill: (skill.name.lower().replace('_', '-'), skill.value), cls))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StaleReference.as_line\",\"purpose\":\"Formats a stale citation and what to use instead as a one-line report message.\",\"needs\":[],\"outcomes\":[{\"text\":\"With no replacement, the line says the cited name is not shipped and nothing replaces it.\",\"condition\":\"self.replacement is not None or result == f'{self.cited}: not shipped, and nothing replaces it'\"},{\"text\":\"With a replacement, the line says the cited name is not shipped, followed by the replacement.\",\"condition\":\"self.replacement is None or result == f'{self.cited}: not shipped; {self.replacement}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ShippedModules.installed\",\"purpose\":\"Lists every module of the installed package together with the package's major version number.\",\"needs\":[],\"outcomes\":[{\"text\":\"The modules are the dotted names of all modules the package layout reports.\",\"condition\":\"result.modules == frozenset(map(lambda module: module.name, package_modules()))\"},{\"text\":\"The major version is the first component of the installed notes distribution's version.\",\"condition\":\"result.major_version == int(version(Distribution.NOTES).split('.')[0])\"}],\"raises\":[\"PackageNotFoundError: when the notes distribution is not installed\"],\"effects\":[\"reads files\"]},{\"function\":\"ShippedModules.subpackages\",\"purpose\":\"Gives the dotted names of all subpackages that contain at least one shipped module.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is every proper dotted prefix of every module name.\",\"condition\":\"result == frozenset('.'.join(module.split('.')[:end]) for module in self.modules for end in range(1, len(module.split('.'))))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ShippedModules.ships\",\"purpose\":\"Checks whether a dotted name still exists in the package as a module, a subpackage or something directly inside a module.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when the name is a module, is a prefix package of a module, or has a module as its immediate parent; a function's existence inside that module is not checked.\",\"condition\":\"result == (cited in self.modules or any(map(lambda module: module.startswith(cited + '.'), self.modules)) or cited.rpartition('.')[0] in self.modules)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ShippedModules.replacement_for\",\"purpose\":\"Finds where a missing or renamed module moved to, returning its new import path if there is a single candidate.\",\"needs\":[{\"text\":\"The cited name is one that is not shipped.\",\"condition\":\"not self.ships(cited)\"}],\"outcomes\":[{\"text\":\"The result is the import path of the only module matching with dots and underscores treated alike, or, if none matches that way, of the only module with the same last name; otherwise it is None.\",\"condition\":\"result == (lambda found: f'{PACKAGE_NAME}.{found[0]}' if len(found) == 1 else None)(list(filter(lambda module: module.replace('.', '_') == cited.replace('.', '_'), self.modules)) or list(filter(lambda module: module.rpartition('.')[2] == cited.rpartition('.')[2], self.modules)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CitedNames.identifier\",\"purpose\":\"Gives the regular expression that matches a Python identifier, in either letter case.\",\"needs\":[],\"outcomes\":[{\"text\":\"The expression matches names starting with an ASCII letter or underscore, but not ones starting with a digit or containing a dot.\",\"condition\":\"bool(result.compiled().fullmatch('_Size9')) and bool(result.compiled().fullmatch('PlanDocument')) and not result.compiled().fullmatch('9size') and not result.compiled().fullmatch('a.b')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CitedNames.module_name\",\"purpose\":\"Gives the regular expression that matches a module-style Python name, one that does not start with a capital letter.\",\"needs\":[],\"outcomes\":[{\"text\":\"The expression matches names starting with a lower-case letter or underscore, and rejects ones starting with a capital or a digit.\",\"condition\":\"bool(result.compiled().fullmatch('size_limits')) and bool(result.compiled().fullmatch('_model')) and not result.compiled().fullmatch('PlanDocument') and not result.compiled().fullmatch('9model')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CitedNames.name_continuation\",\"purpose\":\"Gives the regular expression for a single character that would extend a name, used to detect where a name ends.\",\"needs\":[],\"outcomes\":[{\"text\":\"The expression matches one word character or hyphen, but not a dot or a space.\",\"condition\":\"all(map(result.compiled().fullmatch, ['a', 'Z', '7', '_', '-'])) and not result.compiled().fullmatch('.') and not result.compiled().fullmatch(' ')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CitedNames.dotted_citation\",\"purpose\":\"Gives the compiled pattern that finds dotted import paths into the package mentioned in text.\",\"needs\":[],\"outcomes\":[{\"text\":\"A match captures the dotted path below the package name.\",\"condition\":\"result.findall(f'run {PACKAGE_NAME}.plan.model now') == ['plan.model']\"},{\"text\":\"A package name preceded by a hyphen, dot or slash, and the entry point script's file name, are not matched.\",\"condition\":\"result.findall(f'my-{PACKAGE_NAME}.plan a.{PACKAGE_NAME}.plan a/{PACKAGE_NAME}.plan {PluginLocation.ENTRY_POINT_SCRIPT.name}') == []\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CitedNames.source_file_citation\",\"purpose\":\"Gives the compiled pattern that finds paths to the package's Python source files mentioned in text.\",\"needs\":[],\"outcomes\":[{\"text\":\"A match captures the file's path below the package source directory, without the .py suffix.\",\"condition\":\"result.findall(f'see {WorkspaceLocation.PACKAGE_SOURCE.as_posix()}/plan/model.py') == ['plan/model']\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CitedNames.entry_point_citation\",\"purpose\":\"Gives the compiled pattern that finds which module a command asks the plugin's entry point script to run.\",\"needs\":[],\"outcomes\":[{\"text\":\"When the script is written as a command after a path, the module name that follows it is captured.\",\"condition\":\"result.findall(f'\\\"/root/hooks/{PluginLocation.ENTRY_POINT_SCRIPT.name}\\\" setup.gate') == ['setup.gate']\"},{\"text\":\"The script's name used as a word of prose is not matched.\",\"condition\":\"result.findall(f'the {PluginLocation.ENTRY_POINT_SCRIPT.name} script') == []\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CitedNames.skill_citation\",\"purpose\":\"Gives the compiled pattern that finds slash commands invoking skills in text.\",\"needs\":[],\"outcomes\":[{\"text\":\"A hyphenated slash command is matched and its skill name captured without the slash.\",\"condition\":\"result.findall(f'run {SlashCommand.PREFIX}plan-create now') == ['plan-create']\"},{\"text\":\"Single-word commands and slashes that follow a word character, as in paths, are not matched.\",\"condition\":\"result.findall(f'{SlashCommand.PREFIX}plan and a{SlashCommand.PREFIX}plan-create') == []\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CitedNames.in_text\",\"purpose\":\"Extracts from a document's text all the package modules and slash-command skills it mentions.\",\"needs\":[],\"outcomes\":[{\"text\":\"The skills are exactly those invoked by the slash commands found in the text.\",\"condition\":\"result.skills == frozenset(cls.skill_citation.findall(text))\"},{\"text\":\"The modules include those cited by source file path or through the entry point script, written as dotted names.\",\"condition\":\"set(map(lambda path: path.replace('/', '.'), cls.source_file_citation.findall(text))) <= result.modules and set(cls.entry_point_citation.findall(text)) <= result.modules\"},{\"text\":\"Each dotted import path is included cut off before its first capitalised part, and empty names are dropped.\",\"condition\":\"'' not in result.modules and set(map(lambda name: '.'.join(takewhile(lambda part: not part[:1].isupper(), name.split('.'))), cls.dotted_citation.findall(text))) - {''} <= result.modules\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CitedNames.stale\",\"purpose\":\"Finds which cited modules and retired skills are outdated in this release, with what to use instead.\",\"needs\":[],\"outcomes\":[{\"text\":\"Cited skills retired in the shipped major release or later come first, then cited modules that are not shipped, each group in name order.\",\"condition\":\"list(map(lambda reference: reference.cited, result)) == list(map(lambda name: f'/{name}', sorted(filter(lambda name: name in retirements and retirements[name].major_version >= shipped.major_version, self.skills)))) + list(map(lambda name: f'{PACKAGE_NAME}.{name}', sorted(filter(lambda name: not shipped.ships(name), self.modules))))\"},{\"text\":\"A skill carries its retirement's replacement; a module carries 'now' plus its new import path, or None if none is found.\",\"condition\":\"all(map(lambda reference: reference.replacement == (retirements[reference.cited[1:]].replacement if reference.cited.startswith('/') else (lambda moved: None if moved is None else f'now {moved}')(shipped.replacement_for(reference.cited.removeprefix(f'{PACKAGE_NAME}.')))), result))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"report_stale_references\",\"purpose\":\"Checks documents for references to modules or skills this release no longer ships and prints one line for each.\",\"needs\":[{\"text\":\"Every document is an existing file.\",\"condition\":\"all(map(lambda document: document.is_file(), documents))\"}],\"outcomes\":[{\"text\":\"The result is 0, even when stale references were found.\",\"condition\":\"result == 0\"},{\"text\":\"One line is logged per stale reference, document by document in the order given.\",\"condition\":\"\"}],\"raises\":[\"FileNotFoundError: when a document does not exist\",\"UnicodeDecodeError: when a document is not readable as text\",\"PackageNotFoundError: when the notes distribution is not installed\"],\"effects\":[\"reads files\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RetiredSkill.invoked_as",
+     "purpose": "Gives the slash command, such as /some-skill, that used to run a retired skill.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a slash followed by the member's name in lower case, with underscores turned into hyphens.",
+       "condition": "result == '/' + self.name.lower().replace('_', '-')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RetiredSkill.retirements",
+     "purpose": "Looks up, for every retired skill, what replaced it and which major release retired it, keyed by skill name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result maps each retired skill's hyphenated lower-case name, without the slash, to that member's value.",
+       "condition": "result == dict(map(lambda skill: (skill.name.lower().replace('_', '-'), skill.value), cls))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StaleReference.as_line",
+     "purpose": "Formats a stale citation and what to use instead as a one-line report message.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "With no replacement, the line says the cited name is not shipped and nothing replaces it.",
+       "condition": "self.replacement is not None or result == f'{self.cited}: not shipped, and nothing replaces it'"
+      },
+      {
+       "text": "With a replacement, the line says the cited name is not shipped, followed by the replacement.",
+       "condition": "self.replacement is None or result == f'{self.cited}: not shipped; {self.replacement}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ShippedModules.installed",
+     "purpose": "Lists every module of the installed package together with the package's major version number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The modules are the dotted names of all modules the package layout reports.",
+       "condition": "result.modules == frozenset(map(lambda module: module.name, package_modules()))"
+      },
+      {
+       "text": "The major version is the first component of the installed notes distribution's version.",
+       "condition": "result.major_version == int(version(Distribution.NOTES).split('.')[0])"
+      }
+     ],
+     "raises": [
+      "PackageNotFoundError: when the notes distribution is not installed"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "ShippedModules.subpackages",
+     "purpose": "Gives the dotted names of all subpackages that contain at least one shipped module.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is every proper dotted prefix of every module name.",
+       "condition": "result == frozenset('.'.join(module.split('.')[:end]) for module in self.modules for end in range(1, len(module.split('.'))))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ShippedModules.ships",
+     "purpose": "Checks whether a dotted name still exists in the package as a module, a subpackage or something directly inside a module.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when the name is a module, is a prefix package of a module, or has a module as its immediate parent; a function's existence inside that module is not checked.",
+       "condition": "result == (cited in self.modules or any(map(lambda module: module.startswith(cited + '.'), self.modules)) or cited.rpartition('.')[0] in self.modules)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ShippedModules.replacement_for",
+     "purpose": "Finds where a missing or renamed module moved to, returning its new import path if there is a single candidate.",
+     "needs": [
+      {
+       "text": "The cited name is one that is not shipped.",
+       "condition": "not self.ships(cited)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the import path of the only module matching with dots and underscores treated alike, or, if none matches that way, of the only module with the same last name; otherwise it is None.",
+       "condition": "result == (lambda found: f'{PACKAGE_NAME}.{found[0]}' if len(found) == 1 else None)(list(filter(lambda module: module.replace('.', '_') == cited.replace('.', '_'), self.modules)) or list(filter(lambda module: module.rpartition('.')[2] == cited.rpartition('.')[2], self.modules)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CitedNames.identifier",
+     "purpose": "Gives the regular expression that matches a Python identifier, in either letter case.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The expression matches names starting with an ASCII letter or underscore, but not ones starting with a digit or containing a dot.",
+       "condition": "bool(result.compiled().fullmatch('_Size9')) and bool(result.compiled().fullmatch('PlanDocument')) and not result.compiled().fullmatch('9size') and not result.compiled().fullmatch('a.b')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CitedNames.module_name",
+     "purpose": "Gives the regular expression that matches a module-style Python name, one that does not start with a capital letter.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The expression matches names starting with a lower-case letter or underscore, and rejects ones starting with a capital or a digit.",
+       "condition": "bool(result.compiled().fullmatch('size_limits')) and bool(result.compiled().fullmatch('_model')) and not result.compiled().fullmatch('PlanDocument') and not result.compiled().fullmatch('9model')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CitedNames.name_continuation",
+     "purpose": "Gives the regular expression for a single character that would extend a name, used to detect where a name ends.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The expression matches one word character or hyphen, but not a dot or a space.",
+       "condition": "all(map(result.compiled().fullmatch, ['a', 'Z', '7', '_', '-'])) and not result.compiled().fullmatch('.') and not result.compiled().fullmatch(' ')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CitedNames.dotted_citation",
+     "purpose": "Gives the compiled pattern that finds dotted import paths into the package mentioned in text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A match captures the dotted path below the package name.",
+       "condition": "result.findall(f'run {PACKAGE_NAME}.plan.model now') == ['plan.model']"
+      },
+      {
+       "text": "A package name preceded by a hyphen, dot or slash, and the entry point script's file name, are not matched.",
+       "condition": "result.findall(f'my-{PACKAGE_NAME}.plan a.{PACKAGE_NAME}.plan a/{PACKAGE_NAME}.plan {PluginLocation.ENTRY_POINT_SCRIPT.name}') == []"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CitedNames.source_file_citation",
+     "purpose": "Gives the compiled pattern that finds paths to the package's Python source files mentioned in text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A match captures the file's path below the package source directory, without the .py suffix.",
+       "condition": "result.findall(f'see {WorkspaceLocation.PACKAGE_SOURCE.as_posix()}/plan/model.py') == ['plan/model']"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CitedNames.entry_point_citation",
+     "purpose": "Gives the compiled pattern that finds which module a command asks the plugin's entry point script to run.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When the script is written as a command after a path, the module name that follows it is captured.",
+       "condition": "result.findall(f'\"/root/hooks/{PluginLocation.ENTRY_POINT_SCRIPT.name}\" setup.gate') == ['setup.gate']"
+      },
+      {
+       "text": "The script's name used as a word of prose is not matched.",
+       "condition": "result.findall(f'the {PluginLocation.ENTRY_POINT_SCRIPT.name} script') == []"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CitedNames.skill_citation",
+     "purpose": "Gives the compiled pattern that finds slash commands invoking skills in text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A hyphenated slash command is matched and its skill name captured without the slash.",
+       "condition": "result.findall(f'run {SlashCommand.PREFIX}plan-create now') == ['plan-create']"
+      },
+      {
+       "text": "Single-word commands and slashes that follow a word character, as in paths, are not matched.",
+       "condition": "result.findall(f'{SlashCommand.PREFIX}plan and a{SlashCommand.PREFIX}plan-create') == []"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CitedNames.in_text",
+     "purpose": "Extracts from a document's text all the package modules and slash-command skills it mentions.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The skills are exactly those invoked by the slash commands found in the text.",
+       "condition": "result.skills == frozenset(cls.skill_citation.findall(text))"
+      },
+      {
+       "text": "The modules include those cited by source file path or through the entry point script, written as dotted names.",
+       "condition": "set(map(lambda path: path.replace('/', '.'), cls.source_file_citation.findall(text))) <= result.modules and set(cls.entry_point_citation.findall(text)) <= result.modules"
+      },
+      {
+       "text": "Each dotted import path is included cut off before its first capitalised part, and empty names are dropped.",
+       "condition": "'' not in result.modules and set(map(lambda name: '.'.join(takewhile(lambda part: not part[:1].isupper(), name.split('.'))), cls.dotted_citation.findall(text))) - {''} <= result.modules"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CitedNames.stale",
+     "purpose": "Finds which cited modules and retired skills are outdated in this release, with what to use instead.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Cited skills retired in the shipped major release or later come first, then cited modules that are not shipped, each group in name order.",
+       "condition": "list(map(lambda reference: reference.cited, result)) == list(map(lambda name: f'/{name}', sorted(filter(lambda name: name in retirements and retirements[name].major_version >= shipped.major_version, self.skills)))) + list(map(lambda name: f'{PACKAGE_NAME}.{name}', sorted(filter(lambda name: not shipped.ships(name), self.modules))))"
+      },
+      {
+       "text": "A skill carries its retirement's replacement; a module carries 'now' plus its new import path, or None if none is found.",
+       "condition": "all(map(lambda reference: reference.replacement == (retirements[reference.cited[1:]].replacement if reference.cited.startswith('/') else (lambda moved: None if moved is None else f'now {moved}')(shipped.replacement_for(reference.cited.removeprefix(f'{PACKAGE_NAME}.')))), result))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "report_stale_references",
+     "purpose": "Checks documents for references to modules or skills this release no longer ships and prints one line for each.",
+     "needs": [
+      {
+       "text": "Every document is an existing file.",
+       "condition": "all(map(lambda document: document.is_file(), documents))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is 0, even when stale references were found.",
+       "condition": "result == 0"
+      },
+      {
+       "text": "One line is logged per stale reference, document by document in the order given.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when a document does not exist",
+      "UnicodeDecodeError: when a document is not readable as text",
+      "PackageNotFoundError: when the notes distribution is not installed"
+     ],
+     "effects": [
+      "reads files",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RetiredSkill.invoked_as",
+      "purpose": "Gives the slash command, such as /some-skill, that used to run a retired skill.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a slash followed by the member's name in lower case, with underscores turned into hyphens.",
+        "condition": "result == '/' + self.name.lower().replace('_', '-')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RetiredSkill.retirements",
+      "purpose": "Looks up, for every retired skill, what replaced it and which major release retired it, keyed by skill name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result maps each retired skill's hyphenated lower-case name, without the slash, to that member's value.",
+        "condition": "result == dict(map(lambda skill: (skill.name.lower().replace('_', '-'), skill.value), cls))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StaleReference.as_line",
+      "purpose": "Formats a stale citation and what to use instead as a one-line report message.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "With no replacement, the line says the cited name is not shipped and nothing replaces it.",
+        "condition": "self.replacement is not None or result == f'{self.cited}: not shipped, and nothing replaces it'"
+       },
+       {
+        "text": "With a replacement, the line says the cited name is not shipped, followed by the replacement.",
+        "condition": "self.replacement is None or result == f'{self.cited}: not shipped; {self.replacement}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ShippedModules.installed",
+      "purpose": "Lists every module of the installed package together with the package's major version number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The modules are the dotted names of all modules the package layout reports.",
+        "condition": "result.modules == frozenset(map(lambda module: module.name, package_modules()))"
+       },
+       {
+        "text": "The major version is the first component of the installed notes distribution's version.",
+        "condition": "result.major_version == int(version(Distribution.NOTES).split('.')[0])"
+       }
+      ],
+      "raises": [
+       "PackageNotFoundError: when the notes distribution is not installed"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "ShippedModules.subpackages",
+      "purpose": "Gives the dotted names of all subpackages that contain at least one shipped module.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is every proper dotted prefix of every module name.",
+        "condition": "result == frozenset('.'.join(module.split('.')[:end]) for module in self.modules for end in range(1, len(module.split('.'))))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ShippedModules.ships",
+      "purpose": "Checks whether a dotted name still exists in the package as a module, a subpackage or something directly inside a module.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when the name is a module, is a prefix package of a module, or has a module as its immediate parent; a function's existence inside that module is not checked.",
+        "condition": "result == (cited in self.modules or any(map(lambda module: module.startswith(cited + '.'), self.modules)) or cited.rpartition('.')[0] in self.modules)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ShippedModules.replacement_for",
+      "purpose": "Finds where a missing or renamed module moved to, returning its new import path if there is a single candidate.",
+      "needs": [
+       {
+        "text": "The cited name is one that is not shipped.",
+        "condition": "not self.ships(cited)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the import path of the only module matching with dots and underscores treated alike, or, if none matches that way, of the only module with the same last name; otherwise it is None.",
+        "condition": "result == (lambda found: f'{PACKAGE_NAME}.{found[0]}' if len(found) == 1 else None)(list(filter(lambda module: module.replace('.', '_') == cited.replace('.', '_'), self.modules)) or list(filter(lambda module: module.rpartition('.')[2] == cited.rpartition('.')[2], self.modules)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CitedNames.identifier",
+      "purpose": "Gives the regular expression that matches a Python identifier, in either letter case.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The expression matches names starting with an ASCII letter or underscore, but not ones starting with a digit or containing a dot.",
+        "condition": "bool(result.compiled().fullmatch('_Size9')) and bool(result.compiled().fullmatch('PlanDocument')) and not result.compiled().fullmatch('9size') and not result.compiled().fullmatch('a.b')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CitedNames.module_name",
+      "purpose": "Gives the regular expression that matches a module-style Python name, one that does not start with a capital letter.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The expression matches names starting with a lower-case letter or underscore, and rejects ones starting with a capital or a digit.",
+        "condition": "bool(result.compiled().fullmatch('size_limits')) and bool(result.compiled().fullmatch('_model')) and not result.compiled().fullmatch('PlanDocument') and not result.compiled().fullmatch('9model')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CitedNames.name_continuation",
+      "purpose": "Gives the regular expression for a single character that would extend a name, used to detect where a name ends.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The expression matches one word character or hyphen, but not a dot or a space.",
+        "condition": "all(map(result.compiled().fullmatch, ['a', 'Z', '7', '_', '-'])) and not result.compiled().fullmatch('.') and not result.compiled().fullmatch(' ')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CitedNames.dotted_citation",
+      "purpose": "Gives the compiled pattern that finds dotted import paths into the package mentioned in text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A match captures the dotted path below the package name.",
+        "condition": "result.findall(f'run {PACKAGE_NAME}.plan.model now') == ['plan.model']"
+       },
+       {
+        "text": "A package name preceded by a hyphen, dot or slash, and the entry point script's file name, are not matched.",
+        "condition": "result.findall(f'my-{PACKAGE_NAME}.plan a.{PACKAGE_NAME}.plan a/{PACKAGE_NAME}.plan {PluginLocation.ENTRY_POINT_SCRIPT.name}') == []"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CitedNames.source_file_citation",
+      "purpose": "Gives the compiled pattern that finds paths to the package's Python source files mentioned in text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A match captures the file's path below the package source directory, without the .py suffix.",
+        "condition": "result.findall(f'see {WorkspaceLocation.PACKAGE_SOURCE.as_posix()}/plan/model.py') == ['plan/model']"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CitedNames.entry_point_citation",
+      "purpose": "Gives the compiled pattern that finds which module a command asks the plugin's entry point script to run.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When the script is written as a command after a path, the module name that follows it is captured.",
+        "condition": "result.findall(f'\"/root/hooks/{PluginLocation.ENTRY_POINT_SCRIPT.name}\" setup.gate') == ['setup.gate']"
+       },
+       {
+        "text": "The script's name used as a word of prose is not matched.",
+        "condition": "result.findall(f'the {PluginLocation.ENTRY_POINT_SCRIPT.name} script') == []"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CitedNames.skill_citation",
+      "purpose": "Gives the compiled pattern that finds slash commands invoking skills in text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A hyphenated slash command is matched and its skill name captured without the slash.",
+        "condition": "result.findall(f'run {SlashCommand.PREFIX}plan-create now') == ['plan-create']"
+       },
+       {
+        "text": "Single-word commands and slashes that follow a word character, as in paths, are not matched.",
+        "condition": "result.findall(f'{SlashCommand.PREFIX}plan and a{SlashCommand.PREFIX}plan-create') == []"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CitedNames.in_text",
+      "purpose": "Extracts from a document's text all the package modules and slash-command skills it mentions.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The skills are exactly those invoked by the slash commands found in the text.",
+        "condition": "result.skills == frozenset(cls.skill_citation.findall(text))"
+       },
+       {
+        "text": "The modules include those cited by source file path or through the entry point script, written as dotted names.",
+        "condition": "set(map(lambda path: path.replace('/', '.'), cls.source_file_citation.findall(text))) <= result.modules and set(cls.entry_point_citation.findall(text)) <= result.modules"
+       },
+       {
+        "text": "Each dotted import path is included cut off before its first capitalised part, and empty names are dropped.",
+        "condition": "'' not in result.modules and set(map(lambda name: '.'.join(takewhile(lambda part: not part[:1].isupper(), name.split('.'))), cls.dotted_citation.findall(text))) - {''} <= result.modules"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CitedNames.stale",
+      "purpose": "Finds which cited modules and retired skills are outdated in this release, with what to use instead.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Cited skills retired in the shipped major release or later come first, then cited modules that are not shipped, each group in name order.",
+        "condition": "list(map(lambda reference: reference.cited, result)) == list(map(lambda name: f'/{name}', sorted(filter(lambda name: name in retirements and retirements[name].major_version >= shipped.major_version, self.skills)))) + list(map(lambda name: f'{PACKAGE_NAME}.{name}', sorted(filter(lambda name: not shipped.ships(name), self.modules))))"
+       },
+       {
+        "text": "A skill carries its retirement's replacement; a module carries 'now' plus its new import path, or None if none is found.",
+        "condition": "all(map(lambda reference: reference.replacement == (retirements[reference.cited[1:]].replacement if reference.cited.startswith('/') else (lambda moved: None if moved is None else f'now {moved}')(shipped.replacement_for(reference.cited.removeprefix(f'{PACKAGE_NAME}.')))), result))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "report_stale_references",
+      "purpose": "Checks documents for references to modules or skills this release no longer ships and prints one line for each.",
+      "needs": [
+       {
+        "text": "Every document is an existing file.",
+        "condition": "all(map(lambda document: document.is_file(), documents))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is 0, even when stale references were found.",
+        "condition": "result == 0"
+       },
+       {
+        "text": "One line is logged per stale reference, document by document in the order given.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when a document does not exist",
+       "UnicodeDecodeError: when a document is not readable as text",
+       "PackageNotFoundError: when the notes distribution is not installed"
+      ],
+      "effects": [
+       "reads files",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 40.0
+}

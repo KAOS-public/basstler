@@ -1,0 +1,560 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 36309,
+  "duration_api_ms": 36251,
+  "total_cost_usd": 0.0834231,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5919,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5946,
+   "output_tokens_details": {
+    "thinking_tokens": 3074
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5919,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5946,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5919,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5919
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ServeSettings.registry_of_checkout\",\"purpose\":\"Find which repository a local git checkout's personal notes name as the plan-site registry (the one holding the hub file).\",\"needs\":[],\"outcomes\":[{\"text\":\"A repository is returned only for a directory that lies in a git repository; outside one the answer is None.\",\"condition\":\"result is None or any((folder / '.git').exists() or (folder / 'HEAD').is_file() for folder in (project_root.resolve(), *project_root.resolve().parents))\"},{\"text\":\"The result is the registry named by the hub file on the notes branch of the checkout's notes remote, or None when that remote is not configured, there is no hub file, or the hub file names no registry.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\"]},{\"function\":\"ServeSettings.builds_directory\",\"purpose\":\"Get the cache directory where the local plan-site server on this port keeps its builds across restarts.\",\"needs\":[],\"outcomes\":[{\"text\":\"The directory is named after the served port, so each port has its own builds.\",\"condition\":\"result.name == f'port-{self.port}'\"},{\"text\":\"It lies in the builds folder under the user's cache directory, as the given environment names it.\",\"condition\":\"result.parent == UserDirectoryVariable.CACHE_HOME.directory(environment) / LocalBuildLocation.BUILDS\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ServeSettings.selection_options\",\"purpose\":\"Turn the chosen registry and repository filter into the command-line options that the plan-site build and serve commands accept.\",\"needs\":[],\"outcomes\":[{\"text\":\"A set registry comes first, as the registry option followed by its name.\",\"condition\":\"self.registry is None or result[:2] == (ServeOption.REGISTRY, str(self.registry))\"},{\"text\":\"Each chosen repository follows in order, as its own repository option and name.\",\"condition\":\"list(result[2 * (self.registry is not None):]) == [word for chosen in self.repository for word in (ServeOption.REPOSITORY, str(chosen))]\"},{\"text\":\"With no registry and no repositories chosen, there are no options.\",\"condition\":\"self.registry is not None or bool(self.repository) or result == ()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ServeSettings.service_command\",\"purpose\":\"Build the full command line that starts the plan-site server with these settings from any directory, for example in a service unit.\",\"needs\":[],\"outcomes\":[{\"text\":\"The command runs this module's serve command with the current Python interpreter.\",\"condition\":\"result[:4] == (sys.executable, '-m', __spec__.name, LocalSiteCommand.SERVE)\"},{\"text\":\"The port and the staleness limit in minutes are always passed explicitly.\",\"condition\":\"result[4:8] == (ServeOption.PORT, str(self.port), ServeOption.STALE_AFTER_MINUTES, f'{self.stale_after_minutes:g}')\"},{\"text\":\"The command ends with the options choosing the registry and repositories.\",\"condition\":\"result[8:] == self.selection_options()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ServeSettings.from_service_command\",\"purpose\":\"Recover the serve settings (port, staleness limit, registry, repositories) from a plan-site service's command line.\",\"needs\":[{\"text\":\"The command is laid out as service_command makes it: interpreter, -m, module name, serve, then the options.\",\"condition\":\"command[1:2] == ('-m',) and command[3:4] == (LocalSiteCommand.SERVE,)\"}],\"outcomes\":[{\"text\":\"The port is the one the command passes.\",\"condition\":\"ServeOption.PORT not in command or result.port == int(command[command.index(ServeOption.PORT) + 1])\"},{\"text\":\"The staleness limit is the one the command passes.\",\"condition\":\"ServeOption.STALE_AFTER_MINUTES not in command or f'{result.stale_after_minutes:g}' == f'{float(command[command.index(ServeOption.STALE_AFTER_MINUTES) + 1]):g}'\"},{\"text\":\"There is one chosen repository for every repository option in the command.\",\"condition\":\"len(result.repository) == command.count(ServeOption.REPOSITORY)\"}],\"raises\":[\"SystemExit: when the command-line parser rejects the command's arguments\"],\"effects\":[]},{\"function\":\"ServeSettings.served_by\",\"purpose\":\"Check whether a running systemd user service is already serving the plan site on this port, so reinstalling it would free the port.\",\"needs\":[],\"outcomes\":[{\"text\":\"True only if the service's installed command serves this port, or that command cannot be read.\",\"condition\":\"not result or service.installed_command() is None or self.from_service_command(service.installed_command()).port == self.port\"},{\"text\":\"False when the service is not running; a running service whose unit cannot be read counts as serving this port.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\"]},{\"function\":\"ServeSettings.with_checkout_registry\",\"purpose\":\"Fill in a missing registry in the serve settings from the current directory's git checkout.\",\"needs\":[],\"outcomes\":[{\"text\":\"Settings that already name a registry are returned unchanged, as the same object.\",\"condition\":\"self.registry is None or result is self\"},{\"text\":\"The port, staleness limit and chosen repositories are kept.\",\"condition\":\"(result.port, result.stale_after_minutes, result.repository) == (self.port, self.stale_after_minutes, self.repository)\"},{\"text\":\"When no registry was given, the result names the one the current directory's checkout notes name, or none if there is no such registry.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\"]},{\"function\":\"serve\",\"purpose\":\"Run a local web server on 127.0.0.1 that shows the plan site, private repositories included, rebuilding it when stale until stopped.\",\"needs\":[{\"text\":\"No other server listens on the chosen port (8765 by default).\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"It returns only after the server has stopped serving; until then the site is served on the settings' port, starting from the last build kept on disk while a new one is built.\",\"condition\":\"\"}],\"raises\":[\"LocalSitePortTaken: when another server listens on the port\",\"KeyboardInterrupt: when stopped from the keyboard\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"install_service\",\"purpose\":\"Install the local plan-site server as a systemd user service that starts now and at every login, and add a desktop app launcher that opens it.\",\"needs\":[{\"text\":\"The chosen port is free, or is being served by the already installed service.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"A systemd user service serving with these settings, and the current checkout's registry if none was given, is installed for the current user.\",\"condition\":\"\"},{\"text\":\"A desktop launcher for the site's local address on the chosen port is installed, and that address is logged.\",\"condition\":\"\"}],\"raises\":[\"LocalSitePortTaken: when a server other than the installed service listens on the port\",\"UserServiceInstallError: when systemd refuses to install or start the service\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"update_service\",\"purpose\":\"Upgrade an installed plan-site service to run this release and Python interpreter, keeping its settings and PATH.\",\"needs\":[],\"outcomes\":[{\"text\":\"Afterwards no installed service is left needing to move to this release, unless this release cannot be determined.\",\"condition\":\"(lambda release, installed: release is None or installed is None or not installed.should_move_to(release))(ReleaseVersion.installed(Distribution.HUB), SystemdUserService.installed_for_current_user())\"},{\"text\":\"The service is reinstalled only if it serves an older release or its interpreter is gone; with no installed service or unknown release, nothing changes.\",\"condition\":\"\"}],\"raises\":[\"UserServiceInstallError: when systemd refuses to restart the service\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"writes output\"]},{\"function\":\"open_site\",\"purpose\":\"Open the locally served plan site in the web browser.\",\"needs\":[],\"outcomes\":[{\"text\":\"The browser was asked to open the local site address for the given port (8765 by default); it does not check that a server is listening there.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ServeSettings.registry_of_checkout",
+     "purpose": "Find which repository a local git checkout's personal notes name as the plan-site registry (the one holding the hub file).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A repository is returned only for a directory that lies in a git repository; outside one the answer is None.",
+       "condition": "result is None or any((folder / '.git').exists() or (folder / 'HEAD').is_file() for folder in (project_root.resolve(), *project_root.resolve().parents))"
+      },
+      {
+       "text": "The result is the registry named by the hub file on the notes branch of the checkout's notes remote, or None when that remote is not configured, there is no hub file, or the hub file names no registry.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "ServeSettings.builds_directory",
+     "purpose": "Get the cache directory where the local plan-site server on this port keeps its builds across restarts.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The directory is named after the served port, so each port has its own builds.",
+       "condition": "result.name == f'port-{self.port}'"
+      },
+      {
+       "text": "It lies in the builds folder under the user's cache directory, as the given environment names it.",
+       "condition": "result.parent == UserDirectoryVariable.CACHE_HOME.directory(environment) / LocalBuildLocation.BUILDS"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ServeSettings.selection_options",
+     "purpose": "Turn the chosen registry and repository filter into the command-line options that the plan-site build and serve commands accept.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A set registry comes first, as the registry option followed by its name.",
+       "condition": "self.registry is None or result[:2] == (ServeOption.REGISTRY, str(self.registry))"
+      },
+      {
+       "text": "Each chosen repository follows in order, as its own repository option and name.",
+       "condition": "list(result[2 * (self.registry is not None):]) == [word for chosen in self.repository for word in (ServeOption.REPOSITORY, str(chosen))]"
+      },
+      {
+       "text": "With no registry and no repositories chosen, there are no options.",
+       "condition": "self.registry is not None or bool(self.repository) or result == ()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ServeSettings.service_command",
+     "purpose": "Build the full command line that starts the plan-site server with these settings from any directory, for example in a service unit.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The command runs this module's serve command with the current Python interpreter.",
+       "condition": "result[:4] == (sys.executable, '-m', __spec__.name, LocalSiteCommand.SERVE)"
+      },
+      {
+       "text": "The port and the staleness limit in minutes are always passed explicitly.",
+       "condition": "result[4:8] == (ServeOption.PORT, str(self.port), ServeOption.STALE_AFTER_MINUTES, f'{self.stale_after_minutes:g}')"
+      },
+      {
+       "text": "The command ends with the options choosing the registry and repositories.",
+       "condition": "result[8:] == self.selection_options()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ServeSettings.from_service_command",
+     "purpose": "Recover the serve settings (port, staleness limit, registry, repositories) from a plan-site service's command line.",
+     "needs": [
+      {
+       "text": "The command is laid out as service_command makes it: interpreter, -m, module name, serve, then the options.",
+       "condition": "command[1:2] == ('-m',) and command[3:4] == (LocalSiteCommand.SERVE,)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The port is the one the command passes.",
+       "condition": "ServeOption.PORT not in command or result.port == int(command[command.index(ServeOption.PORT) + 1])"
+      },
+      {
+       "text": "The staleness limit is the one the command passes.",
+       "condition": "ServeOption.STALE_AFTER_MINUTES not in command or f'{result.stale_after_minutes:g}' == f'{float(command[command.index(ServeOption.STALE_AFTER_MINUTES) + 1]):g}'"
+      },
+      {
+       "text": "There is one chosen repository for every repository option in the command.",
+       "condition": "len(result.repository) == command.count(ServeOption.REPOSITORY)"
+      }
+     ],
+     "raises": [
+      "SystemExit: when the command-line parser rejects the command's arguments"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ServeSettings.served_by",
+     "purpose": "Check whether a running systemd user service is already serving the plan site on this port, so reinstalling it would free the port.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True only if the service's installed command serves this port, or that command cannot be read.",
+       "condition": "not result or service.installed_command() is None or self.from_service_command(service.installed_command()).port == self.port"
+      },
+      {
+       "text": "False when the service is not running; a running service whose unit cannot be read counts as serving this port.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "ServeSettings.with_checkout_registry",
+     "purpose": "Fill in a missing registry in the serve settings from the current directory's git checkout.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Settings that already name a registry are returned unchanged, as the same object.",
+       "condition": "self.registry is None or result is self"
+      },
+      {
+       "text": "The port, staleness limit and chosen repositories are kept.",
+       "condition": "(result.port, result.stale_after_minutes, result.repository) == (self.port, self.stale_after_minutes, self.repository)"
+      },
+      {
+       "text": "When no registry was given, the result names the one the current directory's checkout notes name, or none if there is no such registry.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "serve",
+     "purpose": "Run a local web server on 127.0.0.1 that shows the plan site, private repositories included, rebuilding it when stale until stopped.",
+     "needs": [
+      {
+       "text": "No other server listens on the chosen port (8765 by default).",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "It returns only after the server has stopped serving; until then the site is served on the settings' port, starting from the last build kept on disk while a new one is built.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "LocalSitePortTaken: when another server listens on the port",
+      "KeyboardInterrupt: when stopped from the keyboard"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "install_service",
+     "purpose": "Install the local plan-site server as a systemd user service that starts now and at every login, and add a desktop app launcher that opens it.",
+     "needs": [
+      {
+       "text": "The chosen port is free, or is being served by the already installed service.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A systemd user service serving with these settings, and the current checkout's registry if none was given, is installed for the current user.",
+       "condition": ""
+      },
+      {
+       "text": "A desktop launcher for the site's local address on the chosen port is installed, and that address is logged.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "LocalSitePortTaken: when a server other than the installed service listens on the port",
+      "UserServiceInstallError: when systemd refuses to install or start the service"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "update_service",
+     "purpose": "Upgrade an installed plan-site service to run this release and Python interpreter, keeping its settings and PATH.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Afterwards no installed service is left needing to move to this release, unless this release cannot be determined.",
+       "condition": "(lambda release, installed: release is None or installed is None or not installed.should_move_to(release))(ReleaseVersion.installed(Distribution.HUB), SystemdUserService.installed_for_current_user())"
+      },
+      {
+       "text": "The service is reinstalled only if it serves an older release or its interpreter is gone; with no installed service or unknown release, nothing changes.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UserServiceInstallError: when systemd refuses to restart the service"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "open_site",
+     "purpose": "Open the locally served plan site in the web browser.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The browser was asked to open the local site address for the given port (8765 by default); it does not check that a server is listening there.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ServeSettings.registry_of_checkout",
+      "purpose": "Find which repository a local git checkout's personal notes name as the plan-site registry (the one holding the hub file).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A repository is returned only for a directory that lies in a git repository; outside one the answer is None.",
+        "condition": "result is None or any((folder / '.git').exists() or (folder / 'HEAD').is_file() for folder in (project_root.resolve(), *project_root.resolve().parents))"
+       },
+       {
+        "text": "The result is the registry named by the hub file on the notes branch of the checkout's notes remote, or None when that remote is not configured, there is no hub file, or the hub file names no registry.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "ServeSettings.builds_directory",
+      "purpose": "Get the cache directory where the local plan-site server on this port keeps its builds across restarts.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The directory is named after the served port, so each port has its own builds.",
+        "condition": "result.name == f'port-{self.port}'"
+       },
+       {
+        "text": "It lies in the builds folder under the user's cache directory, as the given environment names it.",
+        "condition": "result.parent == UserDirectoryVariable.CACHE_HOME.directory(environment) / LocalBuildLocation.BUILDS"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ServeSettings.selection_options",
+      "purpose": "Turn the chosen registry and repository filter into the command-line options that the plan-site build and serve commands accept.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A set registry comes first, as the registry option followed by its name.",
+        "condition": "self.registry is None or result[:2] == (ServeOption.REGISTRY, str(self.registry))"
+       },
+       {
+        "text": "Each chosen repository follows in order, as its own repository option and name.",
+        "condition": "list(result[2 * (self.registry is not None):]) == [word for chosen in self.repository for word in (ServeOption.REPOSITORY, str(chosen))]"
+       },
+       {
+        "text": "With no registry and no repositories chosen, there are no options.",
+        "condition": "self.registry is not None or bool(self.repository) or result == ()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ServeSettings.service_command",
+      "purpose": "Build the full command line that starts the plan-site server with these settings from any directory, for example in a service unit.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The command runs this module's serve command with the current Python interpreter.",
+        "condition": "result[:4] == (sys.executable, '-m', __spec__.name, LocalSiteCommand.SERVE)"
+       },
+       {
+        "text": "The port and the staleness limit in minutes are always passed explicitly.",
+        "condition": "result[4:8] == (ServeOption.PORT, str(self.port), ServeOption.STALE_AFTER_MINUTES, f'{self.stale_after_minutes:g}')"
+       },
+       {
+        "text": "The command ends with the options choosing the registry and repositories.",
+        "condition": "result[8:] == self.selection_options()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ServeSettings.from_service_command",
+      "purpose": "Recover the serve settings (port, staleness limit, registry, repositories) from a plan-site service's command line.",
+      "needs": [
+       {
+        "text": "The command is laid out as service_command makes it: interpreter, -m, module name, serve, then the options.",
+        "condition": "command[1:2] == ('-m',) and command[3:4] == (LocalSiteCommand.SERVE,)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The port is the one the command passes.",
+        "condition": "ServeOption.PORT not in command or result.port == int(command[command.index(ServeOption.PORT) + 1])"
+       },
+       {
+        "text": "The staleness limit is the one the command passes.",
+        "condition": "ServeOption.STALE_AFTER_MINUTES not in command or f'{result.stale_after_minutes:g}' == f'{float(command[command.index(ServeOption.STALE_AFTER_MINUTES) + 1]):g}'"
+       },
+       {
+        "text": "There is one chosen repository for every repository option in the command.",
+        "condition": "len(result.repository) == command.count(ServeOption.REPOSITORY)"
+       }
+      ],
+      "raises": [
+       "SystemExit: when the command-line parser rejects the command's arguments"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ServeSettings.served_by",
+      "purpose": "Check whether a running systemd user service is already serving the plan site on this port, so reinstalling it would free the port.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True only if the service's installed command serves this port, or that command cannot be read.",
+        "condition": "not result or service.installed_command() is None or self.from_service_command(service.installed_command()).port == self.port"
+       },
+       {
+        "text": "False when the service is not running; a running service whose unit cannot be read counts as serving this port.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "ServeSettings.with_checkout_registry",
+      "purpose": "Fill in a missing registry in the serve settings from the current directory's git checkout.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Settings that already name a registry are returned unchanged, as the same object.",
+        "condition": "self.registry is None or result is self"
+       },
+       {
+        "text": "The port, staleness limit and chosen repositories are kept.",
+        "condition": "(result.port, result.stale_after_minutes, result.repository) == (self.port, self.stale_after_minutes, self.repository)"
+       },
+       {
+        "text": "When no registry was given, the result names the one the current directory's checkout notes name, or none if there is no such registry.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "serve",
+      "purpose": "Run a local web server on 127.0.0.1 that shows the plan site, private repositories included, rebuilding it when stale until stopped.",
+      "needs": [
+       {
+        "text": "No other server listens on the chosen port (8765 by default).",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "It returns only after the server has stopped serving; until then the site is served on the settings' port, starting from the last build kept on disk while a new one is built.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "LocalSitePortTaken: when another server listens on the port",
+       "KeyboardInterrupt: when stopped from the keyboard"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "install_service",
+      "purpose": "Install the local plan-site server as a systemd user service that starts now and at every login, and add a desktop app launcher that opens it.",
+      "needs": [
+       {
+        "text": "The chosen port is free, or is being served by the already installed service.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A systemd user service serving with these settings, and the current checkout's registry if none was given, is installed for the current user.",
+        "condition": ""
+       },
+       {
+        "text": "A desktop launcher for the site's local address on the chosen port is installed, and that address is logged.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "LocalSitePortTaken: when a server other than the installed service listens on the port",
+       "UserServiceInstallError: when systemd refuses to install or start the service"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "update_service",
+      "purpose": "Upgrade an installed plan-site service to run this release and Python interpreter, keeping its settings and PATH.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Afterwards no installed service is left needing to move to this release, unless this release cannot be determined.",
+        "condition": "(lambda release, installed: release is None or installed is None or not installed.should_move_to(release))(ReleaseVersion.installed(Distribution.HUB), SystemdUserService.installed_for_current_user())"
+       },
+       {
+        "text": "The service is reinstalled only if it serves an older release or its interpreter is gone; with no installed service or unknown release, nothing changes.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UserServiceInstallError: when systemd refuses to restart the service"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "open_site",
+      "purpose": "Open the locally served plan site in the web browser.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The browser was asked to open the local site address for the given port (8765 by default); it does not check that a server is listening there.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 36.8
+}

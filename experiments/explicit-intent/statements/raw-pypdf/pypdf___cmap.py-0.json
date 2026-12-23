@@ -1,0 +1,386 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 36939,
+  "duration_api_ms": 36886,
+  "total_cost_usd": 0.09895599999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 9828,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 5964,
+   "output_tokens_details": {
+    "thinking_tokens": 3083
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9828,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5964,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 9828,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9828
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"get_encoding\",\"purpose\":\"Works out how to turn a PDF font's character codes into text, returning both the font's base encoding and its ToUnicode character map.\",\"needs\":[],\"outcomes\":[{\"text\":\"The second item is the character map read from the font's /ToUnicode data (or from the Type1 font file when /ToUnicode is absent).\",\"condition\":\"result[1] == _parse_to_unicode(ft)[0]\"},{\"text\":\"When the base encoding is a table, every code up to 255 that the character map covers is replaced by chr(code), so the map is not applied on top of another translation.\",\"condition\":\"not isinstance(result[0], dict) or all(result[0][x] == chr(x) for x in _parse_to_unicode(ft)[1] if x <= 255)\"},{\"text\":\"When the font's encoding resolves to a codec or encoding name, the first item is that string, unchanged by the character map.\",\"condition\":\"not isinstance(result[0], str) or result[0] == _parse_encoding(ft)\"}],\"raises\":[\"LimitReachedError: when the /ToUnicode mapping exceeds MAPPING_DICTIONARY_SIZE_LIMIT entries\",\"IndexError: when the /ToUnicode data or embedded Type1 font file is malformed, for example a range line with too few values or no /Encoding section\",\"ValueError: when a code in the /ToUnicode data is not valid hexadecimal\"],\"effects\":[\"writes output\"]},{\"function\":\"prepare_cm\",\"purpose\":\"Reads a font's /ToUnicode CMap and normalizes its bytes into a line-by-line, space-separated form that is easy to parse.\",\"needs\":[{\"text\":\"The font dictionary has a /ToUnicode entry.\",\"condition\":\"'/ToUnicode' in ft\"}],\"outcomes\":[{\"text\":\"Angle brackets opening hex strings are all removed and there are no carriage returns, so lines are separated only by newlines.\",\"condition\":\"b'<' not in result and b'\\\\r' not in result\"},{\"text\":\"Every closing square bracket is set off by a space and ends its line.\",\"condition\":\"result.count(b']') == result.count(b' ]\\\\n ')\"},{\"text\":\"If /ToUnicode is not a stream (for example an Identity name), the result is a default bfrange block from 0000 to 0001 starting at 0000.\",\"condition\":\"isinstance(ft['/ToUnicode'], StreamObject) or result.split() == [b'beginbfrange', b'0000', b'0001', b'0000', b'endbfrange']\"}],\"raises\":[\"KeyError: when the font has no /ToUnicode entry\",\"LimitReachedError: when decompressing the stream exceeds a size limit\"],\"effects\":[]},{\"function\":\"process_cm_line\",\"purpose\":\"Handles one line of a prepared CMap, tracking whether parsing is inside a bfrange or bfchar block and adding any mappings the line defines.\",\"needs\":[{\"text\":\"If a bfrange list is continuing from an earlier line, the code width has already been stored in map_dict[-1].\",\"condition\":\"multiline_rg is None or -1 in map_dict\"}],\"outcomes\":[{\"text\":\"An empty line or a % comment leaves the parser state as it was passed in.\",\"condition\":\"not (line == b'' or line[:1] == b'%') or result == (process_rg, process_char, multiline_rg)\"},{\"text\":\"A non-comment line containing beginbfrange turns the range flag on, and one containing endbfrange (without beginbfrange) turns it off.\",\"condition\":\"line[:1] in (b'', b'%') or (result[0] is True if b'beginbfrange' in line else (result[0] is False if b'endbfrange' in line else True))\"},{\"text\":\"A non-comment line containing beginbfchar and no bfrange keyword turns the char flag on, and one containing endbfchar turns it off.\",\"condition\":\"line[:1] in (b'', b'%') or b'beginbfrange' in line or b'endbfrange' in line or (result[1] is True if b'beginbfchar' in line else (result[1] is False if b'endbfchar' in line else True))\"}],\"raises\":[\"LimitReachedError: when the mappings would exceed MAPPING_DICTIONARY_SIZE_LIMIT\",\"IndexError: when a data line inside a block has too few values\",\"ValueError: when a range bound or source code is not valid hexadecimal\"],\"effects\":[\"changes an argument\",\"writes output\"]},{\"function\":\"parse_bfrange\",\"purpose\":\"Expands one line of a CMap bfrange block (a start-end code range or a bracketed list, possibly spanning lines) into individual code-to-Unicode mappings.\",\"needs\":[{\"text\":\"A line that starts a new range has at least three values: start code, end code, and destination or opening bracket.\",\"condition\":\"multiline_rg is not None or len([x for x in line.split(b' ') if x]) >= 3\"},{\"text\":\"A continuation line needs the code width already stored in map_dict[-1].\",\"condition\":\"multiline_rg is None or -1 in map_dict\"},{\"text\":\"The number of codes collected so far does not exceed the mapping size limit.\",\"condition\":\"len(int_entry) <= MAPPING_DICTIONARY_SIZE_LIMIT\"}],\"outcomes\":[{\"text\":\"Returns None when the range is finished (closing bracket seen, or a range given without a list).\",\"condition\":\"(lambda t: (result is None) == (b']' in t or (multiline_rg is None and t[2] != b'[')))([x for x in line.split(b' ') if x])\"},{\"text\":\"If a bracketed list is still open, returns the next source code to assign and the range's end code, to pass back in with the following line.\",\"condition\":\"(lambda t: result is None or result == ((int(t[0], 16) + len(t) - 3, int(t[1], 16)) if multiline_rg is None else (multiline_rg[0] + len(t), multiline_rg[1])))([x for x in line.split(b' ') if x])\"},{\"text\":\"For a range without a list, every source code from start to end inclusive is appended to int_entry in order.\",\"condition\":\"(lambda t: multiline_rg is not None or t[2] == b'[' or int_entry[len(int_entry) - max(0, int(t[1], 16) - int(t[0], 16) + 1):] == list(range(int(t[0], 16), int(t[1], 16) + 1)))([x for x in line.split(b' ') if x])\"}],\"raises\":[\"LimitReachedError: when the mappings would exceed MAPPING_DICTIONARY_SIZE_LIMIT\",\"binascii.Error: when a code or destination cannot be unhexlified\",\"IndexError: when a new range line has fewer than three values\",\"ValueError: when a range bound or start destination is not valid hexadecimal\"],\"effects\":[\"changes an argument\"]},{\"function\":\"parse_bfchar\",\"purpose\":\"Adds the one-to-one code-to-Unicode pairs from a CMap bfchar line to the character map.\",\"needs\":[{\"text\":\"The line contains at least one value.\",\"condition\":\"len([x for x in line.split(b' ') if x]) >= 1\"}],\"outcomes\":[{\"text\":\"map_dict[-1] records the code width in bytes, taken as half the hex length of the first source code.\",\"condition\":\"map_dict[-1] == len([x for x in line.split(b' ') if x][0]) // 2\"},{\"text\":\"The source code of each complete pair on the line is appended to int_entry as an integer, in order.\",\"condition\":\"(lambda t: int_entry[len(int_entry) - len(t) // 2:] == [int(t[2 * i], 16) for i in range(len(t) // 2)])([x for x in line.split(b' ') if x])\"},{\"text\":\"Each pair's source character becomes a key of map_dict, mapped to its decoded destination, or to an empty string if the destination is the '.' placeholder or cannot be unhexlified.\",\"condition\":\"(lambda t: all(unhexlify(t[2 * i]).decode('charmap' if map_dict[-1] == 1 else 'utf-16-be', 'surrogatepass') in map_dict for i in range(len(t) // 2)))([x for x in line.split(b' ') if x])\"}],\"raises\":[\"LimitReachedError: when the mappings would exceed MAPPING_DICTIONARY_SIZE_LIMIT\",\"IndexError: when the line has no values\",\"binascii.Error: when a source code cannot be unhexlified\"],\"effects\":[\"changes an argument\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "get_encoding",
+     "purpose": "Works out how to turn a PDF font's character codes into text, returning both the font's base encoding and its ToUnicode character map.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The second item is the character map read from the font's /ToUnicode data (or from the Type1 font file when /ToUnicode is absent).",
+       "condition": "result[1] == _parse_to_unicode(ft)[0]"
+      },
+      {
+       "text": "When the base encoding is a table, every code up to 255 that the character map covers is replaced by chr(code), so the map is not applied on top of another translation.",
+       "condition": "not isinstance(result[0], dict) or all(result[0][x] == chr(x) for x in _parse_to_unicode(ft)[1] if x <= 255)"
+      },
+      {
+       "text": "When the font's encoding resolves to a codec or encoding name, the first item is that string, unchanged by the character map.",
+       "condition": "not isinstance(result[0], str) or result[0] == _parse_encoding(ft)"
+      }
+     ],
+     "raises": [
+      "LimitReachedError: when the /ToUnicode mapping exceeds MAPPING_DICTIONARY_SIZE_LIMIT entries",
+      "IndexError: when the /ToUnicode data or embedded Type1 font file is malformed, for example a range line with too few values or no /Encoding section",
+      "ValueError: when a code in the /ToUnicode data is not valid hexadecimal"
+     ],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "prepare_cm",
+     "purpose": "Reads a font's /ToUnicode CMap and normalizes its bytes into a line-by-line, space-separated form that is easy to parse.",
+     "needs": [
+      {
+       "text": "The font dictionary has a /ToUnicode entry.",
+       "condition": "'/ToUnicode' in ft"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Angle brackets opening hex strings are all removed and there are no carriage returns, so lines are separated only by newlines.",
+       "condition": "b'<' not in result and b'\\r' not in result"
+      },
+      {
+       "text": "Every closing square bracket is set off by a space and ends its line.",
+       "condition": "result.count(b']') == result.count(b' ]\\n ')"
+      },
+      {
+       "text": "If /ToUnicode is not a stream (for example an Identity name), the result is a default bfrange block from 0000 to 0001 starting at 0000.",
+       "condition": "isinstance(ft['/ToUnicode'], StreamObject) or result.split() == [b'beginbfrange', b'0000', b'0001', b'0000', b'endbfrange']"
+      }
+     ],
+     "raises": [
+      "KeyError: when the font has no /ToUnicode entry",
+      "LimitReachedError: when decompressing the stream exceeds a size limit"
+     ],
+     "effects": []
+    },
+    {
+     "function": "process_cm_line",
+     "purpose": "Handles one line of a prepared CMap, tracking whether parsing is inside a bfrange or bfchar block and adding any mappings the line defines.",
+     "needs": [
+      {
+       "text": "If a bfrange list is continuing from an earlier line, the code width has already been stored in map_dict[-1].",
+       "condition": "multiline_rg is None or -1 in map_dict"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "An empty line or a % comment leaves the parser state as it was passed in.",
+       "condition": "not (line == b'' or line[:1] == b'%') or result == (process_rg, process_char, multiline_rg)"
+      },
+      {
+       "text": "A non-comment line containing beginbfrange turns the range flag on, and one containing endbfrange (without beginbfrange) turns it off.",
+       "condition": "line[:1] in (b'', b'%') or (result[0] is True if b'beginbfrange' in line else (result[0] is False if b'endbfrange' in line else True))"
+      },
+      {
+       "text": "A non-comment line containing beginbfchar and no bfrange keyword turns the char flag on, and one containing endbfchar turns it off.",
+       "condition": "line[:1] in (b'', b'%') or b'beginbfrange' in line or b'endbfrange' in line or (result[1] is True if b'beginbfchar' in line else (result[1] is False if b'endbfchar' in line else True))"
+      }
+     ],
+     "raises": [
+      "LimitReachedError: when the mappings would exceed MAPPING_DICTIONARY_SIZE_LIMIT",
+      "IndexError: when a data line inside a block has too few values",
+      "ValueError: when a range bound or source code is not valid hexadecimal"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "parse_bfrange",
+     "purpose": "Expands one line of a CMap bfrange block (a start-end code range or a bracketed list, possibly spanning lines) into individual code-to-Unicode mappings.",
+     "needs": [
+      {
+       "text": "A line that starts a new range has at least three values: start code, end code, and destination or opening bracket.",
+       "condition": "multiline_rg is not None or len([x for x in line.split(b' ') if x]) >= 3"
+      },
+      {
+       "text": "A continuation line needs the code width already stored in map_dict[-1].",
+       "condition": "multiline_rg is None or -1 in map_dict"
+      },
+      {
+       "text": "The number of codes collected so far does not exceed the mapping size limit.",
+       "condition": "len(int_entry) <= MAPPING_DICTIONARY_SIZE_LIMIT"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Returns None when the range is finished (closing bracket seen, or a range given without a list).",
+       "condition": "(lambda t: (result is None) == (b']' in t or (multiline_rg is None and t[2] != b'[')))([x for x in line.split(b' ') if x])"
+      },
+      {
+       "text": "If a bracketed list is still open, returns the next source code to assign and the range's end code, to pass back in with the following line.",
+       "condition": "(lambda t: result is None or result == ((int(t[0], 16) + len(t) - 3, int(t[1], 16)) if multiline_rg is None else (multiline_rg[0] + len(t), multiline_rg[1])))([x for x in line.split(b' ') if x])"
+      },
+      {
+       "text": "For a range without a list, every source code from start to end inclusive is appended to int_entry in order.",
+       "condition": "(lambda t: multiline_rg is not None or t[2] == b'[' or int_entry[len(int_entry) - max(0, int(t[1], 16) - int(t[0], 16) + 1):] == list(range(int(t[0], 16), int(t[1], 16) + 1)))([x for x in line.split(b' ') if x])"
+      }
+     ],
+     "raises": [
+      "LimitReachedError: when the mappings would exceed MAPPING_DICTIONARY_SIZE_LIMIT",
+      "binascii.Error: when a code or destination cannot be unhexlified",
+      "IndexError: when a new range line has fewer than three values",
+      "ValueError: when a range bound or start destination is not valid hexadecimal"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "parse_bfchar",
+     "purpose": "Adds the one-to-one code-to-Unicode pairs from a CMap bfchar line to the character map.",
+     "needs": [
+      {
+       "text": "The line contains at least one value.",
+       "condition": "len([x for x in line.split(b' ') if x]) >= 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "map_dict[-1] records the code width in bytes, taken as half the hex length of the first source code.",
+       "condition": "map_dict[-1] == len([x for x in line.split(b' ') if x][0]) // 2"
+      },
+      {
+       "text": "The source code of each complete pair on the line is appended to int_entry as an integer, in order.",
+       "condition": "(lambda t: int_entry[len(int_entry) - len(t) // 2:] == [int(t[2 * i], 16) for i in range(len(t) // 2)])([x for x in line.split(b' ') if x])"
+      },
+      {
+       "text": "Each pair's source character becomes a key of map_dict, mapped to its decoded destination, or to an empty string if the destination is the '.' placeholder or cannot be unhexlified.",
+       "condition": "(lambda t: all(unhexlify(t[2 * i]).decode('charmap' if map_dict[-1] == 1 else 'utf-16-be', 'surrogatepass') in map_dict for i in range(len(t) // 2)))([x for x in line.split(b' ') if x])"
+      }
+     ],
+     "raises": [
+      "LimitReachedError: when the mappings would exceed MAPPING_DICTIONARY_SIZE_LIMIT",
+      "IndexError: when the line has no values",
+      "binascii.Error: when a source code cannot be unhexlified"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "get_encoding",
+      "purpose": "Works out how to turn a PDF font's character codes into text, returning both the font's base encoding and its ToUnicode character map.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The second item is the character map read from the font's /ToUnicode data (or from the Type1 font file when /ToUnicode is absent).",
+        "condition": "result[1] == _parse_to_unicode(ft)[0]"
+       },
+       {
+        "text": "When the base encoding is a table, every code up to 255 that the character map covers is replaced by chr(code), so the map is not applied on top of another translation.",
+        "condition": "not isinstance(result[0], dict) or all(result[0][x] == chr(x) for x in _parse_to_unicode(ft)[1] if x <= 255)"
+       },
+       {
+        "text": "When the font's encoding resolves to a codec or encoding name, the first item is that string, unchanged by the character map.",
+        "condition": "not isinstance(result[0], str) or result[0] == _parse_encoding(ft)"
+       }
+      ],
+      "raises": [
+       "LimitReachedError: when the /ToUnicode mapping exceeds MAPPING_DICTIONARY_SIZE_LIMIT entries",
+       "IndexError: when the /ToUnicode data or embedded Type1 font file is malformed, for example a range line with too few values or no /Encoding section",
+       "ValueError: when a code in the /ToUnicode data is not valid hexadecimal"
+      ],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "prepare_cm",
+      "purpose": "Reads a font's /ToUnicode CMap and normalizes its bytes into a line-by-line, space-separated form that is easy to parse.",
+      "needs": [
+       {
+        "text": "The font dictionary has a /ToUnicode entry.",
+        "condition": "'/ToUnicode' in ft"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Angle brackets opening hex strings are all removed and there are no carriage returns, so lines are separated only by newlines.",
+        "condition": "b'<' not in result and b'\\r' not in result"
+       },
+       {
+        "text": "Every closing square bracket is set off by a space and ends its line.",
+        "condition": "result.count(b']') == result.count(b' ]\\n ')"
+       },
+       {
+        "text": "If /ToUnicode is not a stream (for example an Identity name), the result is a default bfrange block from 0000 to 0001 starting at 0000.",
+        "condition": "isinstance(ft['/ToUnicode'], StreamObject) or result.split() == [b'beginbfrange', b'0000', b'0001', b'0000', b'endbfrange']"
+       }
+      ],
+      "raises": [
+       "KeyError: when the font has no /ToUnicode entry",
+       "LimitReachedError: when decompressing the stream exceeds a size limit"
+      ],
+      "effects": []
+     },
+     {
+      "function": "process_cm_line",
+      "purpose": "Handles one line of a prepared CMap, tracking whether parsing is inside a bfrange or bfchar block and adding any mappings the line defines.",
+      "needs": [
+       {
+        "text": "If a bfrange list is continuing from an earlier line, the code width has already been stored in map_dict[-1].",
+        "condition": "multiline_rg is None or -1 in map_dict"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "An empty line or a % comment leaves the parser state as it was passed in.",
+        "condition": "not (line == b'' or line[:1] == b'%') or result == (process_rg, process_char, multiline_rg)"
+       },
+       {
+        "text": "A non-comment line containing beginbfrange turns the range flag on, and one containing endbfrange (without beginbfrange) turns it off.",
+        "condition": "line[:1] in (b'', b'%') or (result[0] is True if b'beginbfrange' in line else (result[0] is False if b'endbfrange' in line else True))"
+       },
+       {
+        "text": "A non-comment line containing beginbfchar and no bfrange keyword turns the char flag on, and one containing endbfchar turns it off.",
+        "condition": "line[:1] in (b'', b'%') or b'beginbfrange' in line or b'endbfrange' in line or (result[1] is True if b'beginbfchar' in line else (result[1] is False if b'endbfchar' in line else True))"
+       }
+      ],
+      "raises": [
+       "LimitReachedError: when the mappings would exceed MAPPING_DICTIONARY_SIZE_LIMIT",
+       "IndexError: when a data line inside a block has too few values",
+       "ValueError: when a range bound or source code is not valid hexadecimal"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "parse_bfrange",
+      "purpose": "Expands one line of a CMap bfrange block (a start-end code range or a bracketed list, possibly spanning lines) into individual code-to-Unicode mappings.",
+      "needs": [
+       {
+        "text": "A line that starts a new range has at least three values: start code, end code, and destination or opening bracket.",
+        "condition": "multiline_rg is not None or len([x for x in line.split(b' ') if x]) >= 3"
+       },
+       {
+        "text": "A continuation line needs the code width already stored in map_dict[-1].",
+        "condition": "multiline_rg is None or -1 in map_dict"
+       },
+       {
+        "text": "The number of codes collected so far does not exceed the mapping size limit.",
+        "condition": "len(int_entry) <= MAPPING_DICTIONARY_SIZE_LIMIT"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Returns None when the range is finished (closing bracket seen, or a range given without a list).",
+        "condition": "(lambda t: (result is None) == (b']' in t or (multiline_rg is None and t[2] != b'[')))([x for x in line.split(b' ') if x])"
+       },
+       {
+        "text": "If a bracketed list is still open, returns the next source code to assign and the range's end code, to pass back in with the following line.",
+        "condition": "(lambda t: result is None or result == ((int(t[0], 16) + len(t) - 3, int(t[1], 16)) if multiline_rg is None else (multiline_rg[0] + len(t), multiline_rg[1])))([x for x in line.split(b' ') if x])"
+       },
+       {
+        "text": "For a range without a list, every source code from start to end inclusive is appended to int_entry in order.",
+        "condition": "(lambda t: multiline_rg is not None or t[2] == b'[' or int_entry[len(int_entry) - max(0, int(t[1], 16) - int(t[0], 16) + 1):] == list(range(int(t[0], 16), int(t[1], 16) + 1)))([x for x in line.split(b' ') if x])"
+       }
+      ],
+      "raises": [
+       "LimitReachedError: when the mappings would exceed MAPPING_DICTIONARY_SIZE_LIMIT",
+       "binascii.Error: when a code or destination cannot be unhexlified",
+       "IndexError: when a new range line has fewer than three values",
+       "ValueError: when a range bound or start destination is not valid hexadecimal"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "parse_bfchar",
+      "purpose": "Adds the one-to-one code-to-Unicode pairs from a CMap bfchar line to the character map.",
+      "needs": [
+       {
+        "text": "The line contains at least one value.",
+        "condition": "len([x for x in line.split(b' ') if x]) >= 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "map_dict[-1] records the code width in bytes, taken as half the hex length of the first source code.",
+        "condition": "map_dict[-1] == len([x for x in line.split(b' ') if x][0]) // 2"
+       },
+       {
+        "text": "The source code of each complete pair on the line is appended to int_entry as an integer, in order.",
+        "condition": "(lambda t: int_entry[len(int_entry) - len(t) // 2:] == [int(t[2 * i], 16) for i in range(len(t) // 2)])([x for x in line.split(b' ') if x])"
+       },
+       {
+        "text": "Each pair's source character becomes a key of map_dict, mapped to its decoded destination, or to an empty string if the destination is the '.' placeholder or cannot be unhexlified.",
+        "condition": "(lambda t: all(unhexlify(t[2 * i]).decode('charmap' if map_dict[-1] == 1 else 'utf-16-be', 'surrogatepass') in map_dict for i in range(len(t) // 2)))([x for x in line.split(b' ') if x])"
+       }
+      ],
+      "raises": [
+       "LimitReachedError: when the mappings would exceed MAPPING_DICTIONARY_SIZE_LIMIT",
+       "IndexError: when the line has no values",
+       "binascii.Error: when a source code cannot be unhexlified"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 37.5
+}

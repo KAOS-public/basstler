@@ -1,0 +1,404 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 26758,
+  "duration_api_ms": 26714,
+  "total_cost_usd": 0.0931811,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 11701,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4609,
+   "output_tokens_details": {
+    "thinking_tokens": 2131
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 11701,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4609,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 11701,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 11701
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RestackStep.attempt\",\"purpose\":\"Defines the interface for one step of restacking a branch: it either finishes the branch with an outcome or returns None so the next step runs.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is either None, meaning continue with the next step, or an outcome naming the branch being restacked, its parent and the integration strategy.\",\"condition\":\"result is None or (result.branch == restacking.branch.name and result.parent == restacking.parent and result.strategy == restacking.strategy)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WithholdBranchStillConflicting.attempt\",\"purpose\":\"Skips a branch that is labelled as needing conflict resolution and still conflicts with its base, and removes that label once it no longer conflicts.\",\"needs\":[],\"outcomes\":[{\"text\":\"A branch without the needs-resolution label is let through to the next step.\",\"condition\":\"restacking.configuration.needs_resolution_label in restacking.branch.labels or result is None\"},{\"text\":\"The branch is concluded only as withheld, only when it carried the needs-resolution label, with an explanation and naming the branch and its parent.\",\"condition\":\"result is None or (result.outcome is RestackOutcome.WITHHELD and restacking.configuration.needs_resolution_label in restacking.branch.labels and result.explanation is not None and result.branch == restacking.branch.name and result.parent == restacking.parent)\"},{\"text\":\"A labelled branch whose pull request is no longer in the dirty mergeable state has the label removed on the fork and continues to the next step.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"ReportAParentThatIsGone.attempt\",\"purpose\":\"Stops restacking a branch whose base leads nowhere (its parent's commits are in neither upstream nor any open branch) and reports it through the conflict response.\",\"needs\":[],\"outcomes\":[{\"text\":\"The branch is concluded exactly when the stack says its effective parent is gone.\",\"condition\":\"(result is not None) == (restacking.stack.effective_parent(restacking.branch).situation is ParentSituation.GONE)\"},{\"text\":\"A concluded branch has the parent-gone outcome and an explanation naming the missing base.\",\"condition\":\"result is None or (result.outcome is RestackOutcome.PARENT_GONE and result.explanation == restacking.gone_parent_explanation)\"},{\"text\":\"The branch owner is labelled and commented to only when the conflict response tells the owner, and the outcome then carries the comment's URL.\",\"condition\":\"result is None or (result.reported_at is not None) == isinstance(restacking.conflict_response, TellTheBranchOwner)\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"SkipBranchAlreadyCurrent.attempt\",\"purpose\":\"Detects that a branch already contains its parent's tip, so it needs no restack.\",\"needs\":[],\"outcomes\":[{\"text\":\"The branch is concluded only as up to date, with nothing pushed, naming the branch and its parent.\",\"condition\":\"result is None or (result.outcome is RestackOutcome.UP_TO_DATE and result.pushed_commit is None and result.branch == restacking.branch.name and result.parent == restacking.parent)\"},{\"text\":\"The branch is concluded exactly when the fork's copy of the branch already contains the fork's copy of the parent; otherwise the result is None.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"LeaveUnpublishedLocalCommits.attempt\",\"purpose\":\"Protects unpushed local commits by leaving a branch alone when the local checkout has commits on it that the fork lacks.\",\"needs\":[],\"outcomes\":[{\"text\":\"The branch is concluded only as having unpublished local commits, with nothing pushed and an explanation telling the owner to publish or discard them.\",\"condition\":\"result is None or (result.outcome is RestackOutcome.UNPUBLISHED_LOCAL_COMMITS and result.pushed_commit is None and 'publish or discard them' in result.explanation)\"},{\"text\":\"The result is None when there is no local copy of the branch or the fork's copy contains it; otherwise the branch is concluded.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"IntegrateParent.attempt\",\"purpose\":\"Merges or rebases the parent branch's tip into a branch locally, aborting and reporting a conflict or failure if it cannot be done.\",\"needs\":[],\"outcomes\":[{\"text\":\"A concluded branch is either a conflict or an integration failure, and nothing was pushed.\",\"condition\":\"result is None or (result.outcome in (RestackOutcome.CONFLICT, RestackOutcome.INTEGRATION_FAILED) and result.pushed_commit is None)\"},{\"text\":\"A conflict outcome lists the unmerged paths, while a failure without unmerged paths is an integration failure carrying git's error output.\",\"condition\":\"result is None or (bool(result.conflicting_paths) if result.outcome is RestackOutcome.CONFLICT else (not result.conflicting_paths and result.explanation is not None))\"},{\"text\":\"A None result means the branch is checked out locally with the parent integrated, merging where possible in place of earlier superseded restack merges.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"reads files\",\"writes files\",\"uses the network\"]},{\"function\":\"RefuseAnUnsafeMove.attempt\",\"purpose\":\"Runs the safety checks on a restacked branch before it is pushed and blocks the push if any check refuses it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The branch is concluded only as refused, carrying at least one refusal reason, with nothing pushed.\",\"condition\":\"result is None or (result.outcome is RestackOutcome.REFUSED and len(result.refusals) > 0 and result.pushed_commit is None)\"},{\"text\":\"The result is None when the checks raise no refusal against restacking this branch onto itself on the fork remote.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"PublishBranch.attempt\",\"purpose\":\"Pushes a restacked branch to the fork and reports whether the push succeeded or was rejected, without forcing over someone else's changes.\",\"needs\":[{\"text\":\"The parent has already been integrated into the branch and the result is checked out as HEAD.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The branch is always concluded, as either pushed or push rejected.\",\"condition\":\"result is not None and result.outcome in (RestackOutcome.PUSHED, RestackOutcome.PUSH_REJECTED) and result.branch == restacking.branch.name\"},{\"text\":\"A successful push records the published commit, while a rejected push records no commit and carries git's error output.\",\"condition\":\"result.pushed_commit is not None if result.outcome is RestackOutcome.PUSHED else (result.pushed_commit is None and result.explanation is not None)\"},{\"text\":\"History is rewritten on the fork only under a lease, for a rebase or a merge that replaced superseded merges.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RestackStep.attempt",
+     "purpose": "Defines the interface for one step of restacking a branch: it either finishes the branch with an outcome or returns None so the next step runs.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is either None, meaning continue with the next step, or an outcome naming the branch being restacked, its parent and the integration strategy.",
+       "condition": "result is None or (result.branch == restacking.branch.name and result.parent == restacking.parent and result.strategy == restacking.strategy)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WithholdBranchStillConflicting.attempt",
+     "purpose": "Skips a branch that is labelled as needing conflict resolution and still conflicts with its base, and removes that label once it no longer conflicts.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A branch without the needs-resolution label is let through to the next step.",
+       "condition": "restacking.configuration.needs_resolution_label in restacking.branch.labels or result is None"
+      },
+      {
+       "text": "The branch is concluded only as withheld, only when it carried the needs-resolution label, with an explanation and naming the branch and its parent.",
+       "condition": "result is None or (result.outcome is RestackOutcome.WITHHELD and restacking.configuration.needs_resolution_label in restacking.branch.labels and result.explanation is not None and result.branch == restacking.branch.name and result.parent == restacking.parent)"
+      },
+      {
+       "text": "A labelled branch whose pull request is no longer in the dirty mergeable state has the label removed on the fork and continues to the next step.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "ReportAParentThatIsGone.attempt",
+     "purpose": "Stops restacking a branch whose base leads nowhere (its parent's commits are in neither upstream nor any open branch) and reports it through the conflict response.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The branch is concluded exactly when the stack says its effective parent is gone.",
+       "condition": "(result is not None) == (restacking.stack.effective_parent(restacking.branch).situation is ParentSituation.GONE)"
+      },
+      {
+       "text": "A concluded branch has the parent-gone outcome and an explanation naming the missing base.",
+       "condition": "result is None or (result.outcome is RestackOutcome.PARENT_GONE and result.explanation == restacking.gone_parent_explanation)"
+      },
+      {
+       "text": "The branch owner is labelled and commented to only when the conflict response tells the owner, and the outcome then carries the comment's URL.",
+       "condition": "result is None or (result.reported_at is not None) == isinstance(restacking.conflict_response, TellTheBranchOwner)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "SkipBranchAlreadyCurrent.attempt",
+     "purpose": "Detects that a branch already contains its parent's tip, so it needs no restack.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The branch is concluded only as up to date, with nothing pushed, naming the branch and its parent.",
+       "condition": "result is None or (result.outcome is RestackOutcome.UP_TO_DATE and result.pushed_commit is None and result.branch == restacking.branch.name and result.parent == restacking.parent)"
+      },
+      {
+       "text": "The branch is concluded exactly when the fork's copy of the branch already contains the fork's copy of the parent; otherwise the result is None.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "LeaveUnpublishedLocalCommits.attempt",
+     "purpose": "Protects unpushed local commits by leaving a branch alone when the local checkout has commits on it that the fork lacks.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The branch is concluded only as having unpublished local commits, with nothing pushed and an explanation telling the owner to publish or discard them.",
+       "condition": "result is None or (result.outcome is RestackOutcome.UNPUBLISHED_LOCAL_COMMITS and result.pushed_commit is None and 'publish or discard them' in result.explanation)"
+      },
+      {
+       "text": "The result is None when there is no local copy of the branch or the fork's copy contains it; otherwise the branch is concluded.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "IntegrateParent.attempt",
+     "purpose": "Merges or rebases the parent branch's tip into a branch locally, aborting and reporting a conflict or failure if it cannot be done.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A concluded branch is either a conflict or an integration failure, and nothing was pushed.",
+       "condition": "result is None or (result.outcome in (RestackOutcome.CONFLICT, RestackOutcome.INTEGRATION_FAILED) and result.pushed_commit is None)"
+      },
+      {
+       "text": "A conflict outcome lists the unmerged paths, while a failure without unmerged paths is an integration failure carrying git's error output.",
+       "condition": "result is None or (bool(result.conflicting_paths) if result.outcome is RestackOutcome.CONFLICT else (not result.conflicting_paths and result.explanation is not None))"
+      },
+      {
+       "text": "A None result means the branch is checked out locally with the parent integrated, merging where possible in place of earlier superseded restack merges.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "reads files",
+      "writes files",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "RefuseAnUnsafeMove.attempt",
+     "purpose": "Runs the safety checks on a restacked branch before it is pushed and blocks the push if any check refuses it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The branch is concluded only as refused, carrying at least one refusal reason, with nothing pushed.",
+       "condition": "result is None or (result.outcome is RestackOutcome.REFUSED and len(result.refusals) > 0 and result.pushed_commit is None)"
+      },
+      {
+       "text": "The result is None when the checks raise no refusal against restacking this branch onto itself on the fork remote.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "PublishBranch.attempt",
+     "purpose": "Pushes a restacked branch to the fork and reports whether the push succeeded or was rejected, without forcing over someone else's changes.",
+     "needs": [
+      {
+       "text": "The parent has already been integrated into the branch and the result is checked out as HEAD.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The branch is always concluded, as either pushed or push rejected.",
+       "condition": "result is not None and result.outcome in (RestackOutcome.PUSHED, RestackOutcome.PUSH_REJECTED) and result.branch == restacking.branch.name"
+      },
+      {
+       "text": "A successful push records the published commit, while a rejected push records no commit and carries git's error output.",
+       "condition": "result.pushed_commit is not None if result.outcome is RestackOutcome.PUSHED else (result.pushed_commit is None and result.explanation is not None)"
+      },
+      {
+       "text": "History is rewritten on the fork only under a lease, for a rebase or a merge that replaced superseded merges.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RestackStep.attempt",
+      "purpose": "Defines the interface for one step of restacking a branch: it either finishes the branch with an outcome or returns None so the next step runs.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is either None, meaning continue with the next step, or an outcome naming the branch being restacked, its parent and the integration strategy.",
+        "condition": "result is None or (result.branch == restacking.branch.name and result.parent == restacking.parent and result.strategy == restacking.strategy)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WithholdBranchStillConflicting.attempt",
+      "purpose": "Skips a branch that is labelled as needing conflict resolution and still conflicts with its base, and removes that label once it no longer conflicts.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A branch without the needs-resolution label is let through to the next step.",
+        "condition": "restacking.configuration.needs_resolution_label in restacking.branch.labels or result is None"
+       },
+       {
+        "text": "The branch is concluded only as withheld, only when it carried the needs-resolution label, with an explanation and naming the branch and its parent.",
+        "condition": "result is None or (result.outcome is RestackOutcome.WITHHELD and restacking.configuration.needs_resolution_label in restacking.branch.labels and result.explanation is not None and result.branch == restacking.branch.name and result.parent == restacking.parent)"
+       },
+       {
+        "text": "A labelled branch whose pull request is no longer in the dirty mergeable state has the label removed on the fork and continues to the next step.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "ReportAParentThatIsGone.attempt",
+      "purpose": "Stops restacking a branch whose base leads nowhere (its parent's commits are in neither upstream nor any open branch) and reports it through the conflict response.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The branch is concluded exactly when the stack says its effective parent is gone.",
+        "condition": "(result is not None) == (restacking.stack.effective_parent(restacking.branch).situation is ParentSituation.GONE)"
+       },
+       {
+        "text": "A concluded branch has the parent-gone outcome and an explanation naming the missing base.",
+        "condition": "result is None or (result.outcome is RestackOutcome.PARENT_GONE and result.explanation == restacking.gone_parent_explanation)"
+       },
+       {
+        "text": "The branch owner is labelled and commented to only when the conflict response tells the owner, and the outcome then carries the comment's URL.",
+        "condition": "result is None or (result.reported_at is not None) == isinstance(restacking.conflict_response, TellTheBranchOwner)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "SkipBranchAlreadyCurrent.attempt",
+      "purpose": "Detects that a branch already contains its parent's tip, so it needs no restack.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The branch is concluded only as up to date, with nothing pushed, naming the branch and its parent.",
+        "condition": "result is None or (result.outcome is RestackOutcome.UP_TO_DATE and result.pushed_commit is None and result.branch == restacking.branch.name and result.parent == restacking.parent)"
+       },
+       {
+        "text": "The branch is concluded exactly when the fork's copy of the branch already contains the fork's copy of the parent; otherwise the result is None.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "LeaveUnpublishedLocalCommits.attempt",
+      "purpose": "Protects unpushed local commits by leaving a branch alone when the local checkout has commits on it that the fork lacks.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The branch is concluded only as having unpublished local commits, with nothing pushed and an explanation telling the owner to publish or discard them.",
+        "condition": "result is None or (result.outcome is RestackOutcome.UNPUBLISHED_LOCAL_COMMITS and result.pushed_commit is None and 'publish or discard them' in result.explanation)"
+       },
+       {
+        "text": "The result is None when there is no local copy of the branch or the fork's copy contains it; otherwise the branch is concluded.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "IntegrateParent.attempt",
+      "purpose": "Merges or rebases the parent branch's tip into a branch locally, aborting and reporting a conflict or failure if it cannot be done.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A concluded branch is either a conflict or an integration failure, and nothing was pushed.",
+        "condition": "result is None or (result.outcome in (RestackOutcome.CONFLICT, RestackOutcome.INTEGRATION_FAILED) and result.pushed_commit is None)"
+       },
+       {
+        "text": "A conflict outcome lists the unmerged paths, while a failure without unmerged paths is an integration failure carrying git's error output.",
+        "condition": "result is None or (bool(result.conflicting_paths) if result.outcome is RestackOutcome.CONFLICT else (not result.conflicting_paths and result.explanation is not None))"
+       },
+       {
+        "text": "A None result means the branch is checked out locally with the parent integrated, merging where possible in place of earlier superseded restack merges.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "reads files",
+       "writes files",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "RefuseAnUnsafeMove.attempt",
+      "purpose": "Runs the safety checks on a restacked branch before it is pushed and blocks the push if any check refuses it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The branch is concluded only as refused, carrying at least one refusal reason, with nothing pushed.",
+        "condition": "result is None or (result.outcome is RestackOutcome.REFUSED and len(result.refusals) > 0 and result.pushed_commit is None)"
+       },
+       {
+        "text": "The result is None when the checks raise no refusal against restacking this branch onto itself on the fork remote.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "PublishBranch.attempt",
+      "purpose": "Pushes a restacked branch to the fork and reports whether the push succeeded or was rejected, without forcing over someone else's changes.",
+      "needs": [
+       {
+        "text": "The parent has already been integrated into the branch and the result is checked out as HEAD.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The branch is always concluded, as either pushed or push rejected.",
+        "condition": "result is not None and result.outcome in (RestackOutcome.PUSHED, RestackOutcome.PUSH_REJECTED) and result.branch == restacking.branch.name"
+       },
+       {
+        "text": "A successful push records the published commit, while a rejected push records no commit and carries git's error output.",
+        "condition": "result.pushed_commit is not None if result.outcome is RestackOutcome.PUSHED else (result.pushed_commit is None and result.explanation is not None)"
+       },
+       {
+        "text": "History is rewritten on the fork only under a lease, for a rebase or a merge that replaced superseded merges.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 27.3
+}

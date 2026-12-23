@@ -1,0 +1,104 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3997,
+  "duration_api_ms": 3960,
+  "total_cost_usd": 0.0147831,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2149,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 590,
+   "output_tokens_details": {
+    "thinking_tokens": 247
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2149,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 590,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2149,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2149
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"GraphQLDocument.read\",\"purpose\":\"Load the text of a stored GraphQL query (for finding a branch's pull request or paging through its review threads) from its .graphql file.\",\"needs\":[{\"text\":\"A .graphql file named after this document's value exists in the package's queries directory.\",\"condition\":\"(GitHubPackageLocation.QUERIES / f\\\"{self}.graphql\\\").is_file()\"}],\"outcomes\":[{\"text\":\"The result is the text of the .graphql file in the queries directory that is named after this document's value.\",\"condition\":\"result == TextFile(GitHubPackageLocation.QUERIES / f\\\"{self}.graphql\\\").read()\"}],\"raises\":[\"FileNotFoundError: when the document's .graphql file is missing (assumes TextFile.read passes on the usual file errors; its source is not shown)\"],\"effects\":[\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "GraphQLDocument.read",
+     "purpose": "Load the text of a stored GraphQL query (for finding a branch's pull request or paging through its review threads) from its .graphql file.",
+     "needs": [
+      {
+       "text": "A .graphql file named after this document's value exists in the package's queries directory.",
+       "condition": "(GitHubPackageLocation.QUERIES / f\"{self}.graphql\").is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the text of the .graphql file in the queries directory that is named after this document's value.",
+       "condition": "result == TextFile(GitHubPackageLocation.QUERIES / f\"{self}.graphql\").read()"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the document's .graphql file is missing (assumes TextFile.read passes on the usual file errors; its source is not shown)"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "GraphQLDocument.read",
+      "purpose": "Load the text of a stored GraphQL query (for finding a branch's pull request or paging through its review threads) from its .graphql file.",
+      "needs": [
+       {
+        "text": "A .graphql file named after this document's value exists in the package's queries directory.",
+        "condition": "(GitHubPackageLocation.QUERIES / f\"{self}.graphql\").is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the text of the .graphql file in the queries directory that is named after this document's value.",
+        "condition": "result == TextFile(GitHubPackageLocation.QUERIES / f\"{self}.graphql\").read()"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the document's .graphql file is missing (assumes TextFile.read passes on the usual file errors; its source is not shown)"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 4.6
+}

@@ -1,0 +1,208 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 11543,
+  "duration_api_ms": 11496,
+  "total_cost_usd": 0.0299711,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2671,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1900,
+   "output_tokens_details": {
+    "thinking_tokens": 734
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2671,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1900,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2671,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2671
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"CheckOverview.open_branches\",\"purpose\":\"Lists the stack's maintained branches that have not been merged yet, with parents before their children.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the stack's maintained branches, in the same order, leaving out those whose status is merged.\",\"condition\":\"result == [b for b in self.stack.maintained_branches() if b.status is not BranchStatus.MERGED]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CheckOverview.branches_in\",\"purpose\":\"Finds the unmerged branches whose CI checks have a given verdict, such as all the failing or still-running ones.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is exactly the open branches whose check state equals the given verdict, in open-branch order.\",\"condition\":\"result == [b for b in self.open_branches() if b.check_state == state]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CheckOverview.as_lines\",\"purpose\":\"Produces a short text summary of CI check status across all open branches of a stack: counts per verdict, then the branches that are not passing.\",\"needs\":[{\"text\":\"The number of branches to name per line is not negative.\",\"condition\":\"self.entries_per_state >= 0\"}],\"outcomes\":[{\"text\":\"The first line gives the number of open branches, followed by the count for each verdict that at least one of them has.\",\"condition\":\"result[0] == f\\\"checks on {len(self.open_branches())} open branches: \\\" + \\\", \\\".join(f\\\"{len(self.branches_in(s))} {s}\\\" for s in CombinedCheckState if self.branches_in(s))\"},{\"text\":\"Each later line names the branches of one verdict other than success that has at least one branch, in the order the verdicts are declared.\",\"condition\":\"result[1:] == [f\\\"{s}: {self.named(s)}\\\" for s in CombinedCheckState if s is not CombinedCheckState.SUCCESS and self.branches_in(s)]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CheckOverview.named\",\"purpose\":\"Formats the branches with a given check verdict as a truncated, comma-separated list of pull request numbers and branch names.\",\"needs\":[{\"text\":\"The number of branches to name is not negative.\",\"condition\":\"self.entries_per_state >= 0\"}],\"outcomes\":[{\"text\":\"The result begins with the first entries_per_state branches of that verdict, each written as #number and the name in backticks, separated by commas.\",\"condition\":\"result.startswith(\\\", \\\".join(f\\\"#{b.pull_request_number} `{b.name}`\\\" for b in self.branches_in(state)[:self.entries_per_state]))\"},{\"text\":\"If more branches have the verdict than are named, the result ends with the count of the rest as ' and N more'.\",\"condition\":\"len(self.branches_in(state)) <= self.entries_per_state or result.endswith(f\\\" and {len(self.branches_in(state)) - self.entries_per_state} more\\\")\"},{\"text\":\"If all branches of the verdict fit within the limit, the result is only their comma-separated list, with no count of hidden ones.\",\"condition\":\"len(self.branches_in(state)) > self.entries_per_state or result == \\\", \\\".join(f\\\"#{b.pull_request_number} `{b.name}`\\\" for b in self.branches_in(state))\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "CheckOverview.open_branches",
+     "purpose": "Lists the stack's maintained branches that have not been merged yet, with parents before their children.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the stack's maintained branches, in the same order, leaving out those whose status is merged.",
+       "condition": "result == [b for b in self.stack.maintained_branches() if b.status is not BranchStatus.MERGED]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CheckOverview.branches_in",
+     "purpose": "Finds the unmerged branches whose CI checks have a given verdict, such as all the failing or still-running ones.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is exactly the open branches whose check state equals the given verdict, in open-branch order.",
+       "condition": "result == [b for b in self.open_branches() if b.check_state == state]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CheckOverview.as_lines",
+     "purpose": "Produces a short text summary of CI check status across all open branches of a stack: counts per verdict, then the branches that are not passing.",
+     "needs": [
+      {
+       "text": "The number of branches to name per line is not negative.",
+       "condition": "self.entries_per_state >= 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The first line gives the number of open branches, followed by the count for each verdict that at least one of them has.",
+       "condition": "result[0] == f\"checks on {len(self.open_branches())} open branches: \" + \", \".join(f\"{len(self.branches_in(s))} {s}\" for s in CombinedCheckState if self.branches_in(s))"
+      },
+      {
+       "text": "Each later line names the branches of one verdict other than success that has at least one branch, in the order the verdicts are declared.",
+       "condition": "result[1:] == [f\"{s}: {self.named(s)}\" for s in CombinedCheckState if s is not CombinedCheckState.SUCCESS and self.branches_in(s)]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CheckOverview.named",
+     "purpose": "Formats the branches with a given check verdict as a truncated, comma-separated list of pull request numbers and branch names.",
+     "needs": [
+      {
+       "text": "The number of branches to name is not negative.",
+       "condition": "self.entries_per_state >= 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result begins with the first entries_per_state branches of that verdict, each written as #number and the name in backticks, separated by commas.",
+       "condition": "result.startswith(\", \".join(f\"#{b.pull_request_number} `{b.name}`\" for b in self.branches_in(state)[:self.entries_per_state]))"
+      },
+      {
+       "text": "If more branches have the verdict than are named, the result ends with the count of the rest as ' and N more'.",
+       "condition": "len(self.branches_in(state)) <= self.entries_per_state or result.endswith(f\" and {len(self.branches_in(state)) - self.entries_per_state} more\")"
+      },
+      {
+       "text": "If all branches of the verdict fit within the limit, the result is only their comma-separated list, with no count of hidden ones.",
+       "condition": "len(self.branches_in(state)) > self.entries_per_state or result == \", \".join(f\"#{b.pull_request_number} `{b.name}`\" for b in self.branches_in(state))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "CheckOverview.open_branches",
+      "purpose": "Lists the stack's maintained branches that have not been merged yet, with parents before their children.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the stack's maintained branches, in the same order, leaving out those whose status is merged.",
+        "condition": "result == [b for b in self.stack.maintained_branches() if b.status is not BranchStatus.MERGED]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CheckOverview.branches_in",
+      "purpose": "Finds the unmerged branches whose CI checks have a given verdict, such as all the failing or still-running ones.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is exactly the open branches whose check state equals the given verdict, in open-branch order.",
+        "condition": "result == [b for b in self.open_branches() if b.check_state == state]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CheckOverview.as_lines",
+      "purpose": "Produces a short text summary of CI check status across all open branches of a stack: counts per verdict, then the branches that are not passing.",
+      "needs": [
+       {
+        "text": "The number of branches to name per line is not negative.",
+        "condition": "self.entries_per_state >= 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The first line gives the number of open branches, followed by the count for each verdict that at least one of them has.",
+        "condition": "result[0] == f\"checks on {len(self.open_branches())} open branches: \" + \", \".join(f\"{len(self.branches_in(s))} {s}\" for s in CombinedCheckState if self.branches_in(s))"
+       },
+       {
+        "text": "Each later line names the branches of one verdict other than success that has at least one branch, in the order the verdicts are declared.",
+        "condition": "result[1:] == [f\"{s}: {self.named(s)}\" for s in CombinedCheckState if s is not CombinedCheckState.SUCCESS and self.branches_in(s)]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CheckOverview.named",
+      "purpose": "Formats the branches with a given check verdict as a truncated, comma-separated list of pull request numbers and branch names.",
+      "needs": [
+       {
+        "text": "The number of branches to name is not negative.",
+        "condition": "self.entries_per_state >= 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result begins with the first entries_per_state branches of that verdict, each written as #number and the name in backticks, separated by commas.",
+        "condition": "result.startswith(\", \".join(f\"#{b.pull_request_number} `{b.name}`\" for b in self.branches_in(state)[:self.entries_per_state]))"
+       },
+       {
+        "text": "If more branches have the verdict than are named, the result ends with the count of the rest as ' and N more'.",
+        "condition": "len(self.branches_in(state)) <= self.entries_per_state or result.endswith(f\" and {len(self.branches_in(state)) - self.entries_per_state} more\")"
+       },
+       {
+        "text": "If all branches of the verdict fit within the limit, the result is only their comma-separated list, with no count of hidden ones.",
+        "condition": "len(self.branches_in(state)) > self.entries_per_state or result == \", \".join(f\"#{b.pull_request_number} `{b.name}`\" for b in self.branches_in(state))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 12.1
+}

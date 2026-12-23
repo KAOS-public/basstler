@@ -1,0 +1,306 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 17704,
+  "duration_api_ms": 17663,
+  "total_cost_usd": 0.042401100000000004,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3716,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2725,
+   "output_tokens_details": {
+    "thinking_tokens": 1344
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3716,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2725,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3716,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3716
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ActionRead.request_branch\",\"purpose\":\"Gives the remote branch in the fork that is dedicated to this read request, where the request is pushed and its result appears.\",\"needs\":[],\"outcomes\":[{\"text\":\"The branch is in the same repository as the fork's Action branch.\",\"condition\":\"result.repository == self.branch.repository\"},{\"text\":\"The branch name is derived from this request's identifier.\",\"condition\":\"result.name == ActionBranch.for_request(self.request.identifier)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionRead.send\",\"purpose\":\"Submits a read request to the fork's GitHub Action by pushing it on its own branch, which starts the run, and gives back the pushed commit.\",\"needs\":[],\"outcomes\":[{\"text\":\"The request branch is created from the fetched Action branch with a commit that carries the request, as sent, in the request file.\",\"condition\":\"\"},{\"text\":\"The returned value is the commit that was pushed, which can be passed to wait so that its run is looked for.\",\"condition\":\"\"}],\"raises\":[\"ActionNotInstalled: when the fork has no Action branch\"],\"effects\":[\"uses the network\",\"runs a program\"]},{\"function\":\"ActionRead.wait\",\"purpose\":\"Blocks until the fork's Action run answers this read request and returns the answer, giving up on a timeout or, if run listing is available, on a run that never started or failed.\",\"needs\":[{\"text\":\"The delay between fetches is not negative.\",\"condition\":\"self.poll_interval >= 0\"},{\"text\":\"A commit, if given, is the pushed request commit whose run should be looked for.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The answer is parsed as the answer type chosen for this read.\",\"condition\":\"isinstance(result, self.answer_type)\"},{\"text\":\"The answer comes from the result file on the request branch that carries this request's identifier; results of other requests are ignored.\",\"condition\":\"\"}],\"raises\":[\"ActionRunNotStarted: when a commit is given, run listing is available, the start allowance has passed and GitHub has no run for the commit\",\"ActionRunFailed: when a commit is given, the start allowance has passed and its run is listed as failed with no result committed\",\"ActionResultMissing: when no answering result arrives within the timeout\",\"json.JSONDecodeError: when the result file is not valid JSON\",\"KeyError: when the result file has no request identifier\"],\"effects\":[\"uses the network\",\"runs a program\"]},{\"function\":\"ActionRead.collect\",\"purpose\":\"Checks once, without waiting, whether the answer to this read request has arrived, and returns it if so.\",\"needs\":[],\"outcomes\":[{\"text\":\"The return is either nothing or an answer parsed as the answer type chosen for this read.\",\"condition\":\"result is None or isinstance(result, self.answer_type)\"},{\"text\":\"Nothing is returned while the request branch has no result file, or when the result there belongs to a different request identifier.\",\"condition\":\"\"}],\"raises\":[\"json.JSONDecodeError: when the result file is not valid JSON\",\"KeyError: when the result file has no request identifier\"],\"effects\":[\"uses the network\",\"runs a program\"]},{\"function\":\"ActionRead.check_run\",\"purpose\":\"Fails fast with an error if the GitHub Action run for a pushed read request never started, or failed without producing a result, so the caller can stop waiting.\",\"needs\":[{\"text\":\"The commit is the pushed request commit on the request branch.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"A normal return means either the run cannot be checked (no run reader, no GitHub repository name, or listing the runs failed), or a run exists for the commit that has not failed or whose result is already there.\",\"condition\":\"\"}],\"raises\":[\"ActionRunNotStarted: when the listed runs include none for the commit\",\"ActionRunFailed: when the run for the commit failed and a last look finds no result\",\"json.JSONDecodeError: when the run failed and the result file is not valid JSON\",\"KeyError: when the run failed and the result file has no request identifier\"],\"effects\":[\"uses the network\",\"runs a program\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ActionRead.request_branch",
+     "purpose": "Gives the remote branch in the fork that is dedicated to this read request, where the request is pushed and its result appears.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The branch is in the same repository as the fork's Action branch.",
+       "condition": "result.repository == self.branch.repository"
+      },
+      {
+       "text": "The branch name is derived from this request's identifier.",
+       "condition": "result.name == ActionBranch.for_request(self.request.identifier)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionRead.send",
+     "purpose": "Submits a read request to the fork's GitHub Action by pushing it on its own branch, which starts the run, and gives back the pushed commit.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The request branch is created from the fetched Action branch with a commit that carries the request, as sent, in the request file.",
+       "condition": ""
+      },
+      {
+       "text": "The returned value is the commit that was pushed, which can be passed to wait so that its run is looked for.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ActionNotInstalled: when the fork has no Action branch"
+     ],
+     "effects": [
+      "uses the network",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "ActionRead.wait",
+     "purpose": "Blocks until the fork's Action run answers this read request and returns the answer, giving up on a timeout or, if run listing is available, on a run that never started or failed.",
+     "needs": [
+      {
+       "text": "The delay between fetches is not negative.",
+       "condition": "self.poll_interval >= 0"
+      },
+      {
+       "text": "A commit, if given, is the pushed request commit whose run should be looked for.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The answer is parsed as the answer type chosen for this read.",
+       "condition": "isinstance(result, self.answer_type)"
+      },
+      {
+       "text": "The answer comes from the result file on the request branch that carries this request's identifier; results of other requests are ignored.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ActionRunNotStarted: when a commit is given, run listing is available, the start allowance has passed and GitHub has no run for the commit",
+      "ActionRunFailed: when a commit is given, the start allowance has passed and its run is listed as failed with no result committed",
+      "ActionResultMissing: when no answering result arrives within the timeout",
+      "json.JSONDecodeError: when the result file is not valid JSON",
+      "KeyError: when the result file has no request identifier"
+     ],
+     "effects": [
+      "uses the network",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "ActionRead.collect",
+     "purpose": "Checks once, without waiting, whether the answer to this read request has arrived, and returns it if so.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The return is either nothing or an answer parsed as the answer type chosen for this read.",
+       "condition": "result is None or isinstance(result, self.answer_type)"
+      },
+      {
+       "text": "Nothing is returned while the request branch has no result file, or when the result there belongs to a different request identifier.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "json.JSONDecodeError: when the result file is not valid JSON",
+      "KeyError: when the result file has no request identifier"
+     ],
+     "effects": [
+      "uses the network",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "ActionRead.check_run",
+     "purpose": "Fails fast with an error if the GitHub Action run for a pushed read request never started, or failed without producing a result, so the caller can stop waiting.",
+     "needs": [
+      {
+       "text": "The commit is the pushed request commit on the request branch.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A normal return means either the run cannot be checked (no run reader, no GitHub repository name, or listing the runs failed), or a run exists for the commit that has not failed or whose result is already there.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ActionRunNotStarted: when the listed runs include none for the commit",
+      "ActionRunFailed: when the run for the commit failed and a last look finds no result",
+      "json.JSONDecodeError: when the run failed and the result file is not valid JSON",
+      "KeyError: when the run failed and the result file has no request identifier"
+     ],
+     "effects": [
+      "uses the network",
+      "runs a program"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ActionRead.request_branch",
+      "purpose": "Gives the remote branch in the fork that is dedicated to this read request, where the request is pushed and its result appears.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The branch is in the same repository as the fork's Action branch.",
+        "condition": "result.repository == self.branch.repository"
+       },
+       {
+        "text": "The branch name is derived from this request's identifier.",
+        "condition": "result.name == ActionBranch.for_request(self.request.identifier)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionRead.send",
+      "purpose": "Submits a read request to the fork's GitHub Action by pushing it on its own branch, which starts the run, and gives back the pushed commit.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The request branch is created from the fetched Action branch with a commit that carries the request, as sent, in the request file.",
+        "condition": ""
+       },
+       {
+        "text": "The returned value is the commit that was pushed, which can be passed to wait so that its run is looked for.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ActionNotInstalled: when the fork has no Action branch"
+      ],
+      "effects": [
+       "uses the network",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "ActionRead.wait",
+      "purpose": "Blocks until the fork's Action run answers this read request and returns the answer, giving up on a timeout or, if run listing is available, on a run that never started or failed.",
+      "needs": [
+       {
+        "text": "The delay between fetches is not negative.",
+        "condition": "self.poll_interval >= 0"
+       },
+       {
+        "text": "A commit, if given, is the pushed request commit whose run should be looked for.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The answer is parsed as the answer type chosen for this read.",
+        "condition": "isinstance(result, self.answer_type)"
+       },
+       {
+        "text": "The answer comes from the result file on the request branch that carries this request's identifier; results of other requests are ignored.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ActionRunNotStarted: when a commit is given, run listing is available, the start allowance has passed and GitHub has no run for the commit",
+       "ActionRunFailed: when a commit is given, the start allowance has passed and its run is listed as failed with no result committed",
+       "ActionResultMissing: when no answering result arrives within the timeout",
+       "json.JSONDecodeError: when the result file is not valid JSON",
+       "KeyError: when the result file has no request identifier"
+      ],
+      "effects": [
+       "uses the network",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "ActionRead.collect",
+      "purpose": "Checks once, without waiting, whether the answer to this read request has arrived, and returns it if so.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The return is either nothing or an answer parsed as the answer type chosen for this read.",
+        "condition": "result is None or isinstance(result, self.answer_type)"
+       },
+       {
+        "text": "Nothing is returned while the request branch has no result file, or when the result there belongs to a different request identifier.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "json.JSONDecodeError: when the result file is not valid JSON",
+       "KeyError: when the result file has no request identifier"
+      ],
+      "effects": [
+       "uses the network",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "ActionRead.check_run",
+      "purpose": "Fails fast with an error if the GitHub Action run for a pushed read request never started, or failed without producing a result, so the caller can stop waiting.",
+      "needs": [
+       {
+        "text": "The commit is the pushed request commit on the request branch.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A normal return means either the run cannot be checked (no run reader, no GitHub repository name, or listing the runs failed), or a run exists for the commit that has not failed or whose result is already there.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ActionRunNotStarted: when the listed runs include none for the commit",
+       "ActionRunFailed: when the run for the commit failed and a last look finds no result",
+       "json.JSONDecodeError: when the run failed and the result file is not valid JSON",
+       "KeyError: when the run failed and the result file has no request identifier"
+      ],
+      "effects": [
+       "uses the network",
+       "runs a program"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 18.3
+}

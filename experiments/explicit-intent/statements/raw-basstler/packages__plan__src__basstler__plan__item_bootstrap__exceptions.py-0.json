@@ -1,0 +1,620 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 22194,
+  "duration_api_ms": 22135,
+  "total_cost_usd": 0.0621391,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5208,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4102,
+   "output_tokens_details": {
+    "thinking_tokens": 887
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5208,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4102,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5208,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5208
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"UnknownPlanError.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when the named plan has no manifest on the personal-notes branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the unknown-plan member of the item-bootstrap exit codes.\",\"condition\":\"result == PlanItemBootstrapExitCode.UNKNOWN_PLAN\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnknownPlanError.error_message\",\"purpose\":\"Builds the message telling the user that a plan could not be found on the personal-notes branch and where its manifest was looked for.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message quotes the identifier of the missing plan.\",\"condition\":\"repr(self.plan_identifier) in result\"},{\"text\":\"The message names the manifest path that was looked for and says it is not there.\",\"condition\":\"f'({self.manifest_path} is not there)' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnknownPlanError.suggest_correction\",\"purpose\":\"Gives the advice for recovering from a missing plan: create it with /plan-create or check the plan id for a typo.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says to run /plan-create.\",\"condition\":\"'/plan-create' in result\"},{\"text\":\"The advice also says to check the plan id for a typo.\",\"condition\":\"'typo' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnknownItemError.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when the named item is not in an existing plan.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the unknown-item member of the item-bootstrap exit codes.\",\"condition\":\"result == PlanItemBootstrapExitCode.UNKNOWN_ITEM\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnknownItemError.error_message\",\"purpose\":\"Builds the message telling the user that an item does not exist in a given plan.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message quotes the missing item and then the plan that was searched.\",\"condition\":\"result == f'no item {self.item_identifier!r} in plan {self.plan_identifier!r}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnknownItemError.suggest_correction\",\"purpose\":\"Gives the advice for recovering from an item that is not in the plan: record it first, using /add-plan-item to decide where it belongs.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says to record the item first and points to /add-plan-item.\",\"condition\":\"result.startswith('Record the item first') and '/add-plan-item' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"IncompleteNewItemError.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when a new item is recorded without all the fields its entry requires.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the incomplete-new-item member of the item-bootstrap exit codes.\",\"condition\":\"result == PlanItemBootstrapExitCode.INCOMPLETE_NEW_ITEM\"}],\"raises\":[],\"effects\":[]},{\"function\":\"IncompleteNewItemError.error_message\",\"purpose\":\"Builds the message listing which required manifest fields are missing when recording an item that is not yet in the plan.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message quotes the item that would have been created.\",\"condition\":\"repr(self.item_identifier) in result\"},{\"text\":\"The message ends with the names of the missing keys, comma-separated and in order.\",\"condition\":\"result.endswith('needs ' + ', '.join(manifest_key.key for manifest_key in self.missing_keys))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"IncompleteNewItemError.suggest_correction\",\"purpose\":\"Tells the user which command-line options to pass to supply the missing fields of a new plan item.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice names one option per missing key, prefixed with two dashes and with underscores turned into hyphens, joined by 'and' in order.\",\"condition\":\"result == 'Pass ' + ' and '.join('--' + manifest_key.key.replace('_', '-') for manifest_key in self.missing_keys)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BranchAlreadyPublishedError.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when the branch it would open already exists on the remote.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the branch-already-published member of the item-bootstrap exit codes.\",\"condition\":\"result == PlanItemBootstrapExitCode.BRANCH_ALREADY_PUBLISHED\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BranchAlreadyPublishedError.error_message\",\"purpose\":\"Builds the message explaining that a branch already exists on the remote and republishing it would discard its commits.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message quotes the branch and then the remote that already carries it.\",\"condition\":\"result.startswith(f'branch {self.branch!r} already exists on {self.remote!r}')\"},{\"text\":\"The message warns that republishing would discard those commits.\",\"condition\":\"'discard those commits' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BranchAlreadyPublishedError.suggest_correction\",\"purpose\":\"Gives the advice for an already published branch: pass the existing pull request number or pick an unused branch name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice offers --pull-request-number for an existing pull request, or choosing a branch name that is not taken.\",\"condition\":\"'--pull-request-number' in result and 'branch name that is not taken' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestDetailsMissingError.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when a pull request must be created but no title or body was supplied.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the pull-request-details-missing member of the item-bootstrap exit codes.\",\"condition\":\"result == PlanItemBootstrapExitCode.PULL_REQUEST_DETAILS_MISSING\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestDetailsMissingError.error_message\",\"purpose\":\"Builds the message saying that opening an item's work needs a new pull request but no title or body was given for it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message quotes the item whose work was being opened.\",\"condition\":\"result.startswith(f'opening {self.item_identifier!r} ')\"},{\"text\":\"The message says neither a title nor a body was given.\",\"condition\":\"'neither a title nor a body' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestDetailsMissingError.suggest_correction\",\"purpose\":\"Tells the user to pass either an existing pull request number or a title and body for a new pull request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice names the pull request number, title and body options.\",\"condition\":\"'--pull-request-number' in result and '--pull-request-title' in result and '--pull-request-body' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestRefusedError.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when the remote declines to create the pull request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the pull-request-refused member of the item-bootstrap exit codes.\",\"condition\":\"result == PlanItemBootstrapExitCode.PULL_REQUEST_REFUSED\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestRefusedError.error_message\",\"purpose\":\"Builds the message reporting that the remote refused to create the pull request, including what the remote said.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message states the refusal and ends with the remote's own explanation.\",\"condition\":\"result == f'the remote refused to create the pull request: {self.detail}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestRefusedError.suggest_correction\",\"purpose\":\"Tells the user to create the pull request by hand, since the branch is already published, and re-run with its number.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says the branch is published and to re-run with --pull-request-number.\",\"condition\":\"'The branch is published' in result and '--pull-request-number' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanSaveRefusedError.exit_code\",\"purpose\":\"Gives the process exit status a command ends with when the plan save rejects the edited documents and nothing is published.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the plan-save-refused member of the item-bootstrap exit codes.\",\"condition\":\"result == PlanItemBootstrapExitCode.PLAN_SAVE_REFUSED\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanSaveRefusedError.error_message\",\"purpose\":\"Builds the message reporting that the plan save rejected an edit, including what it printed on its error stream.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message states the refusal and ends with the plan save's error output.\",\"condition\":\"result == f'the plan save refused the edit: {self.detail}'\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "UnknownPlanError.exit_code",
+     "purpose": "Gives the process exit status a command ends with when the named plan has no manifest on the personal-notes branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the unknown-plan member of the item-bootstrap exit codes.",
+       "condition": "result == PlanItemBootstrapExitCode.UNKNOWN_PLAN"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnknownPlanError.error_message",
+     "purpose": "Builds the message telling the user that a plan could not be found on the personal-notes branch and where its manifest was looked for.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message quotes the identifier of the missing plan.",
+       "condition": "repr(self.plan_identifier) in result"
+      },
+      {
+       "text": "The message names the manifest path that was looked for and says it is not there.",
+       "condition": "f'({self.manifest_path} is not there)' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnknownPlanError.suggest_correction",
+     "purpose": "Gives the advice for recovering from a missing plan: create it with /plan-create or check the plan id for a typo.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says to run /plan-create.",
+       "condition": "'/plan-create' in result"
+      },
+      {
+       "text": "The advice also says to check the plan id for a typo.",
+       "condition": "'typo' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnknownItemError.exit_code",
+     "purpose": "Gives the process exit status a command ends with when the named item is not in an existing plan.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the unknown-item member of the item-bootstrap exit codes.",
+       "condition": "result == PlanItemBootstrapExitCode.UNKNOWN_ITEM"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnknownItemError.error_message",
+     "purpose": "Builds the message telling the user that an item does not exist in a given plan.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message quotes the missing item and then the plan that was searched.",
+       "condition": "result == f'no item {self.item_identifier!r} in plan {self.plan_identifier!r}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnknownItemError.suggest_correction",
+     "purpose": "Gives the advice for recovering from an item that is not in the plan: record it first, using /add-plan-item to decide where it belongs.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says to record the item first and points to /add-plan-item.",
+       "condition": "result.startswith('Record the item first') and '/add-plan-item' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "IncompleteNewItemError.exit_code",
+     "purpose": "Gives the process exit status a command ends with when a new item is recorded without all the fields its entry requires.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the incomplete-new-item member of the item-bootstrap exit codes.",
+       "condition": "result == PlanItemBootstrapExitCode.INCOMPLETE_NEW_ITEM"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "IncompleteNewItemError.error_message",
+     "purpose": "Builds the message listing which required manifest fields are missing when recording an item that is not yet in the plan.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message quotes the item that would have been created.",
+       "condition": "repr(self.item_identifier) in result"
+      },
+      {
+       "text": "The message ends with the names of the missing keys, comma-separated and in order.",
+       "condition": "result.endswith('needs ' + ', '.join(manifest_key.key for manifest_key in self.missing_keys))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "IncompleteNewItemError.suggest_correction",
+     "purpose": "Tells the user which command-line options to pass to supply the missing fields of a new plan item.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice names one option per missing key, prefixed with two dashes and with underscores turned into hyphens, joined by 'and' in order.",
+       "condition": "result == 'Pass ' + ' and '.join('--' + manifest_key.key.replace('_', '-') for manifest_key in self.missing_keys)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BranchAlreadyPublishedError.exit_code",
+     "purpose": "Gives the process exit status a command ends with when the branch it would open already exists on the remote.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the branch-already-published member of the item-bootstrap exit codes.",
+       "condition": "result == PlanItemBootstrapExitCode.BRANCH_ALREADY_PUBLISHED"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BranchAlreadyPublishedError.error_message",
+     "purpose": "Builds the message explaining that a branch already exists on the remote and republishing it would discard its commits.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message quotes the branch and then the remote that already carries it.",
+       "condition": "result.startswith(f'branch {self.branch!r} already exists on {self.remote!r}')"
+      },
+      {
+       "text": "The message warns that republishing would discard those commits.",
+       "condition": "'discard those commits' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BranchAlreadyPublishedError.suggest_correction",
+     "purpose": "Gives the advice for an already published branch: pass the existing pull request number or pick an unused branch name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice offers --pull-request-number for an existing pull request, or choosing a branch name that is not taken.",
+       "condition": "'--pull-request-number' in result and 'branch name that is not taken' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestDetailsMissingError.exit_code",
+     "purpose": "Gives the process exit status a command ends with when a pull request must be created but no title or body was supplied.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the pull-request-details-missing member of the item-bootstrap exit codes.",
+       "condition": "result == PlanItemBootstrapExitCode.PULL_REQUEST_DETAILS_MISSING"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestDetailsMissingError.error_message",
+     "purpose": "Builds the message saying that opening an item's work needs a new pull request but no title or body was given for it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message quotes the item whose work was being opened.",
+       "condition": "result.startswith(f'opening {self.item_identifier!r} ')"
+      },
+      {
+       "text": "The message says neither a title nor a body was given.",
+       "condition": "'neither a title nor a body' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestDetailsMissingError.suggest_correction",
+     "purpose": "Tells the user to pass either an existing pull request number or a title and body for a new pull request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice names the pull request number, title and body options.",
+       "condition": "'--pull-request-number' in result and '--pull-request-title' in result and '--pull-request-body' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestRefusedError.exit_code",
+     "purpose": "Gives the process exit status a command ends with when the remote declines to create the pull request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the pull-request-refused member of the item-bootstrap exit codes.",
+       "condition": "result == PlanItemBootstrapExitCode.PULL_REQUEST_REFUSED"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestRefusedError.error_message",
+     "purpose": "Builds the message reporting that the remote refused to create the pull request, including what the remote said.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message states the refusal and ends with the remote's own explanation.",
+       "condition": "result == f'the remote refused to create the pull request: {self.detail}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestRefusedError.suggest_correction",
+     "purpose": "Tells the user to create the pull request by hand, since the branch is already published, and re-run with its number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says the branch is published and to re-run with --pull-request-number.",
+       "condition": "'The branch is published' in result and '--pull-request-number' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanSaveRefusedError.exit_code",
+     "purpose": "Gives the process exit status a command ends with when the plan save rejects the edited documents and nothing is published.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the plan-save-refused member of the item-bootstrap exit codes.",
+       "condition": "result == PlanItemBootstrapExitCode.PLAN_SAVE_REFUSED"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanSaveRefusedError.error_message",
+     "purpose": "Builds the message reporting that the plan save rejected an edit, including what it printed on its error stream.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message states the refusal and ends with the plan save's error output.",
+       "condition": "result == f'the plan save refused the edit: {self.detail}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "UnknownPlanError.exit_code",
+      "purpose": "Gives the process exit status a command ends with when the named plan has no manifest on the personal-notes branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the unknown-plan member of the item-bootstrap exit codes.",
+        "condition": "result == PlanItemBootstrapExitCode.UNKNOWN_PLAN"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnknownPlanError.error_message",
+      "purpose": "Builds the message telling the user that a plan could not be found on the personal-notes branch and where its manifest was looked for.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message quotes the identifier of the missing plan.",
+        "condition": "repr(self.plan_identifier) in result"
+       },
+       {
+        "text": "The message names the manifest path that was looked for and says it is not there.",
+        "condition": "f'({self.manifest_path} is not there)' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnknownPlanError.suggest_correction",
+      "purpose": "Gives the advice for recovering from a missing plan: create it with /plan-create or check the plan id for a typo.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says to run /plan-create.",
+        "condition": "'/plan-create' in result"
+       },
+       {
+        "text": "The advice also says to check the plan id for a typo.",
+        "condition": "'typo' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnknownItemError.exit_code",
+      "purpose": "Gives the process exit status a command ends with when the named item is not in an existing plan.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the unknown-item member of the item-bootstrap exit codes.",
+        "condition": "result == PlanItemBootstrapExitCode.UNKNOWN_ITEM"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnknownItemError.error_message",
+      "purpose": "Builds the message telling the user that an item does not exist in a given plan.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message quotes the missing item and then the plan that was searched.",
+        "condition": "result == f'no item {self.item_identifier!r} in plan {self.plan_identifier!r}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnknownItemError.suggest_correction",
+      "purpose": "Gives the advice for recovering from an item that is not in the plan: record it first, using /add-plan-item to decide where it belongs.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says to record the item first and points to /add-plan-item.",
+        "condition": "result.startswith('Record the item first') and '/add-plan-item' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "IncompleteNewItemError.exit_code",
+      "purpose": "Gives the process exit status a command ends with when a new item is recorded without all the fields its entry requires.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the incomplete-new-item member of the item-bootstrap exit codes.",
+        "condition": "result == PlanItemBootstrapExitCode.INCOMPLETE_NEW_ITEM"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "IncompleteNewItemError.error_message",
+      "purpose": "Builds the message listing which required manifest fields are missing when recording an item that is not yet in the plan.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message quotes the item that would have been created.",
+        "condition": "repr(self.item_identifier) in result"
+       },
+       {
+        "text": "The message ends with the names of the missing keys, comma-separated and in order.",
+        "condition": "result.endswith('needs ' + ', '.join(manifest_key.key for manifest_key in self.missing_keys))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "IncompleteNewItemError.suggest_correction",
+      "purpose": "Tells the user which command-line options to pass to supply the missing fields of a new plan item.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice names one option per missing key, prefixed with two dashes and with underscores turned into hyphens, joined by 'and' in order.",
+        "condition": "result == 'Pass ' + ' and '.join('--' + manifest_key.key.replace('_', '-') for manifest_key in self.missing_keys)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BranchAlreadyPublishedError.exit_code",
+      "purpose": "Gives the process exit status a command ends with when the branch it would open already exists on the remote.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the branch-already-published member of the item-bootstrap exit codes.",
+        "condition": "result == PlanItemBootstrapExitCode.BRANCH_ALREADY_PUBLISHED"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BranchAlreadyPublishedError.error_message",
+      "purpose": "Builds the message explaining that a branch already exists on the remote and republishing it would discard its commits.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message quotes the branch and then the remote that already carries it.",
+        "condition": "result.startswith(f'branch {self.branch!r} already exists on {self.remote!r}')"
+       },
+       {
+        "text": "The message warns that republishing would discard those commits.",
+        "condition": "'discard those commits' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BranchAlreadyPublishedError.suggest_correction",
+      "purpose": "Gives the advice for an already published branch: pass the existing pull request number or pick an unused branch name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice offers --pull-request-number for an existing pull request, or choosing a branch name that is not taken.",
+        "condition": "'--pull-request-number' in result and 'branch name that is not taken' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestDetailsMissingError.exit_code",
+      "purpose": "Gives the process exit status a command ends with when a pull request must be created but no title or body was supplied.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the pull-request-details-missing member of the item-bootstrap exit codes.",
+        "condition": "result == PlanItemBootstrapExitCode.PULL_REQUEST_DETAILS_MISSING"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestDetailsMissingError.error_message",
+      "purpose": "Builds the message saying that opening an item's work needs a new pull request but no title or body was given for it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message quotes the item whose work was being opened.",
+        "condition": "result.startswith(f'opening {self.item_identifier!r} ')"
+       },
+       {
+        "text": "The message says neither a title nor a body was given.",
+        "condition": "'neither a title nor a body' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestDetailsMissingError.suggest_correction",
+      "purpose": "Tells the user to pass either an existing pull request number or a title and body for a new pull request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice names the pull request number, title and body options.",
+        "condition": "'--pull-request-number' in result and '--pull-request-title' in result and '--pull-request-body' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestRefusedError.exit_code",
+      "purpose": "Gives the process exit status a command ends with when the remote declines to create the pull request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the pull-request-refused member of the item-bootstrap exit codes.",
+        "condition": "result == PlanItemBootstrapExitCode.PULL_REQUEST_REFUSED"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestRefusedError.error_message",
+      "purpose": "Builds the message reporting that the remote refused to create the pull request, including what the remote said.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message states the refusal and ends with the remote's own explanation.",
+        "condition": "result == f'the remote refused to create the pull request: {self.detail}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestRefusedError.suggest_correction",
+      "purpose": "Tells the user to create the pull request by hand, since the branch is already published, and re-run with its number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says the branch is published and to re-run with --pull-request-number.",
+        "condition": "'The branch is published' in result and '--pull-request-number' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanSaveRefusedError.exit_code",
+      "purpose": "Gives the process exit status a command ends with when the plan save rejects the edited documents and nothing is published.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the plan-save-refused member of the item-bootstrap exit codes.",
+        "condition": "result == PlanItemBootstrapExitCode.PLAN_SAVE_REFUSED"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanSaveRefusedError.error_message",
+      "purpose": "Builds the message reporting that the plan save rejected an edit, including what it printed on its error stream.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message states the refusal and ends with the plan save's error output.",
+        "condition": "result == f'the plan save refused the edit: {self.detail}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 22.7
+}

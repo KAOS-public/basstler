@@ -1,0 +1,372 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 23730,
+  "duration_api_ms": 23680,
+  "total_cost_usd": 0.0592191,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4743,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3996,
+   "output_tokens_details": {
+    "thinking_tokens": 1889
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4743,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3996,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4743,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4743
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PromotionSummary.from_json\",\"purpose\":\"Parse one entry of the summaries document into the bullet points and optional title to open an upstream pull request with.\",\"needs\":[],\"outcomes\":[{\"text\":\"The points are the entry's \\\"points\\\" values as a tuple, empty when the key is absent.\",\"condition\":\"result.points == tuple(data.get(PromotionSummaryField.POINTS, ()))\"},{\"text\":\"The title is the entry's \\\"title\\\", or None when the key is absent, which means the fork pull request's own title is kept.\",\"condition\":\"result.title == data.get(PromotionSummaryField.TITLE)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionSummary.upstream_description\",\"purpose\":\"Build the opening text of an upstream pull request description: the summary's points as markdown bullets, followed by a link back to the fork pull request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text ends with the full-detail wording followed by the fork pull request URL.\",\"condition\":\"result.endswith(f\\\"{MaintenanceText.FULL_DETAIL} {fork_pull_request_url}\\\")\"},{\"text\":\"With no points, the text is only that link back line.\",\"condition\":\"bool(self.points) or result == f\\\"{MaintenanceText.FULL_DETAIL} {fork_pull_request_url}\\\"\"},{\"text\":\"With points, the text is one \\\"- \\\" bullet line per point in order, then a blank line, then the link back.\",\"condition\":\"not self.points or result == ''.join(f'- {point}\\\\n' for point in self.points) + f\\\"\\\\n{MaintenanceText.FULL_DETAIL} {fork_pull_request_url}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionSummaries.read_from\",\"purpose\":\"Load the pull request summaries from a JSON file, or get an empty set when no file is given.\",\"needs\":[{\"text\":\"The path, when given, names an existing file.\",\"condition\":\"path is None or path.is_file()\"}],\"outcomes\":[{\"text\":\"With no path, there are no summaries.\",\"condition\":\"path is not None or dict(result.by_pull_request_number) == {}\"},{\"text\":\"With a path, the summaries are those parsed from the JSON document in that file.\",\"condition\":\"path is None or result == cls.from_json(json.loads(TextFile(path).read()))\"}],\"raises\":[\"JSONDecodeError: when the file's content is not valid JSON\",\"ValueError: when a key in the document is not a pull request number\"],\"effects\":[\"reads files\"]},{\"function\":\"PromotionSummaries.from_json\",\"purpose\":\"Turn an already decoded summaries document, keyed by fork pull request number, into summaries looked up by integer number.\",\"needs\":[{\"text\":\"Every key of the document is a pull request number.\",\"condition\":\"all(str(number).strip().isdigit() for number in data)\"}],\"outcomes\":[{\"text\":\"Each key becomes an integer and maps to the summary parsed from its entry.\",\"condition\":\"dict(result.by_pull_request_number) == {int(number): PromotionSummary.from_json(entry) for number, entry in data.items()}\"}],\"raises\":[\"ValueError: when a key cannot be converted to an integer\"],\"effects\":[]},{\"function\":\"PromotionSummaries.for_pull_request\",\"purpose\":\"Look up the summary written for a fork pull request, getting an empty one if there is none.\",\"needs\":[],\"outcomes\":[{\"text\":\"A pull request with a written summary gets that summary.\",\"condition\":\"number not in self.by_pull_request_number or result == self.by_pull_request_number[number]\"},{\"text\":\"A pull request without one gets a summary with no points and no title.\",\"condition\":\"number in self.by_pull_request_number or result == PromotionSummary()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"promote\",\"purpose\":\"For every branch ready to go upstream, write a prefilled link that opens its upstream pull request into the fork pull request's description and label it as sent, without opening the upstream pull request.\",\"needs\":[{\"text\":\"Every branch awaiting a promotion link has a fork pull request.\",\"condition\":\"all(branch.pull_request_number is not None for branch in stack.awaiting_promotion_link())\"}],\"outcomes\":[{\"text\":\"The returned entries are branches that were awaiting a promotion link, with their pull request numbers, in the stack's dependency order.\",\"condition\":\"[(p.branch, p.pull_request_number) for p in result] == [(b.name, b.pull_request_number) for b in stack.awaiting_promotion_link() if b.name in {p.branch for p in result}]\"},{\"text\":\"Each returned branch's fork pull request now has the upstream link in its description and carries the promotion-link-sent label.\",\"condition\":\"\"},{\"text\":\"A branch whose pull request currently carries the promotion-link-sent label or the needs-resolution label is left untouched and not returned.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\",\"changes an argument\"]},{\"function\":\"clear_spent_promotion_labels\",\"purpose\":\"Remove the promotion-link-sent label from branches that are already in review or merged, so their used links are no longer flagged.\",\"needs\":[{\"text\":\"Every labelled branch that is in review or merged has a fork pull request.\",\"condition\":\"all(b.pull_request_number is not None for b in stack.maintained_branches() if GitHubLabel.PROMOTION_LINK_SENT in b.labels and b.status in {BranchStatus.IN_REVIEW, BranchStatus.MERGED})\"}],\"outcomes\":[{\"text\":\"The returned names are exactly the maintained branches that carry the promotion-link-sent label and are in review or merged.\",\"condition\":\"result == tuple(b.name for b in stack.maintained_branches() if GitHubLabel.PROMOTION_LINK_SENT in b.labels and b.status in {BranchStatus.IN_REVIEW, BranchStatus.MERGED})\"},{\"text\":\"On the fork, each of those branches' pull requests has its labels replaced by the branch's labels without the promotion-link-sent label.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\",\"changes an argument\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PromotionSummary.from_json",
+     "purpose": "Parse one entry of the summaries document into the bullet points and optional title to open an upstream pull request with.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The points are the entry's \"points\" values as a tuple, empty when the key is absent.",
+       "condition": "result.points == tuple(data.get(PromotionSummaryField.POINTS, ()))"
+      },
+      {
+       "text": "The title is the entry's \"title\", or None when the key is absent, which means the fork pull request's own title is kept.",
+       "condition": "result.title == data.get(PromotionSummaryField.TITLE)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionSummary.upstream_description",
+     "purpose": "Build the opening text of an upstream pull request description: the summary's points as markdown bullets, followed by a link back to the fork pull request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text ends with the full-detail wording followed by the fork pull request URL.",
+       "condition": "result.endswith(f\"{MaintenanceText.FULL_DETAIL} {fork_pull_request_url}\")"
+      },
+      {
+       "text": "With no points, the text is only that link back line.",
+       "condition": "bool(self.points) or result == f\"{MaintenanceText.FULL_DETAIL} {fork_pull_request_url}\""
+      },
+      {
+       "text": "With points, the text is one \"- \" bullet line per point in order, then a blank line, then the link back.",
+       "condition": "not self.points or result == ''.join(f'- {point}\\n' for point in self.points) + f\"\\n{MaintenanceText.FULL_DETAIL} {fork_pull_request_url}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionSummaries.read_from",
+     "purpose": "Load the pull request summaries from a JSON file, or get an empty set when no file is given.",
+     "needs": [
+      {
+       "text": "The path, when given, names an existing file.",
+       "condition": "path is None or path.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "With no path, there are no summaries.",
+       "condition": "path is not None or dict(result.by_pull_request_number) == {}"
+      },
+      {
+       "text": "With a path, the summaries are those parsed from the JSON document in that file.",
+       "condition": "path is None or result == cls.from_json(json.loads(TextFile(path).read()))"
+      }
+     ],
+     "raises": [
+      "JSONDecodeError: when the file's content is not valid JSON",
+      "ValueError: when a key in the document is not a pull request number"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PromotionSummaries.from_json",
+     "purpose": "Turn an already decoded summaries document, keyed by fork pull request number, into summaries looked up by integer number.",
+     "needs": [
+      {
+       "text": "Every key of the document is a pull request number.",
+       "condition": "all(str(number).strip().isdigit() for number in data)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Each key becomes an integer and maps to the summary parsed from its entry.",
+       "condition": "dict(result.by_pull_request_number) == {int(number): PromotionSummary.from_json(entry) for number, entry in data.items()}"
+      }
+     ],
+     "raises": [
+      "ValueError: when a key cannot be converted to an integer"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PromotionSummaries.for_pull_request",
+     "purpose": "Look up the summary written for a fork pull request, getting an empty one if there is none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A pull request with a written summary gets that summary.",
+       "condition": "number not in self.by_pull_request_number or result == self.by_pull_request_number[number]"
+      },
+      {
+       "text": "A pull request without one gets a summary with no points and no title.",
+       "condition": "number in self.by_pull_request_number or result == PromotionSummary()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "promote",
+     "purpose": "For every branch ready to go upstream, write a prefilled link that opens its upstream pull request into the fork pull request's description and label it as sent, without opening the upstream pull request.",
+     "needs": [
+      {
+       "text": "Every branch awaiting a promotion link has a fork pull request.",
+       "condition": "all(branch.pull_request_number is not None for branch in stack.awaiting_promotion_link())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned entries are branches that were awaiting a promotion link, with their pull request numbers, in the stack's dependency order.",
+       "condition": "[(p.branch, p.pull_request_number) for p in result] == [(b.name, b.pull_request_number) for b in stack.awaiting_promotion_link() if b.name in {p.branch for p in result}]"
+      },
+      {
+       "text": "Each returned branch's fork pull request now has the upstream link in its description and carries the promotion-link-sent label.",
+       "condition": ""
+      },
+      {
+       "text": "A branch whose pull request currently carries the promotion-link-sent label or the needs-resolution label is left untouched and not returned.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "clear_spent_promotion_labels",
+     "purpose": "Remove the promotion-link-sent label from branches that are already in review or merged, so their used links are no longer flagged.",
+     "needs": [
+      {
+       "text": "Every labelled branch that is in review or merged has a fork pull request.",
+       "condition": "all(b.pull_request_number is not None for b in stack.maintained_branches() if GitHubLabel.PROMOTION_LINK_SENT in b.labels and b.status in {BranchStatus.IN_REVIEW, BranchStatus.MERGED})"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned names are exactly the maintained branches that carry the promotion-link-sent label and are in review or merged.",
+       "condition": "result == tuple(b.name for b in stack.maintained_branches() if GitHubLabel.PROMOTION_LINK_SENT in b.labels and b.status in {BranchStatus.IN_REVIEW, BranchStatus.MERGED})"
+      },
+      {
+       "text": "On the fork, each of those branches' pull requests has its labels replaced by the branch's labels without the promotion-link-sent label.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network",
+      "changes an argument"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PromotionSummary.from_json",
+      "purpose": "Parse one entry of the summaries document into the bullet points and optional title to open an upstream pull request with.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The points are the entry's \"points\" values as a tuple, empty when the key is absent.",
+        "condition": "result.points == tuple(data.get(PromotionSummaryField.POINTS, ()))"
+       },
+       {
+        "text": "The title is the entry's \"title\", or None when the key is absent, which means the fork pull request's own title is kept.",
+        "condition": "result.title == data.get(PromotionSummaryField.TITLE)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionSummary.upstream_description",
+      "purpose": "Build the opening text of an upstream pull request description: the summary's points as markdown bullets, followed by a link back to the fork pull request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text ends with the full-detail wording followed by the fork pull request URL.",
+        "condition": "result.endswith(f\"{MaintenanceText.FULL_DETAIL} {fork_pull_request_url}\")"
+       },
+       {
+        "text": "With no points, the text is only that link back line.",
+        "condition": "bool(self.points) or result == f\"{MaintenanceText.FULL_DETAIL} {fork_pull_request_url}\""
+       },
+       {
+        "text": "With points, the text is one \"- \" bullet line per point in order, then a blank line, then the link back.",
+        "condition": "not self.points or result == ''.join(f'- {point}\\n' for point in self.points) + f\"\\n{MaintenanceText.FULL_DETAIL} {fork_pull_request_url}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionSummaries.read_from",
+      "purpose": "Load the pull request summaries from a JSON file, or get an empty set when no file is given.",
+      "needs": [
+       {
+        "text": "The path, when given, names an existing file.",
+        "condition": "path is None or path.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "With no path, there are no summaries.",
+        "condition": "path is not None or dict(result.by_pull_request_number) == {}"
+       },
+       {
+        "text": "With a path, the summaries are those parsed from the JSON document in that file.",
+        "condition": "path is None or result == cls.from_json(json.loads(TextFile(path).read()))"
+       }
+      ],
+      "raises": [
+       "JSONDecodeError: when the file's content is not valid JSON",
+       "ValueError: when a key in the document is not a pull request number"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PromotionSummaries.from_json",
+      "purpose": "Turn an already decoded summaries document, keyed by fork pull request number, into summaries looked up by integer number.",
+      "needs": [
+       {
+        "text": "Every key of the document is a pull request number.",
+        "condition": "all(str(number).strip().isdigit() for number in data)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Each key becomes an integer and maps to the summary parsed from its entry.",
+        "condition": "dict(result.by_pull_request_number) == {int(number): PromotionSummary.from_json(entry) for number, entry in data.items()}"
+       }
+      ],
+      "raises": [
+       "ValueError: when a key cannot be converted to an integer"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PromotionSummaries.for_pull_request",
+      "purpose": "Look up the summary written for a fork pull request, getting an empty one if there is none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A pull request with a written summary gets that summary.",
+        "condition": "number not in self.by_pull_request_number or result == self.by_pull_request_number[number]"
+       },
+       {
+        "text": "A pull request without one gets a summary with no points and no title.",
+        "condition": "number in self.by_pull_request_number or result == PromotionSummary()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "promote",
+      "purpose": "For every branch ready to go upstream, write a prefilled link that opens its upstream pull request into the fork pull request's description and label it as sent, without opening the upstream pull request.",
+      "needs": [
+       {
+        "text": "Every branch awaiting a promotion link has a fork pull request.",
+        "condition": "all(branch.pull_request_number is not None for branch in stack.awaiting_promotion_link())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned entries are branches that were awaiting a promotion link, with their pull request numbers, in the stack's dependency order.",
+        "condition": "[(p.branch, p.pull_request_number) for p in result] == [(b.name, b.pull_request_number) for b in stack.awaiting_promotion_link() if b.name in {p.branch for p in result}]"
+       },
+       {
+        "text": "Each returned branch's fork pull request now has the upstream link in its description and carries the promotion-link-sent label.",
+        "condition": ""
+       },
+       {
+        "text": "A branch whose pull request currently carries the promotion-link-sent label or the needs-resolution label is left untouched and not returned.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "clear_spent_promotion_labels",
+      "purpose": "Remove the promotion-link-sent label from branches that are already in review or merged, so their used links are no longer flagged.",
+      "needs": [
+       {
+        "text": "Every labelled branch that is in review or merged has a fork pull request.",
+        "condition": "all(b.pull_request_number is not None for b in stack.maintained_branches() if GitHubLabel.PROMOTION_LINK_SENT in b.labels and b.status in {BranchStatus.IN_REVIEW, BranchStatus.MERGED})"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned names are exactly the maintained branches that carry the promotion-link-sent label and are in review or merged.",
+        "condition": "result == tuple(b.name for b in stack.maintained_branches() if GitHubLabel.PROMOTION_LINK_SENT in b.labels and b.status in {BranchStatus.IN_REVIEW, BranchStatus.MERGED})"
+       },
+       {
+        "text": "On the fork, each of those branches' pull requests has its labels replaced by the branch's labels without the promotion-link-sent label.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network",
+       "changes an argument"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 24.4
+}

@@ -1,0 +1,304 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15878,
+  "duration_api_ms": 15799,
+  "total_cost_usd": 0.0393751,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3387,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2554,
+   "output_tokens_details": {
+    "thinking_tokens": 1088
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3387,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2554,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3387,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3387
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PlanSizeCheckResult.is_full\",\"purpose\":\"Tells whether a measured plan has reached its item limit, so that no further item can be added to it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the item count is at or above the maximum number of items a plan may hold; the stored item_limit field is not what is compared.\",\"condition\":\"result == (self.item_count >= Measure.ITEM_COUNT.maximum)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanSizeCheckResult.measure\",\"purpose\":\"Reads a plan manifest file, counts the items left after dropping landed ones, and reports that count against the item limit, so you can tell before saving whether the plan is full.\",\"needs\":[{\"text\":\"The manifest path points to an existing manifest file.\",\"condition\":\"manifest_path.is_file()\"}],\"outcomes\":[{\"text\":\"The item count is the number of items the manifest keeps once its landed items are pruned.\",\"condition\":\"result.item_count == len(PlanManifest.from_file(manifest_path).without_landed_items().items)\"},{\"text\":\"The item limit is the configured maximum number of items in a plan.\",\"condition\":\"result.item_limit == Measure.ITEM_COUNT.maximum\"}],\"raises\":[\"FileNotFoundError: when there is no file at manifest_path\"],\"effects\":[\"reads files\"]},{\"function\":\"PlanSizeCheckResult.to_json\",\"purpose\":\"Turns a plan size check result into a JSON-ready dictionary holding the item count, the item limit and whether the plan is full.\",\"needs\":[],\"outcomes\":[{\"text\":\"The dictionary has exactly the keys item_count, item_limit and is_full, taken from this result's values.\",\"condition\":\"result == {'item_count': self.item_count, 'item_limit': self.item_limit, 'is_full': self.is_full}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanSizeCheckResult.from_json\",\"purpose\":\"Rebuilds a plan size check result from the parsed JSON that the size check script printed.\",\"needs\":[{\"text\":\"The mapping has both the item_count and item_limit keys.\",\"condition\":\"PlanSizeCheckField.ITEM_COUNT in data and PlanSizeCheckField.ITEM_LIMIT in data\"}],\"outcomes\":[{\"text\":\"The item count and item limit are copied from the mapping.\",\"condition\":\"result.item_count == data[PlanSizeCheckField.ITEM_COUNT] and result.item_limit == data[PlanSizeCheckField.ITEM_LIMIT]\"},{\"text\":\"Whether the plan is full is worked out again from the item count, ignoring any is_full value in the mapping.\",\"condition\":\"result.is_full == (data[PlanSizeCheckField.ITEM_COUNT] >= Measure.ITEM_COUNT.maximum)\"}],\"raises\":[\"KeyError: when item_count or item_limit is missing from the mapping\"],\"effects\":[]},{\"function\":\"check\",\"purpose\":\"Command-line command that prints, as one line of JSON, how many items a plan manifest has, the limit, and whether the plan is full, without ever refusing a full plan.\",\"needs\":[{\"text\":\"The manifest path points to an existing manifest file.\",\"condition\":\"manifest.is_file()\"}],\"outcomes\":[{\"text\":\"One line of JSON describing the measured size of the given manifest is printed to standard output.\",\"condition\":\"\"},{\"text\":\"Nothing is returned, whether or not the plan is full.\",\"condition\":\"result is None\"}],\"raises\":[\"FileNotFoundError: when there is no file at the manifest path\"],\"effects\":[\"reads files\",\"writes output\"]},{\"function\":\"main\",\"purpose\":\"Entry point that runs the plan size check command line on the process arguments and returns a success exit code even when the plan is full.\",\"needs\":[],\"outcomes\":[{\"text\":\"The return value is 0 whenever the command line returns normally, regardless of whether the plan is full.\",\"condition\":\"result == 0\"}],\"raises\":[\"SystemExit: when the command-line arguments are rejected, such as a missing --manifest or an unknown option\",\"FileNotFoundError: when the file given by --manifest does not exist\"],\"effects\":[\"reads files\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PlanSizeCheckResult.is_full",
+     "purpose": "Tells whether a measured plan has reached its item limit, so that no further item can be added to it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the item count is at or above the maximum number of items a plan may hold; the stored item_limit field is not what is compared.",
+       "condition": "result == (self.item_count >= Measure.ITEM_COUNT.maximum)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanSizeCheckResult.measure",
+     "purpose": "Reads a plan manifest file, counts the items left after dropping landed ones, and reports that count against the item limit, so you can tell before saving whether the plan is full.",
+     "needs": [
+      {
+       "text": "The manifest path points to an existing manifest file.",
+       "condition": "manifest_path.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The item count is the number of items the manifest keeps once its landed items are pruned.",
+       "condition": "result.item_count == len(PlanManifest.from_file(manifest_path).without_landed_items().items)"
+      },
+      {
+       "text": "The item limit is the configured maximum number of items in a plan.",
+       "condition": "result.item_limit == Measure.ITEM_COUNT.maximum"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when there is no file at manifest_path"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanSizeCheckResult.to_json",
+     "purpose": "Turns a plan size check result into a JSON-ready dictionary holding the item count, the item limit and whether the plan is full.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The dictionary has exactly the keys item_count, item_limit and is_full, taken from this result's values.",
+       "condition": "result == {'item_count': self.item_count, 'item_limit': self.item_limit, 'is_full': self.is_full}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanSizeCheckResult.from_json",
+     "purpose": "Rebuilds a plan size check result from the parsed JSON that the size check script printed.",
+     "needs": [
+      {
+       "text": "The mapping has both the item_count and item_limit keys.",
+       "condition": "PlanSizeCheckField.ITEM_COUNT in data and PlanSizeCheckField.ITEM_LIMIT in data"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The item count and item limit are copied from the mapping.",
+       "condition": "result.item_count == data[PlanSizeCheckField.ITEM_COUNT] and result.item_limit == data[PlanSizeCheckField.ITEM_LIMIT]"
+      },
+      {
+       "text": "Whether the plan is full is worked out again from the item count, ignoring any is_full value in the mapping.",
+       "condition": "result.is_full == (data[PlanSizeCheckField.ITEM_COUNT] >= Measure.ITEM_COUNT.maximum)"
+      }
+     ],
+     "raises": [
+      "KeyError: when item_count or item_limit is missing from the mapping"
+     ],
+     "effects": []
+    },
+    {
+     "function": "check",
+     "purpose": "Command-line command that prints, as one line of JSON, how many items a plan manifest has, the limit, and whether the plan is full, without ever refusing a full plan.",
+     "needs": [
+      {
+       "text": "The manifest path points to an existing manifest file.",
+       "condition": "manifest.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "One line of JSON describing the measured size of the given manifest is printed to standard output.",
+       "condition": ""
+      },
+      {
+       "text": "Nothing is returned, whether or not the plan is full.",
+       "condition": "result is None"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when there is no file at the manifest path"
+     ],
+     "effects": [
+      "reads files",
+      "writes output"
+     ]
+    },
+    {
+     "function": "main",
+     "purpose": "Entry point that runs the plan size check command line on the process arguments and returns a success exit code even when the plan is full.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The return value is 0 whenever the command line returns normally, regardless of whether the plan is full.",
+       "condition": "result == 0"
+      }
+     ],
+     "raises": [
+      "SystemExit: when the command-line arguments are rejected, such as a missing --manifest or an unknown option",
+      "FileNotFoundError: when the file given by --manifest does not exist"
+     ],
+     "effects": [
+      "reads files",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PlanSizeCheckResult.is_full",
+      "purpose": "Tells whether a measured plan has reached its item limit, so that no further item can be added to it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the item count is at or above the maximum number of items a plan may hold; the stored item_limit field is not what is compared.",
+        "condition": "result == (self.item_count >= Measure.ITEM_COUNT.maximum)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanSizeCheckResult.measure",
+      "purpose": "Reads a plan manifest file, counts the items left after dropping landed ones, and reports that count against the item limit, so you can tell before saving whether the plan is full.",
+      "needs": [
+       {
+        "text": "The manifest path points to an existing manifest file.",
+        "condition": "manifest_path.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The item count is the number of items the manifest keeps once its landed items are pruned.",
+        "condition": "result.item_count == len(PlanManifest.from_file(manifest_path).without_landed_items().items)"
+       },
+       {
+        "text": "The item limit is the configured maximum number of items in a plan.",
+        "condition": "result.item_limit == Measure.ITEM_COUNT.maximum"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when there is no file at manifest_path"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanSizeCheckResult.to_json",
+      "purpose": "Turns a plan size check result into a JSON-ready dictionary holding the item count, the item limit and whether the plan is full.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The dictionary has exactly the keys item_count, item_limit and is_full, taken from this result's values.",
+        "condition": "result == {'item_count': self.item_count, 'item_limit': self.item_limit, 'is_full': self.is_full}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanSizeCheckResult.from_json",
+      "purpose": "Rebuilds a plan size check result from the parsed JSON that the size check script printed.",
+      "needs": [
+       {
+        "text": "The mapping has both the item_count and item_limit keys.",
+        "condition": "PlanSizeCheckField.ITEM_COUNT in data and PlanSizeCheckField.ITEM_LIMIT in data"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The item count and item limit are copied from the mapping.",
+        "condition": "result.item_count == data[PlanSizeCheckField.ITEM_COUNT] and result.item_limit == data[PlanSizeCheckField.ITEM_LIMIT]"
+       },
+       {
+        "text": "Whether the plan is full is worked out again from the item count, ignoring any is_full value in the mapping.",
+        "condition": "result.is_full == (data[PlanSizeCheckField.ITEM_COUNT] >= Measure.ITEM_COUNT.maximum)"
+       }
+      ],
+      "raises": [
+       "KeyError: when item_count or item_limit is missing from the mapping"
+      ],
+      "effects": []
+     },
+     {
+      "function": "check",
+      "purpose": "Command-line command that prints, as one line of JSON, how many items a plan manifest has, the limit, and whether the plan is full, without ever refusing a full plan.",
+      "needs": [
+       {
+        "text": "The manifest path points to an existing manifest file.",
+        "condition": "manifest.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "One line of JSON describing the measured size of the given manifest is printed to standard output.",
+        "condition": ""
+       },
+       {
+        "text": "Nothing is returned, whether or not the plan is full.",
+        "condition": "result is None"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when there is no file at the manifest path"
+      ],
+      "effects": [
+       "reads files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "main",
+      "purpose": "Entry point that runs the plan size check command line on the process arguments and returns a success exit code even when the plan is full.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The return value is 0 whenever the command line returns normally, regardless of whether the plan is full.",
+        "condition": "result == 0"
+       }
+      ],
+      "raises": [
+       "SystemExit: when the command-line arguments are rejected, such as a missing --manifest or an unknown option",
+       "FileNotFoundError: when the file given by --manifest does not exist"
+      ],
+      "effects": [
+       "reads files",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 16.5
+}

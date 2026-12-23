@@ -1,0 +1,516 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 38310,
+  "duration_api_ms": 38247,
+  "total_cost_usd": 0.0804771,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4805,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6097,
+   "output_tokens_details": {
+    "thinking_tokens": 3389
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4805,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6097,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4805,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4805
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ImportedModule.module\",\"purpose\":\"Imports a Python source file by its path, working out its dotted module name from the enclosing packages, and returns the module object or None if it cannot be imported.\",\"needs\":[],\"outcomes\":[{\"text\":\"A returned module was loaded from exactly the file at self.path, not from another file with the same module name; otherwise the result is None.\",\"condition\":\"result is None or Path(result.__file__).resolve() == self.path.resolve()\"},{\"text\":\"A returned module is named by its dotted path below the nearest ancestor directory without an __init__.py, with a trailing .__init__ dropped.\",\"condition\":\"result is None or result.__name__ == '.'.join(self.path.resolve().relative_to(next(d for d in self.path.resolve().parents if not (d / '__init__.py').is_file())).with_suffix('').parts).removesuffix('.__init__')\"},{\"text\":\"That package root directory is on sys.path after the first access.\",\"condition\":\"str(next(d for d in self.path.resolve().parents if not (d / '__init__.py').is_file())) in sys.path\"}],\"raises\":[\"SystemExit: when the imported file exits at import time, since only Exception subclasses are caught\",\"KeyboardInterrupt: when the import is interrupted\"],\"effects\":[\"reads files\",\"runs a program\",\"changes its object\"]},{\"function\":\"ImportedModule.class_named\",\"purpose\":\"Looks up the actual class object for a possibly nested class, given the names of its enclosing classes and itself, in the imported source file.\",\"needs\":[{\"text\":\"The scope is None or names at least one class; an empty tuple would return the module itself.\",\"condition\":\"scope is None or len(scope) > 0\"}],\"outcomes\":[{\"text\":\"The result is None when the scope is None or the file cannot be imported.\",\"condition\":\"(scope is not None and self.module is not None) or result is None\"},{\"text\":\"A returned class is the one reached from the module by following each name of the scope through the namespaces.\",\"condition\":\"result is None or result is __import__('functools').reduce(lambda found, name: vars(found)[name], scope, self.module)\"},{\"text\":\"A non-empty scope gives either a class or None, never another kind of object.\",\"condition\":\"not scope or result is None or isinstance(result, type)\"}],\"raises\":[\"SystemExit: when importing the file exits\"],\"effects\":[\"reads files\",\"runs a program\",\"changes its object\"]},{\"function\":\"ImportedModule.implements_abstract_method\",\"purpose\":\"Tells whether a method of a class overrides a method that its nearest base class defining it declares abstract.\",\"needs\":[{\"text\":\"The class named by the scope can be found in the imported file.\",\"condition\":\"self.class_named(scope) is not None\"}],\"outcomes\":[{\"text\":\"The result is decided only by the first class after this one in the method resolution order that defines the method: true if that class is an ABC listing it as abstract, false otherwise or if no base defines it.\",\"condition\":\"result == next((isinstance(base, abc.ABCMeta) and name in base.__abstractmethods__ for cls, name in [(self.class_named(scope), method_name)] for base in cls.__mro__[1:] if name in vars(base)), False)\"}],\"raises\":[\"AttributeError: when the class cannot be found, because None has no __mro__\"],\"effects\":[\"reads files\",\"runs a program\",\"changes its object\"]},{\"function\":\"MissingDocstringChecker.violations_of_module\",\"purpose\":\"Reports every missing docstring in a source file, covering the module itself, its classes, functions, methods and annotated class fields.\",\"needs\":[],\"outcomes\":[{\"text\":\"A non-empty module without a docstring yields first a module violation spanning line 1 to the end line of its last statement; an empty module yields none for itself.\",\"condition\":\"\"},{\"text\":\"It then yields the violations for undocumented classes, functions and fields anywhere in the module, skipping methods that implement an abstract method or whose class cannot be looked up.\",\"condition\":\"\"}],\"raises\":[\"SystemExit: when importing the file to inspect its methods exits, raised during iteration\"],\"effects\":[\"reads files\",\"runs a program\"]},{\"function\":\"MissingDocstringChecker.undocumented_definitions\",\"purpose\":\"Recursively finds the classes, functions, methods and class fields without a docstring below a syntax tree node.\",\"needs\":[{\"text\":\"The parent node is the module or a node inside it.\",\"condition\":\"parent is module.module or parent in module.positions\"},{\"text\":\"The imported module is that of the same source file as path.\",\"condition\":\"imported.path == path\"},{\"text\":\"The methods given are all function definitions.\",\"condition\":\"all(isinstance(method, libcst.FunctionDef) for method in methods)\"}],\"outcomes\":[{\"text\":\"Yields a violation for each class, function and annotated class field below the parent that lacks a docstring; the parent itself is not checked.\",\"condition\":\"\"},{\"text\":\"A method without a docstring is skipped when its class cannot be looked up, including a class inside a function, or when it implements an abstract method.\",\"condition\":\"\"}],\"raises\":[\"KeyError: when an undocumented node has no position in the module, raised during iteration\",\"SystemExit: when importing the file exits, raised during iteration\"],\"effects\":[\"reads files\",\"runs a program\",\"changes an argument\"]},{\"function\":\"MissingDocstringChecker.is_exempt_method\",\"purpose\":\"Decides whether a function is a method that may go without its own docstring because it implements an abstract method or its class cannot be inspected.\",\"needs\":[],\"outcomes\":[{\"text\":\"A function that is not among the class's direct methods is never exempt.\",\"condition\":\"node in methods or result is False\"},{\"text\":\"A method is exempt exactly when its class cannot be looked up or it implements an abstract method of a base class.\",\"condition\":\"result == (node in methods and (imported.class_named(scope) is None or imported.implements_abstract_method(scope, node.name.value)))\"}],\"raises\":[\"SystemExit: when importing the file exits\"],\"effects\":[\"reads files\",\"runs a program\",\"changes an argument\"]},{\"function\":\"MissingDocstringChecker.undocumented_fields\",\"purpose\":\"Finds the annotated attributes of a class that have no docstring string literal right after them.\",\"needs\":[{\"text\":\"The class definition belongs to the given module.\",\"condition\":\"definition in module.positions\"}],\"outcomes\":[{\"text\":\"Yields one field violation, spanning the assignment's lines, for each annotated assignment in the class body that is not immediately followed by a string literal.\",\"condition\":\"\"},{\"text\":\"Assignments without annotations and fields of nested classes are not reported.\",\"condition\":\"\"}],\"raises\":[\"KeyError: when an undocumented field has no position in the module, raised during iteration\"],\"effects\":[]},{\"function\":\"MissingDocstringChecker.definition_violation\",\"purpose\":\"Builds the missing-docstring violation for a class or function, with a line range that includes its decorators.\",\"needs\":[{\"text\":\"The definition belongs to the given module.\",\"condition\":\"definition in module.positions\"}],\"outcomes\":[{\"text\":\"The violation runs from the first decorator's line, or the definition's own line if undecorated, to the definition's last line, and names the given kind.\",\"condition\":\"result == MissingDocstringChecker.violation(path, kind, module.positions[definition.decorators[0] if definition.decorators else definition].start.line, module.positions[definition].end.line)\"}],\"raises\":[\"KeyError: when the definition has no position in the module\"],\"effects\":[]},{\"function\":\"MissingDocstringChecker.violation\",\"purpose\":\"Creates a rule violation saying that a given kind of code on a given line range of a file has no docstring.\",\"needs\":[{\"text\":\"The line numbers count from 1 and the first is not after the last.\",\"condition\":\"1 <= first_line <= last_line\"}],\"outcomes\":[{\"text\":\"The violation carries the given path and line range, with the message '<kind> has no docstring; add one'.\",\"condition\":\"result == CodeRuleViolation(path, first_line, last_line, f'{kind} has no docstring; add one')\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ImportedModule.module",
+     "purpose": "Imports a Python source file by its path, working out its dotted module name from the enclosing packages, and returns the module object or None if it cannot be imported.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A returned module was loaded from exactly the file at self.path, not from another file with the same module name; otherwise the result is None.",
+       "condition": "result is None or Path(result.__file__).resolve() == self.path.resolve()"
+      },
+      {
+       "text": "A returned module is named by its dotted path below the nearest ancestor directory without an __init__.py, with a trailing .__init__ dropped.",
+       "condition": "result is None or result.__name__ == '.'.join(self.path.resolve().relative_to(next(d for d in self.path.resolve().parents if not (d / '__init__.py').is_file())).with_suffix('').parts).removesuffix('.__init__')"
+      },
+      {
+       "text": "That package root directory is on sys.path after the first access.",
+       "condition": "str(next(d for d in self.path.resolve().parents if not (d / '__init__.py').is_file())) in sys.path"
+      }
+     ],
+     "raises": [
+      "SystemExit: when the imported file exits at import time, since only Exception subclasses are caught",
+      "KeyboardInterrupt: when the import is interrupted"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "ImportedModule.class_named",
+     "purpose": "Looks up the actual class object for a possibly nested class, given the names of its enclosing classes and itself, in the imported source file.",
+     "needs": [
+      {
+       "text": "The scope is None or names at least one class; an empty tuple would return the module itself.",
+       "condition": "scope is None or len(scope) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is None when the scope is None or the file cannot be imported.",
+       "condition": "(scope is not None and self.module is not None) or result is None"
+      },
+      {
+       "text": "A returned class is the one reached from the module by following each name of the scope through the namespaces.",
+       "condition": "result is None or result is __import__('functools').reduce(lambda found, name: vars(found)[name], scope, self.module)"
+      },
+      {
+       "text": "A non-empty scope gives either a class or None, never another kind of object.",
+       "condition": "not scope or result is None or isinstance(result, type)"
+      }
+     ],
+     "raises": [
+      "SystemExit: when importing the file exits"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "ImportedModule.implements_abstract_method",
+     "purpose": "Tells whether a method of a class overrides a method that its nearest base class defining it declares abstract.",
+     "needs": [
+      {
+       "text": "The class named by the scope can be found in the imported file.",
+       "condition": "self.class_named(scope) is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is decided only by the first class after this one in the method resolution order that defines the method: true if that class is an ABC listing it as abstract, false otherwise or if no base defines it.",
+       "condition": "result == next((isinstance(base, abc.ABCMeta) and name in base.__abstractmethods__ for cls, name in [(self.class_named(scope), method_name)] for base in cls.__mro__[1:] if name in vars(base)), False)"
+      }
+     ],
+     "raises": [
+      "AttributeError: when the class cannot be found, because None has no __mro__"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "MissingDocstringChecker.violations_of_module",
+     "purpose": "Reports every missing docstring in a source file, covering the module itself, its classes, functions, methods and annotated class fields.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A non-empty module without a docstring yields first a module violation spanning line 1 to the end line of its last statement; an empty module yields none for itself.",
+       "condition": ""
+      },
+      {
+       "text": "It then yields the violations for undocumented classes, functions and fields anywhere in the module, skipping methods that implement an abstract method or whose class cannot be looked up.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SystemExit: when importing the file to inspect its methods exits, raised during iteration"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "MissingDocstringChecker.undocumented_definitions",
+     "purpose": "Recursively finds the classes, functions, methods and class fields without a docstring below a syntax tree node.",
+     "needs": [
+      {
+       "text": "The parent node is the module or a node inside it.",
+       "condition": "parent is module.module or parent in module.positions"
+      },
+      {
+       "text": "The imported module is that of the same source file as path.",
+       "condition": "imported.path == path"
+      },
+      {
+       "text": "The methods given are all function definitions.",
+       "condition": "all(isinstance(method, libcst.FunctionDef) for method in methods)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Yields a violation for each class, function and annotated class field below the parent that lacks a docstring; the parent itself is not checked.",
+       "condition": ""
+      },
+      {
+       "text": "A method without a docstring is skipped when its class cannot be looked up, including a class inside a function, or when it implements an abstract method.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "KeyError: when an undocumented node has no position in the module, raised during iteration",
+      "SystemExit: when importing the file exits, raised during iteration"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "MissingDocstringChecker.is_exempt_method",
+     "purpose": "Decides whether a function is a method that may go without its own docstring because it implements an abstract method or its class cannot be inspected.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A function that is not among the class's direct methods is never exempt.",
+       "condition": "node in methods or result is False"
+      },
+      {
+       "text": "A method is exempt exactly when its class cannot be looked up or it implements an abstract method of a base class.",
+       "condition": "result == (node in methods and (imported.class_named(scope) is None or imported.implements_abstract_method(scope, node.name.value)))"
+      }
+     ],
+     "raises": [
+      "SystemExit: when importing the file exits"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "MissingDocstringChecker.undocumented_fields",
+     "purpose": "Finds the annotated attributes of a class that have no docstring string literal right after them.",
+     "needs": [
+      {
+       "text": "The class definition belongs to the given module.",
+       "condition": "definition in module.positions"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Yields one field violation, spanning the assignment's lines, for each annotated assignment in the class body that is not immediately followed by a string literal.",
+       "condition": ""
+      },
+      {
+       "text": "Assignments without annotations and fields of nested classes are not reported.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "KeyError: when an undocumented field has no position in the module, raised during iteration"
+     ],
+     "effects": []
+    },
+    {
+     "function": "MissingDocstringChecker.definition_violation",
+     "purpose": "Builds the missing-docstring violation for a class or function, with a line range that includes its decorators.",
+     "needs": [
+      {
+       "text": "The definition belongs to the given module.",
+       "condition": "definition in module.positions"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The violation runs from the first decorator's line, or the definition's own line if undecorated, to the definition's last line, and names the given kind.",
+       "condition": "result == MissingDocstringChecker.violation(path, kind, module.positions[definition.decorators[0] if definition.decorators else definition].start.line, module.positions[definition].end.line)"
+      }
+     ],
+     "raises": [
+      "KeyError: when the definition has no position in the module"
+     ],
+     "effects": []
+    },
+    {
+     "function": "MissingDocstringChecker.violation",
+     "purpose": "Creates a rule violation saying that a given kind of code on a given line range of a file has no docstring.",
+     "needs": [
+      {
+       "text": "The line numbers count from 1 and the first is not after the last.",
+       "condition": "1 <= first_line <= last_line"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The violation carries the given path and line range, with the message '<kind> has no docstring; add one'.",
+       "condition": "result == CodeRuleViolation(path, first_line, last_line, f'{kind} has no docstring; add one')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ImportedModule.module",
+      "purpose": "Imports a Python source file by its path, working out its dotted module name from the enclosing packages, and returns the module object or None if it cannot be imported.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A returned module was loaded from exactly the file at self.path, not from another file with the same module name; otherwise the result is None.",
+        "condition": "result is None or Path(result.__file__).resolve() == self.path.resolve()"
+       },
+       {
+        "text": "A returned module is named by its dotted path below the nearest ancestor directory without an __init__.py, with a trailing .__init__ dropped.",
+        "condition": "result is None or result.__name__ == '.'.join(self.path.resolve().relative_to(next(d for d in self.path.resolve().parents if not (d / '__init__.py').is_file())).with_suffix('').parts).removesuffix('.__init__')"
+       },
+       {
+        "text": "That package root directory is on sys.path after the first access.",
+        "condition": "str(next(d for d in self.path.resolve().parents if not (d / '__init__.py').is_file())) in sys.path"
+       }
+      ],
+      "raises": [
+       "SystemExit: when the imported file exits at import time, since only Exception subclasses are caught",
+       "KeyboardInterrupt: when the import is interrupted"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "ImportedModule.class_named",
+      "purpose": "Looks up the actual class object for a possibly nested class, given the names of its enclosing classes and itself, in the imported source file.",
+      "needs": [
+       {
+        "text": "The scope is None or names at least one class; an empty tuple would return the module itself.",
+        "condition": "scope is None or len(scope) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is None when the scope is None or the file cannot be imported.",
+        "condition": "(scope is not None and self.module is not None) or result is None"
+       },
+       {
+        "text": "A returned class is the one reached from the module by following each name of the scope through the namespaces.",
+        "condition": "result is None or result is __import__('functools').reduce(lambda found, name: vars(found)[name], scope, self.module)"
+       },
+       {
+        "text": "A non-empty scope gives either a class or None, never another kind of object.",
+        "condition": "not scope or result is None or isinstance(result, type)"
+       }
+      ],
+      "raises": [
+       "SystemExit: when importing the file exits"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "ImportedModule.implements_abstract_method",
+      "purpose": "Tells whether a method of a class overrides a method that its nearest base class defining it declares abstract.",
+      "needs": [
+       {
+        "text": "The class named by the scope can be found in the imported file.",
+        "condition": "self.class_named(scope) is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is decided only by the first class after this one in the method resolution order that defines the method: true if that class is an ABC listing it as abstract, false otherwise or if no base defines it.",
+        "condition": "result == next((isinstance(base, abc.ABCMeta) and name in base.__abstractmethods__ for cls, name in [(self.class_named(scope), method_name)] for base in cls.__mro__[1:] if name in vars(base)), False)"
+       }
+      ],
+      "raises": [
+       "AttributeError: when the class cannot be found, because None has no __mro__"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "MissingDocstringChecker.violations_of_module",
+      "purpose": "Reports every missing docstring in a source file, covering the module itself, its classes, functions, methods and annotated class fields.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A non-empty module without a docstring yields first a module violation spanning line 1 to the end line of its last statement; an empty module yields none for itself.",
+        "condition": ""
+       },
+       {
+        "text": "It then yields the violations for undocumented classes, functions and fields anywhere in the module, skipping methods that implement an abstract method or whose class cannot be looked up.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SystemExit: when importing the file to inspect its methods exits, raised during iteration"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "MissingDocstringChecker.undocumented_definitions",
+      "purpose": "Recursively finds the classes, functions, methods and class fields without a docstring below a syntax tree node.",
+      "needs": [
+       {
+        "text": "The parent node is the module or a node inside it.",
+        "condition": "parent is module.module or parent in module.positions"
+       },
+       {
+        "text": "The imported module is that of the same source file as path.",
+        "condition": "imported.path == path"
+       },
+       {
+        "text": "The methods given are all function definitions.",
+        "condition": "all(isinstance(method, libcst.FunctionDef) for method in methods)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Yields a violation for each class, function and annotated class field below the parent that lacks a docstring; the parent itself is not checked.",
+        "condition": ""
+       },
+       {
+        "text": "A method without a docstring is skipped when its class cannot be looked up, including a class inside a function, or when it implements an abstract method.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "KeyError: when an undocumented node has no position in the module, raised during iteration",
+       "SystemExit: when importing the file exits, raised during iteration"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "MissingDocstringChecker.is_exempt_method",
+      "purpose": "Decides whether a function is a method that may go without its own docstring because it implements an abstract method or its class cannot be inspected.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A function that is not among the class's direct methods is never exempt.",
+        "condition": "node in methods or result is False"
+       },
+       {
+        "text": "A method is exempt exactly when its class cannot be looked up or it implements an abstract method of a base class.",
+        "condition": "result == (node in methods and (imported.class_named(scope) is None or imported.implements_abstract_method(scope, node.name.value)))"
+       }
+      ],
+      "raises": [
+       "SystemExit: when importing the file exits"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "MissingDocstringChecker.undocumented_fields",
+      "purpose": "Finds the annotated attributes of a class that have no docstring string literal right after them.",
+      "needs": [
+       {
+        "text": "The class definition belongs to the given module.",
+        "condition": "definition in module.positions"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Yields one field violation, spanning the assignment's lines, for each annotated assignment in the class body that is not immediately followed by a string literal.",
+        "condition": ""
+       },
+       {
+        "text": "Assignments without annotations and fields of nested classes are not reported.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "KeyError: when an undocumented field has no position in the module, raised during iteration"
+      ],
+      "effects": []
+     },
+     {
+      "function": "MissingDocstringChecker.definition_violation",
+      "purpose": "Builds the missing-docstring violation for a class or function, with a line range that includes its decorators.",
+      "needs": [
+       {
+        "text": "The definition belongs to the given module.",
+        "condition": "definition in module.positions"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The violation runs from the first decorator's line, or the definition's own line if undecorated, to the definition's last line, and names the given kind.",
+        "condition": "result == MissingDocstringChecker.violation(path, kind, module.positions[definition.decorators[0] if definition.decorators else definition].start.line, module.positions[definition].end.line)"
+       }
+      ],
+      "raises": [
+       "KeyError: when the definition has no position in the module"
+      ],
+      "effects": []
+     },
+     {
+      "function": "MissingDocstringChecker.violation",
+      "purpose": "Creates a rule violation saying that a given kind of code on a given line range of a file has no docstring.",
+      "needs": [
+       {
+        "text": "The line numbers count from 1 and the first is not after the last.",
+        "condition": "1 <= first_line <= last_line"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The violation carries the given path and line range, with the message '<kind> has no docstring; add one'.",
+        "condition": "result == CodeRuleViolation(path, first_line, last_line, f'{kind} has no docstring; add one')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 39.0
+}

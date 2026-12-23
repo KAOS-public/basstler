@@ -1,0 +1,584 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 37913,
+  "duration_api_ms": 37834,
+  "total_cost_usd": 0.08218109999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5006,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6187,
+   "output_tokens_details": {
+    "thinking_tokens": 3392
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5006,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6187,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5006,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5006
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"CodeFix.behaviour\",\"purpose\":\"Tells whether code changed by this automatic fix still behaves the same as the original, with an explanation why or how.\",\"needs\":[],\"outcomes\":[{\"text\":\"The declaration says whether behaviour is preserved or changed, and gives a non-empty explanation of the difference or of why there is none.\",\"condition\":\"isinstance(result.effect, BehaviourEffect) and bool(result.explanation.strip())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CodeFix.required_import\",\"purpose\":\"Gives the class that must be imported into a module for a fix's replacement code to work, if there is one.\",\"needs\":[],\"outcomes\":[{\"text\":\"A fix that does not override this needs no import, so the result is None.\",\"condition\":\"result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CodeFix.replacement\",\"purpose\":\"Builds the new syntax node that replaces a rule-breaking piece of code so that it no longer breaks the rule.\",\"needs\":[{\"text\":\"The specification is a place that breaks this fix's rule.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned node differs from the specification's node.\",\"condition\":\"not result.deep_equals(specification.node)\"},{\"text\":\"The returned node, put where the specification's node was, no longer breaks the rule.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"KeywordArgumentFix.keyword\",\"purpose\":\"Gives the name of the keyword argument that this fix adds to a call.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a valid Python identifier, usable as a keyword argument name.\",\"condition\":\"result.isidentifier()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"KeywordArgumentFix.value\",\"purpose\":\"Gives the expression that this fix passes as the value of its keyword argument.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the syntax expression passed to every call the fix changes.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"KeywordArgumentFix.replacement\",\"purpose\":\"Rewrites a function call so it passes a particular keyword argument, either added to the call or put in place of an existing argument it supersedes.\",\"needs\":[{\"text\":\"A superseded argument, if given, is one of the call's arguments.\",\"condition\":\"specification.superseded_argument is None or specification.superseded_argument in specification.node.args\"}],\"outcomes\":[{\"text\":\"The new call passes the fix's value under the fix's keyword.\",\"condition\":\"any(a.keyword is not None and a.keyword.value == self.keyword and a.value.deep_equals(self.value) for a in result.args)\"},{\"text\":\"The call gains one argument when nothing is superseded, and keeps the same number when an argument is replaced.\",\"condition\":\"len(result.args) == len(specification.node.args) + (1 if specification.superseded_argument is None else 0)\"},{\"text\":\"The new call calls the same function as the original.\",\"condition\":\"result.func.deep_equals(specification.node.func)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FixableChecker.fix\",\"purpose\":\"Gives the automatic fix that removes each rule violation this checker reports.\",\"needs\":[],\"outcomes\":[{\"text\":\"The fix's replacement removes each place this checker reports.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FixableChecker.violation_description\",\"purpose\":\"Gives the short wording of what is wrong at each place this checker reports, used in its violation messages.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a non-empty sentence fragment without closing punctuation, so that more text can follow it after a semicolon.\",\"condition\":\"bool(result.strip()) and not result.rstrip().endswith(('.', ';'))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FixableChecker.specifications_of_module\",\"purpose\":\"Finds every place in a parsed module that breaks this checker's rule, with what is needed to fix each one.\",\"needs\":[],\"outcomes\":[{\"text\":\"The iterator yields one specification for every place in the module that breaks the rule.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FixableChecker.checks\",\"purpose\":\"Tells whether this checker reports violations in a given Python source file.\",\"needs\":[],\"outcomes\":[{\"text\":\"A checker that does not override this checks every file, so the result is True.\",\"condition\":\"result is True\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FixableChecker.violations\",\"purpose\":\"Lists the rule violations in a Python source file, with line numbers and a note on the command that fixes them.\",\"needs\":[{\"text\":\"If the checker checks this path, it is an existing file.\",\"condition\":\"not self.checks(path) or path.is_file()\"}],\"outcomes\":[{\"text\":\"Nothing is yielded for a file the checker does not check.\",\"condition\":\"\"},{\"text\":\"Otherwise one violation is yielded per specification found, with the path, its start and end lines, and the violation description followed by the fix command.\",\"condition\":\"\"}],\"raises\":[\"FileNotFoundError: while iterating, when a checked file does not exist\",\"libcst.ParserSyntaxError: while iterating, when a checked file is not valid Python\"],\"effects\":[\"reads files\"]},{\"function\":\"FixablePlace.action\",\"purpose\":\"Gives the edit action that applies the fix at this one rule-breaking place in a module.\",\"needs\":[{\"text\":\"The specification has a syntax node to replace.\",\"condition\":\"hasattr(self.specification, 'node')\"}],\"outcomes\":[{\"text\":\"The result replaces the specification's node, at its location, with the node the fix builds for it.\",\"condition\":\"isinstance(result, NodeReplacement)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SourceFixer.fix_module\",\"purpose\":\"Automatically fixes all rule violations in a Python source file in memory, returning the fixed module together with an action that undoes the changes.\",\"needs\":[{\"text\":\"The source file exists.\",\"condition\":\"source_file.path.is_file()\"}],\"outcomes\":[{\"text\":\"None of the checkers finds any remaining place in the fixed module.\",\"condition\":\"not self.places(result.result, source_file.path)\"},{\"text\":\"Applying the returned inverse to the fixed module restores the original code exactly.\",\"condition\":\"result.inverse.apply(result.result).result.code == source_file.parse().code\"},{\"text\":\"A module with nothing to fix comes back with its code unchanged, and the file itself is not written.\",\"condition\":\"bool(self.places(source_file.parse(), source_file.path)) or result.result.code == source_file.parse().code\"}],\"raises\":[\"FixDoesNotConvergeError: when a round of fixes leaves at least as many violations as before it\",\"libcst.ParserSyntaxError: when the file is not valid Python\"],\"effects\":[\"reads files\"]},{\"function\":\"SourceFixer.places\",\"purpose\":\"Collects every fixable rule violation that any of the checkers finds in a parsed module, each paired with its fix.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one entry for each specification found by each checker that checks the path.\",\"condition\":\"len(result) == sum(len(list(checker.specifications_of_module(PositionedModule(module)))) for checker in self.checkers if checker.checks(path))\"},{\"text\":\"Each entry's fix belongs to a checker that checks the path.\",\"condition\":\"all(any(type(place.fix) is type(checker.fix) for checker in self.checkers if checker.checks(path)) for place in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SourceFixer.round_of_fixes\",\"purpose\":\"Plans one pass of fixes over possibly nested or overlapping violations, choosing non-overlapping ones and ordering them so they can be applied safely.\",\"needs\":[],\"outcomes\":[{\"text\":\"The plan has at least one action whenever there is at least one place.\",\"condition\":\"not places or result != ActionPlan(())\"},{\"text\":\"The plan holds the actions of places that do not overlap one another, preferring the outermost, ordered from the end of the module towards its start.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "CodeFix.behaviour",
+     "purpose": "Tells whether code changed by this automatic fix still behaves the same as the original, with an explanation why or how.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The declaration says whether behaviour is preserved or changed, and gives a non-empty explanation of the difference or of why there is none.",
+       "condition": "isinstance(result.effect, BehaviourEffect) and bool(result.explanation.strip())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CodeFix.required_import",
+     "purpose": "Gives the class that must be imported into a module for a fix's replacement code to work, if there is one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A fix that does not override this needs no import, so the result is None.",
+       "condition": "result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CodeFix.replacement",
+     "purpose": "Builds the new syntax node that replaces a rule-breaking piece of code so that it no longer breaks the rule.",
+     "needs": [
+      {
+       "text": "The specification is a place that breaks this fix's rule.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned node differs from the specification's node.",
+       "condition": "not result.deep_equals(specification.node)"
+      },
+      {
+       "text": "The returned node, put where the specification's node was, no longer breaks the rule.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "KeywordArgumentFix.keyword",
+     "purpose": "Gives the name of the keyword argument that this fix adds to a call.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a valid Python identifier, usable as a keyword argument name.",
+       "condition": "result.isidentifier()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "KeywordArgumentFix.value",
+     "purpose": "Gives the expression that this fix passes as the value of its keyword argument.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the syntax expression passed to every call the fix changes.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "KeywordArgumentFix.replacement",
+     "purpose": "Rewrites a function call so it passes a particular keyword argument, either added to the call or put in place of an existing argument it supersedes.",
+     "needs": [
+      {
+       "text": "A superseded argument, if given, is one of the call's arguments.",
+       "condition": "specification.superseded_argument is None or specification.superseded_argument in specification.node.args"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The new call passes the fix's value under the fix's keyword.",
+       "condition": "any(a.keyword is not None and a.keyword.value == self.keyword and a.value.deep_equals(self.value) for a in result.args)"
+      },
+      {
+       "text": "The call gains one argument when nothing is superseded, and keeps the same number when an argument is replaced.",
+       "condition": "len(result.args) == len(specification.node.args) + (1 if specification.superseded_argument is None else 0)"
+      },
+      {
+       "text": "The new call calls the same function as the original.",
+       "condition": "result.func.deep_equals(specification.node.func)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FixableChecker.fix",
+     "purpose": "Gives the automatic fix that removes each rule violation this checker reports.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The fix's replacement removes each place this checker reports.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FixableChecker.violation_description",
+     "purpose": "Gives the short wording of what is wrong at each place this checker reports, used in its violation messages.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a non-empty sentence fragment without closing punctuation, so that more text can follow it after a semicolon.",
+       "condition": "bool(result.strip()) and not result.rstrip().endswith(('.', ';'))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FixableChecker.specifications_of_module",
+     "purpose": "Finds every place in a parsed module that breaks this checker's rule, with what is needed to fix each one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The iterator yields one specification for every place in the module that breaks the rule.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FixableChecker.checks",
+     "purpose": "Tells whether this checker reports violations in a given Python source file.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A checker that does not override this checks every file, so the result is True.",
+       "condition": "result is True"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FixableChecker.violations",
+     "purpose": "Lists the rule violations in a Python source file, with line numbers and a note on the command that fixes them.",
+     "needs": [
+      {
+       "text": "If the checker checks this path, it is an existing file.",
+       "condition": "not self.checks(path) or path.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Nothing is yielded for a file the checker does not check.",
+       "condition": ""
+      },
+      {
+       "text": "Otherwise one violation is yielded per specification found, with the path, its start and end lines, and the violation description followed by the fix command.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: while iterating, when a checked file does not exist",
+      "libcst.ParserSyntaxError: while iterating, when a checked file is not valid Python"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "FixablePlace.action",
+     "purpose": "Gives the edit action that applies the fix at this one rule-breaking place in a module.",
+     "needs": [
+      {
+       "text": "The specification has a syntax node to replace.",
+       "condition": "hasattr(self.specification, 'node')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result replaces the specification's node, at its location, with the node the fix builds for it.",
+       "condition": "isinstance(result, NodeReplacement)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SourceFixer.fix_module",
+     "purpose": "Automatically fixes all rule violations in a Python source file in memory, returning the fixed module together with an action that undoes the changes.",
+     "needs": [
+      {
+       "text": "The source file exists.",
+       "condition": "source_file.path.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "None of the checkers finds any remaining place in the fixed module.",
+       "condition": "not self.places(result.result, source_file.path)"
+      },
+      {
+       "text": "Applying the returned inverse to the fixed module restores the original code exactly.",
+       "condition": "result.inverse.apply(result.result).result.code == source_file.parse().code"
+      },
+      {
+       "text": "A module with nothing to fix comes back with its code unchanged, and the file itself is not written.",
+       "condition": "bool(self.places(source_file.parse(), source_file.path)) or result.result.code == source_file.parse().code"
+      }
+     ],
+     "raises": [
+      "FixDoesNotConvergeError: when a round of fixes leaves at least as many violations as before it",
+      "libcst.ParserSyntaxError: when the file is not valid Python"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "SourceFixer.places",
+     "purpose": "Collects every fixable rule violation that any of the checkers finds in a parsed module, each paired with its fix.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one entry for each specification found by each checker that checks the path.",
+       "condition": "len(result) == sum(len(list(checker.specifications_of_module(PositionedModule(module)))) for checker in self.checkers if checker.checks(path))"
+      },
+      {
+       "text": "Each entry's fix belongs to a checker that checks the path.",
+       "condition": "all(any(type(place.fix) is type(checker.fix) for checker in self.checkers if checker.checks(path)) for place in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SourceFixer.round_of_fixes",
+     "purpose": "Plans one pass of fixes over possibly nested or overlapping violations, choosing non-overlapping ones and ordering them so they can be applied safely.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The plan has at least one action whenever there is at least one place.",
+       "condition": "not places or result != ActionPlan(())"
+      },
+      {
+       "text": "The plan holds the actions of places that do not overlap one another, preferring the outermost, ordered from the end of the module towards its start.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "CodeFix.behaviour",
+      "purpose": "Tells whether code changed by this automatic fix still behaves the same as the original, with an explanation why or how.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The declaration says whether behaviour is preserved or changed, and gives a non-empty explanation of the difference or of why there is none.",
+        "condition": "isinstance(result.effect, BehaviourEffect) and bool(result.explanation.strip())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CodeFix.required_import",
+      "purpose": "Gives the class that must be imported into a module for a fix's replacement code to work, if there is one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A fix that does not override this needs no import, so the result is None.",
+        "condition": "result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CodeFix.replacement",
+      "purpose": "Builds the new syntax node that replaces a rule-breaking piece of code so that it no longer breaks the rule.",
+      "needs": [
+       {
+        "text": "The specification is a place that breaks this fix's rule.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned node differs from the specification's node.",
+        "condition": "not result.deep_equals(specification.node)"
+       },
+       {
+        "text": "The returned node, put where the specification's node was, no longer breaks the rule.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "KeywordArgumentFix.keyword",
+      "purpose": "Gives the name of the keyword argument that this fix adds to a call.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a valid Python identifier, usable as a keyword argument name.",
+        "condition": "result.isidentifier()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "KeywordArgumentFix.value",
+      "purpose": "Gives the expression that this fix passes as the value of its keyword argument.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the syntax expression passed to every call the fix changes.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "KeywordArgumentFix.replacement",
+      "purpose": "Rewrites a function call so it passes a particular keyword argument, either added to the call or put in place of an existing argument it supersedes.",
+      "needs": [
+       {
+        "text": "A superseded argument, if given, is one of the call's arguments.",
+        "condition": "specification.superseded_argument is None or specification.superseded_argument in specification.node.args"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The new call passes the fix's value under the fix's keyword.",
+        "condition": "any(a.keyword is not None and a.keyword.value == self.keyword and a.value.deep_equals(self.value) for a in result.args)"
+       },
+       {
+        "text": "The call gains one argument when nothing is superseded, and keeps the same number when an argument is replaced.",
+        "condition": "len(result.args) == len(specification.node.args) + (1 if specification.superseded_argument is None else 0)"
+       },
+       {
+        "text": "The new call calls the same function as the original.",
+        "condition": "result.func.deep_equals(specification.node.func)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FixableChecker.fix",
+      "purpose": "Gives the automatic fix that removes each rule violation this checker reports.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The fix's replacement removes each place this checker reports.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FixableChecker.violation_description",
+      "purpose": "Gives the short wording of what is wrong at each place this checker reports, used in its violation messages.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a non-empty sentence fragment without closing punctuation, so that more text can follow it after a semicolon.",
+        "condition": "bool(result.strip()) and not result.rstrip().endswith(('.', ';'))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FixableChecker.specifications_of_module",
+      "purpose": "Finds every place in a parsed module that breaks this checker's rule, with what is needed to fix each one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The iterator yields one specification for every place in the module that breaks the rule.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FixableChecker.checks",
+      "purpose": "Tells whether this checker reports violations in a given Python source file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A checker that does not override this checks every file, so the result is True.",
+        "condition": "result is True"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FixableChecker.violations",
+      "purpose": "Lists the rule violations in a Python source file, with line numbers and a note on the command that fixes them.",
+      "needs": [
+       {
+        "text": "If the checker checks this path, it is an existing file.",
+        "condition": "not self.checks(path) or path.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Nothing is yielded for a file the checker does not check.",
+        "condition": ""
+       },
+       {
+        "text": "Otherwise one violation is yielded per specification found, with the path, its start and end lines, and the violation description followed by the fix command.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: while iterating, when a checked file does not exist",
+       "libcst.ParserSyntaxError: while iterating, when a checked file is not valid Python"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "FixablePlace.action",
+      "purpose": "Gives the edit action that applies the fix at this one rule-breaking place in a module.",
+      "needs": [
+       {
+        "text": "The specification has a syntax node to replace.",
+        "condition": "hasattr(self.specification, 'node')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result replaces the specification's node, at its location, with the node the fix builds for it.",
+        "condition": "isinstance(result, NodeReplacement)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SourceFixer.fix_module",
+      "purpose": "Automatically fixes all rule violations in a Python source file in memory, returning the fixed module together with an action that undoes the changes.",
+      "needs": [
+       {
+        "text": "The source file exists.",
+        "condition": "source_file.path.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "None of the checkers finds any remaining place in the fixed module.",
+        "condition": "not self.places(result.result, source_file.path)"
+       },
+       {
+        "text": "Applying the returned inverse to the fixed module restores the original code exactly.",
+        "condition": "result.inverse.apply(result.result).result.code == source_file.parse().code"
+       },
+       {
+        "text": "A module with nothing to fix comes back with its code unchanged, and the file itself is not written.",
+        "condition": "bool(self.places(source_file.parse(), source_file.path)) or result.result.code == source_file.parse().code"
+       }
+      ],
+      "raises": [
+       "FixDoesNotConvergeError: when a round of fixes leaves at least as many violations as before it",
+       "libcst.ParserSyntaxError: when the file is not valid Python"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "SourceFixer.places",
+      "purpose": "Collects every fixable rule violation that any of the checkers finds in a parsed module, each paired with its fix.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one entry for each specification found by each checker that checks the path.",
+        "condition": "len(result) == sum(len(list(checker.specifications_of_module(PositionedModule(module)))) for checker in self.checkers if checker.checks(path))"
+       },
+       {
+        "text": "Each entry's fix belongs to a checker that checks the path.",
+        "condition": "all(any(type(place.fix) is type(checker.fix) for checker in self.checkers if checker.checks(path)) for place in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SourceFixer.round_of_fixes",
+      "purpose": "Plans one pass of fixes over possibly nested or overlapping violations, choosing non-overlapping ones and ordering them so they can be applied safely.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The plan has at least one action whenever there is at least one place.",
+        "condition": "not places or result != ActionPlan(())"
+       },
+       {
+        "text": "The plan holds the actions of places that do not overlap one another, preferring the outermost, ordered from the end of the module towards its start.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 38.4
+}

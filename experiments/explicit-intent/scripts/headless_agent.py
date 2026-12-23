@@ -13,15 +13,15 @@ KEPT = (
 """What is kept of the result: everything measured, nothing naming the account, session or model."""
 
 
-def run(prompt, folder, model, tools="Read,Grep,Glob", schema=None, extra=(), timeout=900):
+def run(prompt, folder, model, tools="Read,Grep,Glob", schema=None, extra=(), timeout=900, allowed=None):
     """Run the agent in a folder and return what the command printed, as parsed JSON."""
     command = [
-        "claude", "-p", "--safe-mode", "--strict-mcp-config", "--no-session-persistence",
+        "claude", "-p", *(() if "--restricted" in extra else ("--safe-mode",)), "--strict-mcp-config", "--no-session-persistence",
         "--model", model, "--effort", "medium", "--tools", tools,
         "--output-format", "stream-json", "--verbose", *extra,
     ]
     if tools:
-        command += ["--allowedTools", tools]
+        command += ["--allowedTools", allowed or tools]
     if schema:
         command += ["--json-schema", json.dumps(schema)]
     environment = {k: v for k, v in os.environ.items() if not k.startswith("BASSTLER_")}

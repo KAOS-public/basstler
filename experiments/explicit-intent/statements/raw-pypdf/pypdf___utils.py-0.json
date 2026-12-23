@@ -1,0 +1,908 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 58125,
+  "duration_api_ms": 58071,
+  "total_cost_usd": 0.13419709999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 9930,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 9419,
+   "output_tokens_details": {
+    "thinking_tokens": 4827
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9930,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9419,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 9930,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9930
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"parse_iso8824_date\",\"purpose\":\"Turns a PDF date string such as D:YYYYMMDDHHmmSS+HH'mm' (ISO 8824) into a Python datetime.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns None exactly when the input is None or an empty string.\",\"condition\":\"(result is None) == (not text)\"},{\"text\":\"The year of the returned datetime is the first four digits of the date string, after any D: prefix.\",\"condition\":\"result is None or result.year == int(re.sub('^[Dd]:', '', text)[:4])\"},{\"text\":\"A date ending in Z, z or +0000 gives a timezone-aware datetime with zero offset from UTC.\",\"condition\":\"result is None or not text.endswith(('Z', 'z', '+0000')) or (result.utcoffset() is not None and result.utcoffset().total_seconds() == 0)\"}],\"raises\":[\"ValueError: when the non-empty text matches none of the supported PDF date layouts or holds an invalid date\"],\"effects\":[]},{\"function\":\"format_iso8824_date\",\"purpose\":\"Turns a datetime into a PDF date string (D:YYYYMMDDHHmmSS, plus a +HH'mm' offset if it has a timezone).\",\"needs\":[{\"text\":\"If the datetime has a tzinfo, that tzinfo gives a UTC offset.\",\"condition\":\"dt.tzinfo is None or dt.utcoffset() is not None\"}],\"outcomes\":[{\"text\":\"The string begins with D: followed by the date and time of dt down to seconds.\",\"condition\":\"result.startswith(dt.strftime('D:%Y%m%d%H%M%S'))\"},{\"text\":\"A naive datetime gets no timezone suffix.\",\"condition\":\"dt.tzinfo is not None or result == dt.strftime('D:%Y%m%d%H%M%S')\"},{\"text\":\"An aware datetime gets its UTC offset appended as sign, hours, apostrophe, minutes, apostrophe.\",\"condition\":\"dt.tzinfo is None or result[len(dt.strftime('D:%Y%m%d%H%M%S')):] == \\\"{}{:02d}'{:02d}'\\\".format('+' if int(dt.utcoffset().total_seconds()) >= 0 else '-', abs(int(dt.utcoffset().total_seconds())) // 3600, abs(int(dt.utcoffset().total_seconds())) % 3600 // 60)\"}],\"raises\":[\"AssertionError: when dt has a tzinfo whose utcoffset() returns None\"],\"effects\":[]},{\"function\":\"read_until_whitespace\",\"purpose\":\"Reads the next token from a stream, byte by byte, up to the first whitespace, the end of the stream or a maximum length.\",\"needs\":[{\"text\":\"maxchars, if given, is positive; zero or a negative value does not limit the length.\",\"condition\":\"maxchars is None or maxchars > 0\"}],\"outcomes\":[{\"text\":\"The returned bytes contain no whitespace.\",\"condition\":\"not any(bytes([c]).isspace() for c in result)\"},{\"text\":\"No more than maxchars bytes are returned when a limit is given.\",\"condition\":\"maxchars is None or len(result) <= maxchars\"},{\"text\":\"The stream is advanced past the returned bytes, and also past the whitespace byte if one ended the read.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"read_non_whitespace\",\"purpose\":\"Skips any whitespace in a stream and returns the first byte that is not whitespace.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns at most one byte, which is not a PDF whitespace character; it is empty if the stream ended.\",\"condition\":\"len(result) <= 1 and result not in WHITESPACES\"},{\"text\":\"The stream is left just after the returned byte, so that byte is consumed.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(result)\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"skip_over_whitespace\",\"purpose\":\"Advances a stream past whitespace and tells whether there was any to skip.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns True only if at least one whitespace byte was read before the current position.\",\"condition\":\"not result or not hasattr(stream, 'getvalue') or any(w in stream.getvalue()[:stream.tell()] for w in WHITESPACES)\"},{\"text\":\"The first non-whitespace byte after the whitespace is also consumed, so the stream ends up one byte beyond it.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"check_if_whitespace_only\",\"purpose\":\"Tests whether a byte string is blank, meaning it holds nothing but PDF whitespace characters.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when stripping PDF whitespace (NUL, tab, LF, FF, CR, space) leaves nothing, including for empty input.\",\"condition\":\"result == (not value.strip(WHITESPACES_AS_BYTES))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"skip_over_comment\",\"purpose\":\"Moves a stream past a PDF % comment line if one starts at the current position.\",\"needs\":[{\"text\":\"The stream supports seeking.\",\"condition\":\"stream.seekable()\"},{\"text\":\"The stream is not at its end; otherwise it may be moved back one byte.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"If the next byte is %, the stream is advanced through the first following CR or LF.\",\"condition\":\"\"},{\"text\":\"If the next byte is not % (and the stream is not at its end), the position is unchanged.\",\"condition\":\"\"}],\"raises\":[\"PdfStreamError: when the stream ends inside a comment before any CR or LF\"],\"effects\":[\"changes an argument\"]},{\"function\":\"read_until_regex\",\"purpose\":\"Reads bytes from a stream up to the first match of a regular expression, or to the end of the stream.\",\"needs\":[{\"text\":\"The stream supports seeking.\",\"condition\":\"stream.seekable()\"}],\"outcomes\":[{\"text\":\"The returned bytes stop before the delimiter, so the pattern is not found in them.\",\"condition\":\"regex.search(result) is None\"},{\"text\":\"The stream is left at the start of the match (or at the end), directly after the returned bytes.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(result)\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"read_block_backwards\",\"purpose\":\"Reads the block of a given size that ends at the current stream position, moving backwards through the stream.\",\"needs\":[{\"text\":\"At least to_read bytes lie before the current position.\",\"condition\":\"stream.tell() >= to_read\"}],\"outcomes\":[{\"text\":\"Returns exactly to_read bytes.\",\"condition\":\"len(result) == to_read\"},{\"text\":\"The stream is left at the start of the returned block.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[stream.tell():stream.tell() + to_read] == result\"}],\"raises\":[\"PdfStreamError: when fewer than to_read bytes precede the current position\"],\"effects\":[\"changes an argument\"]},{\"function\":\"read_previous_line\",\"purpose\":\"Reads a stream backwards to get the line that ends at the current position, for parsing a file from its end.\",\"needs\":[{\"text\":\"The stream is not at its beginning.\",\"condition\":\"stream.tell() > 0\"}],\"outcomes\":[{\"text\":\"The returned line contains no CR or LF.\",\"condition\":\"b'\\\\r' not in result and b'\\\\n' not in result\"},{\"text\":\"The stream is left at the beginning, or just after the last byte of earlier content, before the line break(s).\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.tell() == 0 or stream.getvalue()[stream.tell() - 1:stream.tell()] not in (b'\\\\r', b'\\\\n')\"},{\"text\":\"After the new position and any CR or LF bytes comes the returned line.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[stream.tell():].lstrip(b'\\\\r\\\\n').startswith(result)\"}],\"raises\":[\"PdfStreamError: when the stream is at position 0\"],\"effects\":[\"changes an argument\"]},{\"function\":\"matrix_multiply\",\"purpose\":\"Multiplies two transformation matrices (3x3) and returns the matrix product a times b.\",\"needs\":[{\"text\":\"Each row of a has as many entries as b has rows.\",\"condition\":\"all(len(row) == len(b) for row in a)\"}],\"outcomes\":[{\"text\":\"The result is a tuple of tuples with as many rows as a and as many columns as b.\",\"condition\":\"isinstance(result, tuple) and len(result) == len(a) and all(isinstance(row, tuple) and len(row) == len(b[0]) for row in result)\"},{\"text\":\"Each entry is the dot product, in floats, of a row of a with a column of b.\",\"condition\":\"all(result[i][j] == sum(float(a[i][k]) * float(b[k][j]) for k in range(len(b))) for i in range(len(a)) for j in range(len(b[0])))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"mark_location\",\"purpose\":\"Debugging aid that dumps the bytes around the current stream position to a text file, marking the spot with HERE.\",\"needs\":[{\"text\":\"The stream is seekable and binary.\",\"condition\":\"stream.seekable()\"},{\"text\":\"At least 5000 bytes lie before the current position; a real file cannot seek before its start.\",\"condition\":\"stream.tell() >= 5000\"}],\"outcomes\":[{\"text\":\"pypdf_pdfLocation.txt in the working directory holds up to 5000 bytes, then HERE, then up to 5000 more.\",\"condition\":\"b'HERE' in __import__('pathlib').Path('pypdf_pdfLocation.txt').read_bytes()\"},{\"text\":\"The stream returns to its original position when 5000 bytes are available on both sides of it.\",\"condition\":\"\"}],\"raises\":[\"OSError: when the stream cannot seek back 5000 bytes or the file cannot be written\"],\"effects\":[\"writes files\",\"changes an argument\"]},{\"function\":\"ord_\",\"purpose\":\"Gets the character code of a one-character string, passing integers and bytes through unchanged.\",\"needs\":[{\"text\":\"A string argument is exactly one character long.\",\"condition\":\"not isinstance(b, str) or len(b) == 1\"}],\"outcomes\":[{\"text\":\"A string gives its ord() value; anything else is returned as is.\",\"condition\":\"result == (ord(b) if isinstance(b, str) else b)\"}],\"raises\":[\"TypeError: when b is a string whose length is not 1\"],\"effects\":[]},{\"function\":\"deprecate\",\"purpose\":\"Issues a DeprecationWarning with a given message, attributed to a caller further up the stack.\",\"needs\":[],\"outcomes\":[{\"text\":\"A DeprecationWarning carrying msg is emitted, subject to the warning filters, with the given stacklevel.\",\"condition\":\"\"}],\"raises\":[\"DeprecationWarning: when the warning filters turn it into an error\"],\"effects\":[\"writes output\"]},{\"function\":\"deprecation\",\"purpose\":\"Raises pypdf's DeprecationError with a message, for features that have already been removed.\",\"needs\":[],\"outcomes\":[{\"text\":\"It never returns normally.\",\"condition\":\"False\"}],\"raises\":[\"DeprecationError: always, with msg\"],\"effects\":[]},{\"function\":\"deprecate_with_replacement\",\"purpose\":\"Warns that a feature will be removed in a given pypdf version and names what to use instead.\",\"needs\":[],\"outcomes\":[{\"text\":\"A DeprecationWarning is emitted naming old_name, the removal version removed_in and the replacement new_name.\",\"condition\":\"\"}],\"raises\":[\"DeprecationWarning: when the warning filters turn it into an error\"],\"effects\":[\"writes output\"]},{\"function\":\"deprecation_with_replacement\",\"purpose\":\"Raises an error saying a feature was removed in a given pypdf version and names its replacement.\",\"needs\":[],\"outcomes\":[{\"text\":\"It never returns normally.\",\"condition\":\"False\"}],\"raises\":[\"DeprecationError: always, naming old_name, removed_in and new_name\"],\"effects\":[]},{\"function\":\"deprecate_no_replacement\",\"purpose\":\"Warns that a feature will be removed in a given pypdf version and has no replacement.\",\"needs\":[],\"outcomes\":[{\"text\":\"A DeprecationWarning is emitted naming the feature and the removal version, without suggesting an alternative.\",\"condition\":\"\"}],\"raises\":[\"DeprecationWarning: when the warning filters turn it into an error\"],\"effects\":[\"writes output\"]},{\"function\":\"deprecation_no_replacement\",\"purpose\":\"Raises an error saying a feature was removed in a given pypdf version with no replacement.\",\"needs\":[],\"outcomes\":[{\"text\":\"It never returns normally.\",\"condition\":\"False\"}],\"raises\":[\"DeprecationError: always, naming the feature and removed_in\"],\"effects\":[]},{\"function\":\"logger_error\",\"purpose\":\"Logs an error message under a named logger, through a single hook that users can override.\",\"needs\":[],\"outcomes\":[{\"text\":\"msg is sent at ERROR level to the logger named src; no exception is raised for the error it reports.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "parse_iso8824_date",
+     "purpose": "Turns a PDF date string such as D:YYYYMMDDHHmmSS+HH'mm' (ISO 8824) into a Python datetime.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns None exactly when the input is None or an empty string.",
+       "condition": "(result is None) == (not text)"
+      },
+      {
+       "text": "The year of the returned datetime is the first four digits of the date string, after any D: prefix.",
+       "condition": "result is None or result.year == int(re.sub('^[Dd]:', '', text)[:4])"
+      },
+      {
+       "text": "A date ending in Z, z or +0000 gives a timezone-aware datetime with zero offset from UTC.",
+       "condition": "result is None or not text.endswith(('Z', 'z', '+0000')) or (result.utcoffset() is not None and result.utcoffset().total_seconds() == 0)"
+      }
+     ],
+     "raises": [
+      "ValueError: when the non-empty text matches none of the supported PDF date layouts or holds an invalid date"
+     ],
+     "effects": []
+    },
+    {
+     "function": "format_iso8824_date",
+     "purpose": "Turns a datetime into a PDF date string (D:YYYYMMDDHHmmSS, plus a +HH'mm' offset if it has a timezone).",
+     "needs": [
+      {
+       "text": "If the datetime has a tzinfo, that tzinfo gives a UTC offset.",
+       "condition": "dt.tzinfo is None or dt.utcoffset() is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The string begins with D: followed by the date and time of dt down to seconds.",
+       "condition": "result.startswith(dt.strftime('D:%Y%m%d%H%M%S'))"
+      },
+      {
+       "text": "A naive datetime gets no timezone suffix.",
+       "condition": "dt.tzinfo is not None or result == dt.strftime('D:%Y%m%d%H%M%S')"
+      },
+      {
+       "text": "An aware datetime gets its UTC offset appended as sign, hours, apostrophe, minutes, apostrophe.",
+       "condition": "dt.tzinfo is None or result[len(dt.strftime('D:%Y%m%d%H%M%S')):] == \"{}{:02d}'{:02d}'\".format('+' if int(dt.utcoffset().total_seconds()) >= 0 else '-', abs(int(dt.utcoffset().total_seconds())) // 3600, abs(int(dt.utcoffset().total_seconds())) % 3600 // 60)"
+      }
+     ],
+     "raises": [
+      "AssertionError: when dt has a tzinfo whose utcoffset() returns None"
+     ],
+     "effects": []
+    },
+    {
+     "function": "read_until_whitespace",
+     "purpose": "Reads the next token from a stream, byte by byte, up to the first whitespace, the end of the stream or a maximum length.",
+     "needs": [
+      {
+       "text": "maxchars, if given, is positive; zero or a negative value does not limit the length.",
+       "condition": "maxchars is None or maxchars > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned bytes contain no whitespace.",
+       "condition": "not any(bytes([c]).isspace() for c in result)"
+      },
+      {
+       "text": "No more than maxchars bytes are returned when a limit is given.",
+       "condition": "maxchars is None or len(result) <= maxchars"
+      },
+      {
+       "text": "The stream is advanced past the returned bytes, and also past the whitespace byte if one ended the read.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "read_non_whitespace",
+     "purpose": "Skips any whitespace in a stream and returns the first byte that is not whitespace.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns at most one byte, which is not a PDF whitespace character; it is empty if the stream ended.",
+       "condition": "len(result) <= 1 and result not in WHITESPACES"
+      },
+      {
+       "text": "The stream is left just after the returned byte, so that byte is consumed.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(result)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "skip_over_whitespace",
+     "purpose": "Advances a stream past whitespace and tells whether there was any to skip.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns True only if at least one whitespace byte was read before the current position.",
+       "condition": "not result or not hasattr(stream, 'getvalue') or any(w in stream.getvalue()[:stream.tell()] for w in WHITESPACES)"
+      },
+      {
+       "text": "The first non-whitespace byte after the whitespace is also consumed, so the stream ends up one byte beyond it.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "check_if_whitespace_only",
+     "purpose": "Tests whether a byte string is blank, meaning it holds nothing but PDF whitespace characters.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when stripping PDF whitespace (NUL, tab, LF, FF, CR, space) leaves nothing, including for empty input.",
+       "condition": "result == (not value.strip(WHITESPACES_AS_BYTES))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "skip_over_comment",
+     "purpose": "Moves a stream past a PDF % comment line if one starts at the current position.",
+     "needs": [
+      {
+       "text": "The stream supports seeking.",
+       "condition": "stream.seekable()"
+      },
+      {
+       "text": "The stream is not at its end; otherwise it may be moved back one byte.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "If the next byte is %, the stream is advanced through the first following CR or LF.",
+       "condition": ""
+      },
+      {
+       "text": "If the next byte is not % (and the stream is not at its end), the position is unchanged.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PdfStreamError: when the stream ends inside a comment before any CR or LF"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "read_until_regex",
+     "purpose": "Reads bytes from a stream up to the first match of a regular expression, or to the end of the stream.",
+     "needs": [
+      {
+       "text": "The stream supports seeking.",
+       "condition": "stream.seekable()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned bytes stop before the delimiter, so the pattern is not found in them.",
+       "condition": "regex.search(result) is None"
+      },
+      {
+       "text": "The stream is left at the start of the match (or at the end), directly after the returned bytes.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(result)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "read_block_backwards",
+     "purpose": "Reads the block of a given size that ends at the current stream position, moving backwards through the stream.",
+     "needs": [
+      {
+       "text": "At least to_read bytes lie before the current position.",
+       "condition": "stream.tell() >= to_read"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Returns exactly to_read bytes.",
+       "condition": "len(result) == to_read"
+      },
+      {
+       "text": "The stream is left at the start of the returned block.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[stream.tell():stream.tell() + to_read] == result"
+      }
+     ],
+     "raises": [
+      "PdfStreamError: when fewer than to_read bytes precede the current position"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "read_previous_line",
+     "purpose": "Reads a stream backwards to get the line that ends at the current position, for parsing a file from its end.",
+     "needs": [
+      {
+       "text": "The stream is not at its beginning.",
+       "condition": "stream.tell() > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned line contains no CR or LF.",
+       "condition": "b'\\r' not in result and b'\\n' not in result"
+      },
+      {
+       "text": "The stream is left at the beginning, or just after the last byte of earlier content, before the line break(s).",
+       "condition": "not hasattr(stream, 'getvalue') or stream.tell() == 0 or stream.getvalue()[stream.tell() - 1:stream.tell()] not in (b'\\r', b'\\n')"
+      },
+      {
+       "text": "After the new position and any CR or LF bytes comes the returned line.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[stream.tell():].lstrip(b'\\r\\n').startswith(result)"
+      }
+     ],
+     "raises": [
+      "PdfStreamError: when the stream is at position 0"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "matrix_multiply",
+     "purpose": "Multiplies two transformation matrices (3x3) and returns the matrix product a times b.",
+     "needs": [
+      {
+       "text": "Each row of a has as many entries as b has rows.",
+       "condition": "all(len(row) == len(b) for row in a)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a tuple of tuples with as many rows as a and as many columns as b.",
+       "condition": "isinstance(result, tuple) and len(result) == len(a) and all(isinstance(row, tuple) and len(row) == len(b[0]) for row in result)"
+      },
+      {
+       "text": "Each entry is the dot product, in floats, of a row of a with a column of b.",
+       "condition": "all(result[i][j] == sum(float(a[i][k]) * float(b[k][j]) for k in range(len(b))) for i in range(len(a)) for j in range(len(b[0])))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "mark_location",
+     "purpose": "Debugging aid that dumps the bytes around the current stream position to a text file, marking the spot with HERE.",
+     "needs": [
+      {
+       "text": "The stream is seekable and binary.",
+       "condition": "stream.seekable()"
+      },
+      {
+       "text": "At least 5000 bytes lie before the current position; a real file cannot seek before its start.",
+       "condition": "stream.tell() >= 5000"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "pypdf_pdfLocation.txt in the working directory holds up to 5000 bytes, then HERE, then up to 5000 more.",
+       "condition": "b'HERE' in __import__('pathlib').Path('pypdf_pdfLocation.txt').read_bytes()"
+      },
+      {
+       "text": "The stream returns to its original position when 5000 bytes are available on both sides of it.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "OSError: when the stream cannot seek back 5000 bytes or the file cannot be written"
+     ],
+     "effects": [
+      "writes files",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "ord_",
+     "purpose": "Gets the character code of a one-character string, passing integers and bytes through unchanged.",
+     "needs": [
+      {
+       "text": "A string argument is exactly one character long.",
+       "condition": "not isinstance(b, str) or len(b) == 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A string gives its ord() value; anything else is returned as is.",
+       "condition": "result == (ord(b) if isinstance(b, str) else b)"
+      }
+     ],
+     "raises": [
+      "TypeError: when b is a string whose length is not 1"
+     ],
+     "effects": []
+    },
+    {
+     "function": "deprecate",
+     "purpose": "Issues a DeprecationWarning with a given message, attributed to a caller further up the stack.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A DeprecationWarning carrying msg is emitted, subject to the warning filters, with the given stacklevel.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "DeprecationWarning: when the warning filters turn it into an error"
+     ],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "deprecation",
+     "purpose": "Raises pypdf's DeprecationError with a message, for features that have already been removed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It never returns normally.",
+       "condition": "False"
+      }
+     ],
+     "raises": [
+      "DeprecationError: always, with msg"
+     ],
+     "effects": []
+    },
+    {
+     "function": "deprecate_with_replacement",
+     "purpose": "Warns that a feature will be removed in a given pypdf version and names what to use instead.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A DeprecationWarning is emitted naming old_name, the removal version removed_in and the replacement new_name.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "DeprecationWarning: when the warning filters turn it into an error"
+     ],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "deprecation_with_replacement",
+     "purpose": "Raises an error saying a feature was removed in a given pypdf version and names its replacement.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It never returns normally.",
+       "condition": "False"
+      }
+     ],
+     "raises": [
+      "DeprecationError: always, naming old_name, removed_in and new_name"
+     ],
+     "effects": []
+    },
+    {
+     "function": "deprecate_no_replacement",
+     "purpose": "Warns that a feature will be removed in a given pypdf version and has no replacement.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A DeprecationWarning is emitted naming the feature and the removal version, without suggesting an alternative.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "DeprecationWarning: when the warning filters turn it into an error"
+     ],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "deprecation_no_replacement",
+     "purpose": "Raises an error saying a feature was removed in a given pypdf version with no replacement.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It never returns normally.",
+       "condition": "False"
+      }
+     ],
+     "raises": [
+      "DeprecationError: always, naming the feature and removed_in"
+     ],
+     "effects": []
+    },
+    {
+     "function": "logger_error",
+     "purpose": "Logs an error message under a named logger, through a single hook that users can override.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "msg is sent at ERROR level to the logger named src; no exception is raised for the error it reports.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "parse_iso8824_date",
+      "purpose": "Turns a PDF date string such as D:YYYYMMDDHHmmSS+HH'mm' (ISO 8824) into a Python datetime.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns None exactly when the input is None or an empty string.",
+        "condition": "(result is None) == (not text)"
+       },
+       {
+        "text": "The year of the returned datetime is the first four digits of the date string, after any D: prefix.",
+        "condition": "result is None or result.year == int(re.sub('^[Dd]:', '', text)[:4])"
+       },
+       {
+        "text": "A date ending in Z, z or +0000 gives a timezone-aware datetime with zero offset from UTC.",
+        "condition": "result is None or not text.endswith(('Z', 'z', '+0000')) or (result.utcoffset() is not None and result.utcoffset().total_seconds() == 0)"
+       }
+      ],
+      "raises": [
+       "ValueError: when the non-empty text matches none of the supported PDF date layouts or holds an invalid date"
+      ],
+      "effects": []
+     },
+     {
+      "function": "format_iso8824_date",
+      "purpose": "Turns a datetime into a PDF date string (D:YYYYMMDDHHmmSS, plus a +HH'mm' offset if it has a timezone).",
+      "needs": [
+       {
+        "text": "If the datetime has a tzinfo, that tzinfo gives a UTC offset.",
+        "condition": "dt.tzinfo is None or dt.utcoffset() is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The string begins with D: followed by the date and time of dt down to seconds.",
+        "condition": "result.startswith(dt.strftime('D:%Y%m%d%H%M%S'))"
+       },
+       {
+        "text": "A naive datetime gets no timezone suffix.",
+        "condition": "dt.tzinfo is not None or result == dt.strftime('D:%Y%m%d%H%M%S')"
+       },
+       {
+        "text": "An aware datetime gets its UTC offset appended as sign, hours, apostrophe, minutes, apostrophe.",
+        "condition": "dt.tzinfo is None or result[len(dt.strftime('D:%Y%m%d%H%M%S')):] == \"{}{:02d}'{:02d}'\".format('+' if int(dt.utcoffset().total_seconds()) >= 0 else '-', abs(int(dt.utcoffset().total_seconds())) // 3600, abs(int(dt.utcoffset().total_seconds())) % 3600 // 60)"
+       }
+      ],
+      "raises": [
+       "AssertionError: when dt has a tzinfo whose utcoffset() returns None"
+      ],
+      "effects": []
+     },
+     {
+      "function": "read_until_whitespace",
+      "purpose": "Reads the next token from a stream, byte by byte, up to the first whitespace, the end of the stream or a maximum length.",
+      "needs": [
+       {
+        "text": "maxchars, if given, is positive; zero or a negative value does not limit the length.",
+        "condition": "maxchars is None or maxchars > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned bytes contain no whitespace.",
+        "condition": "not any(bytes([c]).isspace() for c in result)"
+       },
+       {
+        "text": "No more than maxchars bytes are returned when a limit is given.",
+        "condition": "maxchars is None or len(result) <= maxchars"
+       },
+       {
+        "text": "The stream is advanced past the returned bytes, and also past the whitespace byte if one ended the read.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "read_non_whitespace",
+      "purpose": "Skips any whitespace in a stream and returns the first byte that is not whitespace.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns at most one byte, which is not a PDF whitespace character; it is empty if the stream ended.",
+        "condition": "len(result) <= 1 and result not in WHITESPACES"
+       },
+       {
+        "text": "The stream is left just after the returned byte, so that byte is consumed.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(result)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "skip_over_whitespace",
+      "purpose": "Advances a stream past whitespace and tells whether there was any to skip.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns True only if at least one whitespace byte was read before the current position.",
+        "condition": "not result or not hasattr(stream, 'getvalue') or any(w in stream.getvalue()[:stream.tell()] for w in WHITESPACES)"
+       },
+       {
+        "text": "The first non-whitespace byte after the whitespace is also consumed, so the stream ends up one byte beyond it.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "check_if_whitespace_only",
+      "purpose": "Tests whether a byte string is blank, meaning it holds nothing but PDF whitespace characters.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when stripping PDF whitespace (NUL, tab, LF, FF, CR, space) leaves nothing, including for empty input.",
+        "condition": "result == (not value.strip(WHITESPACES_AS_BYTES))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "skip_over_comment",
+      "purpose": "Moves a stream past a PDF % comment line if one starts at the current position.",
+      "needs": [
+       {
+        "text": "The stream supports seeking.",
+        "condition": "stream.seekable()"
+       },
+       {
+        "text": "The stream is not at its end; otherwise it may be moved back one byte.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "If the next byte is %, the stream is advanced through the first following CR or LF.",
+        "condition": ""
+       },
+       {
+        "text": "If the next byte is not % (and the stream is not at its end), the position is unchanged.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PdfStreamError: when the stream ends inside a comment before any CR or LF"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "read_until_regex",
+      "purpose": "Reads bytes from a stream up to the first match of a regular expression, or to the end of the stream.",
+      "needs": [
+       {
+        "text": "The stream supports seeking.",
+        "condition": "stream.seekable()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned bytes stop before the delimiter, so the pattern is not found in them.",
+        "condition": "regex.search(result) is None"
+       },
+       {
+        "text": "The stream is left at the start of the match (or at the end), directly after the returned bytes.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(result)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "read_block_backwards",
+      "purpose": "Reads the block of a given size that ends at the current stream position, moving backwards through the stream.",
+      "needs": [
+       {
+        "text": "At least to_read bytes lie before the current position.",
+        "condition": "stream.tell() >= to_read"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Returns exactly to_read bytes.",
+        "condition": "len(result) == to_read"
+       },
+       {
+        "text": "The stream is left at the start of the returned block.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[stream.tell():stream.tell() + to_read] == result"
+       }
+      ],
+      "raises": [
+       "PdfStreamError: when fewer than to_read bytes precede the current position"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "read_previous_line",
+      "purpose": "Reads a stream backwards to get the line that ends at the current position, for parsing a file from its end.",
+      "needs": [
+       {
+        "text": "The stream is not at its beginning.",
+        "condition": "stream.tell() > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned line contains no CR or LF.",
+        "condition": "b'\\r' not in result and b'\\n' not in result"
+       },
+       {
+        "text": "The stream is left at the beginning, or just after the last byte of earlier content, before the line break(s).",
+        "condition": "not hasattr(stream, 'getvalue') or stream.tell() == 0 or stream.getvalue()[stream.tell() - 1:stream.tell()] not in (b'\\r', b'\\n')"
+       },
+       {
+        "text": "After the new position and any CR or LF bytes comes the returned line.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[stream.tell():].lstrip(b'\\r\\n').startswith(result)"
+       }
+      ],
+      "raises": [
+       "PdfStreamError: when the stream is at position 0"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "matrix_multiply",
+      "purpose": "Multiplies two transformation matrices (3x3) and returns the matrix product a times b.",
+      "needs": [
+       {
+        "text": "Each row of a has as many entries as b has rows.",
+        "condition": "all(len(row) == len(b) for row in a)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a tuple of tuples with as many rows as a and as many columns as b.",
+        "condition": "isinstance(result, tuple) and len(result) == len(a) and all(isinstance(row, tuple) and len(row) == len(b[0]) for row in result)"
+       },
+       {
+        "text": "Each entry is the dot product, in floats, of a row of a with a column of b.",
+        "condition": "all(result[i][j] == sum(float(a[i][k]) * float(b[k][j]) for k in range(len(b))) for i in range(len(a)) for j in range(len(b[0])))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "mark_location",
+      "purpose": "Debugging aid that dumps the bytes around the current stream position to a text file, marking the spot with HERE.",
+      "needs": [
+       {
+        "text": "The stream is seekable and binary.",
+        "condition": "stream.seekable()"
+       },
+       {
+        "text": "At least 5000 bytes lie before the current position; a real file cannot seek before its start.",
+        "condition": "stream.tell() >= 5000"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "pypdf_pdfLocation.txt in the working directory holds up to 5000 bytes, then HERE, then up to 5000 more.",
+        "condition": "b'HERE' in __import__('pathlib').Path('pypdf_pdfLocation.txt').read_bytes()"
+       },
+       {
+        "text": "The stream returns to its original position when 5000 bytes are available on both sides of it.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "OSError: when the stream cannot seek back 5000 bytes or the file cannot be written"
+      ],
+      "effects": [
+       "writes files",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "ord_",
+      "purpose": "Gets the character code of a one-character string, passing integers and bytes through unchanged.",
+      "needs": [
+       {
+        "text": "A string argument is exactly one character long.",
+        "condition": "not isinstance(b, str) or len(b) == 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A string gives its ord() value; anything else is returned as is.",
+        "condition": "result == (ord(b) if isinstance(b, str) else b)"
+       }
+      ],
+      "raises": [
+       "TypeError: when b is a string whose length is not 1"
+      ],
+      "effects": []
+     },
+     {
+      "function": "deprecate",
+      "purpose": "Issues a DeprecationWarning with a given message, attributed to a caller further up the stack.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A DeprecationWarning carrying msg is emitted, subject to the warning filters, with the given stacklevel.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "DeprecationWarning: when the warning filters turn it into an error"
+      ],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "deprecation",
+      "purpose": "Raises pypdf's DeprecationError with a message, for features that have already been removed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It never returns normally.",
+        "condition": "False"
+       }
+      ],
+      "raises": [
+       "DeprecationError: always, with msg"
+      ],
+      "effects": []
+     },
+     {
+      "function": "deprecate_with_replacement",
+      "purpose": "Warns that a feature will be removed in a given pypdf version and names what to use instead.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A DeprecationWarning is emitted naming old_name, the removal version removed_in and the replacement new_name.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "DeprecationWarning: when the warning filters turn it into an error"
+      ],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "deprecation_with_replacement",
+      "purpose": "Raises an error saying a feature was removed in a given pypdf version and names its replacement.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It never returns normally.",
+        "condition": "False"
+       }
+      ],
+      "raises": [
+       "DeprecationError: always, naming old_name, removed_in and new_name"
+      ],
+      "effects": []
+     },
+     {
+      "function": "deprecate_no_replacement",
+      "purpose": "Warns that a feature will be removed in a given pypdf version and has no replacement.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A DeprecationWarning is emitted naming the feature and the removal version, without suggesting an alternative.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "DeprecationWarning: when the warning filters turn it into an error"
+      ],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "deprecation_no_replacement",
+      "purpose": "Raises an error saying a feature was removed in a given pypdf version with no replacement.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It never returns normally.",
+        "condition": "False"
+       }
+      ],
+      "raises": [
+       "DeprecationError: always, naming the feature and removed_in"
+      ],
+      "effects": []
+     },
+     {
+      "function": "logger_error",
+      "purpose": "Logs an error message under a named logger, through a single hook that users can override.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "msg is sent at ERROR level to the logger named src; no exception is raised for the error it reports.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 58.6
+}

@@ -1,0 +1,216 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 8326,
+  "duration_api_ms": 8273,
+  "total_cost_usd": 0.0357731,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5359,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1405,
+   "output_tokens_details": {
+    "thinking_tokens": 359
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5359,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1405,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5359,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5359
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"InconsistentPackageMap.error_message\",\"purpose\":\"Get a readable message naming which packages (distributions) break the dependency layering and how, such as a cycle, an upward dependency or a module claimed twice.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message is the involved distribution names, in their given order and separated by commas, followed by a space and the description of the inconsistency.\",\"condition\":\"result == ', '.join(self.distributions) + ' ' + self.inconsistency.value\"}],\"raises\":[],\"effects\":[]},{\"function\":\"InconsistentPackageMap.suggest_correction\",\"purpose\":\"Get advice on how to fix a package map whose distributions are not properly layered or contain a dependency cycle.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is always to correct the dependencies in the distributions' pyproject.toml files, whatever the inconsistency or the distributions involved.\",\"condition\":\"result == \\\"correct the dependencies in the distributions' pyproject.toml files\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UndeclaredDistribution.error_message\",\"purpose\":\"Get a readable message saying that a looked-up package (distribution) has no declaration in the package map.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message is the looked-up distribution name followed by a space and the wording for an undeclared distribution.\",\"condition\":\"result == self.distribution + ' ' + PackageMapInconsistency.UNDECLARED_DISTRIBUTION.value\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UndeclaredDistribution.suggest_correction\",\"purpose\":\"Get advice on how to fix a lookup of a package (distribution) that the package map does not declare.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is always to add the distribution's directory under packages or to look up a declared one, whichever name was looked up.\",\"condition\":\"result == 'add its directory under packages or look up a declared one'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DuplicateKeyError.error_message\",\"purpose\":\"Get a readable message saying which two fields of a model both read the same key of the object the model mirrors.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names both fields, each qualified by the model name and in their given order, and ends with the quoted representation of the shared key.\",\"condition\":\"result == f'{self.model}.{self.fields[0]} and {self.model}.{self.fields[1]} both read {self.key!r}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DuplicateKeyError.suggest_correction\",\"purpose\":\"Get advice on how to resolve two model fields reading the same key.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is always to give one of the fields, as its alias, the key it should read instead, whatever the model, key or fields.\",\"condition\":\"result == 'Give one of the fields the key it should read instead as its alias.'\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "InconsistentPackageMap.error_message",
+     "purpose": "Get a readable message naming which packages (distributions) break the dependency layering and how, such as a cycle, an upward dependency or a module claimed twice.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message is the involved distribution names, in their given order and separated by commas, followed by a space and the description of the inconsistency.",
+       "condition": "result == ', '.join(self.distributions) + ' ' + self.inconsistency.value"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "InconsistentPackageMap.suggest_correction",
+     "purpose": "Get advice on how to fix a package map whose distributions are not properly layered or contain a dependency cycle.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is always to correct the dependencies in the distributions' pyproject.toml files, whatever the inconsistency or the distributions involved.",
+       "condition": "result == \"correct the dependencies in the distributions' pyproject.toml files\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UndeclaredDistribution.error_message",
+     "purpose": "Get a readable message saying that a looked-up package (distribution) has no declaration in the package map.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message is the looked-up distribution name followed by a space and the wording for an undeclared distribution.",
+       "condition": "result == self.distribution + ' ' + PackageMapInconsistency.UNDECLARED_DISTRIBUTION.value"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UndeclaredDistribution.suggest_correction",
+     "purpose": "Get advice on how to fix a lookup of a package (distribution) that the package map does not declare.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is always to add the distribution's directory under packages or to look up a declared one, whichever name was looked up.",
+       "condition": "result == 'add its directory under packages or look up a declared one'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DuplicateKeyError.error_message",
+     "purpose": "Get a readable message saying which two fields of a model both read the same key of the object the model mirrors.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names both fields, each qualified by the model name and in their given order, and ends with the quoted representation of the shared key.",
+       "condition": "result == f'{self.model}.{self.fields[0]} and {self.model}.{self.fields[1]} both read {self.key!r}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DuplicateKeyError.suggest_correction",
+     "purpose": "Get advice on how to resolve two model fields reading the same key.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is always to give one of the fields, as its alias, the key it should read instead, whatever the model, key or fields.",
+       "condition": "result == 'Give one of the fields the key it should read instead as its alias.'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "InconsistentPackageMap.error_message",
+      "purpose": "Get a readable message naming which packages (distributions) break the dependency layering and how, such as a cycle, an upward dependency or a module claimed twice.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message is the involved distribution names, in their given order and separated by commas, followed by a space and the description of the inconsistency.",
+        "condition": "result == ', '.join(self.distributions) + ' ' + self.inconsistency.value"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "InconsistentPackageMap.suggest_correction",
+      "purpose": "Get advice on how to fix a package map whose distributions are not properly layered or contain a dependency cycle.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is always to correct the dependencies in the distributions' pyproject.toml files, whatever the inconsistency or the distributions involved.",
+        "condition": "result == \"correct the dependencies in the distributions' pyproject.toml files\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UndeclaredDistribution.error_message",
+      "purpose": "Get a readable message saying that a looked-up package (distribution) has no declaration in the package map.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message is the looked-up distribution name followed by a space and the wording for an undeclared distribution.",
+        "condition": "result == self.distribution + ' ' + PackageMapInconsistency.UNDECLARED_DISTRIBUTION.value"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UndeclaredDistribution.suggest_correction",
+      "purpose": "Get advice on how to fix a lookup of a package (distribution) that the package map does not declare.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is always to add the distribution's directory under packages or to look up a declared one, whichever name was looked up.",
+        "condition": "result == 'add its directory under packages or look up a declared one'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DuplicateKeyError.error_message",
+      "purpose": "Get a readable message saying which two fields of a model both read the same key of the object the model mirrors.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names both fields, each qualified by the model name and in their given order, and ends with the quoted representation of the shared key.",
+        "condition": "result == f'{self.model}.{self.fields[0]} and {self.model}.{self.fields[1]} both read {self.key!r}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DuplicateKeyError.suggest_correction",
+      "purpose": "Get advice on how to resolve two model fields reading the same key.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is always to give one of the fields, as its alias, the key it should read instead, whatever the model, key or fields.",
+        "condition": "result == 'Give one of the fields the key it should read instead as its alias.'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 8.8
+}

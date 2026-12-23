@@ -1,0 +1,208 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 16050,
+  "duration_api_ms": 15996,
+  "total_cost_usd": 0.0548091,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6868,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2705,
+   "output_tokens_details": {
+    "thinking_tokens": 1285
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6868,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2705,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 6868,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6868
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Font.from_font_resource\",\"purpose\":\"Load a PDF font dictionary into a Font object with its name, type, encoding, character map, glyph widths, space width and font descriptor metrics, for text extraction or text layout.\",\"needs\":[{\"text\":\"A font that is not Type1, MMType1, TrueType or Type3 is treated as a composite (CID) font and must have a /DescendantFonts entry.\",\"condition\":\"pdf_font_dict.get('/Subtype') in ('/Type1', '/MMType1', '/TrueType', '/Type3') or '/DescendantFonts' in pdf_font_dict\"}],\"outcomes\":[{\"text\":\"The name and sub_type are the dictionary's /BaseFont and /Subtype without the leading slash, or 'Unknown' when absent.\",\"condition\":\"result.name == pdf_font_dict.get('/BaseFont', 'Unknown').removeprefix('/') and result.sub_type == pdf_font_dict.get('/Subtype', 'Unknown').removeprefix('/')\"},{\"text\":\"The widths always include a 'default' entry, and space_width is the non-zero width of ' ' if known; otherwise it is the default width for a fixed-pitch font and half the default width (rounded down) for other fonts.\",\"condition\":\"'default' in result.character_widths and result.space_width == (result.character_widths.get(' ', 0) or (result.character_widths['default'] if (result.font_descriptor.flags & FontFlags.FIXED_PITCH) == FontFlags.FIXED_PITCH else result.character_widths['default'] // 2))\"},{\"text\":\"The font is marked not interpretable exactly when it is a Type3 font without /ToUnicode that has a /CharProcs glyph name outside the Adobe glyph list.\",\"condition\":\"result.interpretable == (not (pdf_font_dict.get('/Subtype') == '/Type3' and '/ToUnicode' not in pdf_font_dict and any(cname not in adobe_glyphs for cname in (pdf_font_dict.get('/CharProcs') or []))))\"}],\"raises\":[\"KeyError: when a composite font has no /DescendantFonts\",\"AssertionError: when a /FontBBox that is used does not have exactly four numbers\",\"IndexError: when a CID font's /W array is truncated, for example ending in a lone start index\"],\"effects\":[\"changes an argument\",\"writes output\"]},{\"function\":\"Font.as_font_resource\",\"purpose\":\"Build a PDF font resource dictionary (Type1 with WinAnsiEncoding) that refers to this font by name, which currently works only for the 14 Adobe core fonts.\",\"needs\":[],\"outcomes\":[{\"text\":\"Both /BaseFont and /Name are this font's name with a leading slash.\",\"condition\":\"result['/BaseFont'] == f'/{self.name}' and result['/Name'] == f'/{self.name}'\"},{\"text\":\"The dictionary is always a /Font of subtype /Type1 with /WinAnsiEncoding, whatever this font's own sub_type and encoding are.\",\"condition\":\"result['/Type'] == '/Font' and result['/Subtype'] == '/Type1' and result['/Encoding'] == '/WinAnsiEncoding'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Font.text_width\",\"purpose\":\"Measure how wide a string is in this font, in the font's glyph width units (not scaled by font size).\",\"needs\":[{\"text\":\"For non-empty text, the font's character widths must contain a 'default' entry, even if every character has its own width.\",\"condition\":\"not text or 'default' in self.character_widths\"}],\"outcomes\":[{\"text\":\"The result is the sum of each character's width, using the 'default' width for characters not listed.\",\"condition\":\"result == sum((self.character_widths.get(char, self.character_widths['default']) for char in text), 0.0)\"},{\"text\":\"Empty text has width zero.\",\"condition\":\"bool(text) or result == 0.0\"}],\"raises\":[\"KeyError: when the text is non-empty and character_widths has no 'default' entry\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Font.from_font_resource",
+     "purpose": "Load a PDF font dictionary into a Font object with its name, type, encoding, character map, glyph widths, space width and font descriptor metrics, for text extraction or text layout.",
+     "needs": [
+      {
+       "text": "A font that is not Type1, MMType1, TrueType or Type3 is treated as a composite (CID) font and must have a /DescendantFonts entry.",
+       "condition": "pdf_font_dict.get('/Subtype') in ('/Type1', '/MMType1', '/TrueType', '/Type3') or '/DescendantFonts' in pdf_font_dict"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The name and sub_type are the dictionary's /BaseFont and /Subtype without the leading slash, or 'Unknown' when absent.",
+       "condition": "result.name == pdf_font_dict.get('/BaseFont', 'Unknown').removeprefix('/') and result.sub_type == pdf_font_dict.get('/Subtype', 'Unknown').removeprefix('/')"
+      },
+      {
+       "text": "The widths always include a 'default' entry, and space_width is the non-zero width of ' ' if known; otherwise it is the default width for a fixed-pitch font and half the default width (rounded down) for other fonts.",
+       "condition": "'default' in result.character_widths and result.space_width == (result.character_widths.get(' ', 0) or (result.character_widths['default'] if (result.font_descriptor.flags & FontFlags.FIXED_PITCH) == FontFlags.FIXED_PITCH else result.character_widths['default'] // 2))"
+      },
+      {
+       "text": "The font is marked not interpretable exactly when it is a Type3 font without /ToUnicode that has a /CharProcs glyph name outside the Adobe glyph list.",
+       "condition": "result.interpretable == (not (pdf_font_dict.get('/Subtype') == '/Type3' and '/ToUnicode' not in pdf_font_dict and any(cname not in adobe_glyphs for cname in (pdf_font_dict.get('/CharProcs') or []))))"
+      }
+     ],
+     "raises": [
+      "KeyError: when a composite font has no /DescendantFonts",
+      "AssertionError: when a /FontBBox that is used does not have exactly four numbers",
+      "IndexError: when a CID font's /W array is truncated, for example ending in a lone start index"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "Font.as_font_resource",
+     "purpose": "Build a PDF font resource dictionary (Type1 with WinAnsiEncoding) that refers to this font by name, which currently works only for the 14 Adobe core fonts.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Both /BaseFont and /Name are this font's name with a leading slash.",
+       "condition": "result['/BaseFont'] == f'/{self.name}' and result['/Name'] == f'/{self.name}'"
+      },
+      {
+       "text": "The dictionary is always a /Font of subtype /Type1 with /WinAnsiEncoding, whatever this font's own sub_type and encoding are.",
+       "condition": "result['/Type'] == '/Font' and result['/Subtype'] == '/Type1' and result['/Encoding'] == '/WinAnsiEncoding'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Font.text_width",
+     "purpose": "Measure how wide a string is in this font, in the font's glyph width units (not scaled by font size).",
+     "needs": [
+      {
+       "text": "For non-empty text, the font's character widths must contain a 'default' entry, even if every character has its own width.",
+       "condition": "not text or 'default' in self.character_widths"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the sum of each character's width, using the 'default' width for characters not listed.",
+       "condition": "result == sum((self.character_widths.get(char, self.character_widths['default']) for char in text), 0.0)"
+      },
+      {
+       "text": "Empty text has width zero.",
+       "condition": "bool(text) or result == 0.0"
+      }
+     ],
+     "raises": [
+      "KeyError: when the text is non-empty and character_widths has no 'default' entry"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Font.from_font_resource",
+      "purpose": "Load a PDF font dictionary into a Font object with its name, type, encoding, character map, glyph widths, space width and font descriptor metrics, for text extraction or text layout.",
+      "needs": [
+       {
+        "text": "A font that is not Type1, MMType1, TrueType or Type3 is treated as a composite (CID) font and must have a /DescendantFonts entry.",
+        "condition": "pdf_font_dict.get('/Subtype') in ('/Type1', '/MMType1', '/TrueType', '/Type3') or '/DescendantFonts' in pdf_font_dict"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The name and sub_type are the dictionary's /BaseFont and /Subtype without the leading slash, or 'Unknown' when absent.",
+        "condition": "result.name == pdf_font_dict.get('/BaseFont', 'Unknown').removeprefix('/') and result.sub_type == pdf_font_dict.get('/Subtype', 'Unknown').removeprefix('/')"
+       },
+       {
+        "text": "The widths always include a 'default' entry, and space_width is the non-zero width of ' ' if known; otherwise it is the default width for a fixed-pitch font and half the default width (rounded down) for other fonts.",
+        "condition": "'default' in result.character_widths and result.space_width == (result.character_widths.get(' ', 0) or (result.character_widths['default'] if (result.font_descriptor.flags & FontFlags.FIXED_PITCH) == FontFlags.FIXED_PITCH else result.character_widths['default'] // 2))"
+       },
+       {
+        "text": "The font is marked not interpretable exactly when it is a Type3 font without /ToUnicode that has a /CharProcs glyph name outside the Adobe glyph list.",
+        "condition": "result.interpretable == (not (pdf_font_dict.get('/Subtype') == '/Type3' and '/ToUnicode' not in pdf_font_dict and any(cname not in adobe_glyphs for cname in (pdf_font_dict.get('/CharProcs') or []))))"
+       }
+      ],
+      "raises": [
+       "KeyError: when a composite font has no /DescendantFonts",
+       "AssertionError: when a /FontBBox that is used does not have exactly four numbers",
+       "IndexError: when a CID font's /W array is truncated, for example ending in a lone start index"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "Font.as_font_resource",
+      "purpose": "Build a PDF font resource dictionary (Type1 with WinAnsiEncoding) that refers to this font by name, which currently works only for the 14 Adobe core fonts.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Both /BaseFont and /Name are this font's name with a leading slash.",
+        "condition": "result['/BaseFont'] == f'/{self.name}' and result['/Name'] == f'/{self.name}'"
+       },
+       {
+        "text": "The dictionary is always a /Font of subtype /Type1 with /WinAnsiEncoding, whatever this font's own sub_type and encoding are.",
+        "condition": "result['/Type'] == '/Font' and result['/Subtype'] == '/Type1' and result['/Encoding'] == '/WinAnsiEncoding'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Font.text_width",
+      "purpose": "Measure how wide a string is in this font, in the font's glyph width units (not scaled by font size).",
+      "needs": [
+       {
+        "text": "For non-empty text, the font's character widths must contain a 'default' entry, even if every character has its own width.",
+        "condition": "not text or 'default' in self.character_widths"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the sum of each character's width, using the 'default' width for characters not listed.",
+        "condition": "result == sum((self.character_widths.get(char, self.character_widths['default']) for char in text), 0.0)"
+       },
+       {
+        "text": "Empty text has width zero.",
+        "condition": "bool(text) or result == 0.0"
+       }
+      ],
+      "raises": [
+       "KeyError: when the text is non-empty and character_widths has no 'default' entry"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 16.6
+}

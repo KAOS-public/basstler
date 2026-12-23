@@ -1,0 +1,316 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15349,
+  "duration_api_ms": 15304,
+  "total_cost_usd": 0.042311100000000004,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3646,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2744,
+   "output_tokens_details": {
+    "thinking_tokens": 804
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3646,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2744,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3646,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3646
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Fit.xyz\",\"purpose\":\"Create a PDF destination view (/XYZ) that puts a given point at the window's upper-left corner with a given zoom factor, for bookmarks, links or open actions.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a Fit of type /XYZ.\",\"condition\":\"type(result) is Fit and result.fit_type == '/XYZ'\"},{\"text\":\"The arguments are stored in the order left, top, zoom. None or a PDF null stays null (keep the current value), and any other number is stored as that value, so a zoom of 0 is stored as 0 and not as null.\",\"condition\":\"len(result.fit_args) == 3 and all(is_null_or_none(r) if is_null_or_none(a) else r == float(a) for r, a in zip(result.fit_args, (left, top, zoom)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Fit.fit\",\"purpose\":\"Create a PDF destination view (/Fit) that zooms so the whole page fits in the window both horizontally and vertically.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a Fit of type /Fit with no coordinates or zoom arguments.\",\"condition\":\"type(result) is Fit and result.fit_type == '/Fit' and result.fit_args == []\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Fit.fit_horizontally\",\"purpose\":\"Create a PDF destination view (/FitH) that fits the page width to the window, with a given vertical coordinate at the top edge.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a Fit of type /FitH.\",\"condition\":\"type(result) is Fit and result.fit_type == '/FitH'\"},{\"text\":\"There is exactly one argument: null if top is None or a PDF null (keep the current position), otherwise the value of top.\",\"condition\":\"len(result.fit_args) == 1 and all(is_null_or_none(r) if is_null_or_none(a) else r == float(a) for r, a in zip(result.fit_args, (top,)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Fit.fit_vertically\",\"purpose\":\"Create a PDF destination view (/FitV) that fits the page height to the window, with a given horizontal coordinate at the left edge.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a Fit of type /FitV.\",\"condition\":\"type(result) is Fit and result.fit_type == '/FitV'\"},{\"text\":\"There is exactly one argument: null if left is None or a PDF null, otherwise the value of left.\",\"condition\":\"len(result.fit_args) == 1 and all(is_null_or_none(r) if is_null_or_none(a) else r == float(a) for r, a in zip(result.fit_args, (left,)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Fit.fit_rectangle\",\"purpose\":\"Create a PDF destination view (/FitR) that zooms to show a given rectangular region of the page entirely within the window.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a Fit of type /FitR.\",\"condition\":\"type(result) is Fit and result.fit_type == '/FitR'\"},{\"text\":\"The arguments are stored in the order left, bottom, right, top, without reordering or validating the rectangle. None or a PDF null stays null, and any other number is stored as that value.\",\"condition\":\"len(result.fit_args) == 4 and all(is_null_or_none(r) if is_null_or_none(a) else r == float(a) for r, a in zip(result.fit_args, (left, bottom, right, top)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Fit.fit_box\",\"purpose\":\"Create a PDF destination view (/FitB) that zooms so the page's bounding box (its content area) fits entirely in the window.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a Fit of type /FitB with no arguments.\",\"condition\":\"type(result) is Fit and result.fit_type == '/FitB' and result.fit_args == []\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Fit.fit_box_horizontally\",\"purpose\":\"Create a PDF destination view (/FitBH) that fits the width of the page's bounding box (content area) to the window, with a given vertical coordinate at the top edge.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a Fit of type /FitBH.\",\"condition\":\"type(result) is Fit and result.fit_type == '/FitBH'\"},{\"text\":\"There is exactly one argument: null if top is None or a PDF null, otherwise the value of top.\",\"condition\":\"len(result.fit_args) == 1 and all(is_null_or_none(r) if is_null_or_none(a) else r == float(a) for r, a in zip(result.fit_args, (top,)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Fit.fit_box_vertically\",\"purpose\":\"Create a PDF destination view (/FitBV) that fits the height of the page's bounding box (content area) to the window, with a given horizontal coordinate at the left edge.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a Fit of type /FitBV.\",\"condition\":\"type(result) is Fit and result.fit_type == '/FitBV'\"},{\"text\":\"There is exactly one argument: null if left is None or a PDF null, otherwise the value of left.\",\"condition\":\"len(result.fit_args) == 1 and all(is_null_or_none(r) if is_null_or_none(a) else r == float(a) for r, a in zip(result.fit_args, (left,)))\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Fit.xyz",
+     "purpose": "Create a PDF destination view (/XYZ) that puts a given point at the window's upper-left corner with a given zoom factor, for bookmarks, links or open actions.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a Fit of type /XYZ.",
+       "condition": "type(result) is Fit and result.fit_type == '/XYZ'"
+      },
+      {
+       "text": "The arguments are stored in the order left, top, zoom. None or a PDF null stays null (keep the current value), and any other number is stored as that value, so a zoom of 0 is stored as 0 and not as null.",
+       "condition": "len(result.fit_args) == 3 and all(is_null_or_none(r) if is_null_or_none(a) else r == float(a) for r, a in zip(result.fit_args, (left, top, zoom)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Fit.fit",
+     "purpose": "Create a PDF destination view (/Fit) that zooms so the whole page fits in the window both horizontally and vertically.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a Fit of type /Fit with no coordinates or zoom arguments.",
+       "condition": "type(result) is Fit and result.fit_type == '/Fit' and result.fit_args == []"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Fit.fit_horizontally",
+     "purpose": "Create a PDF destination view (/FitH) that fits the page width to the window, with a given vertical coordinate at the top edge.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a Fit of type /FitH.",
+       "condition": "type(result) is Fit and result.fit_type == '/FitH'"
+      },
+      {
+       "text": "There is exactly one argument: null if top is None or a PDF null (keep the current position), otherwise the value of top.",
+       "condition": "len(result.fit_args) == 1 and all(is_null_or_none(r) if is_null_or_none(a) else r == float(a) for r, a in zip(result.fit_args, (top,)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Fit.fit_vertically",
+     "purpose": "Create a PDF destination view (/FitV) that fits the page height to the window, with a given horizontal coordinate at the left edge.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a Fit of type /FitV.",
+       "condition": "type(result) is Fit and result.fit_type == '/FitV'"
+      },
+      {
+       "text": "There is exactly one argument: null if left is None or a PDF null, otherwise the value of left.",
+       "condition": "len(result.fit_args) == 1 and all(is_null_or_none(r) if is_null_or_none(a) else r == float(a) for r, a in zip(result.fit_args, (left,)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Fit.fit_rectangle",
+     "purpose": "Create a PDF destination view (/FitR) that zooms to show a given rectangular region of the page entirely within the window.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a Fit of type /FitR.",
+       "condition": "type(result) is Fit and result.fit_type == '/FitR'"
+      },
+      {
+       "text": "The arguments are stored in the order left, bottom, right, top, without reordering or validating the rectangle. None or a PDF null stays null, and any other number is stored as that value.",
+       "condition": "len(result.fit_args) == 4 and all(is_null_or_none(r) if is_null_or_none(a) else r == float(a) for r, a in zip(result.fit_args, (left, bottom, right, top)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Fit.fit_box",
+     "purpose": "Create a PDF destination view (/FitB) that zooms so the page's bounding box (its content area) fits entirely in the window.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a Fit of type /FitB with no arguments.",
+       "condition": "type(result) is Fit and result.fit_type == '/FitB' and result.fit_args == []"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Fit.fit_box_horizontally",
+     "purpose": "Create a PDF destination view (/FitBH) that fits the width of the page's bounding box (content area) to the window, with a given vertical coordinate at the top edge.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a Fit of type /FitBH.",
+       "condition": "type(result) is Fit and result.fit_type == '/FitBH'"
+      },
+      {
+       "text": "There is exactly one argument: null if top is None or a PDF null, otherwise the value of top.",
+       "condition": "len(result.fit_args) == 1 and all(is_null_or_none(r) if is_null_or_none(a) else r == float(a) for r, a in zip(result.fit_args, (top,)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Fit.fit_box_vertically",
+     "purpose": "Create a PDF destination view (/FitBV) that fits the height of the page's bounding box (content area) to the window, with a given horizontal coordinate at the left edge.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a Fit of type /FitBV.",
+       "condition": "type(result) is Fit and result.fit_type == '/FitBV'"
+      },
+      {
+       "text": "There is exactly one argument: null if left is None or a PDF null, otherwise the value of left.",
+       "condition": "len(result.fit_args) == 1 and all(is_null_or_none(r) if is_null_or_none(a) else r == float(a) for r, a in zip(result.fit_args, (left,)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Fit.xyz",
+      "purpose": "Create a PDF destination view (/XYZ) that puts a given point at the window's upper-left corner with a given zoom factor, for bookmarks, links or open actions.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a Fit of type /XYZ.",
+        "condition": "type(result) is Fit and result.fit_type == '/XYZ'"
+       },
+       {
+        "text": "The arguments are stored in the order left, top, zoom. None or a PDF null stays null (keep the current value), and any other number is stored as that value, so a zoom of 0 is stored as 0 and not as null.",
+        "condition": "len(result.fit_args) == 3 and all(is_null_or_none(r) if is_null_or_none(a) else r == float(a) for r, a in zip(result.fit_args, (left, top, zoom)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Fit.fit",
+      "purpose": "Create a PDF destination view (/Fit) that zooms so the whole page fits in the window both horizontally and vertically.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a Fit of type /Fit with no coordinates or zoom arguments.",
+        "condition": "type(result) is Fit and result.fit_type == '/Fit' and result.fit_args == []"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Fit.fit_horizontally",
+      "purpose": "Create a PDF destination view (/FitH) that fits the page width to the window, with a given vertical coordinate at the top edge.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a Fit of type /FitH.",
+        "condition": "type(result) is Fit and result.fit_type == '/FitH'"
+       },
+       {
+        "text": "There is exactly one argument: null if top is None or a PDF null (keep the current position), otherwise the value of top.",
+        "condition": "len(result.fit_args) == 1 and all(is_null_or_none(r) if is_null_or_none(a) else r == float(a) for r, a in zip(result.fit_args, (top,)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Fit.fit_vertically",
+      "purpose": "Create a PDF destination view (/FitV) that fits the page height to the window, with a given horizontal coordinate at the left edge.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a Fit of type /FitV.",
+        "condition": "type(result) is Fit and result.fit_type == '/FitV'"
+       },
+       {
+        "text": "There is exactly one argument: null if left is None or a PDF null, otherwise the value of left.",
+        "condition": "len(result.fit_args) == 1 and all(is_null_or_none(r) if is_null_or_none(a) else r == float(a) for r, a in zip(result.fit_args, (left,)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Fit.fit_rectangle",
+      "purpose": "Create a PDF destination view (/FitR) that zooms to show a given rectangular region of the page entirely within the window.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a Fit of type /FitR.",
+        "condition": "type(result) is Fit and result.fit_type == '/FitR'"
+       },
+       {
+        "text": "The arguments are stored in the order left, bottom, right, top, without reordering or validating the rectangle. None or a PDF null stays null, and any other number is stored as that value.",
+        "condition": "len(result.fit_args) == 4 and all(is_null_or_none(r) if is_null_or_none(a) else r == float(a) for r, a in zip(result.fit_args, (left, bottom, right, top)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Fit.fit_box",
+      "purpose": "Create a PDF destination view (/FitB) that zooms so the page's bounding box (its content area) fits entirely in the window.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a Fit of type /FitB with no arguments.",
+        "condition": "type(result) is Fit and result.fit_type == '/FitB' and result.fit_args == []"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Fit.fit_box_horizontally",
+      "purpose": "Create a PDF destination view (/FitBH) that fits the width of the page's bounding box (content area) to the window, with a given vertical coordinate at the top edge.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a Fit of type /FitBH.",
+        "condition": "type(result) is Fit and result.fit_type == '/FitBH'"
+       },
+       {
+        "text": "There is exactly one argument: null if top is None or a PDF null, otherwise the value of top.",
+        "condition": "len(result.fit_args) == 1 and all(is_null_or_none(r) if is_null_or_none(a) else r == float(a) for r, a in zip(result.fit_args, (top,)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Fit.fit_box_vertically",
+      "purpose": "Create a PDF destination view (/FitBV) that fits the height of the page's bounding box (content area) to the window, with a given horizontal coordinate at the left edge.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a Fit of type /FitBV.",
+        "condition": "type(result) is Fit and result.fit_type == '/FitBV'"
+       },
+       {
+        "text": "There is exactly one argument: null if left is None or a PDF null, otherwise the value of left.",
+        "condition": "len(result.fit_args) == 1 and all(is_null_or_none(r) if is_null_or_none(a) else r == float(a) for r, a in zip(result.fit_args, (left,)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 15.9
+}

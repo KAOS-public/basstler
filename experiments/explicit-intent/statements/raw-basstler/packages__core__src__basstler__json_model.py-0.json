@@ -1,0 +1,462 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 35878,
+  "duration_api_ms": 35836,
+  "total_cost_usd": 0.07501909999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4363,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5728,
+   "output_tokens_details": {
+    "thinking_tokens": 3014
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4363,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5728,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4363,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4363
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"JSONModel.from_json\",\"purpose\":\"Parses a JSON object (a dict read from outside the program) into an instance of the model class that mirrors it.\",\"needs\":[{\"text\":\"The data is the object this model mirrors, with the fields the model reads from it.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is an instance of the class it was called on.\",\"condition\":\"isinstance(result, cls)\"},{\"text\":\"The model is read from its own object's fields, and each nested object is handed to that object's own model.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"JSONSerializable.to_json\",\"purpose\":\"Converts a value into the single JSON object (dict) that is written out for it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a dict representing this value as one JSON object, keyed by strings.\",\"condition\":\"isinstance(result, dict) and all(isinstance(key, str) for key in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ValidatedJSONModel.from_json\",\"purpose\":\"Validates a dict of untrusted JSON data and builds the typed, frozen model instance it describes.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a validated instance of the class it was called on.\",\"condition\":\"isinstance(result, cls)\"},{\"text\":\"The given read is passed to validation as its context, so fields owned by what it reads take their owner from it; None means the object is read on its own.\",\"condition\":\"\"}],\"raises\":[\"pydantic.ValidationError: when the data does not have the model's shape\"],\"effects\":[]},{\"function\":\"ValidatedJSONModel.to_json\",\"purpose\":\"Serializes a validated model instance to a JSON-compatible dict, using field aliases as keys where they exist.\",\"needs\":[],\"outcomes\":[{\"text\":\"The keys are each written field's serialization alias, or its name if it has none, plus any computed fields; excluded fields are left out.\",\"condition\":\"set(result) == {info.serialization_alias or name for name, info in type(self).__pydantic_fields__.items() if not info.exclude} | {decorator.info.alias or name for name, decorator in type(self).__pydantic_decorators__.computed_fields.items()}\"},{\"text\":\"The values are dumped in JSON mode, so nested models and non-JSON types become JSON-compatible values.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ValidatedJSONModel.read_keys\",\"purpose\":\"Lists every JSON key a model reads from its input object, including keys of nested models and object readers at any depth.\",\"needs\":[{\"text\":\"No model nests itself, directly or through other models, because the nesting is followed recursively.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is a frozenset containing every key each of the model's own fields is read from, including each step of a nested alias path.\",\"condition\":\"isinstance(result, frozenset) and all(cls.field_keys(name, info) <= result for name, info in cls.__pydantic_fields__.items())\"},{\"text\":\"It also contains the field keys of every model held in a field's type.\",\"condition\":\"all(model.field_keys(name, info) <= result for outer in cls.__pydantic_fields__.values() for model in cls.nested_models(outer.annotation) for name, info in model.__pydantic_fields__.items())\"},{\"text\":\"It also contains every key read by any ObjectReader annotation on a field.\",\"condition\":\"\"}],\"raises\":[\"RecursionError: when a model's field types lead back to the model itself\"],\"effects\":[]},{\"function\":\"ValidatedJSONModel.field_keys\",\"purpose\":\"Gets all the string keys one field is read from, across its aliases and every step of nested key paths.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the set of all string steps in all of the field's key paths; integer list indexes are left out.\",\"condition\":\"result == {step for path in ValidatedJSONModel.key_paths(name, field_info) for step in path if isinstance(step, str)}\"},{\"text\":\"A field with no alias is read only from its own name.\",\"condition\":\"bool(field_info.validation_alias or field_info.alias) or result == {name}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ValidatedJSONModel.entry_keys\",\"purpose\":\"Gets the top-level keys of the model's own JSON object that a field can be read from, for example to detect two fields reading the same key.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the set of the first key of each of the field's key paths, without deeper steps.\",\"condition\":\"result == {path[0] for path in ValidatedJSONModel.key_paths(name, field_info)}\"},{\"text\":\"A field with no alias has its own name as its only entry key.\",\"condition\":\"bool(field_info.validation_alias or field_info.alias) or result == {name}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ValidatedJSONModel.key_paths\",\"purpose\":\"Resolves a pydantic field's name, alias, AliasPath or AliasChoices into the list of key paths the field can be read from.\",\"needs\":[],\"outcomes\":[{\"text\":\"A field with no validation alias or alias has exactly one path, made of its name.\",\"condition\":\"bool(field_info.validation_alias or field_info.alias) or result == [[name]]\"},{\"text\":\"A plain string alias, with the validation alias taking precedence over the alias, gives exactly one path made of that alias instead of the name.\",\"condition\":\"not isinstance(field_info.validation_alias or field_info.alias, str) or result == [[field_info.validation_alias or field_info.alias]]\"},{\"text\":\"Alias choices give one path per choice, in order, with an AliasPath expanded into its steps, outermost key first.\",\"condition\":\"not isinstance(field_info.validation_alias, AliasChoices) or result == [list(choice.path) if isinstance(choice, AliasPath) else [choice] for choice in field_info.validation_alias.choices]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ValidatedJSONModel.nested_models\",\"purpose\":\"Finds every ValidatedJSONModel class mentioned in a type annotation, such as inside a list, dict, tuple or union.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a list containing only ValidatedJSONModel classes.\",\"condition\":\"isinstance(result, list) and all(isinstance(model, type) and issubclass(model, ValidatedJSONModel) for model in result)\"},{\"text\":\"An annotation that is itself a model gives just that model, without looking into its fields.\",\"condition\":\"not (isinstance(annotation, type) and issubclass(annotation, ValidatedJSONModel)) or result == [annotation]\"},{\"text\":\"Otherwise the type arguments are searched recursively, so every model given directly as a type argument is included and a type with no arguments gives an empty list.\",\"condition\":\"(isinstance(annotation, type) and issubclass(annotation, ValidatedJSONModel)) or (all(argument in result for argument in get_args(annotation) if isinstance(argument, type) and issubclass(argument, ValidatedJSONModel)) and (bool(get_args(annotation)) or result == []))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ObjectReader.read_keys\",\"purpose\":\"Tells which keys a custom field annotation reads out of a JSON object, at any depth.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a frozenset of the string keys the reader reads out of the object.\",\"condition\":\"isinstance(result, frozenset) and all(isinstance(key, str) for key in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RawValueReader.read\",\"purpose\":\"Converts a raw value as it appears in the JSON data into the value that the field's type then validates, as a pre-validation hook.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the converted form of the given value, ready to be validated by the field's type.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "JSONModel.from_json",
+     "purpose": "Parses a JSON object (a dict read from outside the program) into an instance of the model class that mirrors it.",
+     "needs": [
+      {
+       "text": "The data is the object this model mirrors, with the fields the model reads from it.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is an instance of the class it was called on.",
+       "condition": "isinstance(result, cls)"
+      },
+      {
+       "text": "The model is read from its own object's fields, and each nested object is handed to that object's own model.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "JSONSerializable.to_json",
+     "purpose": "Converts a value into the single JSON object (dict) that is written out for it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a dict representing this value as one JSON object, keyed by strings.",
+       "condition": "isinstance(result, dict) and all(isinstance(key, str) for key in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ValidatedJSONModel.from_json",
+     "purpose": "Validates a dict of untrusted JSON data and builds the typed, frozen model instance it describes.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a validated instance of the class it was called on.",
+       "condition": "isinstance(result, cls)"
+      },
+      {
+       "text": "The given read is passed to validation as its context, so fields owned by what it reads take their owner from it; None means the object is read on its own.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "pydantic.ValidationError: when the data does not have the model's shape"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ValidatedJSONModel.to_json",
+     "purpose": "Serializes a validated model instance to a JSON-compatible dict, using field aliases as keys where they exist.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The keys are each written field's serialization alias, or its name if it has none, plus any computed fields; excluded fields are left out.",
+       "condition": "set(result) == {info.serialization_alias or name for name, info in type(self).__pydantic_fields__.items() if not info.exclude} | {decorator.info.alias or name for name, decorator in type(self).__pydantic_decorators__.computed_fields.items()}"
+      },
+      {
+       "text": "The values are dumped in JSON mode, so nested models and non-JSON types become JSON-compatible values.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ValidatedJSONModel.read_keys",
+     "purpose": "Lists every JSON key a model reads from its input object, including keys of nested models and object readers at any depth.",
+     "needs": [
+      {
+       "text": "No model nests itself, directly or through other models, because the nesting is followed recursively.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a frozenset containing every key each of the model's own fields is read from, including each step of a nested alias path.",
+       "condition": "isinstance(result, frozenset) and all(cls.field_keys(name, info) <= result for name, info in cls.__pydantic_fields__.items())"
+      },
+      {
+       "text": "It also contains the field keys of every model held in a field's type.",
+       "condition": "all(model.field_keys(name, info) <= result for outer in cls.__pydantic_fields__.values() for model in cls.nested_models(outer.annotation) for name, info in model.__pydantic_fields__.items())"
+      },
+      {
+       "text": "It also contains every key read by any ObjectReader annotation on a field.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "RecursionError: when a model's field types lead back to the model itself"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ValidatedJSONModel.field_keys",
+     "purpose": "Gets all the string keys one field is read from, across its aliases and every step of nested key paths.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the set of all string steps in all of the field's key paths; integer list indexes are left out.",
+       "condition": "result == {step for path in ValidatedJSONModel.key_paths(name, field_info) for step in path if isinstance(step, str)}"
+      },
+      {
+       "text": "A field with no alias is read only from its own name.",
+       "condition": "bool(field_info.validation_alias or field_info.alias) or result == {name}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ValidatedJSONModel.entry_keys",
+     "purpose": "Gets the top-level keys of the model's own JSON object that a field can be read from, for example to detect two fields reading the same key.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the set of the first key of each of the field's key paths, without deeper steps.",
+       "condition": "result == {path[0] for path in ValidatedJSONModel.key_paths(name, field_info)}"
+      },
+      {
+       "text": "A field with no alias has its own name as its only entry key.",
+       "condition": "bool(field_info.validation_alias or field_info.alias) or result == {name}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ValidatedJSONModel.key_paths",
+     "purpose": "Resolves a pydantic field's name, alias, AliasPath or AliasChoices into the list of key paths the field can be read from.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A field with no validation alias or alias has exactly one path, made of its name.",
+       "condition": "bool(field_info.validation_alias or field_info.alias) or result == [[name]]"
+      },
+      {
+       "text": "A plain string alias, with the validation alias taking precedence over the alias, gives exactly one path made of that alias instead of the name.",
+       "condition": "not isinstance(field_info.validation_alias or field_info.alias, str) or result == [[field_info.validation_alias or field_info.alias]]"
+      },
+      {
+       "text": "Alias choices give one path per choice, in order, with an AliasPath expanded into its steps, outermost key first.",
+       "condition": "not isinstance(field_info.validation_alias, AliasChoices) or result == [list(choice.path) if isinstance(choice, AliasPath) else [choice] for choice in field_info.validation_alias.choices]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ValidatedJSONModel.nested_models",
+     "purpose": "Finds every ValidatedJSONModel class mentioned in a type annotation, such as inside a list, dict, tuple or union.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a list containing only ValidatedJSONModel classes.",
+       "condition": "isinstance(result, list) and all(isinstance(model, type) and issubclass(model, ValidatedJSONModel) for model in result)"
+      },
+      {
+       "text": "An annotation that is itself a model gives just that model, without looking into its fields.",
+       "condition": "not (isinstance(annotation, type) and issubclass(annotation, ValidatedJSONModel)) or result == [annotation]"
+      },
+      {
+       "text": "Otherwise the type arguments are searched recursively, so every model given directly as a type argument is included and a type with no arguments gives an empty list.",
+       "condition": "(isinstance(annotation, type) and issubclass(annotation, ValidatedJSONModel)) or (all(argument in result for argument in get_args(annotation) if isinstance(argument, type) and issubclass(argument, ValidatedJSONModel)) and (bool(get_args(annotation)) or result == []))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ObjectReader.read_keys",
+     "purpose": "Tells which keys a custom field annotation reads out of a JSON object, at any depth.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a frozenset of the string keys the reader reads out of the object.",
+       "condition": "isinstance(result, frozenset) and all(isinstance(key, str) for key in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RawValueReader.read",
+     "purpose": "Converts a raw value as it appears in the JSON data into the value that the field's type then validates, as a pre-validation hook.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the converted form of the given value, ready to be validated by the field's type.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "JSONModel.from_json",
+      "purpose": "Parses a JSON object (a dict read from outside the program) into an instance of the model class that mirrors it.",
+      "needs": [
+       {
+        "text": "The data is the object this model mirrors, with the fields the model reads from it.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is an instance of the class it was called on.",
+        "condition": "isinstance(result, cls)"
+       },
+       {
+        "text": "The model is read from its own object's fields, and each nested object is handed to that object's own model.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "JSONSerializable.to_json",
+      "purpose": "Converts a value into the single JSON object (dict) that is written out for it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a dict representing this value as one JSON object, keyed by strings.",
+        "condition": "isinstance(result, dict) and all(isinstance(key, str) for key in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ValidatedJSONModel.from_json",
+      "purpose": "Validates a dict of untrusted JSON data and builds the typed, frozen model instance it describes.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a validated instance of the class it was called on.",
+        "condition": "isinstance(result, cls)"
+       },
+       {
+        "text": "The given read is passed to validation as its context, so fields owned by what it reads take their owner from it; None means the object is read on its own.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "pydantic.ValidationError: when the data does not have the model's shape"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ValidatedJSONModel.to_json",
+      "purpose": "Serializes a validated model instance to a JSON-compatible dict, using field aliases as keys where they exist.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The keys are each written field's serialization alias, or its name if it has none, plus any computed fields; excluded fields are left out.",
+        "condition": "set(result) == {info.serialization_alias or name for name, info in type(self).__pydantic_fields__.items() if not info.exclude} | {decorator.info.alias or name for name, decorator in type(self).__pydantic_decorators__.computed_fields.items()}"
+       },
+       {
+        "text": "The values are dumped in JSON mode, so nested models and non-JSON types become JSON-compatible values.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ValidatedJSONModel.read_keys",
+      "purpose": "Lists every JSON key a model reads from its input object, including keys of nested models and object readers at any depth.",
+      "needs": [
+       {
+        "text": "No model nests itself, directly or through other models, because the nesting is followed recursively.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a frozenset containing every key each of the model's own fields is read from, including each step of a nested alias path.",
+        "condition": "isinstance(result, frozenset) and all(cls.field_keys(name, info) <= result for name, info in cls.__pydantic_fields__.items())"
+       },
+       {
+        "text": "It also contains the field keys of every model held in a field's type.",
+        "condition": "all(model.field_keys(name, info) <= result for outer in cls.__pydantic_fields__.values() for model in cls.nested_models(outer.annotation) for name, info in model.__pydantic_fields__.items())"
+       },
+       {
+        "text": "It also contains every key read by any ObjectReader annotation on a field.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "RecursionError: when a model's field types lead back to the model itself"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ValidatedJSONModel.field_keys",
+      "purpose": "Gets all the string keys one field is read from, across its aliases and every step of nested key paths.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the set of all string steps in all of the field's key paths; integer list indexes are left out.",
+        "condition": "result == {step for path in ValidatedJSONModel.key_paths(name, field_info) for step in path if isinstance(step, str)}"
+       },
+       {
+        "text": "A field with no alias is read only from its own name.",
+        "condition": "bool(field_info.validation_alias or field_info.alias) or result == {name}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ValidatedJSONModel.entry_keys",
+      "purpose": "Gets the top-level keys of the model's own JSON object that a field can be read from, for example to detect two fields reading the same key.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the set of the first key of each of the field's key paths, without deeper steps.",
+        "condition": "result == {path[0] for path in ValidatedJSONModel.key_paths(name, field_info)}"
+       },
+       {
+        "text": "A field with no alias has its own name as its only entry key.",
+        "condition": "bool(field_info.validation_alias or field_info.alias) or result == {name}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ValidatedJSONModel.key_paths",
+      "purpose": "Resolves a pydantic field's name, alias, AliasPath or AliasChoices into the list of key paths the field can be read from.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A field with no validation alias or alias has exactly one path, made of its name.",
+        "condition": "bool(field_info.validation_alias or field_info.alias) or result == [[name]]"
+       },
+       {
+        "text": "A plain string alias, with the validation alias taking precedence over the alias, gives exactly one path made of that alias instead of the name.",
+        "condition": "not isinstance(field_info.validation_alias or field_info.alias, str) or result == [[field_info.validation_alias or field_info.alias]]"
+       },
+       {
+        "text": "Alias choices give one path per choice, in order, with an AliasPath expanded into its steps, outermost key first.",
+        "condition": "not isinstance(field_info.validation_alias, AliasChoices) or result == [list(choice.path) if isinstance(choice, AliasPath) else [choice] for choice in field_info.validation_alias.choices]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ValidatedJSONModel.nested_models",
+      "purpose": "Finds every ValidatedJSONModel class mentioned in a type annotation, such as inside a list, dict, tuple or union.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a list containing only ValidatedJSONModel classes.",
+        "condition": "isinstance(result, list) and all(isinstance(model, type) and issubclass(model, ValidatedJSONModel) for model in result)"
+       },
+       {
+        "text": "An annotation that is itself a model gives just that model, without looking into its fields.",
+        "condition": "not (isinstance(annotation, type) and issubclass(annotation, ValidatedJSONModel)) or result == [annotation]"
+       },
+       {
+        "text": "Otherwise the type arguments are searched recursively, so every model given directly as a type argument is included and a type with no arguments gives an empty list.",
+        "condition": "(isinstance(annotation, type) and issubclass(annotation, ValidatedJSONModel)) or (all(argument in result for argument in get_args(annotation) if isinstance(argument, type) and issubclass(argument, ValidatedJSONModel)) and (bool(get_args(annotation)) or result == []))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ObjectReader.read_keys",
+      "purpose": "Tells which keys a custom field annotation reads out of a JSON object, at any depth.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a frozenset of the string keys the reader reads out of the object.",
+        "condition": "isinstance(result, frozenset) and all(isinstance(key, str) for key in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RawValueReader.read",
+      "purpose": "Converts a raw value as it appears in the JSON data into the value that the field's type then validates, as a pre-validation hook.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the converted form of the given value, ready to be validated by the field's type.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 36.3
+}

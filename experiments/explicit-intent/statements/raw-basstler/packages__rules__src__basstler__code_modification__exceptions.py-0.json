@@ -1,0 +1,248 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 8283,
+  "duration_api_ms": 8239,
+  "total_cost_usd": 0.0257191,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2863,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1398,
+   "output_tokens_details": {
+    "thinking_tokens": 185
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2863,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1398,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2863,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2863
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ActionTargetMissingError.error_message\",\"purpose\":\"Get the message saying that no node of the expected type, at the expected line and column range, matches the node an action changes.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the expected node type and the start and end of the location, each as line:column.\",\"condition\":\"result.startswith(f\\\"no {self.node_type} from {self.location.start.line}:{self.location.start.column} to {self.location.end.line}:{self.location.end.column} \\\")\"},{\"text\":\"The message says that nothing there matches the node the action changes.\",\"condition\":\"result.endswith(' matches the node the action changes')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionTargetMissingError.suggest_correction\",\"purpose\":\"Get advice on how to fix a missing action target: apply the action to the right module.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to apply the action to the module it was made for, or to the module produced by the preceding action in its plan.\",\"condition\":\"result == 'Apply the action to the module it was made for, or to the module the action before it in its plan produced.'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FileActionTargetError.error_message\",\"purpose\":\"Get the message saying which file in a source tree is not in the state a file action expected (present, absent or holding certain content).\",\"needs\":[],\"outcomes\":[{\"text\":\"The message is the file's path with forward slashes, followed by 'is not' and the expectation's wording.\",\"condition\":\"result == f\\\"{self.path.as_posix()} is not {self.expectation.value}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FileActionTargetError.suggest_correction\",\"purpose\":\"Get advice on how to fix a file action that found its file in an unexpected state: apply it to the right source tree.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to apply the action to the tree it was made for, or to the tree produced by the preceding action in its plan.\",\"condition\":\"result == 'Apply the action to the tree it was made for, or to the tree the action before it in its plan produced.'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnrewritableImportError.error_message\",\"purpose\":\"Get the message pointing to the file and line of an import of a moved module that cannot be rewritten without changing the name it binds.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message starts with the importing file's forward-slash path and line number, then names the imported module.\",\"condition\":\"result.startswith(f\\\"{self.path.as_posix()}:{self.line} imports {self.module} by its dotted name\\\")\"},{\"text\":\"The message explains that the import binds a name a moved module no longer has.\",\"condition\":\"result.endswith(', which binds a name a moved module no longer has')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnrewritableImportError.suggest_correction\",\"purpose\":\"Get advice on how to rewrite a dotted-name import by hand so that the module can then be relocated.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice offers 'import <this module> as <name>' as one replacement form.\",\"condition\":\"f\\\"'import {self.module} as <name>'\\\" in result\"},{\"text\":\"The advice also offers the 'from <package> import <module>' form.\",\"condition\":\"\\\"'from <package> import <module>'\\\" in result\"},{\"text\":\"The advice says to make the change before relocating the module.\",\"condition\":\"result.endswith('before relocating it.')\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ActionTargetMissingError.error_message",
+     "purpose": "Get the message saying that no node of the expected type, at the expected line and column range, matches the node an action changes.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the expected node type and the start and end of the location, each as line:column.",
+       "condition": "result.startswith(f\"no {self.node_type} from {self.location.start.line}:{self.location.start.column} to {self.location.end.line}:{self.location.end.column} \")"
+      },
+      {
+       "text": "The message says that nothing there matches the node the action changes.",
+       "condition": "result.endswith(' matches the node the action changes')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionTargetMissingError.suggest_correction",
+     "purpose": "Get advice on how to fix a missing action target: apply the action to the right module.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to apply the action to the module it was made for, or to the module produced by the preceding action in its plan.",
+       "condition": "result == 'Apply the action to the module it was made for, or to the module the action before it in its plan produced.'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FileActionTargetError.error_message",
+     "purpose": "Get the message saying which file in a source tree is not in the state a file action expected (present, absent or holding certain content).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message is the file's path with forward slashes, followed by 'is not' and the expectation's wording.",
+       "condition": "result == f\"{self.path.as_posix()} is not {self.expectation.value}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FileActionTargetError.suggest_correction",
+     "purpose": "Get advice on how to fix a file action that found its file in an unexpected state: apply it to the right source tree.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to apply the action to the tree it was made for, or to the tree produced by the preceding action in its plan.",
+       "condition": "result == 'Apply the action to the tree it was made for, or to the tree the action before it in its plan produced.'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnrewritableImportError.error_message",
+     "purpose": "Get the message pointing to the file and line of an import of a moved module that cannot be rewritten without changing the name it binds.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message starts with the importing file's forward-slash path and line number, then names the imported module.",
+       "condition": "result.startswith(f\"{self.path.as_posix()}:{self.line} imports {self.module} by its dotted name\")"
+      },
+      {
+       "text": "The message explains that the import binds a name a moved module no longer has.",
+       "condition": "result.endswith(', which binds a name a moved module no longer has')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnrewritableImportError.suggest_correction",
+     "purpose": "Get advice on how to rewrite a dotted-name import by hand so that the module can then be relocated.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice offers 'import <this module> as <name>' as one replacement form.",
+       "condition": "f\"'import {self.module} as <name>'\" in result"
+      },
+      {
+       "text": "The advice also offers the 'from <package> import <module>' form.",
+       "condition": "\"'from <package> import <module>'\" in result"
+      },
+      {
+       "text": "The advice says to make the change before relocating the module.",
+       "condition": "result.endswith('before relocating it.')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ActionTargetMissingError.error_message",
+      "purpose": "Get the message saying that no node of the expected type, at the expected line and column range, matches the node an action changes.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the expected node type and the start and end of the location, each as line:column.",
+        "condition": "result.startswith(f\"no {self.node_type} from {self.location.start.line}:{self.location.start.column} to {self.location.end.line}:{self.location.end.column} \")"
+       },
+       {
+        "text": "The message says that nothing there matches the node the action changes.",
+        "condition": "result.endswith(' matches the node the action changes')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionTargetMissingError.suggest_correction",
+      "purpose": "Get advice on how to fix a missing action target: apply the action to the right module.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to apply the action to the module it was made for, or to the module produced by the preceding action in its plan.",
+        "condition": "result == 'Apply the action to the module it was made for, or to the module the action before it in its plan produced.'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FileActionTargetError.error_message",
+      "purpose": "Get the message saying which file in a source tree is not in the state a file action expected (present, absent or holding certain content).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message is the file's path with forward slashes, followed by 'is not' and the expectation's wording.",
+        "condition": "result == f\"{self.path.as_posix()} is not {self.expectation.value}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FileActionTargetError.suggest_correction",
+      "purpose": "Get advice on how to fix a file action that found its file in an unexpected state: apply it to the right source tree.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to apply the action to the tree it was made for, or to the tree produced by the preceding action in its plan.",
+        "condition": "result == 'Apply the action to the tree it was made for, or to the tree the action before it in its plan produced.'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnrewritableImportError.error_message",
+      "purpose": "Get the message pointing to the file and line of an import of a moved module that cannot be rewritten without changing the name it binds.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message starts with the importing file's forward-slash path and line number, then names the imported module.",
+        "condition": "result.startswith(f\"{self.path.as_posix()}:{self.line} imports {self.module} by its dotted name\")"
+       },
+       {
+        "text": "The message explains that the import binds a name a moved module no longer has.",
+        "condition": "result.endswith(', which binds a name a moved module no longer has')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnrewritableImportError.suggest_correction",
+      "purpose": "Get advice on how to rewrite a dotted-name import by hand so that the module can then be relocated.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice offers 'import <this module> as <name>' as one replacement form.",
+        "condition": "f\"'import {self.module} as <name>'\" in result"
+       },
+       {
+        "text": "The advice also offers the 'from <package> import <module>' form.",
+        "condition": "\"'from <package> import <module>'\" in result"
+       },
+       {
+        "text": "The advice says to make the change before relocating the module.",
+        "condition": "result.endswith('before relocating it.')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 8.8
+}

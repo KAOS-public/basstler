@@ -1,5 +1,9 @@
 """Evaluate the conditions of statements on every real call made while a program runs.
 
+Outcomes are judged only for calls that met every need: a statement promises nothing for the
+others. A need that a project's own test breaks while the function returns normally counts
+against the need; one that a generated input breaks does not.
+
 Python's own monitoring reports each call and return of a stated function, so no function is
 wrapped or changed. Loaded as a pytest plugin (``-p statement_checker``) it reads
 ``STATEMENTS`` (a statements file), ``STATED_ROOT`` (the snapshot's folder) and writes the
@@ -38,7 +42,8 @@ def matches(hint, value):
 
 
 class Checker:
-    def __init__(self, statements, root):
+    def __init__(self, statements, root, inputs_are_generated=False):
+        self.inputs_are_generated = inputs_are_generated
         self.root = root.rstrip("/") + "/"
         self.stated = {(s["file"], s["name"]): s for s in statements}
         self.state = threading.local()
@@ -66,7 +71,8 @@ class Checker:
         if not name.startswith(self.root):
             return None
         key = (name[len(self.root):], code.co_qualname.replace(".<locals>", ""))
-        return key if key in self.stated else None
+        is_stated = key in self.stated and self.stated[key]["line"] == code.co_firstlineno
+        return key if is_stated else None
 
     def start(self, code, offset):
         key = self.key_of(code)
@@ -110,8 +116,13 @@ class Checker:
         if running is None:
             return
         key, given, needs = running
+        needs_met = all(truth is not False for _, (truth, _) in needs)
         for index, (truth, error) in needs:
-            self.record(key, "needs", index, truth, error, given, None)
+            if truth is not False or not self.inputs_are_generated:
+                self.record(key, "needs", index, truth, error, given, None)
+        if not needs_met:
+            self.note(key, "outcomes", "all", "not judged: a need was false")
+            return
         for kind, index, compiled in self.compiled.get(key, ()):
             if kind == "outcomes":
                 truth, error = self.evaluate(compiled, frame, {**given, "result": result})

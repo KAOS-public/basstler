@@ -1,0 +1,120 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 4349,
+  "duration_api_ms": 4310,
+  "total_cost_usd": 0.015287099999999998,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2120,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 652,
+   "output_tokens_details": {
+    "thinking_tokens": 227
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2120,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 652,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2120,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2120
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PackageIndex.upload_url\",\"purpose\":\"Gives the upload address to use when publishing a release to this package index (PyPI or TestPyPI), or None when the publish action's default (PyPI) applies.\",\"needs\":[],\"outcomes\":[{\"text\":\"For TestPyPI, the result is the TestPyPI legacy upload address.\",\"condition\":\"self is not PackageIndex.TESTPYPI or result == 'https://test.pypi.org/legacy/'\"},{\"text\":\"For PyPI, the result is None, leaving the publish action's default address in effect.\",\"condition\":\"self is not PackageIndex.PYPI or result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PackageIndex.publishing_environment\",\"purpose\":\"Builds the name of the GitHub environment from which a given distribution is published (trusted publishing) to this package index.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the index's value, a hyphen, and then the distribution name or expression, unchanged.\",\"condition\":\"result == self.value + '-' + distribution_name\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PackageIndex.upload_url",
+     "purpose": "Gives the upload address to use when publishing a release to this package index (PyPI or TestPyPI), or None when the publish action's default (PyPI) applies.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "For TestPyPI, the result is the TestPyPI legacy upload address.",
+       "condition": "self is not PackageIndex.TESTPYPI or result == 'https://test.pypi.org/legacy/'"
+      },
+      {
+       "text": "For PyPI, the result is None, leaving the publish action's default address in effect.",
+       "condition": "self is not PackageIndex.PYPI or result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PackageIndex.publishing_environment",
+     "purpose": "Builds the name of the GitHub environment from which a given distribution is published (trusted publishing) to this package index.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the index's value, a hyphen, and then the distribution name or expression, unchanged.",
+       "condition": "result == self.value + '-' + distribution_name"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PackageIndex.upload_url",
+      "purpose": "Gives the upload address to use when publishing a release to this package index (PyPI or TestPyPI), or None when the publish action's default (PyPI) applies.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "For TestPyPI, the result is the TestPyPI legacy upload address.",
+        "condition": "self is not PackageIndex.TESTPYPI or result == 'https://test.pypi.org/legacy/'"
+       },
+       {
+        "text": "For PyPI, the result is None, leaving the publish action's default address in effect.",
+        "condition": "self is not PackageIndex.PYPI or result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PackageIndex.publishing_environment",
+      "purpose": "Builds the name of the GitHub environment from which a given distribution is published (trusted publishing) to this package index.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the index's value, a hyphen, and then the distribution name or expression, unchanged.",
+        "condition": "result == self.value + '-' + distribution_name"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 4.8
+}

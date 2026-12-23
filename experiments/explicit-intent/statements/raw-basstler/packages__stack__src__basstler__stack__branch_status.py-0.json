@@ -1,0 +1,102 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3180,
+  "duration_api_ms": 3140,
+  "total_cost_usd": 0.014215099999999998,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2302,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 472,
+   "output_tokens_details": {
+    "thinking_tokens": 102
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2302,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 472,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2302,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2302
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"BranchStatus.derive\",\"purpose\":\"Works out the lifecycle status (draft, ready, in review or merged) of a stacked branch or pull request from whether it is a draft, has landed upstream, and is under upstream review.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is merged exactly when the branch has landed upstream, whatever the draft and review flags say.\",\"condition\":\"(result == cls.MERGED) == bool(merged)\"},{\"text\":\"The status is in-review exactly when the branch is not merged and an upstream pull request is open, even if it is still a draft.\",\"condition\":\"(result == cls.IN_REVIEW) == bool(not merged and in_review)\"},{\"text\":\"A branch that is neither merged nor in review is draft if the pull request is a draft, and ready otherwise.\",\"condition\":\"merged or in_review or result == (cls.DRAFT if draft else cls.READY)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "BranchStatus.derive",
+     "purpose": "Works out the lifecycle status (draft, ready, in review or merged) of a stacked branch or pull request from whether it is a draft, has landed upstream, and is under upstream review.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is merged exactly when the branch has landed upstream, whatever the draft and review flags say.",
+       "condition": "(result == cls.MERGED) == bool(merged)"
+      },
+      {
+       "text": "The status is in-review exactly when the branch is not merged and an upstream pull request is open, even if it is still a draft.",
+       "condition": "(result == cls.IN_REVIEW) == bool(not merged and in_review)"
+      },
+      {
+       "text": "A branch that is neither merged nor in review is draft if the pull request is a draft, and ready otherwise.",
+       "condition": "merged or in_review or result == (cls.DRAFT if draft else cls.READY)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "BranchStatus.derive",
+      "purpose": "Works out the lifecycle status (draft, ready, in review or merged) of a stacked branch or pull request from whether it is a draft, has landed upstream, and is under upstream review.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is merged exactly when the branch has landed upstream, whatever the draft and review flags say.",
+        "condition": "(result == cls.MERGED) == bool(merged)"
+       },
+       {
+        "text": "The status is in-review exactly when the branch is not merged and an upstream pull request is open, even if it is still a draft.",
+        "condition": "(result == cls.IN_REVIEW) == bool(not merged and in_review)"
+       },
+       {
+        "text": "A branch that is neither merged nor in review is draft if the pull request is a draft, and ready otherwise.",
+        "condition": "merged or in_review or result == (cls.DRAFT if draft else cls.READY)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.7
+}

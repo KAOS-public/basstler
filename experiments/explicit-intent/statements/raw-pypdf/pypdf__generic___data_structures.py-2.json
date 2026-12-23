@@ -1,0 +1,698 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 33202,
+  "duration_api_ms": 33148,
+  "total_cost_usd": 0.1581951,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 24802,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5870,
+   "output_tokens_details": {
+    "thinking_tokens": 2477
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 24802,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5870,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 24802,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 24802
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ContentStream.isolate_graphics_state\",\"purpose\":\"Wraps a page's drawing commands in a save/restore graphics state pair (q ... Q) so their state changes do not leak into content added before or after.\",\"needs\":[],\"outcomes\":[{\"text\":\"If parsed operations exist, a q operation is now first and a Q operation is last in that list; raw bytes already cached next to them are not rewrapped.\",\"condition\":\"not self._operations or (self._operations[0] == ([], b'q') and self._operations[-1] == ([], b'Q'))\"},{\"text\":\"If there are only raw bytes, they are now prefixed with 'q\\\\n' and suffixed with '\\\\nQ\\\\n', without being parsed.\",\"condition\":\"bool(self._operations) or not self._data or (self._data.startswith(b'q\\\\n') and self._data.endswith(b'\\\\nQ\\\\n'))\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"ContentStream.write_to_stream\",\"purpose\":\"Serializes a page content stream into an output file or buffer in PDF syntax (dictionary with length, then the bytes between 'stream' and 'endstream').\",\"needs\":[{\"text\":\"No encryption key is passed, because that parameter has been removed.\",\"condition\":\"encryption_key is None\"}],\"outcomes\":[{\"text\":\"The output ends with the content bytes framed by the 'stream' and 'endstream' keywords.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'\\\\nstream\\\\n' + self._data + b'\\\\nendstream')\"},{\"text\":\"If only parsed operations existed, they have been serialized into the raw bytes first.\",\"condition\":\"bool(self._data) or not self._operations\"},{\"text\":\"The /Length entry is added only while writing and is not left in the object's dictionary.\",\"condition\":\"'/Length' not in self\"}],\"raises\":[\"DeprecationError: when encryption_key is not None\"],\"effects\":[\"changes its object\",\"changes an argument\",\"writes output\"]},{\"function\":\"read_object\",\"purpose\":\"Parses the next PDF value (name, dictionary or stream, array, string, boolean, null, number or indirect reference) from a byte stream at its current position.\",\"needs\":[{\"text\":\"The stream is seekable and positioned at the start of a PDF object or of a comment preceding one.\",\"condition\":\"\"},{\"text\":\"A PDF reader is supplied if the data at the position is an indirect reference.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the PDF object type chosen from the leading characters of the data.\",\"condition\":\"isinstance(result, (NameObject, DictionaryObject, ArrayObject, BooleanObject, TextStringObject, ByteStringObject, NullObject, IndirectObject, NumberObject, FloatObject))\"},{\"text\":\"Data of the form 'number generation R' yields an unresolved reference bound to the given reader.\",\"condition\":\"not isinstance(result, IndirectObject) or result.pdf is pdf\"}],\"raises\":[\"PdfReadError: when the bytes do not start a valid PDF object, or the object is malformed\",\"PdfStreamError: when the data is truncated or a stream is badly formed\"],\"effects\":[\"changes an argument\"]},{\"function\":\"Field.field_type\",\"purpose\":\"Gets the type of a PDF form field (the /FT entry, such as text, button or choice).\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the field's own /FT entry as stored, or None if it has none; parents are not searched.\",\"condition\":\"result is self.get('/FT')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Field.parent\",\"purpose\":\"Gets the parent of a form field in the field hierarchy.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the /Parent entry as stored (an indirect reference is not resolved), or None if there is none.\",\"condition\":\"result is self.get('/Parent')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Field.kids\",\"purpose\":\"Gets the child fields or widgets of a form field.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the /Kids entry as stored, or None if there is none.\",\"condition\":\"result is self.get('/Kids')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Field.name\",\"purpose\":\"Gets a form field's own partial name (the /T entry).\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the /T entry as stored, without prefixing parent names, or None if there is none.\",\"condition\":\"result is self.get('/T')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Field.alternate_name\",\"purpose\":\"Gets a form field's alternate, human-readable name (the /TU entry, often shown as a tooltip).\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the /TU entry as stored, or None if there is none.\",\"condition\":\"result is self.get('/TU')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Field.mapping_name\",\"purpose\":\"Gets a form field's mapping name (the /TM entry, used when exporting form data).\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the /TM entry as stored, or None if there is none.\",\"condition\":\"result is self.get('/TM')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Field.flags\",\"purpose\":\"Gets the bit flags of a form field, such as read-only or required.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the field's own /Ff entry as stored, or None (not 0) if there is none; parents are not searched.\",\"condition\":\"result is self.get('/Ff')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Field.value\",\"purpose\":\"Gets the current value filled into a form field.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the field's own /V entry as stored, or None if there is none; parents are not searched.\",\"condition\":\"result is self.get('/V')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Field.default_value\",\"purpose\":\"Gets the default value a form field reverts to when the form is reset.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the /DV entry as stored, or None if there is none.\",\"condition\":\"result is self.get('/DV')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Field.additional_actions\",\"purpose\":\"Gets the trigger-event actions (such as scripts) attached to a form field.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the /AA entry as stored, or None if there is none.\",\"condition\":\"result is self.get('/AA')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Destination.dest_array\",\"purpose\":\"Builds the PDF explicit destination array (page, view type, coordinates and zoom) for a bookmark or link target.\",\"needs\":[],\"outcomes\":[{\"text\":\"The array starts with the page entry, left unresolved, followed by the destination type.\",\"condition\":\"result[0] is self.raw_get('/Page') and result[1] == self['/Type']\"},{\"text\":\"The rest holds whichever of /Left, /Bottom, /Right, /Top and /Zoom are present, in that order.\",\"condition\":\"list(result[2:]) == [self[x] for x in ['/Left', '/Bottom', '/Right', '/Top', '/Zoom'] if x in self]\"}],\"raises\":[\"KeyError: when the /Page or /Type entry is missing\"],\"effects\":[]},{\"function\":\"Destination.write_to_stream\",\"purpose\":\"Serializes a destination into an output file or buffer as a PDF go-to action dictionary.\",\"needs\":[{\"text\":\"No encryption key is passed, because that parameter has been removed.\",\"condition\":\"encryption_key is None\"}],\"outcomes\":[{\"text\":\"The output ends with a dictionary whose /D is the destination array and whose /S is /GoTo.\",\"condition\":\"not hasattr(stream, 'getvalue') or (stream.getvalue()[:stream.tell()].endswith(b' ]/S /GoTo\\\\n>>') and b'<<\\\\n/D [' in stream.getvalue()[:stream.tell()])\"}],\"raises\":[\"DeprecationError: when encryption_key is not None\"],\"effects\":[\"changes an argument\",\"writes output\"]},{\"function\":\"Destination.title\",\"purpose\":\"Gets the title text of a bookmark or named destination.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the /Title entry as stored, or None if it is absent.\",\"condition\":\"result is self.get('/Title')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Destination.page\",\"purpose\":\"Gets the target page reference of a bookmark or destination (not a page number).\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the /Page entry as stored, without resolving a reference, or None if it is absent.\",\"condition\":\"result is self.get('/Page')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Destination.typ\",\"purpose\":\"Gets how a destination displays its page, the view fit type such as /Fit, /XYZ or /FitH.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the /Type entry as stored, or None if it is absent.\",\"condition\":\"result is self.get('/Type')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Destination.zoom\",\"purpose\":\"Gets the zoom factor a bookmark or destination asks the viewer to use.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the /Zoom entry as stored, or None if the destination has none.\",\"condition\":\"result is self.get('/Zoom')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Destination.left\",\"purpose\":\"Gets the left horizontal coordinate of the view a destination points to.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the /Left entry as stored, or None if the destination has none.\",\"condition\":\"result is self.get('/Left')\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ContentStream.isolate_graphics_state",
+     "purpose": "Wraps a page's drawing commands in a save/restore graphics state pair (q ... Q) so their state changes do not leak into content added before or after.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "If parsed operations exist, a q operation is now first and a Q operation is last in that list; raw bytes already cached next to them are not rewrapped.",
+       "condition": "not self._operations or (self._operations[0] == ([], b'q') and self._operations[-1] == ([], b'Q'))"
+      },
+      {
+       "text": "If there are only raw bytes, they are now prefixed with 'q\\n' and suffixed with '\\nQ\\n', without being parsed.",
+       "condition": "bool(self._operations) or not self._data or (self._data.startswith(b'q\\n') and self._data.endswith(b'\\nQ\\n'))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "ContentStream.write_to_stream",
+     "purpose": "Serializes a page content stream into an output file or buffer in PDF syntax (dictionary with length, then the bytes between 'stream' and 'endstream').",
+     "needs": [
+      {
+       "text": "No encryption key is passed, because that parameter has been removed.",
+       "condition": "encryption_key is None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The output ends with the content bytes framed by the 'stream' and 'endstream' keywords.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'\\nstream\\n' + self._data + b'\\nendstream')"
+      },
+      {
+       "text": "If only parsed operations existed, they have been serialized into the raw bytes first.",
+       "condition": "bool(self._data) or not self._operations"
+      },
+      {
+       "text": "The /Length entry is added only while writing and is not left in the object's dictionary.",
+       "condition": "'/Length' not in self"
+      }
+     ],
+     "raises": [
+      "DeprecationError: when encryption_key is not None"
+     ],
+     "effects": [
+      "changes its object",
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "read_object",
+     "purpose": "Parses the next PDF value (name, dictionary or stream, array, string, boolean, null, number or indirect reference) from a byte stream at its current position.",
+     "needs": [
+      {
+       "text": "The stream is seekable and positioned at the start of a PDF object or of a comment preceding one.",
+       "condition": ""
+      },
+      {
+       "text": "A PDF reader is supplied if the data at the position is an indirect reference.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the PDF object type chosen from the leading characters of the data.",
+       "condition": "isinstance(result, (NameObject, DictionaryObject, ArrayObject, BooleanObject, TextStringObject, ByteStringObject, NullObject, IndirectObject, NumberObject, FloatObject))"
+      },
+      {
+       "text": "Data of the form 'number generation R' yields an unresolved reference bound to the given reader.",
+       "condition": "not isinstance(result, IndirectObject) or result.pdf is pdf"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the bytes do not start a valid PDF object, or the object is malformed",
+      "PdfStreamError: when the data is truncated or a stream is badly formed"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "Field.field_type",
+     "purpose": "Gets the type of a PDF form field (the /FT entry, such as text, button or choice).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the field's own /FT entry as stored, or None if it has none; parents are not searched.",
+       "condition": "result is self.get('/FT')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Field.parent",
+     "purpose": "Gets the parent of a form field in the field hierarchy.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the /Parent entry as stored (an indirect reference is not resolved), or None if there is none.",
+       "condition": "result is self.get('/Parent')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Field.kids",
+     "purpose": "Gets the child fields or widgets of a form field.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the /Kids entry as stored, or None if there is none.",
+       "condition": "result is self.get('/Kids')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Field.name",
+     "purpose": "Gets a form field's own partial name (the /T entry).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the /T entry as stored, without prefixing parent names, or None if there is none.",
+       "condition": "result is self.get('/T')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Field.alternate_name",
+     "purpose": "Gets a form field's alternate, human-readable name (the /TU entry, often shown as a tooltip).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the /TU entry as stored, or None if there is none.",
+       "condition": "result is self.get('/TU')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Field.mapping_name",
+     "purpose": "Gets a form field's mapping name (the /TM entry, used when exporting form data).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the /TM entry as stored, or None if there is none.",
+       "condition": "result is self.get('/TM')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Field.flags",
+     "purpose": "Gets the bit flags of a form field, such as read-only or required.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the field's own /Ff entry as stored, or None (not 0) if there is none; parents are not searched.",
+       "condition": "result is self.get('/Ff')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Field.value",
+     "purpose": "Gets the current value filled into a form field.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the field's own /V entry as stored, or None if there is none; parents are not searched.",
+       "condition": "result is self.get('/V')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Field.default_value",
+     "purpose": "Gets the default value a form field reverts to when the form is reset.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the /DV entry as stored, or None if there is none.",
+       "condition": "result is self.get('/DV')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Field.additional_actions",
+     "purpose": "Gets the trigger-event actions (such as scripts) attached to a form field.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the /AA entry as stored, or None if there is none.",
+       "condition": "result is self.get('/AA')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Destination.dest_array",
+     "purpose": "Builds the PDF explicit destination array (page, view type, coordinates and zoom) for a bookmark or link target.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The array starts with the page entry, left unresolved, followed by the destination type.",
+       "condition": "result[0] is self.raw_get('/Page') and result[1] == self['/Type']"
+      },
+      {
+       "text": "The rest holds whichever of /Left, /Bottom, /Right, /Top and /Zoom are present, in that order.",
+       "condition": "list(result[2:]) == [self[x] for x in ['/Left', '/Bottom', '/Right', '/Top', '/Zoom'] if x in self]"
+      }
+     ],
+     "raises": [
+      "KeyError: when the /Page or /Type entry is missing"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Destination.write_to_stream",
+     "purpose": "Serializes a destination into an output file or buffer as a PDF go-to action dictionary.",
+     "needs": [
+      {
+       "text": "No encryption key is passed, because that parameter has been removed.",
+       "condition": "encryption_key is None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The output ends with a dictionary whose /D is the destination array and whose /S is /GoTo.",
+       "condition": "not hasattr(stream, 'getvalue') or (stream.getvalue()[:stream.tell()].endswith(b' ]/S /GoTo\\n>>') and b'<<\\n/D [' in stream.getvalue()[:stream.tell()])"
+      }
+     ],
+     "raises": [
+      "DeprecationError: when encryption_key is not None"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "Destination.title",
+     "purpose": "Gets the title text of a bookmark or named destination.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the /Title entry as stored, or None if it is absent.",
+       "condition": "result is self.get('/Title')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Destination.page",
+     "purpose": "Gets the target page reference of a bookmark or destination (not a page number).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the /Page entry as stored, without resolving a reference, or None if it is absent.",
+       "condition": "result is self.get('/Page')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Destination.typ",
+     "purpose": "Gets how a destination displays its page, the view fit type such as /Fit, /XYZ or /FitH.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the /Type entry as stored, or None if it is absent.",
+       "condition": "result is self.get('/Type')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Destination.zoom",
+     "purpose": "Gets the zoom factor a bookmark or destination asks the viewer to use.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the /Zoom entry as stored, or None if the destination has none.",
+       "condition": "result is self.get('/Zoom')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Destination.left",
+     "purpose": "Gets the left horizontal coordinate of the view a destination points to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the /Left entry as stored, or None if the destination has none.",
+       "condition": "result is self.get('/Left')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ContentStream.isolate_graphics_state",
+      "purpose": "Wraps a page's drawing commands in a save/restore graphics state pair (q ... Q) so their state changes do not leak into content added before or after.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "If parsed operations exist, a q operation is now first and a Q operation is last in that list; raw bytes already cached next to them are not rewrapped.",
+        "condition": "not self._operations or (self._operations[0] == ([], b'q') and self._operations[-1] == ([], b'Q'))"
+       },
+       {
+        "text": "If there are only raw bytes, they are now prefixed with 'q\\n' and suffixed with '\\nQ\\n', without being parsed.",
+        "condition": "bool(self._operations) or not self._data or (self._data.startswith(b'q\\n') and self._data.endswith(b'\\nQ\\n'))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "ContentStream.write_to_stream",
+      "purpose": "Serializes a page content stream into an output file or buffer in PDF syntax (dictionary with length, then the bytes between 'stream' and 'endstream').",
+      "needs": [
+       {
+        "text": "No encryption key is passed, because that parameter has been removed.",
+        "condition": "encryption_key is None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The output ends with the content bytes framed by the 'stream' and 'endstream' keywords.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'\\nstream\\n' + self._data + b'\\nendstream')"
+       },
+       {
+        "text": "If only parsed operations existed, they have been serialized into the raw bytes first.",
+        "condition": "bool(self._data) or not self._operations"
+       },
+       {
+        "text": "The /Length entry is added only while writing and is not left in the object's dictionary.",
+        "condition": "'/Length' not in self"
+       }
+      ],
+      "raises": [
+       "DeprecationError: when encryption_key is not None"
+      ],
+      "effects": [
+       "changes its object",
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "read_object",
+      "purpose": "Parses the next PDF value (name, dictionary or stream, array, string, boolean, null, number or indirect reference) from a byte stream at its current position.",
+      "needs": [
+       {
+        "text": "The stream is seekable and positioned at the start of a PDF object or of a comment preceding one.",
+        "condition": ""
+       },
+       {
+        "text": "A PDF reader is supplied if the data at the position is an indirect reference.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the PDF object type chosen from the leading characters of the data.",
+        "condition": "isinstance(result, (NameObject, DictionaryObject, ArrayObject, BooleanObject, TextStringObject, ByteStringObject, NullObject, IndirectObject, NumberObject, FloatObject))"
+       },
+       {
+        "text": "Data of the form 'number generation R' yields an unresolved reference bound to the given reader.",
+        "condition": "not isinstance(result, IndirectObject) or result.pdf is pdf"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the bytes do not start a valid PDF object, or the object is malformed",
+       "PdfStreamError: when the data is truncated or a stream is badly formed"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "Field.field_type",
+      "purpose": "Gets the type of a PDF form field (the /FT entry, such as text, button or choice).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the field's own /FT entry as stored, or None if it has none; parents are not searched.",
+        "condition": "result is self.get('/FT')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Field.parent",
+      "purpose": "Gets the parent of a form field in the field hierarchy.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the /Parent entry as stored (an indirect reference is not resolved), or None if there is none.",
+        "condition": "result is self.get('/Parent')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Field.kids",
+      "purpose": "Gets the child fields or widgets of a form field.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the /Kids entry as stored, or None if there is none.",
+        "condition": "result is self.get('/Kids')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Field.name",
+      "purpose": "Gets a form field's own partial name (the /T entry).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the /T entry as stored, without prefixing parent names, or None if there is none.",
+        "condition": "result is self.get('/T')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Field.alternate_name",
+      "purpose": "Gets a form field's alternate, human-readable name (the /TU entry, often shown as a tooltip).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the /TU entry as stored, or None if there is none.",
+        "condition": "result is self.get('/TU')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Field.mapping_name",
+      "purpose": "Gets a form field's mapping name (the /TM entry, used when exporting form data).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the /TM entry as stored, or None if there is none.",
+        "condition": "result is self.get('/TM')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Field.flags",
+      "purpose": "Gets the bit flags of a form field, such as read-only or required.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the field's own /Ff entry as stored, or None (not 0) if there is none; parents are not searched.",
+        "condition": "result is self.get('/Ff')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Field.value",
+      "purpose": "Gets the current value filled into a form field.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the field's own /V entry as stored, or None if there is none; parents are not searched.",
+        "condition": "result is self.get('/V')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Field.default_value",
+      "purpose": "Gets the default value a form field reverts to when the form is reset.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the /DV entry as stored, or None if there is none.",
+        "condition": "result is self.get('/DV')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Field.additional_actions",
+      "purpose": "Gets the trigger-event actions (such as scripts) attached to a form field.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the /AA entry as stored, or None if there is none.",
+        "condition": "result is self.get('/AA')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Destination.dest_array",
+      "purpose": "Builds the PDF explicit destination array (page, view type, coordinates and zoom) for a bookmark or link target.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The array starts with the page entry, left unresolved, followed by the destination type.",
+        "condition": "result[0] is self.raw_get('/Page') and result[1] == self['/Type']"
+       },
+       {
+        "text": "The rest holds whichever of /Left, /Bottom, /Right, /Top and /Zoom are present, in that order.",
+        "condition": "list(result[2:]) == [self[x] for x in ['/Left', '/Bottom', '/Right', '/Top', '/Zoom'] if x in self]"
+       }
+      ],
+      "raises": [
+       "KeyError: when the /Page or /Type entry is missing"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Destination.write_to_stream",
+      "purpose": "Serializes a destination into an output file or buffer as a PDF go-to action dictionary.",
+      "needs": [
+       {
+        "text": "No encryption key is passed, because that parameter has been removed.",
+        "condition": "encryption_key is None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The output ends with a dictionary whose /D is the destination array and whose /S is /GoTo.",
+        "condition": "not hasattr(stream, 'getvalue') or (stream.getvalue()[:stream.tell()].endswith(b' ]/S /GoTo\\n>>') and b'<<\\n/D [' in stream.getvalue()[:stream.tell()])"
+       }
+      ],
+      "raises": [
+       "DeprecationError: when encryption_key is not None"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "Destination.title",
+      "purpose": "Gets the title text of a bookmark or named destination.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the /Title entry as stored, or None if it is absent.",
+        "condition": "result is self.get('/Title')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Destination.page",
+      "purpose": "Gets the target page reference of a bookmark or destination (not a page number).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the /Page entry as stored, without resolving a reference, or None if it is absent.",
+        "condition": "result is self.get('/Page')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Destination.typ",
+      "purpose": "Gets how a destination displays its page, the view fit type such as /Fit, /XYZ or /FitH.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the /Type entry as stored, or None if it is absent.",
+        "condition": "result is self.get('/Type')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Destination.zoom",
+      "purpose": "Gets the zoom factor a bookmark or destination asks the viewer to use.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the /Zoom entry as stored, or None if the destination has none.",
+        "condition": "result is self.get('/Zoom')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Destination.left",
+      "purpose": "Gets the left horizontal coordinate of the view a destination points to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the /Left entry as stored, or None if the destination has none.",
+        "condition": "result is self.get('/Left')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 33.6
+}

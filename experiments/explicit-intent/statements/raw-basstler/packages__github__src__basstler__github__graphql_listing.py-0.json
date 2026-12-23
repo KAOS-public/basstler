@@ -1,0 +1,204 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15876,
+  "duration_api_ms": 15829,
+  "total_cost_usd": 0.038693099999999994,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3299,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2521,
+   "output_tokens_details": {
+    "thinking_tokens": 1507
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3299,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2521,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3299,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3299
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"AttemptedGraphQLRequest.send\",\"purpose\":\"Send a GraphQL request to GitHub and get back either its data or the error messages GitHub refused it with, as a value instead of an exception for refusals.\",\"needs\":[],\"outcomes\":[{\"text\":\"Exactly one of the two is present: a refused request has error messages and a result of None, while an answered one has no refusals and a result that is not None (an empty dict if GitHub returned no data).\",\"condition\":\"isinstance(result, cls) and bool(result.refusals) == (result.result is None)\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"GraphQLListing.pages\",\"purpose\":\"Fetch every page of a paginated GraphQL query by following its cursors to the end, raising if any request is refused.\",\"needs\":[],\"outcomes\":[{\"text\":\"At least one page is returned, and the last one has no next page on any connection.\",\"condition\":\"len(result) >= 1 and self.next_cursors(result[-1]) is None\"},{\"text\":\"Every page before the last has a next page on at least one connection, so the pages run in reading order up to the first one that ends the listing.\",\"condition\":\"all([cursors is not None for cursors in map(self.next_cursors, result[:-1])])\"}],\"raises\":[\"Whatever execute raises: when a request is refused\"],\"effects\":[\"uses the network\"]},{\"function\":\"GraphQLListing.attempt_pages\",\"purpose\":\"Fetch the pages of a paginated GraphQL query until the end or the first refused request, keeping the pages already read along with the refusal messages.\",\"needs\":[],\"outcomes\":[{\"text\":\"If nothing was refused, the listing is complete: there is at least one page and the last has no next page on any connection.\",\"condition\":\"bool(result.refusals) or (len(result.pages) >= 1 and self.next_cursors(result.pages[-1]) is None)\"},{\"text\":\"Every page that was followed by another request has a next page: all pages when a request was refused, otherwise all but the last.\",\"condition\":\"all([cursors is not None for cursors in map(self.next_cursors, result.pages if result.refusals else result.pages[:-1])])\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"GraphQLListing.next_cursors\",\"purpose\":\"Work out from one page of a GraphQL listing which cursor variables to send to get the next page, or that there is no next page.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None exactly when no connection reports a next page.\",\"condition\":\"(result is None) == (not any([read(page).has_next_page for read in self.connections.values()]))\"},{\"text\":\"Otherwise every cursor variable is mapped to its own connection's end cursor on this page, including connections that have no further page.\",\"condition\":\"result is None or result == {variable: read(page).end_cursor for variable, read in self.connections.items()}\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "AttemptedGraphQLRequest.send",
+     "purpose": "Send a GraphQL request to GitHub and get back either its data or the error messages GitHub refused it with, as a value instead of an exception for refusals.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Exactly one of the two is present: a refused request has error messages and a result of None, while an answered one has no refusals and a result that is not None (an empty dict if GitHub returned no data).",
+       "condition": "isinstance(result, cls) and bool(result.refusals) == (result.result is None)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GraphQLListing.pages",
+     "purpose": "Fetch every page of a paginated GraphQL query by following its cursors to the end, raising if any request is refused.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "At least one page is returned, and the last one has no next page on any connection.",
+       "condition": "len(result) >= 1 and self.next_cursors(result[-1]) is None"
+      },
+      {
+       "text": "Every page before the last has a next page on at least one connection, so the pages run in reading order up to the first one that ends the listing.",
+       "condition": "all([cursors is not None for cursors in map(self.next_cursors, result[:-1])])"
+      }
+     ],
+     "raises": [
+      "Whatever execute raises: when a request is refused"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GraphQLListing.attempt_pages",
+     "purpose": "Fetch the pages of a paginated GraphQL query until the end or the first refused request, keeping the pages already read along with the refusal messages.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "If nothing was refused, the listing is complete: there is at least one page and the last has no next page on any connection.",
+       "condition": "bool(result.refusals) or (len(result.pages) >= 1 and self.next_cursors(result.pages[-1]) is None)"
+      },
+      {
+       "text": "Every page that was followed by another request has a next page: all pages when a request was refused, otherwise all but the last.",
+       "condition": "all([cursors is not None for cursors in map(self.next_cursors, result.pages if result.refusals else result.pages[:-1])])"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GraphQLListing.next_cursors",
+     "purpose": "Work out from one page of a GraphQL listing which cursor variables to send to get the next page, or that there is no next page.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when no connection reports a next page.",
+       "condition": "(result is None) == (not any([read(page).has_next_page for read in self.connections.values()]))"
+      },
+      {
+       "text": "Otherwise every cursor variable is mapped to its own connection's end cursor on this page, including connections that have no further page.",
+       "condition": "result is None or result == {variable: read(page).end_cursor for variable, read in self.connections.items()}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "AttemptedGraphQLRequest.send",
+      "purpose": "Send a GraphQL request to GitHub and get back either its data or the error messages GitHub refused it with, as a value instead of an exception for refusals.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Exactly one of the two is present: a refused request has error messages and a result of None, while an answered one has no refusals and a result that is not None (an empty dict if GitHub returned no data).",
+        "condition": "isinstance(result, cls) and bool(result.refusals) == (result.result is None)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GraphQLListing.pages",
+      "purpose": "Fetch every page of a paginated GraphQL query by following its cursors to the end, raising if any request is refused.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "At least one page is returned, and the last one has no next page on any connection.",
+        "condition": "len(result) >= 1 and self.next_cursors(result[-1]) is None"
+       },
+       {
+        "text": "Every page before the last has a next page on at least one connection, so the pages run in reading order up to the first one that ends the listing.",
+        "condition": "all([cursors is not None for cursors in map(self.next_cursors, result[:-1])])"
+       }
+      ],
+      "raises": [
+       "Whatever execute raises: when a request is refused"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GraphQLListing.attempt_pages",
+      "purpose": "Fetch the pages of a paginated GraphQL query until the end or the first refused request, keeping the pages already read along with the refusal messages.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "If nothing was refused, the listing is complete: there is at least one page and the last has no next page on any connection.",
+        "condition": "bool(result.refusals) or (len(result.pages) >= 1 and self.next_cursors(result.pages[-1]) is None)"
+       },
+       {
+        "text": "Every page that was followed by another request has a next page: all pages when a request was refused, otherwise all but the last.",
+        "condition": "all([cursors is not None for cursors in map(self.next_cursors, result.pages if result.refusals else result.pages[:-1])])"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GraphQLListing.next_cursors",
+      "purpose": "Work out from one page of a GraphQL listing which cursor variables to send to get the next page, or that there is no next page.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when no connection reports a next page.",
+        "condition": "(result is None) == (not any([read(page).has_next_page for read in self.connections.values()]))"
+       },
+       {
+        "text": "Otherwise every cursor variable is mapped to its own connection's end cursor on this page, including connections that have no further page.",
+        "condition": "result is None or result == {variable: read(page).end_cursor for variable, read in self.connections.items()}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 16.4
+}

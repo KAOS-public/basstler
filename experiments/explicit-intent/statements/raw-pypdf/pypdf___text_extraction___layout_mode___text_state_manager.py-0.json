@@ -1,0 +1,662 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 42013,
+  "duration_api_ms": 41976,
+  "total_cost_usd": 0.09090509999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4942,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7085,
+   "output_tokens_details": {
+    "thinking_tokens": 3162
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4942,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7085,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4942,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4942
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"TextStateManager.set_state_param\",\"purpose\":\"Updates a PDF text setting (character spacing, word spacing, horizontal scaling, leading or text rise) from a content stream operator, ignoring other operators.\",\"needs\":[{\"text\":\"If the operator is supported and the value is a list, the list is not empty.\",\"condition\":\"op not in [b'Tc', b'Tz', b'Tw', b'TL', b'Ts'] or not isinstance(value, list) or len(value) > 0\"}],\"outcomes\":[{\"text\":\"For Tc, Tz, Tw, TL or Ts, the attribute named after the operator equals the value, or its first item if a list was given.\",\"condition\":\"op not in [b'Tc', b'Tz', b'Tw', b'TL', b'Ts'] or getattr(self, op.decode()) == (value[0] if isinstance(value, list) else value)\"},{\"text\":\"Any other operator is ignored and nothing changes.\",\"condition\":\"\"}],\"raises\":[\"IndexError: when the operator is supported and the value is an empty list\"],\"effects\":[\"changes its object\"]},{\"function\":\"TextStateManager.set_font\",\"purpose\":\"Selects the current font and font size used for subsequent text.\",\"needs\":[],\"outcomes\":[{\"text\":\"The current font is the given font object and the current font size is the given size.\",\"condition\":\"self.font is font and self.font_size == size\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"TextStateManager.text_state_params\",\"purpose\":\"Captures a piece of text, decoding PDF bytes with the current font, together with the current font, spacing settings and position matrix.\",\"needs\":[{\"text\":\"A font has been set.\",\"condition\":\"isinstance(self.font, Font)\"}],\"outcomes\":[{\"text\":\"The result carries the current font, font size and the Tc, Tw, Tz, TL and Ts settings.\",\"condition\":\"result.font is self.font and (result.font_size, result.Tc, result.Tw, result.Tz, result.TL, result.Ts) == (self.font_size, self.Tc, self.Tw, self.Tz, self.TL, self.Ts)\"},{\"text\":\"A string value is used as the text unchanged.\",\"condition\":\"isinstance(value, bytes) or result.txt == value\"},{\"text\":\"Bytes for a font with a table encoding are decoded byte by byte through that table (ASCII for bytes missing from it) and then remapped through the font's character map.\",\"condition\":\"(lambda font, data, out: not isinstance(data, bytes) or isinstance(font.encoding, str) or not all(b in font.encoding or b < 128 for b in data) or out == ''.join(map(lambda c: font.character_map.get(c, c), ''.join(map(lambda b: font.encoding[b] if b in font.encoding else bytes((b,)).decode(), data)))))(self.font, value, result.txt)\"}],\"raises\":[\"PdfReadError: when no font has been set (no Tf operator seen)\",\"LookupError: when bytes are given and the font's encoding names an unknown codec\"],\"effects\":[]},{\"function\":\"TextStateManager.raw_transform\",\"purpose\":\"Builds a six-element PDF affine matrix (a to f, identity by default) as a dictionary keyed 0 to 5.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result maps keys 0 to 5 to the arguments a to f converted to float, with no other keys.\",\"condition\":\"result == dict(enumerate(map(float, (_a, _b, _c, _d, _e, _f))))\"}],\"raises\":[\"ValueError: when a string argument cannot be read as a number\",\"TypeError: when an argument cannot be converted to float\"],\"effects\":[]},{\"function\":\"TextStateManager.new_transform\",\"purpose\":\"Builds a transform matrix entry for the stack, tagged as a text matrix, rendering matrix or neither.\",\"needs\":[],\"outcomes\":[{\"text\":\"Keys 0 to 5 hold the arguments a to f as floats.\",\"condition\":\"[result[i] for i in range(6)] == list(map(float, (_a, _b, _c, _d, _e, _f)))\"},{\"text\":\"The keys 'is_text' and 'is_render' hold the given flags, and they are the only keys besides 0 to 5.\",\"condition\":\"result['is_text'] == is_text and result['is_render'] == is_render and len(result) == 8\"}],\"raises\":[\"ValueError: when a string matrix argument cannot be read as a number\",\"TypeError: when a matrix argument cannot be converted to float\"],\"effects\":[]},{\"function\":\"TextStateManager.reset_tm\",\"purpose\":\"Discards the text and rendering matrices on top of the transform stack, returning to the latest graphics (cm) transform, as at the end of a text object.\",\"needs\":[{\"text\":\"The stack holds at least one matrix that is neither a text nor a rendering matrix.\",\"condition\":\"any(not m['is_text'] and not m['is_render'] for m in self.transform_stack.maps)\"}],\"outcomes\":[{\"text\":\"The top of the stack is neither a text matrix nor a rendering matrix.\",\"condition\":\"not self.transform_stack.maps[0]['is_text'] and not self.transform_stack.maps[0]['is_render']\"},{\"text\":\"The result is the updated transform stack itself.\",\"condition\":\"result is self.transform_stack\"}],\"raises\":[\"KeyError: when every matrix on the stack is a text or rendering matrix\"],\"effects\":[\"changes its object\"]},{\"function\":\"TextStateManager.reset_trm\",\"purpose\":\"Discards only the text rendering matrices on top of the transform stack, keeping text and graphics matrices.\",\"needs\":[{\"text\":\"The stack holds at least one matrix that is not a rendering matrix.\",\"condition\":\"any(not m['is_render'] for m in self.transform_stack.maps)\"}],\"outcomes\":[{\"text\":\"The top of the stack is not a rendering matrix.\",\"condition\":\"not self.transform_stack.maps[0]['is_render']\"},{\"text\":\"The result is the updated transform stack itself.\",\"condition\":\"result is self.transform_stack\"}],\"raises\":[\"KeyError: when every matrix on the stack is a rendering matrix\"],\"effects\":[\"changes its object\"]},{\"function\":\"TextStateManager.remove_q\",\"purpose\":\"Handles the PDF Q operator: restores the saved font and size and drops the transforms added since the matching q.\",\"needs\":[{\"text\":\"There is an unmatched earlier add_q, so a saved font and a nesting level are available to pop.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The font and font size are those saved by the matching add_q.\",\"condition\":\"\"},{\"text\":\"Text and rendering matrices and the cm matrices added at the closed level are removed, leaving a graphics transform on top of the returned stack.\",\"condition\":\"result is self.transform_stack and not result.maps[0]['is_text'] and not result.maps[0]['is_render']\"},{\"text\":\"The closed nesting level no longer has a count of cm operators.\",\"condition\":\"len(self.q_depth) not in self.q_queue\"}],\"raises\":[\"IndexError: when there is no matching add_q, so the saved font stack is empty\"],\"effects\":[\"changes its object\"]},{\"function\":\"TextStateManager.add_q\",\"purpose\":\"Handles the PDF q operator: saves the current font and size and opens a new nesting level.\",\"needs\":[],\"outcomes\":[{\"text\":\"The current font and font size are saved on top of the font stack.\",\"condition\":\"self.font_stack[-1] == (self.font, self.font_size)\"},{\"text\":\"A new nesting level, numbered by the previous depth count, is on top of q_depth.\",\"condition\":\"self.q_depth[-1] == len(self.q_depth) - 1\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"TextStateManager.add_cm\",\"purpose\":\"Handles the PDF cm operator: pushes a new graphics transformation matrix after discarding any text matrices.\",\"needs\":[{\"text\":\"At most eight arguments are given: a to f, optionally followed by the two flags.\",\"condition\":\"len(args) <= 8\"}],\"outcomes\":[{\"text\":\"The top of the returned stack is a new matrix built from the arguments.\",\"condition\":\"result is self.transform_stack and result.maps[0] == self.new_transform(*args)\"},{\"text\":\"The matrix directly below the new one is neither a text nor a rendering matrix.\",\"condition\":\"not self.transform_stack.maps[1]['is_text'] and not self.transform_stack.maps[1]['is_render']\"},{\"text\":\"The cm operator is counted against the current q nesting level.\",\"condition\":\"not self.q_depth or self.q_queue[self.q_depth[-1]] >= 1\"}],\"raises\":[\"TypeError: when more than eight arguments are given or a matrix value cannot be converted to float\",\"ValueError: when a string matrix value is not a number\"],\"effects\":[\"changes its object\"]},{\"function\":\"TextStateManager.add_tm\",\"purpose\":\"Pushes a text matrix onto the transform stack, from a full six-number matrix (Tm) or just an x/y offset (Td).\",\"needs\":[{\"text\":\"There are at most six operands.\",\"condition\":\"len(operands) <= 6\"}],\"outcomes\":[{\"text\":\"The top of the returned stack is a text (not rendering) matrix; two operands are used as the e/f translation of an identity matrix, otherwise they fill a to f in order.\",\"condition\":\"result is self.transform_stack and result.maps[0] == self.new_transform(*([1.0, 0.0, 0.0, 1.0, *operands] if len(operands) == 2 else operands), is_text=True)\"}],\"raises\":[\"TypeError: when there are more than six operands or one cannot be converted to float\",\"ValueError: when a string operand is not a number\"],\"effects\":[\"changes its object\"]},{\"function\":\"TextStateManager.add_trm\",\"purpose\":\"Pushes a text rendering matrix, a temporary one used to position shown text, onto the transform stack.\",\"needs\":[{\"text\":\"There are at most six operands.\",\"condition\":\"len(operands) <= 6\"}],\"outcomes\":[{\"text\":\"The top of the returned stack is marked as both text and rendering matrix; two operands are used as the e/f translation of an identity matrix, otherwise they fill a to f in order.\",\"condition\":\"result is self.transform_stack and result.maps[0] == self.new_transform(*([1.0, 0.0, 0.0, 1.0, *operands] if len(operands) == 2 else operands), is_text=True, is_render=True)\"}],\"raises\":[\"TypeError: when there are more than six operands or one cannot be converted to float\",\"ValueError: when a string operand is not a number\"],\"effects\":[\"changes its object\"]},{\"function\":\"TextStateManager.effective_transform\",\"purpose\":\"Gives the combined position matrix currently in force, multiplying all graphics, text and rendering transforms on the stack.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the top matrix multiplied successively by each matrix below it, from newest to oldest.\",\"condition\":\"result == (lambda f, acc, rest: f(f, acc, rest))(lambda f, acc, rest: f(f, mult(acc, rest[0]), rest[1:]) if rest else acc, [*self.transform_stack.maps[0].values()], self.transform_stack.maps[1:])\"},{\"text\":\"With only one matrix on the stack, the result is all of its values, including the two flags.\",\"condition\":\"len(self.transform_stack.maps) != 1 or result == [*self.transform_stack.maps[0].values()]\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "TextStateManager.set_state_param",
+     "purpose": "Updates a PDF text setting (character spacing, word spacing, horizontal scaling, leading or text rise) from a content stream operator, ignoring other operators.",
+     "needs": [
+      {
+       "text": "If the operator is supported and the value is a list, the list is not empty.",
+       "condition": "op not in [b'Tc', b'Tz', b'Tw', b'TL', b'Ts'] or not isinstance(value, list) or len(value) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "For Tc, Tz, Tw, TL or Ts, the attribute named after the operator equals the value, or its first item if a list was given.",
+       "condition": "op not in [b'Tc', b'Tz', b'Tw', b'TL', b'Ts'] or getattr(self, op.decode()) == (value[0] if isinstance(value, list) else value)"
+      },
+      {
+       "text": "Any other operator is ignored and nothing changes.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "IndexError: when the operator is supported and the value is an empty list"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "TextStateManager.set_font",
+     "purpose": "Selects the current font and font size used for subsequent text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The current font is the given font object and the current font size is the given size.",
+       "condition": "self.font is font and self.font_size == size"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "TextStateManager.text_state_params",
+     "purpose": "Captures a piece of text, decoding PDF bytes with the current font, together with the current font, spacing settings and position matrix.",
+     "needs": [
+      {
+       "text": "A font has been set.",
+       "condition": "isinstance(self.font, Font)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result carries the current font, font size and the Tc, Tw, Tz, TL and Ts settings.",
+       "condition": "result.font is self.font and (result.font_size, result.Tc, result.Tw, result.Tz, result.TL, result.Ts) == (self.font_size, self.Tc, self.Tw, self.Tz, self.TL, self.Ts)"
+      },
+      {
+       "text": "A string value is used as the text unchanged.",
+       "condition": "isinstance(value, bytes) or result.txt == value"
+      },
+      {
+       "text": "Bytes for a font with a table encoding are decoded byte by byte through that table (ASCII for bytes missing from it) and then remapped through the font's character map.",
+       "condition": "(lambda font, data, out: not isinstance(data, bytes) or isinstance(font.encoding, str) or not all(b in font.encoding or b < 128 for b in data) or out == ''.join(map(lambda c: font.character_map.get(c, c), ''.join(map(lambda b: font.encoding[b] if b in font.encoding else bytes((b,)).decode(), data)))))(self.font, value, result.txt)"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when no font has been set (no Tf operator seen)",
+      "LookupError: when bytes are given and the font's encoding names an unknown codec"
+     ],
+     "effects": []
+    },
+    {
+     "function": "TextStateManager.raw_transform",
+     "purpose": "Builds a six-element PDF affine matrix (a to f, identity by default) as a dictionary keyed 0 to 5.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result maps keys 0 to 5 to the arguments a to f converted to float, with no other keys.",
+       "condition": "result == dict(enumerate(map(float, (_a, _b, _c, _d, _e, _f))))"
+      }
+     ],
+     "raises": [
+      "ValueError: when a string argument cannot be read as a number",
+      "TypeError: when an argument cannot be converted to float"
+     ],
+     "effects": []
+    },
+    {
+     "function": "TextStateManager.new_transform",
+     "purpose": "Builds a transform matrix entry for the stack, tagged as a text matrix, rendering matrix or neither.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Keys 0 to 5 hold the arguments a to f as floats.",
+       "condition": "[result[i] for i in range(6)] == list(map(float, (_a, _b, _c, _d, _e, _f)))"
+      },
+      {
+       "text": "The keys 'is_text' and 'is_render' hold the given flags, and they are the only keys besides 0 to 5.",
+       "condition": "result['is_text'] == is_text and result['is_render'] == is_render and len(result) == 8"
+      }
+     ],
+     "raises": [
+      "ValueError: when a string matrix argument cannot be read as a number",
+      "TypeError: when a matrix argument cannot be converted to float"
+     ],
+     "effects": []
+    },
+    {
+     "function": "TextStateManager.reset_tm",
+     "purpose": "Discards the text and rendering matrices on top of the transform stack, returning to the latest graphics (cm) transform, as at the end of a text object.",
+     "needs": [
+      {
+       "text": "The stack holds at least one matrix that is neither a text nor a rendering matrix.",
+       "condition": "any(not m['is_text'] and not m['is_render'] for m in self.transform_stack.maps)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The top of the stack is neither a text matrix nor a rendering matrix.",
+       "condition": "not self.transform_stack.maps[0]['is_text'] and not self.transform_stack.maps[0]['is_render']"
+      },
+      {
+       "text": "The result is the updated transform stack itself.",
+       "condition": "result is self.transform_stack"
+      }
+     ],
+     "raises": [
+      "KeyError: when every matrix on the stack is a text or rendering matrix"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "TextStateManager.reset_trm",
+     "purpose": "Discards only the text rendering matrices on top of the transform stack, keeping text and graphics matrices.",
+     "needs": [
+      {
+       "text": "The stack holds at least one matrix that is not a rendering matrix.",
+       "condition": "any(not m['is_render'] for m in self.transform_stack.maps)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The top of the stack is not a rendering matrix.",
+       "condition": "not self.transform_stack.maps[0]['is_render']"
+      },
+      {
+       "text": "The result is the updated transform stack itself.",
+       "condition": "result is self.transform_stack"
+      }
+     ],
+     "raises": [
+      "KeyError: when every matrix on the stack is a rendering matrix"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "TextStateManager.remove_q",
+     "purpose": "Handles the PDF Q operator: restores the saved font and size and drops the transforms added since the matching q.",
+     "needs": [
+      {
+       "text": "There is an unmatched earlier add_q, so a saved font and a nesting level are available to pop.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The font and font size are those saved by the matching add_q.",
+       "condition": ""
+      },
+      {
+       "text": "Text and rendering matrices and the cm matrices added at the closed level are removed, leaving a graphics transform on top of the returned stack.",
+       "condition": "result is self.transform_stack and not result.maps[0]['is_text'] and not result.maps[0]['is_render']"
+      },
+      {
+       "text": "The closed nesting level no longer has a count of cm operators.",
+       "condition": "len(self.q_depth) not in self.q_queue"
+      }
+     ],
+     "raises": [
+      "IndexError: when there is no matching add_q, so the saved font stack is empty"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "TextStateManager.add_q",
+     "purpose": "Handles the PDF q operator: saves the current font and size and opens a new nesting level.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The current font and font size are saved on top of the font stack.",
+       "condition": "self.font_stack[-1] == (self.font, self.font_size)"
+      },
+      {
+       "text": "A new nesting level, numbered by the previous depth count, is on top of q_depth.",
+       "condition": "self.q_depth[-1] == len(self.q_depth) - 1"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "TextStateManager.add_cm",
+     "purpose": "Handles the PDF cm operator: pushes a new graphics transformation matrix after discarding any text matrices.",
+     "needs": [
+      {
+       "text": "At most eight arguments are given: a to f, optionally followed by the two flags.",
+       "condition": "len(args) <= 8"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The top of the returned stack is a new matrix built from the arguments.",
+       "condition": "result is self.transform_stack and result.maps[0] == self.new_transform(*args)"
+      },
+      {
+       "text": "The matrix directly below the new one is neither a text nor a rendering matrix.",
+       "condition": "not self.transform_stack.maps[1]['is_text'] and not self.transform_stack.maps[1]['is_render']"
+      },
+      {
+       "text": "The cm operator is counted against the current q nesting level.",
+       "condition": "not self.q_depth or self.q_queue[self.q_depth[-1]] >= 1"
+      }
+     ],
+     "raises": [
+      "TypeError: when more than eight arguments are given or a matrix value cannot be converted to float",
+      "ValueError: when a string matrix value is not a number"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "TextStateManager.add_tm",
+     "purpose": "Pushes a text matrix onto the transform stack, from a full six-number matrix (Tm) or just an x/y offset (Td).",
+     "needs": [
+      {
+       "text": "There are at most six operands.",
+       "condition": "len(operands) <= 6"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The top of the returned stack is a text (not rendering) matrix; two operands are used as the e/f translation of an identity matrix, otherwise they fill a to f in order.",
+       "condition": "result is self.transform_stack and result.maps[0] == self.new_transform(*([1.0, 0.0, 0.0, 1.0, *operands] if len(operands) == 2 else operands), is_text=True)"
+      }
+     ],
+     "raises": [
+      "TypeError: when there are more than six operands or one cannot be converted to float",
+      "ValueError: when a string operand is not a number"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "TextStateManager.add_trm",
+     "purpose": "Pushes a text rendering matrix, a temporary one used to position shown text, onto the transform stack.",
+     "needs": [
+      {
+       "text": "There are at most six operands.",
+       "condition": "len(operands) <= 6"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The top of the returned stack is marked as both text and rendering matrix; two operands are used as the e/f translation of an identity matrix, otherwise they fill a to f in order.",
+       "condition": "result is self.transform_stack and result.maps[0] == self.new_transform(*([1.0, 0.0, 0.0, 1.0, *operands] if len(operands) == 2 else operands), is_text=True, is_render=True)"
+      }
+     ],
+     "raises": [
+      "TypeError: when there are more than six operands or one cannot be converted to float",
+      "ValueError: when a string operand is not a number"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "TextStateManager.effective_transform",
+     "purpose": "Gives the combined position matrix currently in force, multiplying all graphics, text and rendering transforms on the stack.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the top matrix multiplied successively by each matrix below it, from newest to oldest.",
+       "condition": "result == (lambda f, acc, rest: f(f, acc, rest))(lambda f, acc, rest: f(f, mult(acc, rest[0]), rest[1:]) if rest else acc, [*self.transform_stack.maps[0].values()], self.transform_stack.maps[1:])"
+      },
+      {
+       "text": "With only one matrix on the stack, the result is all of its values, including the two flags.",
+       "condition": "len(self.transform_stack.maps) != 1 or result == [*self.transform_stack.maps[0].values()]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "TextStateManager.set_state_param",
+      "purpose": "Updates a PDF text setting (character spacing, word spacing, horizontal scaling, leading or text rise) from a content stream operator, ignoring other operators.",
+      "needs": [
+       {
+        "text": "If the operator is supported and the value is a list, the list is not empty.",
+        "condition": "op not in [b'Tc', b'Tz', b'Tw', b'TL', b'Ts'] or not isinstance(value, list) or len(value) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "For Tc, Tz, Tw, TL or Ts, the attribute named after the operator equals the value, or its first item if a list was given.",
+        "condition": "op not in [b'Tc', b'Tz', b'Tw', b'TL', b'Ts'] or getattr(self, op.decode()) == (value[0] if isinstance(value, list) else value)"
+       },
+       {
+        "text": "Any other operator is ignored and nothing changes.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "IndexError: when the operator is supported and the value is an empty list"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "TextStateManager.set_font",
+      "purpose": "Selects the current font and font size used for subsequent text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The current font is the given font object and the current font size is the given size.",
+        "condition": "self.font is font and self.font_size == size"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "TextStateManager.text_state_params",
+      "purpose": "Captures a piece of text, decoding PDF bytes with the current font, together with the current font, spacing settings and position matrix.",
+      "needs": [
+       {
+        "text": "A font has been set.",
+        "condition": "isinstance(self.font, Font)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result carries the current font, font size and the Tc, Tw, Tz, TL and Ts settings.",
+        "condition": "result.font is self.font and (result.font_size, result.Tc, result.Tw, result.Tz, result.TL, result.Ts) == (self.font_size, self.Tc, self.Tw, self.Tz, self.TL, self.Ts)"
+       },
+       {
+        "text": "A string value is used as the text unchanged.",
+        "condition": "isinstance(value, bytes) or result.txt == value"
+       },
+       {
+        "text": "Bytes for a font with a table encoding are decoded byte by byte through that table (ASCII for bytes missing from it) and then remapped through the font's character map.",
+        "condition": "(lambda font, data, out: not isinstance(data, bytes) or isinstance(font.encoding, str) or not all(b in font.encoding or b < 128 for b in data) or out == ''.join(map(lambda c: font.character_map.get(c, c), ''.join(map(lambda b: font.encoding[b] if b in font.encoding else bytes((b,)).decode(), data)))))(self.font, value, result.txt)"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when no font has been set (no Tf operator seen)",
+       "LookupError: when bytes are given and the font's encoding names an unknown codec"
+      ],
+      "effects": []
+     },
+     {
+      "function": "TextStateManager.raw_transform",
+      "purpose": "Builds a six-element PDF affine matrix (a to f, identity by default) as a dictionary keyed 0 to 5.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result maps keys 0 to 5 to the arguments a to f converted to float, with no other keys.",
+        "condition": "result == dict(enumerate(map(float, (_a, _b, _c, _d, _e, _f))))"
+       }
+      ],
+      "raises": [
+       "ValueError: when a string argument cannot be read as a number",
+       "TypeError: when an argument cannot be converted to float"
+      ],
+      "effects": []
+     },
+     {
+      "function": "TextStateManager.new_transform",
+      "purpose": "Builds a transform matrix entry for the stack, tagged as a text matrix, rendering matrix or neither.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Keys 0 to 5 hold the arguments a to f as floats.",
+        "condition": "[result[i] for i in range(6)] == list(map(float, (_a, _b, _c, _d, _e, _f)))"
+       },
+       {
+        "text": "The keys 'is_text' and 'is_render' hold the given flags, and they are the only keys besides 0 to 5.",
+        "condition": "result['is_text'] == is_text and result['is_render'] == is_render and len(result) == 8"
+       }
+      ],
+      "raises": [
+       "ValueError: when a string matrix argument cannot be read as a number",
+       "TypeError: when a matrix argument cannot be converted to float"
+      ],
+      "effects": []
+     },
+     {
+      "function": "TextStateManager.reset_tm",
+      "purpose": "Discards the text and rendering matrices on top of the transform stack, returning to the latest graphics (cm) transform, as at the end of a text object.",
+      "needs": [
+       {
+        "text": "The stack holds at least one matrix that is neither a text nor a rendering matrix.",
+        "condition": "any(not m['is_text'] and not m['is_render'] for m in self.transform_stack.maps)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The top of the stack is neither a text matrix nor a rendering matrix.",
+        "condition": "not self.transform_stack.maps[0]['is_text'] and not self.transform_stack.maps[0]['is_render']"
+       },
+       {
+        "text": "The result is the updated transform stack itself.",
+        "condition": "result is self.transform_stack"
+       }
+      ],
+      "raises": [
+       "KeyError: when every matrix on the stack is a text or rendering matrix"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "TextStateManager.reset_trm",
+      "purpose": "Discards only the text rendering matrices on top of the transform stack, keeping text and graphics matrices.",
+      "needs": [
+       {
+        "text": "The stack holds at least one matrix that is not a rendering matrix.",
+        "condition": "any(not m['is_render'] for m in self.transform_stack.maps)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The top of the stack is not a rendering matrix.",
+        "condition": "not self.transform_stack.maps[0]['is_render']"
+       },
+       {
+        "text": "The result is the updated transform stack itself.",
+        "condition": "result is self.transform_stack"
+       }
+      ],
+      "raises": [
+       "KeyError: when every matrix on the stack is a rendering matrix"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "TextStateManager.remove_q",
+      "purpose": "Handles the PDF Q operator: restores the saved font and size and drops the transforms added since the matching q.",
+      "needs": [
+       {
+        "text": "There is an unmatched earlier add_q, so a saved font and a nesting level are available to pop.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The font and font size are those saved by the matching add_q.",
+        "condition": ""
+       },
+       {
+        "text": "Text and rendering matrices and the cm matrices added at the closed level are removed, leaving a graphics transform on top of the returned stack.",
+        "condition": "result is self.transform_stack and not result.maps[0]['is_text'] and not result.maps[0]['is_render']"
+       },
+       {
+        "text": "The closed nesting level no longer has a count of cm operators.",
+        "condition": "len(self.q_depth) not in self.q_queue"
+       }
+      ],
+      "raises": [
+       "IndexError: when there is no matching add_q, so the saved font stack is empty"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "TextStateManager.add_q",
+      "purpose": "Handles the PDF q operator: saves the current font and size and opens a new nesting level.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The current font and font size are saved on top of the font stack.",
+        "condition": "self.font_stack[-1] == (self.font, self.font_size)"
+       },
+       {
+        "text": "A new nesting level, numbered by the previous depth count, is on top of q_depth.",
+        "condition": "self.q_depth[-1] == len(self.q_depth) - 1"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "TextStateManager.add_cm",
+      "purpose": "Handles the PDF cm operator: pushes a new graphics transformation matrix after discarding any text matrices.",
+      "needs": [
+       {
+        "text": "At most eight arguments are given: a to f, optionally followed by the two flags.",
+        "condition": "len(args) <= 8"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The top of the returned stack is a new matrix built from the arguments.",
+        "condition": "result is self.transform_stack and result.maps[0] == self.new_transform(*args)"
+       },
+       {
+        "text": "The matrix directly below the new one is neither a text nor a rendering matrix.",
+        "condition": "not self.transform_stack.maps[1]['is_text'] and not self.transform_stack.maps[1]['is_render']"
+       },
+       {
+        "text": "The cm operator is counted against the current q nesting level.",
+        "condition": "not self.q_depth or self.q_queue[self.q_depth[-1]] >= 1"
+       }
+      ],
+      "raises": [
+       "TypeError: when more than eight arguments are given or a matrix value cannot be converted to float",
+       "ValueError: when a string matrix value is not a number"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "TextStateManager.add_tm",
+      "purpose": "Pushes a text matrix onto the transform stack, from a full six-number matrix (Tm) or just an x/y offset (Td).",
+      "needs": [
+       {
+        "text": "There are at most six operands.",
+        "condition": "len(operands) <= 6"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The top of the returned stack is a text (not rendering) matrix; two operands are used as the e/f translation of an identity matrix, otherwise they fill a to f in order.",
+        "condition": "result is self.transform_stack and result.maps[0] == self.new_transform(*([1.0, 0.0, 0.0, 1.0, *operands] if len(operands) == 2 else operands), is_text=True)"
+       }
+      ],
+      "raises": [
+       "TypeError: when there are more than six operands or one cannot be converted to float",
+       "ValueError: when a string operand is not a number"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "TextStateManager.add_trm",
+      "purpose": "Pushes a text rendering matrix, a temporary one used to position shown text, onto the transform stack.",
+      "needs": [
+       {
+        "text": "There are at most six operands.",
+        "condition": "len(operands) <= 6"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The top of the returned stack is marked as both text and rendering matrix; two operands are used as the e/f translation of an identity matrix, otherwise they fill a to f in order.",
+        "condition": "result is self.transform_stack and result.maps[0] == self.new_transform(*([1.0, 0.0, 0.0, 1.0, *operands] if len(operands) == 2 else operands), is_text=True, is_render=True)"
+       }
+      ],
+      "raises": [
+       "TypeError: when there are more than six operands or one cannot be converted to float",
+       "ValueError: when a string operand is not a number"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "TextStateManager.effective_transform",
+      "purpose": "Gives the combined position matrix currently in force, multiplying all graphics, text and rendering transforms on the stack.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the top matrix multiplied successively by each matrix below it, from newest to oldest.",
+        "condition": "result == (lambda f, acc, rest: f(f, acc, rest))(lambda f, acc, rest: f(f, mult(acc, rest[0]), rest[1:]) if rest else acc, [*self.transform_stack.maps[0].values()], self.transform_stack.maps[1:])"
+       },
+       {
+        "text": "With only one matrix on the stack, the result is all of its values, including the two flags.",
+        "condition": "len(self.transform_stack.maps) != 1 or result == [*self.transform_stack.maps[0].values()]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 42.5
+}

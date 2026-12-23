@@ -1,0 +1,86 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2490,
+  "duration_api_ms": 2420,
+  "total_cost_usd": 0.0121951,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2172,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 322,
+   "output_tokens_details": {
+    "thinking_tokens": 135
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2172,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 322,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2172,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2172
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ReviewTriageCommand.group\",\"purpose\":\"Gives the name of the `basstler review-triage` command group, under which the commands for triaging which pull request files need review are run.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the command group name \\\"review-triage\\\", whichever class it is read from.\",\"condition\":\"result == \\\"review-triage\\\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ReviewTriageCommand.group",
+     "purpose": "Gives the name of the `basstler review-triage` command group, under which the commands for triaging which pull request files need review are run.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the command group name \"review-triage\", whichever class it is read from.",
+       "condition": "result == \"review-triage\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ReviewTriageCommand.group",
+      "purpose": "Gives the name of the `basstler review-triage` command group, under which the commands for triaging which pull request files need review are run.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the command group name \"review-triage\", whichever class it is read from.",
+        "condition": "result == \"review-triage\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.1
+}

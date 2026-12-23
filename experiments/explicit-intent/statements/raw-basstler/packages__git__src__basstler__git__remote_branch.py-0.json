@@ -1,0 +1,590 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 23896,
+  "duration_api_ms": 23852,
+  "total_cost_usd": 0.0575611,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4241,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4031,
+   "output_tokens_details": {
+    "thinking_tokens": 1293
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4241,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4031,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4241,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4241
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RemoteBranch.local_reference_prefix\",\"purpose\":\"Gives the git ref namespace under which every branch fetched from a remote is stored locally, so that fetching never moves FETCH_HEAD.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the fixed ref namespace 'refs/basstler/remote-branches'.\",\"condition\":\"result == 'refs/basstler/remote-branches'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RemoteBranch.local_reference\",\"purpose\":\"Gives the local git ref where a fetch of this remote branch is kept.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the local ref namespace, a slash, then the branch's name.\",\"condition\":\"result == f'{self.local_reference_prefix}/{self.name}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RemoteBranch.exists\",\"purpose\":\"Checks whether a branch is present on a remote, without fetching it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is True only if listing the remote's heads for this branch name gives output; it is False both when the branch is missing and when the remote cannot be reached.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"uses the network\"]},{\"function\":\"RemoteBranch.fetch\",\"purpose\":\"Downloads a remote branch without tags and without touching the working tree or FETCH_HEAD, and returns its latest commit.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None when the branch is not found on the remote or the remote cannot be reached, and otherwise a commit hash.\",\"condition\":\"result is None or (result != '' and set(result) <= set('0123456789abcdef'))\"},{\"text\":\"When a commit is returned, it is the one now held by this branch's local reference, which is force-updated to the remote's tip.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: when the branch is listed on the remote but fetching it fails\"],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]},{\"function\":\"RemoteBranch.read_latest\",\"purpose\":\"Reads the current text of one file on a remote branch without checking the branch out.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the text of the file at the given path in the freshly fetched tip of the branch, with the final newline removed.\",\"condition\":\"\"},{\"text\":\"The result is None when the branch is not found on the remote, the remote cannot be reached, or the branch has no such file.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: when the branch is listed on the remote but fetching it fails\"],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]},{\"function\":\"RemoteBranch.read_every_latest\",\"purpose\":\"Reads the text of every file with a given name anywhere under a directory of a remote branch, without checking it out.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds one text for each file under the directory, at any depth, whose name equals file_name in the freshly fetched tip, ordered by path.\",\"condition\":\"\"},{\"text\":\"The result is empty when the branch is not found on the remote or the remote cannot be reached.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: when fetching the branch or listing its files fails\"],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]},{\"function\":\"RemoteBranch.attempt_write\",\"purpose\":\"Commits files on top of a remote branch's latest commit and pushes them, retrying on the new tip when the push is refused, and reports a final failure instead of raising.\",\"needs\":[{\"text\":\"At least one attempt is allowed.\",\"condition\":\"attempts >= 1\"}],\"outcomes\":[{\"text\":\"The result's commit is the hash of the last commit made, built on the tip fetched in that attempt, or with no parent if the branch was not found.\",\"condition\":\"result.commit != '' and set(result.commit) <= set('0123456789abcdef')\"},{\"text\":\"The result's push is that of the last attempt, and is failed only if the pushes of all the allowed attempts were refused.\",\"condition\":\"\"}],\"raises\":[\"UnboundLocalError: when attempts is less than 1\",\"GitCommandFailed: when fetching the branch or creating the commit fails\",\"TypeError: when a JSON object to write holds a value that cannot be written as JSON\"],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]},{\"function\":\"RemoteBranch.write\",\"purpose\":\"Commits files onto a remote branch and pushes them, retrying when another writer got there first, and raises if every push is refused.\",\"needs\":[{\"text\":\"At least one attempt is allowed.\",\"condition\":\"attempts >= 1\"}],\"outcomes\":[{\"text\":\"The result is the hash of the commit holding the given files that was successfully pushed to this branch.\",\"condition\":\"result != '' and set(result) <= set('0123456789abcdef')\"}],\"raises\":[\"GitCommandFailed: when the last allowed push is refused, or fetching or committing fails\",\"UnboundLocalError: when attempts is less than 1\",\"TypeError: when a JSON object to write holds a value that cannot be written as JSON\"],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]},{\"function\":\"RemoteBranch.attempt_create\",\"purpose\":\"Commits files on top of a given commit and pushes it once as this remote branch, for starting a new branch from another one, reporting a refusal instead of raising.\",\"needs\":[{\"text\":\"The parent commit is available in the local repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result's commit is the hash of a new commit of the files built on the given parent.\",\"condition\":\"result.commit != parent and set(result.commit) <= set('0123456789abcdef')\"},{\"text\":\"The result's push is the single attempt to push that commit to this branch, and is failed when the remote refused it.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: when creating the commit fails\",\"TypeError: when a JSON object to write holds a value that cannot be written as JSON\"],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]},{\"function\":\"RemoteBranch.create\",\"purpose\":\"Creates a remote branch from a given commit with added files in one push, raising if the remote refuses it.\",\"needs\":[{\"text\":\"The parent commit is available in the local repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the hash of the new commit, built on the given parent and pushed as this branch.\",\"condition\":\"result != parent and set(result) <= set('0123456789abcdef')\"}],\"raises\":[\"GitCommandFailed: when the remote refuses the push or creating the commit fails\",\"TypeError: when a JSON object to write holds a value that cannot be written as JSON\"],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]},{\"function\":\"RemoteBranch.commit_on\",\"purpose\":\"Makes a local git commit of given file contents (text, dicts or JSON-serializable objects) on top of a commit, or with no parent, without pushing or touching the working tree.\",\"needs\":[{\"text\":\"A parent that is not None is a commit available in the local repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the hash of a new commit, different from the parent.\",\"condition\":\"result != parent and result != '' and set(result) <= set('0123456789abcdef')\"},{\"text\":\"In the commit, each dict or JSON-serializable value is converted to JSON (dicts as two-space indented text) and each string is written as given, at its path.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: when git cannot create the commit\",\"TypeError: when a JSON object holds a value that cannot be written as JSON\"],\"effects\":[\"runs a program\",\"writes files\"]},{\"function\":\"RemoteBranch.delete\",\"purpose\":\"Deletes this branch from the remote by pushing an empty ref to it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the deleting push; if it succeeded the remote no longer has the branch, and if the remote refused it the result is failed rather than an error being raised.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RemoteBranch.local_reference_prefix",
+     "purpose": "Gives the git ref namespace under which every branch fetched from a remote is stored locally, so that fetching never moves FETCH_HEAD.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the fixed ref namespace 'refs/basstler/remote-branches'.",
+       "condition": "result == 'refs/basstler/remote-branches'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RemoteBranch.local_reference",
+     "purpose": "Gives the local git ref where a fetch of this remote branch is kept.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the local ref namespace, a slash, then the branch's name.",
+       "condition": "result == f'{self.local_reference_prefix}/{self.name}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RemoteBranch.exists",
+     "purpose": "Checks whether a branch is present on a remote, without fetching it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is True only if listing the remote's heads for this branch name gives output; it is False both when the branch is missing and when the remote cannot be reached.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "RemoteBranch.fetch",
+     "purpose": "Downloads a remote branch without tags and without touching the working tree or FETCH_HEAD, and returns its latest commit.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None when the branch is not found on the remote or the remote cannot be reached, and otherwise a commit hash.",
+       "condition": "result is None or (result != '' and set(result) <= set('0123456789abcdef'))"
+      },
+      {
+       "text": "When a commit is returned, it is the one now held by this branch's local reference, which is force-updated to the remote's tip.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when the branch is listed on the remote but fetching it fails"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    },
+    {
+     "function": "RemoteBranch.read_latest",
+     "purpose": "Reads the current text of one file on a remote branch without checking the branch out.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the text of the file at the given path in the freshly fetched tip of the branch, with the final newline removed.",
+       "condition": ""
+      },
+      {
+       "text": "The result is None when the branch is not found on the remote, the remote cannot be reached, or the branch has no such file.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when the branch is listed on the remote but fetching it fails"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    },
+    {
+     "function": "RemoteBranch.read_every_latest",
+     "purpose": "Reads the text of every file with a given name anywhere under a directory of a remote branch, without checking it out.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds one text for each file under the directory, at any depth, whose name equals file_name in the freshly fetched tip, ordered by path.",
+       "condition": ""
+      },
+      {
+       "text": "The result is empty when the branch is not found on the remote or the remote cannot be reached.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when fetching the branch or listing its files fails"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    },
+    {
+     "function": "RemoteBranch.attempt_write",
+     "purpose": "Commits files on top of a remote branch's latest commit and pushes them, retrying on the new tip when the push is refused, and reports a final failure instead of raising.",
+     "needs": [
+      {
+       "text": "At least one attempt is allowed.",
+       "condition": "attempts >= 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result's commit is the hash of the last commit made, built on the tip fetched in that attempt, or with no parent if the branch was not found.",
+       "condition": "result.commit != '' and set(result.commit) <= set('0123456789abcdef')"
+      },
+      {
+       "text": "The result's push is that of the last attempt, and is failed only if the pushes of all the allowed attempts were refused.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UnboundLocalError: when attempts is less than 1",
+      "GitCommandFailed: when fetching the branch or creating the commit fails",
+      "TypeError: when a JSON object to write holds a value that cannot be written as JSON"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    },
+    {
+     "function": "RemoteBranch.write",
+     "purpose": "Commits files onto a remote branch and pushes them, retrying when another writer got there first, and raises if every push is refused.",
+     "needs": [
+      {
+       "text": "At least one attempt is allowed.",
+       "condition": "attempts >= 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the hash of the commit holding the given files that was successfully pushed to this branch.",
+       "condition": "result != '' and set(result) <= set('0123456789abcdef')"
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when the last allowed push is refused, or fetching or committing fails",
+      "UnboundLocalError: when attempts is less than 1",
+      "TypeError: when a JSON object to write holds a value that cannot be written as JSON"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    },
+    {
+     "function": "RemoteBranch.attempt_create",
+     "purpose": "Commits files on top of a given commit and pushes it once as this remote branch, for starting a new branch from another one, reporting a refusal instead of raising.",
+     "needs": [
+      {
+       "text": "The parent commit is available in the local repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result's commit is the hash of a new commit of the files built on the given parent.",
+       "condition": "result.commit != parent and set(result.commit) <= set('0123456789abcdef')"
+      },
+      {
+       "text": "The result's push is the single attempt to push that commit to this branch, and is failed when the remote refused it.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when creating the commit fails",
+      "TypeError: when a JSON object to write holds a value that cannot be written as JSON"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    },
+    {
+     "function": "RemoteBranch.create",
+     "purpose": "Creates a remote branch from a given commit with added files in one push, raising if the remote refuses it.",
+     "needs": [
+      {
+       "text": "The parent commit is available in the local repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the hash of the new commit, built on the given parent and pushed as this branch.",
+       "condition": "result != parent and set(result) <= set('0123456789abcdef')"
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when the remote refuses the push or creating the commit fails",
+      "TypeError: when a JSON object to write holds a value that cannot be written as JSON"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    },
+    {
+     "function": "RemoteBranch.commit_on",
+     "purpose": "Makes a local git commit of given file contents (text, dicts or JSON-serializable objects) on top of a commit, or with no parent, without pushing or touching the working tree.",
+     "needs": [
+      {
+       "text": "A parent that is not None is a commit available in the local repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the hash of a new commit, different from the parent.",
+       "condition": "result != parent and result != '' and set(result) <= set('0123456789abcdef')"
+      },
+      {
+       "text": "In the commit, each dict or JSON-serializable value is converted to JSON (dicts as two-space indented text) and each string is written as given, at its path.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when git cannot create the commit",
+      "TypeError: when a JSON object holds a value that cannot be written as JSON"
+     ],
+     "effects": [
+      "runs a program",
+      "writes files"
+     ]
+    },
+    {
+     "function": "RemoteBranch.delete",
+     "purpose": "Deletes this branch from the remote by pushing an empty ref to it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the deleting push; if it succeeded the remote no longer has the branch, and if the remote refused it the result is failed rather than an error being raised.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RemoteBranch.local_reference_prefix",
+      "purpose": "Gives the git ref namespace under which every branch fetched from a remote is stored locally, so that fetching never moves FETCH_HEAD.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the fixed ref namespace 'refs/basstler/remote-branches'.",
+        "condition": "result == 'refs/basstler/remote-branches'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RemoteBranch.local_reference",
+      "purpose": "Gives the local git ref where a fetch of this remote branch is kept.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the local ref namespace, a slash, then the branch's name.",
+        "condition": "result == f'{self.local_reference_prefix}/{self.name}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RemoteBranch.exists",
+      "purpose": "Checks whether a branch is present on a remote, without fetching it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is True only if listing the remote's heads for this branch name gives output; it is False both when the branch is missing and when the remote cannot be reached.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "RemoteBranch.fetch",
+      "purpose": "Downloads a remote branch without tags and without touching the working tree or FETCH_HEAD, and returns its latest commit.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None when the branch is not found on the remote or the remote cannot be reached, and otherwise a commit hash.",
+        "condition": "result is None or (result != '' and set(result) <= set('0123456789abcdef'))"
+       },
+       {
+        "text": "When a commit is returned, it is the one now held by this branch's local reference, which is force-updated to the remote's tip.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when the branch is listed on the remote but fetching it fails"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     },
+     {
+      "function": "RemoteBranch.read_latest",
+      "purpose": "Reads the current text of one file on a remote branch without checking the branch out.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the text of the file at the given path in the freshly fetched tip of the branch, with the final newline removed.",
+        "condition": ""
+       },
+       {
+        "text": "The result is None when the branch is not found on the remote, the remote cannot be reached, or the branch has no such file.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when the branch is listed on the remote but fetching it fails"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     },
+     {
+      "function": "RemoteBranch.read_every_latest",
+      "purpose": "Reads the text of every file with a given name anywhere under a directory of a remote branch, without checking it out.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds one text for each file under the directory, at any depth, whose name equals file_name in the freshly fetched tip, ordered by path.",
+        "condition": ""
+       },
+       {
+        "text": "The result is empty when the branch is not found on the remote or the remote cannot be reached.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when fetching the branch or listing its files fails"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     },
+     {
+      "function": "RemoteBranch.attempt_write",
+      "purpose": "Commits files on top of a remote branch's latest commit and pushes them, retrying on the new tip when the push is refused, and reports a final failure instead of raising.",
+      "needs": [
+       {
+        "text": "At least one attempt is allowed.",
+        "condition": "attempts >= 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result's commit is the hash of the last commit made, built on the tip fetched in that attempt, or with no parent if the branch was not found.",
+        "condition": "result.commit != '' and set(result.commit) <= set('0123456789abcdef')"
+       },
+       {
+        "text": "The result's push is that of the last attempt, and is failed only if the pushes of all the allowed attempts were refused.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UnboundLocalError: when attempts is less than 1",
+       "GitCommandFailed: when fetching the branch or creating the commit fails",
+       "TypeError: when a JSON object to write holds a value that cannot be written as JSON"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     },
+     {
+      "function": "RemoteBranch.write",
+      "purpose": "Commits files onto a remote branch and pushes them, retrying when another writer got there first, and raises if every push is refused.",
+      "needs": [
+       {
+        "text": "At least one attempt is allowed.",
+        "condition": "attempts >= 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the hash of the commit holding the given files that was successfully pushed to this branch.",
+        "condition": "result != '' and set(result) <= set('0123456789abcdef')"
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when the last allowed push is refused, or fetching or committing fails",
+       "UnboundLocalError: when attempts is less than 1",
+       "TypeError: when a JSON object to write holds a value that cannot be written as JSON"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     },
+     {
+      "function": "RemoteBranch.attempt_create",
+      "purpose": "Commits files on top of a given commit and pushes it once as this remote branch, for starting a new branch from another one, reporting a refusal instead of raising.",
+      "needs": [
+       {
+        "text": "The parent commit is available in the local repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result's commit is the hash of a new commit of the files built on the given parent.",
+        "condition": "result.commit != parent and set(result.commit) <= set('0123456789abcdef')"
+       },
+       {
+        "text": "The result's push is the single attempt to push that commit to this branch, and is failed when the remote refused it.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when creating the commit fails",
+       "TypeError: when a JSON object to write holds a value that cannot be written as JSON"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     },
+     {
+      "function": "RemoteBranch.create",
+      "purpose": "Creates a remote branch from a given commit with added files in one push, raising if the remote refuses it.",
+      "needs": [
+       {
+        "text": "The parent commit is available in the local repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the hash of the new commit, built on the given parent and pushed as this branch.",
+        "condition": "result != parent and set(result) <= set('0123456789abcdef')"
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when the remote refuses the push or creating the commit fails",
+       "TypeError: when a JSON object to write holds a value that cannot be written as JSON"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     },
+     {
+      "function": "RemoteBranch.commit_on",
+      "purpose": "Makes a local git commit of given file contents (text, dicts or JSON-serializable objects) on top of a commit, or with no parent, without pushing or touching the working tree.",
+      "needs": [
+       {
+        "text": "A parent that is not None is a commit available in the local repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the hash of a new commit, different from the parent.",
+        "condition": "result != parent and result != '' and set(result) <= set('0123456789abcdef')"
+       },
+       {
+        "text": "In the commit, each dict or JSON-serializable value is converted to JSON (dicts as two-space indented text) and each string is written as given, at its path.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when git cannot create the commit",
+       "TypeError: when a JSON object holds a value that cannot be written as JSON"
+      ],
+      "effects": [
+       "runs a program",
+       "writes files"
+      ]
+     },
+     {
+      "function": "RemoteBranch.delete",
+      "purpose": "Deletes this branch from the remote by pushing an empty ref to it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the deleting push; if it succeeded the remote no longer has the branch, and if the remote refused it the result is failed rather than an error being raised.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 24.4
+}

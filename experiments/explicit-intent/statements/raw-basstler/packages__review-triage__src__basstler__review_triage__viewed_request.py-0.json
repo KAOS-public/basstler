@@ -1,0 +1,252 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 14463,
+  "duration_api_ms": 14414,
+  "total_cost_usd": 0.0425171,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4285,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2509,
+   "output_tokens_details": {
+    "thinking_tokens": 992
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4285,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2509,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4285,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4285
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"MarkViewedInputs.from_pull_request\",\"purpose\":\"Builds the workflow dispatch inputs that name a pull request, giving its number as text and its repository as owner/name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pull_request input is the pull request's number written as text.\",\"condition\":\"result.pull_request == str(pull_request.number)\"},{\"text\":\"The repository input is the full name of the repository the pull request is opened on.\",\"condition\":\"result.repository == pull_request.repository.full_name\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkViewedRequest.send\",\"purpose\":\"Triggers the GitHub Actions workflow that marks a pull request's mechanical files as viewed, returns the page where the run shows, and raises if GitHub refuses.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the page listing the runs of the mark-viewed workflow in the workflow repository.\",\"condition\":\"result == self.workflow_repository.workflow_page_url(WorkflowLocation.MARK_VIEWED)\"},{\"text\":\"GitHub accepted a dispatch of the mark-viewed workflow on the workflow repository's default branch, naming this pull request; the files may not be marked yet.\",\"condition\":\"\"}],\"raises\":[\"MarkViewedWorkflowRefused: when GitHub refuses either reading the workflow repository or dispatching the workflow\"],\"effects\":[\"uses the network\"]},{\"function\":\"MarkViewedRequest.start_workflow_and_return_refusal\",\"purpose\":\"Tries to start the GitHub Actions workflow that marks a pull request's mechanical files as viewed, and returns GitHub's error message instead of raising if it is refused.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None once GitHub has accepted a dispatch of the mark-viewed workflow on the workflow repository's default branch, naming this pull request.\",\"condition\":\"\"},{\"text\":\"If GitHub refuses to read the workflow repository or to dispatch the workflow, the result is the error message of that refusal; a refused read means no dispatch is sent.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"MarkViewedRequest.runs_page\",\"purpose\":\"Gives the web page listing the runs of the workflow that marks files viewed, for the workflow repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the workflow repository's page URL for the mark-viewed workflow.\",\"condition\":\"result == self.workflow_repository.workflow_page_url(WorkflowLocation.MARK_VIEWED)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ViewedMarkingRoutes.mark\",\"purpose\":\"Marks a triaged pull request's mechanical files as viewed directly, falling back to a GitHub Actions workflow when that fails or cannot work, and returns a line saying what was done.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result either reports the number of mechanical files of the pull request marked viewed directly, or, only when the fallback is allowed, says direct marking failed and ends with the page where the workflow run shows.\",\"condition\":\"result == f\\\"Marked {len(outcome.mechanical_files)} mechanical files of {self.request.pull_request.url} viewed\\\" or (not self.directly and result.startswith(\\\"Marking directly failed (\\\") and result.endswith(f\\\"the run shows at {self.request.runs_page}\\\"))\"},{\"text\":\"In a Claude Code cloud session, direct marking is not tried, so a normal return means the workflow was asked to mark the files and the result says why and where the run shows.\",\"condition\":\"not self.in_cloud_session or (not self.directly and str(DirectMarkingRefusal.IN_CLOUD_SESSION) in result and self.request.runs_page in result)\"},{\"text\":\"When only direct marking is allowed, a normal return means the files were marked directly.\",\"condition\":\"not self.directly or result == f\\\"Marked {len(outcome.mechanical_files)} mechanical files of {self.request.pull_request.url} viewed\\\"\"}],\"raises\":[\"GraphQLErrorsReturned: when only direct marking is allowed and it is refused or not tried because this is a cloud session\",\"FilesNotMarkedViewed: when direct marking is refused or not tried and GitHub also refuses to start the workflow\"],\"effects\":[\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "MarkViewedInputs.from_pull_request",
+     "purpose": "Builds the workflow dispatch inputs that name a pull request, giving its number as text and its repository as owner/name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pull_request input is the pull request's number written as text.",
+       "condition": "result.pull_request == str(pull_request.number)"
+      },
+      {
+       "text": "The repository input is the full name of the repository the pull request is opened on.",
+       "condition": "result.repository == pull_request.repository.full_name"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkViewedRequest.send",
+     "purpose": "Triggers the GitHub Actions workflow that marks a pull request's mechanical files as viewed, returns the page where the run shows, and raises if GitHub refuses.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the page listing the runs of the mark-viewed workflow in the workflow repository.",
+       "condition": "result == self.workflow_repository.workflow_page_url(WorkflowLocation.MARK_VIEWED)"
+      },
+      {
+       "text": "GitHub accepted a dispatch of the mark-viewed workflow on the workflow repository's default branch, naming this pull request; the files may not be marked yet.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "MarkViewedWorkflowRefused: when GitHub refuses either reading the workflow repository or dispatching the workflow"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "MarkViewedRequest.start_workflow_and_return_refusal",
+     "purpose": "Tries to start the GitHub Actions workflow that marks a pull request's mechanical files as viewed, and returns GitHub's error message instead of raising if it is refused.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None once GitHub has accepted a dispatch of the mark-viewed workflow on the workflow repository's default branch, naming this pull request.",
+       "condition": ""
+      },
+      {
+       "text": "If GitHub refuses to read the workflow repository or to dispatch the workflow, the result is the error message of that refusal; a refused read means no dispatch is sent.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "MarkViewedRequest.runs_page",
+     "purpose": "Gives the web page listing the runs of the workflow that marks files viewed, for the workflow repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the workflow repository's page URL for the mark-viewed workflow.",
+       "condition": "result == self.workflow_repository.workflow_page_url(WorkflowLocation.MARK_VIEWED)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ViewedMarkingRoutes.mark",
+     "purpose": "Marks a triaged pull request's mechanical files as viewed directly, falling back to a GitHub Actions workflow when that fails or cannot work, and returns a line saying what was done.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result either reports the number of mechanical files of the pull request marked viewed directly, or, only when the fallback is allowed, says direct marking failed and ends with the page where the workflow run shows.",
+       "condition": "result == f\"Marked {len(outcome.mechanical_files)} mechanical files of {self.request.pull_request.url} viewed\" or (not self.directly and result.startswith(\"Marking directly failed (\") and result.endswith(f\"the run shows at {self.request.runs_page}\"))"
+      },
+      {
+       "text": "In a Claude Code cloud session, direct marking is not tried, so a normal return means the workflow was asked to mark the files and the result says why and where the run shows.",
+       "condition": "not self.in_cloud_session or (not self.directly and str(DirectMarkingRefusal.IN_CLOUD_SESSION) in result and self.request.runs_page in result)"
+      },
+      {
+       "text": "When only direct marking is allowed, a normal return means the files were marked directly.",
+       "condition": "not self.directly or result == f\"Marked {len(outcome.mechanical_files)} mechanical files of {self.request.pull_request.url} viewed\""
+      }
+     ],
+     "raises": [
+      "GraphQLErrorsReturned: when only direct marking is allowed and it is refused or not tried because this is a cloud session",
+      "FilesNotMarkedViewed: when direct marking is refused or not tried and GitHub also refuses to start the workflow"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "MarkViewedInputs.from_pull_request",
+      "purpose": "Builds the workflow dispatch inputs that name a pull request, giving its number as text and its repository as owner/name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pull_request input is the pull request's number written as text.",
+        "condition": "result.pull_request == str(pull_request.number)"
+       },
+       {
+        "text": "The repository input is the full name of the repository the pull request is opened on.",
+        "condition": "result.repository == pull_request.repository.full_name"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkViewedRequest.send",
+      "purpose": "Triggers the GitHub Actions workflow that marks a pull request's mechanical files as viewed, returns the page where the run shows, and raises if GitHub refuses.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the page listing the runs of the mark-viewed workflow in the workflow repository.",
+        "condition": "result == self.workflow_repository.workflow_page_url(WorkflowLocation.MARK_VIEWED)"
+       },
+       {
+        "text": "GitHub accepted a dispatch of the mark-viewed workflow on the workflow repository's default branch, naming this pull request; the files may not be marked yet.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "MarkViewedWorkflowRefused: when GitHub refuses either reading the workflow repository or dispatching the workflow"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "MarkViewedRequest.start_workflow_and_return_refusal",
+      "purpose": "Tries to start the GitHub Actions workflow that marks a pull request's mechanical files as viewed, and returns GitHub's error message instead of raising if it is refused.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None once GitHub has accepted a dispatch of the mark-viewed workflow on the workflow repository's default branch, naming this pull request.",
+        "condition": ""
+       },
+       {
+        "text": "If GitHub refuses to read the workflow repository or to dispatch the workflow, the result is the error message of that refusal; a refused read means no dispatch is sent.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "MarkViewedRequest.runs_page",
+      "purpose": "Gives the web page listing the runs of the workflow that marks files viewed, for the workflow repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the workflow repository's page URL for the mark-viewed workflow.",
+        "condition": "result == self.workflow_repository.workflow_page_url(WorkflowLocation.MARK_VIEWED)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ViewedMarkingRoutes.mark",
+      "purpose": "Marks a triaged pull request's mechanical files as viewed directly, falling back to a GitHub Actions workflow when that fails or cannot work, and returns a line saying what was done.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result either reports the number of mechanical files of the pull request marked viewed directly, or, only when the fallback is allowed, says direct marking failed and ends with the page where the workflow run shows.",
+        "condition": "result == f\"Marked {len(outcome.mechanical_files)} mechanical files of {self.request.pull_request.url} viewed\" or (not self.directly and result.startswith(\"Marking directly failed (\") and result.endswith(f\"the run shows at {self.request.runs_page}\"))"
+       },
+       {
+        "text": "In a Claude Code cloud session, direct marking is not tried, so a normal return means the workflow was asked to mark the files and the result says why and where the run shows.",
+        "condition": "not self.in_cloud_session or (not self.directly and str(DirectMarkingRefusal.IN_CLOUD_SESSION) in result and self.request.runs_page in result)"
+       },
+       {
+        "text": "When only direct marking is allowed, a normal return means the files were marked directly.",
+        "condition": "not self.directly or result == f\"Marked {len(outcome.mechanical_files)} mechanical files of {self.request.pull_request.url} viewed\""
+       }
+      ],
+      "raises": [
+       "GraphQLErrorsReturned: when only direct marking is allowed and it is refused or not tried because this is a cloud session",
+       "FilesNotMarkedViewed: when direct marking is refused or not tried and GitHub also refuses to start the workflow"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 15.0
+}

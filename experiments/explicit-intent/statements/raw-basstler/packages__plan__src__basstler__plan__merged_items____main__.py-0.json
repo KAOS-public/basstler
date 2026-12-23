@@ -1,0 +1,176 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 9668,
+  "duration_api_ms": 9631,
+  "total_cost_usd": 0.024751099999999998,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2661,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1382,
+   "output_tokens_details": {
+    "thinking_tokens": 792
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2661,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1382,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2661,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2661
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"record_merged_items\",\"purpose\":\"Marks as done every item in one plan.yaml file whose pull request GitHub reports as merged, rewriting that file, and returns an exit status.\",\"needs\":[{\"text\":\"The manifest is an existing plan file.\",\"condition\":\"manifest.is_file()\"}],\"outcomes\":[{\"text\":\"Items of the given manifest whose pull requests GitHub reports merged are recorded as done in that same file, rewritten in place.\",\"condition\":\"\"},{\"text\":\"The returned exit status is the one that recording the manifest's merged items ended with.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"writes files\",\"uses the network\"]},{\"function\":\"record_merged_items_in_every_plan\",\"purpose\":\"Marks merged pull requests' items as done across every plan on a clone's notes branch, drops the landed ones, pushes the result and prints what was done.\",\"needs\":[{\"text\":\"The project root is an existing directory, the clone whose settings say where the notes are.\",\"condition\":\"project_root.is_dir()\"},{\"text\":\"At least one push attempt is allowed.\",\"condition\":\"push_attempts >= 1\"}],\"outcomes\":[{\"text\":\"Every plan on the notes branch of the clone at project_root has its merged items recorded done and its landed ones dropped, rather than only a single named manifest being updated.\",\"condition\":\"\"},{\"text\":\"The result is pushed, making at most push_attempts pushes before giving up on a branch that keeps moving, and a report of what was done is printed.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "record_merged_items",
+     "purpose": "Marks as done every item in one plan.yaml file whose pull request GitHub reports as merged, rewriting that file, and returns an exit status.",
+     "needs": [
+      {
+       "text": "The manifest is an existing plan file.",
+       "condition": "manifest.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Items of the given manifest whose pull requests GitHub reports merged are recorded as done in that same file, rewritten in place.",
+       "condition": ""
+      },
+      {
+       "text": "The returned exit status is the one that recording the manifest's merged items ended with.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "writes files",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "record_merged_items_in_every_plan",
+     "purpose": "Marks merged pull requests' items as done across every plan on a clone's notes branch, drops the landed ones, pushes the result and prints what was done.",
+     "needs": [
+      {
+       "text": "The project root is an existing directory, the clone whose settings say where the notes are.",
+       "condition": "project_root.is_dir()"
+      },
+      {
+       "text": "At least one push attempt is allowed.",
+       "condition": "push_attempts >= 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every plan on the notes branch of the clone at project_root has its merged items recorded done and its landed ones dropped, rather than only a single named manifest being updated.",
+       "condition": ""
+      },
+      {
+       "text": "The result is pushed, making at most push_attempts pushes before giving up on a branch that keeps moving, and a report of what was done is printed.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "record_merged_items",
+      "purpose": "Marks as done every item in one plan.yaml file whose pull request GitHub reports as merged, rewriting that file, and returns an exit status.",
+      "needs": [
+       {
+        "text": "The manifest is an existing plan file.",
+        "condition": "manifest.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Items of the given manifest whose pull requests GitHub reports merged are recorded as done in that same file, rewritten in place.",
+        "condition": ""
+       },
+       {
+        "text": "The returned exit status is the one that recording the manifest's merged items ended with.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "writes files",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "record_merged_items_in_every_plan",
+      "purpose": "Marks merged pull requests' items as done across every plan on a clone's notes branch, drops the landed ones, pushes the result and prints what was done.",
+      "needs": [
+       {
+        "text": "The project root is an existing directory, the clone whose settings say where the notes are.",
+        "condition": "project_root.is_dir()"
+       },
+       {
+        "text": "At least one push attempt is allowed.",
+        "condition": "push_attempts >= 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every plan on the notes branch of the clone at project_root has its merged items recorded done and its landed ones dropped, rather than only a single named manifest being updated.",
+        "condition": ""
+       },
+       {
+        "text": "The result is pushed, making at most push_attempts pushes before giving up on a branch that keeps moving, and a report of what was done is printed.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 10.2
+}

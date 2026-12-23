@@ -1,0 +1,188 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 9863,
+  "duration_api_ms": 9826,
+  "total_cost_usd": 0.0273351,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2767,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1598,
+   "output_tokens_details": {
+    "thinking_tokens": 702
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2767,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1598,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2767,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2767
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"LiveStateDisplay.state_chips\",\"purpose\":\"Gives the text and colour of the chip to show for each live state a pull request can have on GitHub.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is exactly one chip for every live state.\",\"condition\":\"set(result) == set(LiveState)\"},{\"text\":\"Each chip is labelled with its state's display label and coloured with the tone for that live state.\",\"condition\":\"all(result[state] == ChipDisplay(label=state.display_label, tone=ChipTone.of_live_state(state)) for state in LiveState)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LiveStateDisplay.done_status\",\"purpose\":\"Gives the chip label, colour, status and CSS class that mark an item card as done.\",\"needs\":[],\"outcomes\":[{\"text\":\"The card is marked with the done status, and the chip label is that status's value capitalised.\",\"condition\":\"result.status == ItemStatus.DONE and result.label == ItemStatus.DONE.value.capitalize()\"},{\"text\":\"The chip tone and the card's CSS class are the ones used for the done status.\",\"condition\":\"result.tone == ChipTone.of_status(ItemStatus.DONE) and result.css_class == Item.status_css_class(ItemStatus.DONE)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LiveStateDisplay.reached_stages\",\"purpose\":\"Gives a lookup table of which progress stages a plan item has reached for every combination of item status and pull request live state.\",\"needs\":[],\"outcomes\":[{\"text\":\"The table is keyed by every item status, and under each status by every live state.\",\"condition\":\"set(result) == set(ItemStatus) and all(set(by_state) == set(LiveState) for by_state in result.values())\"},{\"text\":\"Each entry is the list of stages reached by an item that has that status and that live state.\",\"condition\":\"all(result[status][state] == (setattr(item, 'live_state', state) or item.reached_stages) for status in ItemStatus for state in LiveState for item in [Item(title='', branch=None, track='', status=status)])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LiveStateDisplay.chip_tones\",\"purpose\":\"Lists every possible chip colour class, so a script can remove any of them from a chip before setting a new one.\",\"needs\":[],\"outcomes\":[{\"text\":\"The list holds every chip tone once, in the order the tones are defined.\",\"condition\":\"result == list(ChipTone)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "LiveStateDisplay.state_chips",
+     "purpose": "Gives the text and colour of the chip to show for each live state a pull request can have on GitHub.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is exactly one chip for every live state.",
+       "condition": "set(result) == set(LiveState)"
+      },
+      {
+       "text": "Each chip is labelled with its state's display label and coloured with the tone for that live state.",
+       "condition": "all(result[state] == ChipDisplay(label=state.display_label, tone=ChipTone.of_live_state(state)) for state in LiveState)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LiveStateDisplay.done_status",
+     "purpose": "Gives the chip label, colour, status and CSS class that mark an item card as done.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The card is marked with the done status, and the chip label is that status's value capitalised.",
+       "condition": "result.status == ItemStatus.DONE and result.label == ItemStatus.DONE.value.capitalize()"
+      },
+      {
+       "text": "The chip tone and the card's CSS class are the ones used for the done status.",
+       "condition": "result.tone == ChipTone.of_status(ItemStatus.DONE) and result.css_class == Item.status_css_class(ItemStatus.DONE)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LiveStateDisplay.reached_stages",
+     "purpose": "Gives a lookup table of which progress stages a plan item has reached for every combination of item status and pull request live state.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The table is keyed by every item status, and under each status by every live state.",
+       "condition": "set(result) == set(ItemStatus) and all(set(by_state) == set(LiveState) for by_state in result.values())"
+      },
+      {
+       "text": "Each entry is the list of stages reached by an item that has that status and that live state.",
+       "condition": "all(result[status][state] == (setattr(item, 'live_state', state) or item.reached_stages) for status in ItemStatus for state in LiveState for item in [Item(title='', branch=None, track='', status=status)])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LiveStateDisplay.chip_tones",
+     "purpose": "Lists every possible chip colour class, so a script can remove any of them from a chip before setting a new one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The list holds every chip tone once, in the order the tones are defined.",
+       "condition": "result == list(ChipTone)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "LiveStateDisplay.state_chips",
+      "purpose": "Gives the text and colour of the chip to show for each live state a pull request can have on GitHub.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is exactly one chip for every live state.",
+        "condition": "set(result) == set(LiveState)"
+       },
+       {
+        "text": "Each chip is labelled with its state's display label and coloured with the tone for that live state.",
+        "condition": "all(result[state] == ChipDisplay(label=state.display_label, tone=ChipTone.of_live_state(state)) for state in LiveState)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LiveStateDisplay.done_status",
+      "purpose": "Gives the chip label, colour, status and CSS class that mark an item card as done.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The card is marked with the done status, and the chip label is that status's value capitalised.",
+        "condition": "result.status == ItemStatus.DONE and result.label == ItemStatus.DONE.value.capitalize()"
+       },
+       {
+        "text": "The chip tone and the card's CSS class are the ones used for the done status.",
+        "condition": "result.tone == ChipTone.of_status(ItemStatus.DONE) and result.css_class == Item.status_css_class(ItemStatus.DONE)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LiveStateDisplay.reached_stages",
+      "purpose": "Gives a lookup table of which progress stages a plan item has reached for every combination of item status and pull request live state.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The table is keyed by every item status, and under each status by every live state.",
+        "condition": "set(result) == set(ItemStatus) and all(set(by_state) == set(LiveState) for by_state in result.values())"
+       },
+       {
+        "text": "Each entry is the list of stages reached by an item that has that status and that live state.",
+        "condition": "all(result[status][state] == (setattr(item, 'live_state', state) or item.reached_stages) for status in ItemStatus for state in LiveState for item in [Item(title='', branch=None, track='', status=status)])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LiveStateDisplay.chip_tones",
+      "purpose": "Lists every possible chip colour class, so a script can remove any of them from a chip before setting a new one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The list holds every chip tone once, in the order the tones are defined.",
+        "condition": "result == list(ChipTone)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 10.4
+}

@@ -1,0 +1,128 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 9079,
+  "duration_api_ms": 9035,
+  "total_cost_usd": 0.0425951,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7212,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1346,
+   "output_tokens_details": {
+    "thinking_tokens": 764
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7212,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1346,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7212,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7212
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"MergeWorkflow.pull_request_activities\",\"purpose\":\"Gives the pull request event types that should start the plan site build: opened, reopened, marked ready for review, converted to draft, and closed (which covers merging).\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is exactly these activity types, in this order: opened, reopened, ready for review, converted to draft, closed.\",\"condition\":\"result == (ActivityType.OPENED, ActivityType.REOPENED, ActivityType.READY_FOR_REVIEW, ActivityType.CONVERTED_TO_DRAFT, ActivityType.CLOSED)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MergeWorkflow.template_values\",\"purpose\":\"Gives the values needed to render the default-branch workflow that rebuilds the plan site when a pull request changes state: the dispatch workflow's values plus the pull request events to trigger on.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every template value of the dispatch workflow is included unchanged.\",\"condition\":\"self.dispatch.template_values.items() <= result.items()\"},{\"text\":\"The pull request activities are added as a list of their string values, in the order of pull_request_activities.\",\"condition\":\"result['pull_request_activities'] == [activity.value for activity in self.pull_request_activities]\"},{\"text\":\"The only key added beyond the dispatch workflow's values is pull_request_activities.\",\"condition\":\"set(result) == set(self.dispatch.template_values) | {'pull_request_activities'}\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "MergeWorkflow.pull_request_activities",
+     "purpose": "Gives the pull request event types that should start the plan site build: opened, reopened, marked ready for review, converted to draft, and closed (which covers merging).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is exactly these activity types, in this order: opened, reopened, ready for review, converted to draft, closed.",
+       "condition": "result == (ActivityType.OPENED, ActivityType.REOPENED, ActivityType.READY_FOR_REVIEW, ActivityType.CONVERTED_TO_DRAFT, ActivityType.CLOSED)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MergeWorkflow.template_values",
+     "purpose": "Gives the values needed to render the default-branch workflow that rebuilds the plan site when a pull request changes state: the dispatch workflow's values plus the pull request events to trigger on.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every template value of the dispatch workflow is included unchanged.",
+       "condition": "self.dispatch.template_values.items() <= result.items()"
+      },
+      {
+       "text": "The pull request activities are added as a list of their string values, in the order of pull_request_activities.",
+       "condition": "result['pull_request_activities'] == [activity.value for activity in self.pull_request_activities]"
+      },
+      {
+       "text": "The only key added beyond the dispatch workflow's values is pull_request_activities.",
+       "condition": "set(result) == set(self.dispatch.template_values) | {'pull_request_activities'}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "MergeWorkflow.pull_request_activities",
+      "purpose": "Gives the pull request event types that should start the plan site build: opened, reopened, marked ready for review, converted to draft, and closed (which covers merging).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is exactly these activity types, in this order: opened, reopened, ready for review, converted to draft, closed.",
+        "condition": "result == (ActivityType.OPENED, ActivityType.REOPENED, ActivityType.READY_FOR_REVIEW, ActivityType.CONVERTED_TO_DRAFT, ActivityType.CLOSED)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MergeWorkflow.template_values",
+      "purpose": "Gives the values needed to render the default-branch workflow that rebuilds the plan site when a pull request changes state: the dispatch workflow's values plus the pull request events to trigger on.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every template value of the dispatch workflow is included unchanged.",
+        "condition": "self.dispatch.template_values.items() <= result.items()"
+       },
+       {
+        "text": "The pull request activities are added as a list of their string values, in the order of pull_request_activities.",
+        "condition": "result['pull_request_activities'] == [activity.value for activity in self.pull_request_activities]"
+       },
+       {
+        "text": "The only key added beyond the dispatch workflow's values is pull_request_activities.",
+        "condition": "set(result) == set(self.dispatch.template_values) | {'pull_request_activities'}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 9.6
+}

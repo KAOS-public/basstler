@@ -1,0 +1,640 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 26497,
+  "duration_api_ms": 26423,
+  "total_cost_usd": 0.0843151,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8952,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4822,
+   "output_tokens_details": {
+    "thinking_tokens": 1614
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8952,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4822,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 8952,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8952
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"CountedItem.from_item\",\"purpose\":\"Turns one classified plan item into the record a progress card counts: its status, the stages it reached, and where to look up its pull request.\",\"needs\":[{\"text\":\"The item has already been classified.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The record keeps the item's status and the stages it reached as they are now.\",\"condition\":\"result.status == item.status and result.reached_stages == item.reached_stages\"},{\"text\":\"The record holds the item's pull request number, or None when the item has no pull request.\",\"condition\":\"result.number == (None if item.pull_request_reference is None else item.pull_request_reference.number)\"},{\"text\":\"The record's listing URL is the GitHub API address of the first page of pull requests in all states, at the largest page size, for the repository holding the item's pull request, or None without a pull request.\",\"condition\":\"result.listing_url == (None if item.pull_request_reference is None else f\\\"{GitHubAddress.API}/{item.pull_request_reference.repository.pull_requests_path}?\\\" + urlencode({ListingParameter.STATE: PullRequestListState.ALL.query, ListingParameter.PAGE_SIZE: MAXIMUM_PULL_REQUESTS_PER_PAGE}))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CountedItem.from_plan\",\"purpose\":\"Lists everything a progress card should count for a whole plan, including items that already landed and were dropped from the plan.\",\"needs\":[{\"text\":\"The plan's items have already been classified.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"There is one record for each listed item plus one for each landed item.\",\"condition\":\"len(result) == len(plan.items) + plan.landed_item_count\"},{\"text\":\"The listed items come first, in the plan's order, each keeping its status and reached stages.\",\"condition\":\"[(c.status, c.reached_stages) for c in result[:len(plan.items)]] == [(i.status, i.reached_stages) for i in plan.items]\"},{\"text\":\"Each landed item follows as done, having reached every stage, with no pull request number or listing URL.\",\"condition\":\"all(c.status == ItemStatus.DONE and c.reached_stages == list(ProgressStage) and c.number is None and c.listing_url is None for c in result[len(plan.items):])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StageShare.label_decimal_places\",\"purpose\":\"Tells how many decimal places a stage's percentage is shown with in its text label.\",\"needs\":[],\"outcomes\":[{\"text\":\"Label percentages are written as whole numbers, with no decimal places.\",\"condition\":\"result == 0\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StageShare.width_decimal_places\",\"purpose\":\"Tells how many decimal places a stage's percentage is written with in its bar segment's CSS width.\",\"needs\":[],\"outcomes\":[{\"text\":\"Bar widths are written with one decimal place.\",\"condition\":\"result == 1\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StageShare.label_format\",\"purpose\":\"Gives the template for a stage's share label, with a placeholder where the percentage goes.\",\"needs\":[],\"outcomes\":[{\"text\":\"The template is the percentage placeholder, a percent sign, a space and the stage name.\",\"condition\":\"result == f\\\"{LabelPlaceholder.PERCENTAGE}% {self.stage}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StageShare.label\",\"purpose\":\"Gives the human-readable text saying what percentage of items reached a stage, such as \\\"40% started\\\".\",\"needs\":[],\"outcomes\":[{\"text\":\"The text is the percentage rounded to the label's decimal places, a percent sign, a space and the stage name.\",\"condition\":\"result == f\\\"{self.percentage:.{self.label_decimal_places}f}% {self.stage}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StageShare.width_format\",\"purpose\":\"Gives the template for a progress bar segment's CSS width, with a placeholder where the percentage goes.\",\"needs\":[],\"outcomes\":[{\"text\":\"The template is the percentage placeholder followed by a percent sign.\",\"condition\":\"result == f\\\"{LabelPlaceholder.PERCENTAGE}%\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StageShare.width\",\"purpose\":\"Gives the CSS width of the progress bar segment for a stage's share of items.\",\"needs\":[],\"outcomes\":[{\"text\":\"The width is the percentage rounded to the width's decimal places, followed by a percent sign.\",\"condition\":\"result == f\\\"{self.percentage:.{self.width_decimal_places}f}%\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProgressCard.items_over\",\"purpose\":\"Collects the counted items of several progress cards into one list, for a larger card that sums them up.\",\"needs\":[],\"outcomes\":[{\"text\":\"The list holds every card's items, in card order and then item order, without removing duplicates.\",\"condition\":\"result == [item for card in cards for item in card.counted_items]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProgressCard.count_reaching\",\"purpose\":\"Counts how many of a card's items reached a given progress stage.\",\"needs\":[],\"outcomes\":[{\"text\":\"The count is the number of the card's items whose reached stages include the given stage.\",\"condition\":\"result == len([item for item in self.counted_items if stage in item.reached_stages])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProgressCard.total\",\"purpose\":\"Gives the total number of items a progress card counts.\",\"needs\":[],\"outcomes\":[{\"text\":\"The total is the number of counted items on the card.\",\"condition\":\"result == len(self.counted_items)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProgressCard.done\",\"purpose\":\"Gives the number of a card's items that are done.\",\"needs\":[],\"outcomes\":[{\"text\":\"The count is the number of items that reached the done stage.\",\"condition\":\"result == len([item for item in self.counted_items if ProgressStage.DONE in item.reached_stages])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProgressCard.started\",\"purpose\":\"Gives the number of a card's items that work has begun on.\",\"needs\":[],\"outcomes\":[{\"text\":\"The count is the number of items that reached the started stage.\",\"condition\":\"result == len([item for item in self.counted_items if ProgressStage.STARTED in item.reached_stages])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProgressCard.reviewed\",\"purpose\":\"Gives the number of a card's items whose pull requests are past their author's review.\",\"needs\":[],\"outcomes\":[{\"text\":\"The count is the number of items that reached the reviewed stage.\",\"condition\":\"result == len([item for item in self.counted_items if ProgressStage.REVIEWED in item.reached_stages])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProgressCard.card_css_class\",\"purpose\":\"Gives the CSS class that every progress card on the site carries.\",\"needs\":[],\"outcomes\":[{\"text\":\"The class is \\\"plan-card\\\".\",\"condition\":\"result == \\\"plan-card\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProgressCard.complete_css_class\",\"purpose\":\"Gives the extra CSS class that marks a progress card whose items are all done.\",\"needs\":[],\"outcomes\":[{\"text\":\"The class is \\\"complete\\\".\",\"condition\":\"result == \\\"complete\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProgressCard.stage_label_separator\",\"purpose\":\"Gives the text placed between the stage percentage labels on a card.\",\"needs\":[],\"outcomes\":[{\"text\":\"The separator is a middle dot with a space on each side.\",\"condition\":\"result == \\\" \u00b7 \\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProgressCard.progress_label_format\",\"purpose\":\"Gives the template for a card's progress text, with a placeholder for the done count, as defined by each kind of card.\",\"needs\":[],\"outcomes\":[{\"text\":\"When the card counts any items, the template contains the done-count placeholder, a slash and the total number of items.\",\"condition\":\"not self.total or f\\\"{LabelPlaceholder.DONE} / {self.total}\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProgressCard.progress_label\",\"purpose\":\"Gives the human-readable progress text shown on a card, such as how many of its items are done.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text is the card's progress template with the done-count placeholder replaced by the number of done items.\",\"condition\":\"result == self.progress_label_format.replace(LabelPlaceholder.DONE, str(self.done))\"},{\"text\":\"When the card counts any items, the text shows the done count over the total.\",\"condition\":\"not self.total or f\\\"{self.done} / {self.total}\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProgressCard.is_complete\",\"purpose\":\"Tells whether all of a card's items are finished.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is true only when the card has at least one item and every item reached the done stage, so an empty card is not complete.\",\"condition\":\"result == (len(self.counted_items) > 0 and all(ProgressStage.DONE in item.reached_stages for item in self.counted_items))\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "CountedItem.from_item",
+     "purpose": "Turns one classified plan item into the record a progress card counts: its status, the stages it reached, and where to look up its pull request.",
+     "needs": [
+      {
+       "text": "The item has already been classified.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The record keeps the item's status and the stages it reached as they are now.",
+       "condition": "result.status == item.status and result.reached_stages == item.reached_stages"
+      },
+      {
+       "text": "The record holds the item's pull request number, or None when the item has no pull request.",
+       "condition": "result.number == (None if item.pull_request_reference is None else item.pull_request_reference.number)"
+      },
+      {
+       "text": "The record's listing URL is the GitHub API address of the first page of pull requests in all states, at the largest page size, for the repository holding the item's pull request, or None without a pull request.",
+       "condition": "result.listing_url == (None if item.pull_request_reference is None else f\"{GitHubAddress.API}/{item.pull_request_reference.repository.pull_requests_path}?\" + urlencode({ListingParameter.STATE: PullRequestListState.ALL.query, ListingParameter.PAGE_SIZE: MAXIMUM_PULL_REQUESTS_PER_PAGE}))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CountedItem.from_plan",
+     "purpose": "Lists everything a progress card should count for a whole plan, including items that already landed and were dropped from the plan.",
+     "needs": [
+      {
+       "text": "The plan's items have already been classified.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is one record for each listed item plus one for each landed item.",
+       "condition": "len(result) == len(plan.items) + plan.landed_item_count"
+      },
+      {
+       "text": "The listed items come first, in the plan's order, each keeping its status and reached stages.",
+       "condition": "[(c.status, c.reached_stages) for c in result[:len(plan.items)]] == [(i.status, i.reached_stages) for i in plan.items]"
+      },
+      {
+       "text": "Each landed item follows as done, having reached every stage, with no pull request number or listing URL.",
+       "condition": "all(c.status == ItemStatus.DONE and c.reached_stages == list(ProgressStage) and c.number is None and c.listing_url is None for c in result[len(plan.items):])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StageShare.label_decimal_places",
+     "purpose": "Tells how many decimal places a stage's percentage is shown with in its text label.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Label percentages are written as whole numbers, with no decimal places.",
+       "condition": "result == 0"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StageShare.width_decimal_places",
+     "purpose": "Tells how many decimal places a stage's percentage is written with in its bar segment's CSS width.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Bar widths are written with one decimal place.",
+       "condition": "result == 1"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StageShare.label_format",
+     "purpose": "Gives the template for a stage's share label, with a placeholder where the percentage goes.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The template is the percentage placeholder, a percent sign, a space and the stage name.",
+       "condition": "result == f\"{LabelPlaceholder.PERCENTAGE}% {self.stage}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StageShare.label",
+     "purpose": "Gives the human-readable text saying what percentage of items reached a stage, such as \"40% started\".",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text is the percentage rounded to the label's decimal places, a percent sign, a space and the stage name.",
+       "condition": "result == f\"{self.percentage:.{self.label_decimal_places}f}% {self.stage}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StageShare.width_format",
+     "purpose": "Gives the template for a progress bar segment's CSS width, with a placeholder where the percentage goes.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The template is the percentage placeholder followed by a percent sign.",
+       "condition": "result == f\"{LabelPlaceholder.PERCENTAGE}%\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StageShare.width",
+     "purpose": "Gives the CSS width of the progress bar segment for a stage's share of items.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The width is the percentage rounded to the width's decimal places, followed by a percent sign.",
+       "condition": "result == f\"{self.percentage:.{self.width_decimal_places}f}%\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProgressCard.items_over",
+     "purpose": "Collects the counted items of several progress cards into one list, for a larger card that sums them up.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The list holds every card's items, in card order and then item order, without removing duplicates.",
+       "condition": "result == [item for card in cards for item in card.counted_items]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProgressCard.count_reaching",
+     "purpose": "Counts how many of a card's items reached a given progress stage.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The count is the number of the card's items whose reached stages include the given stage.",
+       "condition": "result == len([item for item in self.counted_items if stage in item.reached_stages])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProgressCard.total",
+     "purpose": "Gives the total number of items a progress card counts.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The total is the number of counted items on the card.",
+       "condition": "result == len(self.counted_items)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProgressCard.done",
+     "purpose": "Gives the number of a card's items that are done.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The count is the number of items that reached the done stage.",
+       "condition": "result == len([item for item in self.counted_items if ProgressStage.DONE in item.reached_stages])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProgressCard.started",
+     "purpose": "Gives the number of a card's items that work has begun on.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The count is the number of items that reached the started stage.",
+       "condition": "result == len([item for item in self.counted_items if ProgressStage.STARTED in item.reached_stages])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProgressCard.reviewed",
+     "purpose": "Gives the number of a card's items whose pull requests are past their author's review.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The count is the number of items that reached the reviewed stage.",
+       "condition": "result == len([item for item in self.counted_items if ProgressStage.REVIEWED in item.reached_stages])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProgressCard.card_css_class",
+     "purpose": "Gives the CSS class that every progress card on the site carries.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The class is \"plan-card\".",
+       "condition": "result == \"plan-card\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProgressCard.complete_css_class",
+     "purpose": "Gives the extra CSS class that marks a progress card whose items are all done.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The class is \"complete\".",
+       "condition": "result == \"complete\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProgressCard.stage_label_separator",
+     "purpose": "Gives the text placed between the stage percentage labels on a card.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The separator is a middle dot with a space on each side.",
+       "condition": "result == \" \u00b7 \""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProgressCard.progress_label_format",
+     "purpose": "Gives the template for a card's progress text, with a placeholder for the done count, as defined by each kind of card.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When the card counts any items, the template contains the done-count placeholder, a slash and the total number of items.",
+       "condition": "not self.total or f\"{LabelPlaceholder.DONE} / {self.total}\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProgressCard.progress_label",
+     "purpose": "Gives the human-readable progress text shown on a card, such as how many of its items are done.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text is the card's progress template with the done-count placeholder replaced by the number of done items.",
+       "condition": "result == self.progress_label_format.replace(LabelPlaceholder.DONE, str(self.done))"
+      },
+      {
+       "text": "When the card counts any items, the text shows the done count over the total.",
+       "condition": "not self.total or f\"{self.done} / {self.total}\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProgressCard.is_complete",
+     "purpose": "Tells whether all of a card's items are finished.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is true only when the card has at least one item and every item reached the done stage, so an empty card is not complete.",
+       "condition": "result == (len(self.counted_items) > 0 and all(ProgressStage.DONE in item.reached_stages for item in self.counted_items))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "CountedItem.from_item",
+      "purpose": "Turns one classified plan item into the record a progress card counts: its status, the stages it reached, and where to look up its pull request.",
+      "needs": [
+       {
+        "text": "The item has already been classified.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The record keeps the item's status and the stages it reached as they are now.",
+        "condition": "result.status == item.status and result.reached_stages == item.reached_stages"
+       },
+       {
+        "text": "The record holds the item's pull request number, or None when the item has no pull request.",
+        "condition": "result.number == (None if item.pull_request_reference is None else item.pull_request_reference.number)"
+       },
+       {
+        "text": "The record's listing URL is the GitHub API address of the first page of pull requests in all states, at the largest page size, for the repository holding the item's pull request, or None without a pull request.",
+        "condition": "result.listing_url == (None if item.pull_request_reference is None else f\"{GitHubAddress.API}/{item.pull_request_reference.repository.pull_requests_path}?\" + urlencode({ListingParameter.STATE: PullRequestListState.ALL.query, ListingParameter.PAGE_SIZE: MAXIMUM_PULL_REQUESTS_PER_PAGE}))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CountedItem.from_plan",
+      "purpose": "Lists everything a progress card should count for a whole plan, including items that already landed and were dropped from the plan.",
+      "needs": [
+       {
+        "text": "The plan's items have already been classified.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is one record for each listed item plus one for each landed item.",
+        "condition": "len(result) == len(plan.items) + plan.landed_item_count"
+       },
+       {
+        "text": "The listed items come first, in the plan's order, each keeping its status and reached stages.",
+        "condition": "[(c.status, c.reached_stages) for c in result[:len(plan.items)]] == [(i.status, i.reached_stages) for i in plan.items]"
+       },
+       {
+        "text": "Each landed item follows as done, having reached every stage, with no pull request number or listing URL.",
+        "condition": "all(c.status == ItemStatus.DONE and c.reached_stages == list(ProgressStage) and c.number is None and c.listing_url is None for c in result[len(plan.items):])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StageShare.label_decimal_places",
+      "purpose": "Tells how many decimal places a stage's percentage is shown with in its text label.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Label percentages are written as whole numbers, with no decimal places.",
+        "condition": "result == 0"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StageShare.width_decimal_places",
+      "purpose": "Tells how many decimal places a stage's percentage is written with in its bar segment's CSS width.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Bar widths are written with one decimal place.",
+        "condition": "result == 1"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StageShare.label_format",
+      "purpose": "Gives the template for a stage's share label, with a placeholder where the percentage goes.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The template is the percentage placeholder, a percent sign, a space and the stage name.",
+        "condition": "result == f\"{LabelPlaceholder.PERCENTAGE}% {self.stage}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StageShare.label",
+      "purpose": "Gives the human-readable text saying what percentage of items reached a stage, such as \"40% started\".",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text is the percentage rounded to the label's decimal places, a percent sign, a space and the stage name.",
+        "condition": "result == f\"{self.percentage:.{self.label_decimal_places}f}% {self.stage}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StageShare.width_format",
+      "purpose": "Gives the template for a progress bar segment's CSS width, with a placeholder where the percentage goes.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The template is the percentage placeholder followed by a percent sign.",
+        "condition": "result == f\"{LabelPlaceholder.PERCENTAGE}%\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StageShare.width",
+      "purpose": "Gives the CSS width of the progress bar segment for a stage's share of items.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The width is the percentage rounded to the width's decimal places, followed by a percent sign.",
+        "condition": "result == f\"{self.percentage:.{self.width_decimal_places}f}%\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProgressCard.items_over",
+      "purpose": "Collects the counted items of several progress cards into one list, for a larger card that sums them up.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The list holds every card's items, in card order and then item order, without removing duplicates.",
+        "condition": "result == [item for card in cards for item in card.counted_items]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProgressCard.count_reaching",
+      "purpose": "Counts how many of a card's items reached a given progress stage.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The count is the number of the card's items whose reached stages include the given stage.",
+        "condition": "result == len([item for item in self.counted_items if stage in item.reached_stages])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProgressCard.total",
+      "purpose": "Gives the total number of items a progress card counts.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The total is the number of counted items on the card.",
+        "condition": "result == len(self.counted_items)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProgressCard.done",
+      "purpose": "Gives the number of a card's items that are done.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The count is the number of items that reached the done stage.",
+        "condition": "result == len([item for item in self.counted_items if ProgressStage.DONE in item.reached_stages])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProgressCard.started",
+      "purpose": "Gives the number of a card's items that work has begun on.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The count is the number of items that reached the started stage.",
+        "condition": "result == len([item for item in self.counted_items if ProgressStage.STARTED in item.reached_stages])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProgressCard.reviewed",
+      "purpose": "Gives the number of a card's items whose pull requests are past their author's review.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The count is the number of items that reached the reviewed stage.",
+        "condition": "result == len([item for item in self.counted_items if ProgressStage.REVIEWED in item.reached_stages])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProgressCard.card_css_class",
+      "purpose": "Gives the CSS class that every progress card on the site carries.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The class is \"plan-card\".",
+        "condition": "result == \"plan-card\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProgressCard.complete_css_class",
+      "purpose": "Gives the extra CSS class that marks a progress card whose items are all done.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The class is \"complete\".",
+        "condition": "result == \"complete\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProgressCard.stage_label_separator",
+      "purpose": "Gives the text placed between the stage percentage labels on a card.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The separator is a middle dot with a space on each side.",
+        "condition": "result == \" \u00b7 \""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProgressCard.progress_label_format",
+      "purpose": "Gives the template for a card's progress text, with a placeholder for the done count, as defined by each kind of card.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When the card counts any items, the template contains the done-count placeholder, a slash and the total number of items.",
+        "condition": "not self.total or f\"{LabelPlaceholder.DONE} / {self.total}\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProgressCard.progress_label",
+      "purpose": "Gives the human-readable progress text shown on a card, such as how many of its items are done.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text is the card's progress template with the done-count placeholder replaced by the number of done items.",
+        "condition": "result == self.progress_label_format.replace(LabelPlaceholder.DONE, str(self.done))"
+       },
+       {
+        "text": "When the card counts any items, the text shows the done count over the total.",
+        "condition": "not self.total or f\"{self.done} / {self.total}\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProgressCard.is_complete",
+      "purpose": "Tells whether all of a card's items are finished.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is true only when the card has at least one item and every item reached the done stage, so an empty card is not complete.",
+        "condition": "result == (len(self.counted_items) > 0 and all(ProgressStage.DONE in item.reached_stages for item in self.counted_items))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 27.0
+}

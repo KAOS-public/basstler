@@ -1,0 +1,312 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 12975,
+  "duration_api_ms": 12923,
+  "total_cost_usd": 0.04114910000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4733,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2193,
+   "output_tokens_details": {
+    "thinking_tokens": 791
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4733,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2193,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4733,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4733
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"TriageOutput.publish\",\"purpose\":\"Delivers the result of triaging a pull request to a destination chosen by the implementing class; this is the interface every triage output implements.\",\"needs\":[],\"outcomes\":[{\"text\":\"The triage outcome has been delivered wherever the concrete subclass sends it; this abstract method does nothing itself.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkdownReport.template\",\"purpose\":\"Gives the file name of the template used to render the Markdown triage report.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the file name of the review triage report template, without its directory.\",\"condition\":\"result == ReviewTriageLocation.REPORT_TEMPLATE.name\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkdownReport.render\",\"purpose\":\"Turns a pull request's triage outcome into the text of a Markdown report without printing it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the report template filled in with the triage outcome and the marker of a triage declaration.\",\"condition\":\"result == self.render_template(outcome=outcome, declaration_marker=TriageDeclaration.marker)\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"MarkdownReport.publish\",\"purpose\":\"Prints a pull request's triage as a Markdown report to standard output.\",\"needs\":[],\"outcomes\":[{\"text\":\"The rendered Markdown report of the outcome has been logged at info level through this module's logger, which prints to standard output.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"writes output\"]},{\"function\":\"ViewedMarking.publish\",\"purpose\":\"Marks the mechanical files of a triaged pull request as viewed on GitHub, raising an error if GitHub refuses.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every mechanical file that GitHub lists in the pull request is marked viewed for the account whose credential the writer sends.\",\"condition\":\"\"},{\"text\":\"Mechanical files that GitHub does not list in the pull request are skipped and named in a logged warning.\",\"condition\":\"\"}],\"raises\":[\"PullRequestHeadMoved: when the pull request was pushed to since it was triaged, before any file is marked\",\"GraphQLErrorsReturned: when GitHub refuses to list the files or to mark one, in which case files marked before the refusal stay marked\"],\"effects\":[\"reads files\",\"uses the network\",\"writes output\"]},{\"function\":\"ViewedMarking.refusals\",\"purpose\":\"Marks the mechanical files of a triaged pull request as viewed on GitHub and returns GitHub's error messages instead of raising them.\",\"needs\":[],\"outcomes\":[{\"text\":\"An empty result means every mechanical file that GitHub lists in the pull request has been marked viewed; unlisted ones are skipped with a logged warning.\",\"condition\":\"\"},{\"text\":\"A non-empty result holds what GitHub refused with, either while listing the files or at the first file it would not mark, after which no further file is marked.\",\"condition\":\"\"}],\"raises\":[\"PullRequestHeadMoved: when the pull request's head commit is no longer the triaged one, before any file is marked\"],\"effects\":[\"reads files\",\"uses the network\",\"writes output\"]},{\"function\":\"ViewedMarking.listed_paths\",\"purpose\":\"Fetches from GitHub the paths of all files changed in a triaged pull request, across every page, checking that it has not been pushed to since triage.\",\"needs\":[],\"outcomes\":[{\"text\":\"Unless GitHub refused, the result's value is a frozen set of the paths of every file GitHub lists in the pull request.\",\"condition\":\"bool(result.refusals) or (isinstance(result.result, frozenset) and all(isinstance(path, PurePosixPath) for path in result.result))\"},{\"text\":\"If GitHub refused the listing, the result carries its refusals instead of raising an error.\",\"condition\":\"\"}],\"raises\":[\"PullRequestHeadMoved: when a listed page shows a head commit other than the triaged one\"],\"effects\":[\"reads files\",\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "TriageOutput.publish",
+     "purpose": "Delivers the result of triaging a pull request to a destination chosen by the implementing class; this is the interface every triage output implements.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The triage outcome has been delivered wherever the concrete subclass sends it; this abstract method does nothing itself.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkdownReport.template",
+     "purpose": "Gives the file name of the template used to render the Markdown triage report.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the file name of the review triage report template, without its directory.",
+       "condition": "result == ReviewTriageLocation.REPORT_TEMPLATE.name"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkdownReport.render",
+     "purpose": "Turns a pull request's triage outcome into the text of a Markdown report without printing it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the report template filled in with the triage outcome and the marker of a triage declaration.",
+       "condition": "result == self.render_template(outcome=outcome, declaration_marker=TriageDeclaration.marker)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "MarkdownReport.publish",
+     "purpose": "Prints a pull request's triage as a Markdown report to standard output.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The rendered Markdown report of the outcome has been logged at info level through this module's logger, which prints to standard output.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "writes output"
+     ]
+    },
+    {
+     "function": "ViewedMarking.publish",
+     "purpose": "Marks the mechanical files of a triaged pull request as viewed on GitHub, raising an error if GitHub refuses.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every mechanical file that GitHub lists in the pull request is marked viewed for the account whose credential the writer sends.",
+       "condition": ""
+      },
+      {
+       "text": "Mechanical files that GitHub does not list in the pull request are skipped and named in a logged warning.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PullRequestHeadMoved: when the pull request was pushed to since it was triaged, before any file is marked",
+      "GraphQLErrorsReturned: when GitHub refuses to list the files or to mark one, in which case files marked before the refusal stay marked"
+     ],
+     "effects": [
+      "reads files",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "ViewedMarking.refusals",
+     "purpose": "Marks the mechanical files of a triaged pull request as viewed on GitHub and returns GitHub's error messages instead of raising them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An empty result means every mechanical file that GitHub lists in the pull request has been marked viewed; unlisted ones are skipped with a logged warning.",
+       "condition": ""
+      },
+      {
+       "text": "A non-empty result holds what GitHub refused with, either while listing the files or at the first file it would not mark, after which no further file is marked.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PullRequestHeadMoved: when the pull request's head commit is no longer the triaged one, before any file is marked"
+     ],
+     "effects": [
+      "reads files",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "ViewedMarking.listed_paths",
+     "purpose": "Fetches from GitHub the paths of all files changed in a triaged pull request, across every page, checking that it has not been pushed to since triage.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Unless GitHub refused, the result's value is a frozen set of the paths of every file GitHub lists in the pull request.",
+       "condition": "bool(result.refusals) or (isinstance(result.result, frozenset) and all(isinstance(path, PurePosixPath) for path in result.result))"
+      },
+      {
+       "text": "If GitHub refused the listing, the result carries its refusals instead of raising an error.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PullRequestHeadMoved: when a listed page shows a head commit other than the triaged one"
+     ],
+     "effects": [
+      "reads files",
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "TriageOutput.publish",
+      "purpose": "Delivers the result of triaging a pull request to a destination chosen by the implementing class; this is the interface every triage output implements.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The triage outcome has been delivered wherever the concrete subclass sends it; this abstract method does nothing itself.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkdownReport.template",
+      "purpose": "Gives the file name of the template used to render the Markdown triage report.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the file name of the review triage report template, without its directory.",
+        "condition": "result == ReviewTriageLocation.REPORT_TEMPLATE.name"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkdownReport.render",
+      "purpose": "Turns a pull request's triage outcome into the text of a Markdown report without printing it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the report template filled in with the triage outcome and the marker of a triage declaration.",
+        "condition": "result == self.render_template(outcome=outcome, declaration_marker=TriageDeclaration.marker)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "MarkdownReport.publish",
+      "purpose": "Prints a pull request's triage as a Markdown report to standard output.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The rendered Markdown report of the outcome has been logged at info level through this module's logger, which prints to standard output.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "ViewedMarking.publish",
+      "purpose": "Marks the mechanical files of a triaged pull request as viewed on GitHub, raising an error if GitHub refuses.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every mechanical file that GitHub lists in the pull request is marked viewed for the account whose credential the writer sends.",
+        "condition": ""
+       },
+       {
+        "text": "Mechanical files that GitHub does not list in the pull request are skipped and named in a logged warning.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PullRequestHeadMoved: when the pull request was pushed to since it was triaged, before any file is marked",
+       "GraphQLErrorsReturned: when GitHub refuses to list the files or to mark one, in which case files marked before the refusal stay marked"
+      ],
+      "effects": [
+       "reads files",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "ViewedMarking.refusals",
+      "purpose": "Marks the mechanical files of a triaged pull request as viewed on GitHub and returns GitHub's error messages instead of raising them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An empty result means every mechanical file that GitHub lists in the pull request has been marked viewed; unlisted ones are skipped with a logged warning.",
+        "condition": ""
+       },
+       {
+        "text": "A non-empty result holds what GitHub refused with, either while listing the files or at the first file it would not mark, after which no further file is marked.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PullRequestHeadMoved: when the pull request's head commit is no longer the triaged one, before any file is marked"
+      ],
+      "effects": [
+       "reads files",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "ViewedMarking.listed_paths",
+      "purpose": "Fetches from GitHub the paths of all files changed in a triaged pull request, across every page, checking that it has not been pushed to since triage.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Unless GitHub refused, the result's value is a frozen set of the paths of every file GitHub lists in the pull request.",
+        "condition": "bool(result.refusals) or (isinstance(result.result, frozenset) and all(isinstance(path, PurePosixPath) for path in result.result))"
+       },
+       {
+        "text": "If GitHub refused the listing, the result carries its refusals instead of raising an error.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PullRequestHeadMoved: when a listed page shows a head commit other than the triaged one"
+      ],
+      "effects": [
+       "reads files",
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 13.6
+}

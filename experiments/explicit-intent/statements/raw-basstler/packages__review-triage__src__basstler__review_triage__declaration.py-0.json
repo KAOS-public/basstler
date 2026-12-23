@@ -1,0 +1,422 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 22785,
+  "duration_api_ms": 22716,
+  "total_cost_usd": 0.05524709999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3725,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4006,
+   "output_tokens_details": {
+    "thinking_tokens": 1781
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3725,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4006,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3725,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3725
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"TriageDeclaration.marker\",\"purpose\":\"Gives the keyword that identifies the HTML comment in a pull request description where renames are declared for review triage.\",\"needs\":[],\"outcomes\":[{\"text\":\"The keyword is 'review-triage'.\",\"condition\":\"result == 'review-triage'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TriageDeclaration.rename_separator\",\"purpose\":\"Gives the character that separates the old identifier from the new one in a command-line rename argument.\",\"needs\":[],\"outcomes\":[{\"text\":\"The separator is the equals sign.\",\"condition\":\"result == '='\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TriageDeclaration.from_description\",\"purpose\":\"Parses the declared and rejected identifier renames from the YAML in a hidden HTML comment of a pull request description.\",\"needs\":[],\"outcomes\":[{\"text\":\"A description without a declaration comment gives a declaration with no renames and no rejected renames.\",\"condition\":\"cls.comment_pattern().search(description) is not None or (result.renames == {} and result.rejected_renames == ())\"},{\"text\":\"A description with a declaration comment gives the declaration read from the YAML of the first such comment, with empty YAML counting as an empty mapping.\",\"condition\":\"cls.comment_pattern().search(description) is None or result == cls.from_json(yaml.safe_load(cls.comment_pattern().search(description)[DeclarationGroup.DECLARATION]) or {})\"}],\"raises\":[\"yaml.YAMLError: if the declaration comment does not hold valid YAML\",\"pydantic.ValidationError: if the YAML does not have the shape of a declaration\"],\"effects\":[]},{\"function\":\"TriageDeclaration.comment_pattern\",\"purpose\":\"Gives the regular expression that finds the rename declaration comment in a pull request description and captures the YAML inside it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pattern finds a comment opening with the marker and captures the lines after the marker line.\",\"condition\":\"result.search(f'<!-- {cls.marker}\\\\n[]\\\\n-->')[DeclarationGroup.DECLARATION] == '[]\\\\n'\"},{\"text\":\"The pattern does not match an HTML comment that opens with a different word.\",\"condition\":\"result.search('<!-- unrelated\\\\n[]\\\\n-->') is None\"},{\"text\":\"The captured text stops at the first closing of the comment.\",\"condition\":\"result.search(f'<!-- {cls.marker}\\\\nfirst\\\\n-->\\\\nlater\\\\n-->')[DeclarationGroup.DECLARATION] == 'first\\\\n'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TriageDeclaration.from_arguments\",\"purpose\":\"Builds a rename declaration from command-line arguments written as old=new, plus a list of old identifiers whose rename is rejected.\",\"needs\":[{\"text\":\"Every rename contains the separator '='.\",\"condition\":\"all(cls.rename_separator in rename for rename in renames)\"}],\"outcomes\":[{\"text\":\"Each rename is split at its first separator into old and new identifier, and a later entry for the same old identifier replaces an earlier one.\",\"condition\":\"result.renames == dict(rename.split(cls.rename_separator, 1) for rename in renames)\"},{\"text\":\"The rejected renames are the ones given.\",\"condition\":\"result.rejected_renames == rejected_renames\"}],\"raises\":[\"ValueError: if a rename lacks the separator\"],\"effects\":[]},{\"function\":\"TriageDeclaration.comment\",\"purpose\":\"Renders a rename declaration as an HTML comment with YAML inside, ready to paste into a pull request description.\",\"needs\":[{\"text\":\"No old or new identifier contains the HTML comment closing '-->'.\",\"condition\":\"all('-->' not in name for name in (*self.renames, *self.renames.values(), *self.rejected_renames))\"}],\"outcomes\":[{\"text\":\"The text is an HTML comment that opens with the marker on its own line.\",\"condition\":\"result.startswith(f'<!-- {self.marker}\\\\n') and result.endswith('-->')\"},{\"text\":\"Reading the comment back as a description gives an equal declaration.\",\"condition\":\"type(self).from_description(result) == self\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TriageDeclaration.decisions\",\"purpose\":\"Turns a rename declaration into the accepted and rejected rename decisions, attributed to the source it came from.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every declared old-to-new pair becomes a rename attributed to the given source, and the rejected old identifiers become the rejected set.\",\"condition\":\"result == RenameDecisions(tuple(Rename(old, new, found_by) for old, new in self.renames.items()), frozenset(self.rejected_renames))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DescriptionDeclaration.label\",\"purpose\":\"Gives the name of the rename source that reads declarations from the pull request description.\",\"needs\":[],\"outcomes\":[{\"text\":\"The name is 'description'.\",\"condition\":\"result == 'description'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DescriptionDeclaration.decisions\",\"purpose\":\"Gets the renames that a pull request's description declares and rejects.\",\"needs\":[],\"outcomes\":[{\"text\":\"The decisions are those of the declaration parsed from the pull request's description, attributed to this source.\",\"condition\":\"result == TriageDeclaration.from_description(changes.pull_request.description).decisions(self)\"}],\"raises\":[\"yaml.YAMLError: if the declaration comment does not hold valid YAML\",\"pydantic.ValidationError: if the YAML does not have the shape of a declaration\"],\"effects\":[]},{\"function\":\"ArgumentDeclaration.label\",\"purpose\":\"Gives the name of the rename source that takes renames from the command line.\",\"needs\":[],\"outcomes\":[{\"text\":\"The name is 'arguments'.\",\"condition\":\"result == 'arguments'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ArgumentDeclaration.decisions\",\"purpose\":\"Gets the renames accepted and rejected on the command line, regardless of what the pull request contains.\",\"needs\":[],\"outcomes\":[{\"text\":\"The decisions are those of the stored command-line declaration, attributed to this source, and do not depend on the pull request changes.\",\"condition\":\"result == self.declaration.decisions(self)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "TriageDeclaration.marker",
+     "purpose": "Gives the keyword that identifies the HTML comment in a pull request description where renames are declared for review triage.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The keyword is 'review-triage'.",
+       "condition": "result == 'review-triage'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TriageDeclaration.rename_separator",
+     "purpose": "Gives the character that separates the old identifier from the new one in a command-line rename argument.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The separator is the equals sign.",
+       "condition": "result == '='"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TriageDeclaration.from_description",
+     "purpose": "Parses the declared and rejected identifier renames from the YAML in a hidden HTML comment of a pull request description.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A description without a declaration comment gives a declaration with no renames and no rejected renames.",
+       "condition": "cls.comment_pattern().search(description) is not None or (result.renames == {} and result.rejected_renames == ())"
+      },
+      {
+       "text": "A description with a declaration comment gives the declaration read from the YAML of the first such comment, with empty YAML counting as an empty mapping.",
+       "condition": "cls.comment_pattern().search(description) is None or result == cls.from_json(yaml.safe_load(cls.comment_pattern().search(description)[DeclarationGroup.DECLARATION]) or {})"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: if the declaration comment does not hold valid YAML",
+      "pydantic.ValidationError: if the YAML does not have the shape of a declaration"
+     ],
+     "effects": []
+    },
+    {
+     "function": "TriageDeclaration.comment_pattern",
+     "purpose": "Gives the regular expression that finds the rename declaration comment in a pull request description and captures the YAML inside it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pattern finds a comment opening with the marker and captures the lines after the marker line.",
+       "condition": "result.search(f'<!-- {cls.marker}\\n[]\\n-->')[DeclarationGroup.DECLARATION] == '[]\\n'"
+      },
+      {
+       "text": "The pattern does not match an HTML comment that opens with a different word.",
+       "condition": "result.search('<!-- unrelated\\n[]\\n-->') is None"
+      },
+      {
+       "text": "The captured text stops at the first closing of the comment.",
+       "condition": "result.search(f'<!-- {cls.marker}\\nfirst\\n-->\\nlater\\n-->')[DeclarationGroup.DECLARATION] == 'first\\n'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TriageDeclaration.from_arguments",
+     "purpose": "Builds a rename declaration from command-line arguments written as old=new, plus a list of old identifiers whose rename is rejected.",
+     "needs": [
+      {
+       "text": "Every rename contains the separator '='.",
+       "condition": "all(cls.rename_separator in rename for rename in renames)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Each rename is split at its first separator into old and new identifier, and a later entry for the same old identifier replaces an earlier one.",
+       "condition": "result.renames == dict(rename.split(cls.rename_separator, 1) for rename in renames)"
+      },
+      {
+       "text": "The rejected renames are the ones given.",
+       "condition": "result.rejected_renames == rejected_renames"
+      }
+     ],
+     "raises": [
+      "ValueError: if a rename lacks the separator"
+     ],
+     "effects": []
+    },
+    {
+     "function": "TriageDeclaration.comment",
+     "purpose": "Renders a rename declaration as an HTML comment with YAML inside, ready to paste into a pull request description.",
+     "needs": [
+      {
+       "text": "No old or new identifier contains the HTML comment closing '-->'.",
+       "condition": "all('-->' not in name for name in (*self.renames, *self.renames.values(), *self.rejected_renames))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The text is an HTML comment that opens with the marker on its own line.",
+       "condition": "result.startswith(f'<!-- {self.marker}\\n') and result.endswith('-->')"
+      },
+      {
+       "text": "Reading the comment back as a description gives an equal declaration.",
+       "condition": "type(self).from_description(result) == self"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TriageDeclaration.decisions",
+     "purpose": "Turns a rename declaration into the accepted and rejected rename decisions, attributed to the source it came from.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every declared old-to-new pair becomes a rename attributed to the given source, and the rejected old identifiers become the rejected set.",
+       "condition": "result == RenameDecisions(tuple(Rename(old, new, found_by) for old, new in self.renames.items()), frozenset(self.rejected_renames))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DescriptionDeclaration.label",
+     "purpose": "Gives the name of the rename source that reads declarations from the pull request description.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The name is 'description'.",
+       "condition": "result == 'description'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DescriptionDeclaration.decisions",
+     "purpose": "Gets the renames that a pull request's description declares and rejects.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The decisions are those of the declaration parsed from the pull request's description, attributed to this source.",
+       "condition": "result == TriageDeclaration.from_description(changes.pull_request.description).decisions(self)"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: if the declaration comment does not hold valid YAML",
+      "pydantic.ValidationError: if the YAML does not have the shape of a declaration"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ArgumentDeclaration.label",
+     "purpose": "Gives the name of the rename source that takes renames from the command line.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The name is 'arguments'.",
+       "condition": "result == 'arguments'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ArgumentDeclaration.decisions",
+     "purpose": "Gets the renames accepted and rejected on the command line, regardless of what the pull request contains.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The decisions are those of the stored command-line declaration, attributed to this source, and do not depend on the pull request changes.",
+       "condition": "result == self.declaration.decisions(self)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "TriageDeclaration.marker",
+      "purpose": "Gives the keyword that identifies the HTML comment in a pull request description where renames are declared for review triage.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The keyword is 'review-triage'.",
+        "condition": "result == 'review-triage'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TriageDeclaration.rename_separator",
+      "purpose": "Gives the character that separates the old identifier from the new one in a command-line rename argument.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The separator is the equals sign.",
+        "condition": "result == '='"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TriageDeclaration.from_description",
+      "purpose": "Parses the declared and rejected identifier renames from the YAML in a hidden HTML comment of a pull request description.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A description without a declaration comment gives a declaration with no renames and no rejected renames.",
+        "condition": "cls.comment_pattern().search(description) is not None or (result.renames == {} and result.rejected_renames == ())"
+       },
+       {
+        "text": "A description with a declaration comment gives the declaration read from the YAML of the first such comment, with empty YAML counting as an empty mapping.",
+        "condition": "cls.comment_pattern().search(description) is None or result == cls.from_json(yaml.safe_load(cls.comment_pattern().search(description)[DeclarationGroup.DECLARATION]) or {})"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: if the declaration comment does not hold valid YAML",
+       "pydantic.ValidationError: if the YAML does not have the shape of a declaration"
+      ],
+      "effects": []
+     },
+     {
+      "function": "TriageDeclaration.comment_pattern",
+      "purpose": "Gives the regular expression that finds the rename declaration comment in a pull request description and captures the YAML inside it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pattern finds a comment opening with the marker and captures the lines after the marker line.",
+        "condition": "result.search(f'<!-- {cls.marker}\\n[]\\n-->')[DeclarationGroup.DECLARATION] == '[]\\n'"
+       },
+       {
+        "text": "The pattern does not match an HTML comment that opens with a different word.",
+        "condition": "result.search('<!-- unrelated\\n[]\\n-->') is None"
+       },
+       {
+        "text": "The captured text stops at the first closing of the comment.",
+        "condition": "result.search(f'<!-- {cls.marker}\\nfirst\\n-->\\nlater\\n-->')[DeclarationGroup.DECLARATION] == 'first\\n'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TriageDeclaration.from_arguments",
+      "purpose": "Builds a rename declaration from command-line arguments written as old=new, plus a list of old identifiers whose rename is rejected.",
+      "needs": [
+       {
+        "text": "Every rename contains the separator '='.",
+        "condition": "all(cls.rename_separator in rename for rename in renames)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Each rename is split at its first separator into old and new identifier, and a later entry for the same old identifier replaces an earlier one.",
+        "condition": "result.renames == dict(rename.split(cls.rename_separator, 1) for rename in renames)"
+       },
+       {
+        "text": "The rejected renames are the ones given.",
+        "condition": "result.rejected_renames == rejected_renames"
+       }
+      ],
+      "raises": [
+       "ValueError: if a rename lacks the separator"
+      ],
+      "effects": []
+     },
+     {
+      "function": "TriageDeclaration.comment",
+      "purpose": "Renders a rename declaration as an HTML comment with YAML inside, ready to paste into a pull request description.",
+      "needs": [
+       {
+        "text": "No old or new identifier contains the HTML comment closing '-->'.",
+        "condition": "all('-->' not in name for name in (*self.renames, *self.renames.values(), *self.rejected_renames))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The text is an HTML comment that opens with the marker on its own line.",
+        "condition": "result.startswith(f'<!-- {self.marker}\\n') and result.endswith('-->')"
+       },
+       {
+        "text": "Reading the comment back as a description gives an equal declaration.",
+        "condition": "type(self).from_description(result) == self"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TriageDeclaration.decisions",
+      "purpose": "Turns a rename declaration into the accepted and rejected rename decisions, attributed to the source it came from.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every declared old-to-new pair becomes a rename attributed to the given source, and the rejected old identifiers become the rejected set.",
+        "condition": "result == RenameDecisions(tuple(Rename(old, new, found_by) for old, new in self.renames.items()), frozenset(self.rejected_renames))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DescriptionDeclaration.label",
+      "purpose": "Gives the name of the rename source that reads declarations from the pull request description.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The name is 'description'.",
+        "condition": "result == 'description'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DescriptionDeclaration.decisions",
+      "purpose": "Gets the renames that a pull request's description declares and rejects.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The decisions are those of the declaration parsed from the pull request's description, attributed to this source.",
+        "condition": "result == TriageDeclaration.from_description(changes.pull_request.description).decisions(self)"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: if the declaration comment does not hold valid YAML",
+       "pydantic.ValidationError: if the YAML does not have the shape of a declaration"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ArgumentDeclaration.label",
+      "purpose": "Gives the name of the rename source that takes renames from the command line.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The name is 'arguments'.",
+        "condition": "result == 'arguments'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ArgumentDeclaration.decisions",
+      "purpose": "Gets the renames accepted and rejected on the command line, regardless of what the pull request contains.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The decisions are those of the stored command-line declaration, attributed to this source, and do not depend on the pull request changes.",
+        "condition": "result == self.declaration.decisions(self)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 23.4
+}

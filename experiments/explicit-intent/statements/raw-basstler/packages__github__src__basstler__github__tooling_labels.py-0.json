@@ -1,0 +1,102 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3816,
+  "duration_api_ms": 3785,
+  "total_cost_usd": 0.0160791,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2658,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 516,
+   "output_tokens_details": {
+    "thinking_tokens": 202
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2658,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 516,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2658,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2658
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"GitHubLabel.creation_command\",\"purpose\":\"Gives you the ready-to-paste `gh` CLI command that creates this GitHub label, with its description, in a given repository (for example when setting up a fork).\",\"needs\":[],\"outcomes\":[{\"text\":\"The command is `gh label create` followed by this label's name as the label to create.\",\"condition\":\"result.startswith(f\\\"gh label create {self.value} \\\")\"},{\"text\":\"The command targets the given repository through `--repo` with its full name.\",\"condition\":\"f\\\" --repo {repository.full_name} \\\" in result\"},{\"text\":\"The command ends by setting the description to this label's purpose, in double quotes.\",\"condition\":\"result.endswith(f' --description \\\"{self.purpose}\\\"')\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "GitHubLabel.creation_command",
+     "purpose": "Gives you the ready-to-paste `gh` CLI command that creates this GitHub label, with its description, in a given repository (for example when setting up a fork).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The command is `gh label create` followed by this label's name as the label to create.",
+       "condition": "result.startswith(f\"gh label create {self.value} \")"
+      },
+      {
+       "text": "The command targets the given repository through `--repo` with its full name.",
+       "condition": "f\" --repo {repository.full_name} \" in result"
+      },
+      {
+       "text": "The command ends by setting the description to this label's purpose, in double quotes.",
+       "condition": "result.endswith(f' --description \"{self.purpose}\"')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "GitHubLabel.creation_command",
+      "purpose": "Gives you the ready-to-paste `gh` CLI command that creates this GitHub label, with its description, in a given repository (for example when setting up a fork).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The command is `gh label create` followed by this label's name as the label to create.",
+        "condition": "result.startswith(f\"gh label create {self.value} \")"
+       },
+       {
+        "text": "The command targets the given repository through `--repo` with its full name.",
+        "condition": "f\" --repo {repository.full_name} \" in result"
+       },
+       {
+        "text": "The command ends by setting the description to this label's purpose, in double quotes.",
+        "condition": "result.endswith(f' --description \"{self.purpose}\"')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 4.4
+}

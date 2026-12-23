@@ -1,0 +1,322 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 16634,
+  "duration_api_ms": 16584,
+  "total_cost_usd": 0.038565100000000005,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2877,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2677,
+   "output_tokens_details": {
+    "thinking_tokens": 1221
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2877,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2677,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2877,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2877
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PythonModule.from_dotted_name\",\"purpose\":\"Parses a dotted module name such as \\\"a.b.c\\\" into a module object, optionally placed below a root package.\",\"needs\":[{\"text\":\"The dotted name has no leading dot.\",\"condition\":\"not dotted_name.startswith(SEPARATOR)\"}],\"outcomes\":[{\"text\":\"The module's parts are the names between the dots, and an empty name gives no parts.\",\"condition\":\"result.parts == (tuple(dotted_name.split(SEPARATOR)) if dotted_name else ())\"},{\"text\":\"The module is an instance of the class it was called on and keeps the given root.\",\"condition\":\"type(result) is cls and result.root == root\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PythonModule.dotted_name\",\"purpose\":\"Gives a module's name as a dotted string, without a relative module's leading dot or its root package's name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The string is the module's own parts joined by dots, leaving out the root.\",\"condition\":\"result == SEPARATOR.join(self.parts)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PythonModule.absolute\",\"purpose\":\"Resolves a relative module to its full, absolute module by putting its root package's names in front.\",\"needs\":[],\"outcomes\":[{\"text\":\"A module without a root is returned as the very same object.\",\"condition\":\"self.root is not None or result is self\"},{\"text\":\"The result has no root, and its parts end with this module's own parts.\",\"condition\":\"result.root is None and result.parts[len(result.parts) - len(self.parts):] == self.parts\"},{\"text\":\"When the root is itself absolute, the result's parts are the root's parts followed by this module's parts.\",\"condition\":\"self.root is None or self.root.root is not None or result.parts == (*self.root.parts, *self.parts)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PythonModule.path\",\"purpose\":\"Turns a module name into the matching relative directory path, with one directory per part and no file suffix.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is built from the module's own parts only, so the root package's directories are not included.\",\"condition\":\"result == Path(*self.parts)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PythonModule.top_level_package\",\"purpose\":\"Finds the outermost package that a module belongs to, even when the module is given relative to a root.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result's parts are the first part of the module's absolute form, or none if that form has no parts.\",\"condition\":\"result.parts == self.absolute.parts[:1]\"},{\"text\":\"The result is an absolute module of the same class as this one.\",\"condition\":\"result.root is None and type(result) is type(self)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PythonModule.is_within\",\"purpose\":\"Checks whether a module is a given package or lies anywhere inside it, as a submodule or descendant.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is true exactly when the absolute parts of this module start with all the absolute parts of the root, compared as whole names.\",\"condition\":\"result == (self.absolute.parts[:len(root.absolute.parts)] == root.absolute.parts)\"},{\"text\":\"A module counts as within itself.\",\"condition\":\"self.absolute.parts != root.absolute.parts or result is True\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PythonModule.relative_to\",\"purpose\":\"Re-expresses a module as a name relative to a package that contains it, stripping that package's prefix.\",\"needs\":[{\"text\":\"This module is the root or lies under it.\",\"condition\":\"self.is_within(root)\"}],\"outcomes\":[{\"text\":\"The result keeps the absolute form of the given package as its root.\",\"condition\":\"result.root == root.absolute\"},{\"text\":\"The root's parts followed by the result's parts make up this module's absolute parts.\",\"condition\":\"(*root.absolute.parts, *result.parts) == self.absolute.parts\"},{\"text\":\"The result is of the same class as this module.\",\"condition\":\"type(result) is type(self)\"}],\"raises\":[\"ModuleOutsideRootError: when this module is not the root and does not lie under it\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PythonModule.from_dotted_name",
+     "purpose": "Parses a dotted module name such as \"a.b.c\" into a module object, optionally placed below a root package.",
+     "needs": [
+      {
+       "text": "The dotted name has no leading dot.",
+       "condition": "not dotted_name.startswith(SEPARATOR)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The module's parts are the names between the dots, and an empty name gives no parts.",
+       "condition": "result.parts == (tuple(dotted_name.split(SEPARATOR)) if dotted_name else ())"
+      },
+      {
+       "text": "The module is an instance of the class it was called on and keeps the given root.",
+       "condition": "type(result) is cls and result.root == root"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PythonModule.dotted_name",
+     "purpose": "Gives a module's name as a dotted string, without a relative module's leading dot or its root package's name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The string is the module's own parts joined by dots, leaving out the root.",
+       "condition": "result == SEPARATOR.join(self.parts)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PythonModule.absolute",
+     "purpose": "Resolves a relative module to its full, absolute module by putting its root package's names in front.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A module without a root is returned as the very same object.",
+       "condition": "self.root is not None or result is self"
+      },
+      {
+       "text": "The result has no root, and its parts end with this module's own parts.",
+       "condition": "result.root is None and result.parts[len(result.parts) - len(self.parts):] == self.parts"
+      },
+      {
+       "text": "When the root is itself absolute, the result's parts are the root's parts followed by this module's parts.",
+       "condition": "self.root is None or self.root.root is not None or result.parts == (*self.root.parts, *self.parts)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PythonModule.path",
+     "purpose": "Turns a module name into the matching relative directory path, with one directory per part and no file suffix.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is built from the module's own parts only, so the root package's directories are not included.",
+       "condition": "result == Path(*self.parts)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PythonModule.top_level_package",
+     "purpose": "Finds the outermost package that a module belongs to, even when the module is given relative to a root.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result's parts are the first part of the module's absolute form, or none if that form has no parts.",
+       "condition": "result.parts == self.absolute.parts[:1]"
+      },
+      {
+       "text": "The result is an absolute module of the same class as this one.",
+       "condition": "result.root is None and type(result) is type(self)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PythonModule.is_within",
+     "purpose": "Checks whether a module is a given package or lies anywhere inside it, as a submodule or descendant.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is true exactly when the absolute parts of this module start with all the absolute parts of the root, compared as whole names.",
+       "condition": "result == (self.absolute.parts[:len(root.absolute.parts)] == root.absolute.parts)"
+      },
+      {
+       "text": "A module counts as within itself.",
+       "condition": "self.absolute.parts != root.absolute.parts or result is True"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PythonModule.relative_to",
+     "purpose": "Re-expresses a module as a name relative to a package that contains it, stripping that package's prefix.",
+     "needs": [
+      {
+       "text": "This module is the root or lies under it.",
+       "condition": "self.is_within(root)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result keeps the absolute form of the given package as its root.",
+       "condition": "result.root == root.absolute"
+      },
+      {
+       "text": "The root's parts followed by the result's parts make up this module's absolute parts.",
+       "condition": "(*root.absolute.parts, *result.parts) == self.absolute.parts"
+      },
+      {
+       "text": "The result is of the same class as this module.",
+       "condition": "type(result) is type(self)"
+      }
+     ],
+     "raises": [
+      "ModuleOutsideRootError: when this module is not the root and does not lie under it"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PythonModule.from_dotted_name",
+      "purpose": "Parses a dotted module name such as \"a.b.c\" into a module object, optionally placed below a root package.",
+      "needs": [
+       {
+        "text": "The dotted name has no leading dot.",
+        "condition": "not dotted_name.startswith(SEPARATOR)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The module's parts are the names between the dots, and an empty name gives no parts.",
+        "condition": "result.parts == (tuple(dotted_name.split(SEPARATOR)) if dotted_name else ())"
+       },
+       {
+        "text": "The module is an instance of the class it was called on and keeps the given root.",
+        "condition": "type(result) is cls and result.root == root"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PythonModule.dotted_name",
+      "purpose": "Gives a module's name as a dotted string, without a relative module's leading dot or its root package's name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The string is the module's own parts joined by dots, leaving out the root.",
+        "condition": "result == SEPARATOR.join(self.parts)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PythonModule.absolute",
+      "purpose": "Resolves a relative module to its full, absolute module by putting its root package's names in front.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A module without a root is returned as the very same object.",
+        "condition": "self.root is not None or result is self"
+       },
+       {
+        "text": "The result has no root, and its parts end with this module's own parts.",
+        "condition": "result.root is None and result.parts[len(result.parts) - len(self.parts):] == self.parts"
+       },
+       {
+        "text": "When the root is itself absolute, the result's parts are the root's parts followed by this module's parts.",
+        "condition": "self.root is None or self.root.root is not None or result.parts == (*self.root.parts, *self.parts)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PythonModule.path",
+      "purpose": "Turns a module name into the matching relative directory path, with one directory per part and no file suffix.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is built from the module's own parts only, so the root package's directories are not included.",
+        "condition": "result == Path(*self.parts)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PythonModule.top_level_package",
+      "purpose": "Finds the outermost package that a module belongs to, even when the module is given relative to a root.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result's parts are the first part of the module's absolute form, or none if that form has no parts.",
+        "condition": "result.parts == self.absolute.parts[:1]"
+       },
+       {
+        "text": "The result is an absolute module of the same class as this one.",
+        "condition": "result.root is None and type(result) is type(self)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PythonModule.is_within",
+      "purpose": "Checks whether a module is a given package or lies anywhere inside it, as a submodule or descendant.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is true exactly when the absolute parts of this module start with all the absolute parts of the root, compared as whole names.",
+        "condition": "result == (self.absolute.parts[:len(root.absolute.parts)] == root.absolute.parts)"
+       },
+       {
+        "text": "A module counts as within itself.",
+        "condition": "self.absolute.parts != root.absolute.parts or result is True"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PythonModule.relative_to",
+      "purpose": "Re-expresses a module as a name relative to a package that contains it, stripping that package's prefix.",
+      "needs": [
+       {
+        "text": "This module is the root or lies under it.",
+        "condition": "self.is_within(root)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result keeps the absolute form of the given package as its root.",
+        "condition": "result.root == root.absolute"
+       },
+       {
+        "text": "The root's parts followed by the result's parts make up this module's absolute parts.",
+        "condition": "(*root.absolute.parts, *result.parts) == self.absolute.parts"
+       },
+       {
+        "text": "The result is of the same class as this module.",
+        "condition": "type(result) is type(self)"
+       }
+      ],
+      "raises": [
+       "ModuleOutsideRootError: when this module is not the root and does not lie under it"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 17.2
+}

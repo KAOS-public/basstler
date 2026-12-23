@@ -1,0 +1,84 @@
+{
+ "finding": {
+  "added": "packages/hub/src/basstler/plan_site/recommender_command.py::report_undeclared_focus",
+  "existing": "packages/hub/src/basstler/plan_site/recommender_command.py::check_focus",
+  "rating": "nearly",
+  "reason": "The body of check_focus already returns success when nothing is undeclared, logs each error and the correction naming the declared areas, and returns UNDECLARED_FOCUS. It is the same block of about ten lines and can be shared by extracting it. The pull request may have done that extraction.",
+  "question": "Is there already code that prints undeclared focus values with how to fix them and picks the exit code?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 9336,
+  "duration_api_ms": 9263,
+  "total_cost_usd": 0.065692,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 5615,
+   "cache_read_input_tokens": 11180,
+   "output_tokens": 926,
+   "output_tokens_details": {
+    "thinking_tokens": 241
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5615,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 656,
+     "cache_read_input_tokens": 6618,
+     "cache_creation_input_tokens": 3559,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3559
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The overlap is real. In recommender_command.py, lines 205-215 of check_focus match the body of report_undeclared_focus almost line for line, differing only in variable names and `policy` in place of `hub_policy.policy`. But check_focus is a CLI command that takes a registry and remote root, loads the hub policy, fetches every hub repository's notes branch, and only then reports. The new function takes an already computed mapping and a policy and does no fetching, so it could not call check_focus and keep that behaviour. The only small change that would allow sharing is to extract the reporting block into a helper that takes the findings and the policy, and report_undeclared_focus is exactly that helper, in the same module. No separate reporting helper existed before the pull request. The near-verbatim body and parameterised signature strongly suggest the pull request did this extraction so that check_focus and another caller could share it. I could not confirm that, because only the pre-merge source is available. If check_focus kept its inline copy, the fix would be for check_focus to call the new helper, not the reverse.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The overlap is real. In recommender_command.py, lines 205-215 of check_focus match the body of report_undeclared_focus almost line for line, differing only in variable names and `policy` in place of `hub_policy.policy`. But check_focus is a CLI command that takes a registry and remote root, loads the hub policy, fetches every hub repository's notes branch, and only then reports. The new function takes an already computed mapping and a policy and does no fetching, so it could not call check_focus and keep that behaviour. The only small change that would allow sharing is to extract the reporting block into a helper that takes the findings and the policy, and report_undeclared_focus is exactly that helper, in the same module. No separate reporting helper existed before the pull request. The near-verbatim body and parameterised signature strongly suggest the pull request did this extraction so that check_focus and another caller could share it. I could not confirm that, because only the pre-merge source is available. If check_focus kept its inline copy, the fix would be for check_focus to call the new helper, not the reverse."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "check_focus|UNDECLARED_FOCUS|undeclared_focus|undeclared_by_plan",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def check_focus",
+    "path": "packages/hub/src/basstler/plan_site/recommender_command.py",
+    "output_mode": "content",
+    "-B": 70,
+    "-A": 70
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The overlap is real. In recommender_command.py, lines 205-215 of check_focus match the body of report_undeclared_focus almost line for line, differing only in variable names and `policy` in place of `hub_policy.policy`. But check_focus is a CLI command that takes a registry and remote root, loads the hub policy, fetches every hub repository's notes branch, and only then reports. The new function takes an already computed mapping and a policy and does no fetching, so it could not call check_focus and keep that behaviour. The only small change that would allow sharing is to extract the reporting block into a helper that takes the findings and the policy, and report_undeclared_focus is exactly that helper, in the same module. No separate reporting helper existed before the pull request. The near-verbatim body and parameterised signature strongly suggest the pull request did this extraction so that check_focus and another caller could share it. I could not confirm that, because only the pre-merge source is available. If check_focus kept its inline copy, the fix would be for check_focus to call the new helper, not the reverse."
+   }
+  }
+ ],
+ "seconds": 10.1
+}

@@ -1,0 +1,218 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15620,
+  "duration_api_ms": 15563,
+  "total_cost_usd": 0.034679100000000004,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2903,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2278,
+   "output_tokens_details": {
+    "thinking_tokens": 1352
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2903,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2278,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2903,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2903
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"MergedItems.items\",\"purpose\":\"Finds the plan items whose GitHub pull requests have been merged but which the plan does not yet record as done.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every returned item comes from the manifest, is not recorded done and has a pull request number.\",\"condition\":\"all(item in self.manifest.items and item.status is not ItemStatus.DONE and item.pull_request_number is not None for item in result)\"},{\"text\":\"The returned items keep the order they have in the manifest.\",\"condition\":\"result == [item for item in self.manifest.items if item in result]\"},{\"text\":\"An item is returned only if the pull request source has a record of its pull request, in the item's repository, showing that it was merged.\",\"condition\":\"\"}],\"raises\":[\"CommandFailure: when a pull request could not be read\"],\"effects\":[\"uses the network\"]},{\"function\":\"MergedItems.recorded_manifest\",\"purpose\":\"Gives a copy of the plan manifest in which every item with a merged pull request is marked done, without saving it to disk.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each item whose pull request merged has status done in the returned manifest.\",\"condition\":\"all(item.status is ItemStatus.DONE for item in result.items if item.identifier in {merged.identifier for merged in self.items})\"},{\"text\":\"Every other item in the returned manifest keeps the status it has in the original manifest.\",\"condition\":\"all(item.status is {old.identifier: old.status for old in self.manifest.items}[item.identifier] for item in result.items if item.identifier not in {merged.identifier for merged in self.items})\"}],\"raises\":[\"CommandFailure: when a pull request could not be read\"],\"effects\":[\"uses the network\"]},{\"function\":\"MergedItems.record\",\"purpose\":\"Updates a plan.yaml file so that items whose GitHub pull requests have merged are recorded as done, printing one line for each.\",\"needs\":[{\"text\":\"The manifest path points to an existing plan manifest file.\",\"condition\":\"manifest_path.is_file()\"}],\"outcomes\":[{\"text\":\"When all reads succeed, the items with merged pull requests are saved as done to the manifest file, one line is printed per item, and the success code is returned.\",\"condition\":\"\"},{\"text\":\"When no item is newly merged, the manifest file is not rewritten and the success code is returned.\",\"condition\":\"\"},{\"text\":\"When a pull request cannot be read, the error is printed, the manifest file is left unchanged and the failed read's exit code is returned.\",\"condition\":\"\"}],\"raises\":[\"OSError: when the manifest file cannot be read or written\"],\"effects\":[\"reads files\",\"writes files\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "MergedItems.items",
+     "purpose": "Finds the plan items whose GitHub pull requests have been merged but which the plan does not yet record as done.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every returned item comes from the manifest, is not recorded done and has a pull request number.",
+       "condition": "all(item in self.manifest.items and item.status is not ItemStatus.DONE and item.pull_request_number is not None for item in result)"
+      },
+      {
+       "text": "The returned items keep the order they have in the manifest.",
+       "condition": "result == [item for item in self.manifest.items if item in result]"
+      },
+      {
+       "text": "An item is returned only if the pull request source has a record of its pull request, in the item's repository, showing that it was merged.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "CommandFailure: when a pull request could not be read"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "MergedItems.recorded_manifest",
+     "purpose": "Gives a copy of the plan manifest in which every item with a merged pull request is marked done, without saving it to disk.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each item whose pull request merged has status done in the returned manifest.",
+       "condition": "all(item.status is ItemStatus.DONE for item in result.items if item.identifier in {merged.identifier for merged in self.items})"
+      },
+      {
+       "text": "Every other item in the returned manifest keeps the status it has in the original manifest.",
+       "condition": "all(item.status is {old.identifier: old.status for old in self.manifest.items}[item.identifier] for item in result.items if item.identifier not in {merged.identifier for merged in self.items})"
+      }
+     ],
+     "raises": [
+      "CommandFailure: when a pull request could not be read"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "MergedItems.record",
+     "purpose": "Updates a plan.yaml file so that items whose GitHub pull requests have merged are recorded as done, printing one line for each.",
+     "needs": [
+      {
+       "text": "The manifest path points to an existing plan manifest file.",
+       "condition": "manifest_path.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When all reads succeed, the items with merged pull requests are saved as done to the manifest file, one line is printed per item, and the success code is returned.",
+       "condition": ""
+      },
+      {
+       "text": "When no item is newly merged, the manifest file is not rewritten and the success code is returned.",
+       "condition": ""
+      },
+      {
+       "text": "When a pull request cannot be read, the error is printed, the manifest file is left unchanged and the failed read's exit code is returned.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "OSError: when the manifest file cannot be read or written"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "MergedItems.items",
+      "purpose": "Finds the plan items whose GitHub pull requests have been merged but which the plan does not yet record as done.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every returned item comes from the manifest, is not recorded done and has a pull request number.",
+        "condition": "all(item in self.manifest.items and item.status is not ItemStatus.DONE and item.pull_request_number is not None for item in result)"
+       },
+       {
+        "text": "The returned items keep the order they have in the manifest.",
+        "condition": "result == [item for item in self.manifest.items if item in result]"
+       },
+       {
+        "text": "An item is returned only if the pull request source has a record of its pull request, in the item's repository, showing that it was merged.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "CommandFailure: when a pull request could not be read"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "MergedItems.recorded_manifest",
+      "purpose": "Gives a copy of the plan manifest in which every item with a merged pull request is marked done, without saving it to disk.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each item whose pull request merged has status done in the returned manifest.",
+        "condition": "all(item.status is ItemStatus.DONE for item in result.items if item.identifier in {merged.identifier for merged in self.items})"
+       },
+       {
+        "text": "Every other item in the returned manifest keeps the status it has in the original manifest.",
+        "condition": "all(item.status is {old.identifier: old.status for old in self.manifest.items}[item.identifier] for item in result.items if item.identifier not in {merged.identifier for merged in self.items})"
+       }
+      ],
+      "raises": [
+       "CommandFailure: when a pull request could not be read"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "MergedItems.record",
+      "purpose": "Updates a plan.yaml file so that items whose GitHub pull requests have merged are recorded as done, printing one line for each.",
+      "needs": [
+       {
+        "text": "The manifest path points to an existing plan manifest file.",
+        "condition": "manifest_path.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When all reads succeed, the items with merged pull requests are saved as done to the manifest file, one line is printed per item, and the success code is returned.",
+        "condition": ""
+       },
+       {
+        "text": "When no item is newly merged, the manifest file is not rewritten and the success code is returned.",
+        "condition": ""
+       },
+       {
+        "text": "When a pull request cannot be read, the error is printed, the manifest file is left unchanged and the failed read's exit code is returned.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "OSError: when the manifest file cannot be read or written"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 16.2
+}

@@ -1,0 +1,306 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 20259,
+  "duration_api_ms": 20222,
+  "total_cost_usd": 0.045411099999999996,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3241,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3216,
+   "output_tokens_details": {
+    "thinking_tokens": 1680
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3241,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3216,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3241,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3241
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"TypeBinding.bound_type_argument\",\"purpose\":\"Finds which concrete type a class, or one of its ancestors, filled into the type parameter of a given generic base class.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the first concrete type found, searching the class's method resolution order, among the type arguments given to generic_base or a subclass of it; unbound type variables are skipped.\",\"condition\":\"result is next(a for k in cls.__mro__ for b in k.__dict__.get('__orig_bases__', ()) if isinstance(get_origin(b), type) and issubclass(get_origin(b), generic_base) for a in get_args(b) if isinstance(a, type))\"}],\"raises\":[\"TypeError: when neither the class nor any ancestor binds a concrete type to generic_base or a subclass of it\",\"ValueError: when a subscripted base of generic_base met during the search has more than one type argument\"],\"effects\":[]},{\"function\":\"RepositoryRead.path\",\"purpose\":\"Gives the REST API path of the repository resource that this read fetches; each concrete read defines it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the REST path at which the resource of this read is requested from GitHub.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryRead.resource_type\",\"purpose\":\"Tells which model class the response of this kind of repository read is parsed into.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the type this read class binds to the type parameter of RepositoryRead, directly or through an ancestor.\",\"condition\":\"result is cls.bound_type_argument(RepositoryRead)\"}],\"raises\":[\"TypeError: when the class binds no concrete type to RepositoryRead\"],\"effects\":[]},{\"function\":\"RepositoryRead.parse\",\"purpose\":\"Turns the JSON body GitHub served for a repository resource into the typed model object of this read.\",\"needs\":[{\"text\":\"The body is what GitHub served for the resource this read is for, in the shape its model accepts.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is an instance of the model class this read is bound to.\",\"condition\":\"isinstance(result, self.resource_type)\"},{\"text\":\"The result is built from the body by the bound model's from_json, with this read passed along to it.\",\"condition\":\"result == self.resource_type.from_json(body, self)\"}],\"raises\":[\"TypeError: when the read's class binds no resource type\",\"Exception: whatever the model's from_json raises for a body it does not accept (defined outside this file)\"],\"effects\":[]},{\"function\":\"RepositoryRead.attempt\",\"purpose\":\"Fetches a repository resource from GitHub and returns both GitHub's answer and the parsed model, without failing when GitHub refuses the read or finds nothing.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned reading has no resource exactly when GitHub's response reports a failure.\",\"condition\":\"(result.resource is None) == (result.response.failure is not None)\"},{\"text\":\"When the response reports no failure, the resource is an instance of the model class this read is bound to.\",\"condition\":\"result.response.failure is not None or isinstance(result.resource, self.resource_type)\"},{\"text\":\"When the response reports no failure, the resource is parsed from that response's body.\",\"condition\":\"result.response.failure is not None or result.resource == self.parse(result.response.body)\"}],\"raises\":[\"TypeError: when the resource is served but the read's class binds no resource type\",\"Exception: whatever the model's from_json raises for a served body it does not accept (defined outside this file)\"],\"effects\":[\"uses the network\"]},{\"function\":\"ResourceWrite.resource_type\",\"purpose\":\"Tells which model class describes the repository resource that this kind of write changes.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the type this write class binds to the type parameter of ResourceWrite, directly or through an ancestor such as SettingWrite.\",\"condition\":\"result is cls.bound_type_argument(ResourceWrite)\"}],\"raises\":[\"TypeError: when the class binds no concrete type to ResourceWrite\"],\"effects\":[]},{\"function\":\"SettingWrite.manual_step\",\"purpose\":\"Gives the instruction for the user to change a repository setting by hand when GitHub refuses to let the program write it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a user step that makes the same change to the setting as this write would.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "TypeBinding.bound_type_argument",
+     "purpose": "Finds which concrete type a class, or one of its ancestors, filled into the type parameter of a given generic base class.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the first concrete type found, searching the class's method resolution order, among the type arguments given to generic_base or a subclass of it; unbound type variables are skipped.",
+       "condition": "result is next(a for k in cls.__mro__ for b in k.__dict__.get('__orig_bases__', ()) if isinstance(get_origin(b), type) and issubclass(get_origin(b), generic_base) for a in get_args(b) if isinstance(a, type))"
+      }
+     ],
+     "raises": [
+      "TypeError: when neither the class nor any ancestor binds a concrete type to generic_base or a subclass of it",
+      "ValueError: when a subscripted base of generic_base met during the search has more than one type argument"
+     ],
+     "effects": []
+    },
+    {
+     "function": "RepositoryRead.path",
+     "purpose": "Gives the REST API path of the repository resource that this read fetches; each concrete read defines it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the REST path at which the resource of this read is requested from GitHub.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryRead.resource_type",
+     "purpose": "Tells which model class the response of this kind of repository read is parsed into.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the type this read class binds to the type parameter of RepositoryRead, directly or through an ancestor.",
+       "condition": "result is cls.bound_type_argument(RepositoryRead)"
+      }
+     ],
+     "raises": [
+      "TypeError: when the class binds no concrete type to RepositoryRead"
+     ],
+     "effects": []
+    },
+    {
+     "function": "RepositoryRead.parse",
+     "purpose": "Turns the JSON body GitHub served for a repository resource into the typed model object of this read.",
+     "needs": [
+      {
+       "text": "The body is what GitHub served for the resource this read is for, in the shape its model accepts.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is an instance of the model class this read is bound to.",
+       "condition": "isinstance(result, self.resource_type)"
+      },
+      {
+       "text": "The result is built from the body by the bound model's from_json, with this read passed along to it.",
+       "condition": "result == self.resource_type.from_json(body, self)"
+      }
+     ],
+     "raises": [
+      "TypeError: when the read's class binds no resource type",
+      "Exception: whatever the model's from_json raises for a body it does not accept (defined outside this file)"
+     ],
+     "effects": []
+    },
+    {
+     "function": "RepositoryRead.attempt",
+     "purpose": "Fetches a repository resource from GitHub and returns both GitHub's answer and the parsed model, without failing when GitHub refuses the read or finds nothing.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned reading has no resource exactly when GitHub's response reports a failure.",
+       "condition": "(result.resource is None) == (result.response.failure is not None)"
+      },
+      {
+       "text": "When the response reports no failure, the resource is an instance of the model class this read is bound to.",
+       "condition": "result.response.failure is not None or isinstance(result.resource, self.resource_type)"
+      },
+      {
+       "text": "When the response reports no failure, the resource is parsed from that response's body.",
+       "condition": "result.response.failure is not None or result.resource == self.parse(result.response.body)"
+      }
+     ],
+     "raises": [
+      "TypeError: when the resource is served but the read's class binds no resource type",
+      "Exception: whatever the model's from_json raises for a served body it does not accept (defined outside this file)"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "ResourceWrite.resource_type",
+     "purpose": "Tells which model class describes the repository resource that this kind of write changes.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the type this write class binds to the type parameter of ResourceWrite, directly or through an ancestor such as SettingWrite.",
+       "condition": "result is cls.bound_type_argument(ResourceWrite)"
+      }
+     ],
+     "raises": [
+      "TypeError: when the class binds no concrete type to ResourceWrite"
+     ],
+     "effects": []
+    },
+    {
+     "function": "SettingWrite.manual_step",
+     "purpose": "Gives the instruction for the user to change a repository setting by hand when GitHub refuses to let the program write it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a user step that makes the same change to the setting as this write would.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "TypeBinding.bound_type_argument",
+      "purpose": "Finds which concrete type a class, or one of its ancestors, filled into the type parameter of a given generic base class.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the first concrete type found, searching the class's method resolution order, among the type arguments given to generic_base or a subclass of it; unbound type variables are skipped.",
+        "condition": "result is next(a for k in cls.__mro__ for b in k.__dict__.get('__orig_bases__', ()) if isinstance(get_origin(b), type) and issubclass(get_origin(b), generic_base) for a in get_args(b) if isinstance(a, type))"
+       }
+      ],
+      "raises": [
+       "TypeError: when neither the class nor any ancestor binds a concrete type to generic_base or a subclass of it",
+       "ValueError: when a subscripted base of generic_base met during the search has more than one type argument"
+      ],
+      "effects": []
+     },
+     {
+      "function": "RepositoryRead.path",
+      "purpose": "Gives the REST API path of the repository resource that this read fetches; each concrete read defines it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the REST path at which the resource of this read is requested from GitHub.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryRead.resource_type",
+      "purpose": "Tells which model class the response of this kind of repository read is parsed into.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the type this read class binds to the type parameter of RepositoryRead, directly or through an ancestor.",
+        "condition": "result is cls.bound_type_argument(RepositoryRead)"
+       }
+      ],
+      "raises": [
+       "TypeError: when the class binds no concrete type to RepositoryRead"
+      ],
+      "effects": []
+     },
+     {
+      "function": "RepositoryRead.parse",
+      "purpose": "Turns the JSON body GitHub served for a repository resource into the typed model object of this read.",
+      "needs": [
+       {
+        "text": "The body is what GitHub served for the resource this read is for, in the shape its model accepts.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is an instance of the model class this read is bound to.",
+        "condition": "isinstance(result, self.resource_type)"
+       },
+       {
+        "text": "The result is built from the body by the bound model's from_json, with this read passed along to it.",
+        "condition": "result == self.resource_type.from_json(body, self)"
+       }
+      ],
+      "raises": [
+       "TypeError: when the read's class binds no resource type",
+       "Exception: whatever the model's from_json raises for a body it does not accept (defined outside this file)"
+      ],
+      "effects": []
+     },
+     {
+      "function": "RepositoryRead.attempt",
+      "purpose": "Fetches a repository resource from GitHub and returns both GitHub's answer and the parsed model, without failing when GitHub refuses the read or finds nothing.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned reading has no resource exactly when GitHub's response reports a failure.",
+        "condition": "(result.resource is None) == (result.response.failure is not None)"
+       },
+       {
+        "text": "When the response reports no failure, the resource is an instance of the model class this read is bound to.",
+        "condition": "result.response.failure is not None or isinstance(result.resource, self.resource_type)"
+       },
+       {
+        "text": "When the response reports no failure, the resource is parsed from that response's body.",
+        "condition": "result.response.failure is not None or result.resource == self.parse(result.response.body)"
+       }
+      ],
+      "raises": [
+       "TypeError: when the resource is served but the read's class binds no resource type",
+       "Exception: whatever the model's from_json raises for a served body it does not accept (defined outside this file)"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "ResourceWrite.resource_type",
+      "purpose": "Tells which model class describes the repository resource that this kind of write changes.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the type this write class binds to the type parameter of ResourceWrite, directly or through an ancestor such as SettingWrite.",
+        "condition": "result is cls.bound_type_argument(ResourceWrite)"
+       }
+      ],
+      "raises": [
+       "TypeError: when the class binds no concrete type to ResourceWrite"
+      ],
+      "effects": []
+     },
+     {
+      "function": "SettingWrite.manual_step",
+      "purpose": "Gives the instruction for the user to change a repository setting by hand when GitHub refuses to let the program write it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a user step that makes the same change to the setting as this write would.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 20.8
+}

@@ -1,0 +1,254 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 18642,
+  "duration_api_ms": 18603,
+  "total_cost_usd": 0.0670991,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 9228,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2990,
+   "output_tokens_details": {
+    "thinking_tokens": 1540
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9228,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2990,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 9228,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9228
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PathEnumeration.with_segments\",\"purpose\":\"Builds an ordinary pathlib.Path from path segments, so that paths derived from a path-valued enum member are plain paths rather than enum lookups.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the path made by joining the given segments in order; the member it is called on contributes nothing to it.\",\"condition\":\"result == Path(*path_segments)\"},{\"text\":\"The result is a plain path, not a member of a path enumeration.\",\"condition\":\"isinstance(result, Path) and not isinstance(result, PathEnumeration)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NamespacePackage.shipped\",\"purpose\":\"Finds where a file or directory given relative to the package is installed, searching every part of a namespace package and falling back to the first part when none has it.\",\"needs\":[{\"text\":\"The package has at least one part directory, even if the path exists elsewhere or is absolute.\",\"condition\":\"len(self.directories) > 0\"}],\"outcomes\":[{\"text\":\"The result is the path under the first directory, in import search order, where it exists.\",\"condition\":\"not any((directory / path).exists() for directory in self.directories) or result == next(directory / path for directory in self.directories if (directory / path).exists())\"},{\"text\":\"When no part has the path, the result is the path under the first directory, although nothing exists there.\",\"condition\":\"any((directory / path).exists() for directory in self.directories) or result == self.directories[0] / path\"}],\"raises\":[\"IndexError: when the package has no part directories\",\"OSError: when checking whether a candidate exists fails, for example on a permission error in Python versions that do not suppress it\"],\"effects\":[\"reads files\"]},{\"function\":\"NamespacePackage.every\",\"purpose\":\"Lists every installed copy of a package-relative file or directory across all parts of a namespace package.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds the path under each part directory where it exists, in import search order.\",\"condition\":\"result == tuple(directory / path for directory in self.directories if (directory / path).exists())\"},{\"text\":\"The result is empty when no part has the path, with no fallback to the first part.\",\"condition\":\"any((directory / path).exists() for directory in self.directories) or result == ()\"}],\"raises\":[\"OSError: when checking whether a candidate exists fails, for example on a permission error in Python versions that do not suppress it\"],\"effects\":[\"reads files\"]},{\"function\":\"PluginLocation.path_under_exported_root\",\"purpose\":\"Gives the text of a plugin file's path as written in bash under the $BASSTLER_PLUGIN_ROOT variable, for messages shown when the actual plugin root is unknown.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a dollar sign, the plugin root variable's name, a slash and then the file's path relative to the plugin root; the variable is left unexpanded.\",\"condition\":\"result == '$' + BasstlerVariable.PLUGIN_ROOT.value + '/' + str(self.value)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ClaudeCodeStateLocation.state_directory\",\"purpose\":\"Returns the directory where Claude Code keeps its state, settings and transcripts, honouring CLAUDE_CONFIG_DIR and otherwise using ~/.claude.\",\"needs\":[],\"outcomes\":[{\"text\":\"When CLAUDE_CONFIG_DIR is set to a non-empty value, the result is that path as given.\",\"condition\":\"not os.environ.get(ClaudeCodeVariable.CONFIGURATION_DIRECTORY.value) or result == Path(os.environ[ClaudeCodeVariable.CONFIGURATION_DIRECTORY.value])\"},{\"text\":\"When CLAUDE_CONFIG_DIR is unset or empty, the result is .claude in the user's home directory.\",\"condition\":\"bool(os.environ.get(ClaudeCodeVariable.CONFIGURATION_DIRECTORY.value)) or result == Path.home() / '.claude'\"}],\"raises\":[\"RuntimeError: when CLAUDE_CONFIG_DIR is unset or empty and the home directory cannot be determined\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PathEnumeration.with_segments",
+     "purpose": "Builds an ordinary pathlib.Path from path segments, so that paths derived from a path-valued enum member are plain paths rather than enum lookups.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the path made by joining the given segments in order; the member it is called on contributes nothing to it.",
+       "condition": "result == Path(*path_segments)"
+      },
+      {
+       "text": "The result is a plain path, not a member of a path enumeration.",
+       "condition": "isinstance(result, Path) and not isinstance(result, PathEnumeration)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NamespacePackage.shipped",
+     "purpose": "Finds where a file or directory given relative to the package is installed, searching every part of a namespace package and falling back to the first part when none has it.",
+     "needs": [
+      {
+       "text": "The package has at least one part directory, even if the path exists elsewhere or is absolute.",
+       "condition": "len(self.directories) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the path under the first directory, in import search order, where it exists.",
+       "condition": "not any((directory / path).exists() for directory in self.directories) or result == next(directory / path for directory in self.directories if (directory / path).exists())"
+      },
+      {
+       "text": "When no part has the path, the result is the path under the first directory, although nothing exists there.",
+       "condition": "any((directory / path).exists() for directory in self.directories) or result == self.directories[0] / path"
+      }
+     ],
+     "raises": [
+      "IndexError: when the package has no part directories",
+      "OSError: when checking whether a candidate exists fails, for example on a permission error in Python versions that do not suppress it"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "NamespacePackage.every",
+     "purpose": "Lists every installed copy of a package-relative file or directory across all parts of a namespace package.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds the path under each part directory where it exists, in import search order.",
+       "condition": "result == tuple(directory / path for directory in self.directories if (directory / path).exists())"
+      },
+      {
+       "text": "The result is empty when no part has the path, with no fallback to the first part.",
+       "condition": "any((directory / path).exists() for directory in self.directories) or result == ()"
+      }
+     ],
+     "raises": [
+      "OSError: when checking whether a candidate exists fails, for example on a permission error in Python versions that do not suppress it"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PluginLocation.path_under_exported_root",
+     "purpose": "Gives the text of a plugin file's path as written in bash under the $BASSTLER_PLUGIN_ROOT variable, for messages shown when the actual plugin root is unknown.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a dollar sign, the plugin root variable's name, a slash and then the file's path relative to the plugin root; the variable is left unexpanded.",
+       "condition": "result == '$' + BasstlerVariable.PLUGIN_ROOT.value + '/' + str(self.value)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ClaudeCodeStateLocation.state_directory",
+     "purpose": "Returns the directory where Claude Code keeps its state, settings and transcripts, honouring CLAUDE_CONFIG_DIR and otherwise using ~/.claude.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When CLAUDE_CONFIG_DIR is set to a non-empty value, the result is that path as given.",
+       "condition": "not os.environ.get(ClaudeCodeVariable.CONFIGURATION_DIRECTORY.value) or result == Path(os.environ[ClaudeCodeVariable.CONFIGURATION_DIRECTORY.value])"
+      },
+      {
+       "text": "When CLAUDE_CONFIG_DIR is unset or empty, the result is .claude in the user's home directory.",
+       "condition": "bool(os.environ.get(ClaudeCodeVariable.CONFIGURATION_DIRECTORY.value)) or result == Path.home() / '.claude'"
+      }
+     ],
+     "raises": [
+      "RuntimeError: when CLAUDE_CONFIG_DIR is unset or empty and the home directory cannot be determined"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PathEnumeration.with_segments",
+      "purpose": "Builds an ordinary pathlib.Path from path segments, so that paths derived from a path-valued enum member are plain paths rather than enum lookups.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the path made by joining the given segments in order; the member it is called on contributes nothing to it.",
+        "condition": "result == Path(*path_segments)"
+       },
+       {
+        "text": "The result is a plain path, not a member of a path enumeration.",
+        "condition": "isinstance(result, Path) and not isinstance(result, PathEnumeration)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NamespacePackage.shipped",
+      "purpose": "Finds where a file or directory given relative to the package is installed, searching every part of a namespace package and falling back to the first part when none has it.",
+      "needs": [
+       {
+        "text": "The package has at least one part directory, even if the path exists elsewhere or is absolute.",
+        "condition": "len(self.directories) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the path under the first directory, in import search order, where it exists.",
+        "condition": "not any((directory / path).exists() for directory in self.directories) or result == next(directory / path for directory in self.directories if (directory / path).exists())"
+       },
+       {
+        "text": "When no part has the path, the result is the path under the first directory, although nothing exists there.",
+        "condition": "any((directory / path).exists() for directory in self.directories) or result == self.directories[0] / path"
+       }
+      ],
+      "raises": [
+       "IndexError: when the package has no part directories",
+       "OSError: when checking whether a candidate exists fails, for example on a permission error in Python versions that do not suppress it"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "NamespacePackage.every",
+      "purpose": "Lists every installed copy of a package-relative file or directory across all parts of a namespace package.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds the path under each part directory where it exists, in import search order.",
+        "condition": "result == tuple(directory / path for directory in self.directories if (directory / path).exists())"
+       },
+       {
+        "text": "The result is empty when no part has the path, with no fallback to the first part.",
+        "condition": "any((directory / path).exists() for directory in self.directories) or result == ()"
+       }
+      ],
+      "raises": [
+       "OSError: when checking whether a candidate exists fails, for example on a permission error in Python versions that do not suppress it"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PluginLocation.path_under_exported_root",
+      "purpose": "Gives the text of a plugin file's path as written in bash under the $BASSTLER_PLUGIN_ROOT variable, for messages shown when the actual plugin root is unknown.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a dollar sign, the plugin root variable's name, a slash and then the file's path relative to the plugin root; the variable is left unexpanded.",
+        "condition": "result == '$' + BasstlerVariable.PLUGIN_ROOT.value + '/' + str(self.value)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ClaudeCodeStateLocation.state_directory",
+      "purpose": "Returns the directory where Claude Code keeps its state, settings and transcripts, honouring CLAUDE_CONFIG_DIR and otherwise using ~/.claude.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When CLAUDE_CONFIG_DIR is set to a non-empty value, the result is that path as given.",
+        "condition": "not os.environ.get(ClaudeCodeVariable.CONFIGURATION_DIRECTORY.value) or result == Path(os.environ[ClaudeCodeVariable.CONFIGURATION_DIRECTORY.value])"
+       },
+       {
+        "text": "When CLAUDE_CONFIG_DIR is unset or empty, the result is .claude in the user's home directory.",
+        "condition": "bool(os.environ.get(ClaudeCodeVariable.CONFIGURATION_DIRECTORY.value)) or result == Path.home() / '.claude'"
+       }
+      ],
+      "raises": [
+       "RuntimeError: when CLAUDE_CONFIG_DIR is unset or empty and the home directory cannot be determined"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 19.2
+}

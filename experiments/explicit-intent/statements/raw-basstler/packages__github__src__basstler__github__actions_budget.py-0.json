@@ -1,0 +1,636 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 43388,
+  "duration_api_ms": 43332,
+  "total_cost_usd": 0.1049711,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7576,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7438,
+   "output_tokens_details": {
+    "thinking_tokens": 3412
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7576,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7438,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7576,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7576
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"WorkflowLimits.fork_push_condition\",\"purpose\":\"Gives the GitHub Actions job `if:` expression that skips a job when the event is a push to a forked repository, without naming any repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The expression lets every non-push event run, and lets a push run only when the repository is not a fork.\",\"condition\":\"result == \\\"github.event_name != 'push' || !github.event.repository.fork\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WorkflowLimits.repository_pin\",\"purpose\":\"Gives a regular expression that recognises a job condition restricting the job to one named repository (`github.repository == 'owner/repo'`), optionally followed by `&&` terms.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pattern accepts an equality test on the repository name, alone or followed by a further `&&` condition.\",\"condition\":\"bool(result.fullmatch(\\\"github.repository == 'owner/repo'\\\")) and bool(result.fullmatch(\\\"github.repository == 'owner/repo' && github.ref == 'refs/heads/main'\\\"))\"},{\"text\":\"The pattern rejects an inequality test on the repository name.\",\"condition\":\"result.fullmatch(\\\"github.repository != 'owner/repo'\\\") is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WorkflowLimits.skips_forks\",\"purpose\":\"Tells whether a workflow job's `if:` condition stops it from running on a push to a fork.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when the job condition contains the fork push condition, or starts with a single-repository pin and has no `||` alternative.\",\"condition\":\"result == (self.fork_push_condition in job.condition or (bool(self.repository_pin.match(job.condition)) and '||' not in job.condition))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WorkflowLimits.label_reference\",\"purpose\":\"Gives the GitHub Actions expression for the name of the label just added, which a job answering `labeled` events must compare against.\",\"needs\":[],\"outcomes\":[{\"text\":\"The value is the event's label name reference.\",\"condition\":\"result == 'github.event.label.name'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WorkflowLimits.differences_from\",\"purpose\":\"Lists which limit settings differ from another set of limits, as a mapping of field name to this object's value.\",\"needs\":[],\"outcomes\":[{\"text\":\"The mapping holds exactly the fields whose values differ between the two, each with the value from this object.\",\"condition\":\"result == {f.name: getattr(self, f.name) for f in dataclasses.fields(self) if getattr(self, f.name) != getattr(other, f.name)}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WorkflowLimits.fitting\",\"purpose\":\"Loosens a set of limits just enough for an existing workflow to comply with its job timeout, jobs-per-push and fork-skipping rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The job timeout ceiling is the larger of the current ceiling and the longest timeout any job of the workflow declares.\",\"condition\":\"result.job_timeout_minutes == max([self.job_timeout_minutes, *[j.timeout_minutes for j in workflow.jobs if j.timeout_minutes]])\"},{\"text\":\"The jobs-per-push ceiling is raised to the workflow's countable jobs per run only when the workflow runs on every push.\",\"condition\":\"result.jobs_per_push_run == max(self.jobs_per_push_run, (workflow.jobs_per_run or 0) if workflow.runs_on_every_push else 0)\"},{\"text\":\"Fork skipping stays required only if it was required and no first job of a push-triggered workflow runs on forks; the daily ceilings are unchanged.\",\"condition\":\"result.skips_push_on_fork == (self.skips_push_on_fork and not (TriggerEvent.PUSH in workflow.events and any(not self.skips_forks(j) for j in workflow.first_jobs))) and result.runs_per_day == self.runs_per_day and result.jobs_per_day == self.jobs_per_day\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WorkflowLimits.violations_of\",\"purpose\":\"Checks one GitHub Actions workflow against these limits and returns every rule it breaks: schedules, missing cancellation, job timeouts, fork and label guards, and job count.\",\"needs\":[],\"outcomes\":[{\"text\":\"A scheduled-workflow violation is reported exactly when the workflow has a schedule trigger.\",\"condition\":\"any(isinstance(v, ScheduledWorkflow) for v in result) == (TriggerEvent.SCHEDULE in workflow.events)\"},{\"text\":\"There is one missing-timeout violation for each job on a runner that declares no timeout.\",\"condition\":\"[v.job for v in result if isinstance(v, MissingJobTimeout)] == [j.identifier for j in workflow.jobs if j.runs_on_a_runner and j.timeout_minutes is None]\"},{\"text\":\"A too-many-jobs violation is reported exactly when the workflow runs on every push and its countable jobs exceed the jobs-per-push ceiling.\",\"condition\":\"any(isinstance(v, TooManyJobsOnEveryPush) for v in result) == bool(workflow.runs_on_every_push and workflow.jobs_per_run is not None and workflow.jobs_per_run > self.jobs_per_push_run)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionsBudget.from_file\",\"purpose\":\"Loads an Actions budget from a given Python budget file by executing it and calling the budget function it defines.\",\"needs\":[{\"text\":\"The budget file exists.\",\"condition\":\"path.exists()\"}],\"outcomes\":[{\"text\":\"The result is what the file's budget function returns.\",\"condition\":\"result == runpy.run_path(str(path))[BudgetDefinition.FUNCTION]()\"}],\"raises\":[\"MissingBudgetFunction: when the file does not define the budget function\",\"FileNotFoundError: when there is no file at the path\"],\"effects\":[\"reads files\"]},{\"function\":\"ActionsBudget.load\",\"purpose\":\"Gets the current repository's Actions budget from its budget file, falling back to the default limits when it has none.\",\"needs\":[],\"outcomes\":[{\"text\":\"Without a budget file in the source tree, the result is the default budget with no overrides.\",\"condition\":\"(PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET).exists() or result == cls()\"},{\"text\":\"With a budget file in the source tree, the result is the budget loaded from that file.\",\"condition\":\"not (PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET).exists() or result == cls.from_file(PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET)\"}],\"raises\":[\"MissingBudgetFunction: when the budget file exists but does not define the budget function\"],\"effects\":[\"reads files\"]},{\"function\":\"ActionsBudget.baseline_for\",\"purpose\":\"Builds a starting budget that existing workflows' limits fit, adding per-workflow overrides only where the given defaults must be raised or relaxed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The budget keeps the given defaults.\",\"condition\":\"result.defaults == defaults\"},{\"text\":\"Each workflow is held to the defaults fitted to that workflow.\",\"condition\":\"all(result.limits_of(w.file_name) == defaults.fitting(w) for w in workflows)\"},{\"text\":\"No override merely repeats the defaults.\",\"condition\":\"all(limits != defaults for limits in result.overrides.values())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionsBudget.has_daily_ceilings\",\"purpose\":\"Tells whether the budget caps the runs or jobs per day of any workflow.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when the defaults or any override set a runs-per-day or jobs-per-day ceiling.\",\"condition\":\"result == any(l.runs_per_day is not None or l.jobs_per_day is not None for l in [self.defaults, *self.overrides.values()])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionsBudget.limits_of\",\"purpose\":\"Looks up which limits apply to a workflow, given its file name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the override for that file name if there is one, otherwise the defaults.\",\"condition\":\"result == (self.overrides[file_name] if file_name in self.overrides else self.defaults)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionsBudget.violations_of\",\"purpose\":\"Checks a workflow against the repository budget, using that workflow's own limits, and returns every rule it breaks.\",\"needs\":[],\"outcomes\":[{\"text\":\"The violations are those of the limits that apply to the workflow's file name.\",\"condition\":\"[(type(v), str(v)) for v in result] == [(type(v), str(v)) for v in self.limits_of(workflow.file_name).violations_of(workflow)]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionsBudget.overrides_without_workflow\",\"purpose\":\"Finds stale budget overrides that name a workflow file which no longer exists among the given workflows.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every reported entry names an override whose file is not among the workflows.\",\"condition\":\"all(v.workflow in self.overrides for v in result) and all(w.file_name not in [v.workflow for v in result] for w in workflows)\"},{\"text\":\"Every override is either reported or matches one of the workflows.\",\"condition\":\"iter(workflows) is workflows or all(name in [v.workflow for v in result] or name in [w.file_name for w in workflows] for name in self.overrides)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionsBudget.write\",\"purpose\":\"Saves this budget to a new Python budget file, never overwriting an existing one.\",\"needs\":[{\"text\":\"Nothing exists at the path yet.\",\"condition\":\"not path.exists()\"}],\"outcomes\":[{\"text\":\"A file now exists at the path.\",\"condition\":\"path.is_file()\"},{\"text\":\"Loading the written file gives back an equal budget.\",\"condition\":\"ActionsBudget.from_file(path) == self\"}],\"raises\":[\"BudgetFileExists: when something already exists at the path\"],\"effects\":[\"reads files\",\"writes files\"]},{\"function\":\"main\",\"purpose\":\"Command that generates the repository's first Actions budget file, with default limits raised only as far as the current workflows need.\",\"needs\":[{\"text\":\"The repository has no budget file yet.\",\"condition\":\"not (PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET).exists()\"}],\"outcomes\":[{\"text\":\"The repository's budget file now exists.\",\"condition\":\"(PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET).is_file()\"},{\"text\":\"The file holds the baseline budget for all the repository's workflows, built from the default limits.\",\"condition\":\"ActionsBudget.from_file(PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET) == ActionsBudget.baseline_for(Workflow.every_workflow_in_the_repository(), WorkflowLimits())\"}],\"raises\":[\"BudgetFileExists: when the budget file already exists\",\"SystemExit: when the command line has unrecognised arguments or asks for help\"],\"effects\":[\"reads files\",\"writes files\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "WorkflowLimits.fork_push_condition",
+     "purpose": "Gives the GitHub Actions job `if:` expression that skips a job when the event is a push to a forked repository, without naming any repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The expression lets every non-push event run, and lets a push run only when the repository is not a fork.",
+       "condition": "result == \"github.event_name != 'push' || !github.event.repository.fork\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WorkflowLimits.repository_pin",
+     "purpose": "Gives a regular expression that recognises a job condition restricting the job to one named repository (`github.repository == 'owner/repo'`), optionally followed by `&&` terms.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pattern accepts an equality test on the repository name, alone or followed by a further `&&` condition.",
+       "condition": "bool(result.fullmatch(\"github.repository == 'owner/repo'\")) and bool(result.fullmatch(\"github.repository == 'owner/repo' && github.ref == 'refs/heads/main'\"))"
+      },
+      {
+       "text": "The pattern rejects an inequality test on the repository name.",
+       "condition": "result.fullmatch(\"github.repository != 'owner/repo'\") is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WorkflowLimits.skips_forks",
+     "purpose": "Tells whether a workflow job's `if:` condition stops it from running on a push to a fork.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when the job condition contains the fork push condition, or starts with a single-repository pin and has no `||` alternative.",
+       "condition": "result == (self.fork_push_condition in job.condition or (bool(self.repository_pin.match(job.condition)) and '||' not in job.condition))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WorkflowLimits.label_reference",
+     "purpose": "Gives the GitHub Actions expression for the name of the label just added, which a job answering `labeled` events must compare against.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The value is the event's label name reference.",
+       "condition": "result == 'github.event.label.name'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WorkflowLimits.differences_from",
+     "purpose": "Lists which limit settings differ from another set of limits, as a mapping of field name to this object's value.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The mapping holds exactly the fields whose values differ between the two, each with the value from this object.",
+       "condition": "result == {f.name: getattr(self, f.name) for f in dataclasses.fields(self) if getattr(self, f.name) != getattr(other, f.name)}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WorkflowLimits.fitting",
+     "purpose": "Loosens a set of limits just enough for an existing workflow to comply with its job timeout, jobs-per-push and fork-skipping rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The job timeout ceiling is the larger of the current ceiling and the longest timeout any job of the workflow declares.",
+       "condition": "result.job_timeout_minutes == max([self.job_timeout_minutes, *[j.timeout_minutes for j in workflow.jobs if j.timeout_minutes]])"
+      },
+      {
+       "text": "The jobs-per-push ceiling is raised to the workflow's countable jobs per run only when the workflow runs on every push.",
+       "condition": "result.jobs_per_push_run == max(self.jobs_per_push_run, (workflow.jobs_per_run or 0) if workflow.runs_on_every_push else 0)"
+      },
+      {
+       "text": "Fork skipping stays required only if it was required and no first job of a push-triggered workflow runs on forks; the daily ceilings are unchanged.",
+       "condition": "result.skips_push_on_fork == (self.skips_push_on_fork and not (TriggerEvent.PUSH in workflow.events and any(not self.skips_forks(j) for j in workflow.first_jobs))) and result.runs_per_day == self.runs_per_day and result.jobs_per_day == self.jobs_per_day"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WorkflowLimits.violations_of",
+     "purpose": "Checks one GitHub Actions workflow against these limits and returns every rule it breaks: schedules, missing cancellation, job timeouts, fork and label guards, and job count.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A scheduled-workflow violation is reported exactly when the workflow has a schedule trigger.",
+       "condition": "any(isinstance(v, ScheduledWorkflow) for v in result) == (TriggerEvent.SCHEDULE in workflow.events)"
+      },
+      {
+       "text": "There is one missing-timeout violation for each job on a runner that declares no timeout.",
+       "condition": "[v.job for v in result if isinstance(v, MissingJobTimeout)] == [j.identifier for j in workflow.jobs if j.runs_on_a_runner and j.timeout_minutes is None]"
+      },
+      {
+       "text": "A too-many-jobs violation is reported exactly when the workflow runs on every push and its countable jobs exceed the jobs-per-push ceiling.",
+       "condition": "any(isinstance(v, TooManyJobsOnEveryPush) for v in result) == bool(workflow.runs_on_every_push and workflow.jobs_per_run is not None and workflow.jobs_per_run > self.jobs_per_push_run)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionsBudget.from_file",
+     "purpose": "Loads an Actions budget from a given Python budget file by executing it and calling the budget function it defines.",
+     "needs": [
+      {
+       "text": "The budget file exists.",
+       "condition": "path.exists()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is what the file's budget function returns.",
+       "condition": "result == runpy.run_path(str(path))[BudgetDefinition.FUNCTION]()"
+      }
+     ],
+     "raises": [
+      "MissingBudgetFunction: when the file does not define the budget function",
+      "FileNotFoundError: when there is no file at the path"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "ActionsBudget.load",
+     "purpose": "Gets the current repository's Actions budget from its budget file, falling back to the default limits when it has none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Without a budget file in the source tree, the result is the default budget with no overrides.",
+       "condition": "(PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET).exists() or result == cls()"
+      },
+      {
+       "text": "With a budget file in the source tree, the result is the budget loaded from that file.",
+       "condition": "not (PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET).exists() or result == cls.from_file(PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET)"
+      }
+     ],
+     "raises": [
+      "MissingBudgetFunction: when the budget file exists but does not define the budget function"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "ActionsBudget.baseline_for",
+     "purpose": "Builds a starting budget that existing workflows' limits fit, adding per-workflow overrides only where the given defaults must be raised or relaxed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The budget keeps the given defaults.",
+       "condition": "result.defaults == defaults"
+      },
+      {
+       "text": "Each workflow is held to the defaults fitted to that workflow.",
+       "condition": "all(result.limits_of(w.file_name) == defaults.fitting(w) for w in workflows)"
+      },
+      {
+       "text": "No override merely repeats the defaults.",
+       "condition": "all(limits != defaults for limits in result.overrides.values())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionsBudget.has_daily_ceilings",
+     "purpose": "Tells whether the budget caps the runs or jobs per day of any workflow.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when the defaults or any override set a runs-per-day or jobs-per-day ceiling.",
+       "condition": "result == any(l.runs_per_day is not None or l.jobs_per_day is not None for l in [self.defaults, *self.overrides.values()])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionsBudget.limits_of",
+     "purpose": "Looks up which limits apply to a workflow, given its file name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the override for that file name if there is one, otherwise the defaults.",
+       "condition": "result == (self.overrides[file_name] if file_name in self.overrides else self.defaults)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionsBudget.violations_of",
+     "purpose": "Checks a workflow against the repository budget, using that workflow's own limits, and returns every rule it breaks.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The violations are those of the limits that apply to the workflow's file name.",
+       "condition": "[(type(v), str(v)) for v in result] == [(type(v), str(v)) for v in self.limits_of(workflow.file_name).violations_of(workflow)]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionsBudget.overrides_without_workflow",
+     "purpose": "Finds stale budget overrides that name a workflow file which no longer exists among the given workflows.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every reported entry names an override whose file is not among the workflows.",
+       "condition": "all(v.workflow in self.overrides for v in result) and all(w.file_name not in [v.workflow for v in result] for w in workflows)"
+      },
+      {
+       "text": "Every override is either reported or matches one of the workflows.",
+       "condition": "iter(workflows) is workflows or all(name in [v.workflow for v in result] or name in [w.file_name for w in workflows] for name in self.overrides)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionsBudget.write",
+     "purpose": "Saves this budget to a new Python budget file, never overwriting an existing one.",
+     "needs": [
+      {
+       "text": "Nothing exists at the path yet.",
+       "condition": "not path.exists()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A file now exists at the path.",
+       "condition": "path.is_file()"
+      },
+      {
+       "text": "Loading the written file gives back an equal budget.",
+       "condition": "ActionsBudget.from_file(path) == self"
+      }
+     ],
+     "raises": [
+      "BudgetFileExists: when something already exists at the path"
+     ],
+     "effects": [
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "main",
+     "purpose": "Command that generates the repository's first Actions budget file, with default limits raised only as far as the current workflows need.",
+     "needs": [
+      {
+       "text": "The repository has no budget file yet.",
+       "condition": "not (PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET).exists()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The repository's budget file now exists.",
+       "condition": "(PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET).is_file()"
+      },
+      {
+       "text": "The file holds the baseline budget for all the repository's workflows, built from the default limits.",
+       "condition": "ActionsBudget.from_file(PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET) == ActionsBudget.baseline_for(Workflow.every_workflow_in_the_repository(), WorkflowLimits())"
+      }
+     ],
+     "raises": [
+      "BudgetFileExists: when the budget file already exists",
+      "SystemExit: when the command line has unrecognised arguments or asks for help"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "WorkflowLimits.fork_push_condition",
+      "purpose": "Gives the GitHub Actions job `if:` expression that skips a job when the event is a push to a forked repository, without naming any repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The expression lets every non-push event run, and lets a push run only when the repository is not a fork.",
+        "condition": "result == \"github.event_name != 'push' || !github.event.repository.fork\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WorkflowLimits.repository_pin",
+      "purpose": "Gives a regular expression that recognises a job condition restricting the job to one named repository (`github.repository == 'owner/repo'`), optionally followed by `&&` terms.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pattern accepts an equality test on the repository name, alone or followed by a further `&&` condition.",
+        "condition": "bool(result.fullmatch(\"github.repository == 'owner/repo'\")) and bool(result.fullmatch(\"github.repository == 'owner/repo' && github.ref == 'refs/heads/main'\"))"
+       },
+       {
+        "text": "The pattern rejects an inequality test on the repository name.",
+        "condition": "result.fullmatch(\"github.repository != 'owner/repo'\") is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WorkflowLimits.skips_forks",
+      "purpose": "Tells whether a workflow job's `if:` condition stops it from running on a push to a fork.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when the job condition contains the fork push condition, or starts with a single-repository pin and has no `||` alternative.",
+        "condition": "result == (self.fork_push_condition in job.condition or (bool(self.repository_pin.match(job.condition)) and '||' not in job.condition))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WorkflowLimits.label_reference",
+      "purpose": "Gives the GitHub Actions expression for the name of the label just added, which a job answering `labeled` events must compare against.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The value is the event's label name reference.",
+        "condition": "result == 'github.event.label.name'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WorkflowLimits.differences_from",
+      "purpose": "Lists which limit settings differ from another set of limits, as a mapping of field name to this object's value.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The mapping holds exactly the fields whose values differ between the two, each with the value from this object.",
+        "condition": "result == {f.name: getattr(self, f.name) for f in dataclasses.fields(self) if getattr(self, f.name) != getattr(other, f.name)}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WorkflowLimits.fitting",
+      "purpose": "Loosens a set of limits just enough for an existing workflow to comply with its job timeout, jobs-per-push and fork-skipping rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The job timeout ceiling is the larger of the current ceiling and the longest timeout any job of the workflow declares.",
+        "condition": "result.job_timeout_minutes == max([self.job_timeout_minutes, *[j.timeout_minutes for j in workflow.jobs if j.timeout_minutes]])"
+       },
+       {
+        "text": "The jobs-per-push ceiling is raised to the workflow's countable jobs per run only when the workflow runs on every push.",
+        "condition": "result.jobs_per_push_run == max(self.jobs_per_push_run, (workflow.jobs_per_run or 0) if workflow.runs_on_every_push else 0)"
+       },
+       {
+        "text": "Fork skipping stays required only if it was required and no first job of a push-triggered workflow runs on forks; the daily ceilings are unchanged.",
+        "condition": "result.skips_push_on_fork == (self.skips_push_on_fork and not (TriggerEvent.PUSH in workflow.events and any(not self.skips_forks(j) for j in workflow.first_jobs))) and result.runs_per_day == self.runs_per_day and result.jobs_per_day == self.jobs_per_day"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WorkflowLimits.violations_of",
+      "purpose": "Checks one GitHub Actions workflow against these limits and returns every rule it breaks: schedules, missing cancellation, job timeouts, fork and label guards, and job count.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A scheduled-workflow violation is reported exactly when the workflow has a schedule trigger.",
+        "condition": "any(isinstance(v, ScheduledWorkflow) for v in result) == (TriggerEvent.SCHEDULE in workflow.events)"
+       },
+       {
+        "text": "There is one missing-timeout violation for each job on a runner that declares no timeout.",
+        "condition": "[v.job for v in result if isinstance(v, MissingJobTimeout)] == [j.identifier for j in workflow.jobs if j.runs_on_a_runner and j.timeout_minutes is None]"
+       },
+       {
+        "text": "A too-many-jobs violation is reported exactly when the workflow runs on every push and its countable jobs exceed the jobs-per-push ceiling.",
+        "condition": "any(isinstance(v, TooManyJobsOnEveryPush) for v in result) == bool(workflow.runs_on_every_push and workflow.jobs_per_run is not None and workflow.jobs_per_run > self.jobs_per_push_run)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionsBudget.from_file",
+      "purpose": "Loads an Actions budget from a given Python budget file by executing it and calling the budget function it defines.",
+      "needs": [
+       {
+        "text": "The budget file exists.",
+        "condition": "path.exists()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is what the file's budget function returns.",
+        "condition": "result == runpy.run_path(str(path))[BudgetDefinition.FUNCTION]()"
+       }
+      ],
+      "raises": [
+       "MissingBudgetFunction: when the file does not define the budget function",
+       "FileNotFoundError: when there is no file at the path"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "ActionsBudget.load",
+      "purpose": "Gets the current repository's Actions budget from its budget file, falling back to the default limits when it has none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Without a budget file in the source tree, the result is the default budget with no overrides.",
+        "condition": "(PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET).exists() or result == cls()"
+       },
+       {
+        "text": "With a budget file in the source tree, the result is the budget loaded from that file.",
+        "condition": "not (PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET).exists() or result == cls.from_file(PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET)"
+       }
+      ],
+      "raises": [
+       "MissingBudgetFunction: when the budget file exists but does not define the budget function"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "ActionsBudget.baseline_for",
+      "purpose": "Builds a starting budget that existing workflows' limits fit, adding per-workflow overrides only where the given defaults must be raised or relaxed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The budget keeps the given defaults.",
+        "condition": "result.defaults == defaults"
+       },
+       {
+        "text": "Each workflow is held to the defaults fitted to that workflow.",
+        "condition": "all(result.limits_of(w.file_name) == defaults.fitting(w) for w in workflows)"
+       },
+       {
+        "text": "No override merely repeats the defaults.",
+        "condition": "all(limits != defaults for limits in result.overrides.values())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionsBudget.has_daily_ceilings",
+      "purpose": "Tells whether the budget caps the runs or jobs per day of any workflow.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when the defaults or any override set a runs-per-day or jobs-per-day ceiling.",
+        "condition": "result == any(l.runs_per_day is not None or l.jobs_per_day is not None for l in [self.defaults, *self.overrides.values()])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionsBudget.limits_of",
+      "purpose": "Looks up which limits apply to a workflow, given its file name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the override for that file name if there is one, otherwise the defaults.",
+        "condition": "result == (self.overrides[file_name] if file_name in self.overrides else self.defaults)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionsBudget.violations_of",
+      "purpose": "Checks a workflow against the repository budget, using that workflow's own limits, and returns every rule it breaks.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The violations are those of the limits that apply to the workflow's file name.",
+        "condition": "[(type(v), str(v)) for v in result] == [(type(v), str(v)) for v in self.limits_of(workflow.file_name).violations_of(workflow)]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionsBudget.overrides_without_workflow",
+      "purpose": "Finds stale budget overrides that name a workflow file which no longer exists among the given workflows.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every reported entry names an override whose file is not among the workflows.",
+        "condition": "all(v.workflow in self.overrides for v in result) and all(w.file_name not in [v.workflow for v in result] for w in workflows)"
+       },
+       {
+        "text": "Every override is either reported or matches one of the workflows.",
+        "condition": "iter(workflows) is workflows or all(name in [v.workflow for v in result] or name in [w.file_name for w in workflows] for name in self.overrides)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionsBudget.write",
+      "purpose": "Saves this budget to a new Python budget file, never overwriting an existing one.",
+      "needs": [
+       {
+        "text": "Nothing exists at the path yet.",
+        "condition": "not path.exists()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A file now exists at the path.",
+        "condition": "path.is_file()"
+       },
+       {
+        "text": "Loading the written file gives back an equal budget.",
+        "condition": "ActionsBudget.from_file(path) == self"
+       }
+      ],
+      "raises": [
+       "BudgetFileExists: when something already exists at the path"
+      ],
+      "effects": [
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "main",
+      "purpose": "Command that generates the repository's first Actions budget file, with default limits raised only as far as the current workflows need.",
+      "needs": [
+       {
+        "text": "The repository has no budget file yet.",
+        "condition": "not (PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET).exists()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The repository's budget file now exists.",
+        "condition": "(PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET).is_file()"
+       },
+       {
+        "text": "The file holds the baseline budget for all the repository's workflows, built from the default limits.",
+        "condition": "ActionsBudget.from_file(PackageLocation.SOURCE_TREE / GitHubProjectLocation.ACTIONS_BUDGET) == ActionsBudget.baseline_for(Workflow.every_workflow_in_the_repository(), WorkflowLimits())"
+       }
+      ],
+      "raises": [
+       "BudgetFileExists: when the budget file already exists",
+       "SystemExit: when the command line has unrecognised arguments or asks for help"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 44.0
+}

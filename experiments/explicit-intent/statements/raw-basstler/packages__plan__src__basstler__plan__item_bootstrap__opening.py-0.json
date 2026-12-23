@@ -1,0 +1,336 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 24221,
+  "duration_api_ms": 24176,
+  "total_cost_usd": 0.058511099999999996,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4941,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3846,
+   "output_tokens_details": {
+    "thinking_tokens": 2053
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4941,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3846,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4941,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4941
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PullRequestOpener.open_pull_request\",\"purpose\":\"Create a new pull request on a code forge and get back a reference to it, through an interface that can be swapped out to test without network access.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned reference is in the repository of the pull request's base branch.\",\"condition\":\"result.repository == pull_request.base.repository\"}],\"raises\":[\"PullRequestRefusedError: the remote declines to create the pull request\"],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubPullRequestOpener.open_pull_request\",\"purpose\":\"Open a pull request on GitHub or GitHub Enterprise through the REST API and get its repository and number.\",\"needs\":[{\"text\":\"A GitHub credential is available, either as a token in the environment or added to the request by a proxy.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned reference is in the repository of the pull request's base branch.\",\"condition\":\"result.repository == pull_request.base.repository\"},{\"text\":\"The returned number is the one the API at api_root assigned to the newly created pull request.\",\"condition\":\"\"}],\"raises\":[\"PullRequestRefusedError: the API answers with an HTTP error status\",\"urllib.error.URLError: the API host cannot be reached\"],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubPullRequestOpener.authorization_headers\",\"purpose\":\"Build the HTTP Authorization bearer header for GitHub from the token in the environment, if there is one.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is an Authorization header carrying the first available token as a Bearer credential, or an empty dictionary when there is no token.\",\"condition\":\"result == ({'Authorization': f'Bearer {GitHubCredentialVariable.first_token()}'} if GitHubCredentialVariable.first_token() else {})\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WorkOpener.publish\",\"purpose\":\"Create a new git branch from a base branch, add an empty starting commit and push it to the remote, so a pull request can be opened before any code is written.\",\"needs\":[{\"text\":\"No local branch with the requested name exists yet.\",\"condition\":\"\"},{\"text\":\"The base branch resolves to a commit in the repository at project_root.\",\"condition\":\"\"},{\"text\":\"The remote is configured in the repository and accepts a push of the new branch.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The repository at project_root is left with the new branch checked out.\",\"condition\":\"(self.project_root / ((self.project_root / '.git').read_text().removeprefix('gitdir: ').strip() if (self.project_root / '.git').is_file() else '.git') / 'HEAD').read_text().strip() == f'ref: refs/heads/{request.branch}'\"},{\"text\":\"The new branch is pushed to the remote with upstream tracking, and its tip is an empty commit, on top of the base branch, with the message 'Bootstrap <item identifier>'.\",\"condition\":\"\"}],\"raises\":[\"Exception: a git command fails, such as when the branch already exists, the base is unknown or the push is rejected (the exact class comes from ProjectCheckout.run_git, outside this file)\"],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]},{\"function\":\"WorkOpener.open\",\"purpose\":\"Start work on a plan item by publishing its branch, opening a draft pull request (or recording one already made), marking the item in progress in the plan manifest and noting that a code review is owed.\",\"needs\":[{\"text\":\"Either an existing pull request number is supplied, or both a non-empty title and a non-empty body are supplied to create one.\",\"condition\":\"request.pull_request_number is not None or bool(request.pull_request_title and request.pull_request_body)\"},{\"text\":\"The plan already tracks the item.\",\"condition\":\"\"},{\"text\":\"The branch is not already on the remote, unless an existing pull request number is supplied.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The report names the same plan, item and branch as the request.\",\"condition\":\"(result.plan_identifier, result.item_identifier, result.branch) == (request.plan_identifier, request.item_identifier, request.branch)\"},{\"text\":\"A supplied pull request number is reported unchanged with no URL; otherwise a pull request is created and the report carries its URL.\",\"condition\":\"(result.pull_request_number == request.pull_request_number and result.pull_request_url is None) if request.pull_request_number is not None else result.pull_request_url is not None\"},{\"text\":\"The item in the manifest records the branch, pull request number, session URL and in-progress status, and the review ledger lists a code review as owed for the branch.\",\"condition\":\"\"}],\"raises\":[\"UnknownItemError: the plan does not track the item\",\"PullRequestDetailsMissingError: no pull request number is given and the title or body is missing or empty\",\"BranchAlreadyPublishedError: the branch is already on the remote and no pull request number is given\",\"PullRequestRefusedError: the default GitHub opener or the supplied one is refused creation, which leaves the branch published but the manifest unchanged\",\"urllib.error.URLError: the default GitHub opener cannot reach the API, after the branch has been published\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PullRequestOpener.open_pull_request",
+     "purpose": "Create a new pull request on a code forge and get back a reference to it, through an interface that can be swapped out to test without network access.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned reference is in the repository of the pull request's base branch.",
+       "condition": "result.repository == pull_request.base.repository"
+      }
+     ],
+     "raises": [
+      "PullRequestRefusedError: the remote declines to create the pull request"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubPullRequestOpener.open_pull_request",
+     "purpose": "Open a pull request on GitHub or GitHub Enterprise through the REST API and get its repository and number.",
+     "needs": [
+      {
+       "text": "A GitHub credential is available, either as a token in the environment or added to the request by a proxy.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned reference is in the repository of the pull request's base branch.",
+       "condition": "result.repository == pull_request.base.repository"
+      },
+      {
+       "text": "The returned number is the one the API at api_root assigned to the newly created pull request.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PullRequestRefusedError: the API answers with an HTTP error status",
+      "urllib.error.URLError: the API host cannot be reached"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubPullRequestOpener.authorization_headers",
+     "purpose": "Build the HTTP Authorization bearer header for GitHub from the token in the environment, if there is one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is an Authorization header carrying the first available token as a Bearer credential, or an empty dictionary when there is no token.",
+       "condition": "result == ({'Authorization': f'Bearer {GitHubCredentialVariable.first_token()}'} if GitHubCredentialVariable.first_token() else {})"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WorkOpener.publish",
+     "purpose": "Create a new git branch from a base branch, add an empty starting commit and push it to the remote, so a pull request can be opened before any code is written.",
+     "needs": [
+      {
+       "text": "No local branch with the requested name exists yet.",
+       "condition": ""
+      },
+      {
+       "text": "The base branch resolves to a commit in the repository at project_root.",
+       "condition": ""
+      },
+      {
+       "text": "The remote is configured in the repository and accepts a push of the new branch.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The repository at project_root is left with the new branch checked out.",
+       "condition": "(self.project_root / ((self.project_root / '.git').read_text().removeprefix('gitdir: ').strip() if (self.project_root / '.git').is_file() else '.git') / 'HEAD').read_text().strip() == f'ref: refs/heads/{request.branch}'"
+      },
+      {
+       "text": "The new branch is pushed to the remote with upstream tracking, and its tip is an empty commit, on top of the base branch, with the message 'Bootstrap <item identifier>'.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "Exception: a git command fails, such as when the branch already exists, the base is unknown or the push is rejected (the exact class comes from ProjectCheckout.run_git, outside this file)"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    },
+    {
+     "function": "WorkOpener.open",
+     "purpose": "Start work on a plan item by publishing its branch, opening a draft pull request (or recording one already made), marking the item in progress in the plan manifest and noting that a code review is owed.",
+     "needs": [
+      {
+       "text": "Either an existing pull request number is supplied, or both a non-empty title and a non-empty body are supplied to create one.",
+       "condition": "request.pull_request_number is not None or bool(request.pull_request_title and request.pull_request_body)"
+      },
+      {
+       "text": "The plan already tracks the item.",
+       "condition": ""
+      },
+      {
+       "text": "The branch is not already on the remote, unless an existing pull request number is supplied.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The report names the same plan, item and branch as the request.",
+       "condition": "(result.plan_identifier, result.item_identifier, result.branch) == (request.plan_identifier, request.item_identifier, request.branch)"
+      },
+      {
+       "text": "A supplied pull request number is reported unchanged with no URL; otherwise a pull request is created and the report carries its URL.",
+       "condition": "(result.pull_request_number == request.pull_request_number and result.pull_request_url is None) if request.pull_request_number is not None else result.pull_request_url is not None"
+      },
+      {
+       "text": "The item in the manifest records the branch, pull request number, session URL and in-progress status, and the review ledger lists a code review as owed for the branch.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UnknownItemError: the plan does not track the item",
+      "PullRequestDetailsMissingError: no pull request number is given and the title or body is missing or empty",
+      "BranchAlreadyPublishedError: the branch is already on the remote and no pull request number is given",
+      "PullRequestRefusedError: the default GitHub opener or the supplied one is refused creation, which leaves the branch published but the manifest unchanged",
+      "urllib.error.URLError: the default GitHub opener cannot reach the API, after the branch has been published"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PullRequestOpener.open_pull_request",
+      "purpose": "Create a new pull request on a code forge and get back a reference to it, through an interface that can be swapped out to test without network access.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned reference is in the repository of the pull request's base branch.",
+        "condition": "result.repository == pull_request.base.repository"
+       }
+      ],
+      "raises": [
+       "PullRequestRefusedError: the remote declines to create the pull request"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubPullRequestOpener.open_pull_request",
+      "purpose": "Open a pull request on GitHub or GitHub Enterprise through the REST API and get its repository and number.",
+      "needs": [
+       {
+        "text": "A GitHub credential is available, either as a token in the environment or added to the request by a proxy.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned reference is in the repository of the pull request's base branch.",
+        "condition": "result.repository == pull_request.base.repository"
+       },
+       {
+        "text": "The returned number is the one the API at api_root assigned to the newly created pull request.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PullRequestRefusedError: the API answers with an HTTP error status",
+       "urllib.error.URLError: the API host cannot be reached"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubPullRequestOpener.authorization_headers",
+      "purpose": "Build the HTTP Authorization bearer header for GitHub from the token in the environment, if there is one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is an Authorization header carrying the first available token as a Bearer credential, or an empty dictionary when there is no token.",
+        "condition": "result == ({'Authorization': f'Bearer {GitHubCredentialVariable.first_token()}'} if GitHubCredentialVariable.first_token() else {})"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WorkOpener.publish",
+      "purpose": "Create a new git branch from a base branch, add an empty starting commit and push it to the remote, so a pull request can be opened before any code is written.",
+      "needs": [
+       {
+        "text": "No local branch with the requested name exists yet.",
+        "condition": ""
+       },
+       {
+        "text": "The base branch resolves to a commit in the repository at project_root.",
+        "condition": ""
+       },
+       {
+        "text": "The remote is configured in the repository and accepts a push of the new branch.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The repository at project_root is left with the new branch checked out.",
+        "condition": "(self.project_root / ((self.project_root / '.git').read_text().removeprefix('gitdir: ').strip() if (self.project_root / '.git').is_file() else '.git') / 'HEAD').read_text().strip() == f'ref: refs/heads/{request.branch}'"
+       },
+       {
+        "text": "The new branch is pushed to the remote with upstream tracking, and its tip is an empty commit, on top of the base branch, with the message 'Bootstrap <item identifier>'.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "Exception: a git command fails, such as when the branch already exists, the base is unknown or the push is rejected (the exact class comes from ProjectCheckout.run_git, outside this file)"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     },
+     {
+      "function": "WorkOpener.open",
+      "purpose": "Start work on a plan item by publishing its branch, opening a draft pull request (or recording one already made), marking the item in progress in the plan manifest and noting that a code review is owed.",
+      "needs": [
+       {
+        "text": "Either an existing pull request number is supplied, or both a non-empty title and a non-empty body are supplied to create one.",
+        "condition": "request.pull_request_number is not None or bool(request.pull_request_title and request.pull_request_body)"
+       },
+       {
+        "text": "The plan already tracks the item.",
+        "condition": ""
+       },
+       {
+        "text": "The branch is not already on the remote, unless an existing pull request number is supplied.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The report names the same plan, item and branch as the request.",
+        "condition": "(result.plan_identifier, result.item_identifier, result.branch) == (request.plan_identifier, request.item_identifier, request.branch)"
+       },
+       {
+        "text": "A supplied pull request number is reported unchanged with no URL; otherwise a pull request is created and the report carries its URL.",
+        "condition": "(result.pull_request_number == request.pull_request_number and result.pull_request_url is None) if request.pull_request_number is not None else result.pull_request_url is not None"
+       },
+       {
+        "text": "The item in the manifest records the branch, pull request number, session URL and in-progress status, and the review ledger lists a code review as owed for the branch.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UnknownItemError: the plan does not track the item",
+       "PullRequestDetailsMissingError: no pull request number is given and the title or body is missing or empty",
+       "BranchAlreadyPublishedError: the branch is already on the remote and no pull request number is given",
+       "PullRequestRefusedError: the default GitHub opener or the supplied one is refused creation, which leaves the branch published but the manifest unchanged",
+       "urllib.error.URLError: the default GitHub opener cannot reach the API, after the branch has been published"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 24.7
+}

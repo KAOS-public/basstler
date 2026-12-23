@@ -1,0 +1,658 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 24521,
+  "duration_api_ms": 24471,
+  "total_cost_usd": 0.0677551,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6552,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4126,
+   "output_tokens_details": {
+    "thinking_tokens": 1572
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6552,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4126,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 6552,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6552
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"derived_stack\",\"purpose\":\"Loads the current checkout's tree of stacked pull requests from its exported board.json file.\",\"needs\":[{\"text\":\"The current working directory is inside a git checkout.\",\"condition\":\"any((folder / '.git').exists() for folder in (Path.cwd(), *Path.cwd().parents))\"}],\"outcomes\":[{\"text\":\"The returned stack is the one loaded from the board file at the repository state path of the checkout containing the current working directory.\",\"condition\":\"\"}],\"raises\":[\"CommandFailure: when board.json is missing or unreadable\"],\"effects\":[\"reads files\",\"runs a program\"]},{\"function\":\"status\",\"purpose\":\"Prints an overview of the whole pull request stack, showing each branch's parent, state and drift.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status report of the stack derived from this checkout's board.json has been printed, one line per branch.\",\"condition\":\"\"},{\"text\":\"The success exit code is returned.\",\"condition\":\"result == StackExitCode.SUCCESS\"}],\"raises\":[\"CommandFailure: when board.json is missing or unreadable\"],\"effects\":[\"reads files\",\"runs a program\",\"writes output\"]},{\"function\":\"check\",\"purpose\":\"Reports whether each branch in the stack would merge cleanly onto its parent right now.\",\"needs\":[],\"outcomes\":[{\"text\":\"The merge check of every branch in the derived stack against its parent has been printed.\",\"condition\":\"\"},{\"text\":\"The success exit code is returned after the report is printed, whatever the report says.\",\"condition\":\"result == StackExitCode.SUCCESS\"}],\"raises\":[\"CommandFailure: when board.json is missing or unreadable\"],\"effects\":[\"reads files\",\"runs a program\",\"writes output\"]},{\"function\":\"promotable\",\"purpose\":\"Prints which stacked branches to submit to the upstream repository next, optionally in a machine-readable form.\",\"needs\":[],\"outcomes\":[{\"text\":\"With porcelain set, only one 'name<TAB>pull request' line per branch to submit next is printed; otherwise the report meant for people is printed.\",\"condition\":\"\"},{\"text\":\"The success exit code is returned.\",\"condition\":\"result == StackExitCode.SUCCESS\"}],\"raises\":[\"CommandFailure: when board.json is missing or unreadable\"],\"effects\":[\"reads files\",\"runs a program\",\"writes output\"]},{\"function\":\"restack_plan\",\"purpose\":\"Prints a JSON plan for restacking the branches bottom-up, saying which branch integrates which parent and how.\",\"needs\":[],\"outcomes\":[{\"text\":\"The restack plan for the derived stack has been printed as JSON, ordered from the bottom of the stack upwards.\",\"condition\":\"\"},{\"text\":\"The success exit code is returned.\",\"condition\":\"result == StackExitCode.SUCCESS\"}],\"raises\":[\"CommandFailure: when board.json is missing or unreadable\"],\"effects\":[\"reads files\",\"runs a program\",\"writes output\"]},{\"function\":\"reparents\",\"purpose\":\"Lists the child pull requests whose base branch has already landed, with the new base each one needs.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each child whose base has landed is printed together with the base it should be retargeted to; no pull request is retargeted.\",\"condition\":\"\"},{\"text\":\"The success exit code is returned.\",\"condition\":\"result == StackExitCode.SUCCESS\"}],\"raises\":[\"CommandFailure: when board.json is missing or unreadable\"],\"effects\":[\"reads files\",\"runs a program\",\"writes output\"]},{\"function\":\"landed\",\"purpose\":\"Lists the fork pull requests that are still open although their branch has already landed upstream.\",\"needs\":[],\"outcomes\":[{\"text\":\"The open pull requests whose branch has landed are printed; this only reports and closes nothing.\",\"condition\":\"\"},{\"text\":\"The success exit code is returned.\",\"condition\":\"result == StackExitCode.SUCCESS\"}],\"raises\":[\"CommandFailure: when board.json is missing or unreadable\"],\"effects\":[\"reads files\",\"runs a program\",\"writes output\"]},{\"function\":\"configuration\",\"purpose\":\"Prints every resolved setting of the stack tool, including the fork and upstream remotes.\",\"needs\":[],\"outcomes\":[{\"text\":\"The configuration loaded with the given fork and upstream repositories (either may be None) is printed, one 'field<TAB>value' line per setting.\",\"condition\":\"\"},{\"text\":\"The success exit code is returned.\",\"condition\":\"result == StackExitCode.SUCCESS\"}],\"raises\":[\"CommandFailure: when the configuration cannot be resolved\"],\"effects\":[\"reads files\",\"runs a program\",\"writes output\"]},{\"function\":\"labels\",\"purpose\":\"Computes and prints the full set of labels to send when adding or removing labels on a pull request, since a label write replaces the whole set.\",\"needs\":[],\"outcomes\":[{\"text\":\"The printed label set is the complete replacement derived from the labels carried now, with the labels in add included and those in remove left out; nothing is written to the pull request.\",\"condition\":\"\"},{\"text\":\"The success exit code is returned.\",\"condition\":\"result == StackExitCode.SUCCESS\"}],\"raises\":[],\"effects\":[\"writes output\"]},{\"function\":\"promotion_link\",\"purpose\":\"Prints the URL that opens an upstream pull request for a fork branch with its title and description already filled in.\",\"needs\":[],\"outcomes\":[{\"text\":\"The upstream compare-and-create URL for the branch, prefilled with the title and body under the loaded configuration, is printed; no pull request is created.\",\"condition\":\"\"},{\"text\":\"The success exit code is returned.\",\"condition\":\"result == StackExitCode.SUCCESS\"}],\"raises\":[\"CommandFailure: when the configuration or the link cannot be built\"],\"effects\":[\"reads files\",\"runs a program\",\"writes output\"]},{\"function\":\"merge_probe\",\"purpose\":\"Tests whether one branch would merge into another and reports every conflicting file path.\",\"needs\":[],\"outcomes\":[{\"text\":\"A report of merging head into base has been printed, with head fetched from the given remote and base from the location the configuration gives for it (the upstream for a configured upstream base).\",\"condition\":\"\"},{\"text\":\"The returned exit code is the one belonging to the probe's result.\",\"condition\":\"\"}],\"raises\":[\"CommandFailure: when the configuration or the probe cannot be carried out\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"check_move\",\"purpose\":\"Checks whether commits may be moved from one branch onto another on a given remote, and refuses the move if not.\",\"needs\":[],\"outcomes\":[{\"text\":\"The verdict on the proposed move (action, source, destination and destination remote) against this checkout's derived stack has been printed; no commits are moved.\",\"condition\":\"\"},{\"text\":\"The returned exit code reflects that verdict, so a refused move is told apart from an allowed one.\",\"condition\":\"\"}],\"raises\":[\"CommandFailure: when board.json is missing or unreadable, or the checks cannot be carried out\"],\"effects\":[\"reads files\",\"runs a program\",\"writes output\"]},{\"function\":\"main\",\"purpose\":\"Runs the stacked pull request command line and turns a command's failure into a process exit code.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result of the command named on the command line is returned, normally its exit code.\",\"condition\":\"\"},{\"text\":\"If the command raises CommandFailure, the error is logged and its exit code is returned instead of the exception propagating.\",\"condition\":\"\"}],\"raises\":[\"SystemExit: when the command line cannot be parsed\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "derived_stack",
+     "purpose": "Loads the current checkout's tree of stacked pull requests from its exported board.json file.",
+     "needs": [
+      {
+       "text": "The current working directory is inside a git checkout.",
+       "condition": "any((folder / '.git').exists() for folder in (Path.cwd(), *Path.cwd().parents))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned stack is the one loaded from the board file at the repository state path of the checkout containing the current working directory.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "CommandFailure: when board.json is missing or unreadable"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "status",
+     "purpose": "Prints an overview of the whole pull request stack, showing each branch's parent, state and drift.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status report of the stack derived from this checkout's board.json has been printed, one line per branch.",
+       "condition": ""
+      },
+      {
+       "text": "The success exit code is returned.",
+       "condition": "result == StackExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "CommandFailure: when board.json is missing or unreadable"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "check",
+     "purpose": "Reports whether each branch in the stack would merge cleanly onto its parent right now.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The merge check of every branch in the derived stack against its parent has been printed.",
+       "condition": ""
+      },
+      {
+       "text": "The success exit code is returned after the report is printed, whatever the report says.",
+       "condition": "result == StackExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "CommandFailure: when board.json is missing or unreadable"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "promotable",
+     "purpose": "Prints which stacked branches to submit to the upstream repository next, optionally in a machine-readable form.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "With porcelain set, only one 'name<TAB>pull request' line per branch to submit next is printed; otherwise the report meant for people is printed.",
+       "condition": ""
+      },
+      {
+       "text": "The success exit code is returned.",
+       "condition": "result == StackExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "CommandFailure: when board.json is missing or unreadable"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "restack_plan",
+     "purpose": "Prints a JSON plan for restacking the branches bottom-up, saying which branch integrates which parent and how.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The restack plan for the derived stack has been printed as JSON, ordered from the bottom of the stack upwards.",
+       "condition": ""
+      },
+      {
+       "text": "The success exit code is returned.",
+       "condition": "result == StackExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "CommandFailure: when board.json is missing or unreadable"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "reparents",
+     "purpose": "Lists the child pull requests whose base branch has already landed, with the new base each one needs.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each child whose base has landed is printed together with the base it should be retargeted to; no pull request is retargeted.",
+       "condition": ""
+      },
+      {
+       "text": "The success exit code is returned.",
+       "condition": "result == StackExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "CommandFailure: when board.json is missing or unreadable"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "landed",
+     "purpose": "Lists the fork pull requests that are still open although their branch has already landed upstream.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The open pull requests whose branch has landed are printed; this only reports and closes nothing.",
+       "condition": ""
+      },
+      {
+       "text": "The success exit code is returned.",
+       "condition": "result == StackExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "CommandFailure: when board.json is missing or unreadable"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "configuration",
+     "purpose": "Prints every resolved setting of the stack tool, including the fork and upstream remotes.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The configuration loaded with the given fork and upstream repositories (either may be None) is printed, one 'field<TAB>value' line per setting.",
+       "condition": ""
+      },
+      {
+       "text": "The success exit code is returned.",
+       "condition": "result == StackExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "CommandFailure: when the configuration cannot be resolved"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "labels",
+     "purpose": "Computes and prints the full set of labels to send when adding or removing labels on a pull request, since a label write replaces the whole set.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The printed label set is the complete replacement derived from the labels carried now, with the labels in add included and those in remove left out; nothing is written to the pull request.",
+       "condition": ""
+      },
+      {
+       "text": "The success exit code is returned.",
+       "condition": "result == StackExitCode.SUCCESS"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "promotion_link",
+     "purpose": "Prints the URL that opens an upstream pull request for a fork branch with its title and description already filled in.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The upstream compare-and-create URL for the branch, prefilled with the title and body under the loaded configuration, is printed; no pull request is created.",
+       "condition": ""
+      },
+      {
+       "text": "The success exit code is returned.",
+       "condition": "result == StackExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "CommandFailure: when the configuration or the link cannot be built"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "merge_probe",
+     "purpose": "Tests whether one branch would merge into another and reports every conflicting file path.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A report of merging head into base has been printed, with head fetched from the given remote and base from the location the configuration gives for it (the upstream for a configured upstream base).",
+       "condition": ""
+      },
+      {
+       "text": "The returned exit code is the one belonging to the probe's result.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "CommandFailure: when the configuration or the probe cannot be carried out"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "check_move",
+     "purpose": "Checks whether commits may be moved from one branch onto another on a given remote, and refuses the move if not.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The verdict on the proposed move (action, source, destination and destination remote) against this checkout's derived stack has been printed; no commits are moved.",
+       "condition": ""
+      },
+      {
+       "text": "The returned exit code reflects that verdict, so a refused move is told apart from an allowed one.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "CommandFailure: when board.json is missing or unreadable, or the checks cannot be carried out"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "main",
+     "purpose": "Runs the stacked pull request command line and turns a command's failure into a process exit code.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result of the command named on the command line is returned, normally its exit code.",
+       "condition": ""
+      },
+      {
+       "text": "If the command raises CommandFailure, the error is logged and its exit code is returned instead of the exception propagating.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SystemExit: when the command line cannot be parsed"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "derived_stack",
+      "purpose": "Loads the current checkout's tree of stacked pull requests from its exported board.json file.",
+      "needs": [
+       {
+        "text": "The current working directory is inside a git checkout.",
+        "condition": "any((folder / '.git').exists() for folder in (Path.cwd(), *Path.cwd().parents))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned stack is the one loaded from the board file at the repository state path of the checkout containing the current working directory.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "CommandFailure: when board.json is missing or unreadable"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "status",
+      "purpose": "Prints an overview of the whole pull request stack, showing each branch's parent, state and drift.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status report of the stack derived from this checkout's board.json has been printed, one line per branch.",
+        "condition": ""
+       },
+       {
+        "text": "The success exit code is returned.",
+        "condition": "result == StackExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "CommandFailure: when board.json is missing or unreadable"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "check",
+      "purpose": "Reports whether each branch in the stack would merge cleanly onto its parent right now.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The merge check of every branch in the derived stack against its parent has been printed.",
+        "condition": ""
+       },
+       {
+        "text": "The success exit code is returned after the report is printed, whatever the report says.",
+        "condition": "result == StackExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "CommandFailure: when board.json is missing or unreadable"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "promotable",
+      "purpose": "Prints which stacked branches to submit to the upstream repository next, optionally in a machine-readable form.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "With porcelain set, only one 'name<TAB>pull request' line per branch to submit next is printed; otherwise the report meant for people is printed.",
+        "condition": ""
+       },
+       {
+        "text": "The success exit code is returned.",
+        "condition": "result == StackExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "CommandFailure: when board.json is missing or unreadable"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "restack_plan",
+      "purpose": "Prints a JSON plan for restacking the branches bottom-up, saying which branch integrates which parent and how.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The restack plan for the derived stack has been printed as JSON, ordered from the bottom of the stack upwards.",
+        "condition": ""
+       },
+       {
+        "text": "The success exit code is returned.",
+        "condition": "result == StackExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "CommandFailure: when board.json is missing or unreadable"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "reparents",
+      "purpose": "Lists the child pull requests whose base branch has already landed, with the new base each one needs.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each child whose base has landed is printed together with the base it should be retargeted to; no pull request is retargeted.",
+        "condition": ""
+       },
+       {
+        "text": "The success exit code is returned.",
+        "condition": "result == StackExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "CommandFailure: when board.json is missing or unreadable"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "landed",
+      "purpose": "Lists the fork pull requests that are still open although their branch has already landed upstream.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The open pull requests whose branch has landed are printed; this only reports and closes nothing.",
+        "condition": ""
+       },
+       {
+        "text": "The success exit code is returned.",
+        "condition": "result == StackExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "CommandFailure: when board.json is missing or unreadable"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "configuration",
+      "purpose": "Prints every resolved setting of the stack tool, including the fork and upstream remotes.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The configuration loaded with the given fork and upstream repositories (either may be None) is printed, one 'field<TAB>value' line per setting.",
+        "condition": ""
+       },
+       {
+        "text": "The success exit code is returned.",
+        "condition": "result == StackExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "CommandFailure: when the configuration cannot be resolved"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "labels",
+      "purpose": "Computes and prints the full set of labels to send when adding or removing labels on a pull request, since a label write replaces the whole set.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The printed label set is the complete replacement derived from the labels carried now, with the labels in add included and those in remove left out; nothing is written to the pull request.",
+        "condition": ""
+       },
+       {
+        "text": "The success exit code is returned.",
+        "condition": "result == StackExitCode.SUCCESS"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "promotion_link",
+      "purpose": "Prints the URL that opens an upstream pull request for a fork branch with its title and description already filled in.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The upstream compare-and-create URL for the branch, prefilled with the title and body under the loaded configuration, is printed; no pull request is created.",
+        "condition": ""
+       },
+       {
+        "text": "The success exit code is returned.",
+        "condition": "result == StackExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "CommandFailure: when the configuration or the link cannot be built"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "merge_probe",
+      "purpose": "Tests whether one branch would merge into another and reports every conflicting file path.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A report of merging head into base has been printed, with head fetched from the given remote and base from the location the configuration gives for it (the upstream for a configured upstream base).",
+        "condition": ""
+       },
+       {
+        "text": "The returned exit code is the one belonging to the probe's result.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "CommandFailure: when the configuration or the probe cannot be carried out"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "check_move",
+      "purpose": "Checks whether commits may be moved from one branch onto another on a given remote, and refuses the move if not.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The verdict on the proposed move (action, source, destination and destination remote) against this checkout's derived stack has been printed; no commits are moved.",
+        "condition": ""
+       },
+       {
+        "text": "The returned exit code reflects that verdict, so a refused move is told apart from an allowed one.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "CommandFailure: when board.json is missing or unreadable, or the checks cannot be carried out"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "main",
+      "purpose": "Runs the stacked pull request command line and turns a command's failure into a process exit code.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result of the command named on the command line is returned, normally its exit code.",
+        "condition": ""
+       },
+       {
+        "text": "If the command raises CommandFailure, the error is logged and its exit code is returned instead of the exception propagating.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SystemExit: when the command line cannot be parsed"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 25.1
+}

@@ -1,0 +1,204 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 16910,
+  "duration_api_ms": 16858,
+  "total_cost_usd": 0.038087100000000006,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2995,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2582,
+   "output_tokens_details": {
+    "thinking_tokens": 1366
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2995,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2582,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2995,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2995
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"BashCommandLine.matcher\",\"purpose\":\"Gives a LibCST matcher that recognises a list or tuple literal whose first element is the literal text of bash's bare name, such as a command line that starts bash by name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The matcher accepts both a list and a tuple whose first element is the bare name of bash, whatever follows it.\",\"condition\":\"all(matchers.matches(libcst.parse_expression(source % repr(LocatedProgram.BASH + '')), result) for source in ('[%s]', '[%s, \\\"-c\\\", script]', '(%s, \\\"-c\\\")'))\"},{\"text\":\"The matcher rejects a command line where bash is not the first element or is given by a path, and rejects the bare string on its own.\",\"condition\":\"not any(matchers.matches(libcst.parse_expression(source), result) for source in (repr(['env', LocatedProgram.BASH + '']), repr(['/bin/' + LocatedProgram.BASH]), repr(LocatedProgram.BASH + '')))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BashStarted.saved_command_name\",\"purpose\":\"Gives the capture key under which a match of the bash-started pattern stores the offending command line.\",\"needs\":[],\"outcomes\":[{\"text\":\"The capture key is the string \\\"command\\\".\",\"condition\":\"result == 'command'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BashStarted.matcher\",\"purpose\":\"Gives a LibCST matcher that finds places where a command line starting bash by name is returned or passed as the first argument to a subprocess function, capturing that command line.\",\"needs\":[],\"outcomes\":[{\"text\":\"A return of a command line starting with bash's bare name matches, and the command line is captured under the saved command name.\",\"condition\":\"cls.saved_command_name in (matchers.extract(libcst.parse_statement('return [%s, \\\"-c\\\"]' % repr(LocatedProgram.BASH + '')).body[0], result) or {})\"},{\"text\":\"A subprocess call whose first argument is a command line starting with bash's bare name matches.\",\"condition\":\"matchers.matches(libcst.parse_expression('subprocess.run([%s, \\\"-c\\\"], check=True)' % repr(LocatedProgram.BASH + '')), result)\"},{\"text\":\"Returning a command line that starts another program, or merely assigning a bash command line, does not match.\",\"condition\":\"not matchers.matches(libcst.parse_statement('return [\\\"git\\\", \\\"status\\\"]').body[0], result) and not matchers.matches(libcst.parse_statement('command = [%s]' % repr(LocatedProgram.BASH + '')).body[0], result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BashByNameChecker.violations_of_module\",\"purpose\":\"Reports every place in a parsed Python module that returns, or passes to a subprocess function, a command line starting bash by its bare name instead of locating it through Bash.\",\"needs\":[],\"outcomes\":[{\"text\":\"One code rule violation is yielded for each match of the bash-started pattern in the module, and none if there is no match.\",\"condition\":\"\"},{\"text\":\"Each violation carries the given path and the first and last line of the command line itself, not of the enclosing call or return.\",\"condition\":\"\"},{\"text\":\"Each violation's message says that Windows resolves the bare name to WSL's launcher and to build the command with Bash.locate(...).command(...).\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "BashCommandLine.matcher",
+     "purpose": "Gives a LibCST matcher that recognises a list or tuple literal whose first element is the literal text of bash's bare name, such as a command line that starts bash by name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The matcher accepts both a list and a tuple whose first element is the bare name of bash, whatever follows it.",
+       "condition": "all(matchers.matches(libcst.parse_expression(source % repr(LocatedProgram.BASH + '')), result) for source in ('[%s]', '[%s, \"-c\", script]', '(%s, \"-c\")'))"
+      },
+      {
+       "text": "The matcher rejects a command line where bash is not the first element or is given by a path, and rejects the bare string on its own.",
+       "condition": "not any(matchers.matches(libcst.parse_expression(source), result) for source in (repr(['env', LocatedProgram.BASH + '']), repr(['/bin/' + LocatedProgram.BASH]), repr(LocatedProgram.BASH + '')))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BashStarted.saved_command_name",
+     "purpose": "Gives the capture key under which a match of the bash-started pattern stores the offending command line.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The capture key is the string \"command\".",
+       "condition": "result == 'command'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BashStarted.matcher",
+     "purpose": "Gives a LibCST matcher that finds places where a command line starting bash by name is returned or passed as the first argument to a subprocess function, capturing that command line.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A return of a command line starting with bash's bare name matches, and the command line is captured under the saved command name.",
+       "condition": "cls.saved_command_name in (matchers.extract(libcst.parse_statement('return [%s, \"-c\"]' % repr(LocatedProgram.BASH + '')).body[0], result) or {})"
+      },
+      {
+       "text": "A subprocess call whose first argument is a command line starting with bash's bare name matches.",
+       "condition": "matchers.matches(libcst.parse_expression('subprocess.run([%s, \"-c\"], check=True)' % repr(LocatedProgram.BASH + '')), result)"
+      },
+      {
+       "text": "Returning a command line that starts another program, or merely assigning a bash command line, does not match.",
+       "condition": "not matchers.matches(libcst.parse_statement('return [\"git\", \"status\"]').body[0], result) and not matchers.matches(libcst.parse_statement('command = [%s]' % repr(LocatedProgram.BASH + '')).body[0], result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BashByNameChecker.violations_of_module",
+     "purpose": "Reports every place in a parsed Python module that returns, or passes to a subprocess function, a command line starting bash by its bare name instead of locating it through Bash.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "One code rule violation is yielded for each match of the bash-started pattern in the module, and none if there is no match.",
+       "condition": ""
+      },
+      {
+       "text": "Each violation carries the given path and the first and last line of the command line itself, not of the enclosing call or return.",
+       "condition": ""
+      },
+      {
+       "text": "Each violation's message says that Windows resolves the bare name to WSL's launcher and to build the command with Bash.locate(...).command(...).",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "BashCommandLine.matcher",
+      "purpose": "Gives a LibCST matcher that recognises a list or tuple literal whose first element is the literal text of bash's bare name, such as a command line that starts bash by name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The matcher accepts both a list and a tuple whose first element is the bare name of bash, whatever follows it.",
+        "condition": "all(matchers.matches(libcst.parse_expression(source % repr(LocatedProgram.BASH + '')), result) for source in ('[%s]', '[%s, \"-c\", script]', '(%s, \"-c\")'))"
+       },
+       {
+        "text": "The matcher rejects a command line where bash is not the first element or is given by a path, and rejects the bare string on its own.",
+        "condition": "not any(matchers.matches(libcst.parse_expression(source), result) for source in (repr(['env', LocatedProgram.BASH + '']), repr(['/bin/' + LocatedProgram.BASH]), repr(LocatedProgram.BASH + '')))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BashStarted.saved_command_name",
+      "purpose": "Gives the capture key under which a match of the bash-started pattern stores the offending command line.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The capture key is the string \"command\".",
+        "condition": "result == 'command'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BashStarted.matcher",
+      "purpose": "Gives a LibCST matcher that finds places where a command line starting bash by name is returned or passed as the first argument to a subprocess function, capturing that command line.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A return of a command line starting with bash's bare name matches, and the command line is captured under the saved command name.",
+        "condition": "cls.saved_command_name in (matchers.extract(libcst.parse_statement('return [%s, \"-c\"]' % repr(LocatedProgram.BASH + '')).body[0], result) or {})"
+       },
+       {
+        "text": "A subprocess call whose first argument is a command line starting with bash's bare name matches.",
+        "condition": "matchers.matches(libcst.parse_expression('subprocess.run([%s, \"-c\"], check=True)' % repr(LocatedProgram.BASH + '')), result)"
+       },
+       {
+        "text": "Returning a command line that starts another program, or merely assigning a bash command line, does not match.",
+        "condition": "not matchers.matches(libcst.parse_statement('return [\"git\", \"status\"]').body[0], result) and not matchers.matches(libcst.parse_statement('command = [%s]' % repr(LocatedProgram.BASH + '')).body[0], result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BashByNameChecker.violations_of_module",
+      "purpose": "Reports every place in a parsed Python module that returns, or passes to a subprocess function, a command line starting bash by its bare name instead of locating it through Bash.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "One code rule violation is yielded for each match of the bash-started pattern in the module, and none if there is no match.",
+        "condition": ""
+       },
+       {
+        "text": "Each violation carries the given path and the first and last line of the command line itself, not of the enclosing call or return.",
+        "condition": ""
+       },
+       {
+        "text": "Each violation's message says that Windows resolves the bare name to WSL's launcher and to build the command with Bash.locate(...).command(...).",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 17.5
+}

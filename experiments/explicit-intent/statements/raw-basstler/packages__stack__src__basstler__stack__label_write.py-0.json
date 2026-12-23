@@ -1,0 +1,146 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 11234,
+  "duration_api_ms": 11190,
+  "total_cost_usd": 0.0259731,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2494,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1571,
+   "output_tokens_details": {
+    "thinking_tokens": 997
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2494,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1571,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2494,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2494
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"LabelWrite.replacing\",\"purpose\":\"Computes the complete set of labels to write back to a pull request when adding and removing some, so that the labels you did not touch are kept rather than stripped.\",\"needs\":[{\"text\":\"No label is in both the labels to add and the labels to remove.\",\"condition\":\"iter(added) is added or iter(removed) is removed or set(added).isdisjoint(removed)\"}],\"outcomes\":[{\"text\":\"The result holds the current labels that were not removed, in their original order, followed by the added labels not already among them, in the order given.\",\"condition\":\"iter(current) is current or iter(added) is added or iter(removed) is removed or result.labels == tuple([label for label in current if label not in removed] + [label for label in added if label not in [kept for kept in current if kept not in removed]])\"},{\"text\":\"Every label asked to be added is in the result.\",\"condition\":\"all(label in result.labels for label in added)\"},{\"text\":\"No label asked to be removed is in the result.\",\"condition\":\"all(label not in result.labels for label in removed)\"}],\"raises\":[\"ContradictoryLabelWriteError: when a label is both in added and in removed\"],\"effects\":[]},{\"function\":\"LabelWrite.print_labels\",\"purpose\":\"Prints a pull request's complete label set, one label per line, so that labels containing commas, spaces or other separator characters stay distinct.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each label in self.labels has been sent, in order, to the module's logger at info level as a separate message.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "LabelWrite.replacing",
+     "purpose": "Computes the complete set of labels to write back to a pull request when adding and removing some, so that the labels you did not touch are kept rather than stripped.",
+     "needs": [
+      {
+       "text": "No label is in both the labels to add and the labels to remove.",
+       "condition": "iter(added) is added or iter(removed) is removed or set(added).isdisjoint(removed)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result holds the current labels that were not removed, in their original order, followed by the added labels not already among them, in the order given.",
+       "condition": "iter(current) is current or iter(added) is added or iter(removed) is removed or result.labels == tuple([label for label in current if label not in removed] + [label for label in added if label not in [kept for kept in current if kept not in removed]])"
+      },
+      {
+       "text": "Every label asked to be added is in the result.",
+       "condition": "all(label in result.labels for label in added)"
+      },
+      {
+       "text": "No label asked to be removed is in the result.",
+       "condition": "all(label not in result.labels for label in removed)"
+      }
+     ],
+     "raises": [
+      "ContradictoryLabelWriteError: when a label is both in added and in removed"
+     ],
+     "effects": []
+    },
+    {
+     "function": "LabelWrite.print_labels",
+     "purpose": "Prints a pull request's complete label set, one label per line, so that labels containing commas, spaces or other separator characters stay distinct.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each label in self.labels has been sent, in order, to the module's logger at info level as a separate message.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "LabelWrite.replacing",
+      "purpose": "Computes the complete set of labels to write back to a pull request when adding and removing some, so that the labels you did not touch are kept rather than stripped.",
+      "needs": [
+       {
+        "text": "No label is in both the labels to add and the labels to remove.",
+        "condition": "iter(added) is added or iter(removed) is removed or set(added).isdisjoint(removed)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result holds the current labels that were not removed, in their original order, followed by the added labels not already among them, in the order given.",
+        "condition": "iter(current) is current or iter(added) is added or iter(removed) is removed or result.labels == tuple([label for label in current if label not in removed] + [label for label in added if label not in [kept for kept in current if kept not in removed]])"
+       },
+       {
+        "text": "Every label asked to be added is in the result.",
+        "condition": "all(label in result.labels for label in added)"
+       },
+       {
+        "text": "No label asked to be removed is in the result.",
+        "condition": "all(label not in result.labels for label in removed)"
+       }
+      ],
+      "raises": [
+       "ContradictoryLabelWriteError: when a label is both in added and in removed"
+      ],
+      "effects": []
+     },
+     {
+      "function": "LabelWrite.print_labels",
+      "purpose": "Prints a pull request's complete label set, one label per line, so that labels containing commas, spaces or other separator characters stay distinct.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each label in self.labels has been sent, in order, to the module's logger at info level as a separate message.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 11.7
+}

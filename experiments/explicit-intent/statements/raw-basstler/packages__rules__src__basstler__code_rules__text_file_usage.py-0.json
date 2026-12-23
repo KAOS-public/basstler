@@ -1,0 +1,388 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 30046,
+  "duration_api_ms": 29990,
+  "total_cost_usd": 0.06449909999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3603,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4980,
+   "output_tokens_details": {
+    "thinking_tokens": 2505
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3603,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4980,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3603,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3603
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"TextFileFix.behaviour\",\"purpose\":\"Tells how applying the text-file fix changes program behaviour: text is read and written as UTF-8 rather than the locale encoding, and written line endings are no longer translated to the platform's.\",\"needs\":[],\"outcomes\":[{\"text\":\"The declaration marks the fix as one that changes behaviour, not one that preserves it.\",\"condition\":\"\"},{\"text\":\"The declaration's description says the change is to UTF-8 and untranslated line endings, with no difference where the locale is already UTF-8 and lines end in a line feed.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TextFileFix.required_import\",\"purpose\":\"Gives the class that code must import after the fix rewrites path reads and writes to use a UTF-8 text file.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the TextFile class itself.\",\"condition\":\"result is TextFile\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TextFileFix.replacement\",\"purpose\":\"Rewrites a path's read_text or write_text call into the equivalent TextFile(path).read() or TextFile(path).write(text) syntax node, dropping the encoding argument.\",\"needs\":[{\"text\":\"The specification's node is a method call written as an attribute access, such as path.read_text().\",\"condition\":\"isinstance(specification.node, libcst.Call) and isinstance(specification.node.func, libcst.Attribute)\"},{\"text\":\"The method called is read_text or write_text; any other attribute name is rewritten as a write.\",\"condition\":\"specification.node.func.attr.value in (TextFunction.READ_TEXT, TextFunction.WRITE_TEXT)\"},{\"text\":\"A write_text call passes the text as its first argument.\",\"condition\":\"specification.node.func.attr.value != TextFunction.WRITE_TEXT or len(specification.node.args) >= 1\"}],\"outcomes\":[{\"text\":\"The new call is made on TextFile(...) wrapped around the same path expression the original method was called on.\",\"condition\":\"result.func.value.func.value == TextFile.__name__ and len(result.func.value.args) == 1 and result.func.value.args[0].value.deep_equals(specification.node.func.value)\"},{\"text\":\"The method is read when the original was read_text, and write otherwise.\",\"condition\":\"result.func.attr.value == (TextFile.read if specification.node.func.attr.value == TextFunction.READ_TEXT else TextFile.write).__name__\"},{\"text\":\"A read gets no arguments, while a write gets only the value of the original first argument, the text.\",\"condition\":\"len(result.args) == 0 if specification.node.func.attr.value == TextFunction.READ_TEXT else len(result.args) == 1 and result.args[0].value.deep_equals(specification.node.args[0].value)\"}],\"raises\":[\"ValueError: when the specification's node is not a call, or the called expression is not an attribute access\"],\"effects\":[]},{\"function\":\"UTF8EncodingArgument.matcher\",\"purpose\":\"Provides a LibCST matcher that recognises a keyword argument naming UTF-8 as the encoding, such as encoding=\\\"utf-8\\\".\",\"needs\":[],\"outcomes\":[{\"text\":\"An encoding keyword argument whose literal value is UTF-8 matches.\",\"condition\":\"matchers.matches(libcst.Arg(libcst.SimpleString(repr(UTF_8)), keyword=libcst.Name(TextKeyword.ENCODING)), result)\"},{\"text\":\"An encoding keyword argument naming another encoding does not match.\",\"condition\":\"not matchers.matches(libcst.Arg(libcst.SimpleString(repr('latin-1')), keyword=libcst.Name(TextKeyword.ENCODING)), result)\"},{\"text\":\"A positional argument holding UTF-8, with no encoding keyword, does not match.\",\"condition\":\"not matchers.matches(libcst.Arg(libcst.SimpleString(repr(UTF_8))), result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TextFileCall.matcher\",\"purpose\":\"Provides a LibCST matcher for path read_text and write_text calls that can be replaced by a UTF-8 text file, meaning they name no encoding or UTF-8 and pass no other options.\",\"needs\":[],\"outcomes\":[{\"text\":\"A read_text call with no arguments and a write_text call with only the text both match.\",\"condition\":\"matchers.matches(libcst.parse_expression('p.read_text()'), result) and matchers.matches(libcst.parse_expression('p.write_text(text)'), result)\"},{\"text\":\"A call naming a different encoding does not match.\",\"condition\":\"not matchers.matches(libcst.parse_expression('p.read_text(encoding=\\\"latin-1\\\")'), result) and not matchers.matches(libcst.parse_expression('p.write_text(text, encoding=\\\"latin-1\\\")'), result)\"},{\"text\":\"A call passing any other option, such as errors, does not match.\",\"condition\":\"not matchers.matches(libcst.parse_expression('p.read_text(errors=\\\"ignore\\\")'), result) and not matchers.matches(libcst.parse_expression('p.write_text(text, errors=\\\"ignore\\\")'), result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TextFileChecker.fix\",\"purpose\":\"Gives the automatic fix for the violations this checker finds, which rewrites path text reads and writes to go through a UTF-8 text file.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a TextFileFix.\",\"condition\":\"isinstance(result, TextFileFix)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TextFileChecker.violation_description\",\"purpose\":\"Gives the message reported when code reads or writes text directly through a path, advising TextFile for UTF-8.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names TextFile as the replacement to use.\",\"condition\":\"TextFile.__name__ in result\"},{\"text\":\"The message says the replacement stands for passing the UTF-8 encoding argument.\",\"condition\":\"f'{TextKeyword.ENCODING}=\\\"{UTF_8}\\\"' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TextFileChecker.checks\",\"purpose\":\"Decides whether a source file should be checked for direct path text reads and writes, exempting the upstream reviews fetch program that runs without basstler.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is false exactly when the path resolves to the same location as the upstream reviews fetch program, and true for every other path.\",\"condition\":\"result == (path.resolve() != PackageLocation.UPSTREAM_REVIEWS_FETCH.resolve())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TextFileChecker.specifications_of_module\",\"purpose\":\"Finds every place in a parsed module where text is read or written through a path with read_text or write_text and could use a UTF-8 text file instead.\",\"needs\":[],\"outcomes\":[{\"text\":\"Iterating the result yields one specification, with its location and syntax node, for each occurrence of the TextFileCall pattern in the module.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "TextFileFix.behaviour",
+     "purpose": "Tells how applying the text-file fix changes program behaviour: text is read and written as UTF-8 rather than the locale encoding, and written line endings are no longer translated to the platform's.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The declaration marks the fix as one that changes behaviour, not one that preserves it.",
+       "condition": ""
+      },
+      {
+       "text": "The declaration's description says the change is to UTF-8 and untranslated line endings, with no difference where the locale is already UTF-8 and lines end in a line feed.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TextFileFix.required_import",
+     "purpose": "Gives the class that code must import after the fix rewrites path reads and writes to use a UTF-8 text file.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the TextFile class itself.",
+       "condition": "result is TextFile"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TextFileFix.replacement",
+     "purpose": "Rewrites a path's read_text or write_text call into the equivalent TextFile(path).read() or TextFile(path).write(text) syntax node, dropping the encoding argument.",
+     "needs": [
+      {
+       "text": "The specification's node is a method call written as an attribute access, such as path.read_text().",
+       "condition": "isinstance(specification.node, libcst.Call) and isinstance(specification.node.func, libcst.Attribute)"
+      },
+      {
+       "text": "The method called is read_text or write_text; any other attribute name is rewritten as a write.",
+       "condition": "specification.node.func.attr.value in (TextFunction.READ_TEXT, TextFunction.WRITE_TEXT)"
+      },
+      {
+       "text": "A write_text call passes the text as its first argument.",
+       "condition": "specification.node.func.attr.value != TextFunction.WRITE_TEXT or len(specification.node.args) >= 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The new call is made on TextFile(...) wrapped around the same path expression the original method was called on.",
+       "condition": "result.func.value.func.value == TextFile.__name__ and len(result.func.value.args) == 1 and result.func.value.args[0].value.deep_equals(specification.node.func.value)"
+      },
+      {
+       "text": "The method is read when the original was read_text, and write otherwise.",
+       "condition": "result.func.attr.value == (TextFile.read if specification.node.func.attr.value == TextFunction.READ_TEXT else TextFile.write).__name__"
+      },
+      {
+       "text": "A read gets no arguments, while a write gets only the value of the original first argument, the text.",
+       "condition": "len(result.args) == 0 if specification.node.func.attr.value == TextFunction.READ_TEXT else len(result.args) == 1 and result.args[0].value.deep_equals(specification.node.args[0].value)"
+      }
+     ],
+     "raises": [
+      "ValueError: when the specification's node is not a call, or the called expression is not an attribute access"
+     ],
+     "effects": []
+    },
+    {
+     "function": "UTF8EncodingArgument.matcher",
+     "purpose": "Provides a LibCST matcher that recognises a keyword argument naming UTF-8 as the encoding, such as encoding=\"utf-8\".",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An encoding keyword argument whose literal value is UTF-8 matches.",
+       "condition": "matchers.matches(libcst.Arg(libcst.SimpleString(repr(UTF_8)), keyword=libcst.Name(TextKeyword.ENCODING)), result)"
+      },
+      {
+       "text": "An encoding keyword argument naming another encoding does not match.",
+       "condition": "not matchers.matches(libcst.Arg(libcst.SimpleString(repr('latin-1')), keyword=libcst.Name(TextKeyword.ENCODING)), result)"
+      },
+      {
+       "text": "A positional argument holding UTF-8, with no encoding keyword, does not match.",
+       "condition": "not matchers.matches(libcst.Arg(libcst.SimpleString(repr(UTF_8))), result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TextFileCall.matcher",
+     "purpose": "Provides a LibCST matcher for path read_text and write_text calls that can be replaced by a UTF-8 text file, meaning they name no encoding or UTF-8 and pass no other options.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A read_text call with no arguments and a write_text call with only the text both match.",
+       "condition": "matchers.matches(libcst.parse_expression('p.read_text()'), result) and matchers.matches(libcst.parse_expression('p.write_text(text)'), result)"
+      },
+      {
+       "text": "A call naming a different encoding does not match.",
+       "condition": "not matchers.matches(libcst.parse_expression('p.read_text(encoding=\"latin-1\")'), result) and not matchers.matches(libcst.parse_expression('p.write_text(text, encoding=\"latin-1\")'), result)"
+      },
+      {
+       "text": "A call passing any other option, such as errors, does not match.",
+       "condition": "not matchers.matches(libcst.parse_expression('p.read_text(errors=\"ignore\")'), result) and not matchers.matches(libcst.parse_expression('p.write_text(text, errors=\"ignore\")'), result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TextFileChecker.fix",
+     "purpose": "Gives the automatic fix for the violations this checker finds, which rewrites path text reads and writes to go through a UTF-8 text file.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a TextFileFix.",
+       "condition": "isinstance(result, TextFileFix)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TextFileChecker.violation_description",
+     "purpose": "Gives the message reported when code reads or writes text directly through a path, advising TextFile for UTF-8.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names TextFile as the replacement to use.",
+       "condition": "TextFile.__name__ in result"
+      },
+      {
+       "text": "The message says the replacement stands for passing the UTF-8 encoding argument.",
+       "condition": "f'{TextKeyword.ENCODING}=\"{UTF_8}\"' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TextFileChecker.checks",
+     "purpose": "Decides whether a source file should be checked for direct path text reads and writes, exempting the upstream reviews fetch program that runs without basstler.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is false exactly when the path resolves to the same location as the upstream reviews fetch program, and true for every other path.",
+       "condition": "result == (path.resolve() != PackageLocation.UPSTREAM_REVIEWS_FETCH.resolve())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TextFileChecker.specifications_of_module",
+     "purpose": "Finds every place in a parsed module where text is read or written through a path with read_text or write_text and could use a UTF-8 text file instead.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Iterating the result yields one specification, with its location and syntax node, for each occurrence of the TextFileCall pattern in the module.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "TextFileFix.behaviour",
+      "purpose": "Tells how applying the text-file fix changes program behaviour: text is read and written as UTF-8 rather than the locale encoding, and written line endings are no longer translated to the platform's.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The declaration marks the fix as one that changes behaviour, not one that preserves it.",
+        "condition": ""
+       },
+       {
+        "text": "The declaration's description says the change is to UTF-8 and untranslated line endings, with no difference where the locale is already UTF-8 and lines end in a line feed.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TextFileFix.required_import",
+      "purpose": "Gives the class that code must import after the fix rewrites path reads and writes to use a UTF-8 text file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the TextFile class itself.",
+        "condition": "result is TextFile"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TextFileFix.replacement",
+      "purpose": "Rewrites a path's read_text or write_text call into the equivalent TextFile(path).read() or TextFile(path).write(text) syntax node, dropping the encoding argument.",
+      "needs": [
+       {
+        "text": "The specification's node is a method call written as an attribute access, such as path.read_text().",
+        "condition": "isinstance(specification.node, libcst.Call) and isinstance(specification.node.func, libcst.Attribute)"
+       },
+       {
+        "text": "The method called is read_text or write_text; any other attribute name is rewritten as a write.",
+        "condition": "specification.node.func.attr.value in (TextFunction.READ_TEXT, TextFunction.WRITE_TEXT)"
+       },
+       {
+        "text": "A write_text call passes the text as its first argument.",
+        "condition": "specification.node.func.attr.value != TextFunction.WRITE_TEXT or len(specification.node.args) >= 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The new call is made on TextFile(...) wrapped around the same path expression the original method was called on.",
+        "condition": "result.func.value.func.value == TextFile.__name__ and len(result.func.value.args) == 1 and result.func.value.args[0].value.deep_equals(specification.node.func.value)"
+       },
+       {
+        "text": "The method is read when the original was read_text, and write otherwise.",
+        "condition": "result.func.attr.value == (TextFile.read if specification.node.func.attr.value == TextFunction.READ_TEXT else TextFile.write).__name__"
+       },
+       {
+        "text": "A read gets no arguments, while a write gets only the value of the original first argument, the text.",
+        "condition": "len(result.args) == 0 if specification.node.func.attr.value == TextFunction.READ_TEXT else len(result.args) == 1 and result.args[0].value.deep_equals(specification.node.args[0].value)"
+       }
+      ],
+      "raises": [
+       "ValueError: when the specification's node is not a call, or the called expression is not an attribute access"
+      ],
+      "effects": []
+     },
+     {
+      "function": "UTF8EncodingArgument.matcher",
+      "purpose": "Provides a LibCST matcher that recognises a keyword argument naming UTF-8 as the encoding, such as encoding=\"utf-8\".",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An encoding keyword argument whose literal value is UTF-8 matches.",
+        "condition": "matchers.matches(libcst.Arg(libcst.SimpleString(repr(UTF_8)), keyword=libcst.Name(TextKeyword.ENCODING)), result)"
+       },
+       {
+        "text": "An encoding keyword argument naming another encoding does not match.",
+        "condition": "not matchers.matches(libcst.Arg(libcst.SimpleString(repr('latin-1')), keyword=libcst.Name(TextKeyword.ENCODING)), result)"
+       },
+       {
+        "text": "A positional argument holding UTF-8, with no encoding keyword, does not match.",
+        "condition": "not matchers.matches(libcst.Arg(libcst.SimpleString(repr(UTF_8))), result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TextFileCall.matcher",
+      "purpose": "Provides a LibCST matcher for path read_text and write_text calls that can be replaced by a UTF-8 text file, meaning they name no encoding or UTF-8 and pass no other options.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A read_text call with no arguments and a write_text call with only the text both match.",
+        "condition": "matchers.matches(libcst.parse_expression('p.read_text()'), result) and matchers.matches(libcst.parse_expression('p.write_text(text)'), result)"
+       },
+       {
+        "text": "A call naming a different encoding does not match.",
+        "condition": "not matchers.matches(libcst.parse_expression('p.read_text(encoding=\"latin-1\")'), result) and not matchers.matches(libcst.parse_expression('p.write_text(text, encoding=\"latin-1\")'), result)"
+       },
+       {
+        "text": "A call passing any other option, such as errors, does not match.",
+        "condition": "not matchers.matches(libcst.parse_expression('p.read_text(errors=\"ignore\")'), result) and not matchers.matches(libcst.parse_expression('p.write_text(text, errors=\"ignore\")'), result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TextFileChecker.fix",
+      "purpose": "Gives the automatic fix for the violations this checker finds, which rewrites path text reads and writes to go through a UTF-8 text file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a TextFileFix.",
+        "condition": "isinstance(result, TextFileFix)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TextFileChecker.violation_description",
+      "purpose": "Gives the message reported when code reads or writes text directly through a path, advising TextFile for UTF-8.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names TextFile as the replacement to use.",
+        "condition": "TextFile.__name__ in result"
+       },
+       {
+        "text": "The message says the replacement stands for passing the UTF-8 encoding argument.",
+        "condition": "f'{TextKeyword.ENCODING}=\"{UTF_8}\"' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TextFileChecker.checks",
+      "purpose": "Decides whether a source file should be checked for direct path text reads and writes, exempting the upstream reviews fetch program that runs without basstler.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is false exactly when the path resolves to the same location as the upstream reviews fetch program, and true for every other path.",
+        "condition": "result == (path.resolve() != PackageLocation.UPSTREAM_REVIEWS_FETCH.resolve())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TextFileChecker.specifications_of_module",
+      "purpose": "Finds every place in a parsed module where text is read or written through a path with read_text or write_text and could use a UTF-8 text file instead.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Iterating the result yields one specification, with its location and syntax node, for each occurrence of the TextFileCall pattern in the module.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 30.6
+}

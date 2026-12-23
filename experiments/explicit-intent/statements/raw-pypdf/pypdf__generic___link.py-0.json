@@ -1,0 +1,266 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 25947,
+  "duration_api_ms": 25906,
+  "total_cost_usd": 0.056909100000000004,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4153,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4001,
+   "output_tokens_details": {
+    "thinking_tokens": 2632
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4153,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4001,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4153,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4153
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"NamedReferenceLink.find_referenced_page\",\"purpose\":\"Looks up which page in the source PDF a named-destination link points to.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns the page of the source PDF's named destination whose name is the link's reference, or None if there is no such destination.\",\"condition\":\"result == (d.page if (d := self._source_pdf.named_destinations.get(str(self._reference))) else None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NamedReferenceLink.patch_reference\",\"purpose\":\"Makes a named-destination link work in the output PDF by creating a destination of that name for the new page, if the name does not already exist.\",\"needs\":[{\"text\":\"new_page is an indirect reference to a page that belongs to target_pdf.\",\"condition\":\"new_page.pdf is target_pdf and new_page.get_object().page_number is not None\"}],\"outcomes\":[{\"text\":\"target_pdf has a named destination with the link's reference name.\",\"condition\":\"str(self._reference) in target_pdf.named_destinations\"},{\"text\":\"A newly added destination points to new_page, while an existing destination of the same name is left as it was.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"DirectReferenceLink.find_referenced_page\",\"purpose\":\"Gets the page that an explicit (array-style) link destination points to.\",\"needs\":[{\"text\":\"The destination array has at least one element, the target page reference.\",\"condition\":\"len(self._reference) > 0\"}],\"outcomes\":[{\"text\":\"Returns the first element of the destination array itself, without resolving it.\",\"condition\":\"result is self._reference[0]\"}],\"raises\":[\"IndexError: when the destination array is empty\"],\"effects\":[]},{\"function\":\"DirectReferenceLink.patch_reference\",\"purpose\":\"Retargets an explicit (array-style) link destination to a new page, such as its copy in the output PDF.\",\"needs\":[{\"text\":\"The destination array has at least one element to replace.\",\"condition\":\"len(self._reference) > 0\"}],\"outcomes\":[{\"text\":\"The first element of the link's destination array is replaced in place by new_page, so whatever shares that array now points to the new page.\",\"condition\":\"self._reference[0] is new_page\"}],\"raises\":[\"IndexError: when the destination array is empty\"],\"effects\":[\"changes its object\"]},{\"function\":\"extract_links\",\"purpose\":\"Pairs up the internal go-to links of a copied page with those of the original page, so their targets can be fixed later.\",\"needs\":[{\"text\":\"The two pages are copies of the same page, so that their annotations correspond position by position.\",\"condition\":\"len(new_page.get('/Annots', ArrayObject()).get_object() or []) == len(old_page.get('/Annots', ArrayObject()).get_object() or [])\"}],\"outcomes\":[{\"text\":\"Returns one pair for each annotation position where both pages have a link with a named or array destination; other annotations are skipped, and the list is empty if either page's annotations are not an array.\",\"condition\":\"len(result) == (sum(1 for n, o in zip(map(_build_link, a, [new_page] * len(a)), map(_build_link, b, [old_page] * len(b))) if n and o) if isinstance(a := new_page.get('/Annots', ArrayObject()).get_object(), ArrayObject) and isinstance(b := old_page.get('/Annots', ArrayObject()).get_object(), ArrayObject) else 0)\"},{\"text\":\"In each pair the first link is built from new_page and the second from old_page, so named links refer to the respective page's PDF.\",\"condition\":\"{id(n._source_pdf) for n, _ in result if isinstance(n, NamedReferenceLink)} <= {id(new_page.pdf)} and {id(o._source_pdf) for _, o in result if isinstance(o, NamedReferenceLink)} <= {id(old_page.pdf)}\"}],\"raises\":[],\"effects\":[\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "NamedReferenceLink.find_referenced_page",
+     "purpose": "Looks up which page in the source PDF a named-destination link points to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns the page of the source PDF's named destination whose name is the link's reference, or None if there is no such destination.",
+       "condition": "result == (d.page if (d := self._source_pdf.named_destinations.get(str(self._reference))) else None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NamedReferenceLink.patch_reference",
+     "purpose": "Makes a named-destination link work in the output PDF by creating a destination of that name for the new page, if the name does not already exist.",
+     "needs": [
+      {
+       "text": "new_page is an indirect reference to a page that belongs to target_pdf.",
+       "condition": "new_page.pdf is target_pdf and new_page.get_object().page_number is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "target_pdf has a named destination with the link's reference name.",
+       "condition": "str(self._reference) in target_pdf.named_destinations"
+      },
+      {
+       "text": "A newly added destination points to new_page, while an existing destination of the same name is left as it was.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "DirectReferenceLink.find_referenced_page",
+     "purpose": "Gets the page that an explicit (array-style) link destination points to.",
+     "needs": [
+      {
+       "text": "The destination array has at least one element, the target page reference.",
+       "condition": "len(self._reference) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Returns the first element of the destination array itself, without resolving it.",
+       "condition": "result is self._reference[0]"
+      }
+     ],
+     "raises": [
+      "IndexError: when the destination array is empty"
+     ],
+     "effects": []
+    },
+    {
+     "function": "DirectReferenceLink.patch_reference",
+     "purpose": "Retargets an explicit (array-style) link destination to a new page, such as its copy in the output PDF.",
+     "needs": [
+      {
+       "text": "The destination array has at least one element to replace.",
+       "condition": "len(self._reference) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The first element of the link's destination array is replaced in place by new_page, so whatever shares that array now points to the new page.",
+       "condition": "self._reference[0] is new_page"
+      }
+     ],
+     "raises": [
+      "IndexError: when the destination array is empty"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "extract_links",
+     "purpose": "Pairs up the internal go-to links of a copied page with those of the original page, so their targets can be fixed later.",
+     "needs": [
+      {
+       "text": "The two pages are copies of the same page, so that their annotations correspond position by position.",
+       "condition": "len(new_page.get('/Annots', ArrayObject()).get_object() or []) == len(old_page.get('/Annots', ArrayObject()).get_object() or [])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Returns one pair for each annotation position where both pages have a link with a named or array destination; other annotations are skipped, and the list is empty if either page's annotations are not an array.",
+       "condition": "len(result) == (sum(1 for n, o in zip(map(_build_link, a, [new_page] * len(a)), map(_build_link, b, [old_page] * len(b))) if n and o) if isinstance(a := new_page.get('/Annots', ArrayObject()).get_object(), ArrayObject) and isinstance(b := old_page.get('/Annots', ArrayObject()).get_object(), ArrayObject) else 0)"
+      },
+      {
+       "text": "In each pair the first link is built from new_page and the second from old_page, so named links refer to the respective page's PDF.",
+       "condition": "{id(n._source_pdf) for n, _ in result if isinstance(n, NamedReferenceLink)} <= {id(new_page.pdf)} and {id(o._source_pdf) for _, o in result if isinstance(o, NamedReferenceLink)} <= {id(old_page.pdf)}"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "NamedReferenceLink.find_referenced_page",
+      "purpose": "Looks up which page in the source PDF a named-destination link points to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns the page of the source PDF's named destination whose name is the link's reference, or None if there is no such destination.",
+        "condition": "result == (d.page if (d := self._source_pdf.named_destinations.get(str(self._reference))) else None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NamedReferenceLink.patch_reference",
+      "purpose": "Makes a named-destination link work in the output PDF by creating a destination of that name for the new page, if the name does not already exist.",
+      "needs": [
+       {
+        "text": "new_page is an indirect reference to a page that belongs to target_pdf.",
+        "condition": "new_page.pdf is target_pdf and new_page.get_object().page_number is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "target_pdf has a named destination with the link's reference name.",
+        "condition": "str(self._reference) in target_pdf.named_destinations"
+       },
+       {
+        "text": "A newly added destination points to new_page, while an existing destination of the same name is left as it was.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "DirectReferenceLink.find_referenced_page",
+      "purpose": "Gets the page that an explicit (array-style) link destination points to.",
+      "needs": [
+       {
+        "text": "The destination array has at least one element, the target page reference.",
+        "condition": "len(self._reference) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Returns the first element of the destination array itself, without resolving it.",
+        "condition": "result is self._reference[0]"
+       }
+      ],
+      "raises": [
+       "IndexError: when the destination array is empty"
+      ],
+      "effects": []
+     },
+     {
+      "function": "DirectReferenceLink.patch_reference",
+      "purpose": "Retargets an explicit (array-style) link destination to a new page, such as its copy in the output PDF.",
+      "needs": [
+       {
+        "text": "The destination array has at least one element to replace.",
+        "condition": "len(self._reference) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The first element of the link's destination array is replaced in place by new_page, so whatever shares that array now points to the new page.",
+        "condition": "self._reference[0] is new_page"
+       }
+      ],
+      "raises": [
+       "IndexError: when the destination array is empty"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "extract_links",
+      "purpose": "Pairs up the internal go-to links of a copied page with those of the original page, so their targets can be fixed later.",
+      "needs": [
+       {
+        "text": "The two pages are copies of the same page, so that their annotations correspond position by position.",
+        "condition": "len(new_page.get('/Annots', ArrayObject()).get_object() or []) == len(old_page.get('/Annots', ArrayObject()).get_object() or [])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Returns one pair for each annotation position where both pages have a link with a named or array destination; other annotations are skipped, and the list is empty if either page's annotations are not an array.",
+        "condition": "len(result) == (sum(1 for n, o in zip(map(_build_link, a, [new_page] * len(a)), map(_build_link, b, [old_page] * len(b))) if n and o) if isinstance(a := new_page.get('/Annots', ArrayObject()).get_object(), ArrayObject) and isinstance(b := old_page.get('/Annots', ArrayObject()).get_object(), ArrayObject) else 0)"
+       },
+       {
+        "text": "In each pair the first link is built from new_page and the second from old_page, so named links refer to the respective page's PDF.",
+        "condition": "{id(n._source_pdf) for n, _ in result if isinstance(n, NamedReferenceLink)} <= {id(new_page.pdf)} and {id(o._source_pdf) for _, o in result if isinstance(o, NamedReferenceLink)} <= {id(old_page.pdf)}"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 26.4
+}

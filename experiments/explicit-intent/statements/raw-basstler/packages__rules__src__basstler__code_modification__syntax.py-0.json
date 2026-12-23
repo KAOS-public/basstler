@@ -1,0 +1,366 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 36141,
+  "duration_api_ms": 36066,
+  "total_cost_usd": 0.0752631,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3874,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5948,
+   "output_tokens_details": {
+    "thinking_tokens": 3338
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3874,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5948,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3874,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3874
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ExpressionSyntax.final_name\",\"purpose\":\"Gets the last identifier an expression refers to, such as the method name of a dotted access or the base type name of a subscripted generic, from its syntax tree without running it.\",\"needs\":[],\"outcomes\":[{\"text\":\"For a bare name the result is that name, and for a dotted access it is the last attribute.\",\"condition\":\"not isinstance(self.expression, (libcst.Name, libcst.Attribute)) or result == (self.expression.value if isinstance(self.expression, libcst.Name) else self.expression.attr.value)\"},{\"text\":\"A subscript is looked through: subscripting a name or dotted access gives the last name of what is subscripted, not of the index.\",\"condition\":\"not (isinstance(self.expression, libcst.Subscript) and isinstance(self.expression.value, (libcst.Name, libcst.Attribute))) or result == (self.expression.value.value if isinstance(self.expression.value, libcst.Name) else self.expression.value.attr.value)\"},{\"text\":\"Any expression other than a name, dotted access or subscript gives None.\",\"condition\":\"isinstance(self.expression, (libcst.Name, libcst.Attribute, libcst.Subscript)) or result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ExpressionSyntax.is_constant\",\"purpose\":\"Tells whether an expression is a literal constant (number, string, bytes, ellipsis, True, False or None) rather than a variable or computed value.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly for the names True, False and None, concatenated strings with a static value, and simple string or bytes, integer, float, imaginary and ellipsis literals.\",\"condition\":\"result == (self.expression.value in ('True', 'False', 'None') if isinstance(self.expression, libcst.Name) else self.expression.evaluated_value is not None if isinstance(self.expression, libcst.ConcatenatedString) else isinstance(self.expression, (libcst.SimpleString, libcst.Integer, libcst.Float, libcst.Imaginary, libcst.Ellipsis)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ExpressionSyntax.literal_text\",\"purpose\":\"Gets the text value of a string literal expression, including implicitly concatenated ones, without running any code.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the evaluated text of a simple or concatenated string literal that evaluates to str, and None for anything else, including bytes and formatted strings.\",\"condition\":\"result == (self.expression.evaluated_value if isinstance(self.expression, (libcst.SimpleString, libcst.ConcatenatedString)) and isinstance(self.expression.evaluated_value, str) else None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CallSyntax.keyword_argument\",\"purpose\":\"Builds a syntax tree node for a keyword argument (name=value) to put into a function call, formatted without spaces around the equals sign.\",\"needs\":[{\"text\":\"The keyword is a valid Python identifier.\",\"condition\":\"keyword.isidentifier()\"}],\"outcomes\":[{\"text\":\"The argument passes the given value node under the given keyword.\",\"condition\":\"result.keyword.value == keyword and result.value.deep_equals(value)\"},{\"text\":\"There is no whitespace on either side of the equals sign.\",\"condition\":\"result.equal.whitespace_before.value == '' and result.equal.whitespace_after.value == ''\"}],\"raises\":[\"libcst.CSTValidationError: when the keyword is empty or not an identifier\"],\"effects\":[]},{\"function\":\"CallSyntax.with_argument_appended\",\"purpose\":\"Gets a copy of a function call that passes one more argument at the end, keeping the existing layout such as a multi-line trailing comma.\",\"needs\":[{\"text\":\"A plain positional argument is not appended to a call that already has a keyword or ** argument.\",\"condition\":\"argument.keyword is not None or argument.star != '' or all([a.keyword is None and a.star != '**' for a in self.call.args])\"},{\"text\":\"A * argument is not appended to a call that already has a ** argument.\",\"condition\":\"argument.star != '*' or all([a.star != '**' for a in self.call.args])\"}],\"outcomes\":[{\"text\":\"The call passes all its former argument values in order, followed by the new argument's keyword and value.\",\"condition\":\"len(result.args) == len(self.call.args) + 1 and all([new.deep_equals(old) for new, old in zip([a.value for a in result.args], [a.value for a in self.call.args] + [argument.value])]) and (result.args[-1].keyword is None if argument.keyword is None else argument.keyword.deep_equals(result.args[-1].keyword))\"},{\"text\":\"Where a trailing comma ended the former arguments, that comma now ends the appended argument.\",\"condition\":\"not (self.call.args and isinstance(self.call.args[-1].comma, libcst.Comma)) or result.args[-1].comma.deep_equals(self.call.args[-1].comma)\"}],\"raises\":[\"libcst.CSTValidationError: when the appended argument would be in an invalid position, such as positional after keyword\"],\"effects\":[]},{\"function\":\"CallSyntax.with_argument_replaced\",\"purpose\":\"Gets a copy of a function call with one existing argument swapped for another keyword and value, keeping the original commas and whitespace.\",\"needs\":[{\"text\":\"The original is one of the call's arguments.\",\"condition\":\"original in self.call.args\"}],\"outcomes\":[{\"text\":\"At the original's position the call now passes the replacement's keyword and value.\",\"condition\":\"result.args[self.call.args.index(original)].value.deep_equals(replacement.value) and (result.args[self.call.args.index(original)].keyword is None if replacement.keyword is None else replacement.keyword.deep_equals(result.args[self.call.args.index(original)].keyword))\"},{\"text\":\"The number of arguments is unchanged, and the comma after the replaced argument is the original's.\",\"condition\":\"len(result.args) == len(self.call.args) and result.args[self.call.args.index(original)].comma == original.comma\"}],\"raises\":[\"libcst.CSTValidationError: when the new keyword and value make the argument or the argument order invalid\"],\"effects\":[]},{\"function\":\"BodySyntax.statements\",\"purpose\":\"Lists every statement of a module, class or function body individually and in order, splitting apart statements written on one line with semicolons.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each simple statement line contributes each of its small statements, and every other statement counts once.\",\"condition\":\"len(result) == sum([len(s.body) if isinstance(s, libcst.SimpleStatementLine) else 1 for s in self.body.body])\"},{\"text\":\"The result is a tuple containing no simple statement line wrappers.\",\"condition\":\"isinstance(result, tuple) and not any([isinstance(s, libcst.SimpleStatementLine) for s in result])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BodySyntax.is_string\",\"purpose\":\"Tells whether a statement is just a string literal on its own, as a docstring is.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when the statement is an expression statement whose expression is a string literal evaluating to str, not bytes or a formatted string.\",\"condition\":\"result == (isinstance(statement, libcst.Expr) and isinstance(statement.value, (libcst.SimpleString, libcst.ConcatenatedString)) and isinstance(statement.value.evaluated_value, str))\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ExpressionSyntax.final_name",
+     "purpose": "Gets the last identifier an expression refers to, such as the method name of a dotted access or the base type name of a subscripted generic, from its syntax tree without running it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "For a bare name the result is that name, and for a dotted access it is the last attribute.",
+       "condition": "not isinstance(self.expression, (libcst.Name, libcst.Attribute)) or result == (self.expression.value if isinstance(self.expression, libcst.Name) else self.expression.attr.value)"
+      },
+      {
+       "text": "A subscript is looked through: subscripting a name or dotted access gives the last name of what is subscripted, not of the index.",
+       "condition": "not (isinstance(self.expression, libcst.Subscript) and isinstance(self.expression.value, (libcst.Name, libcst.Attribute))) or result == (self.expression.value.value if isinstance(self.expression.value, libcst.Name) else self.expression.value.attr.value)"
+      },
+      {
+       "text": "Any expression other than a name, dotted access or subscript gives None.",
+       "condition": "isinstance(self.expression, (libcst.Name, libcst.Attribute, libcst.Subscript)) or result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ExpressionSyntax.is_constant",
+     "purpose": "Tells whether an expression is a literal constant (number, string, bytes, ellipsis, True, False or None) rather than a variable or computed value.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly for the names True, False and None, concatenated strings with a static value, and simple string or bytes, integer, float, imaginary and ellipsis literals.",
+       "condition": "result == (self.expression.value in ('True', 'False', 'None') if isinstance(self.expression, libcst.Name) else self.expression.evaluated_value is not None if isinstance(self.expression, libcst.ConcatenatedString) else isinstance(self.expression, (libcst.SimpleString, libcst.Integer, libcst.Float, libcst.Imaginary, libcst.Ellipsis)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ExpressionSyntax.literal_text",
+     "purpose": "Gets the text value of a string literal expression, including implicitly concatenated ones, without running any code.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the evaluated text of a simple or concatenated string literal that evaluates to str, and None for anything else, including bytes and formatted strings.",
+       "condition": "result == (self.expression.evaluated_value if isinstance(self.expression, (libcst.SimpleString, libcst.ConcatenatedString)) and isinstance(self.expression.evaluated_value, str) else None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CallSyntax.keyword_argument",
+     "purpose": "Builds a syntax tree node for a keyword argument (name=value) to put into a function call, formatted without spaces around the equals sign.",
+     "needs": [
+      {
+       "text": "The keyword is a valid Python identifier.",
+       "condition": "keyword.isidentifier()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The argument passes the given value node under the given keyword.",
+       "condition": "result.keyword.value == keyword and result.value.deep_equals(value)"
+      },
+      {
+       "text": "There is no whitespace on either side of the equals sign.",
+       "condition": "result.equal.whitespace_before.value == '' and result.equal.whitespace_after.value == ''"
+      }
+     ],
+     "raises": [
+      "libcst.CSTValidationError: when the keyword is empty or not an identifier"
+     ],
+     "effects": []
+    },
+    {
+     "function": "CallSyntax.with_argument_appended",
+     "purpose": "Gets a copy of a function call that passes one more argument at the end, keeping the existing layout such as a multi-line trailing comma.",
+     "needs": [
+      {
+       "text": "A plain positional argument is not appended to a call that already has a keyword or ** argument.",
+       "condition": "argument.keyword is not None or argument.star != '' or all([a.keyword is None and a.star != '**' for a in self.call.args])"
+      },
+      {
+       "text": "A * argument is not appended to a call that already has a ** argument.",
+       "condition": "argument.star != '*' or all([a.star != '**' for a in self.call.args])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The call passes all its former argument values in order, followed by the new argument's keyword and value.",
+       "condition": "len(result.args) == len(self.call.args) + 1 and all([new.deep_equals(old) for new, old in zip([a.value for a in result.args], [a.value for a in self.call.args] + [argument.value])]) and (result.args[-1].keyword is None if argument.keyword is None else argument.keyword.deep_equals(result.args[-1].keyword))"
+      },
+      {
+       "text": "Where a trailing comma ended the former arguments, that comma now ends the appended argument.",
+       "condition": "not (self.call.args and isinstance(self.call.args[-1].comma, libcst.Comma)) or result.args[-1].comma.deep_equals(self.call.args[-1].comma)"
+      }
+     ],
+     "raises": [
+      "libcst.CSTValidationError: when the appended argument would be in an invalid position, such as positional after keyword"
+     ],
+     "effects": []
+    },
+    {
+     "function": "CallSyntax.with_argument_replaced",
+     "purpose": "Gets a copy of a function call with one existing argument swapped for another keyword and value, keeping the original commas and whitespace.",
+     "needs": [
+      {
+       "text": "The original is one of the call's arguments.",
+       "condition": "original in self.call.args"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "At the original's position the call now passes the replacement's keyword and value.",
+       "condition": "result.args[self.call.args.index(original)].value.deep_equals(replacement.value) and (result.args[self.call.args.index(original)].keyword is None if replacement.keyword is None else replacement.keyword.deep_equals(result.args[self.call.args.index(original)].keyword))"
+      },
+      {
+       "text": "The number of arguments is unchanged, and the comma after the replaced argument is the original's.",
+       "condition": "len(result.args) == len(self.call.args) and result.args[self.call.args.index(original)].comma == original.comma"
+      }
+     ],
+     "raises": [
+      "libcst.CSTValidationError: when the new keyword and value make the argument or the argument order invalid"
+     ],
+     "effects": []
+    },
+    {
+     "function": "BodySyntax.statements",
+     "purpose": "Lists every statement of a module, class or function body individually and in order, splitting apart statements written on one line with semicolons.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each simple statement line contributes each of its small statements, and every other statement counts once.",
+       "condition": "len(result) == sum([len(s.body) if isinstance(s, libcst.SimpleStatementLine) else 1 for s in self.body.body])"
+      },
+      {
+       "text": "The result is a tuple containing no simple statement line wrappers.",
+       "condition": "isinstance(result, tuple) and not any([isinstance(s, libcst.SimpleStatementLine) for s in result])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BodySyntax.is_string",
+     "purpose": "Tells whether a statement is just a string literal on its own, as a docstring is.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when the statement is an expression statement whose expression is a string literal evaluating to str, not bytes or a formatted string.",
+       "condition": "result == (isinstance(statement, libcst.Expr) and isinstance(statement.value, (libcst.SimpleString, libcst.ConcatenatedString)) and isinstance(statement.value.evaluated_value, str))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ExpressionSyntax.final_name",
+      "purpose": "Gets the last identifier an expression refers to, such as the method name of a dotted access or the base type name of a subscripted generic, from its syntax tree without running it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "For a bare name the result is that name, and for a dotted access it is the last attribute.",
+        "condition": "not isinstance(self.expression, (libcst.Name, libcst.Attribute)) or result == (self.expression.value if isinstance(self.expression, libcst.Name) else self.expression.attr.value)"
+       },
+       {
+        "text": "A subscript is looked through: subscripting a name or dotted access gives the last name of what is subscripted, not of the index.",
+        "condition": "not (isinstance(self.expression, libcst.Subscript) and isinstance(self.expression.value, (libcst.Name, libcst.Attribute))) or result == (self.expression.value.value if isinstance(self.expression.value, libcst.Name) else self.expression.value.attr.value)"
+       },
+       {
+        "text": "Any expression other than a name, dotted access or subscript gives None.",
+        "condition": "isinstance(self.expression, (libcst.Name, libcst.Attribute, libcst.Subscript)) or result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ExpressionSyntax.is_constant",
+      "purpose": "Tells whether an expression is a literal constant (number, string, bytes, ellipsis, True, False or None) rather than a variable or computed value.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly for the names True, False and None, concatenated strings with a static value, and simple string or bytes, integer, float, imaginary and ellipsis literals.",
+        "condition": "result == (self.expression.value in ('True', 'False', 'None') if isinstance(self.expression, libcst.Name) else self.expression.evaluated_value is not None if isinstance(self.expression, libcst.ConcatenatedString) else isinstance(self.expression, (libcst.SimpleString, libcst.Integer, libcst.Float, libcst.Imaginary, libcst.Ellipsis)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ExpressionSyntax.literal_text",
+      "purpose": "Gets the text value of a string literal expression, including implicitly concatenated ones, without running any code.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the evaluated text of a simple or concatenated string literal that evaluates to str, and None for anything else, including bytes and formatted strings.",
+        "condition": "result == (self.expression.evaluated_value if isinstance(self.expression, (libcst.SimpleString, libcst.ConcatenatedString)) and isinstance(self.expression.evaluated_value, str) else None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CallSyntax.keyword_argument",
+      "purpose": "Builds a syntax tree node for a keyword argument (name=value) to put into a function call, formatted without spaces around the equals sign.",
+      "needs": [
+       {
+        "text": "The keyword is a valid Python identifier.",
+        "condition": "keyword.isidentifier()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The argument passes the given value node under the given keyword.",
+        "condition": "result.keyword.value == keyword and result.value.deep_equals(value)"
+       },
+       {
+        "text": "There is no whitespace on either side of the equals sign.",
+        "condition": "result.equal.whitespace_before.value == '' and result.equal.whitespace_after.value == ''"
+       }
+      ],
+      "raises": [
+       "libcst.CSTValidationError: when the keyword is empty or not an identifier"
+      ],
+      "effects": []
+     },
+     {
+      "function": "CallSyntax.with_argument_appended",
+      "purpose": "Gets a copy of a function call that passes one more argument at the end, keeping the existing layout such as a multi-line trailing comma.",
+      "needs": [
+       {
+        "text": "A plain positional argument is not appended to a call that already has a keyword or ** argument.",
+        "condition": "argument.keyword is not None or argument.star != '' or all([a.keyword is None and a.star != '**' for a in self.call.args])"
+       },
+       {
+        "text": "A * argument is not appended to a call that already has a ** argument.",
+        "condition": "argument.star != '*' or all([a.star != '**' for a in self.call.args])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The call passes all its former argument values in order, followed by the new argument's keyword and value.",
+        "condition": "len(result.args) == len(self.call.args) + 1 and all([new.deep_equals(old) for new, old in zip([a.value for a in result.args], [a.value for a in self.call.args] + [argument.value])]) and (result.args[-1].keyword is None if argument.keyword is None else argument.keyword.deep_equals(result.args[-1].keyword))"
+       },
+       {
+        "text": "Where a trailing comma ended the former arguments, that comma now ends the appended argument.",
+        "condition": "not (self.call.args and isinstance(self.call.args[-1].comma, libcst.Comma)) or result.args[-1].comma.deep_equals(self.call.args[-1].comma)"
+       }
+      ],
+      "raises": [
+       "libcst.CSTValidationError: when the appended argument would be in an invalid position, such as positional after keyword"
+      ],
+      "effects": []
+     },
+     {
+      "function": "CallSyntax.with_argument_replaced",
+      "purpose": "Gets a copy of a function call with one existing argument swapped for another keyword and value, keeping the original commas and whitespace.",
+      "needs": [
+       {
+        "text": "The original is one of the call's arguments.",
+        "condition": "original in self.call.args"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "At the original's position the call now passes the replacement's keyword and value.",
+        "condition": "result.args[self.call.args.index(original)].value.deep_equals(replacement.value) and (result.args[self.call.args.index(original)].keyword is None if replacement.keyword is None else replacement.keyword.deep_equals(result.args[self.call.args.index(original)].keyword))"
+       },
+       {
+        "text": "The number of arguments is unchanged, and the comma after the replaced argument is the original's.",
+        "condition": "len(result.args) == len(self.call.args) and result.args[self.call.args.index(original)].comma == original.comma"
+       }
+      ],
+      "raises": [
+       "libcst.CSTValidationError: when the new keyword and value make the argument or the argument order invalid"
+      ],
+      "effects": []
+     },
+     {
+      "function": "BodySyntax.statements",
+      "purpose": "Lists every statement of a module, class or function body individually and in order, splitting apart statements written on one line with semicolons.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each simple statement line contributes each of its small statements, and every other statement counts once.",
+        "condition": "len(result) == sum([len(s.body) if isinstance(s, libcst.SimpleStatementLine) else 1 for s in self.body.body])"
+       },
+       {
+        "text": "The result is a tuple containing no simple statement line wrappers.",
+        "condition": "isinstance(result, tuple) and not any([isinstance(s, libcst.SimpleStatementLine) for s in result])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BodySyntax.is_string",
+      "purpose": "Tells whether a statement is just a string literal on its own, as a docstring is.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when the statement is an expression statement whose expression is a string literal evaluating to str, not bytes or a formatted string.",
+        "condition": "result == (isinstance(statement, libcst.Expr) and isinstance(statement.value, (libcst.SimpleString, libcst.ConcatenatedString)) and isinstance(statement.value.evaluated_value, str))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 36.7
+}

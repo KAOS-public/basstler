@@ -1,0 +1,684 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 25429,
+  "duration_api_ms": 25384,
+  "total_cost_usd": 0.0688131,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5384,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4699,
+   "output_tokens_details": {
+    "thinking_tokens": 1074
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5384,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4699,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5384,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5384
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"NotesRepositoryUnresolvedError.error_message\",\"purpose\":\"Gives the message saying the configured notes remote does not point to any GitHub repository, so the plan site cannot be published.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message quotes the configured notes remote and says it names no GitHub repository.\",\"condition\":\"f\\\"'{self.notes_remote}'\\\" in result and 'names no GitHub repository' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NotesRepositoryUnresolvedError.suggest_correction\",\"purpose\":\"Tells the user how to fix a notes remote that names no GitHub repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to point the notes remote at a GitHub repository using /setup-personal-notes.\",\"condition\":\"'notes remote' in result and '/setup-personal-notes' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SiteRepositoryUnreachableError.exit_code\",\"purpose\":\"Gives the exit status a command ends with when GitHub will not show the plan site repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the one for a failed GitHub request.\",\"condition\":\"result == StackExitCode.GITHUB_REQUEST_FAILED\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SiteRepositoryUnreachableError.error_message\",\"purpose\":\"Gives the message saying the plan site repository cannot be read, so its existence is unknown, including GitHub's reason.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the site repository by its full name.\",\"condition\":\"self.site_repository.full_name in result\"},{\"text\":\"The message ends with the refused GitHub call's own error message.\",\"condition\":\"result.endswith(self.refusal.error_message())\"},{\"text\":\"The message says that whether the repository exists is not known.\",\"condition\":\"'whether it exists is not known' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SiteRepositoryUnreachableError.suggest_correction\",\"purpose\":\"Tells the user how to make an unreadable plan site repository readable again without creating it a second time.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice warns not to create the repository again because it may already exist.\",\"condition\":\"result.startswith('Do not create it again')\"},{\"text\":\"The advice ends with the description of the fix chosen for why the repository could not be read.\",\"condition\":\"result.endswith(self.fix.describe())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PushRefusal.read_from\",\"purpose\":\"Works out from git's error output why GitHub refused a push: missing credential or missing workflow scope.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the first known refusal whose text appears in the error output.\",\"condition\":\"result is None or result == next(r for r in cls if r.value in error_output)\"},{\"text\":\"The result is None exactly when no known refusal text appears in the error output.\",\"condition\":\"(result is None) == all(r.value not in error_output for r in cls)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PushRefusal.fix\",\"purpose\":\"Gives the GitHub command that lifts a particular push refusal.\",\"needs\":[],\"outcomes\":[{\"text\":\"A missing credential is fixed by logging in.\",\"condition\":\"self is not PushRefusal.NO_CREDENTIAL or result == GitHubCommand.LOG_IN\"},{\"text\":\"A token lacking the workflow scope is fixed by refreshing that scope.\",\"condition\":\"self is not PushRefusal.MISSING_WORKFLOW_SCOPE or result == GitHubCommand.REFRESH_WORKFLOW_SCOPE\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PublicationPushRefusedError.from_push\",\"purpose\":\"Builds the error reporting a refused plan site publication push from the git command's result.\",\"needs\":[],\"outcomes\":[{\"text\":\"The error carries the push's exit status, error output and arguments.\",\"condition\":\"result.status == push.exit_status and result.detail == push.error_output and result.arguments == push.arguments\"},{\"text\":\"The error records the given notes remote and the repository it points at.\",\"condition\":\"result.notes_remote == notes_remote and result.notes_repository == notes_repository\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PublicationPushRefusedError.refusal\",\"purpose\":\"Says why a publication push was refused, when git's error output says so.\",\"needs\":[],\"outcomes\":[{\"text\":\"A reported refusal is one whose text appears in the failure detail.\",\"condition\":\"result is None or result.value in self.detail\"},{\"text\":\"The result is None exactly when the failure detail contains no known refusal text.\",\"condition\":\"(result is None) == all(r.value not in self.detail for r in PushRefusal)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PublicationPushRefusedError.suggest_correction\",\"purpose\":\"Tells the user how to get a refused plan site push through, by running a GitHub command or switching the notes remote to SSH.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice names the fix command for the known refusal, or every fix command when git names no reason.\",\"condition\":\"all(f'`{r.fix}`' in result for r in ([self.refusal] if self.refusal else PushRefusal))\"},{\"text\":\"When the reason is known, the commands for other refusals are not suggested.\",\"condition\":\"not self.refusal or all(f'`{r.fix}`' not in result for r in PushRefusal if r != self.refusal)\"},{\"text\":\"The advice offers pointing the current notes remote at the notes repository's SSH address.\",\"condition\":\"f\\\"'{self.notes_remote}'\\\" in result and self.notes_repository.clone_url_under(GitHubAddress.SSH) in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RegistryUnreadableError.error_message\",\"purpose\":\"Gives the message saying the registry's notes branch could not be fetched.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the notes branch and the registry repository it could not be fetched from.\",\"condition\":\"f'cannot fetch {self.notes_branch} from the registry {self.registry}' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RegistryUnreadableError.suggest_correction\",\"purpose\":\"Tells the user what to check when the build cannot fetch the registry's hub file branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice asks to check that the registry and its notes branch exist.\",\"condition\":\"f'Check that {self.registry} exists' in result and f'has a {self.notes_branch} branch' in result\"},{\"text\":\"The advice ends with the given way for the build to read a private registry.\",\"condition\":\"result.endswith(f'{self.private_repository_correction}.')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlansCheckoutFailedError.error_message\",\"purpose\":\"Gives the message saying a repository's plans could not be checked out from its fetched notes branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the repository whose plans could not be checked out.\",\"condition\":\"f'cannot check out the plans of {self.repository}' in result\"},{\"text\":\"The message ends with what git printed.\",\"condition\":\"result.endswith(self.error_output)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlansCheckoutFailedError.suggest_correction\",\"purpose\":\"Tells the user what to do when checking out the plans failed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to rebuild the site and, if it fails again, fetch the notes branch by hand.\",\"condition\":\"'build the site again' in result and 'fetch the notes branch by hand' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanSiteUnrecordedError.error_message\",\"purpose\":\"Gives the message saying the notes branch records no plan site.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the notes branch that was read and says it records no plan site.\",\"condition\":\"result == f'{self.notes_branch} records no plan site'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanSiteUnrecordedError.suggest_correction\",\"purpose\":\"Tells the user how to set up a plan site when none is recorded.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to set the plan site up with /setup-personal-notes.\",\"condition\":\"'plan site' in result and '/setup-personal-notes' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanSiteTokenNotEnteredError.error_message\",\"purpose\":\"Gives the message saying no token was obtained for a secret, either because nothing was typed or because there was no terminal to ask on.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the secret the token was to be stored as.\",\"condition\":\"self.secret in result\"},{\"text\":\"The message reports a missing terminal exactly when no terminal was attached.\",\"condition\":\"('no terminal is attached' in result) == (not self.terminal)\"},{\"text\":\"With a terminal attached, the message says no token was entered for the secret.\",\"condition\":\"not self.terminal or result == f'no token was entered for {self.secret}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanSiteTokenNotEnteredError.suggest_correction\",\"purpose\":\"Tells the user how to enter the plan site token safely.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to paste the token at the hidden prompt in the user's own terminal, never into a chat, command line or file.\",\"condition\":\"'your own terminal' in result and 'hidden prompt' in result and 'never paste it into a chat' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UserServiceInstallError.error_message\",\"purpose\":\"Gives the message saying the plan site's systemd user service was not installed, and why.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says the service was not installed and ends with the reason.\",\"condition\":\"'user service was not installed' in result and result.endswith(self.reason)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UserServiceInstallError.suggest_correction\",\"purpose\":\"Tells the user how to serve the plan site locally when the user service cannot be installed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says the service needs systemd and that without it `basstler plan-site serve` can be run by hand.\",\"condition\":\"'needs systemd' in result and '`basstler plan-site serve`' in result\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "NotesRepositoryUnresolvedError.error_message",
+     "purpose": "Gives the message saying the configured notes remote does not point to any GitHub repository, so the plan site cannot be published.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message quotes the configured notes remote and says it names no GitHub repository.",
+       "condition": "f\"'{self.notes_remote}'\" in result and 'names no GitHub repository' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NotesRepositoryUnresolvedError.suggest_correction",
+     "purpose": "Tells the user how to fix a notes remote that names no GitHub repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to point the notes remote at a GitHub repository using /setup-personal-notes.",
+       "condition": "'notes remote' in result and '/setup-personal-notes' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SiteRepositoryUnreachableError.exit_code",
+     "purpose": "Gives the exit status a command ends with when GitHub will not show the plan site repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the one for a failed GitHub request.",
+       "condition": "result == StackExitCode.GITHUB_REQUEST_FAILED"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SiteRepositoryUnreachableError.error_message",
+     "purpose": "Gives the message saying the plan site repository cannot be read, so its existence is unknown, including GitHub's reason.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the site repository by its full name.",
+       "condition": "self.site_repository.full_name in result"
+      },
+      {
+       "text": "The message ends with the refused GitHub call's own error message.",
+       "condition": "result.endswith(self.refusal.error_message())"
+      },
+      {
+       "text": "The message says that whether the repository exists is not known.",
+       "condition": "'whether it exists is not known' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SiteRepositoryUnreachableError.suggest_correction",
+     "purpose": "Tells the user how to make an unreadable plan site repository readable again without creating it a second time.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice warns not to create the repository again because it may already exist.",
+       "condition": "result.startswith('Do not create it again')"
+      },
+      {
+       "text": "The advice ends with the description of the fix chosen for why the repository could not be read.",
+       "condition": "result.endswith(self.fix.describe())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PushRefusal.read_from",
+     "purpose": "Works out from git's error output why GitHub refused a push: missing credential or missing workflow scope.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the first known refusal whose text appears in the error output.",
+       "condition": "result is None or result == next(r for r in cls if r.value in error_output)"
+      },
+      {
+       "text": "The result is None exactly when no known refusal text appears in the error output.",
+       "condition": "(result is None) == all(r.value not in error_output for r in cls)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PushRefusal.fix",
+     "purpose": "Gives the GitHub command that lifts a particular push refusal.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A missing credential is fixed by logging in.",
+       "condition": "self is not PushRefusal.NO_CREDENTIAL or result == GitHubCommand.LOG_IN"
+      },
+      {
+       "text": "A token lacking the workflow scope is fixed by refreshing that scope.",
+       "condition": "self is not PushRefusal.MISSING_WORKFLOW_SCOPE or result == GitHubCommand.REFRESH_WORKFLOW_SCOPE"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PublicationPushRefusedError.from_push",
+     "purpose": "Builds the error reporting a refused plan site publication push from the git command's result.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The error carries the push's exit status, error output and arguments.",
+       "condition": "result.status == push.exit_status and result.detail == push.error_output and result.arguments == push.arguments"
+      },
+      {
+       "text": "The error records the given notes remote and the repository it points at.",
+       "condition": "result.notes_remote == notes_remote and result.notes_repository == notes_repository"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PublicationPushRefusedError.refusal",
+     "purpose": "Says why a publication push was refused, when git's error output says so.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A reported refusal is one whose text appears in the failure detail.",
+       "condition": "result is None or result.value in self.detail"
+      },
+      {
+       "text": "The result is None exactly when the failure detail contains no known refusal text.",
+       "condition": "(result is None) == all(r.value not in self.detail for r in PushRefusal)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PublicationPushRefusedError.suggest_correction",
+     "purpose": "Tells the user how to get a refused plan site push through, by running a GitHub command or switching the notes remote to SSH.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice names the fix command for the known refusal, or every fix command when git names no reason.",
+       "condition": "all(f'`{r.fix}`' in result for r in ([self.refusal] if self.refusal else PushRefusal))"
+      },
+      {
+       "text": "When the reason is known, the commands for other refusals are not suggested.",
+       "condition": "not self.refusal or all(f'`{r.fix}`' not in result for r in PushRefusal if r != self.refusal)"
+      },
+      {
+       "text": "The advice offers pointing the current notes remote at the notes repository's SSH address.",
+       "condition": "f\"'{self.notes_remote}'\" in result and self.notes_repository.clone_url_under(GitHubAddress.SSH) in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RegistryUnreadableError.error_message",
+     "purpose": "Gives the message saying the registry's notes branch could not be fetched.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the notes branch and the registry repository it could not be fetched from.",
+       "condition": "f'cannot fetch {self.notes_branch} from the registry {self.registry}' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RegistryUnreadableError.suggest_correction",
+     "purpose": "Tells the user what to check when the build cannot fetch the registry's hub file branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice asks to check that the registry and its notes branch exist.",
+       "condition": "f'Check that {self.registry} exists' in result and f'has a {self.notes_branch} branch' in result"
+      },
+      {
+       "text": "The advice ends with the given way for the build to read a private registry.",
+       "condition": "result.endswith(f'{self.private_repository_correction}.')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlansCheckoutFailedError.error_message",
+     "purpose": "Gives the message saying a repository's plans could not be checked out from its fetched notes branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the repository whose plans could not be checked out.",
+       "condition": "f'cannot check out the plans of {self.repository}' in result"
+      },
+      {
+       "text": "The message ends with what git printed.",
+       "condition": "result.endswith(self.error_output)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlansCheckoutFailedError.suggest_correction",
+     "purpose": "Tells the user what to do when checking out the plans failed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to rebuild the site and, if it fails again, fetch the notes branch by hand.",
+       "condition": "'build the site again' in result and 'fetch the notes branch by hand' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanSiteUnrecordedError.error_message",
+     "purpose": "Gives the message saying the notes branch records no plan site.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the notes branch that was read and says it records no plan site.",
+       "condition": "result == f'{self.notes_branch} records no plan site'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanSiteUnrecordedError.suggest_correction",
+     "purpose": "Tells the user how to set up a plan site when none is recorded.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to set the plan site up with /setup-personal-notes.",
+       "condition": "'plan site' in result and '/setup-personal-notes' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanSiteTokenNotEnteredError.error_message",
+     "purpose": "Gives the message saying no token was obtained for a secret, either because nothing was typed or because there was no terminal to ask on.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the secret the token was to be stored as.",
+       "condition": "self.secret in result"
+      },
+      {
+       "text": "The message reports a missing terminal exactly when no terminal was attached.",
+       "condition": "('no terminal is attached' in result) == (not self.terminal)"
+      },
+      {
+       "text": "With a terminal attached, the message says no token was entered for the secret.",
+       "condition": "not self.terminal or result == f'no token was entered for {self.secret}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanSiteTokenNotEnteredError.suggest_correction",
+     "purpose": "Tells the user how to enter the plan site token safely.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to paste the token at the hidden prompt in the user's own terminal, never into a chat, command line or file.",
+       "condition": "'your own terminal' in result and 'hidden prompt' in result and 'never paste it into a chat' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UserServiceInstallError.error_message",
+     "purpose": "Gives the message saying the plan site's systemd user service was not installed, and why.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says the service was not installed and ends with the reason.",
+       "condition": "'user service was not installed' in result and result.endswith(self.reason)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UserServiceInstallError.suggest_correction",
+     "purpose": "Tells the user how to serve the plan site locally when the user service cannot be installed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says the service needs systemd and that without it `basstler plan-site serve` can be run by hand.",
+       "condition": "'needs systemd' in result and '`basstler plan-site serve`' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "NotesRepositoryUnresolvedError.error_message",
+      "purpose": "Gives the message saying the configured notes remote does not point to any GitHub repository, so the plan site cannot be published.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message quotes the configured notes remote and says it names no GitHub repository.",
+        "condition": "f\"'{self.notes_remote}'\" in result and 'names no GitHub repository' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NotesRepositoryUnresolvedError.suggest_correction",
+      "purpose": "Tells the user how to fix a notes remote that names no GitHub repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to point the notes remote at a GitHub repository using /setup-personal-notes.",
+        "condition": "'notes remote' in result and '/setup-personal-notes' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SiteRepositoryUnreachableError.exit_code",
+      "purpose": "Gives the exit status a command ends with when GitHub will not show the plan site repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the one for a failed GitHub request.",
+        "condition": "result == StackExitCode.GITHUB_REQUEST_FAILED"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SiteRepositoryUnreachableError.error_message",
+      "purpose": "Gives the message saying the plan site repository cannot be read, so its existence is unknown, including GitHub's reason.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the site repository by its full name.",
+        "condition": "self.site_repository.full_name in result"
+       },
+       {
+        "text": "The message ends with the refused GitHub call's own error message.",
+        "condition": "result.endswith(self.refusal.error_message())"
+       },
+       {
+        "text": "The message says that whether the repository exists is not known.",
+        "condition": "'whether it exists is not known' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SiteRepositoryUnreachableError.suggest_correction",
+      "purpose": "Tells the user how to make an unreadable plan site repository readable again without creating it a second time.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice warns not to create the repository again because it may already exist.",
+        "condition": "result.startswith('Do not create it again')"
+       },
+       {
+        "text": "The advice ends with the description of the fix chosen for why the repository could not be read.",
+        "condition": "result.endswith(self.fix.describe())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PushRefusal.read_from",
+      "purpose": "Works out from git's error output why GitHub refused a push: missing credential or missing workflow scope.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the first known refusal whose text appears in the error output.",
+        "condition": "result is None or result == next(r for r in cls if r.value in error_output)"
+       },
+       {
+        "text": "The result is None exactly when no known refusal text appears in the error output.",
+        "condition": "(result is None) == all(r.value not in error_output for r in cls)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PushRefusal.fix",
+      "purpose": "Gives the GitHub command that lifts a particular push refusal.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A missing credential is fixed by logging in.",
+        "condition": "self is not PushRefusal.NO_CREDENTIAL or result == GitHubCommand.LOG_IN"
+       },
+       {
+        "text": "A token lacking the workflow scope is fixed by refreshing that scope.",
+        "condition": "self is not PushRefusal.MISSING_WORKFLOW_SCOPE or result == GitHubCommand.REFRESH_WORKFLOW_SCOPE"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PublicationPushRefusedError.from_push",
+      "purpose": "Builds the error reporting a refused plan site publication push from the git command's result.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The error carries the push's exit status, error output and arguments.",
+        "condition": "result.status == push.exit_status and result.detail == push.error_output and result.arguments == push.arguments"
+       },
+       {
+        "text": "The error records the given notes remote and the repository it points at.",
+        "condition": "result.notes_remote == notes_remote and result.notes_repository == notes_repository"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PublicationPushRefusedError.refusal",
+      "purpose": "Says why a publication push was refused, when git's error output says so.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A reported refusal is one whose text appears in the failure detail.",
+        "condition": "result is None or result.value in self.detail"
+       },
+       {
+        "text": "The result is None exactly when the failure detail contains no known refusal text.",
+        "condition": "(result is None) == all(r.value not in self.detail for r in PushRefusal)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PublicationPushRefusedError.suggest_correction",
+      "purpose": "Tells the user how to get a refused plan site push through, by running a GitHub command or switching the notes remote to SSH.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice names the fix command for the known refusal, or every fix command when git names no reason.",
+        "condition": "all(f'`{r.fix}`' in result for r in ([self.refusal] if self.refusal else PushRefusal))"
+       },
+       {
+        "text": "When the reason is known, the commands for other refusals are not suggested.",
+        "condition": "not self.refusal or all(f'`{r.fix}`' not in result for r in PushRefusal if r != self.refusal)"
+       },
+       {
+        "text": "The advice offers pointing the current notes remote at the notes repository's SSH address.",
+        "condition": "f\"'{self.notes_remote}'\" in result and self.notes_repository.clone_url_under(GitHubAddress.SSH) in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RegistryUnreadableError.error_message",
+      "purpose": "Gives the message saying the registry's notes branch could not be fetched.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the notes branch and the registry repository it could not be fetched from.",
+        "condition": "f'cannot fetch {self.notes_branch} from the registry {self.registry}' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RegistryUnreadableError.suggest_correction",
+      "purpose": "Tells the user what to check when the build cannot fetch the registry's hub file branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice asks to check that the registry and its notes branch exist.",
+        "condition": "f'Check that {self.registry} exists' in result and f'has a {self.notes_branch} branch' in result"
+       },
+       {
+        "text": "The advice ends with the given way for the build to read a private registry.",
+        "condition": "result.endswith(f'{self.private_repository_correction}.')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlansCheckoutFailedError.error_message",
+      "purpose": "Gives the message saying a repository's plans could not be checked out from its fetched notes branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the repository whose plans could not be checked out.",
+        "condition": "f'cannot check out the plans of {self.repository}' in result"
+       },
+       {
+        "text": "The message ends with what git printed.",
+        "condition": "result.endswith(self.error_output)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlansCheckoutFailedError.suggest_correction",
+      "purpose": "Tells the user what to do when checking out the plans failed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to rebuild the site and, if it fails again, fetch the notes branch by hand.",
+        "condition": "'build the site again' in result and 'fetch the notes branch by hand' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanSiteUnrecordedError.error_message",
+      "purpose": "Gives the message saying the notes branch records no plan site.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the notes branch that was read and says it records no plan site.",
+        "condition": "result == f'{self.notes_branch} records no plan site'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanSiteUnrecordedError.suggest_correction",
+      "purpose": "Tells the user how to set up a plan site when none is recorded.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to set the plan site up with /setup-personal-notes.",
+        "condition": "'plan site' in result and '/setup-personal-notes' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanSiteTokenNotEnteredError.error_message",
+      "purpose": "Gives the message saying no token was obtained for a secret, either because nothing was typed or because there was no terminal to ask on.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the secret the token was to be stored as.",
+        "condition": "self.secret in result"
+       },
+       {
+        "text": "The message reports a missing terminal exactly when no terminal was attached.",
+        "condition": "('no terminal is attached' in result) == (not self.terminal)"
+       },
+       {
+        "text": "With a terminal attached, the message says no token was entered for the secret.",
+        "condition": "not self.terminal or result == f'no token was entered for {self.secret}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanSiteTokenNotEnteredError.suggest_correction",
+      "purpose": "Tells the user how to enter the plan site token safely.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to paste the token at the hidden prompt in the user's own terminal, never into a chat, command line or file.",
+        "condition": "'your own terminal' in result and 'hidden prompt' in result and 'never paste it into a chat' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UserServiceInstallError.error_message",
+      "purpose": "Gives the message saying the plan site's systemd user service was not installed, and why.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says the service was not installed and ends with the reason.",
+        "condition": "'user service was not installed' in result and result.endswith(self.reason)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UserServiceInstallError.suggest_correction",
+      "purpose": "Tells the user how to serve the plan site locally when the user service cannot be installed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says the service needs systemd and that without it `basstler plan-site serve` can be run by hand.",
+        "condition": "'needs systemd' in result and '`basstler plan-site serve`' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 25.9
+}

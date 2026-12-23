@@ -1,0 +1,450 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 42892,
+  "duration_api_ms": 42857,
+  "total_cost_usd": 0.0991751,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7777,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6778,
+   "output_tokens_details": {
+    "thinking_tokens": 3909
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7777,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6778,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7777,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7777
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"bt_group\",\"purpose\":\"Builds a record of one rendered line of PDF text (position, font size and height, the text, end x coordinate and upside-down flag) from the text state of its first show operation.\",\"needs\":[],\"outcomes\":[{\"text\":\"The record's start position and font size and height are copied from tj_op.\",\"condition\":\"(result['tx'], result['ty'], result['font_size'], result['font_height']) == (tj_op.tx, tj_op.ty, tj_op.font_size, tj_op.font_height)\"},{\"text\":\"The record's text is rendered_text and its end x coordinate is dispaced_tx.\",\"condition\":\"result['text'] == rendered_text and result['displaced_tx'] == dispaced_tx\"},{\"text\":\"flip_sort is -1 when tj_op is vertically flipped and 1 otherwise.\",\"condition\":\"result['flip_sort'] == (-1 if tj_op.flip_vertical else 1)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"recurs_to_target_op\",\"purpose\":\"Parses PDF content stream operators inside a BT/ET text block or q/Q graphics block, including nested blocks, and returns the positioned lines of text plus the state of every text show operation.\",\"needs\":[{\"text\":\"end_target is the operator that closes the block already opened, either Q or ET.\",\"condition\":\"end_target in (b'Q', b'ET')\"},{\"text\":\"ops is positioned just after the opening q or BT operator of that block.\",\"condition\":\"\"},{\"text\":\"Every font name selected by a Tf operator in the block is a key of fonts.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is a pair of line records and text show states, and there are no line records unless there is at least one show state whose font is interpretable and which is not stripped for being rotated.\",\"condition\":\"not result[0] or any(t.font.interpretable and not (strip and t.rotated) for strip, tjs in [(strip_rotated, result[1])] for t in tjs)\"},{\"text\":\"Each line record holds non-empty text, joined from show operations on the same line with spaces inserted to reflect horizontal gaps.\",\"condition\":\"all(g['text'] for g in result[0])\"},{\"text\":\"The operators of the block are consumed from ops up to and including end_target (or all of them, with a warning, if it is missing), and text_state_mgr is updated as they are applied.\",\"condition\":\"\"}],\"raises\":[\"KeyError: when a Tf operator names a font that is not in fonts\"],\"effects\":[\"changes an argument\",\"writes output\"]},{\"function\":\"y_coordinate_groups\",\"purpose\":\"Groups positioned PDF text pieces into visual lines by their vertical position, merging nearly level pieces that do not start at the same x position, with each line ordered left to right.\",\"needs\":[{\"text\":\"bt_groups is not empty.\",\"condition\":\"len(bt_groups) > 0\"},{\"text\":\"Pieces with the same integer signed y coordinate are adjacent in bt_groups, otherwise earlier ones are lost.\",\"condition\":\"len([k for k, _ in groupby(bt_groups, key=lambda g: int(g['ty'] * g['flip_sort']))]) == len(set(map(lambda g: int(g['ty'] * g['flip_sort']), bt_groups)))\"},{\"text\":\"debug_path, if given, is an existing directory.\",\"condition\":\"debug_path is None or debug_path.is_dir()\"}],\"outcomes\":[{\"text\":\"Every input piece appears exactly once across the lines of the result.\",\"condition\":\"sorted(map(id, bt_groups)) == sorted(id(g) for line in result.values() for g in line)\"},{\"text\":\"The pieces within each line are sorted by increasing x coordinate.\",\"condition\":\"all([g['tx'] for g in line] == sorted(g['tx'] for g in line) for line in result.values())\"},{\"text\":\"Each line is keyed by the integer signed y coordinate (ty times flip_sort) of one of its pieces.\",\"condition\":\"all(any(int(g['ty'] * g['flip_sort']) == y for g in line) for y, line in result.items())\"}],\"raises\":[\"StopIteration: when bt_groups is empty\"],\"effects\":[\"writes files\"]},{\"function\":\"text_show_operations\",\"purpose\":\"Extracts all text from a PDF page's content stream operators as positioned line records, shifted to the left margin and sorted into reading order.\",\"needs\":[{\"text\":\"Every font name selected by a Tf operator is a key of fonts.\",\"condition\":\"\"},{\"text\":\"debug_path, if given, is an existing directory.\",\"condition\":\"debug_path is None or debug_path.is_dir()\"}],\"outcomes\":[{\"text\":\"x coordinates are shifted so the leftmost line record starts at x = 0.\",\"condition\":\"not result or min(g['tx'] for g in result) == 0\"},{\"text\":\"Records are ordered by decreasing signed y coordinate (ty times flip_sort), and by increasing x where y is equal.\",\"condition\":\"[(g['ty'] * g['flip_sort'], -g['tx']) for g in result] == sorted([(g['ty'] * g['flip_sort'], -g['tx']) for g in result], reverse=True)\"},{\"text\":\"Only text inside BT/ET or q/Q blocks is collected, omitting uninterpretable fonts and, when strip_rotated is true, rotated text, with a warning logged for either.\",\"condition\":\"\"}],\"raises\":[\"KeyError: when a Tf operator names a font that is not in fonts\"],\"effects\":[\"changes an argument\",\"writes output\",\"writes files\"]},{\"function\":\"fixed_char_width\",\"purpose\":\"Estimates the average width of one character on a page, for laying its text out on a fixed-width (monospace) grid.\",\"needs\":[{\"text\":\"There is at least one text piece and every piece has non-empty text.\",\"condition\":\"len(bt_groups) > 0 and all(g['text'] for g in bt_groups)\"},{\"text\":\"scale_weight is not zero.\",\"condition\":\"scale_weight != 0\"}],\"outcomes\":[{\"text\":\"The width is the total horizontal extent of all pieces divided by scale_weight times their total number of characters.\",\"condition\":\"abs(result * scale_weight * sum(len(g['text']) for g in bt_groups) - sum(g['displaced_tx'] - g['tx'] for g in bt_groups)) <= 1e-6 * max(1.0, sum(abs(g['displaced_tx'] - g['tx']) for g in bt_groups))\"}],\"raises\":[\"ZeroDivisionError: when bt_groups is empty, a piece has empty text, or scale_weight is zero\"],\"effects\":[]},{\"function\":\"fixed_width_page\",\"purpose\":\"Renders text grouped by line into a plain-text page string that uses spaces, and optionally blank lines, to mimic the original PDF layout.\",\"needs\":[{\"text\":\"The character width is positive.\",\"condition\":\"char_width > 0\"},{\"text\":\"When vertical spacing is requested, the font height multiplier is not zero.\",\"condition\":\"not space_vertically or font_height_weight != 0\"},{\"text\":\"Every line in ty_groups has at least one text piece.\",\"condition\":\"all(ty_groups.values())\"}],\"outcomes\":[{\"text\":\"The text of every piece appears in the page, apart from trailing whitespace, with control characters 14 to 31 replaced by spaces.\",\"condition\":\"all(g['text'].translate(dict.fromkeys(range(14, 32), ' ')).rstrip() in page for page, groups in [(result, ty_groups)] for line in groups.values() for g in line) and not any(14 <= ord(c) < 32 for c in result)\"},{\"text\":\"Without vertical spacing, no blank lines are inferred, so there is at most one output line per entry of ty_groups, not counting newlines inside the text itself.\",\"condition\":\"space_vertically or result.count('\\\\n') <= max(len(ty_groups) - 1, 0) + sum(g['text'].count('\\\\n') for line in ty_groups.values() for g in line)\"},{\"text\":\"Pieces are padded with spaces toward column tx // char_width according to their x position, and with vertical spacing, blank lines are added in proportion to the y distance divided by font height times font_height_weight.\",\"condition\":\"\"}],\"raises\":[\"ZeroDivisionError: when char_width is zero, or font_height_weight is zero while blank lines are being computed\",\"IndexError: when space_vertically is true and a line after the first output line has no pieces\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "bt_group",
+     "purpose": "Builds a record of one rendered line of PDF text (position, font size and height, the text, end x coordinate and upside-down flag) from the text state of its first show operation.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The record's start position and font size and height are copied from tj_op.",
+       "condition": "(result['tx'], result['ty'], result['font_size'], result['font_height']) == (tj_op.tx, tj_op.ty, tj_op.font_size, tj_op.font_height)"
+      },
+      {
+       "text": "The record's text is rendered_text and its end x coordinate is dispaced_tx.",
+       "condition": "result['text'] == rendered_text and result['displaced_tx'] == dispaced_tx"
+      },
+      {
+       "text": "flip_sort is -1 when tj_op is vertically flipped and 1 otherwise.",
+       "condition": "result['flip_sort'] == (-1 if tj_op.flip_vertical else 1)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "recurs_to_target_op",
+     "purpose": "Parses PDF content stream operators inside a BT/ET text block or q/Q graphics block, including nested blocks, and returns the positioned lines of text plus the state of every text show operation.",
+     "needs": [
+      {
+       "text": "end_target is the operator that closes the block already opened, either Q or ET.",
+       "condition": "end_target in (b'Q', b'ET')"
+      },
+      {
+       "text": "ops is positioned just after the opening q or BT operator of that block.",
+       "condition": ""
+      },
+      {
+       "text": "Every font name selected by a Tf operator in the block is a key of fonts.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a pair of line records and text show states, and there are no line records unless there is at least one show state whose font is interpretable and which is not stripped for being rotated.",
+       "condition": "not result[0] or any(t.font.interpretable and not (strip and t.rotated) for strip, tjs in [(strip_rotated, result[1])] for t in tjs)"
+      },
+      {
+       "text": "Each line record holds non-empty text, joined from show operations on the same line with spaces inserted to reflect horizontal gaps.",
+       "condition": "all(g['text'] for g in result[0])"
+      },
+      {
+       "text": "The operators of the block are consumed from ops up to and including end_target (or all of them, with a warning, if it is missing), and text_state_mgr is updated as they are applied.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "KeyError: when a Tf operator names a font that is not in fonts"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "y_coordinate_groups",
+     "purpose": "Groups positioned PDF text pieces into visual lines by their vertical position, merging nearly level pieces that do not start at the same x position, with each line ordered left to right.",
+     "needs": [
+      {
+       "text": "bt_groups is not empty.",
+       "condition": "len(bt_groups) > 0"
+      },
+      {
+       "text": "Pieces with the same integer signed y coordinate are adjacent in bt_groups, otherwise earlier ones are lost.",
+       "condition": "len([k for k, _ in groupby(bt_groups, key=lambda g: int(g['ty'] * g['flip_sort']))]) == len(set(map(lambda g: int(g['ty'] * g['flip_sort']), bt_groups)))"
+      },
+      {
+       "text": "debug_path, if given, is an existing directory.",
+       "condition": "debug_path is None or debug_path.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every input piece appears exactly once across the lines of the result.",
+       "condition": "sorted(map(id, bt_groups)) == sorted(id(g) for line in result.values() for g in line)"
+      },
+      {
+       "text": "The pieces within each line are sorted by increasing x coordinate.",
+       "condition": "all([g['tx'] for g in line] == sorted(g['tx'] for g in line) for line in result.values())"
+      },
+      {
+       "text": "Each line is keyed by the integer signed y coordinate (ty times flip_sort) of one of its pieces.",
+       "condition": "all(any(int(g['ty'] * g['flip_sort']) == y for g in line) for y, line in result.items())"
+      }
+     ],
+     "raises": [
+      "StopIteration: when bt_groups is empty"
+     ],
+     "effects": [
+      "writes files"
+     ]
+    },
+    {
+     "function": "text_show_operations",
+     "purpose": "Extracts all text from a PDF page's content stream operators as positioned line records, shifted to the left margin and sorted into reading order.",
+     "needs": [
+      {
+       "text": "Every font name selected by a Tf operator is a key of fonts.",
+       "condition": ""
+      },
+      {
+       "text": "debug_path, if given, is an existing directory.",
+       "condition": "debug_path is None or debug_path.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "x coordinates are shifted so the leftmost line record starts at x = 0.",
+       "condition": "not result or min(g['tx'] for g in result) == 0"
+      },
+      {
+       "text": "Records are ordered by decreasing signed y coordinate (ty times flip_sort), and by increasing x where y is equal.",
+       "condition": "[(g['ty'] * g['flip_sort'], -g['tx']) for g in result] == sorted([(g['ty'] * g['flip_sort'], -g['tx']) for g in result], reverse=True)"
+      },
+      {
+       "text": "Only text inside BT/ET or q/Q blocks is collected, omitting uninterpretable fonts and, when strip_rotated is true, rotated text, with a warning logged for either.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "KeyError: when a Tf operator names a font that is not in fonts"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output",
+      "writes files"
+     ]
+    },
+    {
+     "function": "fixed_char_width",
+     "purpose": "Estimates the average width of one character on a page, for laying its text out on a fixed-width (monospace) grid.",
+     "needs": [
+      {
+       "text": "There is at least one text piece and every piece has non-empty text.",
+       "condition": "len(bt_groups) > 0 and all(g['text'] for g in bt_groups)"
+      },
+      {
+       "text": "scale_weight is not zero.",
+       "condition": "scale_weight != 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The width is the total horizontal extent of all pieces divided by scale_weight times their total number of characters.",
+       "condition": "abs(result * scale_weight * sum(len(g['text']) for g in bt_groups) - sum(g['displaced_tx'] - g['tx'] for g in bt_groups)) <= 1e-6 * max(1.0, sum(abs(g['displaced_tx'] - g['tx']) for g in bt_groups))"
+      }
+     ],
+     "raises": [
+      "ZeroDivisionError: when bt_groups is empty, a piece has empty text, or scale_weight is zero"
+     ],
+     "effects": []
+    },
+    {
+     "function": "fixed_width_page",
+     "purpose": "Renders text grouped by line into a plain-text page string that uses spaces, and optionally blank lines, to mimic the original PDF layout.",
+     "needs": [
+      {
+       "text": "The character width is positive.",
+       "condition": "char_width > 0"
+      },
+      {
+       "text": "When vertical spacing is requested, the font height multiplier is not zero.",
+       "condition": "not space_vertically or font_height_weight != 0"
+      },
+      {
+       "text": "Every line in ty_groups has at least one text piece.",
+       "condition": "all(ty_groups.values())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The text of every piece appears in the page, apart from trailing whitespace, with control characters 14 to 31 replaced by spaces.",
+       "condition": "all(g['text'].translate(dict.fromkeys(range(14, 32), ' ')).rstrip() in page for page, groups in [(result, ty_groups)] for line in groups.values() for g in line) and not any(14 <= ord(c) < 32 for c in result)"
+      },
+      {
+       "text": "Without vertical spacing, no blank lines are inferred, so there is at most one output line per entry of ty_groups, not counting newlines inside the text itself.",
+       "condition": "space_vertically or result.count('\\n') <= max(len(ty_groups) - 1, 0) + sum(g['text'].count('\\n') for line in ty_groups.values() for g in line)"
+      },
+      {
+       "text": "Pieces are padded with spaces toward column tx // char_width according to their x position, and with vertical spacing, blank lines are added in proportion to the y distance divided by font height times font_height_weight.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ZeroDivisionError: when char_width is zero, or font_height_weight is zero while blank lines are being computed",
+      "IndexError: when space_vertically is true and a line after the first output line has no pieces"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "bt_group",
+      "purpose": "Builds a record of one rendered line of PDF text (position, font size and height, the text, end x coordinate and upside-down flag) from the text state of its first show operation.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The record's start position and font size and height are copied from tj_op.",
+        "condition": "(result['tx'], result['ty'], result['font_size'], result['font_height']) == (tj_op.tx, tj_op.ty, tj_op.font_size, tj_op.font_height)"
+       },
+       {
+        "text": "The record's text is rendered_text and its end x coordinate is dispaced_tx.",
+        "condition": "result['text'] == rendered_text and result['displaced_tx'] == dispaced_tx"
+       },
+       {
+        "text": "flip_sort is -1 when tj_op is vertically flipped and 1 otherwise.",
+        "condition": "result['flip_sort'] == (-1 if tj_op.flip_vertical else 1)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "recurs_to_target_op",
+      "purpose": "Parses PDF content stream operators inside a BT/ET text block or q/Q graphics block, including nested blocks, and returns the positioned lines of text plus the state of every text show operation.",
+      "needs": [
+       {
+        "text": "end_target is the operator that closes the block already opened, either Q or ET.",
+        "condition": "end_target in (b'Q', b'ET')"
+       },
+       {
+        "text": "ops is positioned just after the opening q or BT operator of that block.",
+        "condition": ""
+       },
+       {
+        "text": "Every font name selected by a Tf operator in the block is a key of fonts.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a pair of line records and text show states, and there are no line records unless there is at least one show state whose font is interpretable and which is not stripped for being rotated.",
+        "condition": "not result[0] or any(t.font.interpretable and not (strip and t.rotated) for strip, tjs in [(strip_rotated, result[1])] for t in tjs)"
+       },
+       {
+        "text": "Each line record holds non-empty text, joined from show operations on the same line with spaces inserted to reflect horizontal gaps.",
+        "condition": "all(g['text'] for g in result[0])"
+       },
+       {
+        "text": "The operators of the block are consumed from ops up to and including end_target (or all of them, with a warning, if it is missing), and text_state_mgr is updated as they are applied.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "KeyError: when a Tf operator names a font that is not in fonts"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "y_coordinate_groups",
+      "purpose": "Groups positioned PDF text pieces into visual lines by their vertical position, merging nearly level pieces that do not start at the same x position, with each line ordered left to right.",
+      "needs": [
+       {
+        "text": "bt_groups is not empty.",
+        "condition": "len(bt_groups) > 0"
+       },
+       {
+        "text": "Pieces with the same integer signed y coordinate are adjacent in bt_groups, otherwise earlier ones are lost.",
+        "condition": "len([k for k, _ in groupby(bt_groups, key=lambda g: int(g['ty'] * g['flip_sort']))]) == len(set(map(lambda g: int(g['ty'] * g['flip_sort']), bt_groups)))"
+       },
+       {
+        "text": "debug_path, if given, is an existing directory.",
+        "condition": "debug_path is None or debug_path.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every input piece appears exactly once across the lines of the result.",
+        "condition": "sorted(map(id, bt_groups)) == sorted(id(g) for line in result.values() for g in line)"
+       },
+       {
+        "text": "The pieces within each line are sorted by increasing x coordinate.",
+        "condition": "all([g['tx'] for g in line] == sorted(g['tx'] for g in line) for line in result.values())"
+       },
+       {
+        "text": "Each line is keyed by the integer signed y coordinate (ty times flip_sort) of one of its pieces.",
+        "condition": "all(any(int(g['ty'] * g['flip_sort']) == y for g in line) for y, line in result.items())"
+       }
+      ],
+      "raises": [
+       "StopIteration: when bt_groups is empty"
+      ],
+      "effects": [
+       "writes files"
+      ]
+     },
+     {
+      "function": "text_show_operations",
+      "purpose": "Extracts all text from a PDF page's content stream operators as positioned line records, shifted to the left margin and sorted into reading order.",
+      "needs": [
+       {
+        "text": "Every font name selected by a Tf operator is a key of fonts.",
+        "condition": ""
+       },
+       {
+        "text": "debug_path, if given, is an existing directory.",
+        "condition": "debug_path is None or debug_path.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "x coordinates are shifted so the leftmost line record starts at x = 0.",
+        "condition": "not result or min(g['tx'] for g in result) == 0"
+       },
+       {
+        "text": "Records are ordered by decreasing signed y coordinate (ty times flip_sort), and by increasing x where y is equal.",
+        "condition": "[(g['ty'] * g['flip_sort'], -g['tx']) for g in result] == sorted([(g['ty'] * g['flip_sort'], -g['tx']) for g in result], reverse=True)"
+       },
+       {
+        "text": "Only text inside BT/ET or q/Q blocks is collected, omitting uninterpretable fonts and, when strip_rotated is true, rotated text, with a warning logged for either.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "KeyError: when a Tf operator names a font that is not in fonts"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output",
+       "writes files"
+      ]
+     },
+     {
+      "function": "fixed_char_width",
+      "purpose": "Estimates the average width of one character on a page, for laying its text out on a fixed-width (monospace) grid.",
+      "needs": [
+       {
+        "text": "There is at least one text piece and every piece has non-empty text.",
+        "condition": "len(bt_groups) > 0 and all(g['text'] for g in bt_groups)"
+       },
+       {
+        "text": "scale_weight is not zero.",
+        "condition": "scale_weight != 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The width is the total horizontal extent of all pieces divided by scale_weight times their total number of characters.",
+        "condition": "abs(result * scale_weight * sum(len(g['text']) for g in bt_groups) - sum(g['displaced_tx'] - g['tx'] for g in bt_groups)) <= 1e-6 * max(1.0, sum(abs(g['displaced_tx'] - g['tx']) for g in bt_groups))"
+       }
+      ],
+      "raises": [
+       "ZeroDivisionError: when bt_groups is empty, a piece has empty text, or scale_weight is zero"
+      ],
+      "effects": []
+     },
+     {
+      "function": "fixed_width_page",
+      "purpose": "Renders text grouped by line into a plain-text page string that uses spaces, and optionally blank lines, to mimic the original PDF layout.",
+      "needs": [
+       {
+        "text": "The character width is positive.",
+        "condition": "char_width > 0"
+       },
+       {
+        "text": "When vertical spacing is requested, the font height multiplier is not zero.",
+        "condition": "not space_vertically or font_height_weight != 0"
+       },
+       {
+        "text": "Every line in ty_groups has at least one text piece.",
+        "condition": "all(ty_groups.values())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The text of every piece appears in the page, apart from trailing whitespace, with control characters 14 to 31 replaced by spaces.",
+        "condition": "all(g['text'].translate(dict.fromkeys(range(14, 32), ' ')).rstrip() in page for page, groups in [(result, ty_groups)] for line in groups.values() for g in line) and not any(14 <= ord(c) < 32 for c in result)"
+       },
+       {
+        "text": "Without vertical spacing, no blank lines are inferred, so there is at most one output line per entry of ty_groups, not counting newlines inside the text itself.",
+        "condition": "space_vertically or result.count('\\n') <= max(len(ty_groups) - 1, 0) + sum(g['text'].count('\\n') for line in ty_groups.values() for g in line)"
+       },
+       {
+        "text": "Pieces are padded with spaces toward column tx // char_width according to their x position, and with vertical spacing, blank lines are added in proportion to the y distance divided by font height times font_height_weight.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ZeroDivisionError: when char_width is zero, or font_height_weight is zero while blank lines are being computed",
+       "IndexError: when space_vertically is true and a line after the first output line has no pieces"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 43.4
+}

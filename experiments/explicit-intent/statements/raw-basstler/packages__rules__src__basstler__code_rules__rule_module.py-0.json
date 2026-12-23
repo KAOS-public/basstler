@@ -1,0 +1,284 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 19118,
+  "duration_api_ms": 19032,
+  "total_cost_usd": 0.0408171,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2625,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3003,
+   "output_tokens_details": {
+    "thinking_tokens": 1477
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2625,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3003,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2625,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2625
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RuleModule.modules\",\"purpose\":\"Imports and lists a module and, if it is a package, all of its submodules and subpackages at any depth.\",\"needs\":[{\"text\":\"The wrapped module has an import spec, which tells whether it is a package.\",\"condition\":\"self.module.__spec__ is not None\"}],\"outcomes\":[{\"text\":\"The wrapped module itself comes first in the list.\",\"condition\":\"result[0] is self.module\"},{\"text\":\"A module that is not a package gives a list holding only itself.\",\"condition\":\"self.module.__spec__.submodule_search_locations is not None or result == [self.module]\"},{\"text\":\"For a package, the rest of the list is every module found by walking the package recursively, in the order the walk finds them.\",\"condition\":\"self.module.__spec__.submodule_search_locations is None or [module.__name__ for module in result[1:]] == [found.name for found in pkgutil.walk_packages(self.module.__path__, f\\\"{self.module.__name__}.\\\")]\"}],\"raises\":[\"ImportError: when a submodule of the package, or something it imports, cannot be imported\",\"Exception: any other error raised by a submodule's own code while it is being imported\",\"AttributeError: when the wrapped module's __spec__ is None\"],\"effects\":[\"reads files\"]},{\"function\":\"RuleModule.sections\",\"purpose\":\"Finds the top-level AGENTS.md sections that a module or package itself defines, sorted by title.\",\"needs\":[{\"text\":\"The wrapped module has an import spec, which tells whether it is a package.\",\"condition\":\"self.module.__spec__ is not None\"}],\"outcomes\":[{\"text\":\"Every entry is a Section subclass with no parent, defined in the wrapped module or one of its submodules rather than only imported there.\",\"condition\":\"all(isinstance(section, type) and issubclass(section, Section) and section.parent is None and section.__module__ in [module.__name__ for module in self.modules] for section in result)\"},{\"text\":\"No parentless Section subclass defined in any of those modules and bound at its top level is left out.\",\"condition\":\"all(value in result for module in self.modules for value in vars(module).values() if isinstance(value, type) and issubclass(value, Section) and value.__module__ == module.__name__ and value.parent is None)\"},{\"text\":\"The sections are in alphabetical order of their titles.\",\"condition\":\"[section.title for section in result] == sorted(section.title for section in result)\"}],\"raises\":[\"ImportError: when a submodule of the package, or something it imports, cannot be imported\",\"Exception: any other error raised by a submodule's own code while it is being imported\",\"AttributeError: when the wrapped module's __spec__ is None\"],\"effects\":[\"reads files\"]},{\"function\":\"RuleModule.checkers\",\"purpose\":\"Collects the code checkers of all rules declared in a module's or package's AGENTS.md sections, including nested subsections.\",\"needs\":[{\"text\":\"The wrapped module has an import spec, which tells whether it is a package.\",\"condition\":\"self.module.__spec__ is not None\"}],\"outcomes\":[{\"text\":\"The result holds the checker of each rule in every top-level section and its descendants, in section order, skipping rules that have no checker.\",\"condition\":\"result == tuple(rule.checker for top_level_section in self.sections for section in top_level_section.descendants for rule in section if rule.checker is not None)\"}],\"raises\":[\"ImportError: when a submodule of the package, or something it imports, cannot be imported\",\"Exception: any other error raised by a submodule's own code while it is being imported\",\"AttributeError: when the wrapped module's __spec__ is None\"],\"effects\":[\"reads files\"]},{\"function\":\"RuleModule.fixable_checkers\",\"purpose\":\"Gets only those code rule checkers of a module or package that can also fix what they report (auto-fixable rules).\",\"needs\":[{\"text\":\"The wrapped module has an import spec, which tells whether it is a package.\",\"condition\":\"self.module.__spec__ is not None\"}],\"outcomes\":[{\"text\":\"The result holds exactly the module's checkers that are FixableChecker instances, in the same order.\",\"condition\":\"result == tuple(checker for checker in self.checkers if isinstance(checker, FixableChecker))\"}],\"raises\":[\"ImportError: when a submodule of the package, or something it imports, cannot be imported\",\"Exception: any other error raised by a submodule's own code while it is being imported\",\"AttributeError: when the wrapped module's __spec__ is None\"],\"effects\":[\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RuleModule.modules",
+     "purpose": "Imports and lists a module and, if it is a package, all of its submodules and subpackages at any depth.",
+     "needs": [
+      {
+       "text": "The wrapped module has an import spec, which tells whether it is a package.",
+       "condition": "self.module.__spec__ is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The wrapped module itself comes first in the list.",
+       "condition": "result[0] is self.module"
+      },
+      {
+       "text": "A module that is not a package gives a list holding only itself.",
+       "condition": "self.module.__spec__.submodule_search_locations is not None or result == [self.module]"
+      },
+      {
+       "text": "For a package, the rest of the list is every module found by walking the package recursively, in the order the walk finds them.",
+       "condition": "self.module.__spec__.submodule_search_locations is None or [module.__name__ for module in result[1:]] == [found.name for found in pkgutil.walk_packages(self.module.__path__, f\"{self.module.__name__}.\")]"
+      }
+     ],
+     "raises": [
+      "ImportError: when a submodule of the package, or something it imports, cannot be imported",
+      "Exception: any other error raised by a submodule's own code while it is being imported",
+      "AttributeError: when the wrapped module's __spec__ is None"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "RuleModule.sections",
+     "purpose": "Finds the top-level AGENTS.md sections that a module or package itself defines, sorted by title.",
+     "needs": [
+      {
+       "text": "The wrapped module has an import spec, which tells whether it is a package.",
+       "condition": "self.module.__spec__ is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every entry is a Section subclass with no parent, defined in the wrapped module or one of its submodules rather than only imported there.",
+       "condition": "all(isinstance(section, type) and issubclass(section, Section) and section.parent is None and section.__module__ in [module.__name__ for module in self.modules] for section in result)"
+      },
+      {
+       "text": "No parentless Section subclass defined in any of those modules and bound at its top level is left out.",
+       "condition": "all(value in result for module in self.modules for value in vars(module).values() if isinstance(value, type) and issubclass(value, Section) and value.__module__ == module.__name__ and value.parent is None)"
+      },
+      {
+       "text": "The sections are in alphabetical order of their titles.",
+       "condition": "[section.title for section in result] == sorted(section.title for section in result)"
+      }
+     ],
+     "raises": [
+      "ImportError: when a submodule of the package, or something it imports, cannot be imported",
+      "Exception: any other error raised by a submodule's own code while it is being imported",
+      "AttributeError: when the wrapped module's __spec__ is None"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "RuleModule.checkers",
+     "purpose": "Collects the code checkers of all rules declared in a module's or package's AGENTS.md sections, including nested subsections.",
+     "needs": [
+      {
+       "text": "The wrapped module has an import spec, which tells whether it is a package.",
+       "condition": "self.module.__spec__ is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result holds the checker of each rule in every top-level section and its descendants, in section order, skipping rules that have no checker.",
+       "condition": "result == tuple(rule.checker for top_level_section in self.sections for section in top_level_section.descendants for rule in section if rule.checker is not None)"
+      }
+     ],
+     "raises": [
+      "ImportError: when a submodule of the package, or something it imports, cannot be imported",
+      "Exception: any other error raised by a submodule's own code while it is being imported",
+      "AttributeError: when the wrapped module's __spec__ is None"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "RuleModule.fixable_checkers",
+     "purpose": "Gets only those code rule checkers of a module or package that can also fix what they report (auto-fixable rules).",
+     "needs": [
+      {
+       "text": "The wrapped module has an import spec, which tells whether it is a package.",
+       "condition": "self.module.__spec__ is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result holds exactly the module's checkers that are FixableChecker instances, in the same order.",
+       "condition": "result == tuple(checker for checker in self.checkers if isinstance(checker, FixableChecker))"
+      }
+     ],
+     "raises": [
+      "ImportError: when a submodule of the package, or something it imports, cannot be imported",
+      "Exception: any other error raised by a submodule's own code while it is being imported",
+      "AttributeError: when the wrapped module's __spec__ is None"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RuleModule.modules",
+      "purpose": "Imports and lists a module and, if it is a package, all of its submodules and subpackages at any depth.",
+      "needs": [
+       {
+        "text": "The wrapped module has an import spec, which tells whether it is a package.",
+        "condition": "self.module.__spec__ is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The wrapped module itself comes first in the list.",
+        "condition": "result[0] is self.module"
+       },
+       {
+        "text": "A module that is not a package gives a list holding only itself.",
+        "condition": "self.module.__spec__.submodule_search_locations is not None or result == [self.module]"
+       },
+       {
+        "text": "For a package, the rest of the list is every module found by walking the package recursively, in the order the walk finds them.",
+        "condition": "self.module.__spec__.submodule_search_locations is None or [module.__name__ for module in result[1:]] == [found.name for found in pkgutil.walk_packages(self.module.__path__, f\"{self.module.__name__}.\")]"
+       }
+      ],
+      "raises": [
+       "ImportError: when a submodule of the package, or something it imports, cannot be imported",
+       "Exception: any other error raised by a submodule's own code while it is being imported",
+       "AttributeError: when the wrapped module's __spec__ is None"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "RuleModule.sections",
+      "purpose": "Finds the top-level AGENTS.md sections that a module or package itself defines, sorted by title.",
+      "needs": [
+       {
+        "text": "The wrapped module has an import spec, which tells whether it is a package.",
+        "condition": "self.module.__spec__ is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every entry is a Section subclass with no parent, defined in the wrapped module or one of its submodules rather than only imported there.",
+        "condition": "all(isinstance(section, type) and issubclass(section, Section) and section.parent is None and section.__module__ in [module.__name__ for module in self.modules] for section in result)"
+       },
+       {
+        "text": "No parentless Section subclass defined in any of those modules and bound at its top level is left out.",
+        "condition": "all(value in result for module in self.modules for value in vars(module).values() if isinstance(value, type) and issubclass(value, Section) and value.__module__ == module.__name__ and value.parent is None)"
+       },
+       {
+        "text": "The sections are in alphabetical order of their titles.",
+        "condition": "[section.title for section in result] == sorted(section.title for section in result)"
+       }
+      ],
+      "raises": [
+       "ImportError: when a submodule of the package, or something it imports, cannot be imported",
+       "Exception: any other error raised by a submodule's own code while it is being imported",
+       "AttributeError: when the wrapped module's __spec__ is None"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "RuleModule.checkers",
+      "purpose": "Collects the code checkers of all rules declared in a module's or package's AGENTS.md sections, including nested subsections.",
+      "needs": [
+       {
+        "text": "The wrapped module has an import spec, which tells whether it is a package.",
+        "condition": "self.module.__spec__ is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result holds the checker of each rule in every top-level section and its descendants, in section order, skipping rules that have no checker.",
+        "condition": "result == tuple(rule.checker for top_level_section in self.sections for section in top_level_section.descendants for rule in section if rule.checker is not None)"
+       }
+      ],
+      "raises": [
+       "ImportError: when a submodule of the package, or something it imports, cannot be imported",
+       "Exception: any other error raised by a submodule's own code while it is being imported",
+       "AttributeError: when the wrapped module's __spec__ is None"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "RuleModule.fixable_checkers",
+      "purpose": "Gets only those code rule checkers of a module or package that can also fix what they report (auto-fixable rules).",
+      "needs": [
+       {
+        "text": "The wrapped module has an import spec, which tells whether it is a package.",
+        "condition": "self.module.__spec__ is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result holds exactly the module's checkers that are FixableChecker instances, in the same order.",
+        "condition": "result == tuple(checker for checker in self.checkers if isinstance(checker, FixableChecker))"
+       }
+      ],
+      "raises": [
+       "ImportError: when a submodule of the package, or something it imports, cannot be imported",
+       "Exception: any other error raised by a submodule's own code while it is being imported",
+       "AttributeError: when the wrapped module's __spec__ is None"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 19.6
+}

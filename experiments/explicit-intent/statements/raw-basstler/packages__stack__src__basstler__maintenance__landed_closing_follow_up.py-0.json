@@ -1,0 +1,182 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 11939,
+  "duration_api_ms": 11887,
+  "total_cost_usd": 0.0292271,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2755,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1792,
+   "output_tokens_details": {
+    "thinking_tokens": 826
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2755,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1792,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2755,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2755
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"LandedClosingFollowUp.respond_to_closing\",\"purpose\":\"Lets a plug-in do its own follow-up work after a maintenance pass closes fork pull requests whose changes landed upstream, and report what became of that work for the finish summary (abstract, so each subclass supplies the behaviour and its side effects).\",\"needs\":[{\"text\":\"At least one pull request was closed as landed.\",\"condition\":\"len(closed) > 0\"}],\"outcomes\":[{\"text\":\"Returns a description of what became of the follow-up work on the closed pull requests, or None when there was nothing to do.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LandedClosingFollowUps.installed\",\"purpose\":\"Discovers and instantiates every landed-pull-request follow-up plug-in registered by installed distributions through entry points.\",\"needs\":[{\"text\":\"Every entry point registered in the landed-closing follow-ups group names a LandedClosingFollowUp subclass that can be constructed with no arguments.\",\"condition\":\"all(issubclass(entry.load(), LandedClosingFollowUp) for entry in entry_points(group=EntryPointGroup.LANDED_CLOSING_FOLLOW_UPS))\"}],\"outcomes\":[{\"text\":\"Holds one instance of each registered follow-up class, ordered by entry point name.\",\"condition\":\"[type(follow_up) for follow_up in result.follow_ups] == [entry.load() for entry in sorted(entry_points(group=EntryPointGroup.LANDED_CLOSING_FOLLOW_UPS), key=lambda entry: entry.name)]\"}],\"raises\":[\"ImportError: when a registered entry point's module cannot be imported\",\"AttributeError: when a registered entry point names an object its module does not have\",\"TypeError: when a registered object cannot be called with no arguments, such as an abstract follow-up class\"],\"effects\":[\"reads files\"]},{\"function\":\"LandedClosingFollowUps.respond_to_closing\",\"purpose\":\"Runs all configured follow-ups, in order, on the pull requests a pass closed as landed and collects their reports for the finish summary.\",\"needs\":[],\"outcomes\":[{\"text\":\"When no pull requests were closed, returns an empty tuple without running any follow-up.\",\"condition\":\"len(closed) > 0 or result == ()\"},{\"text\":\"Returns at most one report per follow-up, in follow-up order, leaving out those that returned None; any side effects are those of the follow-ups themselves.\",\"condition\":\"len(result) <= len(self.follow_ups) and all(outcome is not None for outcome in result)\"}],\"raises\":[\"Exception: whatever a follow-up raises is passed on, and the follow-ups after it are not run\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "LandedClosingFollowUp.respond_to_closing",
+     "purpose": "Lets a plug-in do its own follow-up work after a maintenance pass closes fork pull requests whose changes landed upstream, and report what became of that work for the finish summary (abstract, so each subclass supplies the behaviour and its side effects).",
+     "needs": [
+      {
+       "text": "At least one pull request was closed as landed.",
+       "condition": "len(closed) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Returns a description of what became of the follow-up work on the closed pull requests, or None when there was nothing to do.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LandedClosingFollowUps.installed",
+     "purpose": "Discovers and instantiates every landed-pull-request follow-up plug-in registered by installed distributions through entry points.",
+     "needs": [
+      {
+       "text": "Every entry point registered in the landed-closing follow-ups group names a LandedClosingFollowUp subclass that can be constructed with no arguments.",
+       "condition": "all(issubclass(entry.load(), LandedClosingFollowUp) for entry in entry_points(group=EntryPointGroup.LANDED_CLOSING_FOLLOW_UPS))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Holds one instance of each registered follow-up class, ordered by entry point name.",
+       "condition": "[type(follow_up) for follow_up in result.follow_ups] == [entry.load() for entry in sorted(entry_points(group=EntryPointGroup.LANDED_CLOSING_FOLLOW_UPS), key=lambda entry: entry.name)]"
+      }
+     ],
+     "raises": [
+      "ImportError: when a registered entry point's module cannot be imported",
+      "AttributeError: when a registered entry point names an object its module does not have",
+      "TypeError: when a registered object cannot be called with no arguments, such as an abstract follow-up class"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "LandedClosingFollowUps.respond_to_closing",
+     "purpose": "Runs all configured follow-ups, in order, on the pull requests a pass closed as landed and collects their reports for the finish summary.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When no pull requests were closed, returns an empty tuple without running any follow-up.",
+       "condition": "len(closed) > 0 or result == ()"
+      },
+      {
+       "text": "Returns at most one report per follow-up, in follow-up order, leaving out those that returned None; any side effects are those of the follow-ups themselves.",
+       "condition": "len(result) <= len(self.follow_ups) and all(outcome is not None for outcome in result)"
+      }
+     ],
+     "raises": [
+      "Exception: whatever a follow-up raises is passed on, and the follow-ups after it are not run"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "LandedClosingFollowUp.respond_to_closing",
+      "purpose": "Lets a plug-in do its own follow-up work after a maintenance pass closes fork pull requests whose changes landed upstream, and report what became of that work for the finish summary (abstract, so each subclass supplies the behaviour and its side effects).",
+      "needs": [
+       {
+        "text": "At least one pull request was closed as landed.",
+        "condition": "len(closed) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Returns a description of what became of the follow-up work on the closed pull requests, or None when there was nothing to do.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LandedClosingFollowUps.installed",
+      "purpose": "Discovers and instantiates every landed-pull-request follow-up plug-in registered by installed distributions through entry points.",
+      "needs": [
+       {
+        "text": "Every entry point registered in the landed-closing follow-ups group names a LandedClosingFollowUp subclass that can be constructed with no arguments.",
+        "condition": "all(issubclass(entry.load(), LandedClosingFollowUp) for entry in entry_points(group=EntryPointGroup.LANDED_CLOSING_FOLLOW_UPS))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Holds one instance of each registered follow-up class, ordered by entry point name.",
+        "condition": "[type(follow_up) for follow_up in result.follow_ups] == [entry.load() for entry in sorted(entry_points(group=EntryPointGroup.LANDED_CLOSING_FOLLOW_UPS), key=lambda entry: entry.name)]"
+       }
+      ],
+      "raises": [
+       "ImportError: when a registered entry point's module cannot be imported",
+       "AttributeError: when a registered entry point names an object its module does not have",
+       "TypeError: when a registered object cannot be called with no arguments, such as an abstract follow-up class"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "LandedClosingFollowUps.respond_to_closing",
+      "purpose": "Runs all configured follow-ups, in order, on the pull requests a pass closed as landed and collects their reports for the finish summary.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When no pull requests were closed, returns an empty tuple without running any follow-up.",
+        "condition": "len(closed) > 0 or result == ()"
+       },
+       {
+        "text": "Returns at most one report per follow-up, in follow-up order, leaving out those that returned None; any side effects are those of the follow-ups themselves.",
+        "condition": "len(result) <= len(self.follow_ups) and all(outcome is not None for outcome in result)"
+       }
+      ],
+      "raises": [
+       "Exception: whatever a follow-up raises is passed on, and the follow-ups after it are not run"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 12.5
+}

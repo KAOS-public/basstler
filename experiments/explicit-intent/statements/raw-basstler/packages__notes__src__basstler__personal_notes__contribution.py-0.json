@@ -1,0 +1,188 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 8787,
+  "duration_api_ms": 8740,
+  "total_cost_usd": 0.0256411,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2661,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1471,
+   "output_tokens_details": {
+    "thinking_tokens": 329
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2661,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1471,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2661,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2661
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SetupPersonalNotesSkill.title\",\"purpose\":\"Gives the human-readable heading of the skill that does the one-time setup of personal notes.\",\"needs\":[],\"outcomes\":[{\"text\":\"The title is the imperative phrase \\\"Set up personal notes\\\".\",\"condition\":\"result == 'Set up personal notes'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SetupPersonalNotesSkill.description\",\"purpose\":\"Gives the text saying what the personal-notes setup skill does, how to invoke it and when to use it, including when notes, PR progress or plans are not working.\",\"needs\":[],\"outcomes\":[{\"text\":\"The description names the slash command \\\"/setup-personal-notes\\\" as the way to invoke the skill.\",\"condition\":\"'Invoke as \\\"/setup-personal-notes\\\"' in result\"},{\"text\":\"The description says the skill is a one-time setup of the personal-notes branch, its configuration and the package's dependencies.\",\"condition\":\"result.startswith(\\\"One-time setup of the personal-notes branch, its configuration and the package's dependencies.\\\")\"},{\"text\":\"The description says to use the skill on first setup, or when personal notes, PR progress or plans are not working.\",\"condition\":\"result.endswith('Use on first setup, or when personal notes, PR progress or plans are not working.')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SetupPersonalNotesSkill.allowed_tools\",\"purpose\":\"Lists the session tools the personal-notes setup skill is permitted to use: shell, file reading and writing, asking the user, and reading GitHub user, label, Actions and job log information.\",\"needs\":[],\"outcomes\":[{\"text\":\"The built-in tools allowed are running shell commands, reading files, writing files and asking the user.\",\"condition\":\"tuple(tool for tool in result if isinstance(tool, BuiltInTool)) == (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE, BuiltInTool.WRITE_FILE, BuiltInTool.ASK_USER)\"},{\"text\":\"The GitHub tools allowed are reading the GitHub user, reading a label, listing Actions and reading job logs.\",\"condition\":\"tuple(tool for tool in result if isinstance(tool, GitHubTool)) == (GitHubTool.READ_GITHUB_USER, GitHubTool.READ_LABEL, GitHubTool.LIST_ACTIONS, GitHubTool.READ_JOB_LOGS)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NotesContribution.playbook_components\",\"purpose\":\"Gives the parts the notes package adds to the default playbook: the personal-notes setup skill, a session-start hook that loads the notes, and the setup steps left to the user on a fork.\",\"needs\":[],\"outcomes\":[{\"text\":\"There are exactly three components, in order: the personal-notes setup skill, a session-start hook and the fork setup steps.\",\"condition\":\"len(result) == 3 and isinstance(result[0], SetupPersonalNotesSkill) and isinstance(result[1], SessionStartHook) and isinstance(result[2], ForkSetupSteps)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SetupPersonalNotesSkill.title",
+     "purpose": "Gives the human-readable heading of the skill that does the one-time setup of personal notes.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The title is the imperative phrase \"Set up personal notes\".",
+       "condition": "result == 'Set up personal notes'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SetupPersonalNotesSkill.description",
+     "purpose": "Gives the text saying what the personal-notes setup skill does, how to invoke it and when to use it, including when notes, PR progress or plans are not working.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The description names the slash command \"/setup-personal-notes\" as the way to invoke the skill.",
+       "condition": "'Invoke as \"/setup-personal-notes\"' in result"
+      },
+      {
+       "text": "The description says the skill is a one-time setup of the personal-notes branch, its configuration and the package's dependencies.",
+       "condition": "result.startswith(\"One-time setup of the personal-notes branch, its configuration and the package's dependencies.\")"
+      },
+      {
+       "text": "The description says to use the skill on first setup, or when personal notes, PR progress or plans are not working.",
+       "condition": "result.endswith('Use on first setup, or when personal notes, PR progress or plans are not working.')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SetupPersonalNotesSkill.allowed_tools",
+     "purpose": "Lists the session tools the personal-notes setup skill is permitted to use: shell, file reading and writing, asking the user, and reading GitHub user, label, Actions and job log information.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The built-in tools allowed are running shell commands, reading files, writing files and asking the user.",
+       "condition": "tuple(tool for tool in result if isinstance(tool, BuiltInTool)) == (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE, BuiltInTool.WRITE_FILE, BuiltInTool.ASK_USER)"
+      },
+      {
+       "text": "The GitHub tools allowed are reading the GitHub user, reading a label, listing Actions and reading job logs.",
+       "condition": "tuple(tool for tool in result if isinstance(tool, GitHubTool)) == (GitHubTool.READ_GITHUB_USER, GitHubTool.READ_LABEL, GitHubTool.LIST_ACTIONS, GitHubTool.READ_JOB_LOGS)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NotesContribution.playbook_components",
+     "purpose": "Gives the parts the notes package adds to the default playbook: the personal-notes setup skill, a session-start hook that loads the notes, and the setup steps left to the user on a fork.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There are exactly three components, in order: the personal-notes setup skill, a session-start hook and the fork setup steps.",
+       "condition": "len(result) == 3 and isinstance(result[0], SetupPersonalNotesSkill) and isinstance(result[1], SessionStartHook) and isinstance(result[2], ForkSetupSteps)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SetupPersonalNotesSkill.title",
+      "purpose": "Gives the human-readable heading of the skill that does the one-time setup of personal notes.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The title is the imperative phrase \"Set up personal notes\".",
+        "condition": "result == 'Set up personal notes'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SetupPersonalNotesSkill.description",
+      "purpose": "Gives the text saying what the personal-notes setup skill does, how to invoke it and when to use it, including when notes, PR progress or plans are not working.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The description names the slash command \"/setup-personal-notes\" as the way to invoke the skill.",
+        "condition": "'Invoke as \"/setup-personal-notes\"' in result"
+       },
+       {
+        "text": "The description says the skill is a one-time setup of the personal-notes branch, its configuration and the package's dependencies.",
+        "condition": "result.startswith(\"One-time setup of the personal-notes branch, its configuration and the package's dependencies.\")"
+       },
+       {
+        "text": "The description says to use the skill on first setup, or when personal notes, PR progress or plans are not working.",
+        "condition": "result.endswith('Use on first setup, or when personal notes, PR progress or plans are not working.')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SetupPersonalNotesSkill.allowed_tools",
+      "purpose": "Lists the session tools the personal-notes setup skill is permitted to use: shell, file reading and writing, asking the user, and reading GitHub user, label, Actions and job log information.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The built-in tools allowed are running shell commands, reading files, writing files and asking the user.",
+        "condition": "tuple(tool for tool in result if isinstance(tool, BuiltInTool)) == (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE, BuiltInTool.WRITE_FILE, BuiltInTool.ASK_USER)"
+       },
+       {
+        "text": "The GitHub tools allowed are reading the GitHub user, reading a label, listing Actions and reading job logs.",
+        "condition": "tuple(tool for tool in result if isinstance(tool, GitHubTool)) == (GitHubTool.READ_GITHUB_USER, GitHubTool.READ_LABEL, GitHubTool.LIST_ACTIONS, GitHubTool.READ_JOB_LOGS)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NotesContribution.playbook_components",
+      "purpose": "Gives the parts the notes package adds to the default playbook: the personal-notes setup skill, a session-start hook that loads the notes, and the setup steps left to the user on a fork.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There are exactly three components, in order: the personal-notes setup skill, a session-start hook and the fork setup steps.",
+        "condition": "len(result) == 3 and isinstance(result[0], SetupPersonalNotesSkill) and isinstance(result[1], SessionStartHook) and isinstance(result[2], ForkSetupSteps)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 9.3
+}

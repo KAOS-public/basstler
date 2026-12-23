@@ -1,0 +1,526 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 30861,
+  "duration_api_ms": 30807,
+  "total_cost_usd": 0.0812751,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6797,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5380,
+   "output_tokens_details": {
+    "thinking_tokens": 2357
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6797,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5380,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 6797,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6797
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RoadmapPart.parts_of\",\"purpose\":\"Lists the roadmap pieces of a plan version for merging, which is always exactly one whole-roadmap part, even if the version has no roadmap.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a list holding one roadmap part, whatever the version contains.\",\"condition\":\"result == [cls()]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RoadmapPart.description\",\"purpose\":\"Gives the human-readable name of the roadmap part, for messages that say which part of a plan is involved.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the fixed phrase 'the roadmap'.\",\"condition\":\"result == 'the roadmap'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RoadmapPart.document\",\"purpose\":\"Tells which plan document the roadmap part is written in.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the roadmap document, not the manifest.\",\"condition\":\"result is PlanDocument.ROADMAP\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RoadmapPart.value_in\",\"purpose\":\"Reads a plan version's roadmap text, ignoring surrounding whitespace, so that versions can be compared.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the absent marker exactly when the version has no roadmap.\",\"condition\":\"(result is Absence.ABSENT) == (version.roadmap_text is None)\"},{\"text\":\"Where the version has a roadmap, the result is its text with leading and trailing whitespace removed.\",\"condition\":\"version.roadmap_text is None or result == version.roadmap_text.strip()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RoadmapPart.copied_from\",\"purpose\":\"Produces a plan version that takes its roadmap from one version and its manifest from another.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result's roadmap is exactly the session's roadmap, and is missing if the session has none.\",\"condition\":\"result.roadmap_text == session.roadmap_text\"},{\"text\":\"The result's manifest is exactly that of the version copied onto.\",\"condition\":\"result.manifest_text == onto.manifest_text\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PartResolution.between\",\"purpose\":\"Performs a three-way merge decision for one value: keep the latest, take the session's edit, or report a conflict.\",\"needs\":[],\"outcomes\":[{\"text\":\"The latest value is kept exactly when the session's value equals what it read or what is there now.\",\"condition\":\"(result is cls.KEEP_LATEST) == bool(session == read or session == latest)\"},{\"text\":\"The session's value is taken exactly when the session changed it to something other than the latest value and nobody else changed it since the read.\",\"condition\":\"(result is cls.TAKE_SESSION) == bool(not (session == read or session == latest) and latest == read)\"},{\"text\":\"It is a conflict exactly when the read, session and latest values show that both writers changed it, to different values.\",\"condition\":\"(result is cls.CONFLICT) == bool(not (session == read or session == latest) and not latest == read)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanMerge.plan_identifier\",\"purpose\":\"Gets the id of the plan being saved, taken from the session's manifest.\",\"needs\":[{\"text\":\"The session's manifest has an id field.\",\"condition\":\"ManifestKey.IDENTIFIER.key in self.session.manifest_content\"}],\"outcomes\":[{\"text\":\"The result is the session manifest's id converted to a string.\",\"condition\":\"result == str(self.session.manifest_content[ManifestKey.IDENTIFIER.key])\"}],\"raises\":[\"KeyError: when the session's manifest has no id\",\"yaml.YAMLError: when the session's manifest is not valid YAML\"],\"effects\":[]},{\"function\":\"PlanMerge.merged\",\"purpose\":\"Combines a session's edits to a plan with changes other writers saved since it was read, giving the plan to save or refusing on conflicting edits.\",\"needs\":[{\"text\":\"The session's version holds a manifest.\",\"condition\":\"self.session.manifest_text is not None\"}],\"outcomes\":[{\"text\":\"Where nobody has a saved copy of the plan (and it was not removed since the read), the result is the session's version.\",\"condition\":\"self.latest.manifest_text is not None or result == self.session\"},{\"text\":\"Where a latest version exists, each part has the session's value if only the session changed it, and the latest value otherwise.\",\"condition\":\"self.latest.manifest_text is None or all(part.value_in(result) == part.value_in(self.session if resolution is PartResolution.TAKE_SESSION else self.latest) for part, resolution in self.resolutions.items())\"},{\"text\":\"Where a latest version exists and the session has no change left to apply, the result is the latest version unaltered.\",\"condition\":\"self.latest.manifest_text is None or bool(self.unapplied_parts) or result == self.latest\"}],\"raises\":[\"PlanRemovedSinceReadError: when the plan existed when read but has no latest manifest\",\"ConcurrentEditError: when the session and another writer changed the same part to different values\",\"MergeDisagreesError: when the merged text does not read back as the merge decided\",\"yaml.YAMLError: when a manifest is not valid YAML\"],\"effects\":[]},{\"function\":\"PlanMerge.unapplied_parts\",\"purpose\":\"Lists the fields, items and roadmap that the session changed but the latest saved plan does not yet contain, including conflicting ones.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds exactly the parts whose session value differs from both the read value and the latest value.\",\"condition\":\"set(result) == {part for part in self.parts if part.value_in(self.session) != part.value_in(self.read) and part.value_in(self.session) != part.value_in(self.latest)}\"},{\"text\":\"The parts are listed in the same order as all the plan's parts, without repeats.\",\"condition\":\"list(result) == [part for part in self.parts if part in result]\"}],\"raises\":[\"yaml.YAMLError: when a manifest is not valid YAML\"],\"effects\":[]},{\"function\":\"PlanMerge.resolutions\",\"purpose\":\"Says for every field, item and roadmap of a plan whether a merge keeps the latest value, takes the session's, or has a conflict.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one entry for every part of the three versions, in the order of the parts.\",\"condition\":\"list(result) == self.parts\"},{\"text\":\"Each entry is the three-way decision between that part's read, session and latest values.\",\"condition\":\"all(resolution is PartResolution.between(part.value_in(self.read), part.value_in(self.session), part.value_in(self.latest)) for part, resolution in result.items())\"}],\"raises\":[\"yaml.YAMLError: when a manifest is not valid YAML\"],\"effects\":[]},{\"function\":\"PlanMerge.parts\",\"purpose\":\"Lists every independently mergeable piece (top-level field, item, roadmap) found in any of the read, session or latest versions of a plan.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds exactly the parts found in any of the three versions.\",\"condition\":\"set(result) == {part for version in (self.latest, self.session, self.read) for kind in PlanPart.__subclasses__() for part in kind.parts_of(version)}\"},{\"text\":\"No part is listed twice.\",\"condition\":\"len(result) == len(set(result))\"},{\"text\":\"The latest version's parts come first, in the order it holds them.\",\"condition\":\"(lambda first: result[:len(first)] == first)(list(dict.fromkeys(part for kind in PlanPart.__subclasses__() for part in kind.parts_of(self.latest))))\"}],\"raises\":[\"yaml.YAMLError: when a manifest is not valid YAML\"],\"effects\":[]},{\"function\":\"PlanMerge.confirm_reads_back\",\"purpose\":\"Checks that a merged plan really contains the value chosen for every part, raising an error if any differs.\",\"needs\":[{\"text\":\"No part is in conflict between the session and another writer.\",\"condition\":\"all(resolution is not PartResolution.CONFLICT for resolution in self.resolutions.values())\"}],\"outcomes\":[{\"text\":\"Every part of the merged plan equals the session's value where the session's was chosen, and the latest value otherwise.\",\"condition\":\"all(part.value_in(merged) == part.value_in(self.session if resolution is PartResolution.TAKE_SESSION else self.latest) for part, resolution in self.resolutions.items())\"},{\"text\":\"Nothing is returned.\",\"condition\":\"result is None\"}],\"raises\":[\"MergeDisagreesError: when any part of the merged plan differs from the chosen value\",\"KeyError: when a part is in conflict\",\"yaml.YAMLError: when a manifest is not valid YAML\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RoadmapPart.parts_of",
+     "purpose": "Lists the roadmap pieces of a plan version for merging, which is always exactly one whole-roadmap part, even if the version has no roadmap.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a list holding one roadmap part, whatever the version contains.",
+       "condition": "result == [cls()]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RoadmapPart.description",
+     "purpose": "Gives the human-readable name of the roadmap part, for messages that say which part of a plan is involved.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the fixed phrase 'the roadmap'.",
+       "condition": "result == 'the roadmap'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RoadmapPart.document",
+     "purpose": "Tells which plan document the roadmap part is written in.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the roadmap document, not the manifest.",
+       "condition": "result is PlanDocument.ROADMAP"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RoadmapPart.value_in",
+     "purpose": "Reads a plan version's roadmap text, ignoring surrounding whitespace, so that versions can be compared.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the absent marker exactly when the version has no roadmap.",
+       "condition": "(result is Absence.ABSENT) == (version.roadmap_text is None)"
+      },
+      {
+       "text": "Where the version has a roadmap, the result is its text with leading and trailing whitespace removed.",
+       "condition": "version.roadmap_text is None or result == version.roadmap_text.strip()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RoadmapPart.copied_from",
+     "purpose": "Produces a plan version that takes its roadmap from one version and its manifest from another.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result's roadmap is exactly the session's roadmap, and is missing if the session has none.",
+       "condition": "result.roadmap_text == session.roadmap_text"
+      },
+      {
+       "text": "The result's manifest is exactly that of the version copied onto.",
+       "condition": "result.manifest_text == onto.manifest_text"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PartResolution.between",
+     "purpose": "Performs a three-way merge decision for one value: keep the latest, take the session's edit, or report a conflict.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The latest value is kept exactly when the session's value equals what it read or what is there now.",
+       "condition": "(result is cls.KEEP_LATEST) == bool(session == read or session == latest)"
+      },
+      {
+       "text": "The session's value is taken exactly when the session changed it to something other than the latest value and nobody else changed it since the read.",
+       "condition": "(result is cls.TAKE_SESSION) == bool(not (session == read or session == latest) and latest == read)"
+      },
+      {
+       "text": "It is a conflict exactly when the read, session and latest values show that both writers changed it, to different values.",
+       "condition": "(result is cls.CONFLICT) == bool(not (session == read or session == latest) and not latest == read)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanMerge.plan_identifier",
+     "purpose": "Gets the id of the plan being saved, taken from the session's manifest.",
+     "needs": [
+      {
+       "text": "The session's manifest has an id field.",
+       "condition": "ManifestKey.IDENTIFIER.key in self.session.manifest_content"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the session manifest's id converted to a string.",
+       "condition": "result == str(self.session.manifest_content[ManifestKey.IDENTIFIER.key])"
+      }
+     ],
+     "raises": [
+      "KeyError: when the session's manifest has no id",
+      "yaml.YAMLError: when the session's manifest is not valid YAML"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanMerge.merged",
+     "purpose": "Combines a session's edits to a plan with changes other writers saved since it was read, giving the plan to save or refusing on conflicting edits.",
+     "needs": [
+      {
+       "text": "The session's version holds a manifest.",
+       "condition": "self.session.manifest_text is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Where nobody has a saved copy of the plan (and it was not removed since the read), the result is the session's version.",
+       "condition": "self.latest.manifest_text is not None or result == self.session"
+      },
+      {
+       "text": "Where a latest version exists, each part has the session's value if only the session changed it, and the latest value otherwise.",
+       "condition": "self.latest.manifest_text is None or all(part.value_in(result) == part.value_in(self.session if resolution is PartResolution.TAKE_SESSION else self.latest) for part, resolution in self.resolutions.items())"
+      },
+      {
+       "text": "Where a latest version exists and the session has no change left to apply, the result is the latest version unaltered.",
+       "condition": "self.latest.manifest_text is None or bool(self.unapplied_parts) or result == self.latest"
+      }
+     ],
+     "raises": [
+      "PlanRemovedSinceReadError: when the plan existed when read but has no latest manifest",
+      "ConcurrentEditError: when the session and another writer changed the same part to different values",
+      "MergeDisagreesError: when the merged text does not read back as the merge decided",
+      "yaml.YAMLError: when a manifest is not valid YAML"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanMerge.unapplied_parts",
+     "purpose": "Lists the fields, items and roadmap that the session changed but the latest saved plan does not yet contain, including conflicting ones.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds exactly the parts whose session value differs from both the read value and the latest value.",
+       "condition": "set(result) == {part for part in self.parts if part.value_in(self.session) != part.value_in(self.read) and part.value_in(self.session) != part.value_in(self.latest)}"
+      },
+      {
+       "text": "The parts are listed in the same order as all the plan's parts, without repeats.",
+       "condition": "list(result) == [part for part in self.parts if part in result]"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when a manifest is not valid YAML"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanMerge.resolutions",
+     "purpose": "Says for every field, item and roadmap of a plan whether a merge keeps the latest value, takes the session's, or has a conflict.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one entry for every part of the three versions, in the order of the parts.",
+       "condition": "list(result) == self.parts"
+      },
+      {
+       "text": "Each entry is the three-way decision between that part's read, session and latest values.",
+       "condition": "all(resolution is PartResolution.between(part.value_in(self.read), part.value_in(self.session), part.value_in(self.latest)) for part, resolution in result.items())"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when a manifest is not valid YAML"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanMerge.parts",
+     "purpose": "Lists every independently mergeable piece (top-level field, item, roadmap) found in any of the read, session or latest versions of a plan.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds exactly the parts found in any of the three versions.",
+       "condition": "set(result) == {part for version in (self.latest, self.session, self.read) for kind in PlanPart.__subclasses__() for part in kind.parts_of(version)}"
+      },
+      {
+       "text": "No part is listed twice.",
+       "condition": "len(result) == len(set(result))"
+      },
+      {
+       "text": "The latest version's parts come first, in the order it holds them.",
+       "condition": "(lambda first: result[:len(first)] == first)(list(dict.fromkeys(part for kind in PlanPart.__subclasses__() for part in kind.parts_of(self.latest))))"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when a manifest is not valid YAML"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanMerge.confirm_reads_back",
+     "purpose": "Checks that a merged plan really contains the value chosen for every part, raising an error if any differs.",
+     "needs": [
+      {
+       "text": "No part is in conflict between the session and another writer.",
+       "condition": "all(resolution is not PartResolution.CONFLICT for resolution in self.resolutions.values())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every part of the merged plan equals the session's value where the session's was chosen, and the latest value otherwise.",
+       "condition": "all(part.value_in(merged) == part.value_in(self.session if resolution is PartResolution.TAKE_SESSION else self.latest) for part, resolution in self.resolutions.items())"
+      },
+      {
+       "text": "Nothing is returned.",
+       "condition": "result is None"
+      }
+     ],
+     "raises": [
+      "MergeDisagreesError: when any part of the merged plan differs from the chosen value",
+      "KeyError: when a part is in conflict",
+      "yaml.YAMLError: when a manifest is not valid YAML"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RoadmapPart.parts_of",
+      "purpose": "Lists the roadmap pieces of a plan version for merging, which is always exactly one whole-roadmap part, even if the version has no roadmap.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a list holding one roadmap part, whatever the version contains.",
+        "condition": "result == [cls()]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RoadmapPart.description",
+      "purpose": "Gives the human-readable name of the roadmap part, for messages that say which part of a plan is involved.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the fixed phrase 'the roadmap'.",
+        "condition": "result == 'the roadmap'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RoadmapPart.document",
+      "purpose": "Tells which plan document the roadmap part is written in.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the roadmap document, not the manifest.",
+        "condition": "result is PlanDocument.ROADMAP"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RoadmapPart.value_in",
+      "purpose": "Reads a plan version's roadmap text, ignoring surrounding whitespace, so that versions can be compared.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the absent marker exactly when the version has no roadmap.",
+        "condition": "(result is Absence.ABSENT) == (version.roadmap_text is None)"
+       },
+       {
+        "text": "Where the version has a roadmap, the result is its text with leading and trailing whitespace removed.",
+        "condition": "version.roadmap_text is None or result == version.roadmap_text.strip()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RoadmapPart.copied_from",
+      "purpose": "Produces a plan version that takes its roadmap from one version and its manifest from another.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result's roadmap is exactly the session's roadmap, and is missing if the session has none.",
+        "condition": "result.roadmap_text == session.roadmap_text"
+       },
+       {
+        "text": "The result's manifest is exactly that of the version copied onto.",
+        "condition": "result.manifest_text == onto.manifest_text"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PartResolution.between",
+      "purpose": "Performs a three-way merge decision for one value: keep the latest, take the session's edit, or report a conflict.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The latest value is kept exactly when the session's value equals what it read or what is there now.",
+        "condition": "(result is cls.KEEP_LATEST) == bool(session == read or session == latest)"
+       },
+       {
+        "text": "The session's value is taken exactly when the session changed it to something other than the latest value and nobody else changed it since the read.",
+        "condition": "(result is cls.TAKE_SESSION) == bool(not (session == read or session == latest) and latest == read)"
+       },
+       {
+        "text": "It is a conflict exactly when the read, session and latest values show that both writers changed it, to different values.",
+        "condition": "(result is cls.CONFLICT) == bool(not (session == read or session == latest) and not latest == read)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanMerge.plan_identifier",
+      "purpose": "Gets the id of the plan being saved, taken from the session's manifest.",
+      "needs": [
+       {
+        "text": "The session's manifest has an id field.",
+        "condition": "ManifestKey.IDENTIFIER.key in self.session.manifest_content"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the session manifest's id converted to a string.",
+        "condition": "result == str(self.session.manifest_content[ManifestKey.IDENTIFIER.key])"
+       }
+      ],
+      "raises": [
+       "KeyError: when the session's manifest has no id",
+       "yaml.YAMLError: when the session's manifest is not valid YAML"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanMerge.merged",
+      "purpose": "Combines a session's edits to a plan with changes other writers saved since it was read, giving the plan to save or refusing on conflicting edits.",
+      "needs": [
+       {
+        "text": "The session's version holds a manifest.",
+        "condition": "self.session.manifest_text is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Where nobody has a saved copy of the plan (and it was not removed since the read), the result is the session's version.",
+        "condition": "self.latest.manifest_text is not None or result == self.session"
+       },
+       {
+        "text": "Where a latest version exists, each part has the session's value if only the session changed it, and the latest value otherwise.",
+        "condition": "self.latest.manifest_text is None or all(part.value_in(result) == part.value_in(self.session if resolution is PartResolution.TAKE_SESSION else self.latest) for part, resolution in self.resolutions.items())"
+       },
+       {
+        "text": "Where a latest version exists and the session has no change left to apply, the result is the latest version unaltered.",
+        "condition": "self.latest.manifest_text is None or bool(self.unapplied_parts) or result == self.latest"
+       }
+      ],
+      "raises": [
+       "PlanRemovedSinceReadError: when the plan existed when read but has no latest manifest",
+       "ConcurrentEditError: when the session and another writer changed the same part to different values",
+       "MergeDisagreesError: when the merged text does not read back as the merge decided",
+       "yaml.YAMLError: when a manifest is not valid YAML"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanMerge.unapplied_parts",
+      "purpose": "Lists the fields, items and roadmap that the session changed but the latest saved plan does not yet contain, including conflicting ones.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds exactly the parts whose session value differs from both the read value and the latest value.",
+        "condition": "set(result) == {part for part in self.parts if part.value_in(self.session) != part.value_in(self.read) and part.value_in(self.session) != part.value_in(self.latest)}"
+       },
+       {
+        "text": "The parts are listed in the same order as all the plan's parts, without repeats.",
+        "condition": "list(result) == [part for part in self.parts if part in result]"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when a manifest is not valid YAML"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanMerge.resolutions",
+      "purpose": "Says for every field, item and roadmap of a plan whether a merge keeps the latest value, takes the session's, or has a conflict.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one entry for every part of the three versions, in the order of the parts.",
+        "condition": "list(result) == self.parts"
+       },
+       {
+        "text": "Each entry is the three-way decision between that part's read, session and latest values.",
+        "condition": "all(resolution is PartResolution.between(part.value_in(self.read), part.value_in(self.session), part.value_in(self.latest)) for part, resolution in result.items())"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when a manifest is not valid YAML"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanMerge.parts",
+      "purpose": "Lists every independently mergeable piece (top-level field, item, roadmap) found in any of the read, session or latest versions of a plan.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds exactly the parts found in any of the three versions.",
+        "condition": "set(result) == {part for version in (self.latest, self.session, self.read) for kind in PlanPart.__subclasses__() for part in kind.parts_of(version)}"
+       },
+       {
+        "text": "No part is listed twice.",
+        "condition": "len(result) == len(set(result))"
+       },
+       {
+        "text": "The latest version's parts come first, in the order it holds them.",
+        "condition": "(lambda first: result[:len(first)] == first)(list(dict.fromkeys(part for kind in PlanPart.__subclasses__() for part in kind.parts_of(self.latest))))"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when a manifest is not valid YAML"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanMerge.confirm_reads_back",
+      "purpose": "Checks that a merged plan really contains the value chosen for every part, raising an error if any differs.",
+      "needs": [
+       {
+        "text": "No part is in conflict between the session and another writer.",
+        "condition": "all(resolution is not PartResolution.CONFLICT for resolution in self.resolutions.values())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every part of the merged plan equals the session's value where the session's was chosen, and the latest value otherwise.",
+        "condition": "all(part.value_in(merged) == part.value_in(self.session if resolution is PartResolution.TAKE_SESSION else self.latest) for part, resolution in self.resolutions.items())"
+       },
+       {
+        "text": "Nothing is returned.",
+        "condition": "result is None"
+       }
+      ],
+      "raises": [
+       "MergeDisagreesError: when any part of the merged plan differs from the chosen value",
+       "KeyError: when a part is in conflict",
+       "yaml.YAMLError: when a manifest is not valid YAML"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 31.3
+}

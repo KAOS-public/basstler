@@ -1,0 +1,806 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 35641,
+  "duration_api_ms": 35595,
+  "total_cost_usd": 0.0929251,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6877,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6513,
+   "output_tokens_details": {
+    "thinking_tokens": 2095
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6877,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6513,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 6877,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6877
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PlanVersion.absent\",\"purpose\":\"Gives an empty plan version that stands for a plan which does not exist, with neither a manifest nor a roadmap.\",\"needs\":[],\"outcomes\":[{\"text\":\"The version holds no manifest text and no roadmap text.\",\"condition\":\"result.manifest_text is None and result.roadmap_text is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanVersion.from_directory\",\"purpose\":\"Loads a plan's manifest and roadmap as raw text from the plan's directory on disk.\",\"needs\":[],\"outcomes\":[{\"text\":\"The manifest text is what the manifest file in the directory holds, or None when there is no such file.\",\"condition\":\"result.manifest_text == (TextFile(directory / PlanDocument.MANIFEST).read() if (directory / PlanDocument.MANIFEST).is_file() else None)\"},{\"text\":\"The roadmap text is what the roadmap file in the directory holds, or None when there is no such file.\",\"condition\":\"result.roadmap_text == (TextFile(directory / PlanDocument.ROADMAP).read() if (directory / PlanDocument.ROADMAP).is_file() else None)\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"PlanVersion.write\",\"purpose\":\"Saves a plan version's manifest and roadmap as files in a plan directory, creating the directory if it is missing.\",\"needs\":[],\"outcomes\":[{\"text\":\"The plan directory exists.\",\"condition\":\"directory.is_dir()\"},{\"text\":\"If the version has a manifest, the directory's manifest file reads back as that text.\",\"condition\":\"self.manifest_text is None or TextFile(directory / PlanDocument.MANIFEST).read() == self.manifest_text\"},{\"text\":\"If the version has a roadmap, the directory's roadmap file reads back as that text.\",\"condition\":\"self.roadmap_text is None or TextFile(directory / PlanDocument.ROADMAP).read() == self.roadmap_text\"}],\"raises\":[\"OSError: when the directory cannot be created or a document cannot be written\"],\"effects\":[\"writes files\"]},{\"function\":\"PlanVersion.manifest_content\",\"purpose\":\"Gives the plan's manifest parsed from YAML into a dictionary.\",\"needs\":[{\"text\":\"The manifest text, if there is one, is a YAML mapping or is empty.\",\"condition\":\"self.manifest_text is None or isinstance(yaml.safe_load(self.manifest_text) or {}, dict)\"}],\"outcomes\":[{\"text\":\"The result is an empty dictionary when the plan does not exist.\",\"condition\":\"self.manifest_text is not None or result == {}\"},{\"text\":\"Otherwise the result is what YAML reads from the manifest text, with an empty document read as an empty dictionary.\",\"condition\":\"self.manifest_text is None or result == (yaml.safe_load(self.manifest_text) or {})\"}],\"raises\":[\"yaml.YAMLError: when the manifest text is not valid YAML\"],\"effects\":[]},{\"function\":\"PlanVersion.items_by_identifier\",\"purpose\":\"Looks up the plan's items by id, as a dictionary in the order the manifest lists them.\",\"needs\":[{\"text\":\"Every item in the manifest has an id.\",\"condition\":\"all(ManifestKey.IDENTIFIER.key in item for item in self.manifest_content.get(ManifestKey.ITEMS.key) or [])\"}],\"outcomes\":[{\"text\":\"The keys are the ids of the manifest's items, in manifest order.\",\"condition\":\"list(result) == list(dict.fromkeys(item[ManifestKey.IDENTIFIER.key] for item in self.manifest_content.get(ManifestKey.ITEMS.key) or []))\"},{\"text\":\"Each value is a manifest item whose id is its key.\",\"condition\":\"all(value[ManifestKey.IDENTIFIER.key] == key and value in self.manifest_content[ManifestKey.ITEMS.key] for key, value in result.items())\"}],\"raises\":[\"KeyError: when an item has no id\",\"yaml.YAMLError: when the manifest text is not valid YAML\"],\"effects\":[]},{\"function\":\"PlanPart.parts_of\",\"purpose\":\"Lists every independently mergeable part of one kind that a plan version holds.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every part listed is of the kind asked for, in the order the version holds them.\",\"condition\":\"all(isinstance(part, cls) for part in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanPart.description\",\"purpose\":\"Names a plan part in words a reader can use to find it in the plan, for example in messages.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result describes the part as a reader finds it in the plan.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanPart.document\",\"purpose\":\"Tells which plan document, manifest or roadmap, a part is written in.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the plan document that holds the part.\",\"condition\":\"result in tuple(PlanDocument)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanPart.value_in\",\"purpose\":\"Reads the value one part of a plan has in a given plan version, so that versions can be compared.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the part's value as the version holds it, or Absence.ABSENT when the version does not hold it.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanPart.copied_from\",\"purpose\":\"Copies one part's text from a session's plan version into another version, leaving everything else as it was.\",\"needs\":[],\"outcomes\":[{\"text\":\"The part has the same value in the result as in the session's version, including being absent.\",\"condition\":\"self.value_in(result) == self.value_in(session)\"},{\"text\":\"The document that does not contain the part is the same as in the version copied onto.\",\"condition\":\"result.roadmap_text == onto.roadmap_text if self.document is PlanDocument.MANIFEST else result.manifest_text == onto.manifest_text\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ManifestFieldPart.parts_of\",\"purpose\":\"Lists the top-level manifest fields of a plan that a session can edit, leaving out the items and the landed item count.\",\"needs\":[{\"text\":\"The manifest text, if there is one, is a YAML mapping or is empty.\",\"condition\":\"version.manifest_text is None or isinstance(yaml.safe_load(version.manifest_text) or {}, dict)\"}],\"outcomes\":[{\"text\":\"There is one part per top-level manifest key except items and landed_item_count, in manifest order.\",\"condition\":\"[part.key for part in result] == [key for key in version.manifest_content if key not in (ManifestKey.ITEMS.key, ManifestKey.LANDED_ITEM_COUNT.key)]\"}],\"raises\":[\"yaml.YAMLError: when the manifest text is not valid YAML\"],\"effects\":[]},{\"function\":\"ManifestFieldPart.description\",\"purpose\":\"Names a top-level manifest field for a reader, as the field followed by its quoted key.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is 'the field ' followed by the key in quotes.\",\"condition\":\"result == f\\\"the field {self.key!r}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ManifestFieldPart.document\",\"purpose\":\"Tells that a top-level field is written in the plan's manifest.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the manifest document.\",\"condition\":\"result is PlanDocument.MANIFEST\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ManifestFieldPart.value_in\",\"purpose\":\"Reads the value of one top-level manifest field in a given plan version.\",\"needs\":[{\"text\":\"The version's manifest text, if there is one, is a YAML mapping or is empty.\",\"condition\":\"version.manifest_text is None or isinstance(yaml.safe_load(version.manifest_text) or {}, dict)\"}],\"outcomes\":[{\"text\":\"When the manifest has the key, the result is its whole value.\",\"condition\":\"self.key not in version.manifest_content or result == version.manifest_content[self.key]\"},{\"text\":\"When the manifest lacks the key, the result is Absence.ABSENT, which differs from a key set to null.\",\"condition\":\"self.key in version.manifest_content or result is Absence.ABSENT\"}],\"raises\":[\"yaml.YAMLError: when the manifest text is not valid YAML\"],\"effects\":[]},{\"function\":\"ManifestFieldPart.copied_from\",\"purpose\":\"Copies one top-level manifest field, with its whole text, from a session's version into another version of the plan, or removes it if the session does not have it.\",\"needs\":[{\"text\":\"Both versions have a manifest.\",\"condition\":\"session.manifest_text is not None and onto.manifest_text is not None\"}],\"outcomes\":[{\"text\":\"The field has the same value in the result as in the session's version, including being absent.\",\"condition\":\"self.value_in(result) == self.value_in(session)\"},{\"text\":\"Every other top-level manifest field keeps the value it had in the version copied onto.\",\"condition\":\"{key: value for key, value in result.manifest_content.items() if key != self.key} == {key: value for key, value in onto.manifest_content.items() if key != self.key}\"},{\"text\":\"The roadmap is the one of the version copied onto.\",\"condition\":\"result.roadmap_text == onto.roadmap_text\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ItemPart.parts_of\",\"purpose\":\"Lists every item of a plan's manifest as a separately mergeable part.\",\"needs\":[{\"text\":\"Every item in the manifest has an id.\",\"condition\":\"all(ManifestKey.IDENTIFIER.key in item for item in version.manifest_content.get(ManifestKey.ITEMS.key) or [])\"}],\"outcomes\":[{\"text\":\"There is one part per item id, in manifest order.\",\"condition\":\"[part.item_identifier for part in result] == list(version.items_by_identifier)\"}],\"raises\":[\"KeyError: when an item has no id\",\"yaml.YAMLError: when the manifest text is not valid YAML\"],\"effects\":[]},{\"function\":\"ItemPart.description\",\"purpose\":\"Names a plan item for a reader, as the item followed by its quoted id.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is 'the item ' followed by the item's id in quotes.\",\"condition\":\"result == f\\\"the item {self.item_identifier!r}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ItemPart.document\",\"purpose\":\"Tells that a plan item is written in the plan's manifest.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the manifest document.\",\"condition\":\"result is PlanDocument.MANIFEST\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ItemPart.value_in\",\"purpose\":\"Reads one item, with all its fields, from a given plan version by the item's id.\",\"needs\":[{\"text\":\"Every item in the version's manifest has an id.\",\"condition\":\"all(ManifestKey.IDENTIFIER.key in item for item in version.manifest_content.get(ManifestKey.ITEMS.key) or [])\"}],\"outcomes\":[{\"text\":\"When the version has an item with this id, the result is that item with every field it carries.\",\"condition\":\"self.item_identifier not in version.items_by_identifier or result == version.items_by_identifier[self.item_identifier]\"},{\"text\":\"When the version has no item with this id, the result is Absence.ABSENT.\",\"condition\":\"self.item_identifier in version.items_by_identifier or result is Absence.ABSENT\"}],\"raises\":[\"KeyError: when an item has no id\",\"yaml.YAMLError: when the manifest text is not valid YAML\"],\"effects\":[]},{\"function\":\"ItemPart.copied_from\",\"purpose\":\"Adds, replaces or removes one item in a version of a plan so that it matches the session's version, leaving the other items alone.\",\"needs\":[{\"text\":\"Both versions have a manifest.\",\"condition\":\"session.manifest_text is not None and onto.manifest_text is not None\"},{\"text\":\"At least one of the two versions holds the item.\",\"condition\":\"self.item_identifier in session.items_by_identifier or self.item_identifier in onto.items_by_identifier\"}],\"outcomes\":[{\"text\":\"The item has the same value in the result as in the session's version, and is gone if the session does not have it.\",\"condition\":\"self.value_in(result) == self.value_in(session)\"},{\"text\":\"Every other item is as it was in the version copied onto.\",\"condition\":\"{key: value for key, value in result.items_by_identifier.items() if key != self.item_identifier} == {key: value for key, value in onto.items_by_identifier.items() if key != self.item_identifier}\"},{\"text\":\"The roadmap is the one of the version copied onto.\",\"condition\":\"result.roadmap_text == onto.roadmap_text\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PlanVersion.absent",
+     "purpose": "Gives an empty plan version that stands for a plan which does not exist, with neither a manifest nor a roadmap.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The version holds no manifest text and no roadmap text.",
+       "condition": "result.manifest_text is None and result.roadmap_text is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanVersion.from_directory",
+     "purpose": "Loads a plan's manifest and roadmap as raw text from the plan's directory on disk.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The manifest text is what the manifest file in the directory holds, or None when there is no such file.",
+       "condition": "result.manifest_text == (TextFile(directory / PlanDocument.MANIFEST).read() if (directory / PlanDocument.MANIFEST).is_file() else None)"
+      },
+      {
+       "text": "The roadmap text is what the roadmap file in the directory holds, or None when there is no such file.",
+       "condition": "result.roadmap_text == (TextFile(directory / PlanDocument.ROADMAP).read() if (directory / PlanDocument.ROADMAP).is_file() else None)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanVersion.write",
+     "purpose": "Saves a plan version's manifest and roadmap as files in a plan directory, creating the directory if it is missing.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The plan directory exists.",
+       "condition": "directory.is_dir()"
+      },
+      {
+       "text": "If the version has a manifest, the directory's manifest file reads back as that text.",
+       "condition": "self.manifest_text is None or TextFile(directory / PlanDocument.MANIFEST).read() == self.manifest_text"
+      },
+      {
+       "text": "If the version has a roadmap, the directory's roadmap file reads back as that text.",
+       "condition": "self.roadmap_text is None or TextFile(directory / PlanDocument.ROADMAP).read() == self.roadmap_text"
+      }
+     ],
+     "raises": [
+      "OSError: when the directory cannot be created or a document cannot be written"
+     ],
+     "effects": [
+      "writes files"
+     ]
+    },
+    {
+     "function": "PlanVersion.manifest_content",
+     "purpose": "Gives the plan's manifest parsed from YAML into a dictionary.",
+     "needs": [
+      {
+       "text": "The manifest text, if there is one, is a YAML mapping or is empty.",
+       "condition": "self.manifest_text is None or isinstance(yaml.safe_load(self.manifest_text) or {}, dict)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is an empty dictionary when the plan does not exist.",
+       "condition": "self.manifest_text is not None or result == {}"
+      },
+      {
+       "text": "Otherwise the result is what YAML reads from the manifest text, with an empty document read as an empty dictionary.",
+       "condition": "self.manifest_text is None or result == (yaml.safe_load(self.manifest_text) or {})"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when the manifest text is not valid YAML"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanVersion.items_by_identifier",
+     "purpose": "Looks up the plan's items by id, as a dictionary in the order the manifest lists them.",
+     "needs": [
+      {
+       "text": "Every item in the manifest has an id.",
+       "condition": "all(ManifestKey.IDENTIFIER.key in item for item in self.manifest_content.get(ManifestKey.ITEMS.key) or [])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The keys are the ids of the manifest's items, in manifest order.",
+       "condition": "list(result) == list(dict.fromkeys(item[ManifestKey.IDENTIFIER.key] for item in self.manifest_content.get(ManifestKey.ITEMS.key) or []))"
+      },
+      {
+       "text": "Each value is a manifest item whose id is its key.",
+       "condition": "all(value[ManifestKey.IDENTIFIER.key] == key and value in self.manifest_content[ManifestKey.ITEMS.key] for key, value in result.items())"
+      }
+     ],
+     "raises": [
+      "KeyError: when an item has no id",
+      "yaml.YAMLError: when the manifest text is not valid YAML"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanPart.parts_of",
+     "purpose": "Lists every independently mergeable part of one kind that a plan version holds.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every part listed is of the kind asked for, in the order the version holds them.",
+       "condition": "all(isinstance(part, cls) for part in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanPart.description",
+     "purpose": "Names a plan part in words a reader can use to find it in the plan, for example in messages.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result describes the part as a reader finds it in the plan.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanPart.document",
+     "purpose": "Tells which plan document, manifest or roadmap, a part is written in.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the plan document that holds the part.",
+       "condition": "result in tuple(PlanDocument)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanPart.value_in",
+     "purpose": "Reads the value one part of a plan has in a given plan version, so that versions can be compared.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the part's value as the version holds it, or Absence.ABSENT when the version does not hold it.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanPart.copied_from",
+     "purpose": "Copies one part's text from a session's plan version into another version, leaving everything else as it was.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The part has the same value in the result as in the session's version, including being absent.",
+       "condition": "self.value_in(result) == self.value_in(session)"
+      },
+      {
+       "text": "The document that does not contain the part is the same as in the version copied onto.",
+       "condition": "result.roadmap_text == onto.roadmap_text if self.document is PlanDocument.MANIFEST else result.manifest_text == onto.manifest_text"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ManifestFieldPart.parts_of",
+     "purpose": "Lists the top-level manifest fields of a plan that a session can edit, leaving out the items and the landed item count.",
+     "needs": [
+      {
+       "text": "The manifest text, if there is one, is a YAML mapping or is empty.",
+       "condition": "version.manifest_text is None or isinstance(yaml.safe_load(version.manifest_text) or {}, dict)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is one part per top-level manifest key except items and landed_item_count, in manifest order.",
+       "condition": "[part.key for part in result] == [key for key in version.manifest_content if key not in (ManifestKey.ITEMS.key, ManifestKey.LANDED_ITEM_COUNT.key)]"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when the manifest text is not valid YAML"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ManifestFieldPart.description",
+     "purpose": "Names a top-level manifest field for a reader, as the field followed by its quoted key.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is 'the field ' followed by the key in quotes.",
+       "condition": "result == f\"the field {self.key!r}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ManifestFieldPart.document",
+     "purpose": "Tells that a top-level field is written in the plan's manifest.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the manifest document.",
+       "condition": "result is PlanDocument.MANIFEST"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ManifestFieldPart.value_in",
+     "purpose": "Reads the value of one top-level manifest field in a given plan version.",
+     "needs": [
+      {
+       "text": "The version's manifest text, if there is one, is a YAML mapping or is empty.",
+       "condition": "version.manifest_text is None or isinstance(yaml.safe_load(version.manifest_text) or {}, dict)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When the manifest has the key, the result is its whole value.",
+       "condition": "self.key not in version.manifest_content or result == version.manifest_content[self.key]"
+      },
+      {
+       "text": "When the manifest lacks the key, the result is Absence.ABSENT, which differs from a key set to null.",
+       "condition": "self.key in version.manifest_content or result is Absence.ABSENT"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when the manifest text is not valid YAML"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ManifestFieldPart.copied_from",
+     "purpose": "Copies one top-level manifest field, with its whole text, from a session's version into another version of the plan, or removes it if the session does not have it.",
+     "needs": [
+      {
+       "text": "Both versions have a manifest.",
+       "condition": "session.manifest_text is not None and onto.manifest_text is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The field has the same value in the result as in the session's version, including being absent.",
+       "condition": "self.value_in(result) == self.value_in(session)"
+      },
+      {
+       "text": "Every other top-level manifest field keeps the value it had in the version copied onto.",
+       "condition": "{key: value for key, value in result.manifest_content.items() if key != self.key} == {key: value for key, value in onto.manifest_content.items() if key != self.key}"
+      },
+      {
+       "text": "The roadmap is the one of the version copied onto.",
+       "condition": "result.roadmap_text == onto.roadmap_text"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ItemPart.parts_of",
+     "purpose": "Lists every item of a plan's manifest as a separately mergeable part.",
+     "needs": [
+      {
+       "text": "Every item in the manifest has an id.",
+       "condition": "all(ManifestKey.IDENTIFIER.key in item for item in version.manifest_content.get(ManifestKey.ITEMS.key) or [])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is one part per item id, in manifest order.",
+       "condition": "[part.item_identifier for part in result] == list(version.items_by_identifier)"
+      }
+     ],
+     "raises": [
+      "KeyError: when an item has no id",
+      "yaml.YAMLError: when the manifest text is not valid YAML"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ItemPart.description",
+     "purpose": "Names a plan item for a reader, as the item followed by its quoted id.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is 'the item ' followed by the item's id in quotes.",
+       "condition": "result == f\"the item {self.item_identifier!r}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ItemPart.document",
+     "purpose": "Tells that a plan item is written in the plan's manifest.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the manifest document.",
+       "condition": "result is PlanDocument.MANIFEST"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ItemPart.value_in",
+     "purpose": "Reads one item, with all its fields, from a given plan version by the item's id.",
+     "needs": [
+      {
+       "text": "Every item in the version's manifest has an id.",
+       "condition": "all(ManifestKey.IDENTIFIER.key in item for item in version.manifest_content.get(ManifestKey.ITEMS.key) or [])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When the version has an item with this id, the result is that item with every field it carries.",
+       "condition": "self.item_identifier not in version.items_by_identifier or result == version.items_by_identifier[self.item_identifier]"
+      },
+      {
+       "text": "When the version has no item with this id, the result is Absence.ABSENT.",
+       "condition": "self.item_identifier in version.items_by_identifier or result is Absence.ABSENT"
+      }
+     ],
+     "raises": [
+      "KeyError: when an item has no id",
+      "yaml.YAMLError: when the manifest text is not valid YAML"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ItemPart.copied_from",
+     "purpose": "Adds, replaces or removes one item in a version of a plan so that it matches the session's version, leaving the other items alone.",
+     "needs": [
+      {
+       "text": "Both versions have a manifest.",
+       "condition": "session.manifest_text is not None and onto.manifest_text is not None"
+      },
+      {
+       "text": "At least one of the two versions holds the item.",
+       "condition": "self.item_identifier in session.items_by_identifier or self.item_identifier in onto.items_by_identifier"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The item has the same value in the result as in the session's version, and is gone if the session does not have it.",
+       "condition": "self.value_in(result) == self.value_in(session)"
+      },
+      {
+       "text": "Every other item is as it was in the version copied onto.",
+       "condition": "{key: value for key, value in result.items_by_identifier.items() if key != self.item_identifier} == {key: value for key, value in onto.items_by_identifier.items() if key != self.item_identifier}"
+      },
+      {
+       "text": "The roadmap is the one of the version copied onto.",
+       "condition": "result.roadmap_text == onto.roadmap_text"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PlanVersion.absent",
+      "purpose": "Gives an empty plan version that stands for a plan which does not exist, with neither a manifest nor a roadmap.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The version holds no manifest text and no roadmap text.",
+        "condition": "result.manifest_text is None and result.roadmap_text is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanVersion.from_directory",
+      "purpose": "Loads a plan's manifest and roadmap as raw text from the plan's directory on disk.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The manifest text is what the manifest file in the directory holds, or None when there is no such file.",
+        "condition": "result.manifest_text == (TextFile(directory / PlanDocument.MANIFEST).read() if (directory / PlanDocument.MANIFEST).is_file() else None)"
+       },
+       {
+        "text": "The roadmap text is what the roadmap file in the directory holds, or None when there is no such file.",
+        "condition": "result.roadmap_text == (TextFile(directory / PlanDocument.ROADMAP).read() if (directory / PlanDocument.ROADMAP).is_file() else None)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanVersion.write",
+      "purpose": "Saves a plan version's manifest and roadmap as files in a plan directory, creating the directory if it is missing.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The plan directory exists.",
+        "condition": "directory.is_dir()"
+       },
+       {
+        "text": "If the version has a manifest, the directory's manifest file reads back as that text.",
+        "condition": "self.manifest_text is None or TextFile(directory / PlanDocument.MANIFEST).read() == self.manifest_text"
+       },
+       {
+        "text": "If the version has a roadmap, the directory's roadmap file reads back as that text.",
+        "condition": "self.roadmap_text is None or TextFile(directory / PlanDocument.ROADMAP).read() == self.roadmap_text"
+       }
+      ],
+      "raises": [
+       "OSError: when the directory cannot be created or a document cannot be written"
+      ],
+      "effects": [
+       "writes files"
+      ]
+     },
+     {
+      "function": "PlanVersion.manifest_content",
+      "purpose": "Gives the plan's manifest parsed from YAML into a dictionary.",
+      "needs": [
+       {
+        "text": "The manifest text, if there is one, is a YAML mapping or is empty.",
+        "condition": "self.manifest_text is None or isinstance(yaml.safe_load(self.manifest_text) or {}, dict)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is an empty dictionary when the plan does not exist.",
+        "condition": "self.manifest_text is not None or result == {}"
+       },
+       {
+        "text": "Otherwise the result is what YAML reads from the manifest text, with an empty document read as an empty dictionary.",
+        "condition": "self.manifest_text is None or result == (yaml.safe_load(self.manifest_text) or {})"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when the manifest text is not valid YAML"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanVersion.items_by_identifier",
+      "purpose": "Looks up the plan's items by id, as a dictionary in the order the manifest lists them.",
+      "needs": [
+       {
+        "text": "Every item in the manifest has an id.",
+        "condition": "all(ManifestKey.IDENTIFIER.key in item for item in self.manifest_content.get(ManifestKey.ITEMS.key) or [])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The keys are the ids of the manifest's items, in manifest order.",
+        "condition": "list(result) == list(dict.fromkeys(item[ManifestKey.IDENTIFIER.key] for item in self.manifest_content.get(ManifestKey.ITEMS.key) or []))"
+       },
+       {
+        "text": "Each value is a manifest item whose id is its key.",
+        "condition": "all(value[ManifestKey.IDENTIFIER.key] == key and value in self.manifest_content[ManifestKey.ITEMS.key] for key, value in result.items())"
+       }
+      ],
+      "raises": [
+       "KeyError: when an item has no id",
+       "yaml.YAMLError: when the manifest text is not valid YAML"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanPart.parts_of",
+      "purpose": "Lists every independently mergeable part of one kind that a plan version holds.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every part listed is of the kind asked for, in the order the version holds them.",
+        "condition": "all(isinstance(part, cls) for part in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanPart.description",
+      "purpose": "Names a plan part in words a reader can use to find it in the plan, for example in messages.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result describes the part as a reader finds it in the plan.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanPart.document",
+      "purpose": "Tells which plan document, manifest or roadmap, a part is written in.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the plan document that holds the part.",
+        "condition": "result in tuple(PlanDocument)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanPart.value_in",
+      "purpose": "Reads the value one part of a plan has in a given plan version, so that versions can be compared.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the part's value as the version holds it, or Absence.ABSENT when the version does not hold it.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanPart.copied_from",
+      "purpose": "Copies one part's text from a session's plan version into another version, leaving everything else as it was.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The part has the same value in the result as in the session's version, including being absent.",
+        "condition": "self.value_in(result) == self.value_in(session)"
+       },
+       {
+        "text": "The document that does not contain the part is the same as in the version copied onto.",
+        "condition": "result.roadmap_text == onto.roadmap_text if self.document is PlanDocument.MANIFEST else result.manifest_text == onto.manifest_text"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ManifestFieldPart.parts_of",
+      "purpose": "Lists the top-level manifest fields of a plan that a session can edit, leaving out the items and the landed item count.",
+      "needs": [
+       {
+        "text": "The manifest text, if there is one, is a YAML mapping or is empty.",
+        "condition": "version.manifest_text is None or isinstance(yaml.safe_load(version.manifest_text) or {}, dict)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is one part per top-level manifest key except items and landed_item_count, in manifest order.",
+        "condition": "[part.key for part in result] == [key for key in version.manifest_content if key not in (ManifestKey.ITEMS.key, ManifestKey.LANDED_ITEM_COUNT.key)]"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when the manifest text is not valid YAML"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ManifestFieldPart.description",
+      "purpose": "Names a top-level manifest field for a reader, as the field followed by its quoted key.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is 'the field ' followed by the key in quotes.",
+        "condition": "result == f\"the field {self.key!r}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ManifestFieldPart.document",
+      "purpose": "Tells that a top-level field is written in the plan's manifest.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the manifest document.",
+        "condition": "result is PlanDocument.MANIFEST"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ManifestFieldPart.value_in",
+      "purpose": "Reads the value of one top-level manifest field in a given plan version.",
+      "needs": [
+       {
+        "text": "The version's manifest text, if there is one, is a YAML mapping or is empty.",
+        "condition": "version.manifest_text is None or isinstance(yaml.safe_load(version.manifest_text) or {}, dict)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When the manifest has the key, the result is its whole value.",
+        "condition": "self.key not in version.manifest_content or result == version.manifest_content[self.key]"
+       },
+       {
+        "text": "When the manifest lacks the key, the result is Absence.ABSENT, which differs from a key set to null.",
+        "condition": "self.key in version.manifest_content or result is Absence.ABSENT"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when the manifest text is not valid YAML"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ManifestFieldPart.copied_from",
+      "purpose": "Copies one top-level manifest field, with its whole text, from a session's version into another version of the plan, or removes it if the session does not have it.",
+      "needs": [
+       {
+        "text": "Both versions have a manifest.",
+        "condition": "session.manifest_text is not None and onto.manifest_text is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The field has the same value in the result as in the session's version, including being absent.",
+        "condition": "self.value_in(result) == self.value_in(session)"
+       },
+       {
+        "text": "Every other top-level manifest field keeps the value it had in the version copied onto.",
+        "condition": "{key: value for key, value in result.manifest_content.items() if key != self.key} == {key: value for key, value in onto.manifest_content.items() if key != self.key}"
+       },
+       {
+        "text": "The roadmap is the one of the version copied onto.",
+        "condition": "result.roadmap_text == onto.roadmap_text"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ItemPart.parts_of",
+      "purpose": "Lists every item of a plan's manifest as a separately mergeable part.",
+      "needs": [
+       {
+        "text": "Every item in the manifest has an id.",
+        "condition": "all(ManifestKey.IDENTIFIER.key in item for item in version.manifest_content.get(ManifestKey.ITEMS.key) or [])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is one part per item id, in manifest order.",
+        "condition": "[part.item_identifier for part in result] == list(version.items_by_identifier)"
+       }
+      ],
+      "raises": [
+       "KeyError: when an item has no id",
+       "yaml.YAMLError: when the manifest text is not valid YAML"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ItemPart.description",
+      "purpose": "Names a plan item for a reader, as the item followed by its quoted id.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is 'the item ' followed by the item's id in quotes.",
+        "condition": "result == f\"the item {self.item_identifier!r}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ItemPart.document",
+      "purpose": "Tells that a plan item is written in the plan's manifest.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the manifest document.",
+        "condition": "result is PlanDocument.MANIFEST"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ItemPart.value_in",
+      "purpose": "Reads one item, with all its fields, from a given plan version by the item's id.",
+      "needs": [
+       {
+        "text": "Every item in the version's manifest has an id.",
+        "condition": "all(ManifestKey.IDENTIFIER.key in item for item in version.manifest_content.get(ManifestKey.ITEMS.key) or [])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When the version has an item with this id, the result is that item with every field it carries.",
+        "condition": "self.item_identifier not in version.items_by_identifier or result == version.items_by_identifier[self.item_identifier]"
+       },
+       {
+        "text": "When the version has no item with this id, the result is Absence.ABSENT.",
+        "condition": "self.item_identifier in version.items_by_identifier or result is Absence.ABSENT"
+       }
+      ],
+      "raises": [
+       "KeyError: when an item has no id",
+       "yaml.YAMLError: when the manifest text is not valid YAML"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ItemPart.copied_from",
+      "purpose": "Adds, replaces or removes one item in a version of a plan so that it matches the session's version, leaving the other items alone.",
+      "needs": [
+       {
+        "text": "Both versions have a manifest.",
+        "condition": "session.manifest_text is not None and onto.manifest_text is not None"
+       },
+       {
+        "text": "At least one of the two versions holds the item.",
+        "condition": "self.item_identifier in session.items_by_identifier or self.item_identifier in onto.items_by_identifier"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The item has the same value in the result as in the session's version, and is gone if the session does not have it.",
+        "condition": "self.value_in(result) == self.value_in(session)"
+       },
+       {
+        "text": "Every other item is as it was in the version copied onto.",
+        "condition": "{key: value for key, value in result.items_by_identifier.items() if key != self.item_identifier} == {key: value for key, value in onto.items_by_identifier.items() if key != self.item_identifier}"
+       },
+       {
+        "text": "The roadmap is the one of the version copied onto.",
+        "condition": "result.roadmap_text == onto.roadmap_text"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 36.1
+}

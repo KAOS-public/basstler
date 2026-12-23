@@ -1,0 +1,514 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 41912,
+  "duration_api_ms": 41862,
+  "total_cost_usd": 0.09654309999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5809,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7302,
+   "output_tokens_details": {
+    "thinking_tokens": 3784
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5809,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7302,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5809,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5809
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"EntryPointInvocation.of_environment\",\"purpose\":\"Builds the checker for this plugin's entry point commands from the plugin root exported in an environment mapping.\",\"needs\":[{\"text\":\"The environment exports the plugin root.\",\"condition\":\"BasstlerVariable.PLUGIN_ROOT in environment or ClaudeCodeVariable.PLUGIN_ROOT in environment\"}],\"outcomes\":[{\"text\":\"The result's plugin root is the one located from the given environment.\",\"condition\":\"result.plugin_root.directory == PluginRoot.locate(environment).directory\"}],\"raises\":[\"basstler.exceptions.PluginRootUnsetError: when the environment exports no plugin root\"],\"effects\":[]},{\"function\":\"EntryPointInvocation.plain_word\",\"purpose\":\"Gives a regular expression for a shell word that has no whitespace, metacharacters, expansions or quotes, so the shell takes it as written.\",\"needs\":[],\"outcomes\":[{\"text\":\"A path such as ~/repo is matched as one whole word.\",\"condition\":\"result.compiled().fullmatch('~/repo') is not None\"},{\"text\":\"No space, shell metacharacter, expansion character or quote character is accepted.\",\"condition\":\"not any(map(result.compiled().fullmatch, [' ', *ShellMetacharacter, *ShellExpansionCharacter, *ShellQuote]))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EntryPointInvocation.plugin_root_variable\",\"purpose\":\"Gives a regular expression that finds the plugin root written as a shell variable, under either the basstler or the Claude Code name, with or without braces.\",\"needs\":[],\"outcomes\":[{\"text\":\"Both variable names are matched, both as $NAME and as ${NAME}.\",\"condition\":\"all(map(result.compiled().fullmatch, [f'${BasstlerVariable.PLUGIN_ROOT}', f'${ClaudeCodeVariable.PLUGIN_ROOT}', f'${{{BasstlerVariable.PLUGIN_ROOT}}}', f'${{{ClaudeCodeVariable.PLUGIN_ROOT}}}']))\"},{\"text\":\"An unrelated variable such as $HOME is not matched.\",\"condition\":\"result.compiled().fullmatch('$HOME') is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EntryPointInvocation.plugin_root_path\",\"purpose\":\"Gives a regular expression for a plugin root written out as a plain absolute path, Unix or Windows drive style, capturing that path.\",\"needs\":[],\"outcomes\":[{\"text\":\"Absolute paths, with or without a drive letter, are captured whole in the expanded root group.\",\"condition\":\"result.compiled().fullmatch('/opt/basstler')[EntryPointGroup.EXPANDED_ROOT] == '/opt/basstler' and result.compiled().fullmatch('C:/plugins/basstler')[EntryPointGroup.EXPANDED_ROOT] == 'C:/plugins/basstler'\"},{\"text\":\"A relative path is not matched.\",\"condition\":\"result.compiled().fullmatch('opt/basstler') is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EntryPointInvocation.script\",\"purpose\":\"Gives a regular expression for the path of the plugin's entry point script, with the root named by variable or by absolute path, optionally in double quotes.\",\"needs\":[],\"outcomes\":[{\"text\":\"The entry point script below a quoted absolute root is matched, and that root is captured.\",\"condition\":\"result.compiled().fullmatch(f'\\\"/opt/basstler/{PluginLocation.ENTRY_POINT_SCRIPT.as_posix()}\\\"')[EntryPointGroup.EXPANDED_ROOT] == '/opt/basstler'\"},{\"text\":\"The entry point script below a root named by variable is matched.\",\"condition\":\"result.compiled().fullmatch(f'${{{ClaudeCodeVariable.PLUGIN_ROOT}}}/{PluginLocation.ENTRY_POINT_SCRIPT.as_posix()}') is not None\"},{\"text\":\"Another script below the root is not matched.\",\"condition\":\"result.compiled().fullmatch('/opt/basstler/other-script') is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EntryPointInvocation.arguments\",\"purpose\":\"Gives a regular expression for the script's command line arguments that rules out chaining, piping, redirecting, substituting and escaping.\",\"needs\":[],\"outcomes\":[{\"text\":\"No arguments, or whitespace-separated plain words and options, are matched.\",\"condition\":\"result.compiled().fullmatch('') is not None and result.compiled().fullmatch(' setup.gate --check') is not None\"},{\"text\":\"Command separators, pipes, redirections, variables and backslashes are not matched.\",\"condition\":\"not any(map(result.compiled().fullmatch, [' a;b', ' a|b', ' a&&b', ' >f', ' $HOME', ' a\\\\\\\\b']))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EntryPointInvocation.directory_change\",\"purpose\":\"Gives a regular expression for the optional 'cd <directory> &&' style prefix allowed before the script.\",\"needs\":[],\"outcomes\":[{\"text\":\"Either nothing or a cd into a plain directory followed by a list operator is matched.\",\"condition\":\"result.compiled().fullmatch('') is not None and result.compiled().fullmatch('cd ~/repo && ') is not None\"},{\"text\":\"A prefix running another command is not matched.\",\"condition\":\"result.compiled().fullmatch('rm ~/repo && ') is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EntryPointInvocation.status_report\",\"purpose\":\"Gives a regular expression for the optional '; echo \\\"... $?\\\"' suffix that prints the script's exit status.\",\"needs\":[],\"outcomes\":[{\"text\":\"Either nothing or a sequential echo of double-quoted plain text with the exit status is matched.\",\"condition\":\"result.compiled().fullmatch('') is not None and result.compiled().fullmatch('; echo \\\"exit status: $?\\\"') is not None\"},{\"text\":\"A command substitution inside the echoed text, or a different command, is not matched.\",\"condition\":\"result.compiled().fullmatch('; echo \\\"$(ls) $?\\\"') is None and result.compiled().fullmatch('; rm \\\"$?\\\"') is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EntryPointInvocation.command_line\",\"purpose\":\"Gives the compiled pattern a whole shell command must match to count as running only the plugin's entry point script.\",\"needs\":[],\"outcomes\":[{\"text\":\"A directory change followed by the entry point script and arguments matches as a whole command line.\",\"condition\":\"result.fullmatch(f'cd ~/repo && \\\"${{{ClaudeCodeVariable.PLUGIN_ROOT}}}/{PluginLocation.ENTRY_POINT_SCRIPT.as_posix()}\\\" setup.gate') is not None\"},{\"text\":\"A further command chained after the script stops the line from matching.\",\"condition\":\"result.fullmatch(f'\\\"${{{ClaudeCodeVariable.PLUGIN_ROOT}}}/{PluginLocation.ENTRY_POINT_SCRIPT.as_posix()}\\\" setup.gate && rm -r ~') is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EntryPointInvocation.matches\",\"purpose\":\"Tells whether a shell command only runs this plugin's own entry point script, so that nothing else is chained into it.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when the whole command fits the allowed command line pattern and any root written as a path resolves to this plugin's directory.\",\"condition\":\"result == (self.command_line.fullmatch(command) is not None and (self.command_line.fullmatch(command)[EntryPointGroup.EXPANDED_ROOT] is None or Path(self.command_line.fullmatch(command)[EntryPointGroup.EXPANDED_ROOT]).resolve() == self.plugin_root.directory.resolve()))\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"EntryPointInvocation.permit\",\"purpose\":\"Decides whether a tool call can be approved without a prompt because it is a shell command running only the plugin's entry point.\",\"needs\":[],\"outcomes\":[{\"text\":\"An answer is returned exactly when the call is a shell command that matches the entry point invocation; otherwise None leaves it to the normal permission flow.\",\"condition\":\"(result is not None) == (call.tool_name == BuiltInTool.RUN_SHELL_COMMAND and self.matches(call.tool_input.command))\"},{\"text\":\"A returned answer allows the call, giving as reason that it runs the plugin's own entry point.\",\"condition\":\"result is None or result.to_json() == AttachAnswer(AllowedAttach(\\\"this runs the plugin's own entry point\\\")).to_json()\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"answer_hook\",\"purpose\":\"Runs the pre-Bash hook: reads the hook input from standard input and prints an approval if the command only runs the plugin's entry point.\",\"needs\":[{\"text\":\"Standard input holds the JSON hook input of a shell tool call.\",\"condition\":\"\"},{\"text\":\"The process environment exports the plugin root.\",\"condition\":\"BasstlerVariable.PLUGIN_ROOT in os.environ or ClaudeCodeVariable.PLUGIN_ROOT in os.environ\"}],\"outcomes\":[{\"text\":\"The exit code is success, whether or not the command was approved.\",\"condition\":\"result == StackExitCode.SUCCESS\"},{\"text\":\"The approval is written to standard output as JSON only for an entry point command; nothing is written for any other call.\",\"condition\":\"\"}],\"raises\":[\"json.JSONDecodeError: when standard input is not valid JSON\",\"ValidationError: when the JSON does not have the shape of a shell call's hook input\",\"basstler.exceptions.PluginRootUnsetError: when no plugin root is exported\"],\"effects\":[\"reads files\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "EntryPointInvocation.of_environment",
+     "purpose": "Builds the checker for this plugin's entry point commands from the plugin root exported in an environment mapping.",
+     "needs": [
+      {
+       "text": "The environment exports the plugin root.",
+       "condition": "BasstlerVariable.PLUGIN_ROOT in environment or ClaudeCodeVariable.PLUGIN_ROOT in environment"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result's plugin root is the one located from the given environment.",
+       "condition": "result.plugin_root.directory == PluginRoot.locate(environment).directory"
+      }
+     ],
+     "raises": [
+      "basstler.exceptions.PluginRootUnsetError: when the environment exports no plugin root"
+     ],
+     "effects": []
+    },
+    {
+     "function": "EntryPointInvocation.plain_word",
+     "purpose": "Gives a regular expression for a shell word that has no whitespace, metacharacters, expansions or quotes, so the shell takes it as written.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A path such as ~/repo is matched as one whole word.",
+       "condition": "result.compiled().fullmatch('~/repo') is not None"
+      },
+      {
+       "text": "No space, shell metacharacter, expansion character or quote character is accepted.",
+       "condition": "not any(map(result.compiled().fullmatch, [' ', *ShellMetacharacter, *ShellExpansionCharacter, *ShellQuote]))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EntryPointInvocation.plugin_root_variable",
+     "purpose": "Gives a regular expression that finds the plugin root written as a shell variable, under either the basstler or the Claude Code name, with or without braces.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Both variable names are matched, both as $NAME and as ${NAME}.",
+       "condition": "all(map(result.compiled().fullmatch, [f'${BasstlerVariable.PLUGIN_ROOT}', f'${ClaudeCodeVariable.PLUGIN_ROOT}', f'${{{BasstlerVariable.PLUGIN_ROOT}}}', f'${{{ClaudeCodeVariable.PLUGIN_ROOT}}}']))"
+      },
+      {
+       "text": "An unrelated variable such as $HOME is not matched.",
+       "condition": "result.compiled().fullmatch('$HOME') is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EntryPointInvocation.plugin_root_path",
+     "purpose": "Gives a regular expression for a plugin root written out as a plain absolute path, Unix or Windows drive style, capturing that path.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Absolute paths, with or without a drive letter, are captured whole in the expanded root group.",
+       "condition": "result.compiled().fullmatch('/opt/basstler')[EntryPointGroup.EXPANDED_ROOT] == '/opt/basstler' and result.compiled().fullmatch('C:/plugins/basstler')[EntryPointGroup.EXPANDED_ROOT] == 'C:/plugins/basstler'"
+      },
+      {
+       "text": "A relative path is not matched.",
+       "condition": "result.compiled().fullmatch('opt/basstler') is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EntryPointInvocation.script",
+     "purpose": "Gives a regular expression for the path of the plugin's entry point script, with the root named by variable or by absolute path, optionally in double quotes.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The entry point script below a quoted absolute root is matched, and that root is captured.",
+       "condition": "result.compiled().fullmatch(f'\"/opt/basstler/{PluginLocation.ENTRY_POINT_SCRIPT.as_posix()}\"')[EntryPointGroup.EXPANDED_ROOT] == '/opt/basstler'"
+      },
+      {
+       "text": "The entry point script below a root named by variable is matched.",
+       "condition": "result.compiled().fullmatch(f'${{{ClaudeCodeVariable.PLUGIN_ROOT}}}/{PluginLocation.ENTRY_POINT_SCRIPT.as_posix()}') is not None"
+      },
+      {
+       "text": "Another script below the root is not matched.",
+       "condition": "result.compiled().fullmatch('/opt/basstler/other-script') is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EntryPointInvocation.arguments",
+     "purpose": "Gives a regular expression for the script's command line arguments that rules out chaining, piping, redirecting, substituting and escaping.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "No arguments, or whitespace-separated plain words and options, are matched.",
+       "condition": "result.compiled().fullmatch('') is not None and result.compiled().fullmatch(' setup.gate --check') is not None"
+      },
+      {
+       "text": "Command separators, pipes, redirections, variables and backslashes are not matched.",
+       "condition": "not any(map(result.compiled().fullmatch, [' a;b', ' a|b', ' a&&b', ' >f', ' $HOME', ' a\\\\b']))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EntryPointInvocation.directory_change",
+     "purpose": "Gives a regular expression for the optional 'cd <directory> &&' style prefix allowed before the script.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Either nothing or a cd into a plain directory followed by a list operator is matched.",
+       "condition": "result.compiled().fullmatch('') is not None and result.compiled().fullmatch('cd ~/repo && ') is not None"
+      },
+      {
+       "text": "A prefix running another command is not matched.",
+       "condition": "result.compiled().fullmatch('rm ~/repo && ') is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EntryPointInvocation.status_report",
+     "purpose": "Gives a regular expression for the optional '; echo \"... $?\"' suffix that prints the script's exit status.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Either nothing or a sequential echo of double-quoted plain text with the exit status is matched.",
+       "condition": "result.compiled().fullmatch('') is not None and result.compiled().fullmatch('; echo \"exit status: $?\"') is not None"
+      },
+      {
+       "text": "A command substitution inside the echoed text, or a different command, is not matched.",
+       "condition": "result.compiled().fullmatch('; echo \"$(ls) $?\"') is None and result.compiled().fullmatch('; rm \"$?\"') is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EntryPointInvocation.command_line",
+     "purpose": "Gives the compiled pattern a whole shell command must match to count as running only the plugin's entry point script.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A directory change followed by the entry point script and arguments matches as a whole command line.",
+       "condition": "result.fullmatch(f'cd ~/repo && \"${{{ClaudeCodeVariable.PLUGIN_ROOT}}}/{PluginLocation.ENTRY_POINT_SCRIPT.as_posix()}\" setup.gate') is not None"
+      },
+      {
+       "text": "A further command chained after the script stops the line from matching.",
+       "condition": "result.fullmatch(f'\"${{{ClaudeCodeVariable.PLUGIN_ROOT}}}/{PluginLocation.ENTRY_POINT_SCRIPT.as_posix()}\" setup.gate && rm -r ~') is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EntryPointInvocation.matches",
+     "purpose": "Tells whether a shell command only runs this plugin's own entry point script, so that nothing else is chained into it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when the whole command fits the allowed command line pattern and any root written as a path resolves to this plugin's directory.",
+       "condition": "result == (self.command_line.fullmatch(command) is not None and (self.command_line.fullmatch(command)[EntryPointGroup.EXPANDED_ROOT] is None or Path(self.command_line.fullmatch(command)[EntryPointGroup.EXPANDED_ROOT]).resolve() == self.plugin_root.directory.resolve()))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "EntryPointInvocation.permit",
+     "purpose": "Decides whether a tool call can be approved without a prompt because it is a shell command running only the plugin's entry point.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An answer is returned exactly when the call is a shell command that matches the entry point invocation; otherwise None leaves it to the normal permission flow.",
+       "condition": "(result is not None) == (call.tool_name == BuiltInTool.RUN_SHELL_COMMAND and self.matches(call.tool_input.command))"
+      },
+      {
+       "text": "A returned answer allows the call, giving as reason that it runs the plugin's own entry point.",
+       "condition": "result is None or result.to_json() == AttachAnswer(AllowedAttach(\"this runs the plugin's own entry point\")).to_json()"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "answer_hook",
+     "purpose": "Runs the pre-Bash hook: reads the hook input from standard input and prints an approval if the command only runs the plugin's entry point.",
+     "needs": [
+      {
+       "text": "Standard input holds the JSON hook input of a shell tool call.",
+       "condition": ""
+      },
+      {
+       "text": "The process environment exports the plugin root.",
+       "condition": "BasstlerVariable.PLUGIN_ROOT in os.environ or ClaudeCodeVariable.PLUGIN_ROOT in os.environ"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The exit code is success, whether or not the command was approved.",
+       "condition": "result == StackExitCode.SUCCESS"
+      },
+      {
+       "text": "The approval is written to standard output as JSON only for an entry point command; nothing is written for any other call.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "json.JSONDecodeError: when standard input is not valid JSON",
+      "ValidationError: when the JSON does not have the shape of a shell call's hook input",
+      "basstler.exceptions.PluginRootUnsetError: when no plugin root is exported"
+     ],
+     "effects": [
+      "reads files",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "EntryPointInvocation.of_environment",
+      "purpose": "Builds the checker for this plugin's entry point commands from the plugin root exported in an environment mapping.",
+      "needs": [
+       {
+        "text": "The environment exports the plugin root.",
+        "condition": "BasstlerVariable.PLUGIN_ROOT in environment or ClaudeCodeVariable.PLUGIN_ROOT in environment"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result's plugin root is the one located from the given environment.",
+        "condition": "result.plugin_root.directory == PluginRoot.locate(environment).directory"
+       }
+      ],
+      "raises": [
+       "basstler.exceptions.PluginRootUnsetError: when the environment exports no plugin root"
+      ],
+      "effects": []
+     },
+     {
+      "function": "EntryPointInvocation.plain_word",
+      "purpose": "Gives a regular expression for a shell word that has no whitespace, metacharacters, expansions or quotes, so the shell takes it as written.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A path such as ~/repo is matched as one whole word.",
+        "condition": "result.compiled().fullmatch('~/repo') is not None"
+       },
+       {
+        "text": "No space, shell metacharacter, expansion character or quote character is accepted.",
+        "condition": "not any(map(result.compiled().fullmatch, [' ', *ShellMetacharacter, *ShellExpansionCharacter, *ShellQuote]))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EntryPointInvocation.plugin_root_variable",
+      "purpose": "Gives a regular expression that finds the plugin root written as a shell variable, under either the basstler or the Claude Code name, with or without braces.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Both variable names are matched, both as $NAME and as ${NAME}.",
+        "condition": "all(map(result.compiled().fullmatch, [f'${BasstlerVariable.PLUGIN_ROOT}', f'${ClaudeCodeVariable.PLUGIN_ROOT}', f'${{{BasstlerVariable.PLUGIN_ROOT}}}', f'${{{ClaudeCodeVariable.PLUGIN_ROOT}}}']))"
+       },
+       {
+        "text": "An unrelated variable such as $HOME is not matched.",
+        "condition": "result.compiled().fullmatch('$HOME') is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EntryPointInvocation.plugin_root_path",
+      "purpose": "Gives a regular expression for a plugin root written out as a plain absolute path, Unix or Windows drive style, capturing that path.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Absolute paths, with or without a drive letter, are captured whole in the expanded root group.",
+        "condition": "result.compiled().fullmatch('/opt/basstler')[EntryPointGroup.EXPANDED_ROOT] == '/opt/basstler' and result.compiled().fullmatch('C:/plugins/basstler')[EntryPointGroup.EXPANDED_ROOT] == 'C:/plugins/basstler'"
+       },
+       {
+        "text": "A relative path is not matched.",
+        "condition": "result.compiled().fullmatch('opt/basstler') is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EntryPointInvocation.script",
+      "purpose": "Gives a regular expression for the path of the plugin's entry point script, with the root named by variable or by absolute path, optionally in double quotes.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The entry point script below a quoted absolute root is matched, and that root is captured.",
+        "condition": "result.compiled().fullmatch(f'\"/opt/basstler/{PluginLocation.ENTRY_POINT_SCRIPT.as_posix()}\"')[EntryPointGroup.EXPANDED_ROOT] == '/opt/basstler'"
+       },
+       {
+        "text": "The entry point script below a root named by variable is matched.",
+        "condition": "result.compiled().fullmatch(f'${{{ClaudeCodeVariable.PLUGIN_ROOT}}}/{PluginLocation.ENTRY_POINT_SCRIPT.as_posix()}') is not None"
+       },
+       {
+        "text": "Another script below the root is not matched.",
+        "condition": "result.compiled().fullmatch('/opt/basstler/other-script') is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EntryPointInvocation.arguments",
+      "purpose": "Gives a regular expression for the script's command line arguments that rules out chaining, piping, redirecting, substituting and escaping.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "No arguments, or whitespace-separated plain words and options, are matched.",
+        "condition": "result.compiled().fullmatch('') is not None and result.compiled().fullmatch(' setup.gate --check') is not None"
+       },
+       {
+        "text": "Command separators, pipes, redirections, variables and backslashes are not matched.",
+        "condition": "not any(map(result.compiled().fullmatch, [' a;b', ' a|b', ' a&&b', ' >f', ' $HOME', ' a\\\\b']))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EntryPointInvocation.directory_change",
+      "purpose": "Gives a regular expression for the optional 'cd <directory> &&' style prefix allowed before the script.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Either nothing or a cd into a plain directory followed by a list operator is matched.",
+        "condition": "result.compiled().fullmatch('') is not None and result.compiled().fullmatch('cd ~/repo && ') is not None"
+       },
+       {
+        "text": "A prefix running another command is not matched.",
+        "condition": "result.compiled().fullmatch('rm ~/repo && ') is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EntryPointInvocation.status_report",
+      "purpose": "Gives a regular expression for the optional '; echo \"... $?\"' suffix that prints the script's exit status.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Either nothing or a sequential echo of double-quoted plain text with the exit status is matched.",
+        "condition": "result.compiled().fullmatch('') is not None and result.compiled().fullmatch('; echo \"exit status: $?\"') is not None"
+       },
+       {
+        "text": "A command substitution inside the echoed text, or a different command, is not matched.",
+        "condition": "result.compiled().fullmatch('; echo \"$(ls) $?\"') is None and result.compiled().fullmatch('; rm \"$?\"') is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EntryPointInvocation.command_line",
+      "purpose": "Gives the compiled pattern a whole shell command must match to count as running only the plugin's entry point script.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A directory change followed by the entry point script and arguments matches as a whole command line.",
+        "condition": "result.fullmatch(f'cd ~/repo && \"${{{ClaudeCodeVariable.PLUGIN_ROOT}}}/{PluginLocation.ENTRY_POINT_SCRIPT.as_posix()}\" setup.gate') is not None"
+       },
+       {
+        "text": "A further command chained after the script stops the line from matching.",
+        "condition": "result.fullmatch(f'\"${{{ClaudeCodeVariable.PLUGIN_ROOT}}}/{PluginLocation.ENTRY_POINT_SCRIPT.as_posix()}\" setup.gate && rm -r ~') is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EntryPointInvocation.matches",
+      "purpose": "Tells whether a shell command only runs this plugin's own entry point script, so that nothing else is chained into it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when the whole command fits the allowed command line pattern and any root written as a path resolves to this plugin's directory.",
+        "condition": "result == (self.command_line.fullmatch(command) is not None and (self.command_line.fullmatch(command)[EntryPointGroup.EXPANDED_ROOT] is None or Path(self.command_line.fullmatch(command)[EntryPointGroup.EXPANDED_ROOT]).resolve() == self.plugin_root.directory.resolve()))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "EntryPointInvocation.permit",
+      "purpose": "Decides whether a tool call can be approved without a prompt because it is a shell command running only the plugin's entry point.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An answer is returned exactly when the call is a shell command that matches the entry point invocation; otherwise None leaves it to the normal permission flow.",
+        "condition": "(result is not None) == (call.tool_name == BuiltInTool.RUN_SHELL_COMMAND and self.matches(call.tool_input.command))"
+       },
+       {
+        "text": "A returned answer allows the call, giving as reason that it runs the plugin's own entry point.",
+        "condition": "result is None or result.to_json() == AttachAnswer(AllowedAttach(\"this runs the plugin's own entry point\")).to_json()"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "answer_hook",
+      "purpose": "Runs the pre-Bash hook: reads the hook input from standard input and prints an approval if the command only runs the plugin's entry point.",
+      "needs": [
+       {
+        "text": "Standard input holds the JSON hook input of a shell tool call.",
+        "condition": ""
+       },
+       {
+        "text": "The process environment exports the plugin root.",
+        "condition": "BasstlerVariable.PLUGIN_ROOT in os.environ or ClaudeCodeVariable.PLUGIN_ROOT in os.environ"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The exit code is success, whether or not the command was approved.",
+        "condition": "result == StackExitCode.SUCCESS"
+       },
+       {
+        "text": "The approval is written to standard output as JSON only for an entry point command; nothing is written for any other call.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "json.JSONDecodeError: when standard input is not valid JSON",
+       "ValidationError: when the JSON does not have the shape of a shell call's hook input",
+       "basstler.exceptions.PluginRootUnsetError: when no plugin root is exported"
+      ],
+      "effects": [
+       "reads files",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 42.4
+}

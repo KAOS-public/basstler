@@ -1,0 +1,630 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 32107,
+  "duration_api_ms": 32058,
+  "total_cost_usd": 0.0886691,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8728,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5347,
+   "output_tokens_details": {
+    "thinking_tokens": 2345
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8728,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5347,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 8728,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8728
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"GitCommandRunner.automatic_merge_tree\",\"purpose\":\"Trial-merges two commits without touching any branch or the working tree, giving the merged tree or None if the merge conflicts or fails.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None when git cannot merge cleanly (conflict or other failure), and otherwise the object id of the merged tree, not a commit.\",\"condition\":\"result is None or (len(result) in (40, 64) and set(result) <= set('0123456789abcdef'))\"}],\"raises\":[],\"effects\":[\"runs a program\",\"writes files\"]},{\"function\":\"GitCommandRunner.adds_only_merges\",\"purpose\":\"Tells whether a branch has no ordinary (non-merge) commits of its own beyond what the given references already contain.\",\"needs\":[{\"text\":\"The candidate and every compared reference name a commit in this checkout.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is True exactly when every commit reachable from candidate but from none of the references is a merge, including when there are no such commits.\",\"condition\":\"\"},{\"text\":\"When candidate is itself one of the references, the result is True.\",\"condition\":\"candidate not in references or result is True\"}],\"raises\":[\"UnresolvableReferenceError: when candidate or any reference names no commit here\",\"GitCommandFailed: when git cannot list the commits\"],\"effects\":[\"runs a program\"]},{\"function\":\"GitCommandRunner.checkout\",\"purpose\":\"Creates or forcibly resets a branch to a given starting point and switches the working tree to it.\",\"needs\":[{\"text\":\"The start point resolves to a commit.\",\"condition\":\"\"},{\"text\":\"Switching would not overwrite local changes, and the branch is not checked out in another worktree.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The branch is checked out and points at the commit start_point named, even if the branch already existed elsewhere.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: when git refuses the checkout\"],\"effects\":[\"runs a program\",\"writes files\"]},{\"function\":\"GitCommandRunner.checked_out_branch\",\"purpose\":\"Gives the name of the branch currently checked out.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the current branch's name, or an empty string when HEAD is detached.\",\"condition\":\"not any(character.isspace() for character in result)\"}],\"raises\":[\"GitCommandFailed: when git cannot read the branch, such as outside a repository\"],\"effects\":[\"runs a program\"]},{\"function\":\"GitCommandRunner.merge\",\"purpose\":\"Merges a reference into the checked-out branch with a given commit message, reporting a conflict or failure in the result instead of raising.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result describes a non-interactive git merge of the reference using the given message.\",\"condition\":\"result.arguments == ('merge', '--no-edit', '--message', message, reference)\"},{\"text\":\"A failed merge is returned with a non-zero exit status and is not aborted; it is a conflict only if it left unmerged paths.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"writes files\"]},{\"function\":\"GitCommandRunner.trailer_value\",\"purpose\":\"Reads the value of a given trailer from a commit's message.\",\"needs\":[{\"text\":\"The commit reference resolves to a commit.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the stripped value that commit's message gives the trailer, or an empty string when it has none.\",\"condition\":\"result == result.strip()\"}],\"raises\":[\"GitCommandFailed: when the commit cannot be resolved or read\"],\"effects\":[\"runs a program\"]},{\"function\":\"GitCommandRunner.rebase\",\"purpose\":\"Rebases the checked-out branch onto a reference, reporting a conflict or failure in the result instead of raising.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result describes a git rebase onto the given reference.\",\"condition\":\"result.arguments == ('rebase', reference)\"},{\"text\":\"A failed rebase is returned with a non-zero exit status and is not aborted; it is a conflict only if it left unmerged paths.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"writes files\"]},{\"function\":\"GitCommandRunner.abandon\",\"purpose\":\"Aborts a failed or conflicted rebase or merge, chosen by the integration strategy that was attempted.\",\"needs\":[],\"outcomes\":[{\"text\":\"A rebase is aborted for the REBASE strategy and a merge otherwise; a failing abort, such as with nothing in progress, is ignored.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"writes files\"]},{\"function\":\"GitCommandRunner.unmerged_paths\",\"purpose\":\"Lists the files left with unresolved conflicts after a merge or rebase.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a tuple of the non-empty paths git reports as unmerged, empty when there are none.\",\"condition\":\"isinstance(result, tuple) and all(result)\"},{\"text\":\"The paths are relative, not absolute.\",\"condition\":\"not any(PurePosixPath(path).is_absolute() for path in result)\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"GitCommandRunner.push\",\"purpose\":\"Publishes a proposed refspec to its remote, forcing with a lease only if the proposal authorises rewriting, and returns success or failure without raising.\",\"needs\":[],\"outcomes\":[{\"text\":\"Git pushes the proposal's refspec to its remote, adding --force-with-lease only when with_lease is set and never a plain --force option.\",\"condition\":\"result.arguments == ('push', '--quiet', *(('--force-with-lease',) if proposed.with_lease else ()), proposed.remote, proposed.refspec)\"},{\"text\":\"A rejected or failed push is returned with a non-zero exit status rather than retried or forced.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]},{\"function\":\"GitCommandRunner.contains\",\"purpose\":\"Tells whether one commit or branch is an ancestor of another, that is, already contained in its history.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is True when candidate is an ancestor of (or the same commit as) descendant, and False otherwise, including when git cannot resolve either one.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"GitCommandRunner.share_history\",\"purpose\":\"Tells whether two commits are related by any common ancestor.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is True when the two commits have a common ancestor, and False when they have none or git cannot resolve either one.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"GitCommandRunner.merge_base\",\"purpose\":\"Finds the best common ancestor commit of two commits, the point where their histories diverged.\",\"needs\":[{\"text\":\"Both references resolve to commits that share history.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the full object id of the best common ancestor of first and second.\",\"condition\":\"len(result) in (40, 64) and set(result) <= set('0123456789abcdef')\"}],\"raises\":[\"GitCommandFailed: when the commits share no history or a reference cannot be resolved\"],\"effects\":[\"runs a program\"]},{\"function\":\"TransientGitSetting.variables\",\"purpose\":\"Builds the environment variables that apply a git config setting to a process without writing any config file, keeping settings already passed that way.\",\"needs\":[{\"text\":\"The environment's transient setting count, if present and non-empty, is a non-negative integer.\",\"condition\":\"int(environment.get(GitVariable.CONFIGURATION_COUNT) or 0) >= 0\"}],\"outcomes\":[{\"text\":\"The returned count is one more than the environment's count, taken as zero when absent or empty.\",\"condition\":\"result[GitVariable.CONFIGURATION_COUNT] == str(int(environment.get(GitVariable.CONFIGURATION_COUNT) or 0) + 1)\"},{\"text\":\"This setting's key and value are placed in the slot just below the new count, after any existing settings.\",\"condition\":\"result[f'{GitVariable.CONFIGURATION_KEY_PREFIX}{int(result[GitVariable.CONFIGURATION_COUNT]) - 1}'] == self.key and result[f'{GitVariable.CONFIGURATION_VALUE_PREFIX}{int(result[GitVariable.CONFIGURATION_COUNT]) - 1}'] == self.value\"},{\"text\":\"Only the three variables to merge over the environment are returned, not a copy of the whole environment.\",\"condition\":\"len(result) == 3\"}],\"raises\":[\"ValueError: when the environment's setting count is not an integer\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "GitCommandRunner.automatic_merge_tree",
+     "purpose": "Trial-merges two commits without touching any branch or the working tree, giving the merged tree or None if the merge conflicts or fails.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None when git cannot merge cleanly (conflict or other failure), and otherwise the object id of the merged tree, not a commit.",
+       "condition": "result is None or (len(result) in (40, 64) and set(result) <= set('0123456789abcdef'))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "writes files"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.adds_only_merges",
+     "purpose": "Tells whether a branch has no ordinary (non-merge) commits of its own beyond what the given references already contain.",
+     "needs": [
+      {
+       "text": "The candidate and every compared reference name a commit in this checkout.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is True exactly when every commit reachable from candidate but from none of the references is a merge, including when there are no such commits.",
+       "condition": ""
+      },
+      {
+       "text": "When candidate is itself one of the references, the result is True.",
+       "condition": "candidate not in references or result is True"
+      }
+     ],
+     "raises": [
+      "UnresolvableReferenceError: when candidate or any reference names no commit here",
+      "GitCommandFailed: when git cannot list the commits"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.checkout",
+     "purpose": "Creates or forcibly resets a branch to a given starting point and switches the working tree to it.",
+     "needs": [
+      {
+       "text": "The start point resolves to a commit.",
+       "condition": ""
+      },
+      {
+       "text": "Switching would not overwrite local changes, and the branch is not checked out in another worktree.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The branch is checked out and points at the commit start_point named, even if the branch already existed elsewhere.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when git refuses the checkout"
+     ],
+     "effects": [
+      "runs a program",
+      "writes files"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.checked_out_branch",
+     "purpose": "Gives the name of the branch currently checked out.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the current branch's name, or an empty string when HEAD is detached.",
+       "condition": "not any(character.isspace() for character in result)"
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when git cannot read the branch, such as outside a repository"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.merge",
+     "purpose": "Merges a reference into the checked-out branch with a given commit message, reporting a conflict or failure in the result instead of raising.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result describes a non-interactive git merge of the reference using the given message.",
+       "condition": "result.arguments == ('merge', '--no-edit', '--message', message, reference)"
+      },
+      {
+       "text": "A failed merge is returned with a non-zero exit status and is not aborted; it is a conflict only if it left unmerged paths.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "writes files"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.trailer_value",
+     "purpose": "Reads the value of a given trailer from a commit's message.",
+     "needs": [
+      {
+       "text": "The commit reference resolves to a commit.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the stripped value that commit's message gives the trailer, or an empty string when it has none.",
+       "condition": "result == result.strip()"
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when the commit cannot be resolved or read"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.rebase",
+     "purpose": "Rebases the checked-out branch onto a reference, reporting a conflict or failure in the result instead of raising.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result describes a git rebase onto the given reference.",
+       "condition": "result.arguments == ('rebase', reference)"
+      },
+      {
+       "text": "A failed rebase is returned with a non-zero exit status and is not aborted; it is a conflict only if it left unmerged paths.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "writes files"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.abandon",
+     "purpose": "Aborts a failed or conflicted rebase or merge, chosen by the integration strategy that was attempted.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A rebase is aborted for the REBASE strategy and a merge otherwise; a failing abort, such as with nothing in progress, is ignored.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "writes files"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.unmerged_paths",
+     "purpose": "Lists the files left with unresolved conflicts after a merge or rebase.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a tuple of the non-empty paths git reports as unmerged, empty when there are none.",
+       "condition": "isinstance(result, tuple) and all(result)"
+      },
+      {
+       "text": "The paths are relative, not absolute.",
+       "condition": "not any(PurePosixPath(path).is_absolute() for path in result)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.push",
+     "purpose": "Publishes a proposed refspec to its remote, forcing with a lease only if the proposal authorises rewriting, and returns success or failure without raising.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Git pushes the proposal's refspec to its remote, adding --force-with-lease only when with_lease is set and never a plain --force option.",
+       "condition": "result.arguments == ('push', '--quiet', *(('--force-with-lease',) if proposed.with_lease else ()), proposed.remote, proposed.refspec)"
+      },
+      {
+       "text": "A rejected or failed push is returned with a non-zero exit status rather than retried or forced.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.contains",
+     "purpose": "Tells whether one commit or branch is an ancestor of another, that is, already contained in its history.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is True when candidate is an ancestor of (or the same commit as) descendant, and False otherwise, including when git cannot resolve either one.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.share_history",
+     "purpose": "Tells whether two commits are related by any common ancestor.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is True when the two commits have a common ancestor, and False when they have none or git cannot resolve either one.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "GitCommandRunner.merge_base",
+     "purpose": "Finds the best common ancestor commit of two commits, the point where their histories diverged.",
+     "needs": [
+      {
+       "text": "Both references resolve to commits that share history.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the full object id of the best common ancestor of first and second.",
+       "condition": "len(result) in (40, 64) and set(result) <= set('0123456789abcdef')"
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when the commits share no history or a reference cannot be resolved"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "TransientGitSetting.variables",
+     "purpose": "Builds the environment variables that apply a git config setting to a process without writing any config file, keeping settings already passed that way.",
+     "needs": [
+      {
+       "text": "The environment's transient setting count, if present and non-empty, is a non-negative integer.",
+       "condition": "int(environment.get(GitVariable.CONFIGURATION_COUNT) or 0) >= 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned count is one more than the environment's count, taken as zero when absent or empty.",
+       "condition": "result[GitVariable.CONFIGURATION_COUNT] == str(int(environment.get(GitVariable.CONFIGURATION_COUNT) or 0) + 1)"
+      },
+      {
+       "text": "This setting's key and value are placed in the slot just below the new count, after any existing settings.",
+       "condition": "result[f'{GitVariable.CONFIGURATION_KEY_PREFIX}{int(result[GitVariable.CONFIGURATION_COUNT]) - 1}'] == self.key and result[f'{GitVariable.CONFIGURATION_VALUE_PREFIX}{int(result[GitVariable.CONFIGURATION_COUNT]) - 1}'] == self.value"
+      },
+      {
+       "text": "Only the three variables to merge over the environment are returned, not a copy of the whole environment.",
+       "condition": "len(result) == 3"
+      }
+     ],
+     "raises": [
+      "ValueError: when the environment's setting count is not an integer"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "GitCommandRunner.automatic_merge_tree",
+      "purpose": "Trial-merges two commits without touching any branch or the working tree, giving the merged tree or None if the merge conflicts or fails.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None when git cannot merge cleanly (conflict or other failure), and otherwise the object id of the merged tree, not a commit.",
+        "condition": "result is None or (len(result) in (40, 64) and set(result) <= set('0123456789abcdef'))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "writes files"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.adds_only_merges",
+      "purpose": "Tells whether a branch has no ordinary (non-merge) commits of its own beyond what the given references already contain.",
+      "needs": [
+       {
+        "text": "The candidate and every compared reference name a commit in this checkout.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is True exactly when every commit reachable from candidate but from none of the references is a merge, including when there are no such commits.",
+        "condition": ""
+       },
+       {
+        "text": "When candidate is itself one of the references, the result is True.",
+        "condition": "candidate not in references or result is True"
+       }
+      ],
+      "raises": [
+       "UnresolvableReferenceError: when candidate or any reference names no commit here",
+       "GitCommandFailed: when git cannot list the commits"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.checkout",
+      "purpose": "Creates or forcibly resets a branch to a given starting point and switches the working tree to it.",
+      "needs": [
+       {
+        "text": "The start point resolves to a commit.",
+        "condition": ""
+       },
+       {
+        "text": "Switching would not overwrite local changes, and the branch is not checked out in another worktree.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The branch is checked out and points at the commit start_point named, even if the branch already existed elsewhere.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when git refuses the checkout"
+      ],
+      "effects": [
+       "runs a program",
+       "writes files"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.checked_out_branch",
+      "purpose": "Gives the name of the branch currently checked out.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the current branch's name, or an empty string when HEAD is detached.",
+        "condition": "not any(character.isspace() for character in result)"
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when git cannot read the branch, such as outside a repository"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.merge",
+      "purpose": "Merges a reference into the checked-out branch with a given commit message, reporting a conflict or failure in the result instead of raising.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result describes a non-interactive git merge of the reference using the given message.",
+        "condition": "result.arguments == ('merge', '--no-edit', '--message', message, reference)"
+       },
+       {
+        "text": "A failed merge is returned with a non-zero exit status and is not aborted; it is a conflict only if it left unmerged paths.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "writes files"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.trailer_value",
+      "purpose": "Reads the value of a given trailer from a commit's message.",
+      "needs": [
+       {
+        "text": "The commit reference resolves to a commit.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the stripped value that commit's message gives the trailer, or an empty string when it has none.",
+        "condition": "result == result.strip()"
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when the commit cannot be resolved or read"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.rebase",
+      "purpose": "Rebases the checked-out branch onto a reference, reporting a conflict or failure in the result instead of raising.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result describes a git rebase onto the given reference.",
+        "condition": "result.arguments == ('rebase', reference)"
+       },
+       {
+        "text": "A failed rebase is returned with a non-zero exit status and is not aborted; it is a conflict only if it left unmerged paths.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "writes files"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.abandon",
+      "purpose": "Aborts a failed or conflicted rebase or merge, chosen by the integration strategy that was attempted.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A rebase is aborted for the REBASE strategy and a merge otherwise; a failing abort, such as with nothing in progress, is ignored.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "writes files"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.unmerged_paths",
+      "purpose": "Lists the files left with unresolved conflicts after a merge or rebase.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a tuple of the non-empty paths git reports as unmerged, empty when there are none.",
+        "condition": "isinstance(result, tuple) and all(result)"
+       },
+       {
+        "text": "The paths are relative, not absolute.",
+        "condition": "not any(PurePosixPath(path).is_absolute() for path in result)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.push",
+      "purpose": "Publishes a proposed refspec to its remote, forcing with a lease only if the proposal authorises rewriting, and returns success or failure without raising.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Git pushes the proposal's refspec to its remote, adding --force-with-lease only when with_lease is set and never a plain --force option.",
+        "condition": "result.arguments == ('push', '--quiet', *(('--force-with-lease',) if proposed.with_lease else ()), proposed.remote, proposed.refspec)"
+       },
+       {
+        "text": "A rejected or failed push is returned with a non-zero exit status rather than retried or forced.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.contains",
+      "purpose": "Tells whether one commit or branch is an ancestor of another, that is, already contained in its history.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is True when candidate is an ancestor of (or the same commit as) descendant, and False otherwise, including when git cannot resolve either one.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.share_history",
+      "purpose": "Tells whether two commits are related by any common ancestor.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is True when the two commits have a common ancestor, and False when they have none or git cannot resolve either one.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "GitCommandRunner.merge_base",
+      "purpose": "Finds the best common ancestor commit of two commits, the point where their histories diverged.",
+      "needs": [
+       {
+        "text": "Both references resolve to commits that share history.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the full object id of the best common ancestor of first and second.",
+        "condition": "len(result) in (40, 64) and set(result) <= set('0123456789abcdef')"
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when the commits share no history or a reference cannot be resolved"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "TransientGitSetting.variables",
+      "purpose": "Builds the environment variables that apply a git config setting to a process without writing any config file, keeping settings already passed that way.",
+      "needs": [
+       {
+        "text": "The environment's transient setting count, if present and non-empty, is a non-negative integer.",
+        "condition": "int(environment.get(GitVariable.CONFIGURATION_COUNT) or 0) >= 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned count is one more than the environment's count, taken as zero when absent or empty.",
+        "condition": "result[GitVariable.CONFIGURATION_COUNT] == str(int(environment.get(GitVariable.CONFIGURATION_COUNT) or 0) + 1)"
+       },
+       {
+        "text": "This setting's key and value are placed in the slot just below the new count, after any existing settings.",
+        "condition": "result[f'{GitVariable.CONFIGURATION_KEY_PREFIX}{int(result[GitVariable.CONFIGURATION_COUNT]) - 1}'] == self.key and result[f'{GitVariable.CONFIGURATION_VALUE_PREFIX}{int(result[GitVariable.CONFIGURATION_COUNT]) - 1}'] == self.value"
+       },
+       {
+        "text": "Only the three variables to merge over the environment are returned, not a copy of the whole environment.",
+        "condition": "len(result) == 3"
+       }
+      ],
+      "raises": [
+       "ValueError: when the environment's setting count is not an integer"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 32.6
+}

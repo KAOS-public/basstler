@@ -1,0 +1,162 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 12427,
+  "duration_api_ms": 12392,
+  "total_cost_usd": 0.0344211,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3801,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1893,
+   "output_tokens_details": {
+    "thinking_tokens": 1080
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3801,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1893,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3801,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3801
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"resolve_upstream_repository\",\"purpose\":\"Find which upstream GitHub repository a fork's pull requests are reviewed on, using an explicit owner/name override if given and the committed project configuration otherwise.\",\"needs\":[],\"outcomes\":[{\"text\":\"A non-empty override outranks the configuration: the result is the repository parsed from the override.\",\"condition\":\"not override or result == Repository.parse(override)\"},{\"text\":\"With no override (None or an empty string), the result is the upstream repository named by the shipped and committed configuration.\",\"condition\":\"bool(override) or result == configuration.upstream_repository()\"}],\"raises\":[\"MissingUpstreamRepositoryError: when no override is given and the configuration names no upstream repository\"],\"effects\":[\"reads files\"]},{\"function\":\"main\",\"purpose\":\"Command-line entry point that prints a report of the checks, failing job logs and review threads on a fork's upstream pull request, chosen by pull request number or fork branch.\",\"needs\":[{\"text\":\"The arguments (argv, or the process's own when argv is None) select the pull request with either --pull-request or --branch, and not both.\",\"condition\":\"len({option for argument in (sys.argv[1:] if argv is None else argv) for option in ('--pull-request', '--branch') if len(argument.split('=')[0]) > 2 and option.startswith(argument.split('=')[0])}) == 1\"}],\"outcomes\":[{\"text\":\"The exit status is 0 after the report is logged, or 1 after an upstream read error, returned GraphQL errors or a missing upstream repository is logged as the reason instead of propagating.\",\"condition\":\"\"},{\"text\":\"On success, when the GitHub Actions step summary variable names a file, the report is also written to that file.\",\"condition\":\"result != 0 or not GitHubActionsVariable.STEP_SUMMARY.read() or (Path(GitHubActionsVariable.STEP_SUMMARY.read()).is_file() and Path(GitHubActionsVariable.STEP_SUMMARY.read()).stat().st_size > 0)\"}],\"raises\":[\"SystemExit: when the command line is invalid, such as giving neither or both of --pull-request and --branch, or when --help is requested\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "resolve_upstream_repository",
+     "purpose": "Find which upstream GitHub repository a fork's pull requests are reviewed on, using an explicit owner/name override if given and the committed project configuration otherwise.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A non-empty override outranks the configuration: the result is the repository parsed from the override.",
+       "condition": "not override or result == Repository.parse(override)"
+      },
+      {
+       "text": "With no override (None or an empty string), the result is the upstream repository named by the shipped and committed configuration.",
+       "condition": "bool(override) or result == configuration.upstream_repository()"
+      }
+     ],
+     "raises": [
+      "MissingUpstreamRepositoryError: when no override is given and the configuration names no upstream repository"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "main",
+     "purpose": "Command-line entry point that prints a report of the checks, failing job logs and review threads on a fork's upstream pull request, chosen by pull request number or fork branch.",
+     "needs": [
+      {
+       "text": "The arguments (argv, or the process's own when argv is None) select the pull request with either --pull-request or --branch, and not both.",
+       "condition": "len({option for argument in (sys.argv[1:] if argv is None else argv) for option in ('--pull-request', '--branch') if len(argument.split('=')[0]) > 2 and option.startswith(argument.split('=')[0])}) == 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The exit status is 0 after the report is logged, or 1 after an upstream read error, returned GraphQL errors or a missing upstream repository is logged as the reason instead of propagating.",
+       "condition": ""
+      },
+      {
+       "text": "On success, when the GitHub Actions step summary variable names a file, the report is also written to that file.",
+       "condition": "result != 0 or not GitHubActionsVariable.STEP_SUMMARY.read() or (Path(GitHubActionsVariable.STEP_SUMMARY.read()).is_file() and Path(GitHubActionsVariable.STEP_SUMMARY.read()).stat().st_size > 0)"
+      }
+     ],
+     "raises": [
+      "SystemExit: when the command line is invalid, such as giving neither or both of --pull-request and --branch, or when --help is requested"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "resolve_upstream_repository",
+      "purpose": "Find which upstream GitHub repository a fork's pull requests are reviewed on, using an explicit owner/name override if given and the committed project configuration otherwise.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A non-empty override outranks the configuration: the result is the repository parsed from the override.",
+        "condition": "not override or result == Repository.parse(override)"
+       },
+       {
+        "text": "With no override (None or an empty string), the result is the upstream repository named by the shipped and committed configuration.",
+        "condition": "bool(override) or result == configuration.upstream_repository()"
+       }
+      ],
+      "raises": [
+       "MissingUpstreamRepositoryError: when no override is given and the configuration names no upstream repository"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "main",
+      "purpose": "Command-line entry point that prints a report of the checks, failing job logs and review threads on a fork's upstream pull request, chosen by pull request number or fork branch.",
+      "needs": [
+       {
+        "text": "The arguments (argv, or the process's own when argv is None) select the pull request with either --pull-request or --branch, and not both.",
+        "condition": "len({option for argument in (sys.argv[1:] if argv is None else argv) for option in ('--pull-request', '--branch') if len(argument.split('=')[0]) > 2 and option.startswith(argument.split('=')[0])}) == 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The exit status is 0 after the report is logged, or 1 after an upstream read error, returned GraphQL errors or a missing upstream repository is logged as the reason instead of propagating.",
+        "condition": ""
+       },
+       {
+        "text": "On success, when the GitHub Actions step summary variable names a file, the report is also written to that file.",
+        "condition": "result != 0 or not GitHubActionsVariable.STEP_SUMMARY.read() or (Path(GitHubActionsVariable.STEP_SUMMARY.read()).is_file() and Path(GitHubActionsVariable.STEP_SUMMARY.read()).stat().st_size > 0)"
+       }
+      ],
+      "raises": [
+       "SystemExit: when the command line is invalid, such as giving neither or both of --pull-request and --branch, or when --help is requested"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 12.9
+}

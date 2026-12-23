@@ -1,0 +1,140 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 16366,
+  "duration_api_ms": 16312,
+  "total_cost_usd": 0.0701731,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 10804,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2667,
+   "output_tokens_details": {
+    "thinking_tokens": 1615
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10804,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2667,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 10804,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10804
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"TextStreamAppearance.from_text_annotation\",\"purpose\":\"Builds the appearance stream that draws a PDF form's text or choice field value inside its widget, taking size, font, colour and layout from the field, annotation and AcroForm dictionaries, with optional font name and size overrides.\",\"needs\":[{\"text\":\"The annotation has a /Rect entry giving the widget's rectangle.\",\"condition\":\"\\\"/Rect\\\" in annotation\"},{\"text\":\"The default appearance string in effect (inherited /DA from the annotation, else the AcroForm's, else \\\"/Helv 0 Tf 0 g\\\") contains a Tf operator.\",\"condition\":\"\\\"Tf\\\" in re.split(r\\\"\\\\s\\\", annotation.get_inherited(\\\"/DA\\\", acro_form.get(\\\"/DA\\\", None)) or \\\"/Helv 0 Tf 0 g\\\")\"},{\"text\":\"The content to draw is textual: the /Opt entries are strings for a non-combo choice field, and otherwise the field's /V, if present, is a string.\",\"condition\":\"all(isinstance(o, str) for o in annotation.get_inherited(\\\"/Opt\\\", [])) if field.get(\\\"/FT\\\", \\\"/Tx\\\") == \\\"/Ch\\\" and field.get(\\\"/Ff\\\", 0) & FieldDictionaryAttributes.FfBits.Combo == 0 else isinstance(field[\\\"/V\\\"] if \\\"/V\\\" in field else \\\"\\\", str)\"}],\"outcomes\":[{\"text\":\"The result's bounding box starts at (0, 0) and has the absolute width and height of the annotation's /Rect.\",\"condition\":\"[float(v) for v in result[\\\"/BBox\\\"]] == [0.0, 0.0, abs(float(annotation[\\\"/Rect\\\"][2]) - float(annotation[\\\"/Rect\\\"][0])), abs(float(annotation[\\\"/Rect\\\"][3]) - float(annotation[\\\"/Rect\\\"][1]))]\"},{\"text\":\"A positive user_font_size replaces the size from the default appearance in the stream's Tf operator.\",\"condition\":\"user_font_size <= 0 or f\\\" {user_font_size} Tf\\\".encode() in result.get_data()\"},{\"text\":\"Entries of the annotation's existing normal appearance (/AP /N) are carried over to the result, except /BBox, /Length, /Subtype, /Type, /Filter and /Resources.\",\"condition\":\"all(k in result and result.raw_get(k) == v for k, v in (annotation[\\\"/AP\\\"].get(\\\"/N\\\", {}) if \\\"/AP\\\" in annotation else {}).items() if k not in {\\\"/BBox\\\", \\\"/Length\\\", \\\"/Subtype\\\", \\\"/Type\\\", \\\"/Filter\\\", \\\"/Resources\\\"})\"}],\"raises\":[\"KeyError: when the annotation has no /Rect\",\"ValueError: when the default appearance string has no Tf operator or its font size operand is not a number\"],\"effects\":[\"changes an argument\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "TextStreamAppearance.from_text_annotation",
+     "purpose": "Builds the appearance stream that draws a PDF form's text or choice field value inside its widget, taking size, font, colour and layout from the field, annotation and AcroForm dictionaries, with optional font name and size overrides.",
+     "needs": [
+      {
+       "text": "The annotation has a /Rect entry giving the widget's rectangle.",
+       "condition": "\"/Rect\" in annotation"
+      },
+      {
+       "text": "The default appearance string in effect (inherited /DA from the annotation, else the AcroForm's, else \"/Helv 0 Tf 0 g\") contains a Tf operator.",
+       "condition": "\"Tf\" in re.split(r\"\\s\", annotation.get_inherited(\"/DA\", acro_form.get(\"/DA\", None)) or \"/Helv 0 Tf 0 g\")"
+      },
+      {
+       "text": "The content to draw is textual: the /Opt entries are strings for a non-combo choice field, and otherwise the field's /V, if present, is a string.",
+       "condition": "all(isinstance(o, str) for o in annotation.get_inherited(\"/Opt\", [])) if field.get(\"/FT\", \"/Tx\") == \"/Ch\" and field.get(\"/Ff\", 0) & FieldDictionaryAttributes.FfBits.Combo == 0 else isinstance(field[\"/V\"] if \"/V\" in field else \"\", str)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result's bounding box starts at (0, 0) and has the absolute width and height of the annotation's /Rect.",
+       "condition": "[float(v) for v in result[\"/BBox\"]] == [0.0, 0.0, abs(float(annotation[\"/Rect\"][2]) - float(annotation[\"/Rect\"][0])), abs(float(annotation[\"/Rect\"][3]) - float(annotation[\"/Rect\"][1]))]"
+      },
+      {
+       "text": "A positive user_font_size replaces the size from the default appearance in the stream's Tf operator.",
+       "condition": "user_font_size <= 0 or f\" {user_font_size} Tf\".encode() in result.get_data()"
+      },
+      {
+       "text": "Entries of the annotation's existing normal appearance (/AP /N) are carried over to the result, except /BBox, /Length, /Subtype, /Type, /Filter and /Resources.",
+       "condition": "all(k in result and result.raw_get(k) == v for k, v in (annotation[\"/AP\"].get(\"/N\", {}) if \"/AP\" in annotation else {}).items() if k not in {\"/BBox\", \"/Length\", \"/Subtype\", \"/Type\", \"/Filter\", \"/Resources\"})"
+      }
+     ],
+     "raises": [
+      "KeyError: when the annotation has no /Rect",
+      "ValueError: when the default appearance string has no Tf operator or its font size operand is not a number"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "TextStreamAppearance.from_text_annotation",
+      "purpose": "Builds the appearance stream that draws a PDF form's text or choice field value inside its widget, taking size, font, colour and layout from the field, annotation and AcroForm dictionaries, with optional font name and size overrides.",
+      "needs": [
+       {
+        "text": "The annotation has a /Rect entry giving the widget's rectangle.",
+        "condition": "\"/Rect\" in annotation"
+       },
+       {
+        "text": "The default appearance string in effect (inherited /DA from the annotation, else the AcroForm's, else \"/Helv 0 Tf 0 g\") contains a Tf operator.",
+        "condition": "\"Tf\" in re.split(r\"\\s\", annotation.get_inherited(\"/DA\", acro_form.get(\"/DA\", None)) or \"/Helv 0 Tf 0 g\")"
+       },
+       {
+        "text": "The content to draw is textual: the /Opt entries are strings for a non-combo choice field, and otherwise the field's /V, if present, is a string.",
+        "condition": "all(isinstance(o, str) for o in annotation.get_inherited(\"/Opt\", [])) if field.get(\"/FT\", \"/Tx\") == \"/Ch\" and field.get(\"/Ff\", 0) & FieldDictionaryAttributes.FfBits.Combo == 0 else isinstance(field[\"/V\"] if \"/V\" in field else \"\", str)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result's bounding box starts at (0, 0) and has the absolute width and height of the annotation's /Rect.",
+        "condition": "[float(v) for v in result[\"/BBox\"]] == [0.0, 0.0, abs(float(annotation[\"/Rect\"][2]) - float(annotation[\"/Rect\"][0])), abs(float(annotation[\"/Rect\"][3]) - float(annotation[\"/Rect\"][1]))]"
+       },
+       {
+        "text": "A positive user_font_size replaces the size from the default appearance in the stream's Tf operator.",
+        "condition": "user_font_size <= 0 or f\" {user_font_size} Tf\".encode() in result.get_data()"
+       },
+       {
+        "text": "Entries of the annotation's existing normal appearance (/AP /N) are carried over to the result, except /BBox, /Length, /Subtype, /Type, /Filter and /Resources.",
+        "condition": "all(k in result and result.raw_get(k) == v for k, v in (annotation[\"/AP\"].get(\"/N\", {}) if \"/AP\" in annotation else {}).items() if k not in {\"/BBox\", \"/Length\", \"/Subtype\", \"/Type\", \"/Filter\", \"/Resources\"})"
+       }
+      ],
+      "raises": [
+       "KeyError: when the annotation has no /Rect",
+       "ValueError: when the default appearance string has no Tf operator or its font size operand is not a number"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 16.9
+}

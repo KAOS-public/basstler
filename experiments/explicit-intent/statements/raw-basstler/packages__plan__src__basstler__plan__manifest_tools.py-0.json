@@ -1,0 +1,922 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 52983,
+  "duration_api_ms": 52931,
+  "total_cost_usd": 0.1238751,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8017,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 9152,
+   "output_tokens_details": {
+    "thinking_tokens": 4078
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8017,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9152,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 8017,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8017
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PlanManifest.content\",\"purpose\":\"Loads a plan.yaml manifest from disk and gives you its parsed YAML, reading the file once and caching it.\",\"needs\":[{\"text\":\"The manifest path is an existing file.\",\"condition\":\"self.path.is_file()\"},{\"text\":\"The file's top level is a YAML mapping, as the declared dict result assumes.\",\"condition\":\"isinstance(yaml.safe_load(self.path.read_text(encoding='utf-8')), dict)\"}],\"outcomes\":[{\"text\":\"The result is the safe-loaded YAML of the file at the manifest path, as it was when first read.\",\"condition\":\"result == yaml.safe_load(self.path.read_text(encoding='utf-8'))\"}],\"raises\":[\"FileNotFoundError: the manifest does not exist\",\"UnicodeDecodeError: the file is not valid UTF-8\",\"yaml.YAMLError: the file is not valid YAML\"],\"effects\":[\"reads files\"]},{\"function\":\"PlanManifest.identifier\",\"purpose\":\"Gets the plan's id from its plan.yaml as a string.\",\"needs\":[{\"text\":\"The manifest parses to a mapping.\",\"condition\":\"isinstance(self.content, dict)\"}],\"outcomes\":[{\"text\":\"The result is the manifest's `id` field converted to a string, or an empty string if there is no `id` key.\",\"condition\":\"result == str(self.content.get('id', ''))\"}],\"raises\":[\"YamlBooleanCoercionError: `id` was parsed as a boolean, such as a bare no or yes\",\"FileNotFoundError: the manifest does not exist\",\"yaml.YAMLError: the manifest is not valid YAML\"],\"effects\":[\"reads files\"]},{\"function\":\"PlanManifest.item_identifiers\",\"purpose\":\"Gets the set of identifiers of all items in a plan, using an item's branch when it has no id.\",\"needs\":[{\"text\":\"The manifest parses to a mapping.\",\"condition\":\"isinstance(self.content, dict)\"},{\"text\":\"Every entry under `items` is a mapping.\",\"condition\":\"all(isinstance(entry, dict) for entry in self.content.get('items') or [])\"}],\"outcomes\":[{\"text\":\"The result holds each item's `id`, or its `branch` if the id is missing or empty, and is empty if the plan has no items.\",\"condition\":\"result == frozenset(entry.get('id') or entry.get('branch') for entry in self.content.get('items') or [])\"}],\"raises\":[\"FileNotFoundError: the manifest does not exist\",\"yaml.YAMLError: the manifest is not valid YAML\"],\"effects\":[\"reads files\"]},{\"function\":\"PlanManifest.item_branches\",\"purpose\":\"Lists the git branch names of a plan's items in the order the manifest gives them.\",\"needs\":[{\"text\":\"The manifest parses to a mapping.\",\"condition\":\"isinstance(self.content, dict)\"},{\"text\":\"`items` is either absent or a list of mappings; an explicit null is not accepted.\",\"condition\":\"isinstance(self.content.get('items', []), list) and all(isinstance(entry, dict) for entry in self.content.get('items', []))\"}],\"outcomes\":[{\"text\":\"The result is every item's non-null, non-empty `branch` as a string, in manifest order with duplicates kept.\",\"condition\":\"result == [str(entry['branch']) for entry in self.content.get('items', []) if entry.get('branch') is not None and str(entry['branch'])]\"}],\"raises\":[\"YamlBooleanCoercionError: an item's `branch` was parsed as a boolean\",\"FileNotFoundError: the manifest does not exist\",\"yaml.YAMLError: the manifest is not valid YAML\"],\"effects\":[\"reads files\"]},{\"function\":\"PlanManifest.validate\",\"purpose\":\"Checks that a plan manifest obeys the rules for building a plan page, and optionally the rules for saving it, raising with every problem found.\",\"needs\":[],\"outcomes\":[{\"text\":\"A normal return means the manifest passed PlanValidator with the given plan directory, checkout repository and previously saved items.\",\"condition\":\"PlanValidator(self.content, plan_directory, checkout_repository, saved_item_identifiers).validate() is None\"}],\"raises\":[\"PlanValidationError: the manifest breaks any rule, including a <plan-id>/<item-id> entry when no plan_directory is given\",\"FileNotFoundError: the manifest does not exist\",\"yaml.YAMLError: the manifest is not valid YAML\"],\"effects\":[\"reads files\"]},{\"function\":\"PlanManifest.checkout_repository\",\"purpose\":\"Turns a git origin remote URL into the repository it names, passing through None when there is no URL.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None exactly when no URL was given.\",\"condition\":\"(result is None) == (origin_url is None)\"},{\"text\":\"For a given URL, the result is the repository parsed from that remote URL.\",\"condition\":\"origin_url is None or result == Repository.from_remote_url(origin_url)\"}],\"raises\":[\"PlanValidationError: a URL was given that names no repository\"],\"effects\":[]},{\"function\":\"PlanManifest.saved_item_identifiers\",\"purpose\":\"Gets the item identifiers in the already saved copy of this plan inside a plans directory, to tell which items are new.\",\"needs\":[{\"text\":\"This manifest parses to a mapping.\",\"condition\":\"isinstance(self.content, dict)\"}],\"outcomes\":[{\"text\":\"The result is empty if the plans directory holds no saved manifest under this plan's id.\",\"condition\":\"(plans_directory / self.identifier / model.PlanDocument.MANIFEST).is_file() or result == frozenset()\"},{\"text\":\"If a saved manifest exists under this plan's id, the result is that copy's item identifiers, not this manifest's.\",\"condition\":\"not (plans_directory / self.identifier / model.PlanDocument.MANIFEST).is_file() or result == PlanManifest(plans_directory / self.identifier / model.PlanDocument.MANIFEST).item_identifiers\"}],\"raises\":[\"YamlBooleanCoercionError: this manifest's `id` was parsed as a boolean\",\"FileNotFoundError: this manifest does not exist\",\"yaml.YAMLError: this manifest or the saved copy is not valid YAML\"],\"effects\":[\"reads files\"]},{\"function\":\"PlanManifest.string_field\",\"purpose\":\"Converts a parsed YAML field value to a string, refusing values YAML silently turned into booleans.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the string form of the value.\",\"condition\":\"result == str(value)\"},{\"text\":\"A normal return means the value was not a boolean.\",\"condition\":\"not isinstance(value, bool)\"}],\"raises\":[\"YamlBooleanCoercionError: the value is a bool, with a message naming the manifest path and field\"],\"effects\":[]},{\"function\":\"BranchIndex.manifests\",\"purpose\":\"Finds every plan manifest one folder below the plans directory of a scratch checkout.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result has one PlanManifest for each file matching <scratch>/<plans>/*/<manifest filename>, in sorted path order, and is empty if none match.\",\"condition\":\"[found.path for found in result] == sorted((self.scratch_directory / self.plans_directory).glob(f'*/{self.manifest_filename}'))\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"BranchIndex.render\",\"purpose\":\"Builds the tab-separated branch to plan-id lookup table from all plan manifests, returning it as text without writing a file.\",\"needs\":[{\"text\":\"Every manifest found has an `id` field.\",\"condition\":\"all('id' in found.content for found in self.manifests)\"}],\"outcomes\":[{\"text\":\"Each item branch maps to the id of the first plan, in sorted path order, that lists it.\",\"condition\":\"dict(line.split('\\\\t', 1) for line in result.splitlines()) == {branch: str(found.content['id']) for found in reversed(self.manifests) for branch in found.item_branches}\"},{\"text\":\"There is exactly one line per distinct branch, in the order the branches are first seen.\",\"condition\":\"[line.split('\\\\t', 1)[0] for line in result.splitlines()] == list(dict.fromkeys(branch for found in self.manifests for branch in found.item_branches))\"},{\"text\":\"A non-empty result ends with a newline.\",\"condition\":\"result == '' or result.endswith('\\\\n')\"}],\"raises\":[\"YamlBooleanCoercionError: a plan's `id` or an item's `branch` was parsed as a boolean\",\"KeyError: a manifest has no `id`\",\"yaml.YAMLError: a manifest is not valid YAML\"],\"effects\":[\"reads files\",\"writes output\"]},{\"function\":\"read_id\",\"purpose\":\"Command that prints the id of the plan in a given plan.yaml file.\",\"needs\":[{\"text\":\"The manifest path is an existing file.\",\"condition\":\"manifest_path.is_file()\"}],\"outcomes\":[{\"text\":\"The manifest's id, or an empty string if it has none, is printed through the logger.\",\"condition\":\"\"},{\"text\":\"The result is the success exit code, and the manifest's `id` was not a boolean.\",\"condition\":\"result == ManifestToolsExitCode.SUCCESS and not isinstance(PlanManifest(manifest_path).content.get('id', ''), bool)\"}],\"raises\":[\"YamlBooleanCoercionError: `id` was parsed as a boolean\",\"FileNotFoundError: the manifest does not exist\",\"yaml.YAMLError: the manifest is not valid YAML\"],\"effects\":[\"reads files\",\"writes output\"]},{\"function\":\"validate\",\"purpose\":\"Command that checks a plan.yaml file is valid, optionally against other plans, the saving checkout's origin and the previously saved copy.\",\"needs\":[{\"text\":\"The manifest path is an existing file.\",\"condition\":\"manifest_path.is_file()\"},{\"text\":\"A plans directory is given whenever saving is requested.\",\"condition\":\"not saving or plans_directory is not None\"}],\"outcomes\":[{\"text\":\"A success return means the manifest passed validation with the context the options selected.\",\"condition\":\"result == ManifestToolsExitCode.SUCCESS and PlanValidator(PlanManifest(manifest_path).content, PlanDirectory(plans_directory) if plans_directory else None, PlanManifest.checkout_repository(origin_url), PlanManifest(manifest_path).saved_item_identifiers(plans_directory) if saving else None).validate() is None\"}],\"raises\":[\"PlanValidationError: the manifest breaks a rule or the origin URL names no repository\",\"FileNotFoundError: the manifest does not exist\",\"yaml.YAMLError: a manifest is not valid YAML\",\"YamlBooleanCoercionError: saving and the plan's `id` was parsed as a boolean\",\"TypeError: saving without a plans directory\"],\"effects\":[\"reads files\"]},{\"function\":\"regenerate_branch_index\",\"purpose\":\"Command that rebuilds the branch to plan-id index from every plan manifest and writes it to a file.\",\"needs\":[{\"text\":\"Every manifest found has an `id` field.\",\"condition\":\"all('id' in found.content for found in BranchIndex(scratch_directory, plans_directory, manifest_filename).manifests)\"}],\"outcomes\":[{\"text\":\"The output file maps each item branch to the id of the first plan, in sorted path order, that lists it.\",\"condition\":\"dict(line.split('\\\\t', 1) for line in output.read_text(encoding='utf-8').splitlines()) == {branch: str(found.content['id']) for found in reversed(BranchIndex(scratch_directory, plans_directory, manifest_filename).manifests) for branch in found.item_branches}\"},{\"text\":\"The result is the success exit code.\",\"condition\":\"result == ManifestToolsExitCode.SUCCESS\"}],\"raises\":[\"YamlBooleanCoercionError: a plan's `id` or an item's `branch` was parsed as a boolean\",\"KeyError: a manifest has no `id`\",\"yaml.YAMLError: a manifest is not valid YAML\"],\"effects\":[\"reads files\",\"writes files\",\"writes output\"]},{\"function\":\"unmodelled_items\",\"purpose\":\"Command that prints which items in a plan have no recommended model, as a comma-separated list.\",\"needs\":[{\"text\":\"The manifest path is an existing file.\",\"condition\":\"manifest_path.is_file()\"}],\"outcomes\":[{\"text\":\"The identifiers of the items lacking a recommended model are printed on one line, comma separated.\",\"condition\":\"\"},{\"text\":\"The result is the success exit code.\",\"condition\":\"result == ManifestToolsExitCode.SUCCESS\"}],\"raises\":[\"FileNotFoundError: the manifest does not exist\"],\"effects\":[\"reads files\",\"writes output\"]},{\"function\":\"item\",\"purpose\":\"Command that prints a plan's header together with the entry for one item, chosen by item id or by branch.\",\"needs\":[{\"text\":\"The manifest path is an existing file.\",\"condition\":\"manifest_path.is_file()\"},{\"text\":\"An item id or a branch is given to select the item.\",\"condition\":\"item_identifier is not None or branch is not None\"}],\"outcomes\":[{\"text\":\"The summary of the selected item is printed; a given branch takes precedence over an item id.\",\"condition\":\"\"},{\"text\":\"The result is the success exit code.\",\"condition\":\"result == ManifestToolsExitCode.SUCCESS\"}],\"raises\":[\"FileNotFoundError: the manifest does not exist\"],\"effects\":[\"reads files\",\"writes output\"]},{\"function\":\"merge\",\"purpose\":\"Command that three-way merges a session's edits to a plan directory with the latest version on the notes branch and writes the merged directory.\",\"needs\":[{\"text\":\"The as-read, session and latest plan directories exist.\",\"condition\":\"read.is_dir() and session.is_dir() and latest.is_dir()\"}],\"outcomes\":[{\"text\":\"The output directory holds the session's changes from the as-read version merged onto the latest version.\",\"condition\":\"\"},{\"text\":\"The output directory exists and the result is the success exit code.\",\"condition\":\"output.is_dir() and result == ManifestToolsExitCode.SUCCESS\"}],\"raises\":[],\"effects\":[\"reads files\",\"writes files\"]},{\"function\":\"main\",\"purpose\":\"Entry point that runs the plan manifest command named on the process's command line and returns its exit status.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the invoked command's exit code, or the code carried by a CommandFailure that was logged; it may be None when no command ran, such as for help.\",\"condition\":\"result is None or isinstance(result, int)\"}],\"raises\":[\"SystemExit: the command line arguments cannot be parsed\"],\"effects\":[\"reads files\",\"writes files\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PlanManifest.content",
+     "purpose": "Loads a plan.yaml manifest from disk and gives you its parsed YAML, reading the file once and caching it.",
+     "needs": [
+      {
+       "text": "The manifest path is an existing file.",
+       "condition": "self.path.is_file()"
+      },
+      {
+       "text": "The file's top level is a YAML mapping, as the declared dict result assumes.",
+       "condition": "isinstance(yaml.safe_load(self.path.read_text(encoding='utf-8')), dict)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the safe-loaded YAML of the file at the manifest path, as it was when first read.",
+       "condition": "result == yaml.safe_load(self.path.read_text(encoding='utf-8'))"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: the manifest does not exist",
+      "UnicodeDecodeError: the file is not valid UTF-8",
+      "yaml.YAMLError: the file is not valid YAML"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanManifest.identifier",
+     "purpose": "Gets the plan's id from its plan.yaml as a string.",
+     "needs": [
+      {
+       "text": "The manifest parses to a mapping.",
+       "condition": "isinstance(self.content, dict)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the manifest's `id` field converted to a string, or an empty string if there is no `id` key.",
+       "condition": "result == str(self.content.get('id', ''))"
+      }
+     ],
+     "raises": [
+      "YamlBooleanCoercionError: `id` was parsed as a boolean, such as a bare no or yes",
+      "FileNotFoundError: the manifest does not exist",
+      "yaml.YAMLError: the manifest is not valid YAML"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanManifest.item_identifiers",
+     "purpose": "Gets the set of identifiers of all items in a plan, using an item's branch when it has no id.",
+     "needs": [
+      {
+       "text": "The manifest parses to a mapping.",
+       "condition": "isinstance(self.content, dict)"
+      },
+      {
+       "text": "Every entry under `items` is a mapping.",
+       "condition": "all(isinstance(entry, dict) for entry in self.content.get('items') or [])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result holds each item's `id`, or its `branch` if the id is missing or empty, and is empty if the plan has no items.",
+       "condition": "result == frozenset(entry.get('id') or entry.get('branch') for entry in self.content.get('items') or [])"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: the manifest does not exist",
+      "yaml.YAMLError: the manifest is not valid YAML"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanManifest.item_branches",
+     "purpose": "Lists the git branch names of a plan's items in the order the manifest gives them.",
+     "needs": [
+      {
+       "text": "The manifest parses to a mapping.",
+       "condition": "isinstance(self.content, dict)"
+      },
+      {
+       "text": "`items` is either absent or a list of mappings; an explicit null is not accepted.",
+       "condition": "isinstance(self.content.get('items', []), list) and all(isinstance(entry, dict) for entry in self.content.get('items', []))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is every item's non-null, non-empty `branch` as a string, in manifest order with duplicates kept.",
+       "condition": "result == [str(entry['branch']) for entry in self.content.get('items', []) if entry.get('branch') is not None and str(entry['branch'])]"
+      }
+     ],
+     "raises": [
+      "YamlBooleanCoercionError: an item's `branch` was parsed as a boolean",
+      "FileNotFoundError: the manifest does not exist",
+      "yaml.YAMLError: the manifest is not valid YAML"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanManifest.validate",
+     "purpose": "Checks that a plan manifest obeys the rules for building a plan page, and optionally the rules for saving it, raising with every problem found.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A normal return means the manifest passed PlanValidator with the given plan directory, checkout repository and previously saved items.",
+       "condition": "PlanValidator(self.content, plan_directory, checkout_repository, saved_item_identifiers).validate() is None"
+      }
+     ],
+     "raises": [
+      "PlanValidationError: the manifest breaks any rule, including a <plan-id>/<item-id> entry when no plan_directory is given",
+      "FileNotFoundError: the manifest does not exist",
+      "yaml.YAMLError: the manifest is not valid YAML"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanManifest.checkout_repository",
+     "purpose": "Turns a git origin remote URL into the repository it names, passing through None when there is no URL.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when no URL was given.",
+       "condition": "(result is None) == (origin_url is None)"
+      },
+      {
+       "text": "For a given URL, the result is the repository parsed from that remote URL.",
+       "condition": "origin_url is None or result == Repository.from_remote_url(origin_url)"
+      }
+     ],
+     "raises": [
+      "PlanValidationError: a URL was given that names no repository"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanManifest.saved_item_identifiers",
+     "purpose": "Gets the item identifiers in the already saved copy of this plan inside a plans directory, to tell which items are new.",
+     "needs": [
+      {
+       "text": "This manifest parses to a mapping.",
+       "condition": "isinstance(self.content, dict)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is empty if the plans directory holds no saved manifest under this plan's id.",
+       "condition": "(plans_directory / self.identifier / model.PlanDocument.MANIFEST).is_file() or result == frozenset()"
+      },
+      {
+       "text": "If a saved manifest exists under this plan's id, the result is that copy's item identifiers, not this manifest's.",
+       "condition": "not (plans_directory / self.identifier / model.PlanDocument.MANIFEST).is_file() or result == PlanManifest(plans_directory / self.identifier / model.PlanDocument.MANIFEST).item_identifiers"
+      }
+     ],
+     "raises": [
+      "YamlBooleanCoercionError: this manifest's `id` was parsed as a boolean",
+      "FileNotFoundError: this manifest does not exist",
+      "yaml.YAMLError: this manifest or the saved copy is not valid YAML"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanManifest.string_field",
+     "purpose": "Converts a parsed YAML field value to a string, refusing values YAML silently turned into booleans.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the string form of the value.",
+       "condition": "result == str(value)"
+      },
+      {
+       "text": "A normal return means the value was not a boolean.",
+       "condition": "not isinstance(value, bool)"
+      }
+     ],
+     "raises": [
+      "YamlBooleanCoercionError: the value is a bool, with a message naming the manifest path and field"
+     ],
+     "effects": []
+    },
+    {
+     "function": "BranchIndex.manifests",
+     "purpose": "Finds every plan manifest one folder below the plans directory of a scratch checkout.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result has one PlanManifest for each file matching <scratch>/<plans>/*/<manifest filename>, in sorted path order, and is empty if none match.",
+       "condition": "[found.path for found in result] == sorted((self.scratch_directory / self.plans_directory).glob(f'*/{self.manifest_filename}'))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "BranchIndex.render",
+     "purpose": "Builds the tab-separated branch to plan-id lookup table from all plan manifests, returning it as text without writing a file.",
+     "needs": [
+      {
+       "text": "Every manifest found has an `id` field.",
+       "condition": "all('id' in found.content for found in self.manifests)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Each item branch maps to the id of the first plan, in sorted path order, that lists it.",
+       "condition": "dict(line.split('\\t', 1) for line in result.splitlines()) == {branch: str(found.content['id']) for found in reversed(self.manifests) for branch in found.item_branches}"
+      },
+      {
+       "text": "There is exactly one line per distinct branch, in the order the branches are first seen.",
+       "condition": "[line.split('\\t', 1)[0] for line in result.splitlines()] == list(dict.fromkeys(branch for found in self.manifests for branch in found.item_branches))"
+      },
+      {
+       "text": "A non-empty result ends with a newline.",
+       "condition": "result == '' or result.endswith('\\n')"
+      }
+     ],
+     "raises": [
+      "YamlBooleanCoercionError: a plan's `id` or an item's `branch` was parsed as a boolean",
+      "KeyError: a manifest has no `id`",
+      "yaml.YAMLError: a manifest is not valid YAML"
+     ],
+     "effects": [
+      "reads files",
+      "writes output"
+     ]
+    },
+    {
+     "function": "read_id",
+     "purpose": "Command that prints the id of the plan in a given plan.yaml file.",
+     "needs": [
+      {
+       "text": "The manifest path is an existing file.",
+       "condition": "manifest_path.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The manifest's id, or an empty string if it has none, is printed through the logger.",
+       "condition": ""
+      },
+      {
+       "text": "The result is the success exit code, and the manifest's `id` was not a boolean.",
+       "condition": "result == ManifestToolsExitCode.SUCCESS and not isinstance(PlanManifest(manifest_path).content.get('id', ''), bool)"
+      }
+     ],
+     "raises": [
+      "YamlBooleanCoercionError: `id` was parsed as a boolean",
+      "FileNotFoundError: the manifest does not exist",
+      "yaml.YAMLError: the manifest is not valid YAML"
+     ],
+     "effects": [
+      "reads files",
+      "writes output"
+     ]
+    },
+    {
+     "function": "validate",
+     "purpose": "Command that checks a plan.yaml file is valid, optionally against other plans, the saving checkout's origin and the previously saved copy.",
+     "needs": [
+      {
+       "text": "The manifest path is an existing file.",
+       "condition": "manifest_path.is_file()"
+      },
+      {
+       "text": "A plans directory is given whenever saving is requested.",
+       "condition": "not saving or plans_directory is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A success return means the manifest passed validation with the context the options selected.",
+       "condition": "result == ManifestToolsExitCode.SUCCESS and PlanValidator(PlanManifest(manifest_path).content, PlanDirectory(plans_directory) if plans_directory else None, PlanManifest.checkout_repository(origin_url), PlanManifest(manifest_path).saved_item_identifiers(plans_directory) if saving else None).validate() is None"
+      }
+     ],
+     "raises": [
+      "PlanValidationError: the manifest breaks a rule or the origin URL names no repository",
+      "FileNotFoundError: the manifest does not exist",
+      "yaml.YAMLError: a manifest is not valid YAML",
+      "YamlBooleanCoercionError: saving and the plan's `id` was parsed as a boolean",
+      "TypeError: saving without a plans directory"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "regenerate_branch_index",
+     "purpose": "Command that rebuilds the branch to plan-id index from every plan manifest and writes it to a file.",
+     "needs": [
+      {
+       "text": "Every manifest found has an `id` field.",
+       "condition": "all('id' in found.content for found in BranchIndex(scratch_directory, plans_directory, manifest_filename).manifests)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The output file maps each item branch to the id of the first plan, in sorted path order, that lists it.",
+       "condition": "dict(line.split('\\t', 1) for line in output.read_text(encoding='utf-8').splitlines()) == {branch: str(found.content['id']) for found in reversed(BranchIndex(scratch_directory, plans_directory, manifest_filename).manifests) for branch in found.item_branches}"
+      },
+      {
+       "text": "The result is the success exit code.",
+       "condition": "result == ManifestToolsExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "YamlBooleanCoercionError: a plan's `id` or an item's `branch` was parsed as a boolean",
+      "KeyError: a manifest has no `id`",
+      "yaml.YAMLError: a manifest is not valid YAML"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "writes output"
+     ]
+    },
+    {
+     "function": "unmodelled_items",
+     "purpose": "Command that prints which items in a plan have no recommended model, as a comma-separated list.",
+     "needs": [
+      {
+       "text": "The manifest path is an existing file.",
+       "condition": "manifest_path.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The identifiers of the items lacking a recommended model are printed on one line, comma separated.",
+       "condition": ""
+      },
+      {
+       "text": "The result is the success exit code.",
+       "condition": "result == ManifestToolsExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: the manifest does not exist"
+     ],
+     "effects": [
+      "reads files",
+      "writes output"
+     ]
+    },
+    {
+     "function": "item",
+     "purpose": "Command that prints a plan's header together with the entry for one item, chosen by item id or by branch.",
+     "needs": [
+      {
+       "text": "The manifest path is an existing file.",
+       "condition": "manifest_path.is_file()"
+      },
+      {
+       "text": "An item id or a branch is given to select the item.",
+       "condition": "item_identifier is not None or branch is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The summary of the selected item is printed; a given branch takes precedence over an item id.",
+       "condition": ""
+      },
+      {
+       "text": "The result is the success exit code.",
+       "condition": "result == ManifestToolsExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: the manifest does not exist"
+     ],
+     "effects": [
+      "reads files",
+      "writes output"
+     ]
+    },
+    {
+     "function": "merge",
+     "purpose": "Command that three-way merges a session's edits to a plan directory with the latest version on the notes branch and writes the merged directory.",
+     "needs": [
+      {
+       "text": "The as-read, session and latest plan directories exist.",
+       "condition": "read.is_dir() and session.is_dir() and latest.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The output directory holds the session's changes from the as-read version merged onto the latest version.",
+       "condition": ""
+      },
+      {
+       "text": "The output directory exists and the result is the success exit code.",
+       "condition": "output.is_dir() and result == ManifestToolsExitCode.SUCCESS"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "main",
+     "purpose": "Entry point that runs the plan manifest command named on the process's command line and returns its exit status.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the invoked command's exit code, or the code carried by a CommandFailure that was logged; it may be None when no command ran, such as for help.",
+       "condition": "result is None or isinstance(result, int)"
+      }
+     ],
+     "raises": [
+      "SystemExit: the command line arguments cannot be parsed"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PlanManifest.content",
+      "purpose": "Loads a plan.yaml manifest from disk and gives you its parsed YAML, reading the file once and caching it.",
+      "needs": [
+       {
+        "text": "The manifest path is an existing file.",
+        "condition": "self.path.is_file()"
+       },
+       {
+        "text": "The file's top level is a YAML mapping, as the declared dict result assumes.",
+        "condition": "isinstance(yaml.safe_load(self.path.read_text(encoding='utf-8')), dict)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the safe-loaded YAML of the file at the manifest path, as it was when first read.",
+        "condition": "result == yaml.safe_load(self.path.read_text(encoding='utf-8'))"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: the manifest does not exist",
+       "UnicodeDecodeError: the file is not valid UTF-8",
+       "yaml.YAMLError: the file is not valid YAML"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanManifest.identifier",
+      "purpose": "Gets the plan's id from its plan.yaml as a string.",
+      "needs": [
+       {
+        "text": "The manifest parses to a mapping.",
+        "condition": "isinstance(self.content, dict)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the manifest's `id` field converted to a string, or an empty string if there is no `id` key.",
+        "condition": "result == str(self.content.get('id', ''))"
+       }
+      ],
+      "raises": [
+       "YamlBooleanCoercionError: `id` was parsed as a boolean, such as a bare no or yes",
+       "FileNotFoundError: the manifest does not exist",
+       "yaml.YAMLError: the manifest is not valid YAML"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanManifest.item_identifiers",
+      "purpose": "Gets the set of identifiers of all items in a plan, using an item's branch when it has no id.",
+      "needs": [
+       {
+        "text": "The manifest parses to a mapping.",
+        "condition": "isinstance(self.content, dict)"
+       },
+       {
+        "text": "Every entry under `items` is a mapping.",
+        "condition": "all(isinstance(entry, dict) for entry in self.content.get('items') or [])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result holds each item's `id`, or its `branch` if the id is missing or empty, and is empty if the plan has no items.",
+        "condition": "result == frozenset(entry.get('id') or entry.get('branch') for entry in self.content.get('items') or [])"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: the manifest does not exist",
+       "yaml.YAMLError: the manifest is not valid YAML"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanManifest.item_branches",
+      "purpose": "Lists the git branch names of a plan's items in the order the manifest gives them.",
+      "needs": [
+       {
+        "text": "The manifest parses to a mapping.",
+        "condition": "isinstance(self.content, dict)"
+       },
+       {
+        "text": "`items` is either absent or a list of mappings; an explicit null is not accepted.",
+        "condition": "isinstance(self.content.get('items', []), list) and all(isinstance(entry, dict) for entry in self.content.get('items', []))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is every item's non-null, non-empty `branch` as a string, in manifest order with duplicates kept.",
+        "condition": "result == [str(entry['branch']) for entry in self.content.get('items', []) if entry.get('branch') is not None and str(entry['branch'])]"
+       }
+      ],
+      "raises": [
+       "YamlBooleanCoercionError: an item's `branch` was parsed as a boolean",
+       "FileNotFoundError: the manifest does not exist",
+       "yaml.YAMLError: the manifest is not valid YAML"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanManifest.validate",
+      "purpose": "Checks that a plan manifest obeys the rules for building a plan page, and optionally the rules for saving it, raising with every problem found.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A normal return means the manifest passed PlanValidator with the given plan directory, checkout repository and previously saved items.",
+        "condition": "PlanValidator(self.content, plan_directory, checkout_repository, saved_item_identifiers).validate() is None"
+       }
+      ],
+      "raises": [
+       "PlanValidationError: the manifest breaks any rule, including a <plan-id>/<item-id> entry when no plan_directory is given",
+       "FileNotFoundError: the manifest does not exist",
+       "yaml.YAMLError: the manifest is not valid YAML"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanManifest.checkout_repository",
+      "purpose": "Turns a git origin remote URL into the repository it names, passing through None when there is no URL.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when no URL was given.",
+        "condition": "(result is None) == (origin_url is None)"
+       },
+       {
+        "text": "For a given URL, the result is the repository parsed from that remote URL.",
+        "condition": "origin_url is None or result == Repository.from_remote_url(origin_url)"
+       }
+      ],
+      "raises": [
+       "PlanValidationError: a URL was given that names no repository"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanManifest.saved_item_identifiers",
+      "purpose": "Gets the item identifiers in the already saved copy of this plan inside a plans directory, to tell which items are new.",
+      "needs": [
+       {
+        "text": "This manifest parses to a mapping.",
+        "condition": "isinstance(self.content, dict)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is empty if the plans directory holds no saved manifest under this plan's id.",
+        "condition": "(plans_directory / self.identifier / model.PlanDocument.MANIFEST).is_file() or result == frozenset()"
+       },
+       {
+        "text": "If a saved manifest exists under this plan's id, the result is that copy's item identifiers, not this manifest's.",
+        "condition": "not (plans_directory / self.identifier / model.PlanDocument.MANIFEST).is_file() or result == PlanManifest(plans_directory / self.identifier / model.PlanDocument.MANIFEST).item_identifiers"
+       }
+      ],
+      "raises": [
+       "YamlBooleanCoercionError: this manifest's `id` was parsed as a boolean",
+       "FileNotFoundError: this manifest does not exist",
+       "yaml.YAMLError: this manifest or the saved copy is not valid YAML"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanManifest.string_field",
+      "purpose": "Converts a parsed YAML field value to a string, refusing values YAML silently turned into booleans.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the string form of the value.",
+        "condition": "result == str(value)"
+       },
+       {
+        "text": "A normal return means the value was not a boolean.",
+        "condition": "not isinstance(value, bool)"
+       }
+      ],
+      "raises": [
+       "YamlBooleanCoercionError: the value is a bool, with a message naming the manifest path and field"
+      ],
+      "effects": []
+     },
+     {
+      "function": "BranchIndex.manifests",
+      "purpose": "Finds every plan manifest one folder below the plans directory of a scratch checkout.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result has one PlanManifest for each file matching <scratch>/<plans>/*/<manifest filename>, in sorted path order, and is empty if none match.",
+        "condition": "[found.path for found in result] == sorted((self.scratch_directory / self.plans_directory).glob(f'*/{self.manifest_filename}'))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "BranchIndex.render",
+      "purpose": "Builds the tab-separated branch to plan-id lookup table from all plan manifests, returning it as text without writing a file.",
+      "needs": [
+       {
+        "text": "Every manifest found has an `id` field.",
+        "condition": "all('id' in found.content for found in self.manifests)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Each item branch maps to the id of the first plan, in sorted path order, that lists it.",
+        "condition": "dict(line.split('\\t', 1) for line in result.splitlines()) == {branch: str(found.content['id']) for found in reversed(self.manifests) for branch in found.item_branches}"
+       },
+       {
+        "text": "There is exactly one line per distinct branch, in the order the branches are first seen.",
+        "condition": "[line.split('\\t', 1)[0] for line in result.splitlines()] == list(dict.fromkeys(branch for found in self.manifests for branch in found.item_branches))"
+       },
+       {
+        "text": "A non-empty result ends with a newline.",
+        "condition": "result == '' or result.endswith('\\n')"
+       }
+      ],
+      "raises": [
+       "YamlBooleanCoercionError: a plan's `id` or an item's `branch` was parsed as a boolean",
+       "KeyError: a manifest has no `id`",
+       "yaml.YAMLError: a manifest is not valid YAML"
+      ],
+      "effects": [
+       "reads files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "read_id",
+      "purpose": "Command that prints the id of the plan in a given plan.yaml file.",
+      "needs": [
+       {
+        "text": "The manifest path is an existing file.",
+        "condition": "manifest_path.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The manifest's id, or an empty string if it has none, is printed through the logger.",
+        "condition": ""
+       },
+       {
+        "text": "The result is the success exit code, and the manifest's `id` was not a boolean.",
+        "condition": "result == ManifestToolsExitCode.SUCCESS and not isinstance(PlanManifest(manifest_path).content.get('id', ''), bool)"
+       }
+      ],
+      "raises": [
+       "YamlBooleanCoercionError: `id` was parsed as a boolean",
+       "FileNotFoundError: the manifest does not exist",
+       "yaml.YAMLError: the manifest is not valid YAML"
+      ],
+      "effects": [
+       "reads files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "validate",
+      "purpose": "Command that checks a plan.yaml file is valid, optionally against other plans, the saving checkout's origin and the previously saved copy.",
+      "needs": [
+       {
+        "text": "The manifest path is an existing file.",
+        "condition": "manifest_path.is_file()"
+       },
+       {
+        "text": "A plans directory is given whenever saving is requested.",
+        "condition": "not saving or plans_directory is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A success return means the manifest passed validation with the context the options selected.",
+        "condition": "result == ManifestToolsExitCode.SUCCESS and PlanValidator(PlanManifest(manifest_path).content, PlanDirectory(plans_directory) if plans_directory else None, PlanManifest.checkout_repository(origin_url), PlanManifest(manifest_path).saved_item_identifiers(plans_directory) if saving else None).validate() is None"
+       }
+      ],
+      "raises": [
+       "PlanValidationError: the manifest breaks a rule or the origin URL names no repository",
+       "FileNotFoundError: the manifest does not exist",
+       "yaml.YAMLError: a manifest is not valid YAML",
+       "YamlBooleanCoercionError: saving and the plan's `id` was parsed as a boolean",
+       "TypeError: saving without a plans directory"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "regenerate_branch_index",
+      "purpose": "Command that rebuilds the branch to plan-id index from every plan manifest and writes it to a file.",
+      "needs": [
+       {
+        "text": "Every manifest found has an `id` field.",
+        "condition": "all('id' in found.content for found in BranchIndex(scratch_directory, plans_directory, manifest_filename).manifests)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The output file maps each item branch to the id of the first plan, in sorted path order, that lists it.",
+        "condition": "dict(line.split('\\t', 1) for line in output.read_text(encoding='utf-8').splitlines()) == {branch: str(found.content['id']) for found in reversed(BranchIndex(scratch_directory, plans_directory, manifest_filename).manifests) for branch in found.item_branches}"
+       },
+       {
+        "text": "The result is the success exit code.",
+        "condition": "result == ManifestToolsExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "YamlBooleanCoercionError: a plan's `id` or an item's `branch` was parsed as a boolean",
+       "KeyError: a manifest has no `id`",
+       "yaml.YAMLError: a manifest is not valid YAML"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "unmodelled_items",
+      "purpose": "Command that prints which items in a plan have no recommended model, as a comma-separated list.",
+      "needs": [
+       {
+        "text": "The manifest path is an existing file.",
+        "condition": "manifest_path.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The identifiers of the items lacking a recommended model are printed on one line, comma separated.",
+        "condition": ""
+       },
+       {
+        "text": "The result is the success exit code.",
+        "condition": "result == ManifestToolsExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: the manifest does not exist"
+      ],
+      "effects": [
+       "reads files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "item",
+      "purpose": "Command that prints a plan's header together with the entry for one item, chosen by item id or by branch.",
+      "needs": [
+       {
+        "text": "The manifest path is an existing file.",
+        "condition": "manifest_path.is_file()"
+       },
+       {
+        "text": "An item id or a branch is given to select the item.",
+        "condition": "item_identifier is not None or branch is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The summary of the selected item is printed; a given branch takes precedence over an item id.",
+        "condition": ""
+       },
+       {
+        "text": "The result is the success exit code.",
+        "condition": "result == ManifestToolsExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: the manifest does not exist"
+      ],
+      "effects": [
+       "reads files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "merge",
+      "purpose": "Command that three-way merges a session's edits to a plan directory with the latest version on the notes branch and writes the merged directory.",
+      "needs": [
+       {
+        "text": "The as-read, session and latest plan directories exist.",
+        "condition": "read.is_dir() and session.is_dir() and latest.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The output directory holds the session's changes from the as-read version merged onto the latest version.",
+        "condition": ""
+       },
+       {
+        "text": "The output directory exists and the result is the success exit code.",
+        "condition": "output.is_dir() and result == ManifestToolsExitCode.SUCCESS"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "main",
+      "purpose": "Entry point that runs the plan manifest command named on the process's command line and returns its exit status.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the invoked command's exit code, or the code carried by a CommandFailure that was logged; it may be None when no command ran, such as for help.",
+        "condition": "result is None or isinstance(result, int)"
+       }
+      ],
+      "raises": [
+       "SystemExit: the command line arguments cannot be parsed"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 53.5
+}

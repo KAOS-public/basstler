@@ -1,0 +1,180 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 8900,
+  "duration_api_ms": 8860,
+  "total_cost_usd": 0.023721100000000002,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2291,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1427,
+   "output_tokens_details": {
+    "thinking_tokens": 610
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2291,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1427,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2291,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2291
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PrefilledForm.page_url\",\"purpose\":\"Gives the bare web address of a GitHub form page, before any of its fields are pre-filled through the query string.\",\"needs\":[],\"outcomes\":[{\"text\":\"The address carries no query string, so no field is filled in yet.\",\"condition\":\"'?' not in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PrefilledForm.filled_fields\",\"purpose\":\"Lists which fields of a GitHub form page get pre-filled from its address, and the value for each.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each entry maps one of the form's URL query parameters to the text that fills that field.\",\"condition\":\"all(isinstance(key, UrlQueryParameter) and isinstance(value, str) for key, value in result.items())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PrefilledForm.url\",\"purpose\":\"Builds the link that opens this GitHub form page with all of its own field values already filled in.\",\"needs\":[],\"outcomes\":[{\"text\":\"The link is the page address, a '?', and then the form's filled fields encoded as a query string, with percent-encoding.\",\"condition\":\"result == f\\\"{self.page_url}?{urlencode(self.filled_fields, quote_via=quote)}\\\"\"}],\"raises\":[\"UnicodeEncodeError: when a field value holds text that cannot be encoded as UTF-8, such as a lone surrogate\"],\"effects\":[]},{\"function\":\"PrefilledForm.url_filling\",\"purpose\":\"Builds a link that opens this GitHub form page pre-filled with whichever field values you pass in, percent-encoded.\",\"needs\":[],\"outcomes\":[{\"text\":\"The link is the page address, a '?', and then the given fields encoded as a query string; the form's own filled fields are not added.\",\"condition\":\"result == f\\\"{self.page_url}?{urlencode(fields, quote_via=quote)}\\\"\"},{\"text\":\"Spaces and plus signs in the given fields are percent-encoded, so no literal space or '+' appears after the page address.\",\"condition\":\"not {' ', '+'} & set(result[len(self.page_url):])\"}],\"raises\":[\"UnicodeEncodeError: when a field value holds text that cannot be encoded as UTF-8, such as a lone surrogate\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PrefilledForm.page_url",
+     "purpose": "Gives the bare web address of a GitHub form page, before any of its fields are pre-filled through the query string.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The address carries no query string, so no field is filled in yet.",
+       "condition": "'?' not in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PrefilledForm.filled_fields",
+     "purpose": "Lists which fields of a GitHub form page get pre-filled from its address, and the value for each.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each entry maps one of the form's URL query parameters to the text that fills that field.",
+       "condition": "all(isinstance(key, UrlQueryParameter) and isinstance(value, str) for key, value in result.items())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PrefilledForm.url",
+     "purpose": "Builds the link that opens this GitHub form page with all of its own field values already filled in.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The link is the page address, a '?', and then the form's filled fields encoded as a query string, with percent-encoding.",
+       "condition": "result == f\"{self.page_url}?{urlencode(self.filled_fields, quote_via=quote)}\""
+      }
+     ],
+     "raises": [
+      "UnicodeEncodeError: when a field value holds text that cannot be encoded as UTF-8, such as a lone surrogate"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PrefilledForm.url_filling",
+     "purpose": "Builds a link that opens this GitHub form page pre-filled with whichever field values you pass in, percent-encoded.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The link is the page address, a '?', and then the given fields encoded as a query string; the form's own filled fields are not added.",
+       "condition": "result == f\"{self.page_url}?{urlencode(fields, quote_via=quote)}\""
+      },
+      {
+       "text": "Spaces and plus signs in the given fields are percent-encoded, so no literal space or '+' appears after the page address.",
+       "condition": "not {' ', '+'} & set(result[len(self.page_url):])"
+      }
+     ],
+     "raises": [
+      "UnicodeEncodeError: when a field value holds text that cannot be encoded as UTF-8, such as a lone surrogate"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PrefilledForm.page_url",
+      "purpose": "Gives the bare web address of a GitHub form page, before any of its fields are pre-filled through the query string.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The address carries no query string, so no field is filled in yet.",
+        "condition": "'?' not in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PrefilledForm.filled_fields",
+      "purpose": "Lists which fields of a GitHub form page get pre-filled from its address, and the value for each.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each entry maps one of the form's URL query parameters to the text that fills that field.",
+        "condition": "all(isinstance(key, UrlQueryParameter) and isinstance(value, str) for key, value in result.items())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PrefilledForm.url",
+      "purpose": "Builds the link that opens this GitHub form page with all of its own field values already filled in.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The link is the page address, a '?', and then the form's filled fields encoded as a query string, with percent-encoding.",
+        "condition": "result == f\"{self.page_url}?{urlencode(self.filled_fields, quote_via=quote)}\""
+       }
+      ],
+      "raises": [
+       "UnicodeEncodeError: when a field value holds text that cannot be encoded as UTF-8, such as a lone surrogate"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PrefilledForm.url_filling",
+      "purpose": "Builds a link that opens this GitHub form page pre-filled with whichever field values you pass in, percent-encoded.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The link is the page address, a '?', and then the given fields encoded as a query string; the form's own filled fields are not added.",
+        "condition": "result == f\"{self.page_url}?{urlencode(fields, quote_via=quote)}\""
+       },
+       {
+        "text": "Spaces and plus signs in the given fields are percent-encoded, so no literal space or '+' appears after the page address.",
+        "condition": "not {' ', '+'} & set(result[len(self.page_url):])"
+       }
+      ],
+      "raises": [
+       "UnicodeEncodeError: when a field value holds text that cannot be encoded as UTF-8, such as a lone surrogate"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 9.5
+}

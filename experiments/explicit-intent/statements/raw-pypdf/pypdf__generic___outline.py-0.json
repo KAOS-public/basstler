@@ -1,0 +1,132 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 14907,
+  "duration_api_ms": 14868,
+  "total_cost_usd": 0.0311691,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2163,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2223,
+   "output_tokens_details": {
+    "thinking_tokens": 1551
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2163,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2223,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2163,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2163
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"OutlineItem.write_to_stream\",\"purpose\":\"Serializes a PDF bookmark (outline entry), including its title, tree links and jump destination, as a PDF dictionary into a binary stream.\",\"needs\":[{\"text\":\"The encryption_key argument is left as None, because passing a key is a removed feature.\",\"condition\":\"encryption_key is None\"},{\"text\":\"The outline item has the /Page and /Type entries from which its destination array is built.\",\"condition\":\"'/Page' in self and '/Type' in self\"},{\"text\":\"The stream accepts writes of bytes.\",\"condition\":\"callable(getattr(stream, 'write', None))\"}],\"outcomes\":[{\"text\":\"The output ends with a /Dest entry holding the serialized destination array built from the item's page, fit type and coordinates, followed by the closing '>>' of the dictionary.\",\"condition\":\"not hasattr(stream, 'getvalue') or ((buf := __import__('io').BytesIO()) is not None and self.dest_array.write_to_stream(buf) is None and stream.getvalue()[:stream.tell()].endswith(b'\\\\n/Dest ' + buf.getvalue() + b'\\\\n>>'))\"},{\"text\":\"Each of /Title, /Parent, /First, /Last, /Next and /Prev that the item has is written as a dictionary entry, and missing ones are skipped.\",\"condition\":\"not hasattr(stream, 'getvalue') or all(k.encode() + b' ' in stream.getvalue()[:stream.tell()] for k in ['/Title', '/Parent', '/First', '/Last', '/Next', '/Prev'] if k in self)\"}],\"raises\":[\"DeprecationError: when encryption_key is not None\",\"KeyError: when the item lacks the /Page or /Type entry needed for its destination array\"],\"effects\":[\"changes an argument\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "OutlineItem.write_to_stream",
+     "purpose": "Serializes a PDF bookmark (outline entry), including its title, tree links and jump destination, as a PDF dictionary into a binary stream.",
+     "needs": [
+      {
+       "text": "The encryption_key argument is left as None, because passing a key is a removed feature.",
+       "condition": "encryption_key is None"
+      },
+      {
+       "text": "The outline item has the /Page and /Type entries from which its destination array is built.",
+       "condition": "'/Page' in self and '/Type' in self"
+      },
+      {
+       "text": "The stream accepts writes of bytes.",
+       "condition": "callable(getattr(stream, 'write', None))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The output ends with a /Dest entry holding the serialized destination array built from the item's page, fit type and coordinates, followed by the closing '>>' of the dictionary.",
+       "condition": "not hasattr(stream, 'getvalue') or ((buf := __import__('io').BytesIO()) is not None and self.dest_array.write_to_stream(buf) is None and stream.getvalue()[:stream.tell()].endswith(b'\\n/Dest ' + buf.getvalue() + b'\\n>>'))"
+      },
+      {
+       "text": "Each of /Title, /Parent, /First, /Last, /Next and /Prev that the item has is written as a dictionary entry, and missing ones are skipped.",
+       "condition": "not hasattr(stream, 'getvalue') or all(k.encode() + b' ' in stream.getvalue()[:stream.tell()] for k in ['/Title', '/Parent', '/First', '/Last', '/Next', '/Prev'] if k in self)"
+      }
+     ],
+     "raises": [
+      "DeprecationError: when encryption_key is not None",
+      "KeyError: when the item lacks the /Page or /Type entry needed for its destination array"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "OutlineItem.write_to_stream",
+      "purpose": "Serializes a PDF bookmark (outline entry), including its title, tree links and jump destination, as a PDF dictionary into a binary stream.",
+      "needs": [
+       {
+        "text": "The encryption_key argument is left as None, because passing a key is a removed feature.",
+        "condition": "encryption_key is None"
+       },
+       {
+        "text": "The outline item has the /Page and /Type entries from which its destination array is built.",
+        "condition": "'/Page' in self and '/Type' in self"
+       },
+       {
+        "text": "The stream accepts writes of bytes.",
+        "condition": "callable(getattr(stream, 'write', None))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The output ends with a /Dest entry holding the serialized destination array built from the item's page, fit type and coordinates, followed by the closing '>>' of the dictionary.",
+        "condition": "not hasattr(stream, 'getvalue') or ((buf := __import__('io').BytesIO()) is not None and self.dest_array.write_to_stream(buf) is None and stream.getvalue()[:stream.tell()].endswith(b'\\n/Dest ' + buf.getvalue() + b'\\n>>'))"
+       },
+       {
+        "text": "Each of /Title, /Parent, /First, /Last, /Next and /Prev that the item has is written as a dictionary entry, and missing ones are skipped.",
+        "condition": "not hasattr(stream, 'getvalue') or all(k.encode() + b' ' in stream.getvalue()[:stream.tell()] for k in ['/Title', '/Parent', '/First', '/Last', '/Next', '/Prev'] if k in self)"
+       }
+      ],
+      "raises": [
+       "DeprecationError: when encryption_key is not None",
+       "KeyError: when the item lacks the /Page or /Type entry needed for its destination array"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 15.5
+}

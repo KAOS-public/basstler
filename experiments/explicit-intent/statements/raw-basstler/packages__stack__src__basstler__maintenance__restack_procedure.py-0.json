@@ -1,0 +1,262 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 22043,
+  "duration_api_ms": 21974,
+  "total_cost_usd": 0.056677099999999994,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5390,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3483,
+   "output_tokens_details": {
+    "thinking_tokens": 1905
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5390,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3483,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5390,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5390
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"restack_steps\",\"purpose\":\"Get the ordered list of steps each stacked branch goes through when it is restacked (rebased or updated onto its moved parent and published).\",\"needs\":[],\"outcomes\":[{\"text\":\"The steps are, in this order: withhold a still-conflicting branch, report a missing parent, skip an already current branch, leave unpublished local commits, integrate the parent, refuse an unsafe move, publish the branch.\",\"condition\":\"tuple(type(step) for step in result) == (WithholdBranchStillConflicting, ReportAParentThatIsGone, SkipBranchAlreadyCurrent, LeaveUnpublishedLocalCommits, IntegrateParent, RefuseAnUnsafeMove, PublishBranch)\"},{\"text\":\"Publishing is the last step and comes directly after the safety check on the move, so a branch is published only once its move has been checked.\",\"condition\":\"isinstance(result[-2], RefuseAnUnsafeMove) and isinstance(result[-1], PublishBranch)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DetachedCheckout.of\",\"purpose\":\"Prepare a context manager that temporarily detaches a git checkout from its current branch, freeing the branch for use in another worktree, and checks it out again afterwards.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a detachment of the given checkout; the checkout is only detached once the context is entered.\",\"condition\":\"isinstance(result, cls) and result.git is git\"},{\"text\":\"The result remembers the branch the checkout is on, which is empty if it was already detached.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"RestackWorktree.added_to\",\"purpose\":\"Create a temporary, separate git worktree at the current HEAD so branches can be switched without touching the files of the original checkout, usable as a context manager that removes it.\",\"needs\":[{\"text\":\"The origin checkout is a git repository whose HEAD points to a commit.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The new worktree is a fresh 'stack-restack-' directory in the system temporary directory, outside the project.\",\"condition\":\"result.git.working_directory.is_dir() and result.git.working_directory.name.startswith('stack-restack-') and result.git.working_directory.parent == Path(tempfile.gettempdir())\"},{\"text\":\"The directory is a linked git worktree of the origin repository, so branches moved there are moved for the whole repository.\",\"condition\":\"(result.git.working_directory / '.git').is_file()\"},{\"text\":\"The result keeps the origin checkout so the worktree can later be removed through it.\",\"condition\":\"isinstance(result, cls) and result.origin is origin\"}],\"raises\":[\"OSError: when the temporary directory cannot be created\"],\"effects\":[\"runs a program\",\"writes files\"]},{\"function\":\"restack\",\"purpose\":\"Restack a stack of dependent branches bottom up, bringing each branch whose parent moved up to date and publishing it (for the whole stack or only the branches above a chosen one), and report what happened to each.\",\"needs\":[{\"text\":\"Every branch named in the stack's restack plan is one of the stack's branches.\",\"condition\":\"{entry.branch for entry in stack.restack_plan(stacked_on)} <= {branch.name for branch in stack.branches}\"}],\"outcomes\":[{\"text\":\"There is one outcome for each entry of the restack plan for stacked_on (None means every branch), in plan order with parents before children.\",\"condition\":\"len(result) == len(stack.restack_plan(stacked_on))\"},{\"text\":\"A branch whose parent in the plan ended with an outcome that blocks the branches above is not attempted and is reported as blocked by an ancestor.\",\"condition\":\"all(child_outcome.outcome is RestackOutcome.BLOCKED_BY_ANCESTOR for plan in [stack.restack_plan(stacked_on)] for parent_entry, parent_outcome in zip(plan, result) if parent_outcome.outcome.blocks_branches_above for child_entry, child_outcome in zip(plan, result) if child_entry.parent == parent_entry.branch)\"},{\"text\":\"The branch switching happens in a temporary worktree, after which its removal and the return of the invoking checkout to its original branch are attempted but not guaranteed.\",\"condition\":\"\"}],\"raises\":[\"RestackConcludedNothingError: when no restack step concludes a branch\",\"OSError: when the temporary worktree directory cannot be created\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "restack_steps",
+     "purpose": "Get the ordered list of steps each stacked branch goes through when it is restacked (rebased or updated onto its moved parent and published).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The steps are, in this order: withhold a still-conflicting branch, report a missing parent, skip an already current branch, leave unpublished local commits, integrate the parent, refuse an unsafe move, publish the branch.",
+       "condition": "tuple(type(step) for step in result) == (WithholdBranchStillConflicting, ReportAParentThatIsGone, SkipBranchAlreadyCurrent, LeaveUnpublishedLocalCommits, IntegrateParent, RefuseAnUnsafeMove, PublishBranch)"
+      },
+      {
+       "text": "Publishing is the last step and comes directly after the safety check on the move, so a branch is published only once its move has been checked.",
+       "condition": "isinstance(result[-2], RefuseAnUnsafeMove) and isinstance(result[-1], PublishBranch)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DetachedCheckout.of",
+     "purpose": "Prepare a context manager that temporarily detaches a git checkout from its current branch, freeing the branch for use in another worktree, and checks it out again afterwards.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a detachment of the given checkout; the checkout is only detached once the context is entered.",
+       "condition": "isinstance(result, cls) and result.git is git"
+      },
+      {
+       "text": "The result remembers the branch the checkout is on, which is empty if it was already detached.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "RestackWorktree.added_to",
+     "purpose": "Create a temporary, separate git worktree at the current HEAD so branches can be switched without touching the files of the original checkout, usable as a context manager that removes it.",
+     "needs": [
+      {
+       "text": "The origin checkout is a git repository whose HEAD points to a commit.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The new worktree is a fresh 'stack-restack-' directory in the system temporary directory, outside the project.",
+       "condition": "result.git.working_directory.is_dir() and result.git.working_directory.name.startswith('stack-restack-') and result.git.working_directory.parent == Path(tempfile.gettempdir())"
+      },
+      {
+       "text": "The directory is a linked git worktree of the origin repository, so branches moved there are moved for the whole repository.",
+       "condition": "(result.git.working_directory / '.git').is_file()"
+      },
+      {
+       "text": "The result keeps the origin checkout so the worktree can later be removed through it.",
+       "condition": "isinstance(result, cls) and result.origin is origin"
+      }
+     ],
+     "raises": [
+      "OSError: when the temporary directory cannot be created"
+     ],
+     "effects": [
+      "runs a program",
+      "writes files"
+     ]
+    },
+    {
+     "function": "restack",
+     "purpose": "Restack a stack of dependent branches bottom up, bringing each branch whose parent moved up to date and publishing it (for the whole stack or only the branches above a chosen one), and report what happened to each.",
+     "needs": [
+      {
+       "text": "Every branch named in the stack's restack plan is one of the stack's branches.",
+       "condition": "{entry.branch for entry in stack.restack_plan(stacked_on)} <= {branch.name for branch in stack.branches}"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is one outcome for each entry of the restack plan for stacked_on (None means every branch), in plan order with parents before children.",
+       "condition": "len(result) == len(stack.restack_plan(stacked_on))"
+      },
+      {
+       "text": "A branch whose parent in the plan ended with an outcome that blocks the branches above is not attempted and is reported as blocked by an ancestor.",
+       "condition": "all(child_outcome.outcome is RestackOutcome.BLOCKED_BY_ANCESTOR for plan in [stack.restack_plan(stacked_on)] for parent_entry, parent_outcome in zip(plan, result) if parent_outcome.outcome.blocks_branches_above for child_entry, child_outcome in zip(plan, result) if child_entry.parent == parent_entry.branch)"
+      },
+      {
+       "text": "The branch switching happens in a temporary worktree, after which its removal and the return of the invoking checkout to its original branch are attempted but not guaranteed.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "RestackConcludedNothingError: when no restack step concludes a branch",
+      "OSError: when the temporary worktree directory cannot be created"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "restack_steps",
+      "purpose": "Get the ordered list of steps each stacked branch goes through when it is restacked (rebased or updated onto its moved parent and published).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The steps are, in this order: withhold a still-conflicting branch, report a missing parent, skip an already current branch, leave unpublished local commits, integrate the parent, refuse an unsafe move, publish the branch.",
+        "condition": "tuple(type(step) for step in result) == (WithholdBranchStillConflicting, ReportAParentThatIsGone, SkipBranchAlreadyCurrent, LeaveUnpublishedLocalCommits, IntegrateParent, RefuseAnUnsafeMove, PublishBranch)"
+       },
+       {
+        "text": "Publishing is the last step and comes directly after the safety check on the move, so a branch is published only once its move has been checked.",
+        "condition": "isinstance(result[-2], RefuseAnUnsafeMove) and isinstance(result[-1], PublishBranch)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DetachedCheckout.of",
+      "purpose": "Prepare a context manager that temporarily detaches a git checkout from its current branch, freeing the branch for use in another worktree, and checks it out again afterwards.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a detachment of the given checkout; the checkout is only detached once the context is entered.",
+        "condition": "isinstance(result, cls) and result.git is git"
+       },
+       {
+        "text": "The result remembers the branch the checkout is on, which is empty if it was already detached.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "RestackWorktree.added_to",
+      "purpose": "Create a temporary, separate git worktree at the current HEAD so branches can be switched without touching the files of the original checkout, usable as a context manager that removes it.",
+      "needs": [
+       {
+        "text": "The origin checkout is a git repository whose HEAD points to a commit.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The new worktree is a fresh 'stack-restack-' directory in the system temporary directory, outside the project.",
+        "condition": "result.git.working_directory.is_dir() and result.git.working_directory.name.startswith('stack-restack-') and result.git.working_directory.parent == Path(tempfile.gettempdir())"
+       },
+       {
+        "text": "The directory is a linked git worktree of the origin repository, so branches moved there are moved for the whole repository.",
+        "condition": "(result.git.working_directory / '.git').is_file()"
+       },
+       {
+        "text": "The result keeps the origin checkout so the worktree can later be removed through it.",
+        "condition": "isinstance(result, cls) and result.origin is origin"
+       }
+      ],
+      "raises": [
+       "OSError: when the temporary directory cannot be created"
+      ],
+      "effects": [
+       "runs a program",
+       "writes files"
+      ]
+     },
+     {
+      "function": "restack",
+      "purpose": "Restack a stack of dependent branches bottom up, bringing each branch whose parent moved up to date and publishing it (for the whole stack or only the branches above a chosen one), and report what happened to each.",
+      "needs": [
+       {
+        "text": "Every branch named in the stack's restack plan is one of the stack's branches.",
+        "condition": "{entry.branch for entry in stack.restack_plan(stacked_on)} <= {branch.name for branch in stack.branches}"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is one outcome for each entry of the restack plan for stacked_on (None means every branch), in plan order with parents before children.",
+        "condition": "len(result) == len(stack.restack_plan(stacked_on))"
+       },
+       {
+        "text": "A branch whose parent in the plan ended with an outcome that blocks the branches above is not attempted and is reported as blocked by an ancestor.",
+        "condition": "all(child_outcome.outcome is RestackOutcome.BLOCKED_BY_ANCESTOR for plan in [stack.restack_plan(stacked_on)] for parent_entry, parent_outcome in zip(plan, result) if parent_outcome.outcome.blocks_branches_above for child_entry, child_outcome in zip(plan, result) if child_entry.parent == parent_entry.branch)"
+       },
+       {
+        "text": "The branch switching happens in a temporary worktree, after which its removal and the return of the invoking checkout to its original branch are attempted but not guaranteed.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "RestackConcludedNothingError: when no restack step concludes a branch",
+       "OSError: when the temporary worktree directory cannot be created"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 22.6
+}

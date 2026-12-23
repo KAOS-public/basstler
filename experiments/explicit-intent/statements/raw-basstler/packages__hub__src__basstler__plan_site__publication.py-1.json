@@ -1,0 +1,314 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 22072,
+  "duration_api_ms": 22021,
+  "total_cost_usd": 0.0882571,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 13205,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3515,
+   "output_tokens_details": {
+    "thinking_tokens": 2013
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 13205,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3515,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 13205,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13205
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PlanSitePublication.refresh_merge_workflow\",\"purpose\":\"Updates an outdated merge workflow (the one that starts the plan site build when a pull request merges) by proposing the current version for the notes repository's default branch, and returns the step the user takes to merge it.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returns None, proposing nothing, when the notes repository's default branch holds no merge workflow, because writing the first one is left to publishing.\",\"condition\":\"\"},{\"text\":\"Returns None when the default branch already holds the current merge workflow, or when the notes repository is a fork.\",\"condition\":\"\"},{\"text\":\"Otherwise the current workflow is on the merge workflow branch (self.merge_workflow_branch), not committed directly to the default branch, and the returned step asks the user to merge it.\",\"condition\":\"\"}],\"raises\":[\"GitCommandFailed: git cannot reach the notes remote\",\"GitHubCallFailed: GitHub fails to answer a read or pull request call\",\"PublicationPushRefusedError: the remote refuses the push to the merge workflow branch\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"PlanSitePublication.register\",\"purpose\":\"Adds the notes repository to the plan site's hub file (the list of published repositories) on the notes branches of both the registry and the notes repository, and returns that hub.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned hub lists the notes repository and records the address of this publication's site.\",\"condition\":\"self.dispatch_workflow.notes_repository.full_name in result.repositories and result.site_url == self.dispatch_workflow.site.site_url\"},{\"text\":\"The notes branches of the registry and of the notes repository both hold the same hub file, built from the registry's existing one, or started with the registry's name when it had none.\",\"condition\":\"\"},{\"text\":\"A line is added to report.written for each notes branch whose hub file had to change; a branch already holding that text is not written.\",\"condition\":\"\"}],\"raises\":[\"PublicationPushRefusedError: a notes branch refuses the push\",\"GitCommandFailed: git cannot reach a notes repository\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"changes an argument\"]},{\"function\":\"clone_publication\",\"purpose\":\"Builds the object that publishes the current clone's notes repository on its plan site, configured from the project directory, the personal notes settings and the given options.\",\"needs\":[{\"text\":\"The clone's notes remote resolves to a repository on GitHub.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The site's build is set to run the given basstler branch or tag, with this clone's notes repository as its registry.\",\"condition\":\"result.site_workflow.branch_or_tag == branch_or_tag and result.site_workflow.registry == result.dispatch_workflow.notes_repository\"},{\"text\":\"The site repository is the one given; when none is given it is the one recorded on the notes branch, or else the default for the notes repository.\",\"condition\":\"site_repository is None or result.dispatch_workflow.site.repository == Repository.parse(site_repository)\"},{\"text\":\"Marking pull request files viewed is set up for the given repository, and for none when it is not given.\",\"condition\":\"result.mark_viewed_on == (Repository.parse(mark_viewed_on) if mark_viewed_on else None)\"}],\"raises\":[\"NotesRepositoryUnresolvedError: the notes remote is not on GitHub\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"publish\",\"purpose\":\"Command that publishes this clone's plans on the user's plan site, prints what was written and what is left to do, and returns an exit status.\",\"needs\":[{\"text\":\"The clone's notes remote resolves to a repository on GitHub.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Returns 0 when publishing finished with nothing left to the user, after printing the report.\",\"condition\":\"\"},{\"text\":\"Returns 1 when steps are left to the user, which the printed report lists.\",\"condition\":\"\"},{\"text\":\"When a command failure from GitHub or the credential stops the publication, logs the error and returns that failure's own exit status.\",\"condition\":\"\"}],\"raises\":[\"NotesRepositoryUnresolvedError: the notes remote is not on GitHub\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PlanSitePublication.refresh_merge_workflow",
+     "purpose": "Updates an outdated merge workflow (the one that starts the plan site build when a pull request merges) by proposing the current version for the notes repository's default branch, and returns the step the user takes to merge it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returns None, proposing nothing, when the notes repository's default branch holds no merge workflow, because writing the first one is left to publishing.",
+       "condition": ""
+      },
+      {
+       "text": "Returns None when the default branch already holds the current merge workflow, or when the notes repository is a fork.",
+       "condition": ""
+      },
+      {
+       "text": "Otherwise the current workflow is on the merge workflow branch (self.merge_workflow_branch), not committed directly to the default branch, and the returned step asks the user to merge it.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: git cannot reach the notes remote",
+      "GitHubCallFailed: GitHub fails to answer a read or pull request call",
+      "PublicationPushRefusedError: the remote refuses the push to the merge workflow branch"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PlanSitePublication.register",
+     "purpose": "Adds the notes repository to the plan site's hub file (the list of published repositories) on the notes branches of both the registry and the notes repository, and returns that hub.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned hub lists the notes repository and records the address of this publication's site.",
+       "condition": "self.dispatch_workflow.notes_repository.full_name in result.repositories and result.site_url == self.dispatch_workflow.site.site_url"
+      },
+      {
+       "text": "The notes branches of the registry and of the notes repository both hold the same hub file, built from the registry's existing one, or started with the registry's name when it had none.",
+       "condition": ""
+      },
+      {
+       "text": "A line is added to report.written for each notes branch whose hub file had to change; a branch already holding that text is not written.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PublicationPushRefusedError: a notes branch refuses the push",
+      "GitCommandFailed: git cannot reach a notes repository"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "clone_publication",
+     "purpose": "Builds the object that publishes the current clone's notes repository on its plan site, configured from the project directory, the personal notes settings and the given options.",
+     "needs": [
+      {
+       "text": "The clone's notes remote resolves to a repository on GitHub.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The site's build is set to run the given basstler branch or tag, with this clone's notes repository as its registry.",
+       "condition": "result.site_workflow.branch_or_tag == branch_or_tag and result.site_workflow.registry == result.dispatch_workflow.notes_repository"
+      },
+      {
+       "text": "The site repository is the one given; when none is given it is the one recorded on the notes branch, or else the default for the notes repository.",
+       "condition": "site_repository is None or result.dispatch_workflow.site.repository == Repository.parse(site_repository)"
+      },
+      {
+       "text": "Marking pull request files viewed is set up for the given repository, and for none when it is not given.",
+       "condition": "result.mark_viewed_on == (Repository.parse(mark_viewed_on) if mark_viewed_on else None)"
+      }
+     ],
+     "raises": [
+      "NotesRepositoryUnresolvedError: the notes remote is not on GitHub"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "publish",
+     "purpose": "Command that publishes this clone's plans on the user's plan site, prints what was written and what is left to do, and returns an exit status.",
+     "needs": [
+      {
+       "text": "The clone's notes remote resolves to a repository on GitHub.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Returns 0 when publishing finished with nothing left to the user, after printing the report.",
+       "condition": ""
+      },
+      {
+       "text": "Returns 1 when steps are left to the user, which the printed report lists.",
+       "condition": ""
+      },
+      {
+       "text": "When a command failure from GitHub or the credential stops the publication, logs the error and returns that failure's own exit status.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "NotesRepositoryUnresolvedError: the notes remote is not on GitHub"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PlanSitePublication.refresh_merge_workflow",
+      "purpose": "Updates an outdated merge workflow (the one that starts the plan site build when a pull request merges) by proposing the current version for the notes repository's default branch, and returns the step the user takes to merge it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returns None, proposing nothing, when the notes repository's default branch holds no merge workflow, because writing the first one is left to publishing.",
+        "condition": ""
+       },
+       {
+        "text": "Returns None when the default branch already holds the current merge workflow, or when the notes repository is a fork.",
+        "condition": ""
+       },
+       {
+        "text": "Otherwise the current workflow is on the merge workflow branch (self.merge_workflow_branch), not committed directly to the default branch, and the returned step asks the user to merge it.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: git cannot reach the notes remote",
+       "GitHubCallFailed: GitHub fails to answer a read or pull request call",
+       "PublicationPushRefusedError: the remote refuses the push to the merge workflow branch"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PlanSitePublication.register",
+      "purpose": "Adds the notes repository to the plan site's hub file (the list of published repositories) on the notes branches of both the registry and the notes repository, and returns that hub.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned hub lists the notes repository and records the address of this publication's site.",
+        "condition": "self.dispatch_workflow.notes_repository.full_name in result.repositories and result.site_url == self.dispatch_workflow.site.site_url"
+       },
+       {
+        "text": "The notes branches of the registry and of the notes repository both hold the same hub file, built from the registry's existing one, or started with the registry's name when it had none.",
+        "condition": ""
+       },
+       {
+        "text": "A line is added to report.written for each notes branch whose hub file had to change; a branch already holding that text is not written.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PublicationPushRefusedError: a notes branch refuses the push",
+       "GitCommandFailed: git cannot reach a notes repository"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "clone_publication",
+      "purpose": "Builds the object that publishes the current clone's notes repository on its plan site, configured from the project directory, the personal notes settings and the given options.",
+      "needs": [
+       {
+        "text": "The clone's notes remote resolves to a repository on GitHub.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The site's build is set to run the given basstler branch or tag, with this clone's notes repository as its registry.",
+        "condition": "result.site_workflow.branch_or_tag == branch_or_tag and result.site_workflow.registry == result.dispatch_workflow.notes_repository"
+       },
+       {
+        "text": "The site repository is the one given; when none is given it is the one recorded on the notes branch, or else the default for the notes repository.",
+        "condition": "site_repository is None or result.dispatch_workflow.site.repository == Repository.parse(site_repository)"
+       },
+       {
+        "text": "Marking pull request files viewed is set up for the given repository, and for none when it is not given.",
+        "condition": "result.mark_viewed_on == (Repository.parse(mark_viewed_on) if mark_viewed_on else None)"
+       }
+      ],
+      "raises": [
+       "NotesRepositoryUnresolvedError: the notes remote is not on GitHub"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "publish",
+      "purpose": "Command that publishes this clone's plans on the user's plan site, prints what was written and what is left to do, and returns an exit status.",
+      "needs": [
+       {
+        "text": "The clone's notes remote resolves to a repository on GitHub.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Returns 0 when publishing finished with nothing left to the user, after printing the report.",
+        "condition": ""
+       },
+       {
+        "text": "Returns 1 when steps are left to the user, which the printed report lists.",
+        "condition": ""
+       },
+       {
+        "text": "When a command failure from GitHub or the credential stops the publication, logs the error and returns that failure's own exit status.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "NotesRepositoryUnresolvedError: the notes remote is not on GitHub"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 22.6
+}

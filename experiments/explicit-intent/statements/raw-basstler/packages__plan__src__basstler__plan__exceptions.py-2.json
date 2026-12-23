@@ -1,0 +1,446 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 21517,
+  "duration_api_ms": 21460,
+  "total_cost_usd": 0.0780531,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 10054,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3755,
+   "output_tokens_details": {
+    "thinking_tokens": 1343
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10054,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3755,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 10054,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10054
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PlanValidationError.exit_code\",\"purpose\":\"Gives the exit status a command ends with when a plan.yaml fails schema validation.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the invalid-manifest exit code.\",\"condition\":\"result is ManifestToolsExitCode.INVALID_MANIFEST\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanValidationError.error_message\",\"purpose\":\"Builds one message reporting every validation problem found in an invalid plan.yaml.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message is each problem's own error message, in the order of the problems, joined with '; '.\",\"condition\":\"result == '; '.join(problem.error_message() for problem in self.problems)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanValidationError.suggest_correction\",\"purpose\":\"Gives the advice for fixing a failed plan validation as a whole, which is that there is none.\",\"needs\":[],\"outcomes\":[{\"text\":\"The suggestion is empty, whatever the problems are.\",\"condition\":\"result == ''\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanOutsideHandoverError.error_message\",\"purpose\":\"Explains that a handed-over plan depends on items of plans left out of the handover, naming those plans.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the handed-over plan in quoted form.\",\"condition\":\"f'plan {self.plan_identifier!r} depends on items of plans' in result\"},{\"text\":\"The message ends with the left-out plans it depends on, comma-separated in the given order.\",\"condition\":\"result.endswith('leaves out: ' + ', '.join(self.missing_plan_identifiers))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanOutsideHandoverError.suggest_correction\",\"purpose\":\"Tells how to fix a handover that leaves out plans another plan depends on: include them, or hand the plan over without dependencies.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice names the option that hands the plan over without its dependencies.\",\"condition\":\"f'{PlanHandoverOption.WITHOUT_DEPENDENCIES}' in result\"},{\"text\":\"The advice also offers handing the left-out plans over together with this one.\",\"condition\":\"'Hand those plans over together with it' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HandoverPlanCycleError.error_message\",\"purpose\":\"Explains that handed-over plans depend on each other in a cycle, listing those plans.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message reports a dependency cycle and ends with the handed-over plan ids, comma-separated in the given order.\",\"condition\":\"result.endswith('depend on each other in a cycle: ' + ', '.join(self.plan_identifiers))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HandoverPlanCycleError.suggest_correction\",\"purpose\":\"Tells how to break a dependency cycle between handed-over plans.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to move the items closing the cycle into one plan and hand over again.\",\"condition\":\"'Move the items that close the cycle into one plan' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanAlreadyTrackedError.error_message\",\"purpose\":\"Explains that an import was refused because the receiving notes branch already holds the plan.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says the notes branch already holds the plan, naming it in quoted form.\",\"condition\":\"result == f'the notes branch already holds plan {self.plan_identifier!r}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanAlreadyTrackedError.suggest_correction\",\"purpose\":\"Tells what to do when an imported plan already exists on the notes branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to import into a branch without the plan, or to edit the existing plan instead.\",\"condition\":\"'without that plan' in result and 'edit the plan that is there' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HandoverPullRequestNotChosenError.error_message\",\"purpose\":\"Explains why no handover pull request could be picked to take over: none open, the requested one not open, or several open without a choice.\",\"needs\":[],\"outcomes\":[{\"text\":\"When no handover pull request is open, the message says only that the repository has none.\",\"condition\":\"bool(self.offered) or result == f'{self.repository.full_name} has no open handover pull request'\"},{\"text\":\"When some are open, the message starts by saying the requested number is not among them if one was asked for, and otherwise how many are open.\",\"condition\":\"not self.offered or result.startswith(f'#{self.requested_number} is no open handover pull request on {self.repository.full_name}; open there:' if self.requested_number is not None else f'{self.repository.full_name} has {len(self.offered)} open handover pull requests:')\"},{\"text\":\"The message ends with the number and URL of every open handover pull request, one per line, in the given order.\",\"condition\":\"result.endswith(''.join(map('\\\\n  #{0.number}: {0.url}'.format, self.offered)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HandoverPullRequestNotChosenError.suggest_correction\",\"purpose\":\"Tells how to proceed when no handover pull request was chosen: ask the sender to offer plans, or pick one or all of the open ones.\",\"needs\":[],\"outcomes\":[{\"text\":\"When none is open, the advice is to ask the sender to offer the plans or to import the directory they sent.\",\"condition\":\"bool(self.offered) or ('basstler plan-handover offer' in result and 'import the directory they sent' in result)\"},{\"text\":\"When some are open, the advice names the option for taking all of them and the option for naming one.\",\"condition\":\"not self.offered or (f'{PlanHandoverOption.ALL}' in result and f'{PlanHandoverOption.PULL_REQUEST}' in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanStillNamedError.error_message\",\"purpose\":\"Explains that a plan cannot be removed because items staying on the notes branch still depend on it, listing those items.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the plan to be removed in quoted form.\",\"condition\":\"result.startswith(f'plan {self.plan_identifier!r} is still depended on by ')\"},{\"text\":\"The message ends with the items still depending on it, comma-separated in the given order.\",\"condition\":\"result.endswith(', '.join(self.named_by))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanStillNamedError.suggest_correction\",\"purpose\":\"Tells how to make a still depended-on plan removable.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to drop the dependencies, or to remove the plans holding them together with this one.\",\"condition\":\"'Drop those dependencies' in result and 'remove the plans holding them' in result\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PlanValidationError.exit_code",
+     "purpose": "Gives the exit status a command ends with when a plan.yaml fails schema validation.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the invalid-manifest exit code.",
+       "condition": "result is ManifestToolsExitCode.INVALID_MANIFEST"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanValidationError.error_message",
+     "purpose": "Builds one message reporting every validation problem found in an invalid plan.yaml.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message is each problem's own error message, in the order of the problems, joined with '; '.",
+       "condition": "result == '; '.join(problem.error_message() for problem in self.problems)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanValidationError.suggest_correction",
+     "purpose": "Gives the advice for fixing a failed plan validation as a whole, which is that there is none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The suggestion is empty, whatever the problems are.",
+       "condition": "result == ''"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanOutsideHandoverError.error_message",
+     "purpose": "Explains that a handed-over plan depends on items of plans left out of the handover, naming those plans.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the handed-over plan in quoted form.",
+       "condition": "f'plan {self.plan_identifier!r} depends on items of plans' in result"
+      },
+      {
+       "text": "The message ends with the left-out plans it depends on, comma-separated in the given order.",
+       "condition": "result.endswith('leaves out: ' + ', '.join(self.missing_plan_identifiers))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanOutsideHandoverError.suggest_correction",
+     "purpose": "Tells how to fix a handover that leaves out plans another plan depends on: include them, or hand the plan over without dependencies.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice names the option that hands the plan over without its dependencies.",
+       "condition": "f'{PlanHandoverOption.WITHOUT_DEPENDENCIES}' in result"
+      },
+      {
+       "text": "The advice also offers handing the left-out plans over together with this one.",
+       "condition": "'Hand those plans over together with it' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HandoverPlanCycleError.error_message",
+     "purpose": "Explains that handed-over plans depend on each other in a cycle, listing those plans.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message reports a dependency cycle and ends with the handed-over plan ids, comma-separated in the given order.",
+       "condition": "result.endswith('depend on each other in a cycle: ' + ', '.join(self.plan_identifiers))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HandoverPlanCycleError.suggest_correction",
+     "purpose": "Tells how to break a dependency cycle between handed-over plans.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to move the items closing the cycle into one plan and hand over again.",
+       "condition": "'Move the items that close the cycle into one plan' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanAlreadyTrackedError.error_message",
+     "purpose": "Explains that an import was refused because the receiving notes branch already holds the plan.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says the notes branch already holds the plan, naming it in quoted form.",
+       "condition": "result == f'the notes branch already holds plan {self.plan_identifier!r}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanAlreadyTrackedError.suggest_correction",
+     "purpose": "Tells what to do when an imported plan already exists on the notes branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to import into a branch without the plan, or to edit the existing plan instead.",
+       "condition": "'without that plan' in result and 'edit the plan that is there' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HandoverPullRequestNotChosenError.error_message",
+     "purpose": "Explains why no handover pull request could be picked to take over: none open, the requested one not open, or several open without a choice.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When no handover pull request is open, the message says only that the repository has none.",
+       "condition": "bool(self.offered) or result == f'{self.repository.full_name} has no open handover pull request'"
+      },
+      {
+       "text": "When some are open, the message starts by saying the requested number is not among them if one was asked for, and otherwise how many are open.",
+       "condition": "not self.offered or result.startswith(f'#{self.requested_number} is no open handover pull request on {self.repository.full_name}; open there:' if self.requested_number is not None else f'{self.repository.full_name} has {len(self.offered)} open handover pull requests:')"
+      },
+      {
+       "text": "The message ends with the number and URL of every open handover pull request, one per line, in the given order.",
+       "condition": "result.endswith(''.join(map('\\n  #{0.number}: {0.url}'.format, self.offered)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HandoverPullRequestNotChosenError.suggest_correction",
+     "purpose": "Tells how to proceed when no handover pull request was chosen: ask the sender to offer plans, or pick one or all of the open ones.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When none is open, the advice is to ask the sender to offer the plans or to import the directory they sent.",
+       "condition": "bool(self.offered) or ('basstler plan-handover offer' in result and 'import the directory they sent' in result)"
+      },
+      {
+       "text": "When some are open, the advice names the option for taking all of them and the option for naming one.",
+       "condition": "not self.offered or (f'{PlanHandoverOption.ALL}' in result and f'{PlanHandoverOption.PULL_REQUEST}' in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanStillNamedError.error_message",
+     "purpose": "Explains that a plan cannot be removed because items staying on the notes branch still depend on it, listing those items.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the plan to be removed in quoted form.",
+       "condition": "result.startswith(f'plan {self.plan_identifier!r} is still depended on by ')"
+      },
+      {
+       "text": "The message ends with the items still depending on it, comma-separated in the given order.",
+       "condition": "result.endswith(', '.join(self.named_by))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanStillNamedError.suggest_correction",
+     "purpose": "Tells how to make a still depended-on plan removable.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to drop the dependencies, or to remove the plans holding them together with this one.",
+       "condition": "'Drop those dependencies' in result and 'remove the plans holding them' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PlanValidationError.exit_code",
+      "purpose": "Gives the exit status a command ends with when a plan.yaml fails schema validation.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the invalid-manifest exit code.",
+        "condition": "result is ManifestToolsExitCode.INVALID_MANIFEST"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanValidationError.error_message",
+      "purpose": "Builds one message reporting every validation problem found in an invalid plan.yaml.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message is each problem's own error message, in the order of the problems, joined with '; '.",
+        "condition": "result == '; '.join(problem.error_message() for problem in self.problems)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanValidationError.suggest_correction",
+      "purpose": "Gives the advice for fixing a failed plan validation as a whole, which is that there is none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The suggestion is empty, whatever the problems are.",
+        "condition": "result == ''"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanOutsideHandoverError.error_message",
+      "purpose": "Explains that a handed-over plan depends on items of plans left out of the handover, naming those plans.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the handed-over plan in quoted form.",
+        "condition": "f'plan {self.plan_identifier!r} depends on items of plans' in result"
+       },
+       {
+        "text": "The message ends with the left-out plans it depends on, comma-separated in the given order.",
+        "condition": "result.endswith('leaves out: ' + ', '.join(self.missing_plan_identifiers))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanOutsideHandoverError.suggest_correction",
+      "purpose": "Tells how to fix a handover that leaves out plans another plan depends on: include them, or hand the plan over without dependencies.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice names the option that hands the plan over without its dependencies.",
+        "condition": "f'{PlanHandoverOption.WITHOUT_DEPENDENCIES}' in result"
+       },
+       {
+        "text": "The advice also offers handing the left-out plans over together with this one.",
+        "condition": "'Hand those plans over together with it' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HandoverPlanCycleError.error_message",
+      "purpose": "Explains that handed-over plans depend on each other in a cycle, listing those plans.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message reports a dependency cycle and ends with the handed-over plan ids, comma-separated in the given order.",
+        "condition": "result.endswith('depend on each other in a cycle: ' + ', '.join(self.plan_identifiers))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HandoverPlanCycleError.suggest_correction",
+      "purpose": "Tells how to break a dependency cycle between handed-over plans.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to move the items closing the cycle into one plan and hand over again.",
+        "condition": "'Move the items that close the cycle into one plan' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanAlreadyTrackedError.error_message",
+      "purpose": "Explains that an import was refused because the receiving notes branch already holds the plan.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says the notes branch already holds the plan, naming it in quoted form.",
+        "condition": "result == f'the notes branch already holds plan {self.plan_identifier!r}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanAlreadyTrackedError.suggest_correction",
+      "purpose": "Tells what to do when an imported plan already exists on the notes branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to import into a branch without the plan, or to edit the existing plan instead.",
+        "condition": "'without that plan' in result and 'edit the plan that is there' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HandoverPullRequestNotChosenError.error_message",
+      "purpose": "Explains why no handover pull request could be picked to take over: none open, the requested one not open, or several open without a choice.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When no handover pull request is open, the message says only that the repository has none.",
+        "condition": "bool(self.offered) or result == f'{self.repository.full_name} has no open handover pull request'"
+       },
+       {
+        "text": "When some are open, the message starts by saying the requested number is not among them if one was asked for, and otherwise how many are open.",
+        "condition": "not self.offered or result.startswith(f'#{self.requested_number} is no open handover pull request on {self.repository.full_name}; open there:' if self.requested_number is not None else f'{self.repository.full_name} has {len(self.offered)} open handover pull requests:')"
+       },
+       {
+        "text": "The message ends with the number and URL of every open handover pull request, one per line, in the given order.",
+        "condition": "result.endswith(''.join(map('\\n  #{0.number}: {0.url}'.format, self.offered)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HandoverPullRequestNotChosenError.suggest_correction",
+      "purpose": "Tells how to proceed when no handover pull request was chosen: ask the sender to offer plans, or pick one or all of the open ones.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When none is open, the advice is to ask the sender to offer the plans or to import the directory they sent.",
+        "condition": "bool(self.offered) or ('basstler plan-handover offer' in result and 'import the directory they sent' in result)"
+       },
+       {
+        "text": "When some are open, the advice names the option for taking all of them and the option for naming one.",
+        "condition": "not self.offered or (f'{PlanHandoverOption.ALL}' in result and f'{PlanHandoverOption.PULL_REQUEST}' in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanStillNamedError.error_message",
+      "purpose": "Explains that a plan cannot be removed because items staying on the notes branch still depend on it, listing those items.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the plan to be removed in quoted form.",
+        "condition": "result.startswith(f'plan {self.plan_identifier!r} is still depended on by ')"
+       },
+       {
+        "text": "The message ends with the items still depending on it, comma-separated in the given order.",
+        "condition": "result.endswith(', '.join(self.named_by))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanStillNamedError.suggest_correction",
+      "purpose": "Tells how to make a still depended-on plan removable.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to drop the dependencies, or to remove the plans holding them together with this one.",
+        "condition": "'Drop those dependencies' in result and 'remove the plans holding them' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 22.0
+}

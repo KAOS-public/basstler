@@ -1,0 +1,742 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 34185,
+  "duration_api_ms": 34133,
+  "total_cost_usd": 0.09226509999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8287,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5883,
+   "output_tokens_details": {
+    "thinking_tokens": 2204
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8287,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5883,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 8287,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8287
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PatternPart.optional\",\"purpose\":\"Makes a regular expression part optional, so it matches once or not at all.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result's pattern is this part's pattern in a non-capturing group followed by '?'.\",\"condition\":\"result.source == '(?:' + str(self) + ')?'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PatternPart.zero_or_more\",\"purpose\":\"Repeats a regular expression part any number of times, including none, greedily or lazily.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result's pattern is this part in a non-capturing group followed by '*', with a further '?' only when the shortest match is asked for.\",\"condition\":\"result.source == '(?:' + str(self) + ')*' + ('?' if shortest else '')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PatternPart.one_or_more\",\"purpose\":\"Repeats a regular expression part at least once, greedily or lazily.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result's pattern is this part in a non-capturing group followed by '+', with a further '?' only when the shortest match is asked for.\",\"condition\":\"result.source == '(?:' + str(self) + ')+' + ('?' if shortest else '')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PatternPart.repeated\",\"purpose\":\"Repeats a regular expression part between a minimum and a maximum number of times.\",\"needs\":[{\"text\":\"The bounds are not negative, and the minimum is not above the maximum.\",\"condition\":\"0 <= minimum <= maximum\"}],\"outcomes\":[{\"text\":\"The result's pattern is this part in a non-capturing group followed by the counted quantifier {minimum,maximum}.\",\"condition\":\"result.source == '(?:' + str(self) + '){' + str(minimum) + ',' + str(maximum) + '}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PatternPart.captured_as\",\"purpose\":\"Wraps a regular expression part in a named capturing group, so the text it matched can be read back by name.\",\"needs\":[{\"text\":\"The group name is a valid identifier.\",\"condition\":\"group.isidentifier()\"},{\"text\":\"This part does not already define a group of the same name.\",\"condition\":\"'(?P<' + group + '>' not in str(self)\"}],\"outcomes\":[{\"text\":\"The result's pattern is this part's whole pattern inside a capturing group with the given name.\",\"condition\":\"result.source == '(?P<' + group + '>' + str(self) + ')'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PatternPart.case_insensitive\",\"purpose\":\"Makes a regular expression part ignore upper and lower case, without affecting the rest of a larger pattern.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result's pattern is this part inside a group that turns on case-insensitive matching for that group only.\",\"condition\":\"result.source == '(?i:' + str(self) + ')'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PatternPart.compiled\",\"purpose\":\"Compiles a composed pattern into a Python regex for searching text, with line anchors matching at every line.\",\"needs\":[{\"text\":\"This part's pattern text is a valid regular expression for text.\",\"condition\":\"re.compile(str(self), re.MULTILINE) is not None\"}],\"outcomes\":[{\"text\":\"The compiled regex has exactly this part's pattern text, as a text pattern.\",\"condition\":\"result.pattern == str(self)\"},{\"text\":\"The compiled regex is in multiline mode.\",\"condition\":\"bool(result.flags & re.MULTILINE)\"}],\"raises\":[\"re.error: when the pattern text is not a valid regular expression\"],\"effects\":[]},{\"function\":\"PatternPart.compiled_for_bytes\",\"purpose\":\"Compiles a composed pattern into a Python regex for searching bytes, with line anchors matching at every line.\",\"needs\":[{\"text\":\"This part's pattern text, encoded, is a valid regular expression for bytes.\",\"condition\":\"re.compile(str(self).encode(), re.MULTILINE) is not None\"}],\"outcomes\":[{\"text\":\"The compiled regex has this part's pattern text encoded as bytes.\",\"condition\":\"result.pattern == str(self).encode()\"},{\"text\":\"The compiled regex is in multiline mode.\",\"condition\":\"bool(result.flags & re.MULTILINE)\"}],\"raises\":[\"re.error: when the encoded pattern text is not a valid bytes regular expression\"],\"effects\":[]},{\"function\":\"PatternPart.grouped\",\"purpose\":\"Gives a part's pattern text enclosed in a non-capturing group, so that a quantifier applies to all of it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is this part's pattern text between '(?:' and ')'.\",\"condition\":\"result == '(?:' + str(self) + ')'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PatternPart.laziness\",\"purpose\":\"Gives the suffix to put after a regex quantifier to choose between lazy (shortest) and greedy matching.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is '?' when the shortest match is asked for and empty otherwise.\",\"condition\":\"result == ('?' if shortest else '')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CharacterSet.any_of\",\"purpose\":\"Builds a character set that matches any one of the given characters, ranges or character classes.\",\"needs\":[{\"text\":\"At least one character is listed, because an empty set does not compile.\",\"condition\":\"any(str(member) for member in members)\"}],\"outcomes\":[{\"text\":\"The set lists exactly the given members and is not negated.\",\"condition\":\"result.members == members and not result.is_complement\"},{\"text\":\"Every character of each plain text member is matched literally by the set.\",\"condition\":\"all(result.compiled().fullmatch(char) for member in members if type(member) is str for char in member)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CharacterSet.any_except\",\"purpose\":\"Builds a negated character set that matches any one character other than the given characters, ranges or character classes.\",\"needs\":[{\"text\":\"At least one character is listed, because an empty negated set does not compile.\",\"condition\":\"any(str(member) for member in members)\"}],\"outcomes\":[{\"text\":\"The set lists exactly the given members and is negated.\",\"condition\":\"result.members == members and result.is_complement\"},{\"text\":\"No character of any plain text member is matched by the set.\",\"condition\":\"not any(result.compiled().fullmatch(char) for member in members if type(member) is str for char in member)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RegularExpression.sequence\",\"purpose\":\"Concatenates pattern parts and literal texts into one regular expression that matches them one after another.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pattern is the pieces' patterns joined in order, with plain texts escaped so they match only themselves.\",\"condition\":\"result.source == ''.join(cls.source_of(piece) for piece in pieces)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RegularExpression.literal\",\"purpose\":\"Turns a plain text into a regular expression that matches exactly that text, escaping special characters.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pattern is the escaped form of the text.\",\"condition\":\"result.source == re.escape(text)\"},{\"text\":\"The pattern matches the whole of the given text.\",\"condition\":\"result.compiled().fullmatch(text) is not None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RegularExpression.either\",\"purpose\":\"Builds an alternation that matches any one of several pattern parts or literal texts.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pattern is a non-capturing group of the alternatives' patterns, in order, separated by '|', with plain texts escaped.\",\"condition\":\"result.source == '(?:' + '|'.join(cls.source_of(piece) for piece in alternatives) + ')'\"},{\"text\":\"Each plain text alternative is matched in full by the pattern.\",\"condition\":\"all(result.compiled().fullmatch(piece) for piece in alternatives if type(piece) is str)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RegularExpression.lookahead\",\"purpose\":\"Builds a lookahead that requires something to come next without including it in the match.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pattern is a positive lookahead around the piece, with a plain text escaped.\",\"condition\":\"result.source == '(?=' + cls.source_of(piece) + ')'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RegularExpression.negative_lookahead\",\"purpose\":\"Builds a negative lookahead that requires something not to come next.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pattern is a negative lookahead around the piece, with a plain text escaped.\",\"condition\":\"result.source == '(?!' + cls.source_of(piece) + ')'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RegularExpression.lookbehind\",\"purpose\":\"Builds a lookbehind that requires something to come just before the match without including it.\",\"needs\":[{\"text\":\"The piece always matches text of one fixed length, as Python requires of a lookbehind.\",\"condition\":\"re.compile('(?<=' + cls.source_of(piece) + ')') is not None\"}],\"outcomes\":[{\"text\":\"The pattern is a positive lookbehind around the piece, with a plain text escaped.\",\"condition\":\"result.source == '(?<=' + cls.source_of(piece) + ')'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RegularExpression.negative_lookbehind\",\"purpose\":\"Builds a negative lookbehind that requires something not to come just before the match.\",\"needs\":[{\"text\":\"The piece always matches text of one fixed length, as Python requires of a lookbehind.\",\"condition\":\"re.compile('(?<!' + cls.source_of(piece) + ')') is not None\"}],\"outcomes\":[{\"text\":\"The pattern is a negative lookbehind around the piece, with a plain text escaped.\",\"condition\":\"result.source == '(?<!' + cls.source_of(piece) + ')'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RegularExpression.backreference\",\"purpose\":\"Builds a backreference that matches the same text an earlier named group matched.\",\"needs\":[{\"text\":\"The group name is a valid identifier.\",\"condition\":\"group.isidentifier()\"},{\"text\":\"The pattern the result is put into captures a group of this name before the backreference.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The pattern is a named backreference to the given group.\",\"condition\":\"result.source == '(?P=' + group + ')'\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PatternPart.optional",
+     "purpose": "Makes a regular expression part optional, so it matches once or not at all.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result's pattern is this part's pattern in a non-capturing group followed by '?'.",
+       "condition": "result.source == '(?:' + str(self) + ')?'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PatternPart.zero_or_more",
+     "purpose": "Repeats a regular expression part any number of times, including none, greedily or lazily.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result's pattern is this part in a non-capturing group followed by '*', with a further '?' only when the shortest match is asked for.",
+       "condition": "result.source == '(?:' + str(self) + ')*' + ('?' if shortest else '')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PatternPart.one_or_more",
+     "purpose": "Repeats a regular expression part at least once, greedily or lazily.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result's pattern is this part in a non-capturing group followed by '+', with a further '?' only when the shortest match is asked for.",
+       "condition": "result.source == '(?:' + str(self) + ')+' + ('?' if shortest else '')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PatternPart.repeated",
+     "purpose": "Repeats a regular expression part between a minimum and a maximum number of times.",
+     "needs": [
+      {
+       "text": "The bounds are not negative, and the minimum is not above the maximum.",
+       "condition": "0 <= minimum <= maximum"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result's pattern is this part in a non-capturing group followed by the counted quantifier {minimum,maximum}.",
+       "condition": "result.source == '(?:' + str(self) + '){' + str(minimum) + ',' + str(maximum) + '}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PatternPart.captured_as",
+     "purpose": "Wraps a regular expression part in a named capturing group, so the text it matched can be read back by name.",
+     "needs": [
+      {
+       "text": "The group name is a valid identifier.",
+       "condition": "group.isidentifier()"
+      },
+      {
+       "text": "This part does not already define a group of the same name.",
+       "condition": "'(?P<' + group + '>' not in str(self)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result's pattern is this part's whole pattern inside a capturing group with the given name.",
+       "condition": "result.source == '(?P<' + group + '>' + str(self) + ')'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PatternPart.case_insensitive",
+     "purpose": "Makes a regular expression part ignore upper and lower case, without affecting the rest of a larger pattern.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result's pattern is this part inside a group that turns on case-insensitive matching for that group only.",
+       "condition": "result.source == '(?i:' + str(self) + ')'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PatternPart.compiled",
+     "purpose": "Compiles a composed pattern into a Python regex for searching text, with line anchors matching at every line.",
+     "needs": [
+      {
+       "text": "This part's pattern text is a valid regular expression for text.",
+       "condition": "re.compile(str(self), re.MULTILINE) is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The compiled regex has exactly this part's pattern text, as a text pattern.",
+       "condition": "result.pattern == str(self)"
+      },
+      {
+       "text": "The compiled regex is in multiline mode.",
+       "condition": "bool(result.flags & re.MULTILINE)"
+      }
+     ],
+     "raises": [
+      "re.error: when the pattern text is not a valid regular expression"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PatternPart.compiled_for_bytes",
+     "purpose": "Compiles a composed pattern into a Python regex for searching bytes, with line anchors matching at every line.",
+     "needs": [
+      {
+       "text": "This part's pattern text, encoded, is a valid regular expression for bytes.",
+       "condition": "re.compile(str(self).encode(), re.MULTILINE) is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The compiled regex has this part's pattern text encoded as bytes.",
+       "condition": "result.pattern == str(self).encode()"
+      },
+      {
+       "text": "The compiled regex is in multiline mode.",
+       "condition": "bool(result.flags & re.MULTILINE)"
+      }
+     ],
+     "raises": [
+      "re.error: when the encoded pattern text is not a valid bytes regular expression"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PatternPart.grouped",
+     "purpose": "Gives a part's pattern text enclosed in a non-capturing group, so that a quantifier applies to all of it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is this part's pattern text between '(?:' and ')'.",
+       "condition": "result == '(?:' + str(self) + ')'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PatternPart.laziness",
+     "purpose": "Gives the suffix to put after a regex quantifier to choose between lazy (shortest) and greedy matching.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is '?' when the shortest match is asked for and empty otherwise.",
+       "condition": "result == ('?' if shortest else '')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CharacterSet.any_of",
+     "purpose": "Builds a character set that matches any one of the given characters, ranges or character classes.",
+     "needs": [
+      {
+       "text": "At least one character is listed, because an empty set does not compile.",
+       "condition": "any(str(member) for member in members)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The set lists exactly the given members and is not negated.",
+       "condition": "result.members == members and not result.is_complement"
+      },
+      {
+       "text": "Every character of each plain text member is matched literally by the set.",
+       "condition": "all(result.compiled().fullmatch(char) for member in members if type(member) is str for char in member)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CharacterSet.any_except",
+     "purpose": "Builds a negated character set that matches any one character other than the given characters, ranges or character classes.",
+     "needs": [
+      {
+       "text": "At least one character is listed, because an empty negated set does not compile.",
+       "condition": "any(str(member) for member in members)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The set lists exactly the given members and is negated.",
+       "condition": "result.members == members and result.is_complement"
+      },
+      {
+       "text": "No character of any plain text member is matched by the set.",
+       "condition": "not any(result.compiled().fullmatch(char) for member in members if type(member) is str for char in member)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RegularExpression.sequence",
+     "purpose": "Concatenates pattern parts and literal texts into one regular expression that matches them one after another.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pattern is the pieces' patterns joined in order, with plain texts escaped so they match only themselves.",
+       "condition": "result.source == ''.join(cls.source_of(piece) for piece in pieces)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RegularExpression.literal",
+     "purpose": "Turns a plain text into a regular expression that matches exactly that text, escaping special characters.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pattern is the escaped form of the text.",
+       "condition": "result.source == re.escape(text)"
+      },
+      {
+       "text": "The pattern matches the whole of the given text.",
+       "condition": "result.compiled().fullmatch(text) is not None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RegularExpression.either",
+     "purpose": "Builds an alternation that matches any one of several pattern parts or literal texts.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pattern is a non-capturing group of the alternatives' patterns, in order, separated by '|', with plain texts escaped.",
+       "condition": "result.source == '(?:' + '|'.join(cls.source_of(piece) for piece in alternatives) + ')'"
+      },
+      {
+       "text": "Each plain text alternative is matched in full by the pattern.",
+       "condition": "all(result.compiled().fullmatch(piece) for piece in alternatives if type(piece) is str)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RegularExpression.lookahead",
+     "purpose": "Builds a lookahead that requires something to come next without including it in the match.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pattern is a positive lookahead around the piece, with a plain text escaped.",
+       "condition": "result.source == '(?=' + cls.source_of(piece) + ')'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RegularExpression.negative_lookahead",
+     "purpose": "Builds a negative lookahead that requires something not to come next.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pattern is a negative lookahead around the piece, with a plain text escaped.",
+       "condition": "result.source == '(?!' + cls.source_of(piece) + ')'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RegularExpression.lookbehind",
+     "purpose": "Builds a lookbehind that requires something to come just before the match without including it.",
+     "needs": [
+      {
+       "text": "The piece always matches text of one fixed length, as Python requires of a lookbehind.",
+       "condition": "re.compile('(?<=' + cls.source_of(piece) + ')') is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The pattern is a positive lookbehind around the piece, with a plain text escaped.",
+       "condition": "result.source == '(?<=' + cls.source_of(piece) + ')'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RegularExpression.negative_lookbehind",
+     "purpose": "Builds a negative lookbehind that requires something not to come just before the match.",
+     "needs": [
+      {
+       "text": "The piece always matches text of one fixed length, as Python requires of a lookbehind.",
+       "condition": "re.compile('(?<!' + cls.source_of(piece) + ')') is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The pattern is a negative lookbehind around the piece, with a plain text escaped.",
+       "condition": "result.source == '(?<!' + cls.source_of(piece) + ')'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RegularExpression.backreference",
+     "purpose": "Builds a backreference that matches the same text an earlier named group matched.",
+     "needs": [
+      {
+       "text": "The group name is a valid identifier.",
+       "condition": "group.isidentifier()"
+      },
+      {
+       "text": "The pattern the result is put into captures a group of this name before the backreference.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The pattern is a named backreference to the given group.",
+       "condition": "result.source == '(?P=' + group + ')'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PatternPart.optional",
+      "purpose": "Makes a regular expression part optional, so it matches once or not at all.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result's pattern is this part's pattern in a non-capturing group followed by '?'.",
+        "condition": "result.source == '(?:' + str(self) + ')?'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PatternPart.zero_or_more",
+      "purpose": "Repeats a regular expression part any number of times, including none, greedily or lazily.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result's pattern is this part in a non-capturing group followed by '*', with a further '?' only when the shortest match is asked for.",
+        "condition": "result.source == '(?:' + str(self) + ')*' + ('?' if shortest else '')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PatternPart.one_or_more",
+      "purpose": "Repeats a regular expression part at least once, greedily or lazily.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result's pattern is this part in a non-capturing group followed by '+', with a further '?' only when the shortest match is asked for.",
+        "condition": "result.source == '(?:' + str(self) + ')+' + ('?' if shortest else '')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PatternPart.repeated",
+      "purpose": "Repeats a regular expression part between a minimum and a maximum number of times.",
+      "needs": [
+       {
+        "text": "The bounds are not negative, and the minimum is not above the maximum.",
+        "condition": "0 <= minimum <= maximum"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result's pattern is this part in a non-capturing group followed by the counted quantifier {minimum,maximum}.",
+        "condition": "result.source == '(?:' + str(self) + '){' + str(minimum) + ',' + str(maximum) + '}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PatternPart.captured_as",
+      "purpose": "Wraps a regular expression part in a named capturing group, so the text it matched can be read back by name.",
+      "needs": [
+       {
+        "text": "The group name is a valid identifier.",
+        "condition": "group.isidentifier()"
+       },
+       {
+        "text": "This part does not already define a group of the same name.",
+        "condition": "'(?P<' + group + '>' not in str(self)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result's pattern is this part's whole pattern inside a capturing group with the given name.",
+        "condition": "result.source == '(?P<' + group + '>' + str(self) + ')'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PatternPart.case_insensitive",
+      "purpose": "Makes a regular expression part ignore upper and lower case, without affecting the rest of a larger pattern.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result's pattern is this part inside a group that turns on case-insensitive matching for that group only.",
+        "condition": "result.source == '(?i:' + str(self) + ')'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PatternPart.compiled",
+      "purpose": "Compiles a composed pattern into a Python regex for searching text, with line anchors matching at every line.",
+      "needs": [
+       {
+        "text": "This part's pattern text is a valid regular expression for text.",
+        "condition": "re.compile(str(self), re.MULTILINE) is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The compiled regex has exactly this part's pattern text, as a text pattern.",
+        "condition": "result.pattern == str(self)"
+       },
+       {
+        "text": "The compiled regex is in multiline mode.",
+        "condition": "bool(result.flags & re.MULTILINE)"
+       }
+      ],
+      "raises": [
+       "re.error: when the pattern text is not a valid regular expression"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PatternPart.compiled_for_bytes",
+      "purpose": "Compiles a composed pattern into a Python regex for searching bytes, with line anchors matching at every line.",
+      "needs": [
+       {
+        "text": "This part's pattern text, encoded, is a valid regular expression for bytes.",
+        "condition": "re.compile(str(self).encode(), re.MULTILINE) is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The compiled regex has this part's pattern text encoded as bytes.",
+        "condition": "result.pattern == str(self).encode()"
+       },
+       {
+        "text": "The compiled regex is in multiline mode.",
+        "condition": "bool(result.flags & re.MULTILINE)"
+       }
+      ],
+      "raises": [
+       "re.error: when the encoded pattern text is not a valid bytes regular expression"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PatternPart.grouped",
+      "purpose": "Gives a part's pattern text enclosed in a non-capturing group, so that a quantifier applies to all of it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is this part's pattern text between '(?:' and ')'.",
+        "condition": "result == '(?:' + str(self) + ')'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PatternPart.laziness",
+      "purpose": "Gives the suffix to put after a regex quantifier to choose between lazy (shortest) and greedy matching.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is '?' when the shortest match is asked for and empty otherwise.",
+        "condition": "result == ('?' if shortest else '')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CharacterSet.any_of",
+      "purpose": "Builds a character set that matches any one of the given characters, ranges or character classes.",
+      "needs": [
+       {
+        "text": "At least one character is listed, because an empty set does not compile.",
+        "condition": "any(str(member) for member in members)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The set lists exactly the given members and is not negated.",
+        "condition": "result.members == members and not result.is_complement"
+       },
+       {
+        "text": "Every character of each plain text member is matched literally by the set.",
+        "condition": "all(result.compiled().fullmatch(char) for member in members if type(member) is str for char in member)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CharacterSet.any_except",
+      "purpose": "Builds a negated character set that matches any one character other than the given characters, ranges or character classes.",
+      "needs": [
+       {
+        "text": "At least one character is listed, because an empty negated set does not compile.",
+        "condition": "any(str(member) for member in members)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The set lists exactly the given members and is negated.",
+        "condition": "result.members == members and result.is_complement"
+       },
+       {
+        "text": "No character of any plain text member is matched by the set.",
+        "condition": "not any(result.compiled().fullmatch(char) for member in members if type(member) is str for char in member)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RegularExpression.sequence",
+      "purpose": "Concatenates pattern parts and literal texts into one regular expression that matches them one after another.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pattern is the pieces' patterns joined in order, with plain texts escaped so they match only themselves.",
+        "condition": "result.source == ''.join(cls.source_of(piece) for piece in pieces)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RegularExpression.literal",
+      "purpose": "Turns a plain text into a regular expression that matches exactly that text, escaping special characters.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pattern is the escaped form of the text.",
+        "condition": "result.source == re.escape(text)"
+       },
+       {
+        "text": "The pattern matches the whole of the given text.",
+        "condition": "result.compiled().fullmatch(text) is not None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RegularExpression.either",
+      "purpose": "Builds an alternation that matches any one of several pattern parts or literal texts.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pattern is a non-capturing group of the alternatives' patterns, in order, separated by '|', with plain texts escaped.",
+        "condition": "result.source == '(?:' + '|'.join(cls.source_of(piece) for piece in alternatives) + ')'"
+       },
+       {
+        "text": "Each plain text alternative is matched in full by the pattern.",
+        "condition": "all(result.compiled().fullmatch(piece) for piece in alternatives if type(piece) is str)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RegularExpression.lookahead",
+      "purpose": "Builds a lookahead that requires something to come next without including it in the match.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pattern is a positive lookahead around the piece, with a plain text escaped.",
+        "condition": "result.source == '(?=' + cls.source_of(piece) + ')'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RegularExpression.negative_lookahead",
+      "purpose": "Builds a negative lookahead that requires something not to come next.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pattern is a negative lookahead around the piece, with a plain text escaped.",
+        "condition": "result.source == '(?!' + cls.source_of(piece) + ')'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RegularExpression.lookbehind",
+      "purpose": "Builds a lookbehind that requires something to come just before the match without including it.",
+      "needs": [
+       {
+        "text": "The piece always matches text of one fixed length, as Python requires of a lookbehind.",
+        "condition": "re.compile('(?<=' + cls.source_of(piece) + ')') is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The pattern is a positive lookbehind around the piece, with a plain text escaped.",
+        "condition": "result.source == '(?<=' + cls.source_of(piece) + ')'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RegularExpression.negative_lookbehind",
+      "purpose": "Builds a negative lookbehind that requires something not to come just before the match.",
+      "needs": [
+       {
+        "text": "The piece always matches text of one fixed length, as Python requires of a lookbehind.",
+        "condition": "re.compile('(?<!' + cls.source_of(piece) + ')') is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The pattern is a negative lookbehind around the piece, with a plain text escaped.",
+        "condition": "result.source == '(?<!' + cls.source_of(piece) + ')'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RegularExpression.backreference",
+      "purpose": "Builds a backreference that matches the same text an earlier named group matched.",
+      "needs": [
+       {
+        "text": "The group name is a valid identifier.",
+        "condition": "group.isidentifier()"
+       },
+       {
+        "text": "The pattern the result is put into captures a group of this name before the backreference.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The pattern is a named backreference to the given group.",
+        "condition": "result.source == '(?P=' + group + ')'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 34.6
+}

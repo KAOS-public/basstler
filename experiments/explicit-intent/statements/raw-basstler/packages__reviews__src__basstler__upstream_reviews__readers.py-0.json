@@ -1,0 +1,658 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 33161,
+  "duration_api_ms": 33096,
+  "total_cost_usd": 0.08447110000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6731,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5726,
+   "output_tokens_details": {
+    "thinking_tokens": 2286
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6731,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5726,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 6731,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6731
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PullRequestSource.resolve_pull_request_number\",\"purpose\":\"Finds the number of the upstream pull request that was opened from a given branch of your fork.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the number of an upstream pull request opened from the given fork branch.\",\"condition\":\"\"}],\"raises\":[\"UpstreamPullRequestNotFound: if the fork has no pull request from that branch\"],\"effects\":[\"uses the network\"]},{\"function\":\"PullRequestSource.read_current_state\",\"purpose\":\"Fetches the current checks, reviews and review threads of one upstream pull request as a single snapshot.\",\"needs\":[],\"outcomes\":[{\"text\":\"The snapshot describes the pull request with the requested number.\",\"condition\":\"result.reference.number == pull_request_number\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"PullRequestSource.choose\",\"purpose\":\"Picks which of several pull requests matching a branch search is your fork's own, preferring an open one over a closed one, and returns its number.\",\"needs\":[{\"text\":\"The matches are ordered newest first, so that the most recent one is the one picked.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the number of the first open match owned by the fork owner, or of the first match owned by the fork owner if none of those is open.\",\"condition\":\"result == next((p.number for p in pull_requests if p.head_owner.login == self.fork_owner and p.state is PullRequestState.OPEN), next((p.number for p in pull_requests if p.head_owner.login == self.fork_owner), None))\"},{\"text\":\"The chosen number belongs to a pull request whose head owner is the fork owner, never to someone else's branch of the same name.\",\"condition\":\"any(p.number == result and p.head_owner.login == self.fork_owner for p in pull_requests)\"}],\"raises\":[\"UpstreamPullRequestNotFound: if no pull request in the list has the fork owner as its head owner\"],\"effects\":[]},{\"function\":\"UpstreamPullRequestReader.resolve_pull_request_number\",\"purpose\":\"Uses GraphQL to find the number of the upstream pull request opened from a branch of your fork.\",\"needs\":[{\"text\":\"GraphQL can be reached from where this runs, which is not the case in a Claude Code session.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the number of the fork owner's pull request from that branch, preferring an open one and otherwise the most recent closed one.\",\"condition\":\"\"}],\"raises\":[\"UpstreamPullRequestNotFound: if the search returns no pull request from that branch owned by the fork owner\"],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\"]},{\"function\":\"UpstreamPullRequestReader.read_current_state\",\"purpose\":\"Uses GraphQL to fetch an upstream pull request's checks, reviews and review threads, following pagination, as one snapshot.\",\"needs\":[{\"text\":\"GraphQL can be reached from where this runs, which is not the case in a Claude Code session.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The snapshot describes the pull request with the requested number.\",\"condition\":\"result.reference.number == pull_request_number\"},{\"text\":\"The snapshot gathers the review threads and reviews from every page of the listing, not only the first.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\"]},{\"function\":\"UpstreamRestRoute.page_size\",\"purpose\":\"Gives the number of entries to ask GitHub for per page of a REST list, which is the maximum it allows.\",\"needs\":[],\"outcomes\":[{\"text\":\"The page size is 100.\",\"condition\":\"result == 100\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamRestRoute.pull_requests_for_head\",\"purpose\":\"Builds the REST path that searches the repository for pull requests, open or closed, opened from a particular owner's branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's pull requests path with a URL-encoded query for head owner:branch, all states and the maximum page size.\",\"condition\":\"result == f\\\"{self.repository.pull_requests_path}?\\\" + urlencode({\\\"head\\\": f\\\"{owner}:{branch}\\\", \\\"state\\\": \\\"all\\\", \\\"per_page\\\": self.page_size}, safe=\\\":\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamRestRoute.pull_request\",\"purpose\":\"Builds the REST path of a single pull request from its number.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's path for that pull request number.\",\"condition\":\"result == self.repository.pull_request_path(number)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamRestRoute.reviews\",\"purpose\":\"Builds the REST path that lists the submitted reviews of a pull request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the pull request's path followed by /reviews, asking for the maximum page size.\",\"condition\":\"result == f\\\"{self.repository.pull_request_path(number)}/reviews?per_page={self.page_size}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamRestRoute.review_comments\",\"purpose\":\"Builds the REST path that lists every inline review comment on a pull request, across all threads.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the pull request's path followed by /comments, asking for the maximum page size.\",\"condition\":\"result == f\\\"{self.repository.pull_request_path(number)}/comments?per_page={self.page_size}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamRestRoute.review_threads\",\"purpose\":\"Builds the path that lists a pull request's review threads with their resolved or unresolved state, a route only the Claude Code session proxy offers.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the pull request's path followed by /ccr/review_threads, with no paging parameter.\",\"condition\":\"result == f\\\"{self.repository.pull_request_path(number)}/ccr/review_threads\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamRestRoute.check_runs\",\"purpose\":\"Builds the REST path that lists the CI check runs reported against a commit.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's API path for the commit's check-runs, asking for the maximum page size.\",\"condition\":\"result == f\\\"{self.repository.api_path}/commits/{sha}/check-runs?per_page={self.page_size}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamRestRoute.commit_status\",\"purpose\":\"Builds the REST path that returns the commit statuses posted against a commit, which GitHub reports separately from check runs.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's API path for the commit's status, asking for the maximum page size.\",\"condition\":\"result == f\\\"{self.repository.api_path}/commits/{sha}/status?per_page={self.page_size}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RestPullRequestReader.route\",\"purpose\":\"Gives the builder of REST paths for the upstream repository this reader reads.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is an UpstreamRestRoute for the reader's upstream repository.\",\"condition\":\"isinstance(result, UpstreamRestRoute) and result.repository == self.upstream_repository\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RestPullRequestReader.resolve_pull_request_number\",\"purpose\":\"Uses the REST API to find the number of the upstream pull request opened from a branch of your fork.\",\"needs\":[{\"text\":\"The upstream repository is reachable by the REST client; in a Claude Code session it must be attached to the session.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the number of the fork owner's pull request from that branch, preferring an open one and otherwise the most recent closed one.\",\"condition\":\"\"}],\"raises\":[\"UpstreamPullRequestNotFound: if the search returns no pull request from that branch owned by the fork owner\"],\"effects\":[\"uses the network\"]},{\"function\":\"RestPullRequestReader.read_current_state\",\"purpose\":\"Uses the REST API to fetch an upstream pull request's title, reviews, review threads and checks as one snapshot.\",\"needs\":[{\"text\":\"The client can answer the Claude Code proxy's own review_threads route, with the upstream repository attached to the session.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The snapshot refers to the requested pull request number in the reader's upstream repository.\",\"condition\":\"result.reference.number == pull_request_number and result.reference.repository == self.upstream_repository\"},{\"text\":\"The checks combine the head commit's check runs and commit statuses, and are None when neither has reported anything.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"ReadSource.detect\",\"purpose\":\"Tells whether pull requests should be read through REST or GraphQL in the current environment.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is REST when the Claude Code remote environment variable is true, and GraphQL otherwise.\",\"condition\":\"result is (ReadSource.REST if ClaudeCodeVariable.REMOTE.is_true() else ReadSource.GRAPHQL)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ReadSource.reader\",\"purpose\":\"Creates the pull request reader, with its own GitHub client, that matches the chosen API (REST or GraphQL).\",\"needs\":[],\"outcomes\":[{\"text\":\"REST gives a RestPullRequestReader and GraphQL gives an UpstreamPullRequestReader.\",\"condition\":\"type(result) is (RestPullRequestReader if self is ReadSource.REST else UpstreamPullRequestReader)\"},{\"text\":\"The reader reads the given upstream repository and claims the given owner's branches.\",\"condition\":\"result.upstream_repository == upstream_repository and result.fork_owner == fork_owner\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PullRequestSource.resolve_pull_request_number",
+     "purpose": "Finds the number of the upstream pull request that was opened from a given branch of your fork.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the number of an upstream pull request opened from the given fork branch.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UpstreamPullRequestNotFound: if the fork has no pull request from that branch"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PullRequestSource.read_current_state",
+     "purpose": "Fetches the current checks, reviews and review threads of one upstream pull request as a single snapshot.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The snapshot describes the pull request with the requested number.",
+       "condition": "result.reference.number == pull_request_number"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PullRequestSource.choose",
+     "purpose": "Picks which of several pull requests matching a branch search is your fork's own, preferring an open one over a closed one, and returns its number.",
+     "needs": [
+      {
+       "text": "The matches are ordered newest first, so that the most recent one is the one picked.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the number of the first open match owned by the fork owner, or of the first match owned by the fork owner if none of those is open.",
+       "condition": "result == next((p.number for p in pull_requests if p.head_owner.login == self.fork_owner and p.state is PullRequestState.OPEN), next((p.number for p in pull_requests if p.head_owner.login == self.fork_owner), None))"
+      },
+      {
+       "text": "The chosen number belongs to a pull request whose head owner is the fork owner, never to someone else's branch of the same name.",
+       "condition": "any(p.number == result and p.head_owner.login == self.fork_owner for p in pull_requests)"
+      }
+     ],
+     "raises": [
+      "UpstreamPullRequestNotFound: if no pull request in the list has the fork owner as its head owner"
+     ],
+     "effects": []
+    },
+    {
+     "function": "UpstreamPullRequestReader.resolve_pull_request_number",
+     "purpose": "Uses GraphQL to find the number of the upstream pull request opened from a branch of your fork.",
+     "needs": [
+      {
+       "text": "GraphQL can be reached from where this runs, which is not the case in a Claude Code session.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the number of the fork owner's pull request from that branch, preferring an open one and otherwise the most recent closed one.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UpstreamPullRequestNotFound: if the search returns no pull request from that branch owned by the fork owner"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "UpstreamPullRequestReader.read_current_state",
+     "purpose": "Uses GraphQL to fetch an upstream pull request's checks, reviews and review threads, following pagination, as one snapshot.",
+     "needs": [
+      {
+       "text": "GraphQL can be reached from where this runs, which is not the case in a Claude Code session.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The snapshot describes the pull request with the requested number.",
+       "condition": "result.reference.number == pull_request_number"
+      },
+      {
+       "text": "The snapshot gathers the review threads and reviews from every page of the listing, not only the first.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "UpstreamRestRoute.page_size",
+     "purpose": "Gives the number of entries to ask GitHub for per page of a REST list, which is the maximum it allows.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The page size is 100.",
+       "condition": "result == 100"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamRestRoute.pull_requests_for_head",
+     "purpose": "Builds the REST path that searches the repository for pull requests, open or closed, opened from a particular owner's branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's pull requests path with a URL-encoded query for head owner:branch, all states and the maximum page size.",
+       "condition": "result == f\"{self.repository.pull_requests_path}?\" + urlencode({\"head\": f\"{owner}:{branch}\", \"state\": \"all\", \"per_page\": self.page_size}, safe=\":\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamRestRoute.pull_request",
+     "purpose": "Builds the REST path of a single pull request from its number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's path for that pull request number.",
+       "condition": "result == self.repository.pull_request_path(number)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamRestRoute.reviews",
+     "purpose": "Builds the REST path that lists the submitted reviews of a pull request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the pull request's path followed by /reviews, asking for the maximum page size.",
+       "condition": "result == f\"{self.repository.pull_request_path(number)}/reviews?per_page={self.page_size}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamRestRoute.review_comments",
+     "purpose": "Builds the REST path that lists every inline review comment on a pull request, across all threads.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the pull request's path followed by /comments, asking for the maximum page size.",
+       "condition": "result == f\"{self.repository.pull_request_path(number)}/comments?per_page={self.page_size}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamRestRoute.review_threads",
+     "purpose": "Builds the path that lists a pull request's review threads with their resolved or unresolved state, a route only the Claude Code session proxy offers.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the pull request's path followed by /ccr/review_threads, with no paging parameter.",
+       "condition": "result == f\"{self.repository.pull_request_path(number)}/ccr/review_threads\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamRestRoute.check_runs",
+     "purpose": "Builds the REST path that lists the CI check runs reported against a commit.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's API path for the commit's check-runs, asking for the maximum page size.",
+       "condition": "result == f\"{self.repository.api_path}/commits/{sha}/check-runs?per_page={self.page_size}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamRestRoute.commit_status",
+     "purpose": "Builds the REST path that returns the commit statuses posted against a commit, which GitHub reports separately from check runs.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's API path for the commit's status, asking for the maximum page size.",
+       "condition": "result == f\"{self.repository.api_path}/commits/{sha}/status?per_page={self.page_size}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RestPullRequestReader.route",
+     "purpose": "Gives the builder of REST paths for the upstream repository this reader reads.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is an UpstreamRestRoute for the reader's upstream repository.",
+       "condition": "isinstance(result, UpstreamRestRoute) and result.repository == self.upstream_repository"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RestPullRequestReader.resolve_pull_request_number",
+     "purpose": "Uses the REST API to find the number of the upstream pull request opened from a branch of your fork.",
+     "needs": [
+      {
+       "text": "The upstream repository is reachable by the REST client; in a Claude Code session it must be attached to the session.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the number of the fork owner's pull request from that branch, preferring an open one and otherwise the most recent closed one.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UpstreamPullRequestNotFound: if the search returns no pull request from that branch owned by the fork owner"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "RestPullRequestReader.read_current_state",
+     "purpose": "Uses the REST API to fetch an upstream pull request's title, reviews, review threads and checks as one snapshot.",
+     "needs": [
+      {
+       "text": "The client can answer the Claude Code proxy's own review_threads route, with the upstream repository attached to the session.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The snapshot refers to the requested pull request number in the reader's upstream repository.",
+       "condition": "result.reference.number == pull_request_number and result.reference.repository == self.upstream_repository"
+      },
+      {
+       "text": "The checks combine the head commit's check runs and commit statuses, and are None when neither has reported anything.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "ReadSource.detect",
+     "purpose": "Tells whether pull requests should be read through REST or GraphQL in the current environment.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is REST when the Claude Code remote environment variable is true, and GraphQL otherwise.",
+       "condition": "result is (ReadSource.REST if ClaudeCodeVariable.REMOTE.is_true() else ReadSource.GRAPHQL)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ReadSource.reader",
+     "purpose": "Creates the pull request reader, with its own GitHub client, that matches the chosen API (REST or GraphQL).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "REST gives a RestPullRequestReader and GraphQL gives an UpstreamPullRequestReader.",
+       "condition": "type(result) is (RestPullRequestReader if self is ReadSource.REST else UpstreamPullRequestReader)"
+      },
+      {
+       "text": "The reader reads the given upstream repository and claims the given owner's branches.",
+       "condition": "result.upstream_repository == upstream_repository and result.fork_owner == fork_owner"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PullRequestSource.resolve_pull_request_number",
+      "purpose": "Finds the number of the upstream pull request that was opened from a given branch of your fork.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the number of an upstream pull request opened from the given fork branch.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UpstreamPullRequestNotFound: if the fork has no pull request from that branch"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PullRequestSource.read_current_state",
+      "purpose": "Fetches the current checks, reviews and review threads of one upstream pull request as a single snapshot.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The snapshot describes the pull request with the requested number.",
+        "condition": "result.reference.number == pull_request_number"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PullRequestSource.choose",
+      "purpose": "Picks which of several pull requests matching a branch search is your fork's own, preferring an open one over a closed one, and returns its number.",
+      "needs": [
+       {
+        "text": "The matches are ordered newest first, so that the most recent one is the one picked.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the number of the first open match owned by the fork owner, or of the first match owned by the fork owner if none of those is open.",
+        "condition": "result == next((p.number for p in pull_requests if p.head_owner.login == self.fork_owner and p.state is PullRequestState.OPEN), next((p.number for p in pull_requests if p.head_owner.login == self.fork_owner), None))"
+       },
+       {
+        "text": "The chosen number belongs to a pull request whose head owner is the fork owner, never to someone else's branch of the same name.",
+        "condition": "any(p.number == result and p.head_owner.login == self.fork_owner for p in pull_requests)"
+       }
+      ],
+      "raises": [
+       "UpstreamPullRequestNotFound: if no pull request in the list has the fork owner as its head owner"
+      ],
+      "effects": []
+     },
+     {
+      "function": "UpstreamPullRequestReader.resolve_pull_request_number",
+      "purpose": "Uses GraphQL to find the number of the upstream pull request opened from a branch of your fork.",
+      "needs": [
+       {
+        "text": "GraphQL can be reached from where this runs, which is not the case in a Claude Code session.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the number of the fork owner's pull request from that branch, preferring an open one and otherwise the most recent closed one.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UpstreamPullRequestNotFound: if the search returns no pull request from that branch owned by the fork owner"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "UpstreamPullRequestReader.read_current_state",
+      "purpose": "Uses GraphQL to fetch an upstream pull request's checks, reviews and review threads, following pagination, as one snapshot.",
+      "needs": [
+       {
+        "text": "GraphQL can be reached from where this runs, which is not the case in a Claude Code session.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The snapshot describes the pull request with the requested number.",
+        "condition": "result.reference.number == pull_request_number"
+       },
+       {
+        "text": "The snapshot gathers the review threads and reviews from every page of the listing, not only the first.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "UpstreamRestRoute.page_size",
+      "purpose": "Gives the number of entries to ask GitHub for per page of a REST list, which is the maximum it allows.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The page size is 100.",
+        "condition": "result == 100"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamRestRoute.pull_requests_for_head",
+      "purpose": "Builds the REST path that searches the repository for pull requests, open or closed, opened from a particular owner's branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's pull requests path with a URL-encoded query for head owner:branch, all states and the maximum page size.",
+        "condition": "result == f\"{self.repository.pull_requests_path}?\" + urlencode({\"head\": f\"{owner}:{branch}\", \"state\": \"all\", \"per_page\": self.page_size}, safe=\":\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamRestRoute.pull_request",
+      "purpose": "Builds the REST path of a single pull request from its number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's path for that pull request number.",
+        "condition": "result == self.repository.pull_request_path(number)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamRestRoute.reviews",
+      "purpose": "Builds the REST path that lists the submitted reviews of a pull request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the pull request's path followed by /reviews, asking for the maximum page size.",
+        "condition": "result == f\"{self.repository.pull_request_path(number)}/reviews?per_page={self.page_size}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamRestRoute.review_comments",
+      "purpose": "Builds the REST path that lists every inline review comment on a pull request, across all threads.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the pull request's path followed by /comments, asking for the maximum page size.",
+        "condition": "result == f\"{self.repository.pull_request_path(number)}/comments?per_page={self.page_size}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamRestRoute.review_threads",
+      "purpose": "Builds the path that lists a pull request's review threads with their resolved or unresolved state, a route only the Claude Code session proxy offers.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the pull request's path followed by /ccr/review_threads, with no paging parameter.",
+        "condition": "result == f\"{self.repository.pull_request_path(number)}/ccr/review_threads\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamRestRoute.check_runs",
+      "purpose": "Builds the REST path that lists the CI check runs reported against a commit.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's API path for the commit's check-runs, asking for the maximum page size.",
+        "condition": "result == f\"{self.repository.api_path}/commits/{sha}/check-runs?per_page={self.page_size}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamRestRoute.commit_status",
+      "purpose": "Builds the REST path that returns the commit statuses posted against a commit, which GitHub reports separately from check runs.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's API path for the commit's status, asking for the maximum page size.",
+        "condition": "result == f\"{self.repository.api_path}/commits/{sha}/status?per_page={self.page_size}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RestPullRequestReader.route",
+      "purpose": "Gives the builder of REST paths for the upstream repository this reader reads.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is an UpstreamRestRoute for the reader's upstream repository.",
+        "condition": "isinstance(result, UpstreamRestRoute) and result.repository == self.upstream_repository"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RestPullRequestReader.resolve_pull_request_number",
+      "purpose": "Uses the REST API to find the number of the upstream pull request opened from a branch of your fork.",
+      "needs": [
+       {
+        "text": "The upstream repository is reachable by the REST client; in a Claude Code session it must be attached to the session.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the number of the fork owner's pull request from that branch, preferring an open one and otherwise the most recent closed one.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UpstreamPullRequestNotFound: if the search returns no pull request from that branch owned by the fork owner"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "RestPullRequestReader.read_current_state",
+      "purpose": "Uses the REST API to fetch an upstream pull request's title, reviews, review threads and checks as one snapshot.",
+      "needs": [
+       {
+        "text": "The client can answer the Claude Code proxy's own review_threads route, with the upstream repository attached to the session.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The snapshot refers to the requested pull request number in the reader's upstream repository.",
+        "condition": "result.reference.number == pull_request_number and result.reference.repository == self.upstream_repository"
+       },
+       {
+        "text": "The checks combine the head commit's check runs and commit statuses, and are None when neither has reported anything.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "ReadSource.detect",
+      "purpose": "Tells whether pull requests should be read through REST or GraphQL in the current environment.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is REST when the Claude Code remote environment variable is true, and GraphQL otherwise.",
+        "condition": "result is (ReadSource.REST if ClaudeCodeVariable.REMOTE.is_true() else ReadSource.GRAPHQL)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ReadSource.reader",
+      "purpose": "Creates the pull request reader, with its own GitHub client, that matches the chosen API (REST or GraphQL).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "REST gives a RestPullRequestReader and GraphQL gives an UpstreamPullRequestReader.",
+        "condition": "type(result) is (RestPullRequestReader if self is ReadSource.REST else UpstreamPullRequestReader)"
+       },
+       {
+        "text": "The reader reads the given upstream repository and claims the given owner's branches.",
+        "condition": "result.upstream_repository == upstream_repository and result.fork_owner == fork_owner"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 33.7
+}

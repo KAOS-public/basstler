@@ -1,0 +1,304 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 20988,
+  "duration_api_ms": 20933,
+  "total_cost_usd": 0.0508831,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4229,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3368,
+   "output_tokens_details": {
+    "thinking_tokens": 1705
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4229,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3368,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4229,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4229
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"OriginalPullRequest.read_every_unmerged\",\"purpose\":\"Fetches from GitHub the not-yet-merged pull requests of a handover's items that were started on a repository other than the receiver's.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every returned pull request is unmerged and is on a repository other than the receiver's.\",\"condition\":\"all(not o.summary.merged and o.repository != receiver_repository for o in result)\"},{\"text\":\"Each returned pull request has the number and repository of a handover item that names a branch, and records that item and its plan.\",\"condition\":\"all(any(p.identifier == o.item.plan_id and i.identifier == o.item.item_identifier and i.branch and i.pull_request_number == o.number and p.manifest.repository_of(i) == o.repository for p in handover.plans for i in p.manifest.items) for o in result)\"},{\"text\":\"The pull requests come in the handover's plan order, then item order.\",\"condition\":\"[o.item for o in result] == [r for r in [DependencyReference(item_identifier=i.identifier, plan_id=p.identifier) for p in handover.plans for i in p.manifest.items] if r in [o.item for o in result]]\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"OriginalPullRequest.comment_and_close\",\"purpose\":\"Posts an explanatory comment on this pull request on GitHub and then closes it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The given note is posted as a comment on the pull request with this repository and number, and that pull request is then closed.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"SenderOriginalPullRequests.read_unmerged\",\"purpose\":\"Lists the unmerged pull requests of a handover's items that are on the sender's own repository, as named by the sender's git remote.\",\"needs\":[{\"text\":\"The configured remote of the sender's checkout names the sender's GitHub repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Every returned pull request is unmerged and on one single repository that is not the receiver's, so the list is empty when the receiver works in the sender's repository.\",\"condition\":\"all(not o.summary.merged and o.repository != self.receiver_repository and o.repository == result[0].repository for o in result)\"},{\"text\":\"Each returned pull request belongs to an item of the handover that names a branch and that pull request number.\",\"condition\":\"all(any(p.identifier == o.item.plan_id and i.identifier == o.item.item_identifier and i.branch and i.pull_request_number == o.number for p in self.handover.plans for i in p.manifest.items) for o in result)\"},{\"text\":\"The returned pull requests are those on the repository that the sender's remote names.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"uses the network\"]},{\"function\":\"SenderOriginalPullRequests.close_open_originals\",\"purpose\":\"Closes all of the sender's still-open pull requests for handed-over items, commenting on each where the handover is offered and which repository it continues on.\",\"needs\":[{\"text\":\"The configured remote of the sender's checkout names the sender's GitHub repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned pull requests are unmerged ones on a repository other than the receiver's that were open when read, before being closed.\",\"condition\":\"all(o.summary.state == RestPullRequestState.OPEN and not o.summary.merged and o.repository != self.receiver_repository for o in result)\"},{\"text\":\"Each returned pull request is closed on GitHub after a comment giving the handover pull request's URL and the receiver repository's full name.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"uses the network\"]},{\"function\":\"SenderOriginalPullRequests.delete_continued_branches\",\"purpose\":\"Cleans up after a handover by deleting the sender's branches whose work the receiver's repository already holds, closing their pull requests first if still open.\",\"needs\":[{\"text\":\"The configured remote of the sender's checkout names the sender's GitHub repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Each of the sender's unmerged original pull requests is reported as either deleted or kept, never both.\",\"condition\":\"all(o not in result.kept for o in result.deleted) and all(not o.summary.merged and o.repository != self.receiver_repository for o in result.deleted + result.kept)\"},{\"text\":\"A branch is deleted from the sender's remote only if the receiver's branch of the same name contains its head commit, and its pull request is first commented on and closed if it was open.\",\"condition\":\"\"},{\"text\":\"Originals whose branch the receiver's repository lacks, or whose head commit that branch does not contain, are listed as kept and left untouched.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "OriginalPullRequest.read_every_unmerged",
+     "purpose": "Fetches from GitHub the not-yet-merged pull requests of a handover's items that were started on a repository other than the receiver's.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every returned pull request is unmerged and is on a repository other than the receiver's.",
+       "condition": "all(not o.summary.merged and o.repository != receiver_repository for o in result)"
+      },
+      {
+       "text": "Each returned pull request has the number and repository of a handover item that names a branch, and records that item and its plan.",
+       "condition": "all(any(p.identifier == o.item.plan_id and i.identifier == o.item.item_identifier and i.branch and i.pull_request_number == o.number and p.manifest.repository_of(i) == o.repository for p in handover.plans for i in p.manifest.items) for o in result)"
+      },
+      {
+       "text": "The pull requests come in the handover's plan order, then item order.",
+       "condition": "[o.item for o in result] == [r for r in [DependencyReference(item_identifier=i.identifier, plan_id=p.identifier) for p in handover.plans for i in p.manifest.items] if r in [o.item for o in result]]"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "OriginalPullRequest.comment_and_close",
+     "purpose": "Posts an explanatory comment on this pull request on GitHub and then closes it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The given note is posted as a comment on the pull request with this repository and number, and that pull request is then closed.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "SenderOriginalPullRequests.read_unmerged",
+     "purpose": "Lists the unmerged pull requests of a handover's items that are on the sender's own repository, as named by the sender's git remote.",
+     "needs": [
+      {
+       "text": "The configured remote of the sender's checkout names the sender's GitHub repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every returned pull request is unmerged and on one single repository that is not the receiver's, so the list is empty when the receiver works in the sender's repository.",
+       "condition": "all(not o.summary.merged and o.repository != self.receiver_repository and o.repository == result[0].repository for o in result)"
+      },
+      {
+       "text": "Each returned pull request belongs to an item of the handover that names a branch and that pull request number.",
+       "condition": "all(any(p.identifier == o.item.plan_id and i.identifier == o.item.item_identifier and i.branch and i.pull_request_number == o.number for p in self.handover.plans for i in p.manifest.items) for o in result)"
+      },
+      {
+       "text": "The returned pull requests are those on the repository that the sender's remote names.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "SenderOriginalPullRequests.close_open_originals",
+     "purpose": "Closes all of the sender's still-open pull requests for handed-over items, commenting on each where the handover is offered and which repository it continues on.",
+     "needs": [
+      {
+       "text": "The configured remote of the sender's checkout names the sender's GitHub repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned pull requests are unmerged ones on a repository other than the receiver's that were open when read, before being closed.",
+       "condition": "all(o.summary.state == RestPullRequestState.OPEN and not o.summary.merged and o.repository != self.receiver_repository for o in result)"
+      },
+      {
+       "text": "Each returned pull request is closed on GitHub after a comment giving the handover pull request's URL and the receiver repository's full name.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "SenderOriginalPullRequests.delete_continued_branches",
+     "purpose": "Cleans up after a handover by deleting the sender's branches whose work the receiver's repository already holds, closing their pull requests first if still open.",
+     "needs": [
+      {
+       "text": "The configured remote of the sender's checkout names the sender's GitHub repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Each of the sender's unmerged original pull requests is reported as either deleted or kept, never both.",
+       "condition": "all(o not in result.kept for o in result.deleted) and all(not o.summary.merged and o.repository != self.receiver_repository for o in result.deleted + result.kept)"
+      },
+      {
+       "text": "A branch is deleted from the sender's remote only if the receiver's branch of the same name contains its head commit, and its pull request is first commented on and closed if it was open.",
+       "condition": ""
+      },
+      {
+       "text": "Originals whose branch the receiver's repository lacks, or whose head commit that branch does not contain, are listed as kept and left untouched.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "OriginalPullRequest.read_every_unmerged",
+      "purpose": "Fetches from GitHub the not-yet-merged pull requests of a handover's items that were started on a repository other than the receiver's.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every returned pull request is unmerged and is on a repository other than the receiver's.",
+        "condition": "all(not o.summary.merged and o.repository != receiver_repository for o in result)"
+       },
+       {
+        "text": "Each returned pull request has the number and repository of a handover item that names a branch, and records that item and its plan.",
+        "condition": "all(any(p.identifier == o.item.plan_id and i.identifier == o.item.item_identifier and i.branch and i.pull_request_number == o.number and p.manifest.repository_of(i) == o.repository for p in handover.plans for i in p.manifest.items) for o in result)"
+       },
+       {
+        "text": "The pull requests come in the handover's plan order, then item order.",
+        "condition": "[o.item for o in result] == [r for r in [DependencyReference(item_identifier=i.identifier, plan_id=p.identifier) for p in handover.plans for i in p.manifest.items] if r in [o.item for o in result]]"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "OriginalPullRequest.comment_and_close",
+      "purpose": "Posts an explanatory comment on this pull request on GitHub and then closes it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The given note is posted as a comment on the pull request with this repository and number, and that pull request is then closed.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "SenderOriginalPullRequests.read_unmerged",
+      "purpose": "Lists the unmerged pull requests of a handover's items that are on the sender's own repository, as named by the sender's git remote.",
+      "needs": [
+       {
+        "text": "The configured remote of the sender's checkout names the sender's GitHub repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every returned pull request is unmerged and on one single repository that is not the receiver's, so the list is empty when the receiver works in the sender's repository.",
+        "condition": "all(not o.summary.merged and o.repository != self.receiver_repository and o.repository == result[0].repository for o in result)"
+       },
+       {
+        "text": "Each returned pull request belongs to an item of the handover that names a branch and that pull request number.",
+        "condition": "all(any(p.identifier == o.item.plan_id and i.identifier == o.item.item_identifier and i.branch and i.pull_request_number == o.number for p in self.handover.plans for i in p.manifest.items) for o in result)"
+       },
+       {
+        "text": "The returned pull requests are those on the repository that the sender's remote names.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "SenderOriginalPullRequests.close_open_originals",
+      "purpose": "Closes all of the sender's still-open pull requests for handed-over items, commenting on each where the handover is offered and which repository it continues on.",
+      "needs": [
+       {
+        "text": "The configured remote of the sender's checkout names the sender's GitHub repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned pull requests are unmerged ones on a repository other than the receiver's that were open when read, before being closed.",
+        "condition": "all(o.summary.state == RestPullRequestState.OPEN and not o.summary.merged and o.repository != self.receiver_repository for o in result)"
+       },
+       {
+        "text": "Each returned pull request is closed on GitHub after a comment giving the handover pull request's URL and the receiver repository's full name.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "SenderOriginalPullRequests.delete_continued_branches",
+      "purpose": "Cleans up after a handover by deleting the sender's branches whose work the receiver's repository already holds, closing their pull requests first if still open.",
+      "needs": [
+       {
+        "text": "The configured remote of the sender's checkout names the sender's GitHub repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Each of the sender's unmerged original pull requests is reported as either deleted or kept, never both.",
+        "condition": "all(o not in result.kept for o in result.deleted) and all(not o.summary.merged and o.repository != self.receiver_repository for o in result.deleted + result.kept)"
+       },
+       {
+        "text": "A branch is deleted from the sender's remote only if the receiver's branch of the same name contains its head commit, and its pull request is first commented on and closed if it was open.",
+        "condition": ""
+       },
+       {
+        "text": "Originals whose branch the receiver's repository lacks, or whose head commit that branch does not contain, are listed as kept and left untouched.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 21.5
+}

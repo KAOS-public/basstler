@@ -1,0 +1,120 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 9147,
+  "duration_api_ms": 9101,
+  "total_cost_usd": 0.0214071,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2175,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1242,
+   "output_tokens_details": {
+    "thinking_tokens": 835
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2175,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1242,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2175,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2175
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PositionedModule.metadata\",\"purpose\":\"Gives a LibCST metadata wrapper around the parsed module without copying the tree, so that metadata looked up through it is keyed by the original syntax nodes.\",\"needs\":[],\"outcomes\":[{\"text\":\"The wrapper wraps the very same tree object as the module held here, not a copy of it.\",\"condition\":\"result.module is self.module\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PositionedModule.positions\",\"purpose\":\"Finds where each syntax node of a parsed Python module lies in the source, as start and end line and column.\",\"needs\":[],\"outcomes\":[{\"text\":\"The original module node and each of its direct child nodes can be used as keys to look up their code ranges.\",\"condition\":\"self.module in result and all(child in result for child in self.module.children)\"},{\"text\":\"The module's own range starts at line one, column zero, because lines count from one and columns from zero.\",\"condition\":\"(result[self.module].start.line, result[self.module].start.column) == (1, 0)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PositionedModule.metadata",
+     "purpose": "Gives a LibCST metadata wrapper around the parsed module without copying the tree, so that metadata looked up through it is keyed by the original syntax nodes.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The wrapper wraps the very same tree object as the module held here, not a copy of it.",
+       "condition": "result.module is self.module"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PositionedModule.positions",
+     "purpose": "Finds where each syntax node of a parsed Python module lies in the source, as start and end line and column.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The original module node and each of its direct child nodes can be used as keys to look up their code ranges.",
+       "condition": "self.module in result and all(child in result for child in self.module.children)"
+      },
+      {
+       "text": "The module's own range starts at line one, column zero, because lines count from one and columns from zero.",
+       "condition": "(result[self.module].start.line, result[self.module].start.column) == (1, 0)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PositionedModule.metadata",
+      "purpose": "Gives a LibCST metadata wrapper around the parsed module without copying the tree, so that metadata looked up through it is keyed by the original syntax nodes.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The wrapper wraps the very same tree object as the module held here, not a copy of it.",
+        "condition": "result.module is self.module"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PositionedModule.positions",
+      "purpose": "Finds where each syntax node of a parsed Python module lies in the source, as start and end line and column.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The original module node and each of its direct child nodes can be used as keys to look up their code ranges.",
+        "condition": "self.module in result and all(child in result for child in self.module.children)"
+       },
+       {
+        "text": "The module's own range starts at line one, column zero, because lines count from one and columns from zero.",
+        "condition": "(result[self.module].start.line, result[self.module].start.column) == (1, 0)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 9.7
+}

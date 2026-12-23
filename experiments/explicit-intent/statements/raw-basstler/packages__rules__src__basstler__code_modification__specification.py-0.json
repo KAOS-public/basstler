@@ -1,0 +1,104 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 6811,
+  "duration_api_ms": 6715,
+  "total_cost_usd": 0.0176971,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2100,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 901,
+   "output_tokens_details": {
+    "thinking_tokens": 411
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2100,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 901,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2100,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2100
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Specification.overlaps\",\"purpose\":\"Tells whether two places to be changed in a module overlap (their line and column ranges intersect), so that editing one would affect the other.\",\"needs\":[{\"text\":\"Both specifications' locations refer to positions in the same module, because only line and column numbers are compared.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is true exactly when each range starts, by (line, column), strictly before the other one ends.\",\"condition\":\"result == ((other.location.start.line, other.location.start.column) < (self.location.end.line, self.location.end.column) and (self.location.start.line, self.location.start.column) < (other.location.end.line, other.location.end.column))\"},{\"text\":\"Ranges that only touch end to start, or lie wholly apart, are not reported as overlapping.\",\"condition\":\"not result if ((self.location.end.line, self.location.end.column) <= (other.location.start.line, other.location.start.column) or (other.location.end.line, other.location.end.column) <= (self.location.start.line, self.location.start.column)) else True\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Specification.overlaps",
+     "purpose": "Tells whether two places to be changed in a module overlap (their line and column ranges intersect), so that editing one would affect the other.",
+     "needs": [
+      {
+       "text": "Both specifications' locations refer to positions in the same module, because only line and column numbers are compared.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when each range starts, by (line, column), strictly before the other one ends.",
+       "condition": "result == ((other.location.start.line, other.location.start.column) < (self.location.end.line, self.location.end.column) and (self.location.start.line, self.location.start.column) < (other.location.end.line, other.location.end.column))"
+      },
+      {
+       "text": "Ranges that only touch end to start, or lie wholly apart, are not reported as overlapping.",
+       "condition": "not result if ((self.location.end.line, self.location.end.column) <= (other.location.start.line, other.location.start.column) or (other.location.end.line, other.location.end.column) <= (self.location.start.line, self.location.start.column)) else True"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Specification.overlaps",
+      "purpose": "Tells whether two places to be changed in a module overlap (their line and column ranges intersect), so that editing one would affect the other.",
+      "needs": [
+       {
+        "text": "Both specifications' locations refer to positions in the same module, because only line and column numbers are compared.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when each range starts, by (line, column), strictly before the other one ends.",
+        "condition": "result == ((other.location.start.line, other.location.start.column) < (self.location.end.line, self.location.end.column) and (self.location.start.line, self.location.start.column) < (other.location.end.line, other.location.end.column))"
+       },
+       {
+        "text": "Ranges that only touch end to start, or lie wholly apart, are not reported as overlapping.",
+        "condition": "not result if ((self.location.end.line, self.location.end.column) <= (other.location.start.line, other.location.start.column) or (other.location.end.line, other.location.end.column) <= (self.location.start.line, self.location.start.column)) else True"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.3
+}

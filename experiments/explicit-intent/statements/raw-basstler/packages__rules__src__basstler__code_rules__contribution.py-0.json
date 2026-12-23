@@ -1,0 +1,102 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 5510,
+  "duration_api_ms": 5426,
+  "total_cost_usd": 0.0164871,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2075,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 790,
+   "output_tokens_details": {
+    "thinking_tokens": 452
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2075,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 790,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2075,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2075
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RulesContribution.playbook_components\",\"purpose\":\"Gives the parts that the basstler-rules package adds to the default playbook: the `basstler code-rules` commands and basstler's own code rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a tuple of exactly two playbook components: first a command group, then a code ruleset.\",\"condition\":\"isinstance(result, tuple) and len(result) == 2 and isinstance(result[0], CommandGroup) and isinstance(result[1], CodeRuleset)\"},{\"text\":\"The command group is built from code_rules_app, so it provides the `basstler code-rules` commands.\",\"condition\":\"\"},{\"text\":\"The code ruleset is built from a rule module over basstler.code_rules.rules, so it provides basstler's own code rules.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RulesContribution.playbook_components",
+     "purpose": "Gives the parts that the basstler-rules package adds to the default playbook: the `basstler code-rules` commands and basstler's own code rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a tuple of exactly two playbook components: first a command group, then a code ruleset.",
+       "condition": "isinstance(result, tuple) and len(result) == 2 and isinstance(result[0], CommandGroup) and isinstance(result[1], CodeRuleset)"
+      },
+      {
+       "text": "The command group is built from code_rules_app, so it provides the `basstler code-rules` commands.",
+       "condition": ""
+      },
+      {
+       "text": "The code ruleset is built from a rule module over basstler.code_rules.rules, so it provides basstler's own code rules.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RulesContribution.playbook_components",
+      "purpose": "Gives the parts that the basstler-rules package adds to the default playbook: the `basstler code-rules` commands and basstler's own code rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a tuple of exactly two playbook components: first a command group, then a code ruleset.",
+        "condition": "isinstance(result, tuple) and len(result) == 2 and isinstance(result[0], CommandGroup) and isinstance(result[1], CodeRuleset)"
+       },
+       {
+        "text": "The command group is built from code_rules_app, so it provides the `basstler code-rules` commands.",
+        "condition": ""
+       },
+       {
+        "text": "The code ruleset is built from a rule module over basstler.code_rules.rules, so it provides basstler's own code rules.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 6.2
+}

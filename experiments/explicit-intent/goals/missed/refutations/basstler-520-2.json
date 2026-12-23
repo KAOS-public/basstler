@@ -1,0 +1,95 @@
+{
+ "finding": {
+  "added": "packages/github/src/basstler/github/main_failure.py::FinishedRun.failed_suites",
+  "existing": "packages/github/src/basstler/github/main_failure.py::FinishedRun.read",
+  "rating": "nearly",
+  "reason": "The block that fetches `RunJobPage.path`, parses the page and keeps the jobs whose verdict is FAILING repeats what `read` does. `read` keeps only the job names and uses the raising `get`. A shared helper returning the failed `RunJob`s, with their identifiers, would serve both.",
+  "question": "Where does the project already list a run's jobs and pick out the failed ones?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 13340,
+  "duration_api_ms": 13236,
+  "total_cost_usd": 0.1635718,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 16262,
+   "cache_read_input_tokens": 27959,
+   "output_tokens": 1393,
+   "output_tokens_details": {
+    "thinking_tokens": 375
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 16262,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 555,
+     "cache_read_input_tokens": 16768,
+     "cache_creation_input_tokens": 4056,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4056
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"`read` and `failed_suites` do different jobs. `FinishedRun.read` (main_failure.py:101-123) is the classmethod that builds a FinishedRun. It returns early for a run that did not fail, fetches through the raising `GitHubReader.get`, and keeps only the names of the failing jobs for the issue text. `failed_suites` is an instance method on a run that already exists. It takes job identifiers, reads each job's annotations, and returns suite directories, or None when GitHub refuses a read.\\n\\nCalling `read` from `failed_suites` would rebuild the object it is called on. It would yield names without the identifiers needed for the annotations, and it would raise on a refusal instead of returning None. The reader types also differ: `GitHubReader` and `GitHubAttemptReader` are separate abstract classes (client.py:70 and 100), and the latter has no `get`.\\n\\nWhat the two share is one page fetch, already factored into `RunJobPage.path` and `RunJobPage.from_json`, and a one-line filter using the already shared `TestsRunVerdict.from_run_check`. The new code reuses those pieces. The reviewer does not propose calling `read`, but extracting a new helper that returns failed RunJobs. That could be a small tidy-up, mainly of the filter, since the fetch and error handling differ. It does not show that the new code should have called the existing function, directly or after a small change. Making it do so would mean changing what `read` stores or its error contract.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "`read` and `failed_suites` do different jobs. `FinishedRun.read` (main_failure.py:101-123) is the classmethod that builds a FinishedRun. It returns early for a run that did not fail, fetches through the raising `GitHubReader.get`, and keeps only the names of the failing jobs for the issue text. `failed_suites` is an instance method on a run that already exists. It takes job identifiers, reads each job's annotations, and returns suite directories, or None when GitHub refuses a read.\n\nCalling `read` from `failed_suites` would rebuild the object it is called on. It would yield names without the identifiers needed for the annotations, and it would raise on a refusal instead of returning None. The reader types also differ: `GitHubReader` and `GitHubAttemptReader` are separate abstract classes (client.py:70 and 100), and the latter has no `get`.\n\nWhat the two share is one page fetch, already factored into `RunJobPage.path` and `RunJobPage.from_json`, and a one-line filter using the already shared `TestsRunVerdict.from_run_check`. The new code reuses those pieces. The reviewer does not propose calling `read`, but extracting a new helper that returns failed RunJobs. That could be a small tidy-up, mainly of the filter, since the fetch and error handling differ. It does not show that the new code should have called the existing function, directly or after a small change. Making it do so would mean changing what `read` stores or its error contract."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-520/packages/github/src/basstler/github/main_failure.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "RunJobPage|attempt_get|GitHubAttemptReader|FinishedRun\\b|failed_jobs",
+    "output_mode": "content",
+    "type": "py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-520/packages/github/src/basstler/github/workflow_run.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-520/packages/github/src/basstler/github/client.py",
+    "offset": 20,
+    "limit": 160
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "`read` and `failed_suites` do different jobs. `FinishedRun.read` (main_failure.py:101-123) is the classmethod that builds a FinishedRun. It returns early for a run that did not fail, fetches through the raising `GitHubReader.get`, and keeps only the names of the failing jobs for the issue text. `failed_suites` is an instance method on a run that already exists. It takes job identifiers, reads each job's annotations, and returns suite directories, or None when GitHub refuses a read.\n\nCalling `read` from `failed_suites` would rebuild the object it is called on. It would yield names without the identifiers needed for the annotations, and it would raise on a refusal instead of returning None. The reader types also differ: `GitHubReader` and `GitHubAttemptReader` are separate abstract classes (client.py:70 and 100), and the latter has no `get`.\n\nWhat the two share is one page fetch, already factored into `RunJobPage.path` and `RunJobPage.from_json`, and a one-line filter using the already shared `TestsRunVerdict.from_run_check`. The new code reuses those pieces. The reviewer does not propose calling `read`, but extracting a new helper that returns failed RunJobs. That could be a small tidy-up, mainly of the filter, since the fetch and error handling differ. It does not show that the new code should have called the existing function, directly or after a small change. Making it do so would mean changing what `read` stores or its error contract."
+   }
+  }
+ ],
+ "seconds": 14.0
+}

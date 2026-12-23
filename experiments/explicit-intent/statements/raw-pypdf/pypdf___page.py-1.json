@@ -1,0 +1,722 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 74007,
+  "duration_api_ms": 73939,
+  "total_cost_usd": 0.25526309999999997,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 33489,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 12102,
+   "output_tokens_details": {
+    "thinking_tokens": 7146
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 33489,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 12102,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 33489,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 33489
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PageObject.replace_contents\",\"purpose\":\"Swap out or delete a page's drawing instructions (its /Contents) with a new content stream or array of streams.\",\"needs\":[{\"text\":\"A page not attached to any document (no indirect reference) cannot be given None to delete its content.\",\"condition\":\"self.indirect_reference is not None or content is not None\"}],\"outcomes\":[{\"text\":\"If new content is a single stream (not None, null or an array), the page's /Contents resolves to that very object.\",\"condition\":\"is_null_or_none(content) or isinstance(content, ArrayObject) or self['/Contents'].get_object() is content\"},{\"text\":\"On an attached page, passing None or a null object removes the /Contents entry.\",\"condition\":\"self.indirect_reference is None or not is_null_or_none(content) or '/Contents' not in self\"},{\"text\":\"On an attached page, replacing existing or new content discards the cached inline images so they are re-read.\",\"condition\":\"self.indirect_reference is None or is_null_or_none(content) or self.inline_images is None\"}],\"raises\":[\"ValueError: when a page without an indirect reference is given None as content\"],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"PageObject.merge_page\",\"purpose\":\"Overlay or underlay (stamp, watermark) another page's content onto this page, combining their fonts, images, other resources and annotations.\",\"needs\":[],\"outcomes\":[{\"text\":\"The other page's content, clipped to its crop box, is part of this page's content, drawn above the existing content if over is true and below it otherwise.\",\"condition\":\"page2.get_contents() is None or any(op == b're' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(args, (page2.cropbox.left, page2.cropbox.bottom, page2.cropbox.width, page2.cropbox.height))) for args, op in self.get_contents().operations)\"},{\"text\":\"This page's resources also hold the other page's fonts, XObjects and graphics states, renamed where names clash.\",\"condition\":\"'/Resources' not in page2 or all(r not in page2['/Resources'] or len(page2['/Resources'][r]) == 0 or len(self['/Resources'][r]) >= len(page2['/Resources'][r]) for r in ('/Font', '/XObject', '/ExtGState'))\"},{\"text\":\"With expand true, this page's media box is enlarged to cover the other page's media box.\",\"condition\":\"not expand or (float(self.mediabox.left) <= float(page2.mediabox.left) + 1e-3 and float(self.mediabox.bottom) <= float(page2.mediabox.bottom) + 1e-3 and float(self.mediabox.right) >= float(page2.mediabox.right) - 1e-3 and float(self.mediabox.top) >= float(page2.mediabox.top) - 1e-3)\"}],\"raises\":[],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"PageObject.merge_transformed_page\",\"purpose\":\"Stamp another page onto this one after moving, scaling, rotating or skewing it with an arbitrary transformation matrix.\",\"needs\":[],\"outcomes\":[{\"text\":\"The other page's content is added to this page preceded by a cm operator holding the given matrix.\",\"condition\":\"page2.get_contents() is None or any(op == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(args, getattr(ctm, 'ctm', ctm))) for args, op in self.get_contents().operations)\"},{\"text\":\"With expand true, this page's media box is enlarged to cover the transformed media box of the other page.\",\"condition\":\"not expand or all(float(self.mediabox.left) - 1e-2 <= x <= float(self.mediabox.right) + 1e-2 and float(self.mediabox.bottom) - 1e-2 <= y <= float(self.mediabox.top) + 1e-2 for x, y in [Transformation(getattr(ctm, 'ctm', ctm)).apply_on((float(a), float(b))) for a in (page2.mediabox.left, page2.mediabox.right) for b in (page2.mediabox.bottom, page2.mediabox.top)])\"}],\"raises\":[],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"PageObject.merge_scaled_page\",\"purpose\":\"Stamp another page onto this one after resizing it by a uniform scale factor about the origin.\",\"needs\":[],\"outcomes\":[{\"text\":\"The other page's content is added under a matrix scaling both axes by the factor.\",\"condition\":\"page2.get_contents() is None or any(op == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(args, (scale, 0, 0, scale, 0, 0))) for args, op in self.get_contents().operations)\"},{\"text\":\"With expand true, this page's media box covers the scaled upper-right corner of the other page's media box.\",\"condition\":\"not expand or (float(self.mediabox.right) >= scale * float(page2.mediabox.right) - 1e-2 and float(self.mediabox.top) >= scale * float(page2.mediabox.top) - 1e-2)\"}],\"raises\":[],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"PageObject.merge_rotated_page\",\"purpose\":\"Stamp another page onto this one after rotating it by any angle in degrees around the origin.\",\"needs\":[],\"outcomes\":[{\"text\":\"The other page's content is added under the rotation matrix for the given angle (counterclockwise for positive values).\",\"condition\":\"page2.get_contents() is None or any(op == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(args, Transformation().rotate(rotation).ctm)) for args, op in self.get_contents().operations)\"}],\"raises\":[],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"PageObject.merge_translated_page\",\"purpose\":\"Stamp another page onto this one at an x/y offset.\",\"needs\":[],\"outcomes\":[{\"text\":\"The other page's content is added shifted by (tx, ty).\",\"condition\":\"page2.get_contents() is None or any(op == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(args, (1, 0, 0, 1, tx, ty))) for args, op in self.get_contents().operations)\"},{\"text\":\"With expand true, this page's media box covers the shifted media box of the other page.\",\"condition\":\"not expand or (float(self.mediabox.left) <= float(page2.mediabox.left) + tx + 1e-2 and float(self.mediabox.right) >= float(page2.mediabox.right) + tx - 1e-2 and float(self.mediabox.bottom) <= float(page2.mediabox.bottom) + ty + 1e-2 and float(self.mediabox.top) >= float(page2.mediabox.top) + ty - 1e-2)\"}],\"raises\":[],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"PageObject.add_transformation\",\"purpose\":\"Move, scale, rotate or skew everything drawn on a page by applying a transformation matrix to its content.\",\"needs\":[],\"outcomes\":[{\"text\":\"Any existing content is now wrapped in a saved graphics state that begins with a cm operator holding the given matrix.\",\"condition\":\"self.get_contents() is None or (self.get_contents().operations[0][1] == b'q' and self.get_contents().operations[1][1] == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(self.get_contents().operations[1][0], getattr(ctm, 'ctm', ctm))) and self.get_contents().operations[-1][1] == b'Q')\"},{\"text\":\"With expand true, the media box becomes the bounding box of the old media box after transformation; otherwise page boxes are left as they were.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PageObject.scale\",\"purpose\":\"Resize a page by separate horizontal and vertical factors, including its content, page boxes, annotation rectangles and viewport.\",\"needs\":[],\"outcomes\":[{\"text\":\"Existing content is drawn under a matrix scaling x by sx and y by sy.\",\"condition\":\"self.get_contents() is None or (self.get_contents().operations[1][1] == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(self.get_contents().operations[1][0], (sx, 0, 0, sy, 0, 0))))\"},{\"text\":\"The media, crop, bleed, trim and art boxes, annotation rectangles and viewport bounding box have x coordinates multiplied by sx and y coordinates by sy.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PageObject.scale_by\",\"purpose\":\"Enlarge or shrink a whole page proportionally by one factor.\",\"needs\":[],\"outcomes\":[{\"text\":\"Existing content is drawn under a matrix scaling both axes by the factor.\",\"condition\":\"self.get_contents() is None or (self.get_contents().operations[1][1] == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(self.get_contents().operations[1][0], (factor, 0, 0, factor, 0, 0))))\"},{\"text\":\"All page boxes and annotation rectangles are multiplied by the same factor, keeping the aspect ratio.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PageObject.scale_to\",\"purpose\":\"Resize a page and its content to a given width and height, for example to fit a paper size.\",\"needs\":[{\"text\":\"The current media box has non-zero width and height.\",\"condition\":\"float(self.mediabox.width) != 0 and float(self.mediabox.height) != 0\"}],\"outcomes\":[{\"text\":\"The media box now has the requested width and height, stretching each axis independently.\",\"condition\":\"math.isclose(float(self.mediabox.width), float(width), rel_tol=1e-4, abs_tol=1e-2) and math.isclose(float(self.mediabox.height), float(height), rel_tol=1e-4, abs_tol=1e-2)\"}],\"raises\":[\"ZeroDivisionError: when the current media box has zero width or height\"],\"effects\":[\"changes its object\"]},{\"function\":\"PageObject.compress_content_streams\",\"purpose\":\"Shrink a page's size in the file by joining its content streams and compressing them losslessly with Flate (zlib).\",\"needs\":[],\"outcomes\":[{\"text\":\"If the page has content, it is now a single FlateDecode-compressed stream.\",\"condition\":\"self.get_contents() is None or self['/Contents'].get('/Filter') == '/FlateDecode'\"}],\"raises\":[\"ValueError: when the page has content but is not part of a PdfWriter and the stream cannot be replaced in place\"],\"effects\":[\"changes its object\"]},{\"function\":\"PageObject.page_number\",\"purpose\":\"Find the zero-based position of a page within its PDF document.\",\"needs\":[],\"outcomes\":[{\"text\":\"A returned number is the index of this page in its document's page list.\",\"condition\":\"result is None or self.indirect_reference.pdf.pages[result] == self\"},{\"text\":\"A page not attached to a document gives None.\",\"condition\":\"self.indirect_reference is not None or result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PageObject.extract_text\",\"purpose\":\"Get the text written on a PDF page as a string, either in content-stream order or preserving the visual layout.\",\"needs\":[],\"outcomes\":[{\"text\":\"In plain mode, a page without any content yields an empty string.\",\"condition\":\"extraction_mode != 'plain' or '/Contents' in self or result == ''\"},{\"text\":\"Plain mode returns text in content-stream order including text in form XObjects, limited to the requested orientations; layout mode returns fixed-width lines that mimic positions on the page.\",\"condition\":\"\"}],\"raises\":[\"ValueError: when extraction_mode is neither 'plain' nor 'layout'\",\"TypeError: when a legacy positional argument has the wrong type\",\"KeyError: in layout mode when the page has no /Contents\"],\"effects\":[\"writes files\",\"writes output\"]},{\"function\":\"PageObject.extract_xform_text\",\"purpose\":\"Get the text drawn inside a form XObject (a reusable content block) rather than directly on the page.\",\"needs\":[],\"outcomes\":[{\"text\":\"Text comes from the XObject's own stream and fonts; with no resources on it or a parent, the result is empty.\",\"condition\":\"'/Resources' in xform or '/Parent' in xform or result == ''\"},{\"text\":\"Only text in the requested orientations is included; the default list leaves out 180 degrees.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]},{\"function\":\"PageObject.annotations\",\"purpose\":\"Read, set or remove the list of annotations (links, comments, form widgets) on a page.\",\"needs\":[],\"outcomes\":[{\"text\":\"Reading returns the page's own /Annots array, so changes to it affect the page.\",\"condition\":\"result is None or result is self['/Annots']\"},{\"text\":\"Reading a page that has no /Annots entry gives None.\",\"condition\":\"'/Annots' in self or result is None\"},{\"text\":\"Assigning an array stores it as /Annots, and assigning None removes the entry.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"_get_fonts_walk.<locals>.process_font\",\"purpose\":\"Record one font's name as used in a document and, if its font program is included in the file, also as embedded.\",\"needs\":[],\"outcomes\":[{\"text\":\"The font's /BaseFont name, if present, is added to the enclosing set of used fonts.\",\"condition\":\"\"},{\"text\":\"A font with /CharProcs or a font file in its own or first descendant's descriptor is added to the embedded set, named by /BaseFont or else by its /Subtype in parentheses.\",\"condition\":\"\"}],\"raises\":[\"KeyError: when an embedded font has neither /BaseFont nor /Subtype\"],\"effects\":[\"changes an argument\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PageObject.replace_contents",
+     "purpose": "Swap out or delete a page's drawing instructions (its /Contents) with a new content stream or array of streams.",
+     "needs": [
+      {
+       "text": "A page not attached to any document (no indirect reference) cannot be given None to delete its content.",
+       "condition": "self.indirect_reference is not None or content is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "If new content is a single stream (not None, null or an array), the page's /Contents resolves to that very object.",
+       "condition": "is_null_or_none(content) or isinstance(content, ArrayObject) or self['/Contents'].get_object() is content"
+      },
+      {
+       "text": "On an attached page, passing None or a null object removes the /Contents entry.",
+       "condition": "self.indirect_reference is None or not is_null_or_none(content) or '/Contents' not in self"
+      },
+      {
+       "text": "On an attached page, replacing existing or new content discards the cached inline images so they are re-read.",
+       "condition": "self.indirect_reference is None or is_null_or_none(content) or self.inline_images is None"
+      }
+     ],
+     "raises": [
+      "ValueError: when a page without an indirect reference is given None as content"
+     ],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PageObject.merge_page",
+     "purpose": "Overlay or underlay (stamp, watermark) another page's content onto this page, combining their fonts, images, other resources and annotations.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The other page's content, clipped to its crop box, is part of this page's content, drawn above the existing content if over is true and below it otherwise.",
+       "condition": "page2.get_contents() is None or any(op == b're' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(args, (page2.cropbox.left, page2.cropbox.bottom, page2.cropbox.width, page2.cropbox.height))) for args, op in self.get_contents().operations)"
+      },
+      {
+       "text": "This page's resources also hold the other page's fonts, XObjects and graphics states, renamed where names clash.",
+       "condition": "'/Resources' not in page2 or all(r not in page2['/Resources'] or len(page2['/Resources'][r]) == 0 or len(self['/Resources'][r]) >= len(page2['/Resources'][r]) for r in ('/Font', '/XObject', '/ExtGState'))"
+      },
+      {
+       "text": "With expand true, this page's media box is enlarged to cover the other page's media box.",
+       "condition": "not expand or (float(self.mediabox.left) <= float(page2.mediabox.left) + 1e-3 and float(self.mediabox.bottom) <= float(page2.mediabox.bottom) + 1e-3 and float(self.mediabox.right) >= float(page2.mediabox.right) - 1e-3 and float(self.mediabox.top) >= float(page2.mediabox.top) - 1e-3)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PageObject.merge_transformed_page",
+     "purpose": "Stamp another page onto this one after moving, scaling, rotating or skewing it with an arbitrary transformation matrix.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The other page's content is added to this page preceded by a cm operator holding the given matrix.",
+       "condition": "page2.get_contents() is None or any(op == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(args, getattr(ctm, 'ctm', ctm))) for args, op in self.get_contents().operations)"
+      },
+      {
+       "text": "With expand true, this page's media box is enlarged to cover the transformed media box of the other page.",
+       "condition": "not expand or all(float(self.mediabox.left) - 1e-2 <= x <= float(self.mediabox.right) + 1e-2 and float(self.mediabox.bottom) - 1e-2 <= y <= float(self.mediabox.top) + 1e-2 for x, y in [Transformation(getattr(ctm, 'ctm', ctm)).apply_on((float(a), float(b))) for a in (page2.mediabox.left, page2.mediabox.right) for b in (page2.mediabox.bottom, page2.mediabox.top)])"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PageObject.merge_scaled_page",
+     "purpose": "Stamp another page onto this one after resizing it by a uniform scale factor about the origin.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The other page's content is added under a matrix scaling both axes by the factor.",
+       "condition": "page2.get_contents() is None or any(op == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(args, (scale, 0, 0, scale, 0, 0))) for args, op in self.get_contents().operations)"
+      },
+      {
+       "text": "With expand true, this page's media box covers the scaled upper-right corner of the other page's media box.",
+       "condition": "not expand or (float(self.mediabox.right) >= scale * float(page2.mediabox.right) - 1e-2 and float(self.mediabox.top) >= scale * float(page2.mediabox.top) - 1e-2)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PageObject.merge_rotated_page",
+     "purpose": "Stamp another page onto this one after rotating it by any angle in degrees around the origin.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The other page's content is added under the rotation matrix for the given angle (counterclockwise for positive values).",
+       "condition": "page2.get_contents() is None or any(op == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(args, Transformation().rotate(rotation).ctm)) for args, op in self.get_contents().operations)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PageObject.merge_translated_page",
+     "purpose": "Stamp another page onto this one at an x/y offset.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The other page's content is added shifted by (tx, ty).",
+       "condition": "page2.get_contents() is None or any(op == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(args, (1, 0, 0, 1, tx, ty))) for args, op in self.get_contents().operations)"
+      },
+      {
+       "text": "With expand true, this page's media box covers the shifted media box of the other page.",
+       "condition": "not expand or (float(self.mediabox.left) <= float(page2.mediabox.left) + tx + 1e-2 and float(self.mediabox.right) >= float(page2.mediabox.right) + tx - 1e-2 and float(self.mediabox.bottom) <= float(page2.mediabox.bottom) + ty + 1e-2 and float(self.mediabox.top) >= float(page2.mediabox.top) + ty - 1e-2)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PageObject.add_transformation",
+     "purpose": "Move, scale, rotate or skew everything drawn on a page by applying a transformation matrix to its content.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Any existing content is now wrapped in a saved graphics state that begins with a cm operator holding the given matrix.",
+       "condition": "self.get_contents() is None or (self.get_contents().operations[0][1] == b'q' and self.get_contents().operations[1][1] == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(self.get_contents().operations[1][0], getattr(ctm, 'ctm', ctm))) and self.get_contents().operations[-1][1] == b'Q')"
+      },
+      {
+       "text": "With expand true, the media box becomes the bounding box of the old media box after transformation; otherwise page boxes are left as they were.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PageObject.scale",
+     "purpose": "Resize a page by separate horizontal and vertical factors, including its content, page boxes, annotation rectangles and viewport.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Existing content is drawn under a matrix scaling x by sx and y by sy.",
+       "condition": "self.get_contents() is None or (self.get_contents().operations[1][1] == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(self.get_contents().operations[1][0], (sx, 0, 0, sy, 0, 0))))"
+      },
+      {
+       "text": "The media, crop, bleed, trim and art boxes, annotation rectangles and viewport bounding box have x coordinates multiplied by sx and y coordinates by sy.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PageObject.scale_by",
+     "purpose": "Enlarge or shrink a whole page proportionally by one factor.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Existing content is drawn under a matrix scaling both axes by the factor.",
+       "condition": "self.get_contents() is None or (self.get_contents().operations[1][1] == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(self.get_contents().operations[1][0], (factor, 0, 0, factor, 0, 0))))"
+      },
+      {
+       "text": "All page boxes and annotation rectangles are multiplied by the same factor, keeping the aspect ratio.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PageObject.scale_to",
+     "purpose": "Resize a page and its content to a given width and height, for example to fit a paper size.",
+     "needs": [
+      {
+       "text": "The current media box has non-zero width and height.",
+       "condition": "float(self.mediabox.width) != 0 and float(self.mediabox.height) != 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The media box now has the requested width and height, stretching each axis independently.",
+       "condition": "math.isclose(float(self.mediabox.width), float(width), rel_tol=1e-4, abs_tol=1e-2) and math.isclose(float(self.mediabox.height), float(height), rel_tol=1e-4, abs_tol=1e-2)"
+      }
+     ],
+     "raises": [
+      "ZeroDivisionError: when the current media box has zero width or height"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PageObject.compress_content_streams",
+     "purpose": "Shrink a page's size in the file by joining its content streams and compressing them losslessly with Flate (zlib).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "If the page has content, it is now a single FlateDecode-compressed stream.",
+       "condition": "self.get_contents() is None or self['/Contents'].get('/Filter') == '/FlateDecode'"
+      }
+     ],
+     "raises": [
+      "ValueError: when the page has content but is not part of a PdfWriter and the stream cannot be replaced in place"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PageObject.page_number",
+     "purpose": "Find the zero-based position of a page within its PDF document.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A returned number is the index of this page in its document's page list.",
+       "condition": "result is None or self.indirect_reference.pdf.pages[result] == self"
+      },
+      {
+       "text": "A page not attached to a document gives None.",
+       "condition": "self.indirect_reference is not None or result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PageObject.extract_text",
+     "purpose": "Get the text written on a PDF page as a string, either in content-stream order or preserving the visual layout.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "In plain mode, a page without any content yields an empty string.",
+       "condition": "extraction_mode != 'plain' or '/Contents' in self or result == ''"
+      },
+      {
+       "text": "Plain mode returns text in content-stream order including text in form XObjects, limited to the requested orientations; layout mode returns fixed-width lines that mimic positions on the page.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ValueError: when extraction_mode is neither 'plain' nor 'layout'",
+      "TypeError: when a legacy positional argument has the wrong type",
+      "KeyError: in layout mode when the page has no /Contents"
+     ],
+     "effects": [
+      "writes files",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PageObject.extract_xform_text",
+     "purpose": "Get the text drawn inside a form XObject (a reusable content block) rather than directly on the page.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Text comes from the XObject's own stream and fonts; with no resources on it or a parent, the result is empty.",
+       "condition": "'/Resources' in xform or '/Parent' in xform or result == ''"
+      },
+      {
+       "text": "Only text in the requested orientations is included; the default list leaves out 180 degrees.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "PageObject.annotations",
+     "purpose": "Read, set or remove the list of annotations (links, comments, form widgets) on a page.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Reading returns the page's own /Annots array, so changes to it affect the page.",
+       "condition": "result is None or result is self['/Annots']"
+      },
+      {
+       "text": "Reading a page that has no /Annots entry gives None.",
+       "condition": "'/Annots' in self or result is None"
+      },
+      {
+       "text": "Assigning an array stores it as /Annots, and assigning None removes the entry.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "_get_fonts_walk.<locals>.process_font",
+     "purpose": "Record one font's name as used in a document and, if its font program is included in the file, also as embedded.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The font's /BaseFont name, if present, is added to the enclosing set of used fonts.",
+       "condition": ""
+      },
+      {
+       "text": "A font with /CharProcs or a font file in its own or first descendant's descriptor is added to the embedded set, named by /BaseFont or else by its /Subtype in parentheses.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "KeyError: when an embedded font has neither /BaseFont nor /Subtype"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PageObject.replace_contents",
+      "purpose": "Swap out or delete a page's drawing instructions (its /Contents) with a new content stream or array of streams.",
+      "needs": [
+       {
+        "text": "A page not attached to any document (no indirect reference) cannot be given None to delete its content.",
+        "condition": "self.indirect_reference is not None or content is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "If new content is a single stream (not None, null or an array), the page's /Contents resolves to that very object.",
+        "condition": "is_null_or_none(content) or isinstance(content, ArrayObject) or self['/Contents'].get_object() is content"
+       },
+       {
+        "text": "On an attached page, passing None or a null object removes the /Contents entry.",
+        "condition": "self.indirect_reference is None or not is_null_or_none(content) or '/Contents' not in self"
+       },
+       {
+        "text": "On an attached page, replacing existing or new content discards the cached inline images so they are re-read.",
+        "condition": "self.indirect_reference is None or is_null_or_none(content) or self.inline_images is None"
+       }
+      ],
+      "raises": [
+       "ValueError: when a page without an indirect reference is given None as content"
+      ],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PageObject.merge_page",
+      "purpose": "Overlay or underlay (stamp, watermark) another page's content onto this page, combining their fonts, images, other resources and annotations.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The other page's content, clipped to its crop box, is part of this page's content, drawn above the existing content if over is true and below it otherwise.",
+        "condition": "page2.get_contents() is None or any(op == b're' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(args, (page2.cropbox.left, page2.cropbox.bottom, page2.cropbox.width, page2.cropbox.height))) for args, op in self.get_contents().operations)"
+       },
+       {
+        "text": "This page's resources also hold the other page's fonts, XObjects and graphics states, renamed where names clash.",
+        "condition": "'/Resources' not in page2 or all(r not in page2['/Resources'] or len(page2['/Resources'][r]) == 0 or len(self['/Resources'][r]) >= len(page2['/Resources'][r]) for r in ('/Font', '/XObject', '/ExtGState'))"
+       },
+       {
+        "text": "With expand true, this page's media box is enlarged to cover the other page's media box.",
+        "condition": "not expand or (float(self.mediabox.left) <= float(page2.mediabox.left) + 1e-3 and float(self.mediabox.bottom) <= float(page2.mediabox.bottom) + 1e-3 and float(self.mediabox.right) >= float(page2.mediabox.right) - 1e-3 and float(self.mediabox.top) >= float(page2.mediabox.top) - 1e-3)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PageObject.merge_transformed_page",
+      "purpose": "Stamp another page onto this one after moving, scaling, rotating or skewing it with an arbitrary transformation matrix.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The other page's content is added to this page preceded by a cm operator holding the given matrix.",
+        "condition": "page2.get_contents() is None or any(op == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(args, getattr(ctm, 'ctm', ctm))) for args, op in self.get_contents().operations)"
+       },
+       {
+        "text": "With expand true, this page's media box is enlarged to cover the transformed media box of the other page.",
+        "condition": "not expand or all(float(self.mediabox.left) - 1e-2 <= x <= float(self.mediabox.right) + 1e-2 and float(self.mediabox.bottom) - 1e-2 <= y <= float(self.mediabox.top) + 1e-2 for x, y in [Transformation(getattr(ctm, 'ctm', ctm)).apply_on((float(a), float(b))) for a in (page2.mediabox.left, page2.mediabox.right) for b in (page2.mediabox.bottom, page2.mediabox.top)])"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PageObject.merge_scaled_page",
+      "purpose": "Stamp another page onto this one after resizing it by a uniform scale factor about the origin.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The other page's content is added under a matrix scaling both axes by the factor.",
+        "condition": "page2.get_contents() is None or any(op == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(args, (scale, 0, 0, scale, 0, 0))) for args, op in self.get_contents().operations)"
+       },
+       {
+        "text": "With expand true, this page's media box covers the scaled upper-right corner of the other page's media box.",
+        "condition": "not expand or (float(self.mediabox.right) >= scale * float(page2.mediabox.right) - 1e-2 and float(self.mediabox.top) >= scale * float(page2.mediabox.top) - 1e-2)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PageObject.merge_rotated_page",
+      "purpose": "Stamp another page onto this one after rotating it by any angle in degrees around the origin.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The other page's content is added under the rotation matrix for the given angle (counterclockwise for positive values).",
+        "condition": "page2.get_contents() is None or any(op == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(args, Transformation().rotate(rotation).ctm)) for args, op in self.get_contents().operations)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PageObject.merge_translated_page",
+      "purpose": "Stamp another page onto this one at an x/y offset.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The other page's content is added shifted by (tx, ty).",
+        "condition": "page2.get_contents() is None or any(op == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(args, (1, 0, 0, 1, tx, ty))) for args, op in self.get_contents().operations)"
+       },
+       {
+        "text": "With expand true, this page's media box covers the shifted media box of the other page.",
+        "condition": "not expand or (float(self.mediabox.left) <= float(page2.mediabox.left) + tx + 1e-2 and float(self.mediabox.right) >= float(page2.mediabox.right) + tx - 1e-2 and float(self.mediabox.bottom) <= float(page2.mediabox.bottom) + ty + 1e-2 and float(self.mediabox.top) >= float(page2.mediabox.top) + ty - 1e-2)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PageObject.add_transformation",
+      "purpose": "Move, scale, rotate or skew everything drawn on a page by applying a transformation matrix to its content.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Any existing content is now wrapped in a saved graphics state that begins with a cm operator holding the given matrix.",
+        "condition": "self.get_contents() is None or (self.get_contents().operations[0][1] == b'q' and self.get_contents().operations[1][1] == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(self.get_contents().operations[1][0], getattr(ctm, 'ctm', ctm))) and self.get_contents().operations[-1][1] == b'Q')"
+       },
+       {
+        "text": "With expand true, the media box becomes the bounding box of the old media box after transformation; otherwise page boxes are left as they were.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PageObject.scale",
+      "purpose": "Resize a page by separate horizontal and vertical factors, including its content, page boxes, annotation rectangles and viewport.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Existing content is drawn under a matrix scaling x by sx and y by sy.",
+        "condition": "self.get_contents() is None or (self.get_contents().operations[1][1] == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(self.get_contents().operations[1][0], (sx, 0, 0, sy, 0, 0))))"
+       },
+       {
+        "text": "The media, crop, bleed, trim and art boxes, annotation rectangles and viewport bounding box have x coordinates multiplied by sx and y coordinates by sy.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PageObject.scale_by",
+      "purpose": "Enlarge or shrink a whole page proportionally by one factor.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Existing content is drawn under a matrix scaling both axes by the factor.",
+        "condition": "self.get_contents() is None or (self.get_contents().operations[1][1] == b'cm' and all(math.isclose(float(a), float(b), rel_tol=1e-4, abs_tol=1e-3) for a, b in zip(self.get_contents().operations[1][0], (factor, 0, 0, factor, 0, 0))))"
+       },
+       {
+        "text": "All page boxes and annotation rectangles are multiplied by the same factor, keeping the aspect ratio.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PageObject.scale_to",
+      "purpose": "Resize a page and its content to a given width and height, for example to fit a paper size.",
+      "needs": [
+       {
+        "text": "The current media box has non-zero width and height.",
+        "condition": "float(self.mediabox.width) != 0 and float(self.mediabox.height) != 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The media box now has the requested width and height, stretching each axis independently.",
+        "condition": "math.isclose(float(self.mediabox.width), float(width), rel_tol=1e-4, abs_tol=1e-2) and math.isclose(float(self.mediabox.height), float(height), rel_tol=1e-4, abs_tol=1e-2)"
+       }
+      ],
+      "raises": [
+       "ZeroDivisionError: when the current media box has zero width or height"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PageObject.compress_content_streams",
+      "purpose": "Shrink a page's size in the file by joining its content streams and compressing them losslessly with Flate (zlib).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "If the page has content, it is now a single FlateDecode-compressed stream.",
+        "condition": "self.get_contents() is None or self['/Contents'].get('/Filter') == '/FlateDecode'"
+       }
+      ],
+      "raises": [
+       "ValueError: when the page has content but is not part of a PdfWriter and the stream cannot be replaced in place"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PageObject.page_number",
+      "purpose": "Find the zero-based position of a page within its PDF document.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A returned number is the index of this page in its document's page list.",
+        "condition": "result is None or self.indirect_reference.pdf.pages[result] == self"
+       },
+       {
+        "text": "A page not attached to a document gives None.",
+        "condition": "self.indirect_reference is not None or result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PageObject.extract_text",
+      "purpose": "Get the text written on a PDF page as a string, either in content-stream order or preserving the visual layout.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "In plain mode, a page without any content yields an empty string.",
+        "condition": "extraction_mode != 'plain' or '/Contents' in self or result == ''"
+       },
+       {
+        "text": "Plain mode returns text in content-stream order including text in form XObjects, limited to the requested orientations; layout mode returns fixed-width lines that mimic positions on the page.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ValueError: when extraction_mode is neither 'plain' nor 'layout'",
+       "TypeError: when a legacy positional argument has the wrong type",
+       "KeyError: in layout mode when the page has no /Contents"
+      ],
+      "effects": [
+       "writes files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PageObject.extract_xform_text",
+      "purpose": "Get the text drawn inside a form XObject (a reusable content block) rather than directly on the page.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Text comes from the XObject's own stream and fonts; with no resources on it or a parent, the result is empty.",
+        "condition": "'/Resources' in xform or '/Parent' in xform or result == ''"
+       },
+       {
+        "text": "Only text in the requested orientations is included; the default list leaves out 180 degrees.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "PageObject.annotations",
+      "purpose": "Read, set or remove the list of annotations (links, comments, form widgets) on a page.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Reading returns the page's own /Annots array, so changes to it affect the page.",
+        "condition": "result is None or result is self['/Annots']"
+       },
+       {
+        "text": "Reading a page that has no /Annots entry gives None.",
+        "condition": "'/Annots' in self or result is None"
+       },
+       {
+        "text": "Assigning an array stores it as /Annots, and assigning None removes the entry.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "_get_fonts_walk.<locals>.process_font",
+      "purpose": "Record one font's name as used in a document and, if its font program is included in the file, also as embedded.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The font's /BaseFont name, if present, is added to the enclosing set of used fonts.",
+        "condition": ""
+       },
+       {
+        "text": "A font with /CharProcs or a font file in its own or first descendant's descriptor is added to the embedded set, named by /BaseFont or else by its /Subtype in parentheses.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "KeyError: when an embedded font has neither /BaseFont nor /Subtype"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 74.5
+}

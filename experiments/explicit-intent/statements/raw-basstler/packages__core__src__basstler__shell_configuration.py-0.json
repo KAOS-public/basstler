@@ -1,0 +1,356 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 21488,
+  "duration_api_ms": 21438,
+  "total_cost_usd": 0.057553099999999996,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5614,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3481,
+   "output_tokens_details": {
+    "thinking_tokens": 1689
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5614,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3481,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5614,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5614
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"FetchedBranchReference.file_at\",\"purpose\":\"Builds the git object name (ref:path) for reading a file from the fetched personal-notes branch.\",\"needs\":[{\"text\":\"The path is relative to the branch's root.\",\"condition\":\"not PurePosixPath(path).is_absolute()\"}],\"outcomes\":[{\"text\":\"The result is this reference, a colon, then the path written with forward slashes.\",\"condition\":\"result == self.value + ':' + PurePosixPath(path).as_posix()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ShellConfigurationFunction.run\",\"purpose\":\"Calls one of the plugin's shell configuration functions in Bash for a repository and returns its exit status and captured output.\",\"needs\":[{\"text\":\"The project root, when given, is an existing directory.\",\"condition\":\"project_root is None or project_root.is_dir()\"}],\"outcomes\":[{\"text\":\"The command that ran sources the shell configuration and then calls the shell function this member names.\",\"condition\":\"any(str(part).endswith(f'&& {self.value} \\\"$@\\\"') for part in result.args)\"},{\"text\":\"The given arguments are passed to the shell function unchanged and in order, as the last items of the command.\",\"condition\":\"list(result.args)[len(result.args) - len(arguments):] == list(arguments)\"},{\"text\":\"Standard output and standard error are captured as text, and a failing shell function is reported through the return code rather than raised.\",\"condition\":\"isinstance(result.stdout, str) and isinstance(result.stderr, str) and isinstance(result.returncode, int)\"}],\"raises\":[\"FileNotFoundError: when the project root does not exist or the Bash executable cannot be started\",\"NotADirectoryError: when the project root is not a directory\",\"UnicodeDecodeError: when the output is not valid UTF-8\"],\"effects\":[\"runs a program\",\"reads files\",\"writes files\",\"uses the network\"]},{\"function\":\"git_value\",\"purpose\":\"Runs a git query in a clone and returns its trimmed output, or None when git has no answer, such as for an unset config key or a missing remote.\",\"needs\":[{\"text\":\"The project root is an existing directory.\",\"condition\":\"project_root.is_dir()\"},{\"text\":\"The git executable is available on the PATH.\",\"condition\":\"__import__('shutil').which('git') is not None\"}],\"outcomes\":[{\"text\":\"The result is either None or non-empty text with no leading or trailing whitespace; empty output is returned as None.\",\"condition\":\"result is None or (result != '' and result == result.strip())\"},{\"text\":\"A git command that exits with a non-zero status gives None instead of raising.\",\"condition\":\"\"}],\"raises\":[\"FileNotFoundError: when git is not installed or the project root does not exist\",\"NotADirectoryError: when the project root is not a directory\",\"UnicodeDecodeError: when git's output is not valid UTF-8\"],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"PersonalNotesSettingSpecification.resolve\",\"purpose\":\"Gets the value in force for a personal-notes setting (remote, branch or file path) by applying git config, environment variable, recorded pointer and default precedence.\",\"needs\":[{\"text\":\"The project root is an existing directory.\",\"condition\":\"project_root.is_dir()\"}],\"outcomes\":[{\"text\":\"A value set under the setting's git config key in the clone is returned ahead of every other source.\",\"condition\":\"\"},{\"text\":\"With no git config value, a non-empty environment variable from the given mapping is returned, otherwise the recorded pointer value, otherwise the default.\",\"condition\":\"\"},{\"text\":\"The result is never empty when the setting has a non-empty default.\",\"condition\":\"not self.default or bool(result)\"}],\"raises\":[\"FileNotFoundError: when git is not installed or the project root does not exist\",\"NotADirectoryError: when the project root is not a directory\",\"UnicodeDecodeError: when git's output is not valid UTF-8\"],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"PersonalNotesSettingSpecification.recorded_pointer_value\",\"purpose\":\"Reads the value that session start last recorded for this setting from origin's notes pointer, from a file in the clone's git common directory.\",\"needs\":[{\"text\":\"For a setting that has a pointer record, the project root is an existing directory.\",\"condition\":\"self.pointer_record is None or project_root.is_dir()\"}],\"outcomes\":[{\"text\":\"A setting with no pointer record always gives None.\",\"condition\":\"self.pointer_record is not None or result is None\"},{\"text\":\"In a clone with an ordinary .git directory, the result is the trimmed content of the record file there, or None when that file is missing or blank.\",\"condition\":\"self.pointer_record is None or not (project_root / '.git').is_dir() or result == (((project_root / '.git' / self.pointer_record).read_text(encoding='utf-8').strip() or None) if (project_root / '.git' / self.pointer_record).is_file() else None)\"}],\"raises\":[\"FileNotFoundError: when a pointer record is configured and git is not installed or the project root does not exist\",\"NotADirectoryError: when a pointer record is configured and the project root is not a directory\",\"UnicodeDecodeError: when git's output or the record file cannot be decoded\"],\"effects\":[\"runs a program\",\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "FetchedBranchReference.file_at",
+     "purpose": "Builds the git object name (ref:path) for reading a file from the fetched personal-notes branch.",
+     "needs": [
+      {
+       "text": "The path is relative to the branch's root.",
+       "condition": "not PurePosixPath(path).is_absolute()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is this reference, a colon, then the path written with forward slashes.",
+       "condition": "result == self.value + ':' + PurePosixPath(path).as_posix()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ShellConfigurationFunction.run",
+     "purpose": "Calls one of the plugin's shell configuration functions in Bash for a repository and returns its exit status and captured output.",
+     "needs": [
+      {
+       "text": "The project root, when given, is an existing directory.",
+       "condition": "project_root is None or project_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The command that ran sources the shell configuration and then calls the shell function this member names.",
+       "condition": "any(str(part).endswith(f'&& {self.value} \"$@\"') for part in result.args)"
+      },
+      {
+       "text": "The given arguments are passed to the shell function unchanged and in order, as the last items of the command.",
+       "condition": "list(result.args)[len(result.args) - len(arguments):] == list(arguments)"
+      },
+      {
+       "text": "Standard output and standard error are captured as text, and a failing shell function is reported through the return code rather than raised.",
+       "condition": "isinstance(result.stdout, str) and isinstance(result.stderr, str) and isinstance(result.returncode, int)"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the project root does not exist or the Bash executable cannot be started",
+      "NotADirectoryError: when the project root is not a directory",
+      "UnicodeDecodeError: when the output is not valid UTF-8"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files",
+      "writes files",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "git_value",
+     "purpose": "Runs a git query in a clone and returns its trimmed output, or None when git has no answer, such as for an unset config key or a missing remote.",
+     "needs": [
+      {
+       "text": "The project root is an existing directory.",
+       "condition": "project_root.is_dir()"
+      },
+      {
+       "text": "The git executable is available on the PATH.",
+       "condition": "__import__('shutil').which('git') is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is either None or non-empty text with no leading or trailing whitespace; empty output is returned as None.",
+       "condition": "result is None or (result != '' and result == result.strip())"
+      },
+      {
+       "text": "A git command that exits with a non-zero status gives None instead of raising.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when git is not installed or the project root does not exist",
+      "NotADirectoryError: when the project root is not a directory",
+      "UnicodeDecodeError: when git's output is not valid UTF-8"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "PersonalNotesSettingSpecification.resolve",
+     "purpose": "Gets the value in force for a personal-notes setting (remote, branch or file path) by applying git config, environment variable, recorded pointer and default precedence.",
+     "needs": [
+      {
+       "text": "The project root is an existing directory.",
+       "condition": "project_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A value set under the setting's git config key in the clone is returned ahead of every other source.",
+       "condition": ""
+      },
+      {
+       "text": "With no git config value, a non-empty environment variable from the given mapping is returned, otherwise the recorded pointer value, otherwise the default.",
+       "condition": ""
+      },
+      {
+       "text": "The result is never empty when the setting has a non-empty default.",
+       "condition": "not self.default or bool(result)"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when git is not installed or the project root does not exist",
+      "NotADirectoryError: when the project root is not a directory",
+      "UnicodeDecodeError: when git's output is not valid UTF-8"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "PersonalNotesSettingSpecification.recorded_pointer_value",
+     "purpose": "Reads the value that session start last recorded for this setting from origin's notes pointer, from a file in the clone's git common directory.",
+     "needs": [
+      {
+       "text": "For a setting that has a pointer record, the project root is an existing directory.",
+       "condition": "self.pointer_record is None or project_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A setting with no pointer record always gives None.",
+       "condition": "self.pointer_record is not None or result is None"
+      },
+      {
+       "text": "In a clone with an ordinary .git directory, the result is the trimmed content of the record file there, or None when that file is missing or blank.",
+       "condition": "self.pointer_record is None or not (project_root / '.git').is_dir() or result == (((project_root / '.git' / self.pointer_record).read_text(encoding='utf-8').strip() or None) if (project_root / '.git' / self.pointer_record).is_file() else None)"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when a pointer record is configured and git is not installed or the project root does not exist",
+      "NotADirectoryError: when a pointer record is configured and the project root is not a directory",
+      "UnicodeDecodeError: when git's output or the record file cannot be decoded"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "FetchedBranchReference.file_at",
+      "purpose": "Builds the git object name (ref:path) for reading a file from the fetched personal-notes branch.",
+      "needs": [
+       {
+        "text": "The path is relative to the branch's root.",
+        "condition": "not PurePosixPath(path).is_absolute()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is this reference, a colon, then the path written with forward slashes.",
+        "condition": "result == self.value + ':' + PurePosixPath(path).as_posix()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ShellConfigurationFunction.run",
+      "purpose": "Calls one of the plugin's shell configuration functions in Bash for a repository and returns its exit status and captured output.",
+      "needs": [
+       {
+        "text": "The project root, when given, is an existing directory.",
+        "condition": "project_root is None or project_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The command that ran sources the shell configuration and then calls the shell function this member names.",
+        "condition": "any(str(part).endswith(f'&& {self.value} \"$@\"') for part in result.args)"
+       },
+       {
+        "text": "The given arguments are passed to the shell function unchanged and in order, as the last items of the command.",
+        "condition": "list(result.args)[len(result.args) - len(arguments):] == list(arguments)"
+       },
+       {
+        "text": "Standard output and standard error are captured as text, and a failing shell function is reported through the return code rather than raised.",
+        "condition": "isinstance(result.stdout, str) and isinstance(result.stderr, str) and isinstance(result.returncode, int)"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the project root does not exist or the Bash executable cannot be started",
+       "NotADirectoryError: when the project root is not a directory",
+       "UnicodeDecodeError: when the output is not valid UTF-8"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files",
+       "writes files",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "git_value",
+      "purpose": "Runs a git query in a clone and returns its trimmed output, or None when git has no answer, such as for an unset config key or a missing remote.",
+      "needs": [
+       {
+        "text": "The project root is an existing directory.",
+        "condition": "project_root.is_dir()"
+       },
+       {
+        "text": "The git executable is available on the PATH.",
+        "condition": "__import__('shutil').which('git') is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is either None or non-empty text with no leading or trailing whitespace; empty output is returned as None.",
+        "condition": "result is None or (result != '' and result == result.strip())"
+       },
+       {
+        "text": "A git command that exits with a non-zero status gives None instead of raising.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when git is not installed or the project root does not exist",
+       "NotADirectoryError: when the project root is not a directory",
+       "UnicodeDecodeError: when git's output is not valid UTF-8"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "PersonalNotesSettingSpecification.resolve",
+      "purpose": "Gets the value in force for a personal-notes setting (remote, branch or file path) by applying git config, environment variable, recorded pointer and default precedence.",
+      "needs": [
+       {
+        "text": "The project root is an existing directory.",
+        "condition": "project_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A value set under the setting's git config key in the clone is returned ahead of every other source.",
+        "condition": ""
+       },
+       {
+        "text": "With no git config value, a non-empty environment variable from the given mapping is returned, otherwise the recorded pointer value, otherwise the default.",
+        "condition": ""
+       },
+       {
+        "text": "The result is never empty when the setting has a non-empty default.",
+        "condition": "not self.default or bool(result)"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when git is not installed or the project root does not exist",
+       "NotADirectoryError: when the project root is not a directory",
+       "UnicodeDecodeError: when git's output is not valid UTF-8"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "PersonalNotesSettingSpecification.recorded_pointer_value",
+      "purpose": "Reads the value that session start last recorded for this setting from origin's notes pointer, from a file in the clone's git common directory.",
+      "needs": [
+       {
+        "text": "For a setting that has a pointer record, the project root is an existing directory.",
+        "condition": "self.pointer_record is None or project_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A setting with no pointer record always gives None.",
+        "condition": "self.pointer_record is not None or result is None"
+       },
+       {
+        "text": "In a clone with an ordinary .git directory, the result is the trimmed content of the record file there, or None when that file is missing or blank.",
+        "condition": "self.pointer_record is None or not (project_root / '.git').is_dir() or result == (((project_root / '.git' / self.pointer_record).read_text(encoding='utf-8').strip() or None) if (project_root / '.git' / self.pointer_record).is_file() else None)"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when a pointer record is configured and git is not installed or the project root does not exist",
+       "NotADirectoryError: when a pointer record is configured and the project root is not a directory",
+       "UnicodeDecodeError: when git's output or the record file cannot be decoded"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 22.0
+}

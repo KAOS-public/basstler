@@ -1,0 +1,115 @@
+{
+ "finding": {
+  "added": "packages/github/src/basstler/github/pull_request_models.py::CheckStatus.holding_back",
+  "existing": "packages/github/src/basstler/github/pull_request_models.py::CheckStatus.unsuccessful",
+  "rating": "nearly",
+  "reason": "Both filter self.results down to the checks that did not pass. They differ only in the pass test: `unsuccessful` requires SUCCESS, while `holding_back` also lets neutral and skipped checks through by using `combined_state`. One shared filter with that test as a parameter would serve both.",
+  "question": "Is there already a way to list the checks on a pull request that did not pass?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 8,
+  "duration_ms": 13045,
+  "duration_api_ms": 12975,
+  "total_cost_usd": 0.1529208,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 15054,
+   "cache_read_input_tokens": 25524,
+   "output_tokens": 1368,
+   "output_tokens_details": {
+    "thinking_tokens": 127
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 15054,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 423,
+     "cache_read_input_tokens": 14602,
+     "cache_creation_input_tokens": 5014,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5014
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The two members answer different questions. `unsuccessful` returns checks whose outcome is not literally SUCCESS (`not result.succeeded`), so it includes neutral and skipped ones. report.py relies on that to count and list which checks passed. `holding_back` returns checks that keep the pull request from passing by GitHub's rules, and its docstring explicitly excludes neutral and skipped. Calling `unsuccessful` directly would wrongly report skipped/neutral checks as blocking. Changing `unsuccessful` to the new test would alter the existing report's passed count and listing, and which logs failure_logs.py considers. The only shared part is a one-line filtering comprehension over `self.results`, a generic idiom. The actual rule is already reused, since the new code calls the existing `CheckOutcome.combined_state`. A helper taking the predicate as a parameter would only wrap that comprehension and save nothing. `holding_back` could be written as a second filter over `unsuccessful`, but that would still need the same `combined_state` test, making the first filter redundant.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The two members answer different questions. `unsuccessful` returns checks whose outcome is not literally SUCCESS (`not result.succeeded`), so it includes neutral and skipped ones. report.py relies on that to count and list which checks passed. `holding_back` returns checks that keep the pull request from passing by GitHub's rules, and its docstring explicitly excludes neutral and skipped. Calling `unsuccessful` directly would wrongly report skipped/neutral checks as blocking. Changing `unsuccessful` to the new test would alter the existing report's passed count and listing, and which logs failure_logs.py considers. The only shared part is a one-line filtering comprehension over `self.results`, a generic idiom. The actual rule is already reused, since the new code calls the existing `CheckOutcome.combined_state`. A helper taking the predicate as a parameter would only wrap that comprehension and save nothing. `holding_back` could be written as a second filter over `unsuccessful`, but that would still need the same `combined_state` test, making the first filter redundant."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "unsuccessful|combined_state|CombinedCheckState|holding_back",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class Check|class CombinedCheck",
+    "output_mode": "content",
+    "-A": 75,
+    "path": "packages/github/src/basstler/github/pull_request_models.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-406/packages/reviews/src/basstler/upstream_reviews/report.py",
+    "offset": 80,
+    "limit": 45
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-406/packages/reviews/src/basstler/upstream_reviews/failure_logs.py",
+    "offset": 215,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-406/packages/github/src/basstler/github/states.py",
+    "offset": 95,
+    "limit": 170
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-406/packages/reviews/tests/upstream_reviews/test_command_line.py",
+    "offset": 350,
+    "limit": 70
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The two members answer different questions. `unsuccessful` returns checks whose outcome is not literally SUCCESS (`not result.succeeded`), so it includes neutral and skipped ones. report.py relies on that to count and list which checks passed. `holding_back` returns checks that keep the pull request from passing by GitHub's rules, and its docstring explicitly excludes neutral and skipped. Calling `unsuccessful` directly would wrongly report skipped/neutral checks as blocking. Changing `unsuccessful` to the new test would alter the existing report's passed count and listing, and which logs failure_logs.py considers. The only shared part is a one-line filtering comprehension over `self.results`, a generic idiom. The actual rule is already reused, since the new code calls the existing `CheckOutcome.combined_state`. A helper taking the predicate as a parameter would only wrap that comprehension and save nothing. `holding_back` could be written as a second filter over `unsuccessful`, but that would still need the same `combined_state` test, making the first filter redundant."
+   }
+  }
+ ],
+ "seconds": 13.6
+}

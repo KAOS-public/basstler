@@ -1,0 +1,296 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 23723,
+  "duration_api_ms": 23641,
+  "total_cost_usd": 0.0508271,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2960,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3870,
+   "output_tokens_details": {
+    "thinking_tokens": 2174
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2960,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3870,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2960,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2960
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SourceTree.read\",\"purpose\":\"Load chosen files under a directory into an in-memory snapshot holding each file's bytes and whether its owner can execute it.\",\"needs\":[{\"text\":\"Every path in paths, taken relative to root, is an existing file.\",\"condition\":\"iter(paths) is paths or all((root / p).is_file() for p in paths)\"}],\"outcomes\":[{\"text\":\"The snapshot holds exactly the requested paths, keyed relative to root.\",\"condition\":\"iter(paths) is paths or set(result.files) == set(paths)\"},{\"text\":\"Each file's content in the snapshot is the bytes of that file under root.\",\"condition\":\"all(content == (root / p).read_bytes() for p, content in result.files.items())\"},{\"text\":\"The executable set is exactly those snapshot files whose owner-execute bit is set on disk.\",\"condition\":\"result.executable == {p for p in result.files if (root / p).stat().st_mode & stat.S_IXUSR}\"}],\"raises\":[\"FileNotFoundError: when a requested path does not exist under root\",\"IsADirectoryError: when a requested path is a directory\",\"PermissionError: when a requested file cannot be accessed or read\"],\"effects\":[\"reads files\"]},{\"function\":\"SourceTree.of_directory\",\"purpose\":\"Snapshot every file in a directory and all its subdirectories into memory, with contents and executable flags.\",\"needs\":[{\"text\":\"root is an existing directory.\",\"condition\":\"root.is_dir()\"}],\"outcomes\":[{\"text\":\"The snapshot holds every file found recursively under root, keyed by its path relative to root, and no directories.\",\"condition\":\"set(result.files) == {p.relative_to(root) for p in root.rglob('*') if p.is_file()}\"},{\"text\":\"Each file's content in the snapshot is the bytes of that file under root.\",\"condition\":\"all(content == (root / p).read_bytes() for p, content in result.files.items())\"},{\"text\":\"The executable set is exactly those snapshot files whose owner-execute bit is set on disk.\",\"condition\":\"result.executable == {p for p in result.files if (root / p).stat().st_mode & stat.S_IXUSR}\"}],\"raises\":[\"PermissionError: when a file under root cannot be accessed or read\"],\"effects\":[\"reads files\"]},{\"function\":\"SourceTree.with_files\",\"purpose\":\"Get a new in-memory file tree with files added, overwritten or removed, leaving the original tree and the disk untouched.\",\"needs\":[],\"outcomes\":[{\"text\":\"The new tree's files are this tree's files without the removed paths, overlaid with the added ones, so a path both removed and added is present with the added content.\",\"condition\":\"iter(removed) is removed or result.files == {**{p: c for p, c in self.files.items() if p not in set(removed)}, **added}\"},{\"text\":\"The executable set is this tree's executable set without the removed paths, plus the paths given as executable.\",\"condition\":\"iter(removed) is removed or iter(executable) is executable or result.executable == (self.executable - set(removed)) | set(executable)\"},{\"text\":\"The result is a new SourceTree object rather than this one modified.\",\"condition\":\"result is not self\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SourceTree.write\",\"purpose\":\"Apply an in-memory file tree to a directory on disk by writing changed files, deleting dropped ones and setting executable permissions, given what the directory currently holds.\",\"needs\":[{\"text\":\"Every file of previous exists under root with the content previous records for it.\",\"condition\":\"all((root / p).is_file() and (root / p).read_bytes() == c for p, c in previous.files.items())\"}],\"outcomes\":[{\"text\":\"Every file of this tree exists under root with this tree's content.\",\"condition\":\"all((root / p).read_bytes() == c for p, c in self.files.items())\"},{\"text\":\"Files in previous but not in this tree are deleted, and no directory below root that contained them is left empty.\",\"condition\":\"all(not (root / p).is_file() and all(not d.is_dir() or any(d.iterdir()) for d in (root / p).parents if d != root and d.is_relative_to(root)) for p in previous.files.keys() - self.files.keys())\"},{\"text\":\"Each file of this tree has all three execute bits set if it is in the executable set, and none of them otherwise.\",\"condition\":\"all((root / p).stat().st_mode & 0o111 == (0o111 if p in self.executable else 0) for p in self.files)\"}],\"raises\":[\"FileNotFoundError: when a file of previous that is to be deleted, or an unchanged file of this tree, is missing under root\",\"PermissionError: when a file or directory cannot be written, deleted or have its mode changed\",\"IsADirectoryError: when a file to be written is an existing directory under root\",\"FileExistsError: when a parent directory to be created is an existing file\",\"NotADirectoryError: when a component higher up in a file's parent path is an existing file\"],\"effects\":[\"reads files\",\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SourceTree.read",
+     "purpose": "Load chosen files under a directory into an in-memory snapshot holding each file's bytes and whether its owner can execute it.",
+     "needs": [
+      {
+       "text": "Every path in paths, taken relative to root, is an existing file.",
+       "condition": "iter(paths) is paths or all((root / p).is_file() for p in paths)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The snapshot holds exactly the requested paths, keyed relative to root.",
+       "condition": "iter(paths) is paths or set(result.files) == set(paths)"
+      },
+      {
+       "text": "Each file's content in the snapshot is the bytes of that file under root.",
+       "condition": "all(content == (root / p).read_bytes() for p, content in result.files.items())"
+      },
+      {
+       "text": "The executable set is exactly those snapshot files whose owner-execute bit is set on disk.",
+       "condition": "result.executable == {p for p in result.files if (root / p).stat().st_mode & stat.S_IXUSR}"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when a requested path does not exist under root",
+      "IsADirectoryError: when a requested path is a directory",
+      "PermissionError: when a requested file cannot be accessed or read"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "SourceTree.of_directory",
+     "purpose": "Snapshot every file in a directory and all its subdirectories into memory, with contents and executable flags.",
+     "needs": [
+      {
+       "text": "root is an existing directory.",
+       "condition": "root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The snapshot holds every file found recursively under root, keyed by its path relative to root, and no directories.",
+       "condition": "set(result.files) == {p.relative_to(root) for p in root.rglob('*') if p.is_file()}"
+      },
+      {
+       "text": "Each file's content in the snapshot is the bytes of that file under root.",
+       "condition": "all(content == (root / p).read_bytes() for p, content in result.files.items())"
+      },
+      {
+       "text": "The executable set is exactly those snapshot files whose owner-execute bit is set on disk.",
+       "condition": "result.executable == {p for p in result.files if (root / p).stat().st_mode & stat.S_IXUSR}"
+      }
+     ],
+     "raises": [
+      "PermissionError: when a file under root cannot be accessed or read"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "SourceTree.with_files",
+     "purpose": "Get a new in-memory file tree with files added, overwritten or removed, leaving the original tree and the disk untouched.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The new tree's files are this tree's files without the removed paths, overlaid with the added ones, so a path both removed and added is present with the added content.",
+       "condition": "iter(removed) is removed or result.files == {**{p: c for p, c in self.files.items() if p not in set(removed)}, **added}"
+      },
+      {
+       "text": "The executable set is this tree's executable set without the removed paths, plus the paths given as executable.",
+       "condition": "iter(removed) is removed or iter(executable) is executable or result.executable == (self.executable - set(removed)) | set(executable)"
+      },
+      {
+       "text": "The result is a new SourceTree object rather than this one modified.",
+       "condition": "result is not self"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SourceTree.write",
+     "purpose": "Apply an in-memory file tree to a directory on disk by writing changed files, deleting dropped ones and setting executable permissions, given what the directory currently holds.",
+     "needs": [
+      {
+       "text": "Every file of previous exists under root with the content previous records for it.",
+       "condition": "all((root / p).is_file() and (root / p).read_bytes() == c for p, c in previous.files.items())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every file of this tree exists under root with this tree's content.",
+       "condition": "all((root / p).read_bytes() == c for p, c in self.files.items())"
+      },
+      {
+       "text": "Files in previous but not in this tree are deleted, and no directory below root that contained them is left empty.",
+       "condition": "all(not (root / p).is_file() and all(not d.is_dir() or any(d.iterdir()) for d in (root / p).parents if d != root and d.is_relative_to(root)) for p in previous.files.keys() - self.files.keys())"
+      },
+      {
+       "text": "Each file of this tree has all three execute bits set if it is in the executable set, and none of them otherwise.",
+       "condition": "all((root / p).stat().st_mode & 0o111 == (0o111 if p in self.executable else 0) for p in self.files)"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when a file of previous that is to be deleted, or an unchanged file of this tree, is missing under root",
+      "PermissionError: when a file or directory cannot be written, deleted or have its mode changed",
+      "IsADirectoryError: when a file to be written is an existing directory under root",
+      "FileExistsError: when a parent directory to be created is an existing file",
+      "NotADirectoryError: when a component higher up in a file's parent path is an existing file"
+     ],
+     "effects": [
+      "reads files",
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SourceTree.read",
+      "purpose": "Load chosen files under a directory into an in-memory snapshot holding each file's bytes and whether its owner can execute it.",
+      "needs": [
+       {
+        "text": "Every path in paths, taken relative to root, is an existing file.",
+        "condition": "iter(paths) is paths or all((root / p).is_file() for p in paths)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The snapshot holds exactly the requested paths, keyed relative to root.",
+        "condition": "iter(paths) is paths or set(result.files) == set(paths)"
+       },
+       {
+        "text": "Each file's content in the snapshot is the bytes of that file under root.",
+        "condition": "all(content == (root / p).read_bytes() for p, content in result.files.items())"
+       },
+       {
+        "text": "The executable set is exactly those snapshot files whose owner-execute bit is set on disk.",
+        "condition": "result.executable == {p for p in result.files if (root / p).stat().st_mode & stat.S_IXUSR}"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when a requested path does not exist under root",
+       "IsADirectoryError: when a requested path is a directory",
+       "PermissionError: when a requested file cannot be accessed or read"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "SourceTree.of_directory",
+      "purpose": "Snapshot every file in a directory and all its subdirectories into memory, with contents and executable flags.",
+      "needs": [
+       {
+        "text": "root is an existing directory.",
+        "condition": "root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The snapshot holds every file found recursively under root, keyed by its path relative to root, and no directories.",
+        "condition": "set(result.files) == {p.relative_to(root) for p in root.rglob('*') if p.is_file()}"
+       },
+       {
+        "text": "Each file's content in the snapshot is the bytes of that file under root.",
+        "condition": "all(content == (root / p).read_bytes() for p, content in result.files.items())"
+       },
+       {
+        "text": "The executable set is exactly those snapshot files whose owner-execute bit is set on disk.",
+        "condition": "result.executable == {p for p in result.files if (root / p).stat().st_mode & stat.S_IXUSR}"
+       }
+      ],
+      "raises": [
+       "PermissionError: when a file under root cannot be accessed or read"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "SourceTree.with_files",
+      "purpose": "Get a new in-memory file tree with files added, overwritten or removed, leaving the original tree and the disk untouched.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The new tree's files are this tree's files without the removed paths, overlaid with the added ones, so a path both removed and added is present with the added content.",
+        "condition": "iter(removed) is removed or result.files == {**{p: c for p, c in self.files.items() if p not in set(removed)}, **added}"
+       },
+       {
+        "text": "The executable set is this tree's executable set without the removed paths, plus the paths given as executable.",
+        "condition": "iter(removed) is removed or iter(executable) is executable or result.executable == (self.executable - set(removed)) | set(executable)"
+       },
+       {
+        "text": "The result is a new SourceTree object rather than this one modified.",
+        "condition": "result is not self"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SourceTree.write",
+      "purpose": "Apply an in-memory file tree to a directory on disk by writing changed files, deleting dropped ones and setting executable permissions, given what the directory currently holds.",
+      "needs": [
+       {
+        "text": "Every file of previous exists under root with the content previous records for it.",
+        "condition": "all((root / p).is_file() and (root / p).read_bytes() == c for p, c in previous.files.items())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every file of this tree exists under root with this tree's content.",
+        "condition": "all((root / p).read_bytes() == c for p, c in self.files.items())"
+       },
+       {
+        "text": "Files in previous but not in this tree are deleted, and no directory below root that contained them is left empty.",
+        "condition": "all(not (root / p).is_file() and all(not d.is_dir() or any(d.iterdir()) for d in (root / p).parents if d != root and d.is_relative_to(root)) for p in previous.files.keys() - self.files.keys())"
+       },
+       {
+        "text": "Each file of this tree has all three execute bits set if it is in the executable set, and none of them otherwise.",
+        "condition": "all((root / p).stat().st_mode & 0o111 == (0o111 if p in self.executable else 0) for p in self.files)"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when a file of previous that is to be deleted, or an unchanged file of this tree, is missing under root",
+       "PermissionError: when a file or directory cannot be written, deleted or have its mode changed",
+       "IsADirectoryError: when a file to be written is an existing directory under root",
+       "FileExistsError: when a parent directory to be created is an existing file",
+       "NotADirectoryError: when a component higher up in a file's parent path is an existing file"
+      ],
+      "effects": [
+       "reads files",
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 24.4
+}

@@ -1,0 +1,874 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 51709,
+  "duration_api_ms": 51653,
+  "total_cost_usd": 0.13420110000000002,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 9346,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 9653,
+   "output_tokens_details": {
+    "thinking_tokens": 4065
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9346,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9653,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 9346,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9346
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"HandoverPlan.identifier\",\"purpose\":\"Gives the id of a plan being handed over, taken from its manifest.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the manifest's plan id.\",\"condition\":\"result == self.manifest.identifier\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HandoverPlan.version\",\"purpose\":\"Gets a handed-over plan's manifest text and roadmap text together, in the form a plan save writes them.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds the manifest's text and the plan's roadmap text.\",\"condition\":\"result.manifest_text == self.manifest.text and result.roadmap_text == self.roadmap_text\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HandoverPlan.standing_rules\",\"purpose\":\"Lists a plan's standing rules one by one, as parsed from its roadmap text.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the list of entries in the roadmap text.\",\"condition\":\"result == Roadmap.from_text(self.roadmap_text).entries\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HandoverPlan.depended_on_plans\",\"purpose\":\"Finds which other plans this plan's items depend on.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the set of plan ids named by the items' dependencies, excluding this plan itself.\",\"condition\":\"result == {DependencyReference.from_text(entry).plan_id for item in self.manifest.items for entry in item.dependencies} - {None, self.identifier}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HandoverPlan.detached_from_plans\",\"purpose\":\"Makes a copy of a plan that no longer depends on left-out plans, by turning those item dependencies into external dependencies that describe the items as they stand now.\",\"needs\":[{\"text\":\"Every item this plan depends on in a left-out plan exists in that plan.\",\"condition\":\"all(any(other.identifier == reference.item_identifier for other in left_out_plans[reference.plan_id].items) for item in self.manifest.items for reference in map(DependencyReference.from_text, item.dependencies) if reference.plan_id in left_out_plans)\"}],\"outcomes\":[{\"text\":\"No item of the result depends on an item of a left-out plan.\",\"condition\":\"all(DependencyReference.from_text(entry).plan_id not in left_out_plans for item in result.manifest.items for entry in item.dependencies)\"},{\"text\":\"The dependencies on other plans are the original ones minus the left-out plans.\",\"condition\":\"result.depended_on_plans == self.depended_on_plans - set(left_out_plans)\"},{\"text\":\"The result keeps the same items in the same order and the same roadmap text.\",\"condition\":\"[item.identifier for item in result.manifest.items] == [item.identifier for item in self.manifest.items] and result.roadmap_text == self.roadmap_text\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HandoverPlan.without_sessions\",\"purpose\":\"Makes a copy of a plan with the session references stripped from every item, so it can be given to someone who cannot open those sessions.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each item of the result is the original item with only its session entry removed.\",\"condition\":\"[item.content for item in result.manifest.items] == [{key: value for key, value in item.content.items() if key != ManifestKey.SESSION.key} for item in self.manifest.items]\"},{\"text\":\"The roadmap text is unchanged.\",\"condition\":\"result.roadmap_text == self.roadmap_text\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HandoverPlan.moved_to_repository\",\"purpose\":\"Retargets a plan to the receiver's repository as its default, while work that already has a branch or pull request stays on the repository it is on.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result's default repository is the given one.\",\"condition\":\"result.manifest.default_repository == repository\"},{\"text\":\"Every item that has a branch or pull request is still on the same repository as before.\",\"condition\":\"all(result.manifest.repository_of(new) == self.manifest.repository_of(old) for old, new in zip(self.manifest.items, result.manifest.items) if old.branch or old.pull_request_number is not None)\"},{\"text\":\"If the repository was already the default the plan itself is returned, and otherwise the result has no tracking issue.\",\"condition\":\"result is self if repository == self.manifest.default_repository else ManifestKey.TRACKING_ISSUE.key not in result.manifest.content\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HandoverPlan.with_pull_requests\",\"purpose\":\"Makes a copy of a plan in which chosen items are linked to given pull request numbers on the plan's default repository.\",\"needs\":[{\"text\":\"Each number is a pull request on the plan's default repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Every item listed in the numbers names its pull request and has no repository override.\",\"condition\":\"all(item.content[ManifestKey.PULL_REQUEST_NUMBER.key] == numbers[item.identifier] and ManifestKey.REPOSITORY.key not in item.content for item in result.manifest.items if item.identifier in numbers)\"},{\"text\":\"Items not listed in the numbers are unchanged.\",\"condition\":\"all(new.content == old.content for old, new in zip(self.manifest.items, result.manifest.items) if old.identifier not in numbers)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HandoverPlan.item_anchor\",\"purpose\":\"Builds the link anchor of an item's section in the handover guide, from an item id or a dependency entry.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the referenced plan id (this plan's if none is given) and the item id, joined by two hyphens.\",\"condition\":\"result == f'{DependencyReference.from_text(reference_text).plan_id or self.identifier}--{DependencyReference.from_text(reference_text).item_identifier}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanHandover.plan_dependency_graph\",\"purpose\":\"Gives a directed graph of the handed-over plans showing which plan depends on which.\",\"needs\":[],\"outcomes\":[{\"text\":\"The graph has one node for each handed-over plan.\",\"condition\":\"sorted(plan.identifier for plan in result.nodes()) == sorted(plan.identifier for plan in self.plans)\"},{\"text\":\"Each edge runs from a depended-on plan to the plan that depends on it.\",\"condition\":\"sorted((result[source].identifier, result[target].identifier) for source, target in result.edge_list()) == sorted((depended_on, plan.identifier) for plan in self.plans for depended_on in plan.depended_on_plans)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanHandover.plans_in_saving_order\",\"purpose\":\"Orders the handed-over plans topologically so that each one comes after all the plans it depends on.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result contains exactly the handed-over plans.\",\"condition\":\"sorted(plan.identifier for plan in result) == sorted(plan.identifier for plan in self.plans)\"},{\"text\":\"Each position holds the lowest-id plan among those whose dependencies all come earlier.\",\"condition\":\"all(plan.identifier == min(other.identifier for other in result[index:] if other.depended_on_plans <= {earlier.identifier for earlier in result[:index]}) for index, plan in enumerate(result))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanHandover.progress_note_path\",\"purpose\":\"Tells where the progress note of a git branch is stored, relative to a progress-notes directory.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the branch name with the progress-note file suffix appended, as a relative POSIX path.\",\"condition\":\"result == PurePosixPath(f'{branch}{ProgressNotesFile.SUFFIX}')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanHandover.from_notes_branch\",\"purpose\":\"Loads chosen plans, their items' progress notes and the repository's rules from the freshly fetched personal-notes branch into a handover for another person, optionally cutting dependencies on plans not chosen.\",\"needs\":[{\"text\":\"The project root is a git checkout whose personal-notes branch holds the plans.\",\"condition\":\"(project_root / '.git').exists()\"}],\"outcomes\":[{\"text\":\"The handover holds the requested plans in the requested order.\",\"condition\":\"[plan.identifier for plan in result.plans] == plan_identifiers\"},{\"text\":\"No item of any handed-over plan names a session.\",\"condition\":\"all(ManifestKey.SESSION.key not in item.content for plan in result.plans for item in plan.manifest.items)\"},{\"text\":\"Progress notes are included only for branches of the handed-over plans' items.\",\"condition\":\"set(result.progress_notes) <= {item.branch for plan in result.plans for item in plan.manifest.items if item.branch}\"}],\"raises\":[\"UnknownPlanError: the notes branch has no such plan\",\"PlanOutsideHandoverError: a plan depends on a plan not listed and leaves_out_dependencies is false\",\"HandoverPlanCycleError: the plans depend on each other in a cycle\"],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\"]},{\"function\":\"PlanHandover.files\",\"purpose\":\"Produces the complete contents of a handover as a mapping from relative file path to text: each plan's manifest and roadmap, progress notes, repository rules and a guide.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each plan's manifest and roadmap texts are under its own plan directory.\",\"condition\":\"all(result[PurePosixPath(PlanHandoverLocation.PLANS) / plan.identifier / PlanDocument.MANIFEST] == plan.manifest.text and result[PurePosixPath(PlanHandoverLocation.PLANS) / plan.identifier / PlanDocument.ROADMAP] == plan.roadmap_text for plan in self.plans)\"},{\"text\":\"Each progress note is under the progress directory at its branch's note path.\",\"condition\":\"all(result[PurePosixPath(PlanHandoverLocation.PULL_REQUEST_PROGRESS) / self.progress_note_path(branch)] == note for branch, note in self.progress_notes.items())\"},{\"text\":\"The guide is always included, and the repository rules file only when there are rules.\",\"condition\":\"PurePosixPath(PlanHandoverLocation.GUIDE) in result and (PurePosixPath(PlanHandoverLocation.REPOSITORY_RULES) in result) == bool(self.repository_rules.rules)\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"PlanHandover.from_files\",\"purpose\":\"Parses an in-memory mapping of handover file paths to texts back into a handover.\",\"needs\":[{\"text\":\"Every plan directory among the files has both a manifest and a roadmap.\",\"condition\":\"all(PurePosixPath(PlanHandoverLocation.PLANS) / path.relative_to(PurePosixPath(PlanHandoverLocation.PLANS)).parts[0] / document in files for path in files if path.is_relative_to(PurePosixPath(PlanHandoverLocation.PLANS)) for document in (PlanDocument.MANIFEST, PlanDocument.ROADMAP))\"}],\"outcomes\":[{\"text\":\"There is one plan for each plan directory among the files, sorted by id.\",\"condition\":\"[plan.identifier for plan in result.plans] == sorted({path.relative_to(PurePosixPath(PlanHandoverLocation.PLANS)).parts[0] for path in files if path.is_relative_to(PurePosixPath(PlanHandoverLocation.PLANS))})\"},{\"text\":\"Each progress note is the text of the file at its branch's note path.\",\"condition\":\"all(files[PurePosixPath(PlanHandoverLocation.PULL_REQUEST_PROGRESS) / cls.progress_note_path(branch)] == note for branch, note in result.progress_notes.items())\"}],\"raises\":[\"KeyError: a plan directory lacks its manifest or roadmap\",\"PlanOutsideHandoverError: a plan depends on a plan that is not among the files\",\"HandoverPlanCycleError: the plans depend on each other in a cycle\"],\"effects\":[]},{\"function\":\"PlanHandover.from_directory\",\"purpose\":\"Reads a handover back from a directory on disk that it was previously written to.\",\"needs\":[{\"text\":\"The directory exists.\",\"condition\":\"directory.is_dir()\"}],\"outcomes\":[{\"text\":\"There is one plan for each plan directory under the handover's plans directory.\",\"condition\":\"{plan.identifier for plan in result.plans} == {path.relative_to(directory / PlanHandoverLocation.PLANS).parts[0] for path in (directory / PlanHandoverLocation.PLANS).rglob('*') if path.is_file()}\"},{\"text\":\"Each plan's roadmap text is what its roadmap file holds.\",\"condition\":\"all(plan.roadmap_text == TextFile(directory / PlanHandoverLocation.PLANS / plan.identifier / PlanDocument.ROADMAP).read() for plan in result.plans)\"}],\"raises\":[\"KeyError: a plan directory lacks its manifest or roadmap\",\"PlanOutsideHandoverError: a plan depends on a plan that is not in the directory\",\"HandoverPlanCycleError: the plans depend on each other in a cycle\"],\"effects\":[\"reads files\"]},{\"function\":\"PlanHandover.write\",\"purpose\":\"Exports a handover, including its guide, as files into a directory on disk.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every file of the handover is in the directory with its text.\",\"condition\":\"all(TextFile(directory / path).read() == text for path, text in self.files.items())\"}],\"raises\":[\"OSError: the directory or a file cannot be created or written\"],\"effects\":[\"reads files\",\"writes files\"]},{\"function\":\"PlanHandover.save_to_notes_branch\",\"purpose\":\"Imports a received handover into your own repository's personal-notes branch: saves the plans in dependency order, retargeted to your repository, then adds their progress notes and merges the repository rules.\",\"needs\":[{\"text\":\"The project root is a git checkout with a configured remote and a personal-notes branch.\",\"condition\":\"(project_root / '.git').exists()\"},{\"text\":\"The notes branch does not already hold any of the handover's plans.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The notes branch holds every plan of the handover, with the checkout's repository as its default.\",\"condition\":\"\"},{\"text\":\"The notes branch holds the handover's progress notes, and its repository rules merged with those already there.\",\"condition\":\"\"}],\"raises\":[\"PlanAlreadyTrackedError: the notes branch already holds one of the plans, and nothing is saved\",\"PlanSaveRefusedError: a plan's save is refused, and the plans saved before it stay saved\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"PlanHandover.remove_from_notes_branch\",\"purpose\":\"Deletes the handed-over plans and their progress notes from the personal-notes branch, unless a plan that stays still depends on them.\",\"needs\":[{\"text\":\"The project root is a git checkout whose personal-notes branch holds the plans.\",\"condition\":\"(project_root / '.git').exists()\"},{\"text\":\"No plan staying on the notes branch depends on an item of a removed plan.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The notes branch no longer holds any of the handover's plans.\",\"condition\":\"\"},{\"text\":\"The progress notes listed in the handover are gone from the notes branch.\",\"condition\":\"\"}],\"raises\":[\"PlanStillNamedError: a plan staying on the notes branch depends on an item of one of these plans, and nothing is removed\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"HandoverGuide.template\",\"purpose\":\"Gives the file name of the template from which the handover guide is rendered.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the file name of the handover guide template.\",\"condition\":\"result == PlanHandoverLocation.GUIDE_TEMPLATE.name\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "HandoverPlan.identifier",
+     "purpose": "Gives the id of a plan being handed over, taken from its manifest.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the manifest's plan id.",
+       "condition": "result == self.manifest.identifier"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HandoverPlan.version",
+     "purpose": "Gets a handed-over plan's manifest text and roadmap text together, in the form a plan save writes them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds the manifest's text and the plan's roadmap text.",
+       "condition": "result.manifest_text == self.manifest.text and result.roadmap_text == self.roadmap_text"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HandoverPlan.standing_rules",
+     "purpose": "Lists a plan's standing rules one by one, as parsed from its roadmap text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the list of entries in the roadmap text.",
+       "condition": "result == Roadmap.from_text(self.roadmap_text).entries"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HandoverPlan.depended_on_plans",
+     "purpose": "Finds which other plans this plan's items depend on.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the set of plan ids named by the items' dependencies, excluding this plan itself.",
+       "condition": "result == {DependencyReference.from_text(entry).plan_id for item in self.manifest.items for entry in item.dependencies} - {None, self.identifier}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HandoverPlan.detached_from_plans",
+     "purpose": "Makes a copy of a plan that no longer depends on left-out plans, by turning those item dependencies into external dependencies that describe the items as they stand now.",
+     "needs": [
+      {
+       "text": "Every item this plan depends on in a left-out plan exists in that plan.",
+       "condition": "all(any(other.identifier == reference.item_identifier for other in left_out_plans[reference.plan_id].items) for item in self.manifest.items for reference in map(DependencyReference.from_text, item.dependencies) if reference.plan_id in left_out_plans)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "No item of the result depends on an item of a left-out plan.",
+       "condition": "all(DependencyReference.from_text(entry).plan_id not in left_out_plans for item in result.manifest.items for entry in item.dependencies)"
+      },
+      {
+       "text": "The dependencies on other plans are the original ones minus the left-out plans.",
+       "condition": "result.depended_on_plans == self.depended_on_plans - set(left_out_plans)"
+      },
+      {
+       "text": "The result keeps the same items in the same order and the same roadmap text.",
+       "condition": "[item.identifier for item in result.manifest.items] == [item.identifier for item in self.manifest.items] and result.roadmap_text == self.roadmap_text"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HandoverPlan.without_sessions",
+     "purpose": "Makes a copy of a plan with the session references stripped from every item, so it can be given to someone who cannot open those sessions.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each item of the result is the original item with only its session entry removed.",
+       "condition": "[item.content for item in result.manifest.items] == [{key: value for key, value in item.content.items() if key != ManifestKey.SESSION.key} for item in self.manifest.items]"
+      },
+      {
+       "text": "The roadmap text is unchanged.",
+       "condition": "result.roadmap_text == self.roadmap_text"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HandoverPlan.moved_to_repository",
+     "purpose": "Retargets a plan to the receiver's repository as its default, while work that already has a branch or pull request stays on the repository it is on.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result's default repository is the given one.",
+       "condition": "result.manifest.default_repository == repository"
+      },
+      {
+       "text": "Every item that has a branch or pull request is still on the same repository as before.",
+       "condition": "all(result.manifest.repository_of(new) == self.manifest.repository_of(old) for old, new in zip(self.manifest.items, result.manifest.items) if old.branch or old.pull_request_number is not None)"
+      },
+      {
+       "text": "If the repository was already the default the plan itself is returned, and otherwise the result has no tracking issue.",
+       "condition": "result is self if repository == self.manifest.default_repository else ManifestKey.TRACKING_ISSUE.key not in result.manifest.content"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HandoverPlan.with_pull_requests",
+     "purpose": "Makes a copy of a plan in which chosen items are linked to given pull request numbers on the plan's default repository.",
+     "needs": [
+      {
+       "text": "Each number is a pull request on the plan's default repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every item listed in the numbers names its pull request and has no repository override.",
+       "condition": "all(item.content[ManifestKey.PULL_REQUEST_NUMBER.key] == numbers[item.identifier] and ManifestKey.REPOSITORY.key not in item.content for item in result.manifest.items if item.identifier in numbers)"
+      },
+      {
+       "text": "Items not listed in the numbers are unchanged.",
+       "condition": "all(new.content == old.content for old, new in zip(self.manifest.items, result.manifest.items) if old.identifier not in numbers)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HandoverPlan.item_anchor",
+     "purpose": "Builds the link anchor of an item's section in the handover guide, from an item id or a dependency entry.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the referenced plan id (this plan's if none is given) and the item id, joined by two hyphens.",
+       "condition": "result == f'{DependencyReference.from_text(reference_text).plan_id or self.identifier}--{DependencyReference.from_text(reference_text).item_identifier}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanHandover.plan_dependency_graph",
+     "purpose": "Gives a directed graph of the handed-over plans showing which plan depends on which.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The graph has one node for each handed-over plan.",
+       "condition": "sorted(plan.identifier for plan in result.nodes()) == sorted(plan.identifier for plan in self.plans)"
+      },
+      {
+       "text": "Each edge runs from a depended-on plan to the plan that depends on it.",
+       "condition": "sorted((result[source].identifier, result[target].identifier) for source, target in result.edge_list()) == sorted((depended_on, plan.identifier) for plan in self.plans for depended_on in plan.depended_on_plans)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanHandover.plans_in_saving_order",
+     "purpose": "Orders the handed-over plans topologically so that each one comes after all the plans it depends on.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result contains exactly the handed-over plans.",
+       "condition": "sorted(plan.identifier for plan in result) == sorted(plan.identifier for plan in self.plans)"
+      },
+      {
+       "text": "Each position holds the lowest-id plan among those whose dependencies all come earlier.",
+       "condition": "all(plan.identifier == min(other.identifier for other in result[index:] if other.depended_on_plans <= {earlier.identifier for earlier in result[:index]}) for index, plan in enumerate(result))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanHandover.progress_note_path",
+     "purpose": "Tells where the progress note of a git branch is stored, relative to a progress-notes directory.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the branch name with the progress-note file suffix appended, as a relative POSIX path.",
+       "condition": "result == PurePosixPath(f'{branch}{ProgressNotesFile.SUFFIX}')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanHandover.from_notes_branch",
+     "purpose": "Loads chosen plans, their items' progress notes and the repository's rules from the freshly fetched personal-notes branch into a handover for another person, optionally cutting dependencies on plans not chosen.",
+     "needs": [
+      {
+       "text": "The project root is a git checkout whose personal-notes branch holds the plans.",
+       "condition": "(project_root / '.git').exists()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The handover holds the requested plans in the requested order.",
+       "condition": "[plan.identifier for plan in result.plans] == plan_identifiers"
+      },
+      {
+       "text": "No item of any handed-over plan names a session.",
+       "condition": "all(ManifestKey.SESSION.key not in item.content for plan in result.plans for item in plan.manifest.items)"
+      },
+      {
+       "text": "Progress notes are included only for branches of the handed-over plans' items.",
+       "condition": "set(result.progress_notes) <= {item.branch for plan in result.plans for item in plan.manifest.items if item.branch}"
+      }
+     ],
+     "raises": [
+      "UnknownPlanError: the notes branch has no such plan",
+      "PlanOutsideHandoverError: a plan depends on a plan not listed and leaves_out_dependencies is false",
+      "HandoverPlanCycleError: the plans depend on each other in a cycle"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PlanHandover.files",
+     "purpose": "Produces the complete contents of a handover as a mapping from relative file path to text: each plan's manifest and roadmap, progress notes, repository rules and a guide.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each plan's manifest and roadmap texts are under its own plan directory.",
+       "condition": "all(result[PurePosixPath(PlanHandoverLocation.PLANS) / plan.identifier / PlanDocument.MANIFEST] == plan.manifest.text and result[PurePosixPath(PlanHandoverLocation.PLANS) / plan.identifier / PlanDocument.ROADMAP] == plan.roadmap_text for plan in self.plans)"
+      },
+      {
+       "text": "Each progress note is under the progress directory at its branch's note path.",
+       "condition": "all(result[PurePosixPath(PlanHandoverLocation.PULL_REQUEST_PROGRESS) / self.progress_note_path(branch)] == note for branch, note in self.progress_notes.items())"
+      },
+      {
+       "text": "The guide is always included, and the repository rules file only when there are rules.",
+       "condition": "PurePosixPath(PlanHandoverLocation.GUIDE) in result and (PurePosixPath(PlanHandoverLocation.REPOSITORY_RULES) in result) == bool(self.repository_rules.rules)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanHandover.from_files",
+     "purpose": "Parses an in-memory mapping of handover file paths to texts back into a handover.",
+     "needs": [
+      {
+       "text": "Every plan directory among the files has both a manifest and a roadmap.",
+       "condition": "all(PurePosixPath(PlanHandoverLocation.PLANS) / path.relative_to(PurePosixPath(PlanHandoverLocation.PLANS)).parts[0] / document in files for path in files if path.is_relative_to(PurePosixPath(PlanHandoverLocation.PLANS)) for document in (PlanDocument.MANIFEST, PlanDocument.ROADMAP))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is one plan for each plan directory among the files, sorted by id.",
+       "condition": "[plan.identifier for plan in result.plans] == sorted({path.relative_to(PurePosixPath(PlanHandoverLocation.PLANS)).parts[0] for path in files if path.is_relative_to(PurePosixPath(PlanHandoverLocation.PLANS))})"
+      },
+      {
+       "text": "Each progress note is the text of the file at its branch's note path.",
+       "condition": "all(files[PurePosixPath(PlanHandoverLocation.PULL_REQUEST_PROGRESS) / cls.progress_note_path(branch)] == note for branch, note in result.progress_notes.items())"
+      }
+     ],
+     "raises": [
+      "KeyError: a plan directory lacks its manifest or roadmap",
+      "PlanOutsideHandoverError: a plan depends on a plan that is not among the files",
+      "HandoverPlanCycleError: the plans depend on each other in a cycle"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanHandover.from_directory",
+     "purpose": "Reads a handover back from a directory on disk that it was previously written to.",
+     "needs": [
+      {
+       "text": "The directory exists.",
+       "condition": "directory.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is one plan for each plan directory under the handover's plans directory.",
+       "condition": "{plan.identifier for plan in result.plans} == {path.relative_to(directory / PlanHandoverLocation.PLANS).parts[0] for path in (directory / PlanHandoverLocation.PLANS).rglob('*') if path.is_file()}"
+      },
+      {
+       "text": "Each plan's roadmap text is what its roadmap file holds.",
+       "condition": "all(plan.roadmap_text == TextFile(directory / PlanHandoverLocation.PLANS / plan.identifier / PlanDocument.ROADMAP).read() for plan in result.plans)"
+      }
+     ],
+     "raises": [
+      "KeyError: a plan directory lacks its manifest or roadmap",
+      "PlanOutsideHandoverError: a plan depends on a plan that is not in the directory",
+      "HandoverPlanCycleError: the plans depend on each other in a cycle"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanHandover.write",
+     "purpose": "Exports a handover, including its guide, as files into a directory on disk.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every file of the handover is in the directory with its text.",
+       "condition": "all(TextFile(directory / path).read() == text for path, text in self.files.items())"
+      }
+     ],
+     "raises": [
+      "OSError: the directory or a file cannot be created or written"
+     ],
+     "effects": [
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "PlanHandover.save_to_notes_branch",
+     "purpose": "Imports a received handover into your own repository's personal-notes branch: saves the plans in dependency order, retargeted to your repository, then adds their progress notes and merges the repository rules.",
+     "needs": [
+      {
+       "text": "The project root is a git checkout with a configured remote and a personal-notes branch.",
+       "condition": "(project_root / '.git').exists()"
+      },
+      {
+       "text": "The notes branch does not already hold any of the handover's plans.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The notes branch holds every plan of the handover, with the checkout's repository as its default.",
+       "condition": ""
+      },
+      {
+       "text": "The notes branch holds the handover's progress notes, and its repository rules merged with those already there.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PlanAlreadyTrackedError: the notes branch already holds one of the plans, and nothing is saved",
+      "PlanSaveRefusedError: a plan's save is refused, and the plans saved before it stay saved"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "PlanHandover.remove_from_notes_branch",
+     "purpose": "Deletes the handed-over plans and their progress notes from the personal-notes branch, unless a plan that stays still depends on them.",
+     "needs": [
+      {
+       "text": "The project root is a git checkout whose personal-notes branch holds the plans.",
+       "condition": "(project_root / '.git').exists()"
+      },
+      {
+       "text": "No plan staying on the notes branch depends on an item of a removed plan.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The notes branch no longer holds any of the handover's plans.",
+       "condition": ""
+      },
+      {
+       "text": "The progress notes listed in the handover are gone from the notes branch.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PlanStillNamedError: a plan staying on the notes branch depends on an item of one of these plans, and nothing is removed"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "HandoverGuide.template",
+     "purpose": "Gives the file name of the template from which the handover guide is rendered.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the file name of the handover guide template.",
+       "condition": "result == PlanHandoverLocation.GUIDE_TEMPLATE.name"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "HandoverPlan.identifier",
+      "purpose": "Gives the id of a plan being handed over, taken from its manifest.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the manifest's plan id.",
+        "condition": "result == self.manifest.identifier"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HandoverPlan.version",
+      "purpose": "Gets a handed-over plan's manifest text and roadmap text together, in the form a plan save writes them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds the manifest's text and the plan's roadmap text.",
+        "condition": "result.manifest_text == self.manifest.text and result.roadmap_text == self.roadmap_text"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HandoverPlan.standing_rules",
+      "purpose": "Lists a plan's standing rules one by one, as parsed from its roadmap text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the list of entries in the roadmap text.",
+        "condition": "result == Roadmap.from_text(self.roadmap_text).entries"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HandoverPlan.depended_on_plans",
+      "purpose": "Finds which other plans this plan's items depend on.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the set of plan ids named by the items' dependencies, excluding this plan itself.",
+        "condition": "result == {DependencyReference.from_text(entry).plan_id for item in self.manifest.items for entry in item.dependencies} - {None, self.identifier}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HandoverPlan.detached_from_plans",
+      "purpose": "Makes a copy of a plan that no longer depends on left-out plans, by turning those item dependencies into external dependencies that describe the items as they stand now.",
+      "needs": [
+       {
+        "text": "Every item this plan depends on in a left-out plan exists in that plan.",
+        "condition": "all(any(other.identifier == reference.item_identifier for other in left_out_plans[reference.plan_id].items) for item in self.manifest.items for reference in map(DependencyReference.from_text, item.dependencies) if reference.plan_id in left_out_plans)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "No item of the result depends on an item of a left-out plan.",
+        "condition": "all(DependencyReference.from_text(entry).plan_id not in left_out_plans for item in result.manifest.items for entry in item.dependencies)"
+       },
+       {
+        "text": "The dependencies on other plans are the original ones minus the left-out plans.",
+        "condition": "result.depended_on_plans == self.depended_on_plans - set(left_out_plans)"
+       },
+       {
+        "text": "The result keeps the same items in the same order and the same roadmap text.",
+        "condition": "[item.identifier for item in result.manifest.items] == [item.identifier for item in self.manifest.items] and result.roadmap_text == self.roadmap_text"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HandoverPlan.without_sessions",
+      "purpose": "Makes a copy of a plan with the session references stripped from every item, so it can be given to someone who cannot open those sessions.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each item of the result is the original item with only its session entry removed.",
+        "condition": "[item.content for item in result.manifest.items] == [{key: value for key, value in item.content.items() if key != ManifestKey.SESSION.key} for item in self.manifest.items]"
+       },
+       {
+        "text": "The roadmap text is unchanged.",
+        "condition": "result.roadmap_text == self.roadmap_text"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HandoverPlan.moved_to_repository",
+      "purpose": "Retargets a plan to the receiver's repository as its default, while work that already has a branch or pull request stays on the repository it is on.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result's default repository is the given one.",
+        "condition": "result.manifest.default_repository == repository"
+       },
+       {
+        "text": "Every item that has a branch or pull request is still on the same repository as before.",
+        "condition": "all(result.manifest.repository_of(new) == self.manifest.repository_of(old) for old, new in zip(self.manifest.items, result.manifest.items) if old.branch or old.pull_request_number is not None)"
+       },
+       {
+        "text": "If the repository was already the default the plan itself is returned, and otherwise the result has no tracking issue.",
+        "condition": "result is self if repository == self.manifest.default_repository else ManifestKey.TRACKING_ISSUE.key not in result.manifest.content"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HandoverPlan.with_pull_requests",
+      "purpose": "Makes a copy of a plan in which chosen items are linked to given pull request numbers on the plan's default repository.",
+      "needs": [
+       {
+        "text": "Each number is a pull request on the plan's default repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every item listed in the numbers names its pull request and has no repository override.",
+        "condition": "all(item.content[ManifestKey.PULL_REQUEST_NUMBER.key] == numbers[item.identifier] and ManifestKey.REPOSITORY.key not in item.content for item in result.manifest.items if item.identifier in numbers)"
+       },
+       {
+        "text": "Items not listed in the numbers are unchanged.",
+        "condition": "all(new.content == old.content for old, new in zip(self.manifest.items, result.manifest.items) if old.identifier not in numbers)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HandoverPlan.item_anchor",
+      "purpose": "Builds the link anchor of an item's section in the handover guide, from an item id or a dependency entry.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the referenced plan id (this plan's if none is given) and the item id, joined by two hyphens.",
+        "condition": "result == f'{DependencyReference.from_text(reference_text).plan_id or self.identifier}--{DependencyReference.from_text(reference_text).item_identifier}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanHandover.plan_dependency_graph",
+      "purpose": "Gives a directed graph of the handed-over plans showing which plan depends on which.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The graph has one node for each handed-over plan.",
+        "condition": "sorted(plan.identifier for plan in result.nodes()) == sorted(plan.identifier for plan in self.plans)"
+       },
+       {
+        "text": "Each edge runs from a depended-on plan to the plan that depends on it.",
+        "condition": "sorted((result[source].identifier, result[target].identifier) for source, target in result.edge_list()) == sorted((depended_on, plan.identifier) for plan in self.plans for depended_on in plan.depended_on_plans)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanHandover.plans_in_saving_order",
+      "purpose": "Orders the handed-over plans topologically so that each one comes after all the plans it depends on.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result contains exactly the handed-over plans.",
+        "condition": "sorted(plan.identifier for plan in result) == sorted(plan.identifier for plan in self.plans)"
+       },
+       {
+        "text": "Each position holds the lowest-id plan among those whose dependencies all come earlier.",
+        "condition": "all(plan.identifier == min(other.identifier for other in result[index:] if other.depended_on_plans <= {earlier.identifier for earlier in result[:index]}) for index, plan in enumerate(result))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanHandover.progress_note_path",
+      "purpose": "Tells where the progress note of a git branch is stored, relative to a progress-notes directory.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the branch name with the progress-note file suffix appended, as a relative POSIX path.",
+        "condition": "result == PurePosixPath(f'{branch}{ProgressNotesFile.SUFFIX}')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanHandover.from_notes_branch",
+      "purpose": "Loads chosen plans, their items' progress notes and the repository's rules from the freshly fetched personal-notes branch into a handover for another person, optionally cutting dependencies on plans not chosen.",
+      "needs": [
+       {
+        "text": "The project root is a git checkout whose personal-notes branch holds the plans.",
+        "condition": "(project_root / '.git').exists()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The handover holds the requested plans in the requested order.",
+        "condition": "[plan.identifier for plan in result.plans] == plan_identifiers"
+       },
+       {
+        "text": "No item of any handed-over plan names a session.",
+        "condition": "all(ManifestKey.SESSION.key not in item.content for plan in result.plans for item in plan.manifest.items)"
+       },
+       {
+        "text": "Progress notes are included only for branches of the handed-over plans' items.",
+        "condition": "set(result.progress_notes) <= {item.branch for plan in result.plans for item in plan.manifest.items if item.branch}"
+       }
+      ],
+      "raises": [
+       "UnknownPlanError: the notes branch has no such plan",
+       "PlanOutsideHandoverError: a plan depends on a plan not listed and leaves_out_dependencies is false",
+       "HandoverPlanCycleError: the plans depend on each other in a cycle"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PlanHandover.files",
+      "purpose": "Produces the complete contents of a handover as a mapping from relative file path to text: each plan's manifest and roadmap, progress notes, repository rules and a guide.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each plan's manifest and roadmap texts are under its own plan directory.",
+        "condition": "all(result[PurePosixPath(PlanHandoverLocation.PLANS) / plan.identifier / PlanDocument.MANIFEST] == plan.manifest.text and result[PurePosixPath(PlanHandoverLocation.PLANS) / plan.identifier / PlanDocument.ROADMAP] == plan.roadmap_text for plan in self.plans)"
+       },
+       {
+        "text": "Each progress note is under the progress directory at its branch's note path.",
+        "condition": "all(result[PurePosixPath(PlanHandoverLocation.PULL_REQUEST_PROGRESS) / self.progress_note_path(branch)] == note for branch, note in self.progress_notes.items())"
+       },
+       {
+        "text": "The guide is always included, and the repository rules file only when there are rules.",
+        "condition": "PurePosixPath(PlanHandoverLocation.GUIDE) in result and (PurePosixPath(PlanHandoverLocation.REPOSITORY_RULES) in result) == bool(self.repository_rules.rules)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanHandover.from_files",
+      "purpose": "Parses an in-memory mapping of handover file paths to texts back into a handover.",
+      "needs": [
+       {
+        "text": "Every plan directory among the files has both a manifest and a roadmap.",
+        "condition": "all(PurePosixPath(PlanHandoverLocation.PLANS) / path.relative_to(PurePosixPath(PlanHandoverLocation.PLANS)).parts[0] / document in files for path in files if path.is_relative_to(PurePosixPath(PlanHandoverLocation.PLANS)) for document in (PlanDocument.MANIFEST, PlanDocument.ROADMAP))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is one plan for each plan directory among the files, sorted by id.",
+        "condition": "[plan.identifier for plan in result.plans] == sorted({path.relative_to(PurePosixPath(PlanHandoverLocation.PLANS)).parts[0] for path in files if path.is_relative_to(PurePosixPath(PlanHandoverLocation.PLANS))})"
+       },
+       {
+        "text": "Each progress note is the text of the file at its branch's note path.",
+        "condition": "all(files[PurePosixPath(PlanHandoverLocation.PULL_REQUEST_PROGRESS) / cls.progress_note_path(branch)] == note for branch, note in result.progress_notes.items())"
+       }
+      ],
+      "raises": [
+       "KeyError: a plan directory lacks its manifest or roadmap",
+       "PlanOutsideHandoverError: a plan depends on a plan that is not among the files",
+       "HandoverPlanCycleError: the plans depend on each other in a cycle"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanHandover.from_directory",
+      "purpose": "Reads a handover back from a directory on disk that it was previously written to.",
+      "needs": [
+       {
+        "text": "The directory exists.",
+        "condition": "directory.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is one plan for each plan directory under the handover's plans directory.",
+        "condition": "{plan.identifier for plan in result.plans} == {path.relative_to(directory / PlanHandoverLocation.PLANS).parts[0] for path in (directory / PlanHandoverLocation.PLANS).rglob('*') if path.is_file()}"
+       },
+       {
+        "text": "Each plan's roadmap text is what its roadmap file holds.",
+        "condition": "all(plan.roadmap_text == TextFile(directory / PlanHandoverLocation.PLANS / plan.identifier / PlanDocument.ROADMAP).read() for plan in result.plans)"
+       }
+      ],
+      "raises": [
+       "KeyError: a plan directory lacks its manifest or roadmap",
+       "PlanOutsideHandoverError: a plan depends on a plan that is not in the directory",
+       "HandoverPlanCycleError: the plans depend on each other in a cycle"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanHandover.write",
+      "purpose": "Exports a handover, including its guide, as files into a directory on disk.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every file of the handover is in the directory with its text.",
+        "condition": "all(TextFile(directory / path).read() == text for path, text in self.files.items())"
+       }
+      ],
+      "raises": [
+       "OSError: the directory or a file cannot be created or written"
+      ],
+      "effects": [
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "PlanHandover.save_to_notes_branch",
+      "purpose": "Imports a received handover into your own repository's personal-notes branch: saves the plans in dependency order, retargeted to your repository, then adds their progress notes and merges the repository rules.",
+      "needs": [
+       {
+        "text": "The project root is a git checkout with a configured remote and a personal-notes branch.",
+        "condition": "(project_root / '.git').exists()"
+       },
+       {
+        "text": "The notes branch does not already hold any of the handover's plans.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The notes branch holds every plan of the handover, with the checkout's repository as its default.",
+        "condition": ""
+       },
+       {
+        "text": "The notes branch holds the handover's progress notes, and its repository rules merged with those already there.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PlanAlreadyTrackedError: the notes branch already holds one of the plans, and nothing is saved",
+       "PlanSaveRefusedError: a plan's save is refused, and the plans saved before it stay saved"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "PlanHandover.remove_from_notes_branch",
+      "purpose": "Deletes the handed-over plans and their progress notes from the personal-notes branch, unless a plan that stays still depends on them.",
+      "needs": [
+       {
+        "text": "The project root is a git checkout whose personal-notes branch holds the plans.",
+        "condition": "(project_root / '.git').exists()"
+       },
+       {
+        "text": "No plan staying on the notes branch depends on an item of a removed plan.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The notes branch no longer holds any of the handover's plans.",
+        "condition": ""
+       },
+       {
+        "text": "The progress notes listed in the handover are gone from the notes branch.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PlanStillNamedError: a plan staying on the notes branch depends on an item of one of these plans, and nothing is removed"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "HandoverGuide.template",
+      "purpose": "Gives the file name of the template from which the handover guide is rendered.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the file name of the handover guide template.",
+        "condition": "result == PlanHandoverLocation.GUIDE_TEMPLATE.name"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 52.3
+}

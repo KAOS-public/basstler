@@ -1,0 +1,120 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 7887,
+  "duration_api_ms": 7860,
+  "total_cost_usd": 0.0204551,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2267,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1110,
+   "output_tokens_details": {
+    "thinking_tokens": 683
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2267,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1110,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2267,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2267
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"main\",\"purpose\":\"Runs the item-bootstrap subcommand named on the command line against the project directory, prints its report as JSON, and returns the exit status for the process.\",\"needs\":[{\"text\":\"The process command line (sys.argv) names one of the item-bootstrap subcommands, with arguments that the parser accepts.\",\"condition\":\"any(command.invoked_as in sys.argv[1:] for command in BootstrapCommand.every_command())\"}],\"outcomes\":[{\"text\":\"When the subcommand completes, its report is logged as JSON and the returned status is the report's exit code. Any other effects depend on which subcommand ran.\",\"condition\":\"\"},{\"text\":\"When the subcommand raises BootstrapError, the error is not propagated: it is logged with its caller-facing exit code name, and that exit code is returned.\",\"condition\":\"\"},{\"text\":\"The subcommand runs against the directory given by the Claude Code project directory environment variable, or the current working directory if that variable is unset.\",\"condition\":\"\"}],\"raises\":[\"SystemExit: when the command-line arguments are rejected by the parser, or help is requested\"],\"effects\":[\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "main",
+     "purpose": "Runs the item-bootstrap subcommand named on the command line against the project directory, prints its report as JSON, and returns the exit status for the process.",
+     "needs": [
+      {
+       "text": "The process command line (sys.argv) names one of the item-bootstrap subcommands, with arguments that the parser accepts.",
+       "condition": "any(command.invoked_as in sys.argv[1:] for command in BootstrapCommand.every_command())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When the subcommand completes, its report is logged as JSON and the returned status is the report's exit code. Any other effects depend on which subcommand ran.",
+       "condition": ""
+      },
+      {
+       "text": "When the subcommand raises BootstrapError, the error is not propagated: it is logged with its caller-facing exit code name, and that exit code is returned.",
+       "condition": ""
+      },
+      {
+       "text": "The subcommand runs against the directory given by the Claude Code project directory environment variable, or the current working directory if that variable is unset.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SystemExit: when the command-line arguments are rejected by the parser, or help is requested"
+     ],
+     "effects": [
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "main",
+      "purpose": "Runs the item-bootstrap subcommand named on the command line against the project directory, prints its report as JSON, and returns the exit status for the process.",
+      "needs": [
+       {
+        "text": "The process command line (sys.argv) names one of the item-bootstrap subcommands, with arguments that the parser accepts.",
+        "condition": "any(command.invoked_as in sys.argv[1:] for command in BootstrapCommand.every_command())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When the subcommand completes, its report is logged as JSON and the returned status is the report's exit code. Any other effects depend on which subcommand ran.",
+        "condition": ""
+       },
+       {
+        "text": "When the subcommand raises BootstrapError, the error is not propagated: it is logged with its caller-facing exit code name, and that exit code is returned.",
+        "condition": ""
+       },
+       {
+        "text": "The subcommand runs against the directory given by the Claude Code project directory environment variable, or the current working directory if that variable is unset.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SystemExit: when the command-line arguments are rejected by the parser, or help is requested"
+      ],
+      "effects": [
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 8.3
+}

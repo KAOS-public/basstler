@@ -1,0 +1,864 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 49509,
+  "duration_api_ms": 49460,
+  "total_cost_usd": 0.12572309999999998,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8334,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 9210,
+   "output_tokens_details": {
+    "thinking_tokens": 3009
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8334,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9210,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 8334,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8334
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"FinishSummary.heading_line\",\"purpose\":\"Formats a section title as the level-three markdown heading line that opens that section of the maintenance summary.\",\"needs\":[],\"outcomes\":[{\"text\":\"The line is the heading text prefixed by three hash marks and a space.\",\"condition\":\"result == f\\\"### {heading}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FinishSummary.branches_by_name\",\"purpose\":\"Gives a lookup from branch name to branch object for every branch in the summarized stack.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every branch of the stack is filed under its own name, and there are no other entries.\",\"condition\":\"result == {branch.name: branch for branch in self.stack.branches}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FinishSummary.as_markdown\",\"purpose\":\"Renders the whole size-bounded markdown report a maintenance pass prints for its developer, with the status, the counts and each non-empty section.\",\"needs\":[{\"text\":\"Every branch the report names in its promotions, reported outcomes, unpublished outcomes, landed list and upstream synchronization changes is in the stack.\",\"condition\":\"({p.branch for p in self.report.promoted} | {o.branch for o in self.report.restacked if o.reported_at is not None} | {o.branch for o in self.report.branches_left_unpublished if o.reported_at is None and o.outcome is not RestackOutcome.WITHHELD} | set(self.report.landed) | {c.branch for c in self.report.upstream_pull_request_synchronization_changes}) <= {b.name for b in self.stack.branches}\"}],\"outcomes\":[{\"text\":\"The report opens with the pass's status line, followed by the line of branch counts.\",\"condition\":\"result.split(\\\"\\\\n\\\")[:2] == [f\\\"**Maintenance pass:** {self.report.exit_code.name_for_a_caller}\\\", self.counts()]\"},{\"text\":\"The section headings that appear are in the order FinishSummaryHeading declares them.\",\"condition\":\"(lambda found: found == sorted(found, key=list(FinishSummaryHeading).index))([FinishSummaryHeading(line[4:]) for line in result.split(\\\"\\\\n\\\") if line.startswith(\\\"### \\\") and line[4:] in set(FinishSummaryHeading)])\"},{\"text\":\"When there is a full report file, the summary ends by naming it.\",\"condition\":\"self.full_report is None or result.endswith(f\\\"\\\\n\\\\nFull report: `{self.full_report}`\\\")\"}],\"raises\":[\"KeyError: when the report names a branch, in a section that looks it up, that the stack does not have\",\"MarkdownLinkTargetError: when a pull request URL or comment URL is not a usable web link\"],\"effects\":[]},{\"function\":\"FinishSummary.counts\",\"purpose\":\"Summarizes in one line how many branches were pushed, already up to date, left unpublished, linked upstream, failing or running checks, and still needing a reparent.\",\"needs\":[],\"outcomes\":[{\"text\":\"The line is either 'nothing to do' or a comma-separated list of positive counts, each followed by a PassCount wording, so zero counts are left out.\",\"condition\":\"result == \\\"nothing to do\\\" or all(part.split(\\\" \\\", 1)[0].isdigit() and int(part.split(\\\" \\\", 1)[0]) > 0 and part.split(\\\" \\\", 1)[1] in set(PassCount) for part in result.split(\\\", \\\"))\"},{\"text\":\"The number of published branches is listed exactly when the restack pushed any.\",\"condition\":\"all((f\\\"{n} pushed\\\" in result.split(\\\", \\\")) == bool(n) for n in [sum(o.outcome is RestackOutcome.PUSHED for o in self.report.restacked)])\"},{\"text\":\"The number of reparents left is listed exactly when the report has any.\",\"condition\":\"(f\\\"{len(self.report.reparents)} reparents left\\\" in result.split(\\\", \\\")) == bool(self.report.reparents)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FinishSummary.capped\",\"purpose\":\"Truncates a section's list of entries to the per-section limit and adds a line counting how many were left out.\",\"needs\":[{\"text\":\"The per-section limit is not negative.\",\"condition\":\"self.entries_per_section >= 0\"}],\"outcomes\":[{\"text\":\"A list within the limit comes back with the same entries.\",\"condition\":\"len(entries) > self.entries_per_section or result == entries\"},{\"text\":\"A longer list is cut to the first entries up to the limit, followed by '- and N more' for the rest.\",\"condition\":\"len(entries) <= self.entries_per_section or result == [*entries[:self.entries_per_section], f\\\"- and {len(entries) - self.entries_per_section} more\\\"]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FinishSummary.pull_request_link\",\"purpose\":\"Builds a markdown link to a pull request on the fork from its number.\",\"needs\":[],\"outcomes\":[{\"text\":\"The link is labelled '#number' and points at the fork repository's URL for that pull request.\",\"condition\":\"result == f\\\"[#{number}]({self.stack.configuration.fork_repository.pull_request_url(number)})\\\"\"}],\"raises\":[\"MarkdownLinkTargetError: when the fork's pull request URL is not a usable web link\"],\"effects\":[]},{\"function\":\"FinishSummary.branch_line\",\"purpose\":\"Formats the opening of a markdown list entry for a branch, showing its pull request link, title and branch name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The entry is a bullet with the pull request link, then the title (or the branch name when there is no title), then the branch name in code marks.\",\"condition\":\"result == f\\\"- {self.pull_request_link(branch.pull_request_number)} {branch.title or branch.name} - `{branch.name}`\\\"\"}],\"raises\":[\"MarkdownLinkTargetError: when the fork's pull request URL is not a usable web link\"],\"effects\":[]},{\"function\":\"FinishSummary.pending_links\",\"purpose\":\"Lists the branches whose upstream pull request still has to be created from a prepared create-link, whether built in this pass or an earlier one.\",\"needs\":[{\"text\":\"Every branch promoted in this pass is in the stack.\",\"condition\":\"{p.branch for p in self.report.promoted} <= {b.name for b in self.stack.branches}\"}],\"outcomes\":[{\"text\":\"The list begins with one entry for each branch promoted in this pass, in report order.\",\"condition\":\"result[:len(self.report.promoted)] == [self.branch_line(self.branches_by_name[p.branch]) for p in self.report.promoted]\"},{\"text\":\"The remaining entries are the other maintained branches labelled as sent a promotion link that are neither in review nor merged.\",\"condition\":\"result[len(self.report.promoted):] == [self.branch_line(self.branches_by_name[b.name]) for b in self.stack.maintained_branches() if b.name not in [p.branch for p in self.report.promoted] and GitHubLabel.PROMOTION_LINK_SENT in b.labels and b.status not in {BranchStatus.IN_REVIEW, BranchStatus.MERGED}]\"}],\"raises\":[\"KeyError: when a promoted branch is not in the stack\",\"MarkdownLinkTargetError: when a pull request URL is not a usable web link\"],\"effects\":[]},{\"function\":\"FinishSummary.reported\",\"purpose\":\"Lists the branches whose owner was notified by a comment, with what went wrong, who was addressed and a link to the comment.\",\"needs\":[{\"text\":\"Every branch with a reported comment is in the stack.\",\"condition\":\"{o.branch for o in self.report.restacked if o.reported_at is not None} <= {b.name for b in self.stack.branches}\"}],\"outcomes\":[{\"text\":\"There is one entry for each restack outcome that has a comment URL.\",\"condition\":\"len(result) == sum(o.reported_at is not None for o in self.report.restacked)\"},{\"text\":\"Each entry ends with a link to that branch's comment, in report order.\",\"condition\":\"all(line.endswith(f\\\"[comment]({o.reported_at})\\\") for line, o in zip(result, [o for o in self.report.restacked if o.reported_at is not None]))\"}],\"raises\":[\"KeyError: when a reported branch is not in the stack\",\"MarkdownLinkTargetError: when a pull request URL or comment URL is not a usable web link\"],\"effects\":[]},{\"function\":\"FinishSummary.reparents\",\"purpose\":\"Lists the pull requests that still need their base branch retargeted, showing the current and the target base.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one entry per pending reparent, giving the pull request link, the branch, and the current base pointing to the target base.\",\"condition\":\"result == [f\\\"- {self.pull_request_link(r.pull_request_number)} `{r.branch}`: `{r.current_base}` -> `{r.target_base}`\\\" for r in self.report.reparents]\"}],\"raises\":[\"MarkdownLinkTargetError: when a pull request URL is not a usable web link\"],\"effects\":[]},{\"function\":\"FinishSummary.fork_base\",\"purpose\":\"Describes what happened when the pass tried to fast-forward the fork's base branch, including why it was refused.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is empty exactly when the report has no fast-forward.\",\"condition\":\"(result == []) == (self.report.fast_forward is None)\"},{\"text\":\"The first line names the fork reference, the outcome and the commit.\",\"condition\":\"self.report.fast_forward is None or result[0] == f\\\"`{self.report.fast_forward.fork_reference}`: {self.report.fast_forward.outcome} at `{self.report.fast_forward.commit}`\\\"\"},{\"text\":\"An explanation, when there is one, follows as the only other line.\",\"condition\":\"self.report.fast_forward is None or result[1:] == ([self.report.fast_forward.explanation] if self.report.fast_forward.explanation else [])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FinishSummary.closed_as_landed\",\"purpose\":\"Lists the pull requests this pass closed because their work had already landed upstream.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one entry per closed pull request, giving its link and branch name.\",\"condition\":\"result == [f\\\"- {self.pull_request_link(c.pull_request_number)} `{c.branch}`\\\" for c in self.report.closed_as_landed]\"}],\"raises\":[\"MarkdownLinkTargetError: when a pull request URL is not a usable web link\"],\"effects\":[]},{\"function\":\"FinishSummary.landed\",\"purpose\":\"Lists the branches whose commits have landed upstream but whose pull requests are still open.\",\"needs\":[{\"text\":\"Every landed branch is in the stack.\",\"condition\":\"set(self.report.landed) <= {b.name for b in self.stack.branches}\"}],\"outcomes\":[{\"text\":\"There is one branch entry for each landed branch in the report, in report order.\",\"condition\":\"result == [self.branch_line(self.branches_by_name[name]) for name in self.report.landed]\"}],\"raises\":[\"KeyError: when a landed branch is not in the stack\",\"MarkdownLinkTargetError: when a pull request URL is not a usable web link\"],\"effects\":[]},{\"function\":\"FinishSummary.restacked\",\"purpose\":\"Gives the summary line saying how many branches the restack published and how many were already up to date.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is empty exactly when no branch was pushed or already up to date.\",\"condition\":\"(result == []) == (not any(o.outcome in (RestackOutcome.PUSHED, RestackOutcome.UP_TO_DATE) for o in self.report.restacked))\"},{\"text\":\"Otherwise it is one line with the pushed count and the up-to-date count.\",\"condition\":\"result == [] or result == [f\\\"{sum(o.outcome is RestackOutcome.PUSHED for o in self.report.restacked)} pushed, {sum(o.outcome is RestackOutcome.UP_TO_DATE for o in self.report.restacked)} already up to date\\\"]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FinishSummary.unpublished\",\"purpose\":\"Lists the branches the pass failed to publish and notified nobody about, each with its outcome and the reason.\",\"needs\":[{\"text\":\"Every unreported, not withheld, unpublished branch is in the stack.\",\"condition\":\"{o.branch for o in self.report.branches_left_unpublished if o.reported_at is None and o.outcome is not RestackOutcome.WITHHELD} <= {b.name for b in self.stack.branches}\"}],\"outcomes\":[{\"text\":\"There is one entry per unpublished branch that has no comment and was not withheld.\",\"condition\":\"len(result) == sum(o.reported_at is None and o.outcome is not RestackOutcome.WITHHELD for o in self.report.branches_left_unpublished)\"},{\"text\":\"Each entry ends with that branch's outcome and its detail.\",\"condition\":\"all(line.endswith(f\\\": {o.outcome} - {self.outcome_detail(o)}\\\") for line, o in zip(result, [o for o in self.report.branches_left_unpublished if o.reported_at is None and o.outcome is not RestackOutcome.WITHHELD]))\"}],\"raises\":[\"KeyError: when a listed branch is not in the stack\",\"MarkdownLinkTargetError: when a pull request URL is not a usable web link\"],\"effects\":[]},{\"function\":\"FinishSummary.outcome_detail\",\"purpose\":\"Explains in a short phrase why a branch could not be published: its conflicting files, the refusals, or the explanation.\",\"needs\":[{\"text\":\"The limit of conflicting files to name is not negative.\",\"condition\":\"self.paths_per_branch >= 0\"}],\"outcomes\":[{\"text\":\"With conflicts, the phrase starts with 'conflicts in' and names the first files up to the per-branch limit.\",\"condition\":\"not outcome.conflicting_paths or (result.startswith(\\\"conflicts in \\\") and all(f\\\"`{path}`\\\" in result for path in outcome.conflicting_paths[:self.paths_per_branch]))\"},{\"text\":\"Conflicting files beyond the limit are counted at the end instead of named.\",\"condition\":\"len(outcome.conflicting_paths or ()) <= self.paths_per_branch or result.endswith(f\\\" and {len(outcome.conflicting_paths) - self.paths_per_branch} more\\\")\"},{\"text\":\"Without conflicts, it is the joined refusals, or else the explanation, marked as the pass's own environment problem when integration failed.\",\"condition\":\"bool(outcome.conflicting_paths) or result == (\\\", \\\".join(outcome.refusals) if outcome.refusals else f\\\"the pass's own environment, not the branch: {outcome.explanation}\\\" if outcome.outcome is RestackOutcome.INTEGRATION_FAILED else outcome.explanation or \\\"\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FinishSummary.failing_checks\",\"purpose\":\"Lists the approved branches held back from promotion because their checks failed, with each check verdict.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one entry for each branch the stack reports as withheld by failing checks, followed by its check state.\",\"condition\":\"result == [f\\\"{self.branch_line(b)}: {b.check_state}\\\" for b in self.stack.withheld_by_failing_checks()]\"}],\"raises\":[\"MarkdownLinkTargetError: when a pull request URL is not a usable web link\"],\"effects\":[]},{\"function\":\"FinishSummary.upstream_pull_request_synchronization_changes\",\"purpose\":\"Lists the in-review labels and upstream links the pass wrote on pull requests to match the upstream.\",\"needs\":[{\"text\":\"Every changed branch is in the stack.\",\"condition\":\"{c.branch for c in self.report.upstream_pull_request_synchronization_changes} <= {b.name for b in self.stack.branches}\"}],\"outcomes\":[{\"text\":\"There is one entry per written change, giving the branch entry followed by the action taken.\",\"condition\":\"result == [f\\\"{self.branch_line(self.branches_by_name[c.branch])}: {c.action}\\\" for c in self.report.upstream_pull_request_synchronization_changes]\"}],\"raises\":[\"KeyError: when a changed branch is not in the stack\",\"MarkdownLinkTargetError: when a pull request URL is not a usable web link\"],\"effects\":[]},{\"function\":\"FinishSummary.branch_list\",\"purpose\":\"Gives a single capped line naming the branches whose restack ended with a given outcome.\",\"needs\":[{\"text\":\"The per-section limit is not negative.\",\"condition\":\"self.entries_per_section >= 0\"}],\"outcomes\":[{\"text\":\"The line is the capped code-formatted list of the branches that had exactly this outcome, in report order.\",\"condition\":\"result == self.code_list([entry.branch for entry in self.report.restacked if entry.outcome is outcome])\"},{\"text\":\"The result is empty exactly when no branch had the outcome.\",\"condition\":\"(result == []) == (not any(entry.outcome is outcome for entry in self.report.restacked))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FinishSummary.code_list\",\"purpose\":\"Joins branch names into one comma-separated line in code marks, showing only up to the limit and counting the rest.\",\"needs\":[{\"text\":\"The per-section limit is not negative.\",\"condition\":\"self.entries_per_section >= 0\"}],\"outcomes\":[{\"text\":\"No names give an empty list, and any names give exactly one line.\",\"condition\":\"len(result) == (1 if names else 0)\"},{\"text\":\"The line starts with the first names up to the limit, each in code marks and separated by commas.\",\"condition\":\"not names or result[0].startswith(\\\", \\\".join(f\\\"`{name}`\\\" for name in names[:self.entries_per_section]))\"},{\"text\":\"Names beyond the limit are counted at the end of the line.\",\"condition\":\"len(names) <= self.entries_per_section or result[0].endswith(f\\\" and {len(names) - self.entries_per_section} more\\\")\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "FinishSummary.heading_line",
+     "purpose": "Formats a section title as the level-three markdown heading line that opens that section of the maintenance summary.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The line is the heading text prefixed by three hash marks and a space.",
+       "condition": "result == f\"### {heading}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.branches_by_name",
+     "purpose": "Gives a lookup from branch name to branch object for every branch in the summarized stack.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every branch of the stack is filed under its own name, and there are no other entries.",
+       "condition": "result == {branch.name: branch for branch in self.stack.branches}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.as_markdown",
+     "purpose": "Renders the whole size-bounded markdown report a maintenance pass prints for its developer, with the status, the counts and each non-empty section.",
+     "needs": [
+      {
+       "text": "Every branch the report names in its promotions, reported outcomes, unpublished outcomes, landed list and upstream synchronization changes is in the stack.",
+       "condition": "({p.branch for p in self.report.promoted} | {o.branch for o in self.report.restacked if o.reported_at is not None} | {o.branch for o in self.report.branches_left_unpublished if o.reported_at is None and o.outcome is not RestackOutcome.WITHHELD} | set(self.report.landed) | {c.branch for c in self.report.upstream_pull_request_synchronization_changes}) <= {b.name for b in self.stack.branches}"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The report opens with the pass's status line, followed by the line of branch counts.",
+       "condition": "result.split(\"\\n\")[:2] == [f\"**Maintenance pass:** {self.report.exit_code.name_for_a_caller}\", self.counts()]"
+      },
+      {
+       "text": "The section headings that appear are in the order FinishSummaryHeading declares them.",
+       "condition": "(lambda found: found == sorted(found, key=list(FinishSummaryHeading).index))([FinishSummaryHeading(line[4:]) for line in result.split(\"\\n\") if line.startswith(\"### \") and line[4:] in set(FinishSummaryHeading)])"
+      },
+      {
+       "text": "When there is a full report file, the summary ends by naming it.",
+       "condition": "self.full_report is None or result.endswith(f\"\\n\\nFull report: `{self.full_report}`\")"
+      }
+     ],
+     "raises": [
+      "KeyError: when the report names a branch, in a section that looks it up, that the stack does not have",
+      "MarkdownLinkTargetError: when a pull request URL or comment URL is not a usable web link"
+     ],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.counts",
+     "purpose": "Summarizes in one line how many branches were pushed, already up to date, left unpublished, linked upstream, failing or running checks, and still needing a reparent.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The line is either 'nothing to do' or a comma-separated list of positive counts, each followed by a PassCount wording, so zero counts are left out.",
+       "condition": "result == \"nothing to do\" or all(part.split(\" \", 1)[0].isdigit() and int(part.split(\" \", 1)[0]) > 0 and part.split(\" \", 1)[1] in set(PassCount) for part in result.split(\", \"))"
+      },
+      {
+       "text": "The number of published branches is listed exactly when the restack pushed any.",
+       "condition": "all((f\"{n} pushed\" in result.split(\", \")) == bool(n) for n in [sum(o.outcome is RestackOutcome.PUSHED for o in self.report.restacked)])"
+      },
+      {
+       "text": "The number of reparents left is listed exactly when the report has any.",
+       "condition": "(f\"{len(self.report.reparents)} reparents left\" in result.split(\", \")) == bool(self.report.reparents)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.capped",
+     "purpose": "Truncates a section's list of entries to the per-section limit and adds a line counting how many were left out.",
+     "needs": [
+      {
+       "text": "The per-section limit is not negative.",
+       "condition": "self.entries_per_section >= 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A list within the limit comes back with the same entries.",
+       "condition": "len(entries) > self.entries_per_section or result == entries"
+      },
+      {
+       "text": "A longer list is cut to the first entries up to the limit, followed by '- and N more' for the rest.",
+       "condition": "len(entries) <= self.entries_per_section or result == [*entries[:self.entries_per_section], f\"- and {len(entries) - self.entries_per_section} more\"]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.pull_request_link",
+     "purpose": "Builds a markdown link to a pull request on the fork from its number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The link is labelled '#number' and points at the fork repository's URL for that pull request.",
+       "condition": "result == f\"[#{number}]({self.stack.configuration.fork_repository.pull_request_url(number)})\""
+      }
+     ],
+     "raises": [
+      "MarkdownLinkTargetError: when the fork's pull request URL is not a usable web link"
+     ],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.branch_line",
+     "purpose": "Formats the opening of a markdown list entry for a branch, showing its pull request link, title and branch name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The entry is a bullet with the pull request link, then the title (or the branch name when there is no title), then the branch name in code marks.",
+       "condition": "result == f\"- {self.pull_request_link(branch.pull_request_number)} {branch.title or branch.name} - `{branch.name}`\""
+      }
+     ],
+     "raises": [
+      "MarkdownLinkTargetError: when the fork's pull request URL is not a usable web link"
+     ],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.pending_links",
+     "purpose": "Lists the branches whose upstream pull request still has to be created from a prepared create-link, whether built in this pass or an earlier one.",
+     "needs": [
+      {
+       "text": "Every branch promoted in this pass is in the stack.",
+       "condition": "{p.branch for p in self.report.promoted} <= {b.name for b in self.stack.branches}"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The list begins with one entry for each branch promoted in this pass, in report order.",
+       "condition": "result[:len(self.report.promoted)] == [self.branch_line(self.branches_by_name[p.branch]) for p in self.report.promoted]"
+      },
+      {
+       "text": "The remaining entries are the other maintained branches labelled as sent a promotion link that are neither in review nor merged.",
+       "condition": "result[len(self.report.promoted):] == [self.branch_line(self.branches_by_name[b.name]) for b in self.stack.maintained_branches() if b.name not in [p.branch for p in self.report.promoted] and GitHubLabel.PROMOTION_LINK_SENT in b.labels and b.status not in {BranchStatus.IN_REVIEW, BranchStatus.MERGED}]"
+      }
+     ],
+     "raises": [
+      "KeyError: when a promoted branch is not in the stack",
+      "MarkdownLinkTargetError: when a pull request URL is not a usable web link"
+     ],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.reported",
+     "purpose": "Lists the branches whose owner was notified by a comment, with what went wrong, who was addressed and a link to the comment.",
+     "needs": [
+      {
+       "text": "Every branch with a reported comment is in the stack.",
+       "condition": "{o.branch for o in self.report.restacked if o.reported_at is not None} <= {b.name for b in self.stack.branches}"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is one entry for each restack outcome that has a comment URL.",
+       "condition": "len(result) == sum(o.reported_at is not None for o in self.report.restacked)"
+      },
+      {
+       "text": "Each entry ends with a link to that branch's comment, in report order.",
+       "condition": "all(line.endswith(f\"[comment]({o.reported_at})\") for line, o in zip(result, [o for o in self.report.restacked if o.reported_at is not None]))"
+      }
+     ],
+     "raises": [
+      "KeyError: when a reported branch is not in the stack",
+      "MarkdownLinkTargetError: when a pull request URL or comment URL is not a usable web link"
+     ],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.reparents",
+     "purpose": "Lists the pull requests that still need their base branch retargeted, showing the current and the target base.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one entry per pending reparent, giving the pull request link, the branch, and the current base pointing to the target base.",
+       "condition": "result == [f\"- {self.pull_request_link(r.pull_request_number)} `{r.branch}`: `{r.current_base}` -> `{r.target_base}`\" for r in self.report.reparents]"
+      }
+     ],
+     "raises": [
+      "MarkdownLinkTargetError: when a pull request URL is not a usable web link"
+     ],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.fork_base",
+     "purpose": "Describes what happened when the pass tried to fast-forward the fork's base branch, including why it was refused.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is empty exactly when the report has no fast-forward.",
+       "condition": "(result == []) == (self.report.fast_forward is None)"
+      },
+      {
+       "text": "The first line names the fork reference, the outcome and the commit.",
+       "condition": "self.report.fast_forward is None or result[0] == f\"`{self.report.fast_forward.fork_reference}`: {self.report.fast_forward.outcome} at `{self.report.fast_forward.commit}`\""
+      },
+      {
+       "text": "An explanation, when there is one, follows as the only other line.",
+       "condition": "self.report.fast_forward is None or result[1:] == ([self.report.fast_forward.explanation] if self.report.fast_forward.explanation else [])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.closed_as_landed",
+     "purpose": "Lists the pull requests this pass closed because their work had already landed upstream.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one entry per closed pull request, giving its link and branch name.",
+       "condition": "result == [f\"- {self.pull_request_link(c.pull_request_number)} `{c.branch}`\" for c in self.report.closed_as_landed]"
+      }
+     ],
+     "raises": [
+      "MarkdownLinkTargetError: when a pull request URL is not a usable web link"
+     ],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.landed",
+     "purpose": "Lists the branches whose commits have landed upstream but whose pull requests are still open.",
+     "needs": [
+      {
+       "text": "Every landed branch is in the stack.",
+       "condition": "set(self.report.landed) <= {b.name for b in self.stack.branches}"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is one branch entry for each landed branch in the report, in report order.",
+       "condition": "result == [self.branch_line(self.branches_by_name[name]) for name in self.report.landed]"
+      }
+     ],
+     "raises": [
+      "KeyError: when a landed branch is not in the stack",
+      "MarkdownLinkTargetError: when a pull request URL is not a usable web link"
+     ],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.restacked",
+     "purpose": "Gives the summary line saying how many branches the restack published and how many were already up to date.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is empty exactly when no branch was pushed or already up to date.",
+       "condition": "(result == []) == (not any(o.outcome in (RestackOutcome.PUSHED, RestackOutcome.UP_TO_DATE) for o in self.report.restacked))"
+      },
+      {
+       "text": "Otherwise it is one line with the pushed count and the up-to-date count.",
+       "condition": "result == [] or result == [f\"{sum(o.outcome is RestackOutcome.PUSHED for o in self.report.restacked)} pushed, {sum(o.outcome is RestackOutcome.UP_TO_DATE for o in self.report.restacked)} already up to date\"]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.unpublished",
+     "purpose": "Lists the branches the pass failed to publish and notified nobody about, each with its outcome and the reason.",
+     "needs": [
+      {
+       "text": "Every unreported, not withheld, unpublished branch is in the stack.",
+       "condition": "{o.branch for o in self.report.branches_left_unpublished if o.reported_at is None and o.outcome is not RestackOutcome.WITHHELD} <= {b.name for b in self.stack.branches}"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is one entry per unpublished branch that has no comment and was not withheld.",
+       "condition": "len(result) == sum(o.reported_at is None and o.outcome is not RestackOutcome.WITHHELD for o in self.report.branches_left_unpublished)"
+      },
+      {
+       "text": "Each entry ends with that branch's outcome and its detail.",
+       "condition": "all(line.endswith(f\": {o.outcome} - {self.outcome_detail(o)}\") for line, o in zip(result, [o for o in self.report.branches_left_unpublished if o.reported_at is None and o.outcome is not RestackOutcome.WITHHELD]))"
+      }
+     ],
+     "raises": [
+      "KeyError: when a listed branch is not in the stack",
+      "MarkdownLinkTargetError: when a pull request URL is not a usable web link"
+     ],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.outcome_detail",
+     "purpose": "Explains in a short phrase why a branch could not be published: its conflicting files, the refusals, or the explanation.",
+     "needs": [
+      {
+       "text": "The limit of conflicting files to name is not negative.",
+       "condition": "self.paths_per_branch >= 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "With conflicts, the phrase starts with 'conflicts in' and names the first files up to the per-branch limit.",
+       "condition": "not outcome.conflicting_paths or (result.startswith(\"conflicts in \") and all(f\"`{path}`\" in result for path in outcome.conflicting_paths[:self.paths_per_branch]))"
+      },
+      {
+       "text": "Conflicting files beyond the limit are counted at the end instead of named.",
+       "condition": "len(outcome.conflicting_paths or ()) <= self.paths_per_branch or result.endswith(f\" and {len(outcome.conflicting_paths) - self.paths_per_branch} more\")"
+      },
+      {
+       "text": "Without conflicts, it is the joined refusals, or else the explanation, marked as the pass's own environment problem when integration failed.",
+       "condition": "bool(outcome.conflicting_paths) or result == (\", \".join(outcome.refusals) if outcome.refusals else f\"the pass's own environment, not the branch: {outcome.explanation}\" if outcome.outcome is RestackOutcome.INTEGRATION_FAILED else outcome.explanation or \"\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.failing_checks",
+     "purpose": "Lists the approved branches held back from promotion because their checks failed, with each check verdict.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one entry for each branch the stack reports as withheld by failing checks, followed by its check state.",
+       "condition": "result == [f\"{self.branch_line(b)}: {b.check_state}\" for b in self.stack.withheld_by_failing_checks()]"
+      }
+     ],
+     "raises": [
+      "MarkdownLinkTargetError: when a pull request URL is not a usable web link"
+     ],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.upstream_pull_request_synchronization_changes",
+     "purpose": "Lists the in-review labels and upstream links the pass wrote on pull requests to match the upstream.",
+     "needs": [
+      {
+       "text": "Every changed branch is in the stack.",
+       "condition": "{c.branch for c in self.report.upstream_pull_request_synchronization_changes} <= {b.name for b in self.stack.branches}"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is one entry per written change, giving the branch entry followed by the action taken.",
+       "condition": "result == [f\"{self.branch_line(self.branches_by_name[c.branch])}: {c.action}\" for c in self.report.upstream_pull_request_synchronization_changes]"
+      }
+     ],
+     "raises": [
+      "KeyError: when a changed branch is not in the stack",
+      "MarkdownLinkTargetError: when a pull request URL is not a usable web link"
+     ],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.branch_list",
+     "purpose": "Gives a single capped line naming the branches whose restack ended with a given outcome.",
+     "needs": [
+      {
+       "text": "The per-section limit is not negative.",
+       "condition": "self.entries_per_section >= 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The line is the capped code-formatted list of the branches that had exactly this outcome, in report order.",
+       "condition": "result == self.code_list([entry.branch for entry in self.report.restacked if entry.outcome is outcome])"
+      },
+      {
+       "text": "The result is empty exactly when no branch had the outcome.",
+       "condition": "(result == []) == (not any(entry.outcome is outcome for entry in self.report.restacked))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FinishSummary.code_list",
+     "purpose": "Joins branch names into one comma-separated line in code marks, showing only up to the limit and counting the rest.",
+     "needs": [
+      {
+       "text": "The per-section limit is not negative.",
+       "condition": "self.entries_per_section >= 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "No names give an empty list, and any names give exactly one line.",
+       "condition": "len(result) == (1 if names else 0)"
+      },
+      {
+       "text": "The line starts with the first names up to the limit, each in code marks and separated by commas.",
+       "condition": "not names or result[0].startswith(\", \".join(f\"`{name}`\" for name in names[:self.entries_per_section]))"
+      },
+      {
+       "text": "Names beyond the limit are counted at the end of the line.",
+       "condition": "len(names) <= self.entries_per_section or result[0].endswith(f\" and {len(names) - self.entries_per_section} more\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "FinishSummary.heading_line",
+      "purpose": "Formats a section title as the level-three markdown heading line that opens that section of the maintenance summary.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The line is the heading text prefixed by three hash marks and a space.",
+        "condition": "result == f\"### {heading}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.branches_by_name",
+      "purpose": "Gives a lookup from branch name to branch object for every branch in the summarized stack.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every branch of the stack is filed under its own name, and there are no other entries.",
+        "condition": "result == {branch.name: branch for branch in self.stack.branches}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.as_markdown",
+      "purpose": "Renders the whole size-bounded markdown report a maintenance pass prints for its developer, with the status, the counts and each non-empty section.",
+      "needs": [
+       {
+        "text": "Every branch the report names in its promotions, reported outcomes, unpublished outcomes, landed list and upstream synchronization changes is in the stack.",
+        "condition": "({p.branch for p in self.report.promoted} | {o.branch for o in self.report.restacked if o.reported_at is not None} | {o.branch for o in self.report.branches_left_unpublished if o.reported_at is None and o.outcome is not RestackOutcome.WITHHELD} | set(self.report.landed) | {c.branch for c in self.report.upstream_pull_request_synchronization_changes}) <= {b.name for b in self.stack.branches}"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The report opens with the pass's status line, followed by the line of branch counts.",
+        "condition": "result.split(\"\\n\")[:2] == [f\"**Maintenance pass:** {self.report.exit_code.name_for_a_caller}\", self.counts()]"
+       },
+       {
+        "text": "The section headings that appear are in the order FinishSummaryHeading declares them.",
+        "condition": "(lambda found: found == sorted(found, key=list(FinishSummaryHeading).index))([FinishSummaryHeading(line[4:]) for line in result.split(\"\\n\") if line.startswith(\"### \") and line[4:] in set(FinishSummaryHeading)])"
+       },
+       {
+        "text": "When there is a full report file, the summary ends by naming it.",
+        "condition": "self.full_report is None or result.endswith(f\"\\n\\nFull report: `{self.full_report}`\")"
+       }
+      ],
+      "raises": [
+       "KeyError: when the report names a branch, in a section that looks it up, that the stack does not have",
+       "MarkdownLinkTargetError: when a pull request URL or comment URL is not a usable web link"
+      ],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.counts",
+      "purpose": "Summarizes in one line how many branches were pushed, already up to date, left unpublished, linked upstream, failing or running checks, and still needing a reparent.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The line is either 'nothing to do' or a comma-separated list of positive counts, each followed by a PassCount wording, so zero counts are left out.",
+        "condition": "result == \"nothing to do\" or all(part.split(\" \", 1)[0].isdigit() and int(part.split(\" \", 1)[0]) > 0 and part.split(\" \", 1)[1] in set(PassCount) for part in result.split(\", \"))"
+       },
+       {
+        "text": "The number of published branches is listed exactly when the restack pushed any.",
+        "condition": "all((f\"{n} pushed\" in result.split(\", \")) == bool(n) for n in [sum(o.outcome is RestackOutcome.PUSHED for o in self.report.restacked)])"
+       },
+       {
+        "text": "The number of reparents left is listed exactly when the report has any.",
+        "condition": "(f\"{len(self.report.reparents)} reparents left\" in result.split(\", \")) == bool(self.report.reparents)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.capped",
+      "purpose": "Truncates a section's list of entries to the per-section limit and adds a line counting how many were left out.",
+      "needs": [
+       {
+        "text": "The per-section limit is not negative.",
+        "condition": "self.entries_per_section >= 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A list within the limit comes back with the same entries.",
+        "condition": "len(entries) > self.entries_per_section or result == entries"
+       },
+       {
+        "text": "A longer list is cut to the first entries up to the limit, followed by '- and N more' for the rest.",
+        "condition": "len(entries) <= self.entries_per_section or result == [*entries[:self.entries_per_section], f\"- and {len(entries) - self.entries_per_section} more\"]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.pull_request_link",
+      "purpose": "Builds a markdown link to a pull request on the fork from its number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The link is labelled '#number' and points at the fork repository's URL for that pull request.",
+        "condition": "result == f\"[#{number}]({self.stack.configuration.fork_repository.pull_request_url(number)})\""
+       }
+      ],
+      "raises": [
+       "MarkdownLinkTargetError: when the fork's pull request URL is not a usable web link"
+      ],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.branch_line",
+      "purpose": "Formats the opening of a markdown list entry for a branch, showing its pull request link, title and branch name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The entry is a bullet with the pull request link, then the title (or the branch name when there is no title), then the branch name in code marks.",
+        "condition": "result == f\"- {self.pull_request_link(branch.pull_request_number)} {branch.title or branch.name} - `{branch.name}`\""
+       }
+      ],
+      "raises": [
+       "MarkdownLinkTargetError: when the fork's pull request URL is not a usable web link"
+      ],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.pending_links",
+      "purpose": "Lists the branches whose upstream pull request still has to be created from a prepared create-link, whether built in this pass or an earlier one.",
+      "needs": [
+       {
+        "text": "Every branch promoted in this pass is in the stack.",
+        "condition": "{p.branch for p in self.report.promoted} <= {b.name for b in self.stack.branches}"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The list begins with one entry for each branch promoted in this pass, in report order.",
+        "condition": "result[:len(self.report.promoted)] == [self.branch_line(self.branches_by_name[p.branch]) for p in self.report.promoted]"
+       },
+       {
+        "text": "The remaining entries are the other maintained branches labelled as sent a promotion link that are neither in review nor merged.",
+        "condition": "result[len(self.report.promoted):] == [self.branch_line(self.branches_by_name[b.name]) for b in self.stack.maintained_branches() if b.name not in [p.branch for p in self.report.promoted] and GitHubLabel.PROMOTION_LINK_SENT in b.labels and b.status not in {BranchStatus.IN_REVIEW, BranchStatus.MERGED}]"
+       }
+      ],
+      "raises": [
+       "KeyError: when a promoted branch is not in the stack",
+       "MarkdownLinkTargetError: when a pull request URL is not a usable web link"
+      ],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.reported",
+      "purpose": "Lists the branches whose owner was notified by a comment, with what went wrong, who was addressed and a link to the comment.",
+      "needs": [
+       {
+        "text": "Every branch with a reported comment is in the stack.",
+        "condition": "{o.branch for o in self.report.restacked if o.reported_at is not None} <= {b.name for b in self.stack.branches}"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is one entry for each restack outcome that has a comment URL.",
+        "condition": "len(result) == sum(o.reported_at is not None for o in self.report.restacked)"
+       },
+       {
+        "text": "Each entry ends with a link to that branch's comment, in report order.",
+        "condition": "all(line.endswith(f\"[comment]({o.reported_at})\") for line, o in zip(result, [o for o in self.report.restacked if o.reported_at is not None]))"
+       }
+      ],
+      "raises": [
+       "KeyError: when a reported branch is not in the stack",
+       "MarkdownLinkTargetError: when a pull request URL or comment URL is not a usable web link"
+      ],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.reparents",
+      "purpose": "Lists the pull requests that still need their base branch retargeted, showing the current and the target base.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one entry per pending reparent, giving the pull request link, the branch, and the current base pointing to the target base.",
+        "condition": "result == [f\"- {self.pull_request_link(r.pull_request_number)} `{r.branch}`: `{r.current_base}` -> `{r.target_base}`\" for r in self.report.reparents]"
+       }
+      ],
+      "raises": [
+       "MarkdownLinkTargetError: when a pull request URL is not a usable web link"
+      ],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.fork_base",
+      "purpose": "Describes what happened when the pass tried to fast-forward the fork's base branch, including why it was refused.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is empty exactly when the report has no fast-forward.",
+        "condition": "(result == []) == (self.report.fast_forward is None)"
+       },
+       {
+        "text": "The first line names the fork reference, the outcome and the commit.",
+        "condition": "self.report.fast_forward is None or result[0] == f\"`{self.report.fast_forward.fork_reference}`: {self.report.fast_forward.outcome} at `{self.report.fast_forward.commit}`\""
+       },
+       {
+        "text": "An explanation, when there is one, follows as the only other line.",
+        "condition": "self.report.fast_forward is None or result[1:] == ([self.report.fast_forward.explanation] if self.report.fast_forward.explanation else [])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.closed_as_landed",
+      "purpose": "Lists the pull requests this pass closed because their work had already landed upstream.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one entry per closed pull request, giving its link and branch name.",
+        "condition": "result == [f\"- {self.pull_request_link(c.pull_request_number)} `{c.branch}`\" for c in self.report.closed_as_landed]"
+       }
+      ],
+      "raises": [
+       "MarkdownLinkTargetError: when a pull request URL is not a usable web link"
+      ],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.landed",
+      "purpose": "Lists the branches whose commits have landed upstream but whose pull requests are still open.",
+      "needs": [
+       {
+        "text": "Every landed branch is in the stack.",
+        "condition": "set(self.report.landed) <= {b.name for b in self.stack.branches}"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is one branch entry for each landed branch in the report, in report order.",
+        "condition": "result == [self.branch_line(self.branches_by_name[name]) for name in self.report.landed]"
+       }
+      ],
+      "raises": [
+       "KeyError: when a landed branch is not in the stack",
+       "MarkdownLinkTargetError: when a pull request URL is not a usable web link"
+      ],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.restacked",
+      "purpose": "Gives the summary line saying how many branches the restack published and how many were already up to date.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is empty exactly when no branch was pushed or already up to date.",
+        "condition": "(result == []) == (not any(o.outcome in (RestackOutcome.PUSHED, RestackOutcome.UP_TO_DATE) for o in self.report.restacked))"
+       },
+       {
+        "text": "Otherwise it is one line with the pushed count and the up-to-date count.",
+        "condition": "result == [] or result == [f\"{sum(o.outcome is RestackOutcome.PUSHED for o in self.report.restacked)} pushed, {sum(o.outcome is RestackOutcome.UP_TO_DATE for o in self.report.restacked)} already up to date\"]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.unpublished",
+      "purpose": "Lists the branches the pass failed to publish and notified nobody about, each with its outcome and the reason.",
+      "needs": [
+       {
+        "text": "Every unreported, not withheld, unpublished branch is in the stack.",
+        "condition": "{o.branch for o in self.report.branches_left_unpublished if o.reported_at is None and o.outcome is not RestackOutcome.WITHHELD} <= {b.name for b in self.stack.branches}"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is one entry per unpublished branch that has no comment and was not withheld.",
+        "condition": "len(result) == sum(o.reported_at is None and o.outcome is not RestackOutcome.WITHHELD for o in self.report.branches_left_unpublished)"
+       },
+       {
+        "text": "Each entry ends with that branch's outcome and its detail.",
+        "condition": "all(line.endswith(f\": {o.outcome} - {self.outcome_detail(o)}\") for line, o in zip(result, [o for o in self.report.branches_left_unpublished if o.reported_at is None and o.outcome is not RestackOutcome.WITHHELD]))"
+       }
+      ],
+      "raises": [
+       "KeyError: when a listed branch is not in the stack",
+       "MarkdownLinkTargetError: when a pull request URL is not a usable web link"
+      ],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.outcome_detail",
+      "purpose": "Explains in a short phrase why a branch could not be published: its conflicting files, the refusals, or the explanation.",
+      "needs": [
+       {
+        "text": "The limit of conflicting files to name is not negative.",
+        "condition": "self.paths_per_branch >= 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "With conflicts, the phrase starts with 'conflicts in' and names the first files up to the per-branch limit.",
+        "condition": "not outcome.conflicting_paths or (result.startswith(\"conflicts in \") and all(f\"`{path}`\" in result for path in outcome.conflicting_paths[:self.paths_per_branch]))"
+       },
+       {
+        "text": "Conflicting files beyond the limit are counted at the end instead of named.",
+        "condition": "len(outcome.conflicting_paths or ()) <= self.paths_per_branch or result.endswith(f\" and {len(outcome.conflicting_paths) - self.paths_per_branch} more\")"
+       },
+       {
+        "text": "Without conflicts, it is the joined refusals, or else the explanation, marked as the pass's own environment problem when integration failed.",
+        "condition": "bool(outcome.conflicting_paths) or result == (\", \".join(outcome.refusals) if outcome.refusals else f\"the pass's own environment, not the branch: {outcome.explanation}\" if outcome.outcome is RestackOutcome.INTEGRATION_FAILED else outcome.explanation or \"\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.failing_checks",
+      "purpose": "Lists the approved branches held back from promotion because their checks failed, with each check verdict.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one entry for each branch the stack reports as withheld by failing checks, followed by its check state.",
+        "condition": "result == [f\"{self.branch_line(b)}: {b.check_state}\" for b in self.stack.withheld_by_failing_checks()]"
+       }
+      ],
+      "raises": [
+       "MarkdownLinkTargetError: when a pull request URL is not a usable web link"
+      ],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.upstream_pull_request_synchronization_changes",
+      "purpose": "Lists the in-review labels and upstream links the pass wrote on pull requests to match the upstream.",
+      "needs": [
+       {
+        "text": "Every changed branch is in the stack.",
+        "condition": "{c.branch for c in self.report.upstream_pull_request_synchronization_changes} <= {b.name for b in self.stack.branches}"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is one entry per written change, giving the branch entry followed by the action taken.",
+        "condition": "result == [f\"{self.branch_line(self.branches_by_name[c.branch])}: {c.action}\" for c in self.report.upstream_pull_request_synchronization_changes]"
+       }
+      ],
+      "raises": [
+       "KeyError: when a changed branch is not in the stack",
+       "MarkdownLinkTargetError: when a pull request URL is not a usable web link"
+      ],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.branch_list",
+      "purpose": "Gives a single capped line naming the branches whose restack ended with a given outcome.",
+      "needs": [
+       {
+        "text": "The per-section limit is not negative.",
+        "condition": "self.entries_per_section >= 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The line is the capped code-formatted list of the branches that had exactly this outcome, in report order.",
+        "condition": "result == self.code_list([entry.branch for entry in self.report.restacked if entry.outcome is outcome])"
+       },
+       {
+        "text": "The result is empty exactly when no branch had the outcome.",
+        "condition": "(result == []) == (not any(entry.outcome is outcome for entry in self.report.restacked))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FinishSummary.code_list",
+      "purpose": "Joins branch names into one comma-separated line in code marks, showing only up to the limit and counting the rest.",
+      "needs": [
+       {
+        "text": "The per-section limit is not negative.",
+        "condition": "self.entries_per_section >= 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "No names give an empty list, and any names give exactly one line.",
+        "condition": "len(result) == (1 if names else 0)"
+       },
+       {
+        "text": "The line starts with the first names up to the limit, each in code marks and separated by commas.",
+        "condition": "not names or result[0].startswith(\", \".join(f\"`{name}`\" for name in names[:self.entries_per_section]))"
+       },
+       {
+        "text": "Names beyond the limit are counted at the end of the line.",
+        "condition": "len(names) <= self.entries_per_section or result[0].endswith(f\" and {len(names) - self.entries_per_section} more\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 50.0
+}

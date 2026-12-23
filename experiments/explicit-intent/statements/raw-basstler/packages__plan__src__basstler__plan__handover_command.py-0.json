@@ -1,0 +1,428 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 19459,
+  "duration_api_ms": 19414,
+  "total_cost_usd": 0.056007100000000004,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5850,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3232,
+   "output_tokens_details": {
+    "thinking_tokens": 1337
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5850,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3232,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5850,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5850
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"export_plans\",\"purpose\":\"Export chosen plans, with their progress notes, the repository's rules and a how-to guide, into a local directory so they can be handed over to someone else.\",\"needs\":[{\"text\":\"The current working directory is a repository whose notes branch holds every named plan.\",\"condition\":\"\"},{\"text\":\"Unless dependencies are left out, every plan that a named plan depends on is also named.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The output directory contains the handover guide to start working from.\",\"condition\":\"(output / PlanHandoverLocation.GUIDE).is_file()\"},{\"text\":\"The handover read back from the output directory includes every named plan.\",\"condition\":\"set(plans) <= {plan.identifier for plan in PlanHandover.from_directory(output).plans}\"},{\"text\":\"When dependencies are left out, the exported plans are exactly the named ones, with the omitted dependencies recorded as external.\",\"condition\":\"not without_dependencies or {plan.identifier for plan in PlanHandover.from_directory(output).plans} == set(plans)\"}],\"raises\":[\"PlanOutsideHandoverError: a named plan depends on a plan that is not named and without_dependencies is false\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"writes output\"]},{\"function\":\"offer_plans\",\"purpose\":\"Hand plans over to another person by opening a draft pull request with them on that person's GitHub repository, optionally closing your own open pull requests for the underway work.\",\"needs\":[{\"text\":\"The current working directory is a repository whose notes branch holds every named plan.\",\"condition\":\"\"},{\"text\":\"The receiver's repository is their fork of this one, or this repository itself if they can push to it.\",\"condition\":\"\"},{\"text\":\"Unless dependencies are left out, every plan that a named plan depends on is also named.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"A draft pull request carrying the handover is open on the receiver's repository against the given base branch, or its default branch if none is given, mentioning the receiver's login when one is given.\",\"condition\":\"\"},{\"text\":\"If closing pull requests was asked for, the open pull requests on this repository for the plans' underway items are closed; otherwise they are left as they were.\",\"condition\":\"\"}],\"raises\":[\"PlanOutsideHandoverError: a named plan depends on a plan that is not named and without_dependencies is false\"],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"delete_branches\",\"purpose\":\"Clean up after a handover by deleting your branches for the handed-over plans' unmerged pull requests once the receiver's repository holds the same work.\",\"needs\":[{\"text\":\"The current working directory is a repository whose notes branch still holds the handed-over plans.\",\"condition\":\"\"},{\"text\":\"Every plan that a named plan depends on is also named.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Each unmerged pull request branch whose commit the receiver's repository holds on a branch of the same name is deleted from this repository, and its pull request is closed if it was open.\",\"condition\":\"\"},{\"text\":\"Branches whose commit the receiver's repository does not hold under that name are kept and reported.\",\"condition\":\"\"}],\"raises\":[\"PlanOutsideHandoverError: a named plan depends on a plan that is not named\"],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"remove_plans\",\"purpose\":\"Remove plans you have handed over, along with their items' progress notes, from this repository's notes branch.\",\"needs\":[{\"text\":\"The current working directory is a repository whose notes branch holds every named plan.\",\"condition\":\"\"},{\"text\":\"Every plan that a named plan depends on is also named.\",\"condition\":\"\"},{\"text\":\"No plan staying on the notes branch depends on a plan being removed.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The notes branch no longer holds the named plans or their items' progress notes.\",\"condition\":\"\"}],\"raises\":[\"PlanOutsideHandoverError: a named plan depends on a plan that is not named\",\"PlanStillNamedError: a plan staying on the notes branch depends on one of the removed plans\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"writes output\"]},{\"function\":\"import_plans\",\"purpose\":\"Take over plans handed to you, from a handover pull request or an exported directory, by saving them on your notes branch and continuing their underway work in new pull requests.\",\"needs\":[{\"text\":\"At most one source is chosen: a directory, a pull request number, or every pull request.\",\"condition\":\"sum((directory is not None, pull_request is not None, every_pull_request)) <= 1\"},{\"text\":\"A given handover directory exists.\",\"condition\":\"directory is None or directory.is_dir()\"},{\"text\":\"The notes branch does not already hold any of the handed-over plans.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The plans and progress notes from the chosen directory, or from the chosen handover pull requests (every one oldest first if asked), are saved on this repository's notes branch.\",\"condition\":\"\"},{\"text\":\"A handover pull request that was imported is closed.\",\"condition\":\"\"},{\"text\":\"Unless underway work is left behind, items with open pull requests on another repository continue in pull requests opened on this one.\",\"condition\":\"\"}],\"raises\":[\"HandoverPullRequestNotChosenError: no directory is given and no handover pull request is open, the named one is not open, or several are open and neither one nor all was asked for\",\"PlanAlreadyTrackedError: the notes branch already holds one of the handed-over plans\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "export_plans",
+     "purpose": "Export chosen plans, with their progress notes, the repository's rules and a how-to guide, into a local directory so they can be handed over to someone else.",
+     "needs": [
+      {
+       "text": "The current working directory is a repository whose notes branch holds every named plan.",
+       "condition": ""
+      },
+      {
+       "text": "Unless dependencies are left out, every plan that a named plan depends on is also named.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The output directory contains the handover guide to start working from.",
+       "condition": "(output / PlanHandoverLocation.GUIDE).is_file()"
+      },
+      {
+       "text": "The handover read back from the output directory includes every named plan.",
+       "condition": "set(plans) <= {plan.identifier for plan in PlanHandover.from_directory(output).plans}"
+      },
+      {
+       "text": "When dependencies are left out, the exported plans are exactly the named ones, with the omitted dependencies recorded as external.",
+       "condition": "not without_dependencies or {plan.identifier for plan in PlanHandover.from_directory(output).plans} == set(plans)"
+      }
+     ],
+     "raises": [
+      "PlanOutsideHandoverError: a named plan depends on a plan that is not named and without_dependencies is false"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "offer_plans",
+     "purpose": "Hand plans over to another person by opening a draft pull request with them on that person's GitHub repository, optionally closing your own open pull requests for the underway work.",
+     "needs": [
+      {
+       "text": "The current working directory is a repository whose notes branch holds every named plan.",
+       "condition": ""
+      },
+      {
+       "text": "The receiver's repository is their fork of this one, or this repository itself if they can push to it.",
+       "condition": ""
+      },
+      {
+       "text": "Unless dependencies are left out, every plan that a named plan depends on is also named.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A draft pull request carrying the handover is open on the receiver's repository against the given base branch, or its default branch if none is given, mentioning the receiver's login when one is given.",
+       "condition": ""
+      },
+      {
+       "text": "If closing pull requests was asked for, the open pull requests on this repository for the plans' underway items are closed; otherwise they are left as they were.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PlanOutsideHandoverError: a named plan depends on a plan that is not named and without_dependencies is false"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "delete_branches",
+     "purpose": "Clean up after a handover by deleting your branches for the handed-over plans' unmerged pull requests once the receiver's repository holds the same work.",
+     "needs": [
+      {
+       "text": "The current working directory is a repository whose notes branch still holds the handed-over plans.",
+       "condition": ""
+      },
+      {
+       "text": "Every plan that a named plan depends on is also named.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Each unmerged pull request branch whose commit the receiver's repository holds on a branch of the same name is deleted from this repository, and its pull request is closed if it was open.",
+       "condition": ""
+      },
+      {
+       "text": "Branches whose commit the receiver's repository does not hold under that name are kept and reported.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PlanOutsideHandoverError: a named plan depends on a plan that is not named"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "remove_plans",
+     "purpose": "Remove plans you have handed over, along with their items' progress notes, from this repository's notes branch.",
+     "needs": [
+      {
+       "text": "The current working directory is a repository whose notes branch holds every named plan.",
+       "condition": ""
+      },
+      {
+       "text": "Every plan that a named plan depends on is also named.",
+       "condition": ""
+      },
+      {
+       "text": "No plan staying on the notes branch depends on a plan being removed.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The notes branch no longer holds the named plans or their items' progress notes.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PlanOutsideHandoverError: a named plan depends on a plan that is not named",
+      "PlanStillNamedError: a plan staying on the notes branch depends on one of the removed plans"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "import_plans",
+     "purpose": "Take over plans handed to you, from a handover pull request or an exported directory, by saving them on your notes branch and continuing their underway work in new pull requests.",
+     "needs": [
+      {
+       "text": "At most one source is chosen: a directory, a pull request number, or every pull request.",
+       "condition": "sum((directory is not None, pull_request is not None, every_pull_request)) <= 1"
+      },
+      {
+       "text": "A given handover directory exists.",
+       "condition": "directory is None or directory.is_dir()"
+      },
+      {
+       "text": "The notes branch does not already hold any of the handed-over plans.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The plans and progress notes from the chosen directory, or from the chosen handover pull requests (every one oldest first if asked), are saved on this repository's notes branch.",
+       "condition": ""
+      },
+      {
+       "text": "A handover pull request that was imported is closed.",
+       "condition": ""
+      },
+      {
+       "text": "Unless underway work is left behind, items with open pull requests on another repository continue in pull requests opened on this one.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "HandoverPullRequestNotChosenError: no directory is given and no handover pull request is open, the named one is not open, or several are open and neither one nor all was asked for",
+      "PlanAlreadyTrackedError: the notes branch already holds one of the handed-over plans"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "export_plans",
+      "purpose": "Export chosen plans, with their progress notes, the repository's rules and a how-to guide, into a local directory so they can be handed over to someone else.",
+      "needs": [
+       {
+        "text": "The current working directory is a repository whose notes branch holds every named plan.",
+        "condition": ""
+       },
+       {
+        "text": "Unless dependencies are left out, every plan that a named plan depends on is also named.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The output directory contains the handover guide to start working from.",
+        "condition": "(output / PlanHandoverLocation.GUIDE).is_file()"
+       },
+       {
+        "text": "The handover read back from the output directory includes every named plan.",
+        "condition": "set(plans) <= {plan.identifier for plan in PlanHandover.from_directory(output).plans}"
+       },
+       {
+        "text": "When dependencies are left out, the exported plans are exactly the named ones, with the omitted dependencies recorded as external.",
+        "condition": "not without_dependencies or {plan.identifier for plan in PlanHandover.from_directory(output).plans} == set(plans)"
+       }
+      ],
+      "raises": [
+       "PlanOutsideHandoverError: a named plan depends on a plan that is not named and without_dependencies is false"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "offer_plans",
+      "purpose": "Hand plans over to another person by opening a draft pull request with them on that person's GitHub repository, optionally closing your own open pull requests for the underway work.",
+      "needs": [
+       {
+        "text": "The current working directory is a repository whose notes branch holds every named plan.",
+        "condition": ""
+       },
+       {
+        "text": "The receiver's repository is their fork of this one, or this repository itself if they can push to it.",
+        "condition": ""
+       },
+       {
+        "text": "Unless dependencies are left out, every plan that a named plan depends on is also named.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A draft pull request carrying the handover is open on the receiver's repository against the given base branch, or its default branch if none is given, mentioning the receiver's login when one is given.",
+        "condition": ""
+       },
+       {
+        "text": "If closing pull requests was asked for, the open pull requests on this repository for the plans' underway items are closed; otherwise they are left as they were.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PlanOutsideHandoverError: a named plan depends on a plan that is not named and without_dependencies is false"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "delete_branches",
+      "purpose": "Clean up after a handover by deleting your branches for the handed-over plans' unmerged pull requests once the receiver's repository holds the same work.",
+      "needs": [
+       {
+        "text": "The current working directory is a repository whose notes branch still holds the handed-over plans.",
+        "condition": ""
+       },
+       {
+        "text": "Every plan that a named plan depends on is also named.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Each unmerged pull request branch whose commit the receiver's repository holds on a branch of the same name is deleted from this repository, and its pull request is closed if it was open.",
+        "condition": ""
+       },
+       {
+        "text": "Branches whose commit the receiver's repository does not hold under that name are kept and reported.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PlanOutsideHandoverError: a named plan depends on a plan that is not named"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "remove_plans",
+      "purpose": "Remove plans you have handed over, along with their items' progress notes, from this repository's notes branch.",
+      "needs": [
+       {
+        "text": "The current working directory is a repository whose notes branch holds every named plan.",
+        "condition": ""
+       },
+       {
+        "text": "Every plan that a named plan depends on is also named.",
+        "condition": ""
+       },
+       {
+        "text": "No plan staying on the notes branch depends on a plan being removed.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The notes branch no longer holds the named plans or their items' progress notes.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PlanOutsideHandoverError: a named plan depends on a plan that is not named",
+       "PlanStillNamedError: a plan staying on the notes branch depends on one of the removed plans"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "import_plans",
+      "purpose": "Take over plans handed to you, from a handover pull request or an exported directory, by saving them on your notes branch and continuing their underway work in new pull requests.",
+      "needs": [
+       {
+        "text": "At most one source is chosen: a directory, a pull request number, or every pull request.",
+        "condition": "sum((directory is not None, pull_request is not None, every_pull_request)) <= 1"
+       },
+       {
+        "text": "A given handover directory exists.",
+        "condition": "directory is None or directory.is_dir()"
+       },
+       {
+        "text": "The notes branch does not already hold any of the handed-over plans.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The plans and progress notes from the chosen directory, or from the chosen handover pull requests (every one oldest first if asked), are saved on this repository's notes branch.",
+        "condition": ""
+       },
+       {
+        "text": "A handover pull request that was imported is closed.",
+        "condition": ""
+       },
+       {
+        "text": "Unless underway work is left behind, items with open pull requests on another repository continue in pull requests opened on this one.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "HandoverPullRequestNotChosenError: no directory is given and no handover pull request is open, the named one is not open, or several are open and neither one nor all was asked for",
+       "PlanAlreadyTrackedError: the notes branch already holds one of the handed-over plans"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 20.0
+}

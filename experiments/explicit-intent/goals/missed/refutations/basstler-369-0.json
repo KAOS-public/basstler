@@ -1,0 +1,97 @@
+{
+ "finding": {
+  "added": "packages/core/src/basstler/playbook/skill.py::SkillPart.part_name",
+  "existing": "packages/core/src/basstler/playbook/skill.py::SessionSkill.skill_name",
+  "rating": "nearly",
+  "reason": "Both strip a class-name suffix, split the rest with ClassNameWords, lower-case the words and join them with hyphens. Only the suffix differs (\"Part\" rather than \"Skill\"), so a shared helper taking the suffix would serve both. GitHubPost.kind repeats the same logic.",
+  "question": "Do we already turn a class name, minus its suffix, into a lower-case hyphenated name?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 12507,
+  "duration_api_ms": 12413,
+  "total_cost_usd": 0.10192879999999999,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 9261,
+   "cache_read_input_tokens": 20884,
+   "output_tokens": 1182,
+   "output_tokens_details": {
+    "thinking_tokens": 206
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9261,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 587,
+     "cache_read_input_tokens": 9989,
+     "cache_creation_input_tokens": 3834,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3834
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":true,\"reason\":\"I could not refute the claim. SessionSkill.skill_name (skill.py:58-63), through topic_words (line 55), computes \\\"-\\\".join(word.lower() for word in ClassNameWords.split(cls.__name__.removesuffix(\\\"Skill\\\"))). part_name is the same expression with \\\"Part\\\" as the suffix. Both turn a topic-named class into a lower-case hyphenated document or skill name, and both treat acronyms as one word.\\n\\nThey are in the same module, so no layer boundary blocks reuse. The new code neither calls nor replaces the old one. This is a project-specific naming rule rather than a generic idiom, and GitHubPost.kind (post.py:77-78) already holds another copy.\\n\\nThe best counterargument is that SkillPart is not a SessionSkill, so it cannot call skill_name as it stands. A small change fixes that: move the body into a helper that takes the suffix, for example on ClassNameWords, and have both call it. Behaviour would be unchanged. The project already accepts this shape, since HyphenatedClassName.hyphenated_class_name(suffix) in class_name.py takes a suffix. That helper splits before every capital, so it breaks up acronyms and is not itself a drop-in replacement.\\n\\nThe duplicated body is only two lines, so the gain is modest, but the duplication is real.\"}",
+  "structured_output": {
+   "claim_holds": true,
+   "reason": "I could not refute the claim. SessionSkill.skill_name (skill.py:58-63), through topic_words (line 55), computes \"-\".join(word.lower() for word in ClassNameWords.split(cls.__name__.removesuffix(\"Skill\"))). part_name is the same expression with \"Part\" as the suffix. Both turn a topic-named class into a lower-case hyphenated document or skill name, and both treat acronyms as one word.\n\nThey are in the same module, so no layer boundary blocks reuse. The new code neither calls nor replaces the old one. This is a project-specific naming rule rather than a generic idiom, and GitHubPost.kind (post.py:77-78) already holds another copy.\n\nThe best counterargument is that SkillPart is not a SessionSkill, so it cannot call skill_name as it stands. A small change fixes that: move the body into a helper that takes the suffix, for example on ClassNameWords, and have both call it. Behaviour would be unchanged. The project already accepts this shape, since HyphenatedClassName.hyphenated_class_name(suffix) in class_name.py takes a suffix. That helper splits before every capital, so it breaks up acronyms and is not itself a drop-in replacement.\n\nThe duplicated body is only two lines, so the gain is modest, but the duplication is real."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-369/packages/core/src/basstler/playbook/skill.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ClassNameWords|removesuffix\\(",
+    "output_mode": "content",
+    "-C": 6,
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-369/packages/core/src/basstler/class_name.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ClassNameWords|\"-\"\\.join|__name__\\.removesuffix",
+    "output_mode": "content",
+    "-C": 3,
+    "glob": "**/src/**/*.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": true,
+    "reason": "I could not refute the claim. SessionSkill.skill_name (skill.py:58-63), through topic_words (line 55), computes \"-\".join(word.lower() for word in ClassNameWords.split(cls.__name__.removesuffix(\"Skill\"))). part_name is the same expression with \"Part\" as the suffix. Both turn a topic-named class into a lower-case hyphenated document or skill name, and both treat acronyms as one word.\n\nThey are in the same module, so no layer boundary blocks reuse. The new code neither calls nor replaces the old one. This is a project-specific naming rule rather than a generic idiom, and GitHubPost.kind (post.py:77-78) already holds another copy.\n\nThe best counterargument is that SkillPart is not a SessionSkill, so it cannot call skill_name as it stands. A small change fixes that: move the body into a helper that takes the suffix, for example on ClassNameWords, and have both call it. Behaviour would be unchanged. The project already accepts this shape, since HyphenatedClassName.hyphenated_class_name(suffix) in class_name.py takes a suffix. That helper splits before every capital, so it breaks up acronyms and is not itself a drop-in replacement.\n\nThe duplicated body is only two lines, so the gain is modest, but the duplication is real."
+   }
+  }
+ ],
+ "seconds": 13.3
+}

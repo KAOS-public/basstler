@@ -1,0 +1,162 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 8900,
+  "duration_api_ms": 8854,
+  "total_cost_usd": 0.0252971,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2480,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1509,
+   "output_tokens_details": {
+    "thinking_tokens": 479
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2480,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1509,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2480,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2480
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"UpstreamReviewsSkill.description\",\"purpose\":\"Gives the text telling an agent when and how to invoke the /upstream-reviews skill, which reports the CI checks, failure logs and unresolved review threads of a fork branch's upstream pull request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text gives the invocation as /upstream-reviews with an optional pull request number or branch.\",\"condition\":\"'\\\"/upstream-reviews [{pull-request-number}|{branch}]\\\"' in result\"},{\"text\":\"The text says the report covers CI checks, failure logs and unresolved review threads of the upstream pull request.\",\"condition\":\"all(part in result for part in ('upstream pull request', 'CI checks', 'failure logs', 'unresolved review threads'))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamReviewsSkill.allowed_tools\",\"purpose\":\"Lists the tools the /upstream-reviews skill may use to read upstream pull request reviews and CI results.\",\"needs\":[],\"outcomes\":[{\"text\":\"The skill may run shell commands, read files and run other skills.\",\"condition\":\"all(tool in result for tool in (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE, BuiltInTool.RUN_SKILL))\"},{\"text\":\"The skill may attach a repository and create, read, list the events of and archive cloud sessions.\",\"condition\":\"all(tool in result for tool in (CloudSessionTool.ATTACH_REPOSITORY, CloudSessionTool.CREATE_SESSION, CloudSessionTool.READ_SESSION, CloudSessionTool.LIST_SESSION_EVENTS, CloudSessionTool.ARCHIVE_SESSION))\"},{\"text\":\"No tools beyond those eight are allowed.\",\"condition\":\"len(result) == 8 and set(result) == {BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE, BuiltInTool.RUN_SKILL, CloudSessionTool.ATTACH_REPOSITORY, CloudSessionTool.CREATE_SESSION, CloudSessionTool.READ_SESSION, CloudSessionTool.LIST_SESSION_EVENTS, CloudSessionTool.ARCHIVE_SESSION}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ReviewsContribution.playbook_components\",\"purpose\":\"Gives what the basstler-reviews package adds to the default playbook: the skill for reading a branch's upstream review threads and CI checks.\",\"needs\":[],\"outcomes\":[{\"text\":\"The only component contributed is the upstream reviews skill.\",\"condition\":\"len(result) == 1 and isinstance(result[0], UpstreamReviewsSkill)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "UpstreamReviewsSkill.description",
+     "purpose": "Gives the text telling an agent when and how to invoke the /upstream-reviews skill, which reports the CI checks, failure logs and unresolved review threads of a fork branch's upstream pull request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text gives the invocation as /upstream-reviews with an optional pull request number or branch.",
+       "condition": "'\"/upstream-reviews [{pull-request-number}|{branch}]\"' in result"
+      },
+      {
+       "text": "The text says the report covers CI checks, failure logs and unresolved review threads of the upstream pull request.",
+       "condition": "all(part in result for part in ('upstream pull request', 'CI checks', 'failure logs', 'unresolved review threads'))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamReviewsSkill.allowed_tools",
+     "purpose": "Lists the tools the /upstream-reviews skill may use to read upstream pull request reviews and CI results.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The skill may run shell commands, read files and run other skills.",
+       "condition": "all(tool in result for tool in (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE, BuiltInTool.RUN_SKILL))"
+      },
+      {
+       "text": "The skill may attach a repository and create, read, list the events of and archive cloud sessions.",
+       "condition": "all(tool in result for tool in (CloudSessionTool.ATTACH_REPOSITORY, CloudSessionTool.CREATE_SESSION, CloudSessionTool.READ_SESSION, CloudSessionTool.LIST_SESSION_EVENTS, CloudSessionTool.ARCHIVE_SESSION))"
+      },
+      {
+       "text": "No tools beyond those eight are allowed.",
+       "condition": "len(result) == 8 and set(result) == {BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE, BuiltInTool.RUN_SKILL, CloudSessionTool.ATTACH_REPOSITORY, CloudSessionTool.CREATE_SESSION, CloudSessionTool.READ_SESSION, CloudSessionTool.LIST_SESSION_EVENTS, CloudSessionTool.ARCHIVE_SESSION}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ReviewsContribution.playbook_components",
+     "purpose": "Gives what the basstler-reviews package adds to the default playbook: the skill for reading a branch's upstream review threads and CI checks.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The only component contributed is the upstream reviews skill.",
+       "condition": "len(result) == 1 and isinstance(result[0], UpstreamReviewsSkill)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "UpstreamReviewsSkill.description",
+      "purpose": "Gives the text telling an agent when and how to invoke the /upstream-reviews skill, which reports the CI checks, failure logs and unresolved review threads of a fork branch's upstream pull request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text gives the invocation as /upstream-reviews with an optional pull request number or branch.",
+        "condition": "'\"/upstream-reviews [{pull-request-number}|{branch}]\"' in result"
+       },
+       {
+        "text": "The text says the report covers CI checks, failure logs and unresolved review threads of the upstream pull request.",
+        "condition": "all(part in result for part in ('upstream pull request', 'CI checks', 'failure logs', 'unresolved review threads'))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamReviewsSkill.allowed_tools",
+      "purpose": "Lists the tools the /upstream-reviews skill may use to read upstream pull request reviews and CI results.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The skill may run shell commands, read files and run other skills.",
+        "condition": "all(tool in result for tool in (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE, BuiltInTool.RUN_SKILL))"
+       },
+       {
+        "text": "The skill may attach a repository and create, read, list the events of and archive cloud sessions.",
+        "condition": "all(tool in result for tool in (CloudSessionTool.ATTACH_REPOSITORY, CloudSessionTool.CREATE_SESSION, CloudSessionTool.READ_SESSION, CloudSessionTool.LIST_SESSION_EVENTS, CloudSessionTool.ARCHIVE_SESSION))"
+       },
+       {
+        "text": "No tools beyond those eight are allowed.",
+        "condition": "len(result) == 8 and set(result) == {BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE, BuiltInTool.RUN_SKILL, CloudSessionTool.ATTACH_REPOSITORY, CloudSessionTool.CREATE_SESSION, CloudSessionTool.READ_SESSION, CloudSessionTool.LIST_SESSION_EVENTS, CloudSessionTool.ARCHIVE_SESSION}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ReviewsContribution.playbook_components",
+      "purpose": "Gives what the basstler-reviews package adds to the default playbook: the skill for reading a branch's upstream review threads and CI checks.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The only component contributed is the upstream reviews skill.",
+        "condition": "len(result) == 1 and isinstance(result[0], UpstreamReviewsSkill)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 9.4
+}

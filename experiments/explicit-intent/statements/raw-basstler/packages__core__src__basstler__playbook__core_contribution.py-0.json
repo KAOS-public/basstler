@@ -1,0 +1,102 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 5522,
+  "duration_api_ms": 5490,
+  "total_cost_usd": 0.0163291,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2093,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 767,
+   "output_tokens_details": {
+    "thinking_tokens": 443
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2093,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 767,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2093,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2093
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"CoreContribution.playbook_components\",\"purpose\":\"Gets the pieces basstler-core adds to the default playbook: the `basstler skills` command group, which builds the plugin from the playbook, and the stop hook that runs the playbook's turn-end steps.\",\"needs\":[],\"outcomes\":[{\"text\":\"It returns exactly two components, a command group followed by a stop hook.\",\"condition\":\"len(result) == 2 and isinstance(result[0], CommandGroup) and isinstance(result[1], StopHook)\"},{\"text\":\"The command group wraps the `skills_app` commands (`basstler skills`).\",\"condition\":\"\"},{\"text\":\"The stop hook runs the `basstler.playbook.turn_end` module as a package module command when a turn ends.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "CoreContribution.playbook_components",
+     "purpose": "Gets the pieces basstler-core adds to the default playbook: the `basstler skills` command group, which builds the plugin from the playbook, and the stop hook that runs the playbook's turn-end steps.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It returns exactly two components, a command group followed by a stop hook.",
+       "condition": "len(result) == 2 and isinstance(result[0], CommandGroup) and isinstance(result[1], StopHook)"
+      },
+      {
+       "text": "The command group wraps the `skills_app` commands (`basstler skills`).",
+       "condition": ""
+      },
+      {
+       "text": "The stop hook runs the `basstler.playbook.turn_end` module as a package module command when a turn ends.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "CoreContribution.playbook_components",
+      "purpose": "Gets the pieces basstler-core adds to the default playbook: the `basstler skills` command group, which builds the plugin from the playbook, and the stop hook that runs the playbook's turn-end steps.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It returns exactly two components, a command group followed by a stop hook.",
+        "condition": "len(result) == 2 and isinstance(result[0], CommandGroup) and isinstance(result[1], StopHook)"
+       },
+       {
+        "text": "The command group wraps the `skills_app` commands (`basstler skills`).",
+        "condition": ""
+       },
+       {
+        "text": "The stop hook runs the `basstler.playbook.turn_end` module as a package module command when a turn ends.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 6.0
+}

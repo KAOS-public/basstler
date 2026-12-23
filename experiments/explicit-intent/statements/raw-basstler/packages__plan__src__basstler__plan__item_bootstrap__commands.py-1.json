@@ -1,0 +1,188 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 11285,
+  "duration_api_ms": 11234,
+  "total_cost_usd": 0.0392351,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5502,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1694,
+   "output_tokens_details": {
+    "thinking_tokens": 966
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5502,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1694,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5502,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5502
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"UnblockCommand.description\",\"purpose\":\"Gives the one-line help text for the command that removes your own blocker from the item on a branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text describes clearing your own blocker from the item a branch carries, as opposed to recording one.\",\"condition\":\"result == 'Clear your own blocker from the item a branch carries'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnblockCommand.declare_arguments\",\"purpose\":\"Adds the command-line options needed to remove an owner's blocker, namely which branch and whose blocker, to an argument parser.\",\"needs\":[{\"text\":\"The parser does not already declare a --branch or --owner option.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The parser requires both --branch and --owner.\",\"condition\":\"{'--branch', '--owner'} <= {option for action in parser._actions if action.required for option in action.option_strings}\"},{\"text\":\"No --reason option is declared, since withdrawing a blocker takes no blocker text.\",\"condition\":\"'--reason' not in parser._option_string_actions\"}],\"raises\":[\"argparse.ArgumentError: when the parser already declares --branch or --owner\"],\"effects\":[\"changes an argument\"]},{\"function\":\"UnblockCommand.run\",\"purpose\":\"Withdraws (unblocks) a given owner's blocker from the plan item that a git branch carries, and returns a report on that branch.\",\"needs\":[{\"text\":\"The parsed command line holds the branch name and the blocker's owner as strings.\",\"condition\":\"isinstance(arguments.branch, str) and isinstance(arguments.owner, str)\"}],\"outcomes\":[{\"text\":\"The blocker belonging to arguments.owner is cleared from the item that arguments.branch carries within project_root, because an owned blocker is written with no reason.\",\"condition\":\"\"},{\"text\":\"The returned value is the branch report produced by writing that owner's empty blocker for arguments.branch.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "UnblockCommand.description",
+     "purpose": "Gives the one-line help text for the command that removes your own blocker from the item on a branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text describes clearing your own blocker from the item a branch carries, as opposed to recording one.",
+       "condition": "result == 'Clear your own blocker from the item a branch carries'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnblockCommand.declare_arguments",
+     "purpose": "Adds the command-line options needed to remove an owner's blocker, namely which branch and whose blocker, to an argument parser.",
+     "needs": [
+      {
+       "text": "The parser does not already declare a --branch or --owner option.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The parser requires both --branch and --owner.",
+       "condition": "{'--branch', '--owner'} <= {option for action in parser._actions if action.required for option in action.option_strings}"
+      },
+      {
+       "text": "No --reason option is declared, since withdrawing a blocker takes no blocker text.",
+       "condition": "'--reason' not in parser._option_string_actions"
+      }
+     ],
+     "raises": [
+      "argparse.ArgumentError: when the parser already declares --branch or --owner"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "UnblockCommand.run",
+     "purpose": "Withdraws (unblocks) a given owner's blocker from the plan item that a git branch carries, and returns a report on that branch.",
+     "needs": [
+      {
+       "text": "The parsed command line holds the branch name and the blocker's owner as strings.",
+       "condition": "isinstance(arguments.branch, str) and isinstance(arguments.owner, str)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The blocker belonging to arguments.owner is cleared from the item that arguments.branch carries within project_root, because an owned blocker is written with no reason.",
+       "condition": ""
+      },
+      {
+       "text": "The returned value is the branch report produced by writing that owner's empty blocker for arguments.branch.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "UnblockCommand.description",
+      "purpose": "Gives the one-line help text for the command that removes your own blocker from the item on a branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text describes clearing your own blocker from the item a branch carries, as opposed to recording one.",
+        "condition": "result == 'Clear your own blocker from the item a branch carries'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnblockCommand.declare_arguments",
+      "purpose": "Adds the command-line options needed to remove an owner's blocker, namely which branch and whose blocker, to an argument parser.",
+      "needs": [
+       {
+        "text": "The parser does not already declare a --branch or --owner option.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The parser requires both --branch and --owner.",
+        "condition": "{'--branch', '--owner'} <= {option for action in parser._actions if action.required for option in action.option_strings}"
+       },
+       {
+        "text": "No --reason option is declared, since withdrawing a blocker takes no blocker text.",
+        "condition": "'--reason' not in parser._option_string_actions"
+       }
+      ],
+      "raises": [
+       "argparse.ArgumentError: when the parser already declares --branch or --owner"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "UnblockCommand.run",
+      "purpose": "Withdraws (unblocks) a given owner's blocker from the plan item that a git branch carries, and returns a report on that branch.",
+      "needs": [
+       {
+        "text": "The parsed command line holds the branch name and the blocker's owner as strings.",
+        "condition": "isinstance(arguments.branch, str) and isinstance(arguments.owner, str)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The blocker belonging to arguments.owner is cleared from the item that arguments.branch carries within project_root, because an owned blocker is written with no reason.",
+        "condition": ""
+       },
+       {
+        "text": "The returned value is the branch report produced by writing that owner's empty blocker for arguments.branch.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 11.9
+}

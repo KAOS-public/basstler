@@ -1,0 +1,934 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 75290,
+  "duration_api_ms": 75236,
+  "total_cost_usd": 0.2071851,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 20387,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 12535,
+   "output_tokens_details": {
+    "thinking_tokens": 6457
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 20387,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 12535,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 20387,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 20387
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PdfWriter.remove_links\",\"purpose\":\"Strips every annotation, not only hyperlinks, from all pages of the PDF being written.\",\"needs\":[],\"outcomes\":[{\"text\":\"No page has any annotation left, whether it was a link or another kind.\",\"condition\":\"all('/Annots' not in p or len(p['/Annots']) == 0 for p in self.pages)\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.remove_annotations\",\"purpose\":\"Deletes annotations of the chosen subtypes (such as /Link or /FileAttachment), or all annotations if given None, from every page.\",\"needs\":[{\"text\":\"When subtypes is not None, every annotation on every page has a /Subtype.\",\"condition\":\"\"},{\"text\":\"subtypes can be tested for membership repeatedly, so it is not a one-shot iterator or generator.\",\"condition\":\"subtypes is None or iter(subtypes) is not subtypes\"}],\"outcomes\":[{\"text\":\"No annotation whose subtype is in subtypes remains on any page, and with None no annotation remains at all.\",\"condition\":\"all(subtypes is not None and a.get_object()['/Subtype'] not in subtypes for p in self.pages if '/Annots' in p for a in p['/Annots'])\"}],\"raises\":[\"KeyError: when subtypes is not None and an annotation has no /Subtype\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.remove_objects_from_page\",\"purpose\":\"Deletes chosen kinds of content (text, links, attachments, 3D objects, annotations, images or vector drawings) from a single page.\",\"needs\":[{\"text\":\"to_delete is an ObjectDeletionFlag, or a list or tuple of them; other iterables are rejected.\",\"condition\":\"isinstance(to_delete, (ObjectDeletionFlag, list, tuple))\"},{\"text\":\"The page belongs to this writer.\",\"condition\":\"getattr(getattr(page, 'indirect_reference', None), 'pdf', None) is self\"}],\"outcomes\":[{\"text\":\"With a single flag containing LINKS, no /Link annotation remains on the page. Annotation flags are handled one per call (LINKS, then ATTACHMENTS, OBJECTS_3D, ALL_ANNOTATIONS) and other bits in the same value are ignored; pass a list to apply several.\",\"condition\":\"not (isinstance(to_delete, ObjectDeletionFlag) and to_delete & ObjectDeletionFlag.LINKS) or all(a.get_object()['/Subtype'] != '/Link' for a in (page.get_object()['/Annots'] if '/Annots' in page.get_object() else []))\"},{\"text\":\"With exactly TEXT and no text_filters, the page content has no text-showing operators left.\",\"condition\":\"not (isinstance(to_delete, ObjectDeletionFlag) and to_delete == ObjectDeletionFlag.TEXT and not text_filters and isinstance(page, PageObject) and '/Contents' in page) or all(op not in (b'Tj', b'TJ', b\\\"'\\\", b'\\\"') for _, op in page.get_contents().operations)\"},{\"text\":\"It returns None for a list or an annotation flag, and a pair of empty lists for a content flag such as text or images.\",\"condition\":\"result is None if isinstance(to_delete, (list, tuple)) or to_delete & (ObjectDeletionFlag.LINKS | ObjectDeletionFlag.ATTACHMENTS | ObjectDeletionFlag.OBJECTS_3D | ObjectDeletionFlag.ALL_ANNOTATIONS) else result == ([], [])\"}],\"raises\":[\"AssertionError: when to_delete is not an ObjectDeletionFlag, list or tuple\"],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"PdfWriter.remove_images\",\"purpose\":\"Removes images from every page of the output, choosing among embedded image XObjects, inline images and vector drawings.\",\"needs\":[],\"outcomes\":[{\"text\":\"If inline images were selected, no page content has an inline image left.\",\"condition\":\"not (to_delete & ImageType.INLINE_IMAGES) or all(op != b'INLINE IMAGE' for p in self.pages if '/Contents' in p for _, op in p.get_contents().operations)\"},{\"text\":\"If XObject images were selected, no page with content still lists an image XObject in its resources.\",\"condition\":\"not (to_delete & ImageType.XOBJECT_IMAGES) or all(x.get_object().get('/Subtype') != '/Image' for p in self.pages if '/Contents' in p and '/Resources' in p and '/XObject' in p['/Resources'] for x in p['/Resources']['/XObject'].values())\"},{\"text\":\"If drawing images were selected, no path or shading painting operators remain in page content.\",\"condition\":\"not (to_delete & ImageType.DRAWING_IMAGES) or all(op not in (b'S', b's', b'f', b'F', b'f*', b'B', b'B*', b'b', b'b*', b'sh', b're', b'm', b'l', b'c') for p in self.pages if '/Contents' in p for _, op in p.get_contents().operations)\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.remove_text\",\"purpose\":\"Deletes all text from every page, or only the text drawn in the named fonts.\",\"needs\":[],\"outcomes\":[{\"text\":\"Without font names, no text-showing operators remain in any page's content.\",\"condition\":\"bool(font_names) or all(op not in (b'Tj', b'TJ', b\\\"'\\\", b'\\\"') for p in self.pages if '/Contents' in p for _, op in p.get_contents().operations)\"},{\"text\":\"With font names, only text set in fonts whose base name (subset prefix stripped) is listed is removed; names not found on a page remove nothing there.\",\"condition\":\"\"}],\"raises\":[\"RecursionError: possibly, when font names are given and a page's resources contain a reference cycle\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.remove_text.<locals>.get_font_info\",\"purpose\":\"Walks a PDF resource structure and collects, for each font base name, the resource IDs under which that font is referenced.\",\"needs\":[{\"text\":\"The structure reachable from obj has no reference cycle.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned dictionary is the accumulator passed in (or a new one), with each entry keyed by its normalized font name.\",\"condition\":\"result is font_info and all(v['normalized_font_name'] == k for k, v in result.items())\"},{\"text\":\"If obj is a font dictionary, its base name without slash and subset prefix is recorded together with the key it was found under.\",\"condition\":\"not (isinstance(obj, dict) and obj.get('/Type') == '/Font') or key in result[obj.get('/BaseFont', '').lstrip('/').split('+')[-1]]['resource_ids']\"}],\"raises\":[\"RecursionError: when the structure contains a reference cycle\"],\"effects\":[\"changes an argument\"]},{\"function\":\"PdfWriter.add_uri\",\"purpose\":\"Makes a rectangular area of a page a clickable web link that opens a given URL.\",\"needs\":[{\"text\":\"page_number indexes the direct children of the root page tree node, so the page tree should be flat for it to mean the page number.\",\"condition\":\"len(self.get_object(self._pages)['/Kids']) == len(self.pages)\"}],\"outcomes\":[{\"text\":\"The page's last annotation is a link whose action opens uri.\",\"condition\":\"self.pages[page_number]['/Annots'][-1].get_object()['/Subtype'] == '/Link' and self.pages[page_number]['/Annots'][-1].get_object()['/A']['/URI'] == uri\"},{\"text\":\"The link's clickable area is rect.\",\"condition\":\"self.pages[page_number]['/Annots'][-1].get_object()['/Rect'] == rect\"},{\"text\":\"When border is omitted the link gets the border array [2, 2, 2], despite the docstring saying no border is drawn.\",\"condition\":\"border is not None or list(self.pages[page_number]['/Annots'][-1].get_object()['/Border']) == [2, 2, 2]\"}],\"raises\":[\"IndexError: when page_number is out of range\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.set_page_layout\",\"purpose\":\"Sets how a PDF viewer arranges pages when the document is opened (single page, one column, two columns and so on).\",\"needs\":[],\"outcomes\":[{\"text\":\"The document catalog's /PageLayout is the given layout, even if it is not a recognised value (which only logs a warning).\",\"condition\":\"self._root_object['/PageLayout'] == layout\"}],\"raises\":[],\"effects\":[\"changes its object\",\"writes output\"]},{\"function\":\"PdfWriter.page_layout\",\"purpose\":\"Reads or, when assigned to, sets the page arrangement a PDF viewer should use for this document.\",\"needs\":[],\"outcomes\":[{\"text\":\"A value read is the catalog's /PageLayout entry, and reading gives None when none is set.\",\"condition\":\"result is None or result == self._root_object['/PageLayout']\"}],\"raises\":[],\"effects\":[\"changes its object\",\"writes output\"]},{\"function\":\"PdfWriter.page_mode\",\"purpose\":\"Reads or, when assigned to, sets which panel or view (outlines, thumbnails, full screen, attachments) a PDF viewer shows on opening.\",\"needs\":[],\"outcomes\":[{\"text\":\"A value read is the catalog's /PageMode entry, and reading gives None when none is set. Assigning an unrecognised mode still stores it and logs a warning.\",\"condition\":\"result is None or result == self._root_object['/PageMode']\"}],\"raises\":[],\"effects\":[\"changes its object\",\"writes output\"]},{\"function\":\"PdfWriter.add_annotation\",\"purpose\":\"Attaches a new annotation (note, link, popup, highlight and so on) to a page and returns the inserted object.\",\"needs\":[{\"text\":\"The annotation is new and not already used on a page.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned annotation is the last entry in the target page's annotations.\",\"condition\":\"(self.pages[page_number] if isinstance(page_number, int) else page_number)['/Annots'][-1].get_object() == result\"},{\"text\":\"The returned annotation's /P points back to the target page.\",\"condition\":\"result.raw_get('/P') == (self.pages[page_number] if isinstance(page_number, int) else page_number).indirect_reference\"},{\"text\":\"A popup with a parent is also registered as that parent's /Popup.\",\"condition\":\"not (result.get('/Subtype') == '/Popup' and '/Parent' in result) or result['/Parent'].raw_get('/Popup') == result.indirect_reference\"}],\"raises\":[\"TypeError: when page_number is neither an int nor a PageObject\",\"IndexError: when the page index is out of range\"],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"PdfWriter.clean_page\",\"purpose\":\"Converts named link destinations on a page's annotations from PDF names to text strings, as the named-destination list requires.\",\"needs\":[],\"outcomes\":[{\"text\":\"It returns the resolved page object, and no annotation's /Dest is still a name object.\",\"condition\":\"result is page and all(not isinstance(a.get_object().get('/Dest'), NameObject) for a in (result['/Annots'] if '/Annots' in result else []))\"},{\"text\":\"For annotations with an action and no /Dest, the action's /D is not a name object either.\",\"condition\":\"all(not isinstance(a.get_object()['/A'].get('/D'), NameObject) for a in (result['/Annots'] if '/Annots' in result else []) if '/A' in a.get_object() and '/Dest' not in a.get_object())\"}],\"raises\":[],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"PdfWriter.append\",\"purpose\":\"Concatenates all or selected pages of another PDF onto the end of this one, optionally bringing its bookmarks and adding a new one.\",\"needs\":[],\"outcomes\":[{\"text\":\"When all pages of a reader are appended, the output has at least as many pages as that reader.\",\"condition\":\"not (isinstance(fileobj, PdfReader) and pages is None) or len(self.pages) >= len(fileobj.pages)\"},{\"text\":\"A string outline_item becomes a bookmark with that title pointing at the first appended page.\",\"condition\":\"not isinstance(outline_item, str) or self.find_outline_item(outline_item) is not None\"},{\"text\":\"A tuple, list or PageRange passed as outline_item is treated as the page selection.\",\"condition\":\"not isinstance(outline_item, (tuple, list, PageRange)) or pages is outline_item\"}],\"raises\":[\"NotImplementedError: when fileobj is not a path, reader or seekable and readable stream\",\"TypeError: when pages is not a valid page selection\",\"IndexError: when a selected page index is out of range\",\"FileNotFoundError: when a path does not exist\"],\"effects\":[\"reads files\",\"changes its object\",\"changes an argument\",\"writes output\"]},{\"function\":\"PdfWriter.merge\",\"purpose\":\"Inserts all or selected pages of another PDF into this one at a chosen page index, carrying over links, bookmarks, form fields and articles.\",\"needs\":[],\"outcomes\":[{\"text\":\"The selected pages are inserted in order starting at index position, or added at the end when position is None, so the output holds at least that many pages.\",\"condition\":\"len(self.pages) >= len(pages)\"},{\"text\":\"A given outline_item becomes a bookmark with that title pointing at the first merged page.\",\"condition\":\"outline_item is None or self.find_outline_item(outline_item) is not None\"}],\"raises\":[\"NotImplementedError: when fileobj is not a path, reader or seekable and readable stream\",\"TypeError: when pages is not a list, tuple or PageRange\",\"IndexError: when a selected page index is out of range\",\"FileNotFoundError: when a path does not exist\",\"StopIteration: when outline_item is given but no pages are selected\"],\"effects\":[\"reads files\",\"changes its object\",\"changes an argument\",\"writes output\"]},{\"function\":\"PdfWriter.add_filtered_articles\",\"purpose\":\"Copies a source PDF's article threads that touch the given pages and whose title matches a pattern into this writer.\",\"needs\":[{\"text\":\"Each page in pages records the source page it was copied from as original_page.\",\"condition\":\"all(hasattr(p, 'original_page') for p in pages.values())\"}],\"outcomes\":[{\"text\":\"Every thread found on the source pages whose title matches the filter has been copied into this writer.\",\"condition\":\"all(a.get_object()['/T'].indirect_reference.idnum in self._id_translated[id(reader)] for p in pages.values() for a in p.original_page.get('/B', ()) if not is_null_or_none(a.get_object()) and '/T' in a.get_object() and (re.compile(fltr) if isinstance(fltr, str) else fltr if isinstance(fltr, Pattern) else re.compile('')).search(a.get_object()['/T'].get('/I', {}).get('/Title', '')))\"}],\"raises\":[\"KeyError: when nothing has been cloned from reader yet but a source page has a thread\"],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"PdfWriter.close\",\"purpose\":\"Does nothing; it exists so a writer can be closed like a reader.\",\"needs\":[],\"outcomes\":[{\"text\":\"It returns None without releasing or changing anything.\",\"condition\":\"result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfWriter.find_outline_item\",\"purpose\":\"Locates a bookmark by title or reference and returns its path of positions in the outline tree.\",\"needs\":[],\"outcomes\":[{\"text\":\"It returns None if nothing matches, otherwise a non-empty list of zero-based sibling indexes, one per outline level down to the match.\",\"condition\":\"result is None or (len(result) > 0 and all(isinstance(i, int) and i >= 0 for i in result))\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.reset_translation\",\"purpose\":\"Forgets which objects were already cloned from a source PDF, so that later cloning makes fresh independent copies.\",\"needs\":[],\"outcomes\":[{\"text\":\"With no reader, the whole translation table is empty.\",\"condition\":\"reader is not None or self._id_translated == {}\"},{\"text\":\"With a reader or a reference into one, only that source's table is removed.\",\"condition\":\"reader is None or id(reader if isinstance(reader, PdfReader) else reader.pdf) not in self._id_translated\"}],\"raises\":[\"Exception: when reader is neither None, a PdfReader nor an IndirectObject\"],\"effects\":[\"changes its object\"]},{\"function\":\"PdfWriter.set_page_label\",\"purpose\":\"Sets the displayed page numbering (Roman numerals, letters, decimals, prefix, start value) for a range of pages.\",\"needs\":[{\"text\":\"At least one of style and prefix is given.\",\"condition\":\"style is not None or prefix is not None\"},{\"text\":\"The zero-based, inclusive page range is ordered and inside the document.\",\"condition\":\"0 <= page_index_from <= page_index_to < len(self.pages)\"},{\"text\":\"start, if given, is 0 or at least 1.\",\"condition\":\"start is None or start == 0 or start >= 1\"}],\"outcomes\":[{\"text\":\"The catalog's page label number tree has an entry beginning at page_index_from.\",\"condition\":\"page_index_from in self._root_object['/PageLabels']['/Nums'][::2]\"}],\"raises\":[\"ValueError: when neither style nor prefix is given, the page range is invalid, or start is negative\"],\"effects\":[\"changes its object\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PdfWriter.remove_links",
+     "purpose": "Strips every annotation, not only hyperlinks, from all pages of the PDF being written.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "No page has any annotation left, whether it was a link or another kind.",
+       "condition": "all('/Annots' not in p or len(p['/Annots']) == 0 for p in self.pages)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.remove_annotations",
+     "purpose": "Deletes annotations of the chosen subtypes (such as /Link or /FileAttachment), or all annotations if given None, from every page.",
+     "needs": [
+      {
+       "text": "When subtypes is not None, every annotation on every page has a /Subtype.",
+       "condition": ""
+      },
+      {
+       "text": "subtypes can be tested for membership repeatedly, so it is not a one-shot iterator or generator.",
+       "condition": "subtypes is None or iter(subtypes) is not subtypes"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "No annotation whose subtype is in subtypes remains on any page, and with None no annotation remains at all.",
+       "condition": "all(subtypes is not None and a.get_object()['/Subtype'] not in subtypes for p in self.pages if '/Annots' in p for a in p['/Annots'])"
+      }
+     ],
+     "raises": [
+      "KeyError: when subtypes is not None and an annotation has no /Subtype"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.remove_objects_from_page",
+     "purpose": "Deletes chosen kinds of content (text, links, attachments, 3D objects, annotations, images or vector drawings) from a single page.",
+     "needs": [
+      {
+       "text": "to_delete is an ObjectDeletionFlag, or a list or tuple of them; other iterables are rejected.",
+       "condition": "isinstance(to_delete, (ObjectDeletionFlag, list, tuple))"
+      },
+      {
+       "text": "The page belongs to this writer.",
+       "condition": "getattr(getattr(page, 'indirect_reference', None), 'pdf', None) is self"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "With a single flag containing LINKS, no /Link annotation remains on the page. Annotation flags are handled one per call (LINKS, then ATTACHMENTS, OBJECTS_3D, ALL_ANNOTATIONS) and other bits in the same value are ignored; pass a list to apply several.",
+       "condition": "not (isinstance(to_delete, ObjectDeletionFlag) and to_delete & ObjectDeletionFlag.LINKS) or all(a.get_object()['/Subtype'] != '/Link' for a in (page.get_object()['/Annots'] if '/Annots' in page.get_object() else []))"
+      },
+      {
+       "text": "With exactly TEXT and no text_filters, the page content has no text-showing operators left.",
+       "condition": "not (isinstance(to_delete, ObjectDeletionFlag) and to_delete == ObjectDeletionFlag.TEXT and not text_filters and isinstance(page, PageObject) and '/Contents' in page) or all(op not in (b'Tj', b'TJ', b\"'\", b'\"') for _, op in page.get_contents().operations)"
+      },
+      {
+       "text": "It returns None for a list or an annotation flag, and a pair of empty lists for a content flag such as text or images.",
+       "condition": "result is None if isinstance(to_delete, (list, tuple)) or to_delete & (ObjectDeletionFlag.LINKS | ObjectDeletionFlag.ATTACHMENTS | ObjectDeletionFlag.OBJECTS_3D | ObjectDeletionFlag.ALL_ANNOTATIONS) else result == ([], [])"
+      }
+     ],
+     "raises": [
+      "AssertionError: when to_delete is not an ObjectDeletionFlag, list or tuple"
+     ],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PdfWriter.remove_images",
+     "purpose": "Removes images from every page of the output, choosing among embedded image XObjects, inline images and vector drawings.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "If inline images were selected, no page content has an inline image left.",
+       "condition": "not (to_delete & ImageType.INLINE_IMAGES) or all(op != b'INLINE IMAGE' for p in self.pages if '/Contents' in p for _, op in p.get_contents().operations)"
+      },
+      {
+       "text": "If XObject images were selected, no page with content still lists an image XObject in its resources.",
+       "condition": "not (to_delete & ImageType.XOBJECT_IMAGES) or all(x.get_object().get('/Subtype') != '/Image' for p in self.pages if '/Contents' in p and '/Resources' in p and '/XObject' in p['/Resources'] for x in p['/Resources']['/XObject'].values())"
+      },
+      {
+       "text": "If drawing images were selected, no path or shading painting operators remain in page content.",
+       "condition": "not (to_delete & ImageType.DRAWING_IMAGES) or all(op not in (b'S', b's', b'f', b'F', b'f*', b'B', b'B*', b'b', b'b*', b'sh', b're', b'm', b'l', b'c') for p in self.pages if '/Contents' in p for _, op in p.get_contents().operations)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.remove_text",
+     "purpose": "Deletes all text from every page, or only the text drawn in the named fonts.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Without font names, no text-showing operators remain in any page's content.",
+       "condition": "bool(font_names) or all(op not in (b'Tj', b'TJ', b\"'\", b'\"') for p in self.pages if '/Contents' in p for _, op in p.get_contents().operations)"
+      },
+      {
+       "text": "With font names, only text set in fonts whose base name (subset prefix stripped) is listed is removed; names not found on a page remove nothing there.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "RecursionError: possibly, when font names are given and a page's resources contain a reference cycle"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.remove_text.<locals>.get_font_info",
+     "purpose": "Walks a PDF resource structure and collects, for each font base name, the resource IDs under which that font is referenced.",
+     "needs": [
+      {
+       "text": "The structure reachable from obj has no reference cycle.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned dictionary is the accumulator passed in (or a new one), with each entry keyed by its normalized font name.",
+       "condition": "result is font_info and all(v['normalized_font_name'] == k for k, v in result.items())"
+      },
+      {
+       "text": "If obj is a font dictionary, its base name without slash and subset prefix is recorded together with the key it was found under.",
+       "condition": "not (isinstance(obj, dict) and obj.get('/Type') == '/Font') or key in result[obj.get('/BaseFont', '').lstrip('/').split('+')[-1]]['resource_ids']"
+      }
+     ],
+     "raises": [
+      "RecursionError: when the structure contains a reference cycle"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PdfWriter.add_uri",
+     "purpose": "Makes a rectangular area of a page a clickable web link that opens a given URL.",
+     "needs": [
+      {
+       "text": "page_number indexes the direct children of the root page tree node, so the page tree should be flat for it to mean the page number.",
+       "condition": "len(self.get_object(self._pages)['/Kids']) == len(self.pages)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The page's last annotation is a link whose action opens uri.",
+       "condition": "self.pages[page_number]['/Annots'][-1].get_object()['/Subtype'] == '/Link' and self.pages[page_number]['/Annots'][-1].get_object()['/A']['/URI'] == uri"
+      },
+      {
+       "text": "The link's clickable area is rect.",
+       "condition": "self.pages[page_number]['/Annots'][-1].get_object()['/Rect'] == rect"
+      },
+      {
+       "text": "When border is omitted the link gets the border array [2, 2, 2], despite the docstring saying no border is drawn.",
+       "condition": "border is not None or list(self.pages[page_number]['/Annots'][-1].get_object()['/Border']) == [2, 2, 2]"
+      }
+     ],
+     "raises": [
+      "IndexError: when page_number is out of range"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.set_page_layout",
+     "purpose": "Sets how a PDF viewer arranges pages when the document is opened (single page, one column, two columns and so on).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The document catalog's /PageLayout is the given layout, even if it is not a recognised value (which only logs a warning).",
+       "condition": "self._root_object['/PageLayout'] == layout"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PdfWriter.page_layout",
+     "purpose": "Reads or, when assigned to, sets the page arrangement a PDF viewer should use for this document.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A value read is the catalog's /PageLayout entry, and reading gives None when none is set.",
+       "condition": "result is None or result == self._root_object['/PageLayout']"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PdfWriter.page_mode",
+     "purpose": "Reads or, when assigned to, sets which panel or view (outlines, thumbnails, full screen, attachments) a PDF viewer shows on opening.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A value read is the catalog's /PageMode entry, and reading gives None when none is set. Assigning an unrecognised mode still stores it and logs a warning.",
+       "condition": "result is None or result == self._root_object['/PageMode']"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PdfWriter.add_annotation",
+     "purpose": "Attaches a new annotation (note, link, popup, highlight and so on) to a page and returns the inserted object.",
+     "needs": [
+      {
+       "text": "The annotation is new and not already used on a page.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned annotation is the last entry in the target page's annotations.",
+       "condition": "(self.pages[page_number] if isinstance(page_number, int) else page_number)['/Annots'][-1].get_object() == result"
+      },
+      {
+       "text": "The returned annotation's /P points back to the target page.",
+       "condition": "result.raw_get('/P') == (self.pages[page_number] if isinstance(page_number, int) else page_number).indirect_reference"
+      },
+      {
+       "text": "A popup with a parent is also registered as that parent's /Popup.",
+       "condition": "not (result.get('/Subtype') == '/Popup' and '/Parent' in result) or result['/Parent'].raw_get('/Popup') == result.indirect_reference"
+      }
+     ],
+     "raises": [
+      "TypeError: when page_number is neither an int nor a PageObject",
+      "IndexError: when the page index is out of range"
+     ],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PdfWriter.clean_page",
+     "purpose": "Converts named link destinations on a page's annotations from PDF names to text strings, as the named-destination list requires.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It returns the resolved page object, and no annotation's /Dest is still a name object.",
+       "condition": "result is page and all(not isinstance(a.get_object().get('/Dest'), NameObject) for a in (result['/Annots'] if '/Annots' in result else []))"
+      },
+      {
+       "text": "For annotations with an action and no /Dest, the action's /D is not a name object either.",
+       "condition": "all(not isinstance(a.get_object()['/A'].get('/D'), NameObject) for a in (result['/Annots'] if '/Annots' in result else []) if '/A' in a.get_object() and '/Dest' not in a.get_object())"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PdfWriter.append",
+     "purpose": "Concatenates all or selected pages of another PDF onto the end of this one, optionally bringing its bookmarks and adding a new one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When all pages of a reader are appended, the output has at least as many pages as that reader.",
+       "condition": "not (isinstance(fileobj, PdfReader) and pages is None) or len(self.pages) >= len(fileobj.pages)"
+      },
+      {
+       "text": "A string outline_item becomes a bookmark with that title pointing at the first appended page.",
+       "condition": "not isinstance(outline_item, str) or self.find_outline_item(outline_item) is not None"
+      },
+      {
+       "text": "A tuple, list or PageRange passed as outline_item is treated as the page selection.",
+       "condition": "not isinstance(outline_item, (tuple, list, PageRange)) or pages is outline_item"
+      }
+     ],
+     "raises": [
+      "NotImplementedError: when fileobj is not a path, reader or seekable and readable stream",
+      "TypeError: when pages is not a valid page selection",
+      "IndexError: when a selected page index is out of range",
+      "FileNotFoundError: when a path does not exist"
+     ],
+     "effects": [
+      "reads files",
+      "changes its object",
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PdfWriter.merge",
+     "purpose": "Inserts all or selected pages of another PDF into this one at a chosen page index, carrying over links, bookmarks, form fields and articles.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The selected pages are inserted in order starting at index position, or added at the end when position is None, so the output holds at least that many pages.",
+       "condition": "len(self.pages) >= len(pages)"
+      },
+      {
+       "text": "A given outline_item becomes a bookmark with that title pointing at the first merged page.",
+       "condition": "outline_item is None or self.find_outline_item(outline_item) is not None"
+      }
+     ],
+     "raises": [
+      "NotImplementedError: when fileobj is not a path, reader or seekable and readable stream",
+      "TypeError: when pages is not a list, tuple or PageRange",
+      "IndexError: when a selected page index is out of range",
+      "FileNotFoundError: when a path does not exist",
+      "StopIteration: when outline_item is given but no pages are selected"
+     ],
+     "effects": [
+      "reads files",
+      "changes its object",
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PdfWriter.add_filtered_articles",
+     "purpose": "Copies a source PDF's article threads that touch the given pages and whose title matches a pattern into this writer.",
+     "needs": [
+      {
+       "text": "Each page in pages records the source page it was copied from as original_page.",
+       "condition": "all(hasattr(p, 'original_page') for p in pages.values())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every thread found on the source pages whose title matches the filter has been copied into this writer.",
+       "condition": "all(a.get_object()['/T'].indirect_reference.idnum in self._id_translated[id(reader)] for p in pages.values() for a in p.original_page.get('/B', ()) if not is_null_or_none(a.get_object()) and '/T' in a.get_object() and (re.compile(fltr) if isinstance(fltr, str) else fltr if isinstance(fltr, Pattern) else re.compile('')).search(a.get_object()['/T'].get('/I', {}).get('/Title', '')))"
+      }
+     ],
+     "raises": [
+      "KeyError: when nothing has been cloned from reader yet but a source page has a thread"
+     ],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PdfWriter.close",
+     "purpose": "Does nothing; it exists so a writer can be closed like a reader.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It returns None without releasing or changing anything.",
+       "condition": "result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfWriter.find_outline_item",
+     "purpose": "Locates a bookmark by title or reference and returns its path of positions in the outline tree.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It returns None if nothing matches, otherwise a non-empty list of zero-based sibling indexes, one per outline level down to the match.",
+       "condition": "result is None or (len(result) > 0 and all(isinstance(i, int) and i >= 0 for i in result))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.reset_translation",
+     "purpose": "Forgets which objects were already cloned from a source PDF, so that later cloning makes fresh independent copies.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "With no reader, the whole translation table is empty.",
+       "condition": "reader is not None or self._id_translated == {}"
+      },
+      {
+       "text": "With a reader or a reference into one, only that source's table is removed.",
+       "condition": "reader is None or id(reader if isinstance(reader, PdfReader) else reader.pdf) not in self._id_translated"
+      }
+     ],
+     "raises": [
+      "Exception: when reader is neither None, a PdfReader nor an IndirectObject"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PdfWriter.set_page_label",
+     "purpose": "Sets the displayed page numbering (Roman numerals, letters, decimals, prefix, start value) for a range of pages.",
+     "needs": [
+      {
+       "text": "At least one of style and prefix is given.",
+       "condition": "style is not None or prefix is not None"
+      },
+      {
+       "text": "The zero-based, inclusive page range is ordered and inside the document.",
+       "condition": "0 <= page_index_from <= page_index_to < len(self.pages)"
+      },
+      {
+       "text": "start, if given, is 0 or at least 1.",
+       "condition": "start is None or start == 0 or start >= 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The catalog's page label number tree has an entry beginning at page_index_from.",
+       "condition": "page_index_from in self._root_object['/PageLabels']['/Nums'][::2]"
+      }
+     ],
+     "raises": [
+      "ValueError: when neither style nor prefix is given, the page range is invalid, or start is negative"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PdfWriter.remove_links",
+      "purpose": "Strips every annotation, not only hyperlinks, from all pages of the PDF being written.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "No page has any annotation left, whether it was a link or another kind.",
+        "condition": "all('/Annots' not in p or len(p['/Annots']) == 0 for p in self.pages)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.remove_annotations",
+      "purpose": "Deletes annotations of the chosen subtypes (such as /Link or /FileAttachment), or all annotations if given None, from every page.",
+      "needs": [
+       {
+        "text": "When subtypes is not None, every annotation on every page has a /Subtype.",
+        "condition": ""
+       },
+       {
+        "text": "subtypes can be tested for membership repeatedly, so it is not a one-shot iterator or generator.",
+        "condition": "subtypes is None or iter(subtypes) is not subtypes"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "No annotation whose subtype is in subtypes remains on any page, and with None no annotation remains at all.",
+        "condition": "all(subtypes is not None and a.get_object()['/Subtype'] not in subtypes for p in self.pages if '/Annots' in p for a in p['/Annots'])"
+       }
+      ],
+      "raises": [
+       "KeyError: when subtypes is not None and an annotation has no /Subtype"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.remove_objects_from_page",
+      "purpose": "Deletes chosen kinds of content (text, links, attachments, 3D objects, annotations, images or vector drawings) from a single page.",
+      "needs": [
+       {
+        "text": "to_delete is an ObjectDeletionFlag, or a list or tuple of them; other iterables are rejected.",
+        "condition": "isinstance(to_delete, (ObjectDeletionFlag, list, tuple))"
+       },
+       {
+        "text": "The page belongs to this writer.",
+        "condition": "getattr(getattr(page, 'indirect_reference', None), 'pdf', None) is self"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "With a single flag containing LINKS, no /Link annotation remains on the page. Annotation flags are handled one per call (LINKS, then ATTACHMENTS, OBJECTS_3D, ALL_ANNOTATIONS) and other bits in the same value are ignored; pass a list to apply several.",
+        "condition": "not (isinstance(to_delete, ObjectDeletionFlag) and to_delete & ObjectDeletionFlag.LINKS) or all(a.get_object()['/Subtype'] != '/Link' for a in (page.get_object()['/Annots'] if '/Annots' in page.get_object() else []))"
+       },
+       {
+        "text": "With exactly TEXT and no text_filters, the page content has no text-showing operators left.",
+        "condition": "not (isinstance(to_delete, ObjectDeletionFlag) and to_delete == ObjectDeletionFlag.TEXT and not text_filters and isinstance(page, PageObject) and '/Contents' in page) or all(op not in (b'Tj', b'TJ', b\"'\", b'\"') for _, op in page.get_contents().operations)"
+       },
+       {
+        "text": "It returns None for a list or an annotation flag, and a pair of empty lists for a content flag such as text or images.",
+        "condition": "result is None if isinstance(to_delete, (list, tuple)) or to_delete & (ObjectDeletionFlag.LINKS | ObjectDeletionFlag.ATTACHMENTS | ObjectDeletionFlag.OBJECTS_3D | ObjectDeletionFlag.ALL_ANNOTATIONS) else result == ([], [])"
+       }
+      ],
+      "raises": [
+       "AssertionError: when to_delete is not an ObjectDeletionFlag, list or tuple"
+      ],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PdfWriter.remove_images",
+      "purpose": "Removes images from every page of the output, choosing among embedded image XObjects, inline images and vector drawings.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "If inline images were selected, no page content has an inline image left.",
+        "condition": "not (to_delete & ImageType.INLINE_IMAGES) or all(op != b'INLINE IMAGE' for p in self.pages if '/Contents' in p for _, op in p.get_contents().operations)"
+       },
+       {
+        "text": "If XObject images were selected, no page with content still lists an image XObject in its resources.",
+        "condition": "not (to_delete & ImageType.XOBJECT_IMAGES) or all(x.get_object().get('/Subtype') != '/Image' for p in self.pages if '/Contents' in p and '/Resources' in p and '/XObject' in p['/Resources'] for x in p['/Resources']['/XObject'].values())"
+       },
+       {
+        "text": "If drawing images were selected, no path or shading painting operators remain in page content.",
+        "condition": "not (to_delete & ImageType.DRAWING_IMAGES) or all(op not in (b'S', b's', b'f', b'F', b'f*', b'B', b'B*', b'b', b'b*', b'sh', b're', b'm', b'l', b'c') for p in self.pages if '/Contents' in p for _, op in p.get_contents().operations)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.remove_text",
+      "purpose": "Deletes all text from every page, or only the text drawn in the named fonts.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Without font names, no text-showing operators remain in any page's content.",
+        "condition": "bool(font_names) or all(op not in (b'Tj', b'TJ', b\"'\", b'\"') for p in self.pages if '/Contents' in p for _, op in p.get_contents().operations)"
+       },
+       {
+        "text": "With font names, only text set in fonts whose base name (subset prefix stripped) is listed is removed; names not found on a page remove nothing there.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "RecursionError: possibly, when font names are given and a page's resources contain a reference cycle"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.remove_text.<locals>.get_font_info",
+      "purpose": "Walks a PDF resource structure and collects, for each font base name, the resource IDs under which that font is referenced.",
+      "needs": [
+       {
+        "text": "The structure reachable from obj has no reference cycle.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned dictionary is the accumulator passed in (or a new one), with each entry keyed by its normalized font name.",
+        "condition": "result is font_info and all(v['normalized_font_name'] == k for k, v in result.items())"
+       },
+       {
+        "text": "If obj is a font dictionary, its base name without slash and subset prefix is recorded together with the key it was found under.",
+        "condition": "not (isinstance(obj, dict) and obj.get('/Type') == '/Font') or key in result[obj.get('/BaseFont', '').lstrip('/').split('+')[-1]]['resource_ids']"
+       }
+      ],
+      "raises": [
+       "RecursionError: when the structure contains a reference cycle"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PdfWriter.add_uri",
+      "purpose": "Makes a rectangular area of a page a clickable web link that opens a given URL.",
+      "needs": [
+       {
+        "text": "page_number indexes the direct children of the root page tree node, so the page tree should be flat for it to mean the page number.",
+        "condition": "len(self.get_object(self._pages)['/Kids']) == len(self.pages)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The page's last annotation is a link whose action opens uri.",
+        "condition": "self.pages[page_number]['/Annots'][-1].get_object()['/Subtype'] == '/Link' and self.pages[page_number]['/Annots'][-1].get_object()['/A']['/URI'] == uri"
+       },
+       {
+        "text": "The link's clickable area is rect.",
+        "condition": "self.pages[page_number]['/Annots'][-1].get_object()['/Rect'] == rect"
+       },
+       {
+        "text": "When border is omitted the link gets the border array [2, 2, 2], despite the docstring saying no border is drawn.",
+        "condition": "border is not None or list(self.pages[page_number]['/Annots'][-1].get_object()['/Border']) == [2, 2, 2]"
+       }
+      ],
+      "raises": [
+       "IndexError: when page_number is out of range"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.set_page_layout",
+      "purpose": "Sets how a PDF viewer arranges pages when the document is opened (single page, one column, two columns and so on).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The document catalog's /PageLayout is the given layout, even if it is not a recognised value (which only logs a warning).",
+        "condition": "self._root_object['/PageLayout'] == layout"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PdfWriter.page_layout",
+      "purpose": "Reads or, when assigned to, sets the page arrangement a PDF viewer should use for this document.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A value read is the catalog's /PageLayout entry, and reading gives None when none is set.",
+        "condition": "result is None or result == self._root_object['/PageLayout']"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PdfWriter.page_mode",
+      "purpose": "Reads or, when assigned to, sets which panel or view (outlines, thumbnails, full screen, attachments) a PDF viewer shows on opening.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A value read is the catalog's /PageMode entry, and reading gives None when none is set. Assigning an unrecognised mode still stores it and logs a warning.",
+        "condition": "result is None or result == self._root_object['/PageMode']"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PdfWriter.add_annotation",
+      "purpose": "Attaches a new annotation (note, link, popup, highlight and so on) to a page and returns the inserted object.",
+      "needs": [
+       {
+        "text": "The annotation is new and not already used on a page.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned annotation is the last entry in the target page's annotations.",
+        "condition": "(self.pages[page_number] if isinstance(page_number, int) else page_number)['/Annots'][-1].get_object() == result"
+       },
+       {
+        "text": "The returned annotation's /P points back to the target page.",
+        "condition": "result.raw_get('/P') == (self.pages[page_number] if isinstance(page_number, int) else page_number).indirect_reference"
+       },
+       {
+        "text": "A popup with a parent is also registered as that parent's /Popup.",
+        "condition": "not (result.get('/Subtype') == '/Popup' and '/Parent' in result) or result['/Parent'].raw_get('/Popup') == result.indirect_reference"
+       }
+      ],
+      "raises": [
+       "TypeError: when page_number is neither an int nor a PageObject",
+       "IndexError: when the page index is out of range"
+      ],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PdfWriter.clean_page",
+      "purpose": "Converts named link destinations on a page's annotations from PDF names to text strings, as the named-destination list requires.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It returns the resolved page object, and no annotation's /Dest is still a name object.",
+        "condition": "result is page and all(not isinstance(a.get_object().get('/Dest'), NameObject) for a in (result['/Annots'] if '/Annots' in result else []))"
+       },
+       {
+        "text": "For annotations with an action and no /Dest, the action's /D is not a name object either.",
+        "condition": "all(not isinstance(a.get_object()['/A'].get('/D'), NameObject) for a in (result['/Annots'] if '/Annots' in result else []) if '/A' in a.get_object() and '/Dest' not in a.get_object())"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PdfWriter.append",
+      "purpose": "Concatenates all or selected pages of another PDF onto the end of this one, optionally bringing its bookmarks and adding a new one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When all pages of a reader are appended, the output has at least as many pages as that reader.",
+        "condition": "not (isinstance(fileobj, PdfReader) and pages is None) or len(self.pages) >= len(fileobj.pages)"
+       },
+       {
+        "text": "A string outline_item becomes a bookmark with that title pointing at the first appended page.",
+        "condition": "not isinstance(outline_item, str) or self.find_outline_item(outline_item) is not None"
+       },
+       {
+        "text": "A tuple, list or PageRange passed as outline_item is treated as the page selection.",
+        "condition": "not isinstance(outline_item, (tuple, list, PageRange)) or pages is outline_item"
+       }
+      ],
+      "raises": [
+       "NotImplementedError: when fileobj is not a path, reader or seekable and readable stream",
+       "TypeError: when pages is not a valid page selection",
+       "IndexError: when a selected page index is out of range",
+       "FileNotFoundError: when a path does not exist"
+      ],
+      "effects": [
+       "reads files",
+       "changes its object",
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PdfWriter.merge",
+      "purpose": "Inserts all or selected pages of another PDF into this one at a chosen page index, carrying over links, bookmarks, form fields and articles.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The selected pages are inserted in order starting at index position, or added at the end when position is None, so the output holds at least that many pages.",
+        "condition": "len(self.pages) >= len(pages)"
+       },
+       {
+        "text": "A given outline_item becomes a bookmark with that title pointing at the first merged page.",
+        "condition": "outline_item is None or self.find_outline_item(outline_item) is not None"
+       }
+      ],
+      "raises": [
+       "NotImplementedError: when fileobj is not a path, reader or seekable and readable stream",
+       "TypeError: when pages is not a list, tuple or PageRange",
+       "IndexError: when a selected page index is out of range",
+       "FileNotFoundError: when a path does not exist",
+       "StopIteration: when outline_item is given but no pages are selected"
+      ],
+      "effects": [
+       "reads files",
+       "changes its object",
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PdfWriter.add_filtered_articles",
+      "purpose": "Copies a source PDF's article threads that touch the given pages and whose title matches a pattern into this writer.",
+      "needs": [
+       {
+        "text": "Each page in pages records the source page it was copied from as original_page.",
+        "condition": "all(hasattr(p, 'original_page') for p in pages.values())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every thread found on the source pages whose title matches the filter has been copied into this writer.",
+        "condition": "all(a.get_object()['/T'].indirect_reference.idnum in self._id_translated[id(reader)] for p in pages.values() for a in p.original_page.get('/B', ()) if not is_null_or_none(a.get_object()) and '/T' in a.get_object() and (re.compile(fltr) if isinstance(fltr, str) else fltr if isinstance(fltr, Pattern) else re.compile('')).search(a.get_object()['/T'].get('/I', {}).get('/Title', '')))"
+       }
+      ],
+      "raises": [
+       "KeyError: when nothing has been cloned from reader yet but a source page has a thread"
+      ],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PdfWriter.close",
+      "purpose": "Does nothing; it exists so a writer can be closed like a reader.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It returns None without releasing or changing anything.",
+        "condition": "result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfWriter.find_outline_item",
+      "purpose": "Locates a bookmark by title or reference and returns its path of positions in the outline tree.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It returns None if nothing matches, otherwise a non-empty list of zero-based sibling indexes, one per outline level down to the match.",
+        "condition": "result is None or (len(result) > 0 and all(isinstance(i, int) and i >= 0 for i in result))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.reset_translation",
+      "purpose": "Forgets which objects were already cloned from a source PDF, so that later cloning makes fresh independent copies.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "With no reader, the whole translation table is empty.",
+        "condition": "reader is not None or self._id_translated == {}"
+       },
+       {
+        "text": "With a reader or a reference into one, only that source's table is removed.",
+        "condition": "reader is None or id(reader if isinstance(reader, PdfReader) else reader.pdf) not in self._id_translated"
+       }
+      ],
+      "raises": [
+       "Exception: when reader is neither None, a PdfReader nor an IndirectObject"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PdfWriter.set_page_label",
+      "purpose": "Sets the displayed page numbering (Roman numerals, letters, decimals, prefix, start value) for a range of pages.",
+      "needs": [
+       {
+        "text": "At least one of style and prefix is given.",
+        "condition": "style is not None or prefix is not None"
+       },
+       {
+        "text": "The zero-based, inclusive page range is ordered and inside the document.",
+        "condition": "0 <= page_index_from <= page_index_to < len(self.pages)"
+       },
+       {
+        "text": "start, if given, is 0 or at least 1.",
+        "condition": "start is None or start == 0 or start >= 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The catalog's page label number tree has an entry beginning at page_index_from.",
+        "condition": "page_index_from in self._root_object['/PageLabels']['/Nums'][::2]"
+       }
+      ],
+      "raises": [
+       "ValueError: when neither style nor prefix is given, the page range is invalid, or start is negative"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 75.8
+}

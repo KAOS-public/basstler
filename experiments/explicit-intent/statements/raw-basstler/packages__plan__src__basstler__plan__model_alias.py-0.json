@@ -1,0 +1,94 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 1946,
+  "duration_api_ms": 1877,
+  "total_cost_usd": 0.0105851,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 1977,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 239,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 1977,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 239,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 1977,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1977
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ModelAlias.label\",\"purpose\":\"Gives the human-readable, capitalized display name of a Claude model alias (Opus, Sonnet or Haiku) as a model picker shows it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The label is the alias value with its first letter upper-cased and the rest lower-cased.\",\"condition\":\"result == self.value.capitalize()\"},{\"text\":\"The label differs from the alias value only in letter case.\",\"condition\":\"result.lower() == self.value and result != self.value\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ModelAlias.label",
+     "purpose": "Gives the human-readable, capitalized display name of a Claude model alias (Opus, Sonnet or Haiku) as a model picker shows it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The label is the alias value with its first letter upper-cased and the rest lower-cased.",
+       "condition": "result == self.value.capitalize()"
+      },
+      {
+       "text": "The label differs from the alias value only in letter case.",
+       "condition": "result.lower() == self.value and result != self.value"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ModelAlias.label",
+      "purpose": "Gives the human-readable, capitalized display name of a Claude model alias (Opus, Sonnet or Haiku) as a model picker shows it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The label is the alias value with its first letter upper-cased and the rest lower-cased.",
+        "condition": "result == self.value.capitalize()"
+       },
+       {
+        "text": "The label differs from the alias value only in letter case.",
+        "condition": "result.lower() == self.value and result != self.value"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 2.6
+}

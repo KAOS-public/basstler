@@ -1,0 +1,132 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 6330,
+  "duration_api_ms": 6161,
+  "total_cost_usd": 0.0169951,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2032,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 858,
+   "output_tokens_details": {
+    "thinking_tokens": 415
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2032,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 858,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2032,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2032
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"BasstlerCommand.group\",\"purpose\":\"Gives the word typed after `basstler` to select the command group that a set of commands belongs to, as defined by each concrete command class.\",\"needs\":[{\"text\":\"It is read on a subclass that defines the group word, because the base declaration is abstract and has no value of its own.\",\"condition\":\"cls is not BasstlerCommand\"}],\"outcomes\":[{\"text\":\"The result is a single non-empty word, without whitespace, that names the command group.\",\"condition\":\"isinstance(result, str) and result.split() == [result]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BasstlerCommand.invocation\",\"purpose\":\"Builds the full command line a user or script would type to run this particular `basstler` command.\",\"needs\":[{\"text\":\"The command's class defines its group word as a string.\",\"condition\":\"isinstance(self.group, str)\"}],\"outcomes\":[{\"text\":\"The command line is the name of the package directory, the command group word and this command's own word, in that order, separated by single spaces.\",\"condition\":\"result == ' '.join((PackageLocation.DIRECTORY.name, self.group, self.value))\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "BasstlerCommand.group",
+     "purpose": "Gives the word typed after `basstler` to select the command group that a set of commands belongs to, as defined by each concrete command class.",
+     "needs": [
+      {
+       "text": "It is read on a subclass that defines the group word, because the base declaration is abstract and has no value of its own.",
+       "condition": "cls is not BasstlerCommand"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a single non-empty word, without whitespace, that names the command group.",
+       "condition": "isinstance(result, str) and result.split() == [result]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BasstlerCommand.invocation",
+     "purpose": "Builds the full command line a user or script would type to run this particular `basstler` command.",
+     "needs": [
+      {
+       "text": "The command's class defines its group word as a string.",
+       "condition": "isinstance(self.group, str)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The command line is the name of the package directory, the command group word and this command's own word, in that order, separated by single spaces.",
+       "condition": "result == ' '.join((PackageLocation.DIRECTORY.name, self.group, self.value))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "BasstlerCommand.group",
+      "purpose": "Gives the word typed after `basstler` to select the command group that a set of commands belongs to, as defined by each concrete command class.",
+      "needs": [
+       {
+        "text": "It is read on a subclass that defines the group word, because the base declaration is abstract and has no value of its own.",
+        "condition": "cls is not BasstlerCommand"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a single non-empty word, without whitespace, that names the command group.",
+        "condition": "isinstance(result, str) and result.split() == [result]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BasstlerCommand.invocation",
+      "purpose": "Builds the full command line a user or script would type to run this particular `basstler` command.",
+      "needs": [
+       {
+        "text": "The command's class defines its group word as a string.",
+        "condition": "isinstance(self.group, str)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The command line is the name of the package directory, the command group word and this command's own word, in that order, separated by single spaces.",
+        "condition": "result == ' '.join((PackageLocation.DIRECTORY.name, self.group, self.value))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.2
+}

@@ -1,0 +1,270 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 17167,
+  "duration_api_ms": 17095,
+  "total_cost_usd": 0.06440509999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 9472,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2623,
+   "output_tokens_details": {
+    "thinking_tokens": 1351
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9472,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2623,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 9472,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9472
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PersonalUpstream.written_over\",\"purpose\":\"Builds the new text of a personal stack.toml that names this repository as the project's upstream, replacing any earlier upstream line and keeping the other settings, without writing any file.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result ends with a line setting the upstream repository to this object's repository full name in double quotes.\",\"condition\":\"result.endswith(f'{StackSetting.UPSTREAM_REPOSITORY} = \\\"{self.repository.full_name}\\\"\\\\n')\"},{\"text\":\"The result begins with the existing text with every earlier upstream line removed, so all other settings are kept in order.\",\"condition\":\"result.startswith(self.setting_line.sub(\\\"\\\", existing))\"},{\"text\":\"The result has exactly one line that names an upstream repository.\",\"condition\":\"len(self.setting_line.findall(result)) == 1\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PersonalUpstream.existing\",\"purpose\":\"Fetches the personal-notes branch and returns the text of the personal stack.toml stored on it, or an empty string if it cannot be had.\",\"needs\":[{\"text\":\"The project root is an existing directory, normally a git clone.\",\"condition\":\"project_root.is_dir()\"}],\"outcomes\":[{\"text\":\"When the fetch and the read both succeed, the result is the content of the personal stack.toml on the fetched personal-notes branch, not of a file in the working tree.\",\"condition\":\"\"},{\"text\":\"The result is empty when the personal-notes branch cannot be fetched or the file cannot be shown from it, with no error raised for either failure.\",\"condition\":\"\"}],\"raises\":[\"FileNotFoundError: when the project root does not exist\"],\"effects\":[\"runs a program\",\"uses the network\",\"reads files\",\"writes files\"]},{\"function\":\"PersonalUpstream.save\",\"purpose\":\"Saves this repository as the project's upstream in the personal stack.toml and pushes that file to the personal-notes branch.\",\"needs\":[{\"text\":\"The project root is an existing directory, a git clone from which the personal-notes branch can be pushed.\",\"condition\":\"project_root.is_dir()\"}],\"outcomes\":[{\"text\":\"The personal stack.toml on the personal-notes branch names this object's repository as the upstream, with the other settings read from that branch kept.\",\"condition\":\"\"}],\"raises\":[\"PersonalNotesWriteRefusedError: when the personal-notes writer script exits with a non-zero status\",\"FileNotFoundError: when the project root does not exist\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"main\",\"purpose\":\"Runs the setup command line: prints the checklist of remaining setup steps for this clone, or names the upstream repository, or installs or updates the upstream-reviews GitHub Action on the fork.\",\"needs\":[],\"outcomes\":[{\"text\":\"The exit status is 0, except that a named command (configure-upstream or install-upstream-reviews-action) may return 1 when it fails; printing the checklist returns 0.\",\"condition\":\"result == 0 or (result == 1 and any(command in (sys.argv[1:] if argv is None else argv) for command in SetupCommand))\"},{\"text\":\"With configure-upstream and a status of 0, the given repository has been saved as the upstream in the personal stack.toml on the personal-notes branch.\",\"condition\":\"\"},{\"text\":\"With install-upstream-reviews-action and a status of 0, the fork's Action branch runs basstler at the given branch or tag.\",\"condition\":\"\"}],\"raises\":[\"SystemExit: when the arguments are invalid or help is requested\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PersonalUpstream.written_over",
+     "purpose": "Builds the new text of a personal stack.toml that names this repository as the project's upstream, replacing any earlier upstream line and keeping the other settings, without writing any file.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result ends with a line setting the upstream repository to this object's repository full name in double quotes.",
+       "condition": "result.endswith(f'{StackSetting.UPSTREAM_REPOSITORY} = \"{self.repository.full_name}\"\\n')"
+      },
+      {
+       "text": "The result begins with the existing text with every earlier upstream line removed, so all other settings are kept in order.",
+       "condition": "result.startswith(self.setting_line.sub(\"\", existing))"
+      },
+      {
+       "text": "The result has exactly one line that names an upstream repository.",
+       "condition": "len(self.setting_line.findall(result)) == 1"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PersonalUpstream.existing",
+     "purpose": "Fetches the personal-notes branch and returns the text of the personal stack.toml stored on it, or an empty string if it cannot be had.",
+     "needs": [
+      {
+       "text": "The project root is an existing directory, normally a git clone.",
+       "condition": "project_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When the fetch and the read both succeed, the result is the content of the personal stack.toml on the fetched personal-notes branch, not of a file in the working tree.",
+       "condition": ""
+      },
+      {
+       "text": "The result is empty when the personal-notes branch cannot be fetched or the file cannot be shown from it, with no error raised for either failure.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the project root does not exist"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "PersonalUpstream.save",
+     "purpose": "Saves this repository as the project's upstream in the personal stack.toml and pushes that file to the personal-notes branch.",
+     "needs": [
+      {
+       "text": "The project root is an existing directory, a git clone from which the personal-notes branch can be pushed.",
+       "condition": "project_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The personal stack.toml on the personal-notes branch names this object's repository as the upstream, with the other settings read from that branch kept.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PersonalNotesWriteRefusedError: when the personal-notes writer script exits with a non-zero status",
+      "FileNotFoundError: when the project root does not exist"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "main",
+     "purpose": "Runs the setup command line: prints the checklist of remaining setup steps for this clone, or names the upstream repository, or installs or updates the upstream-reviews GitHub Action on the fork.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The exit status is 0, except that a named command (configure-upstream or install-upstream-reviews-action) may return 1 when it fails; printing the checklist returns 0.",
+       "condition": "result == 0 or (result == 1 and any(command in (sys.argv[1:] if argv is None else argv) for command in SetupCommand))"
+      },
+      {
+       "text": "With configure-upstream and a status of 0, the given repository has been saved as the upstream in the personal stack.toml on the personal-notes branch.",
+       "condition": ""
+      },
+      {
+       "text": "With install-upstream-reviews-action and a status of 0, the fork's Action branch runs basstler at the given branch or tag.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SystemExit: when the arguments are invalid or help is requested"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PersonalUpstream.written_over",
+      "purpose": "Builds the new text of a personal stack.toml that names this repository as the project's upstream, replacing any earlier upstream line and keeping the other settings, without writing any file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result ends with a line setting the upstream repository to this object's repository full name in double quotes.",
+        "condition": "result.endswith(f'{StackSetting.UPSTREAM_REPOSITORY} = \"{self.repository.full_name}\"\\n')"
+       },
+       {
+        "text": "The result begins with the existing text with every earlier upstream line removed, so all other settings are kept in order.",
+        "condition": "result.startswith(self.setting_line.sub(\"\", existing))"
+       },
+       {
+        "text": "The result has exactly one line that names an upstream repository.",
+        "condition": "len(self.setting_line.findall(result)) == 1"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PersonalUpstream.existing",
+      "purpose": "Fetches the personal-notes branch and returns the text of the personal stack.toml stored on it, or an empty string if it cannot be had.",
+      "needs": [
+       {
+        "text": "The project root is an existing directory, normally a git clone.",
+        "condition": "project_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When the fetch and the read both succeed, the result is the content of the personal stack.toml on the fetched personal-notes branch, not of a file in the working tree.",
+        "condition": ""
+       },
+       {
+        "text": "The result is empty when the personal-notes branch cannot be fetched or the file cannot be shown from it, with no error raised for either failure.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the project root does not exist"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "PersonalUpstream.save",
+      "purpose": "Saves this repository as the project's upstream in the personal stack.toml and pushes that file to the personal-notes branch.",
+      "needs": [
+       {
+        "text": "The project root is an existing directory, a git clone from which the personal-notes branch can be pushed.",
+        "condition": "project_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The personal stack.toml on the personal-notes branch names this object's repository as the upstream, with the other settings read from that branch kept.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PersonalNotesWriteRefusedError: when the personal-notes writer script exits with a non-zero status",
+       "FileNotFoundError: when the project root does not exist"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "main",
+      "purpose": "Runs the setup command line: prints the checklist of remaining setup steps for this clone, or names the upstream repository, or installs or updates the upstream-reviews GitHub Action on the fork.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The exit status is 0, except that a named command (configure-upstream or install-upstream-reviews-action) may return 1 when it fails; printing the checklist returns 0.",
+        "condition": "result == 0 or (result == 1 and any(command in (sys.argv[1:] if argv is None else argv) for command in SetupCommand))"
+       },
+       {
+        "text": "With configure-upstream and a status of 0, the given repository has been saved as the upstream in the personal stack.toml on the personal-notes branch.",
+        "condition": ""
+       },
+       {
+        "text": "With install-upstream-reviews-action and a status of 0, the fork's Action branch runs basstler at the given branch or tag.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SystemExit: when the arguments are invalid or help is requested"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 17.7
+}

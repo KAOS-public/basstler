@@ -1,0 +1,224 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 8151,
+  "duration_api_ms": 8106,
+  "total_cost_usd": 0.0243711,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2591,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "thinking_tokens": 309
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2591,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1372,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2591,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2591
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"NotesBranchMissingError.error_message\",\"purpose\":\"Gives the message saying the personal-notes branch does not exist yet, naming the branch and every remote that was tried.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the missing branch in quotes and says it doesn't exist yet.\",\"condition\":\"result.startswith(\\\"branch '\\\" + self.branch + \\\"' doesn't exist yet\\\")\"},{\"text\":\"The message ends by listing every attempted remote, in order, separated by commas.\",\"condition\":\"result.endswith('(tried: ' + ', '.join(self.attempted_remotes) + ')')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NotesBranchMissingError.suggest_correction\",\"purpose\":\"Tells the user which script to run to create the missing personal-notes branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to run the personal-notes branch creation script, given by its path under the exported root, before anything else.\",\"condition\":\"result == 'run ' + str(PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.path_under_exported_root) + ' first'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NotesPushRejectedError.error_message\",\"purpose\":\"Gives the message saying the remote rejected every push to the personal-notes branch, with the branch name and the number of attempts.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message states how many pushes were made and which branch they went to, and that all were rejected.\",\"condition\":\"result == 'every one of ' + str(self.attempts) + \\\" pushes to '\\\" + self.branch + \\\"' was rejected\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NotesPushRejectedError.suggest_correction\",\"purpose\":\"Tells the user to check that their credential may push to the branch after all pushes were rejected, then retry.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to check the credential's permission to push to the branch and then run the operation again.\",\"condition\":\"'credential may push' in result and 'run it again' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnsafeNotesPathError.error_message\",\"purpose\":\"Gives the message saying a path was refused because writing it would land outside the personal-notes branch's root.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message starts with the refused path and says it would be written outside the branch's root.\",\"condition\":\"result == str(self.path) + \\\" would be written outside the personal-notes branch's root\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnsafeNotesPathError.suggest_correction\",\"purpose\":\"Tells the user how to fix a refused notes path: use one relative to the branch root without '..' components.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice asks for a path relative to the branch's root that has no '..' component.\",\"condition\":\"'relative to the branch' in result and \\\"no '..' component\\\" in result\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "NotesBranchMissingError.error_message",
+     "purpose": "Gives the message saying the personal-notes branch does not exist yet, naming the branch and every remote that was tried.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the missing branch in quotes and says it doesn't exist yet.",
+       "condition": "result.startswith(\"branch '\" + self.branch + \"' doesn't exist yet\")"
+      },
+      {
+       "text": "The message ends by listing every attempted remote, in order, separated by commas.",
+       "condition": "result.endswith('(tried: ' + ', '.join(self.attempted_remotes) + ')')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NotesBranchMissingError.suggest_correction",
+     "purpose": "Tells the user which script to run to create the missing personal-notes branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to run the personal-notes branch creation script, given by its path under the exported root, before anything else.",
+       "condition": "result == 'run ' + str(PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.path_under_exported_root) + ' first'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NotesPushRejectedError.error_message",
+     "purpose": "Gives the message saying the remote rejected every push to the personal-notes branch, with the branch name and the number of attempts.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message states how many pushes were made and which branch they went to, and that all were rejected.",
+       "condition": "result == 'every one of ' + str(self.attempts) + \" pushes to '\" + self.branch + \"' was rejected\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NotesPushRejectedError.suggest_correction",
+     "purpose": "Tells the user to check that their credential may push to the branch after all pushes were rejected, then retry.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to check the credential's permission to push to the branch and then run the operation again.",
+       "condition": "'credential may push' in result and 'run it again' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnsafeNotesPathError.error_message",
+     "purpose": "Gives the message saying a path was refused because writing it would land outside the personal-notes branch's root.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message starts with the refused path and says it would be written outside the branch's root.",
+       "condition": "result == str(self.path) + \" would be written outside the personal-notes branch's root\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnsafeNotesPathError.suggest_correction",
+     "purpose": "Tells the user how to fix a refused notes path: use one relative to the branch root without '..' components.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice asks for a path relative to the branch's root that has no '..' component.",
+       "condition": "'relative to the branch' in result and \"no '..' component\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "NotesBranchMissingError.error_message",
+      "purpose": "Gives the message saying the personal-notes branch does not exist yet, naming the branch and every remote that was tried.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the missing branch in quotes and says it doesn't exist yet.",
+        "condition": "result.startswith(\"branch '\" + self.branch + \"' doesn't exist yet\")"
+       },
+       {
+        "text": "The message ends by listing every attempted remote, in order, separated by commas.",
+        "condition": "result.endswith('(tried: ' + ', '.join(self.attempted_remotes) + ')')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NotesBranchMissingError.suggest_correction",
+      "purpose": "Tells the user which script to run to create the missing personal-notes branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to run the personal-notes branch creation script, given by its path under the exported root, before anything else.",
+        "condition": "result == 'run ' + str(PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.path_under_exported_root) + ' first'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NotesPushRejectedError.error_message",
+      "purpose": "Gives the message saying the remote rejected every push to the personal-notes branch, with the branch name and the number of attempts.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message states how many pushes were made and which branch they went to, and that all were rejected.",
+        "condition": "result == 'every one of ' + str(self.attempts) + \" pushes to '\" + self.branch + \"' was rejected\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NotesPushRejectedError.suggest_correction",
+      "purpose": "Tells the user to check that their credential may push to the branch after all pushes were rejected, then retry.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to check the credential's permission to push to the branch and then run the operation again.",
+        "condition": "'credential may push' in result and 'run it again' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnsafeNotesPathError.error_message",
+      "purpose": "Gives the message saying a path was refused because writing it would land outside the personal-notes branch's root.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message starts with the refused path and says it would be written outside the branch's root.",
+        "condition": "result == str(self.path) + \" would be written outside the personal-notes branch's root\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnsafeNotesPathError.suggest_correction",
+      "purpose": "Tells the user how to fix a refused notes path: use one relative to the branch root without '..' components.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice asks for a path relative to the branch's root that has no '..' component.",
+        "condition": "'relative to the branch' in result and \"no '..' component\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 8.7
+}

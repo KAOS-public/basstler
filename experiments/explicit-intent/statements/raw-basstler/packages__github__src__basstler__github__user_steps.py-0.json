@@ -1,0 +1,466 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 17847,
+  "duration_api_ms": 17804,
+  "total_cost_usd": 0.0443951,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3352,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3070,
+   "output_tokens_details": {
+    "thinking_tokens": 706
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3352,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3070,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3352,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3352
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"UserStep.description\",\"purpose\":\"Gives a short phrase saying what a manual GitHub step, one only the user can take, does; each kind of step supplies its own.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a phrase naming what this particular step does; this abstract declaration computes nothing itself.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UserStep.browser_steps\",\"purpose\":\"Gives the ordered instructions for doing a manual step by hand on github.com; each kind of step supplies its own.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result lists the clicks or entries on github.com, one per item and in the order to do them; this abstract declaration computes nothing itself.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UserStep.command\",\"purpose\":\"Gives the command line that performs a manual step, or nothing when GitHub offers no command; this is the default for steps without one.\",\"needs\":[],\"outcomes\":[{\"text\":\"The default result is None, meaning there is no command for the step.\",\"condition\":\"result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UserStep.text\",\"purpose\":\"Gives the full contents of a file that a manual step writes, or nothing when it writes none; this is the default for steps that write no file.\",\"needs\":[],\"outcomes\":[{\"text\":\"The default result is None, meaning the step writes no file.\",\"condition\":\"result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"AllowActions.description\",\"purpose\":\"Gives a phrase asking the user to allow GitHub Actions on a repository, or only to check that they are allowed when their state is unknown.\",\"needs\":[],\"outcomes\":[{\"text\":\"When Actions are known to be off, the phrase says to allow Actions on the repository; otherwise it says to check that the repository allows Actions.\",\"condition\":\"result == (f\\\"allow Actions on {self.repository.full_name}\\\" if self.known_off else f\\\"check that {self.repository.full_name} allows Actions\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"AllowActions.browser_steps\",\"purpose\":\"Gives the github.com instructions for turning on GitHub Actions in a repository's settings.\",\"needs\":[],\"outcomes\":[{\"text\":\"There are two instructions, the first being to open the repository's Actions settings page.\",\"condition\":\"len(result) == 2 and result[0] == f\\\"Open {self.repository.actions_settings_url}.\\\"\"},{\"text\":\"The second says to choose allowing all actions and reusable workflows and save, made conditional on Actions being disabled when that is not known.\",\"condition\":\"result[1] == (\\\"Choose \\\" if self.known_off else \\\"If Actions are disabled there: choose \\\") + \\\"Allow all actions and reusable workflows, then click Save.\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EnableWorkflow.description\",\"purpose\":\"Gives a phrase asking the user to re-enable one disabled GitHub Actions workflow, named by its file name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The phrase says to enable the workflow, naming it by the file name of its path.\",\"condition\":\"result == f\\\"enable the {self.workflow_path.name} workflow\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EnableWorkflow.browser_steps\",\"purpose\":\"Gives the github.com instructions for enabling a disabled workflow of a repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The instructions are to open the workflow's page in the repository, then click Enable workflow.\",\"condition\":\"result == (f\\\"Open {self.repository.workflow_page_url(self.workflow_path)}.\\\", \\\"Click Enable workflow.\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MergePullRequest.description\",\"purpose\":\"Gives a phrase asking the user to merge an open pull request, saying what that pull request does.\",\"needs\":[],\"outcomes\":[{\"text\":\"The phrase is 'merge the pull request' followed by the description of the change.\",\"condition\":\"result == f\\\"merge the pull request {self.change}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MergePullRequest.browser_steps\",\"purpose\":\"Gives the github.com instructions for reviewing and merging an open pull request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The instructions are to open the pull request's page, then review and merge it.\",\"condition\":\"result == (f\\\"Open {self.page_url}.\\\", \\\"Review it, then merge it.\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OpenPullRequestFromForm.description\",\"purpose\":\"Gives a phrase asking the user to open a not yet created pull request and then merge it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The phrase is 'open and merge the pull request' followed by the description of the change.\",\"condition\":\"result == f\\\"open and merge the pull request {self.change}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OpenPullRequestFromForm.browser_steps\",\"purpose\":\"Gives the github.com instructions for creating a pull request from its pre-filled form, then reviewing and merging it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The first instruction opens the form's page and notes that the title and description are already filled in.\",\"condition\":\"result[0] == f\\\"Open {self.page_url} - its title and description are filled in.\\\"\"},{\"text\":\"The second and last instruction is to click Create pull request, review it and merge it.\",\"condition\":\"result[1:] == (\\\"Click Create pull request, review it, then merge it.\\\",)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SyncFork.description\",\"purpose\":\"Gives a phrase asking the user to bring a fork's default branch up to date with the parent (upstream) repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The phrase says to sync the named fork's default branch with its parent's.\",\"condition\":\"result == f\\\"sync {self.fork.full_name}'s default branch with its parent's\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SyncFork.browser_steps\",\"purpose\":\"Gives the github.com instructions for updating a fork from its parent (upstream) repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The instructions are to open the fork's page, then click Sync fork and Update branch.\",\"condition\":\"result == (f\\\"Open {self.fork.url}.\\\", \\\"Click Sync fork, then Update branch.\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SyncFork.command\",\"purpose\":\"Gives the GitHub CLI command that syncs a fork with its parent (upstream) repository, without running it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is 'gh repo sync' followed by the fork's full name.\",\"condition\":\"result == f\\\"gh repo sync {self.fork.full_name}\\\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "UserStep.description",
+     "purpose": "Gives a short phrase saying what a manual GitHub step, one only the user can take, does; each kind of step supplies its own.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a phrase naming what this particular step does; this abstract declaration computes nothing itself.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UserStep.browser_steps",
+     "purpose": "Gives the ordered instructions for doing a manual step by hand on github.com; each kind of step supplies its own.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result lists the clicks or entries on github.com, one per item and in the order to do them; this abstract declaration computes nothing itself.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UserStep.command",
+     "purpose": "Gives the command line that performs a manual step, or nothing when GitHub offers no command; this is the default for steps without one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The default result is None, meaning there is no command for the step.",
+       "condition": "result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UserStep.text",
+     "purpose": "Gives the full contents of a file that a manual step writes, or nothing when it writes none; this is the default for steps that write no file.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The default result is None, meaning the step writes no file.",
+       "condition": "result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "AllowActions.description",
+     "purpose": "Gives a phrase asking the user to allow GitHub Actions on a repository, or only to check that they are allowed when their state is unknown.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When Actions are known to be off, the phrase says to allow Actions on the repository; otherwise it says to check that the repository allows Actions.",
+       "condition": "result == (f\"allow Actions on {self.repository.full_name}\" if self.known_off else f\"check that {self.repository.full_name} allows Actions\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "AllowActions.browser_steps",
+     "purpose": "Gives the github.com instructions for turning on GitHub Actions in a repository's settings.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There are two instructions, the first being to open the repository's Actions settings page.",
+       "condition": "len(result) == 2 and result[0] == f\"Open {self.repository.actions_settings_url}.\""
+      },
+      {
+       "text": "The second says to choose allowing all actions and reusable workflows and save, made conditional on Actions being disabled when that is not known.",
+       "condition": "result[1] == (\"Choose \" if self.known_off else \"If Actions are disabled there: choose \") + \"Allow all actions and reusable workflows, then click Save.\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EnableWorkflow.description",
+     "purpose": "Gives a phrase asking the user to re-enable one disabled GitHub Actions workflow, named by its file name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The phrase says to enable the workflow, naming it by the file name of its path.",
+       "condition": "result == f\"enable the {self.workflow_path.name} workflow\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EnableWorkflow.browser_steps",
+     "purpose": "Gives the github.com instructions for enabling a disabled workflow of a repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The instructions are to open the workflow's page in the repository, then click Enable workflow.",
+       "condition": "result == (f\"Open {self.repository.workflow_page_url(self.workflow_path)}.\", \"Click Enable workflow.\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MergePullRequest.description",
+     "purpose": "Gives a phrase asking the user to merge an open pull request, saying what that pull request does.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The phrase is 'merge the pull request' followed by the description of the change.",
+       "condition": "result == f\"merge the pull request {self.change}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MergePullRequest.browser_steps",
+     "purpose": "Gives the github.com instructions for reviewing and merging an open pull request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The instructions are to open the pull request's page, then review and merge it.",
+       "condition": "result == (f\"Open {self.page_url}.\", \"Review it, then merge it.\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OpenPullRequestFromForm.description",
+     "purpose": "Gives a phrase asking the user to open a not yet created pull request and then merge it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The phrase is 'open and merge the pull request' followed by the description of the change.",
+       "condition": "result == f\"open and merge the pull request {self.change}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OpenPullRequestFromForm.browser_steps",
+     "purpose": "Gives the github.com instructions for creating a pull request from its pre-filled form, then reviewing and merging it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The first instruction opens the form's page and notes that the title and description are already filled in.",
+       "condition": "result[0] == f\"Open {self.page_url} - its title and description are filled in.\""
+      },
+      {
+       "text": "The second and last instruction is to click Create pull request, review it and merge it.",
+       "condition": "result[1:] == (\"Click Create pull request, review it, then merge it.\",)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SyncFork.description",
+     "purpose": "Gives a phrase asking the user to bring a fork's default branch up to date with the parent (upstream) repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The phrase says to sync the named fork's default branch with its parent's.",
+       "condition": "result == f\"sync {self.fork.full_name}'s default branch with its parent's\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SyncFork.browser_steps",
+     "purpose": "Gives the github.com instructions for updating a fork from its parent (upstream) repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The instructions are to open the fork's page, then click Sync fork and Update branch.",
+       "condition": "result == (f\"Open {self.fork.url}.\", \"Click Sync fork, then Update branch.\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SyncFork.command",
+     "purpose": "Gives the GitHub CLI command that syncs a fork with its parent (upstream) repository, without running it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is 'gh repo sync' followed by the fork's full name.",
+       "condition": "result == f\"gh repo sync {self.fork.full_name}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "UserStep.description",
+      "purpose": "Gives a short phrase saying what a manual GitHub step, one only the user can take, does; each kind of step supplies its own.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a phrase naming what this particular step does; this abstract declaration computes nothing itself.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UserStep.browser_steps",
+      "purpose": "Gives the ordered instructions for doing a manual step by hand on github.com; each kind of step supplies its own.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result lists the clicks or entries on github.com, one per item and in the order to do them; this abstract declaration computes nothing itself.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UserStep.command",
+      "purpose": "Gives the command line that performs a manual step, or nothing when GitHub offers no command; this is the default for steps without one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The default result is None, meaning there is no command for the step.",
+        "condition": "result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UserStep.text",
+      "purpose": "Gives the full contents of a file that a manual step writes, or nothing when it writes none; this is the default for steps that write no file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The default result is None, meaning the step writes no file.",
+        "condition": "result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "AllowActions.description",
+      "purpose": "Gives a phrase asking the user to allow GitHub Actions on a repository, or only to check that they are allowed when their state is unknown.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When Actions are known to be off, the phrase says to allow Actions on the repository; otherwise it says to check that the repository allows Actions.",
+        "condition": "result == (f\"allow Actions on {self.repository.full_name}\" if self.known_off else f\"check that {self.repository.full_name} allows Actions\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "AllowActions.browser_steps",
+      "purpose": "Gives the github.com instructions for turning on GitHub Actions in a repository's settings.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There are two instructions, the first being to open the repository's Actions settings page.",
+        "condition": "len(result) == 2 and result[0] == f\"Open {self.repository.actions_settings_url}.\""
+       },
+       {
+        "text": "The second says to choose allowing all actions and reusable workflows and save, made conditional on Actions being disabled when that is not known.",
+        "condition": "result[1] == (\"Choose \" if self.known_off else \"If Actions are disabled there: choose \") + \"Allow all actions and reusable workflows, then click Save.\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EnableWorkflow.description",
+      "purpose": "Gives a phrase asking the user to re-enable one disabled GitHub Actions workflow, named by its file name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The phrase says to enable the workflow, naming it by the file name of its path.",
+        "condition": "result == f\"enable the {self.workflow_path.name} workflow\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EnableWorkflow.browser_steps",
+      "purpose": "Gives the github.com instructions for enabling a disabled workflow of a repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The instructions are to open the workflow's page in the repository, then click Enable workflow.",
+        "condition": "result == (f\"Open {self.repository.workflow_page_url(self.workflow_path)}.\", \"Click Enable workflow.\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MergePullRequest.description",
+      "purpose": "Gives a phrase asking the user to merge an open pull request, saying what that pull request does.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The phrase is 'merge the pull request' followed by the description of the change.",
+        "condition": "result == f\"merge the pull request {self.change}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MergePullRequest.browser_steps",
+      "purpose": "Gives the github.com instructions for reviewing and merging an open pull request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The instructions are to open the pull request's page, then review and merge it.",
+        "condition": "result == (f\"Open {self.page_url}.\", \"Review it, then merge it.\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OpenPullRequestFromForm.description",
+      "purpose": "Gives a phrase asking the user to open a not yet created pull request and then merge it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The phrase is 'open and merge the pull request' followed by the description of the change.",
+        "condition": "result == f\"open and merge the pull request {self.change}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OpenPullRequestFromForm.browser_steps",
+      "purpose": "Gives the github.com instructions for creating a pull request from its pre-filled form, then reviewing and merging it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The first instruction opens the form's page and notes that the title and description are already filled in.",
+        "condition": "result[0] == f\"Open {self.page_url} - its title and description are filled in.\""
+       },
+       {
+        "text": "The second and last instruction is to click Create pull request, review it and merge it.",
+        "condition": "result[1:] == (\"Click Create pull request, review it, then merge it.\",)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SyncFork.description",
+      "purpose": "Gives a phrase asking the user to bring a fork's default branch up to date with the parent (upstream) repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The phrase says to sync the named fork's default branch with its parent's.",
+        "condition": "result == f\"sync {self.fork.full_name}'s default branch with its parent's\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SyncFork.browser_steps",
+      "purpose": "Gives the github.com instructions for updating a fork from its parent (upstream) repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The instructions are to open the fork's page, then click Sync fork and Update branch.",
+        "condition": "result == (f\"Open {self.fork.url}.\", \"Click Sync fork, then Update branch.\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SyncFork.command",
+      "purpose": "Gives the GitHub CLI command that syncs a fork with its parent (upstream) repository, without running it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is 'gh repo sync' followed by the fork's full name.",
+        "condition": "result == f\"gh repo sync {self.fork.full_name}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 18.4
+}

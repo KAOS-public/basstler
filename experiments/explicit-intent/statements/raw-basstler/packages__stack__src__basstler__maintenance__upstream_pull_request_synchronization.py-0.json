@@ -1,0 +1,336 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 22156,
+  "duration_api_ms": 22119,
+  "total_cost_usd": 0.0552971,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4200,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3821,
+   "output_tokens_details": {
+    "thinking_tokens": 1535
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4200,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3821,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4200,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4200
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"UpstreamPullRequestSynchronization.apply\",\"purpose\":\"Updates every maintained, unmerged branch's fork pull request so its in-review label and upstream pull request link match whether an upstream pull request is open, and returns the writes made.\",\"needs\":[],\"outcomes\":[{\"text\":\"Nothing is written unless some unmerged maintained branch has a recorded label or link that disagrees with its open upstream pull request.\",\"condition\":\"result == [] or any(b.status is not BranchStatus.MERGED and not (self.label_in_step(b.labels, self.upstream_link_of(b)) and self.link_in_step(b.upstream_link, self.upstream_link_of(b))) for b in self.stack.maintained_branches())\"},{\"text\":\"A label is added or a link written only if some unmerged maintained branch has an open upstream pull request.\",\"condition\":\"all(c.action not in (UpstreamPullRequestSynchronizationAction.LABEL_ADDED, UpstreamPullRequestSynchronizationAction.LINK_WRITTEN) for c in result) or any(b.status is not BranchStatus.MERGED and b.upstream_pull_request is not None for b in self.stack.maintained_branches())\"},{\"text\":\"A label or link is removed only if some unmerged maintained branch has no open upstream pull request.\",\"condition\":\"all(c.action not in (UpstreamPullRequestSynchronizationAction.LABEL_REMOVED, UpstreamPullRequestSynchronizationAction.LINK_REMOVED) for c in result) or any(b.status is not BranchStatus.MERGED and b.upstream_pull_request is None for b in self.stack.maintained_branches())\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"UpstreamPullRequestSynchronization.upstream_link_of\",\"purpose\":\"Gives the link to the open upstream pull request that was opened from a branch, or nothing when there is none.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is no link exactly when the branch has no open upstream pull request.\",\"condition\":\"(result is None) == (branch.upstream_pull_request is None)\"},{\"text\":\"A link points at the branch's upstream pull request number in the configured upstream repository.\",\"condition\":\"result is None or result == UpstreamPullRequestLink(self.stack.configuration.upstream_repository, branch.upstream_pull_request)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamPullRequestSynchronization.label_in_step\",\"purpose\":\"Checks whether a pull request's labels correctly show whether it is in upstream review.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is true exactly when the configured in-review label is present and there is an upstream link, or both are absent.\",\"condition\":\"result == ((self.stack.configuration.in_review_label in labels) == (link is not None))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamPullRequestSynchronization.link_in_step\",\"purpose\":\"Checks whether the upstream pull request URL in a description is the one it should have, including having none when there should be none.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is true exactly when the linked URL equals the expected link's URL, or both are absent.\",\"condition\":\"result == ((linked_url is None) if link is None else (linked_url == link.url))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamPullRequestSynchronization.write\",\"purpose\":\"Reads one branch's fork pull request as it is now and fixes whichever of its in-review label and upstream link are wrong, returning the writes made.\",\"needs\":[{\"text\":\"The branch has a pull request on the fork.\",\"condition\":\"branch.pull_request_number is not None\"}],\"outcomes\":[{\"text\":\"Every write adds or sets when an upstream link is given, and removes when none is given.\",\"condition\":\"all(c.action in ((UpstreamPullRequestSynchronizationAction.LABEL_REMOVED, UpstreamPullRequestSynchronizationAction.LINK_REMOVED) if link is None else (UpstreamPullRequestSynchronizationAction.LABEL_ADDED, UpstreamPullRequestSynchronizationAction.LINK_WRITTEN)) for c in result)\"},{\"text\":\"At most one label write and at most one link write are reported.\",\"condition\":\"sum(c.action in (UpstreamPullRequestSynchronizationAction.LABEL_ADDED, UpstreamPullRequestSynchronizationAction.LABEL_REMOVED) for c in result) <= 1 and sum(c.action in (UpstreamPullRequestSynchronizationAction.LINK_WRITTEN, UpstreamPullRequestSynchronizationAction.LINK_REMOVED) for c in result) <= 1\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"UpstreamPullRequestSynchronization.write_label\",\"purpose\":\"Adds or removes the in-review label on a fork pull request according to whether it has an upstream pull request to link.\",\"needs\":[{\"text\":\"The given labels are the ones the pull request carries now, because the replacement label set is built from them.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Nothing is written exactly when the labels already agree with the presence of the upstream link.\",\"condition\":\"(result is None) == self.label_in_step(labels, link)\"},{\"text\":\"A write removes the in-review label when there is no upstream link and adds it when there is one.\",\"condition\":\"result is None or result is (UpstreamPullRequestSynchronizationAction.LABEL_REMOVED if link is None else UpstreamPullRequestSynchronizationAction.LABEL_ADDED)\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"UpstreamPullRequestSynchronization.write_link\",\"purpose\":\"Sets, replaces or removes the upstream pull request link in a fork pull request's description.\",\"needs\":[{\"text\":\"The given description is the one the pull request carries now, because the new description is built from it.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Nothing is written exactly when the description already links the expected upstream pull request, or links none when none is expected.\",\"condition\":\"(result is None) == self.link_in_step(description.upstream_link, link)\"},{\"text\":\"A write removes the link when none is given and writes it when one is given.\",\"condition\":\"result is None or result is (UpstreamPullRequestSynchronizationAction.LINK_REMOVED if link is None else UpstreamPullRequestSynchronizationAction.LINK_WRITTEN)\"}],\"raises\":[],\"effects\":[\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "UpstreamPullRequestSynchronization.apply",
+     "purpose": "Updates every maintained, unmerged branch's fork pull request so its in-review label and upstream pull request link match whether an upstream pull request is open, and returns the writes made.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Nothing is written unless some unmerged maintained branch has a recorded label or link that disagrees with its open upstream pull request.",
+       "condition": "result == [] or any(b.status is not BranchStatus.MERGED and not (self.label_in_step(b.labels, self.upstream_link_of(b)) and self.link_in_step(b.upstream_link, self.upstream_link_of(b))) for b in self.stack.maintained_branches())"
+      },
+      {
+       "text": "A label is added or a link written only if some unmerged maintained branch has an open upstream pull request.",
+       "condition": "all(c.action not in (UpstreamPullRequestSynchronizationAction.LABEL_ADDED, UpstreamPullRequestSynchronizationAction.LINK_WRITTEN) for c in result) or any(b.status is not BranchStatus.MERGED and b.upstream_pull_request is not None for b in self.stack.maintained_branches())"
+      },
+      {
+       "text": "A label or link is removed only if some unmerged maintained branch has no open upstream pull request.",
+       "condition": "all(c.action not in (UpstreamPullRequestSynchronizationAction.LABEL_REMOVED, UpstreamPullRequestSynchronizationAction.LINK_REMOVED) for c in result) or any(b.status is not BranchStatus.MERGED and b.upstream_pull_request is None for b in self.stack.maintained_branches())"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "UpstreamPullRequestSynchronization.upstream_link_of",
+     "purpose": "Gives the link to the open upstream pull request that was opened from a branch, or nothing when there is none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is no link exactly when the branch has no open upstream pull request.",
+       "condition": "(result is None) == (branch.upstream_pull_request is None)"
+      },
+      {
+       "text": "A link points at the branch's upstream pull request number in the configured upstream repository.",
+       "condition": "result is None or result == UpstreamPullRequestLink(self.stack.configuration.upstream_repository, branch.upstream_pull_request)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamPullRequestSynchronization.label_in_step",
+     "purpose": "Checks whether a pull request's labels correctly show whether it is in upstream review.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is true exactly when the configured in-review label is present and there is an upstream link, or both are absent.",
+       "condition": "result == ((self.stack.configuration.in_review_label in labels) == (link is not None))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamPullRequestSynchronization.link_in_step",
+     "purpose": "Checks whether the upstream pull request URL in a description is the one it should have, including having none when there should be none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is true exactly when the linked URL equals the expected link's URL, or both are absent.",
+       "condition": "result == ((linked_url is None) if link is None else (linked_url == link.url))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamPullRequestSynchronization.write",
+     "purpose": "Reads one branch's fork pull request as it is now and fixes whichever of its in-review label and upstream link are wrong, returning the writes made.",
+     "needs": [
+      {
+       "text": "The branch has a pull request on the fork.",
+       "condition": "branch.pull_request_number is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every write adds or sets when an upstream link is given, and removes when none is given.",
+       "condition": "all(c.action in ((UpstreamPullRequestSynchronizationAction.LABEL_REMOVED, UpstreamPullRequestSynchronizationAction.LINK_REMOVED) if link is None else (UpstreamPullRequestSynchronizationAction.LABEL_ADDED, UpstreamPullRequestSynchronizationAction.LINK_WRITTEN)) for c in result)"
+      },
+      {
+       "text": "At most one label write and at most one link write are reported.",
+       "condition": "sum(c.action in (UpstreamPullRequestSynchronizationAction.LABEL_ADDED, UpstreamPullRequestSynchronizationAction.LABEL_REMOVED) for c in result) <= 1 and sum(c.action in (UpstreamPullRequestSynchronizationAction.LINK_WRITTEN, UpstreamPullRequestSynchronizationAction.LINK_REMOVED) for c in result) <= 1"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "UpstreamPullRequestSynchronization.write_label",
+     "purpose": "Adds or removes the in-review label on a fork pull request according to whether it has an upstream pull request to link.",
+     "needs": [
+      {
+       "text": "The given labels are the ones the pull request carries now, because the replacement label set is built from them.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Nothing is written exactly when the labels already agree with the presence of the upstream link.",
+       "condition": "(result is None) == self.label_in_step(labels, link)"
+      },
+      {
+       "text": "A write removes the in-review label when there is no upstream link and adds it when there is one.",
+       "condition": "result is None or result is (UpstreamPullRequestSynchronizationAction.LABEL_REMOVED if link is None else UpstreamPullRequestSynchronizationAction.LABEL_ADDED)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "UpstreamPullRequestSynchronization.write_link",
+     "purpose": "Sets, replaces or removes the upstream pull request link in a fork pull request's description.",
+     "needs": [
+      {
+       "text": "The given description is the one the pull request carries now, because the new description is built from it.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Nothing is written exactly when the description already links the expected upstream pull request, or links none when none is expected.",
+       "condition": "(result is None) == self.link_in_step(description.upstream_link, link)"
+      },
+      {
+       "text": "A write removes the link when none is given and writes it when one is given.",
+       "condition": "result is None or result is (UpstreamPullRequestSynchronizationAction.LINK_REMOVED if link is None else UpstreamPullRequestSynchronizationAction.LINK_WRITTEN)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "UpstreamPullRequestSynchronization.apply",
+      "purpose": "Updates every maintained, unmerged branch's fork pull request so its in-review label and upstream pull request link match whether an upstream pull request is open, and returns the writes made.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Nothing is written unless some unmerged maintained branch has a recorded label or link that disagrees with its open upstream pull request.",
+        "condition": "result == [] or any(b.status is not BranchStatus.MERGED and not (self.label_in_step(b.labels, self.upstream_link_of(b)) and self.link_in_step(b.upstream_link, self.upstream_link_of(b))) for b in self.stack.maintained_branches())"
+       },
+       {
+        "text": "A label is added or a link written only if some unmerged maintained branch has an open upstream pull request.",
+        "condition": "all(c.action not in (UpstreamPullRequestSynchronizationAction.LABEL_ADDED, UpstreamPullRequestSynchronizationAction.LINK_WRITTEN) for c in result) or any(b.status is not BranchStatus.MERGED and b.upstream_pull_request is not None for b in self.stack.maintained_branches())"
+       },
+       {
+        "text": "A label or link is removed only if some unmerged maintained branch has no open upstream pull request.",
+        "condition": "all(c.action not in (UpstreamPullRequestSynchronizationAction.LABEL_REMOVED, UpstreamPullRequestSynchronizationAction.LINK_REMOVED) for c in result) or any(b.status is not BranchStatus.MERGED and b.upstream_pull_request is None for b in self.stack.maintained_branches())"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "UpstreamPullRequestSynchronization.upstream_link_of",
+      "purpose": "Gives the link to the open upstream pull request that was opened from a branch, or nothing when there is none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is no link exactly when the branch has no open upstream pull request.",
+        "condition": "(result is None) == (branch.upstream_pull_request is None)"
+       },
+       {
+        "text": "A link points at the branch's upstream pull request number in the configured upstream repository.",
+        "condition": "result is None or result == UpstreamPullRequestLink(self.stack.configuration.upstream_repository, branch.upstream_pull_request)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamPullRequestSynchronization.label_in_step",
+      "purpose": "Checks whether a pull request's labels correctly show whether it is in upstream review.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is true exactly when the configured in-review label is present and there is an upstream link, or both are absent.",
+        "condition": "result == ((self.stack.configuration.in_review_label in labels) == (link is not None))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamPullRequestSynchronization.link_in_step",
+      "purpose": "Checks whether the upstream pull request URL in a description is the one it should have, including having none when there should be none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is true exactly when the linked URL equals the expected link's URL, or both are absent.",
+        "condition": "result == ((linked_url is None) if link is None else (linked_url == link.url))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamPullRequestSynchronization.write",
+      "purpose": "Reads one branch's fork pull request as it is now and fixes whichever of its in-review label and upstream link are wrong, returning the writes made.",
+      "needs": [
+       {
+        "text": "The branch has a pull request on the fork.",
+        "condition": "branch.pull_request_number is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every write adds or sets when an upstream link is given, and removes when none is given.",
+        "condition": "all(c.action in ((UpstreamPullRequestSynchronizationAction.LABEL_REMOVED, UpstreamPullRequestSynchronizationAction.LINK_REMOVED) if link is None else (UpstreamPullRequestSynchronizationAction.LABEL_ADDED, UpstreamPullRequestSynchronizationAction.LINK_WRITTEN)) for c in result)"
+       },
+       {
+        "text": "At most one label write and at most one link write are reported.",
+        "condition": "sum(c.action in (UpstreamPullRequestSynchronizationAction.LABEL_ADDED, UpstreamPullRequestSynchronizationAction.LABEL_REMOVED) for c in result) <= 1 and sum(c.action in (UpstreamPullRequestSynchronizationAction.LINK_WRITTEN, UpstreamPullRequestSynchronizationAction.LINK_REMOVED) for c in result) <= 1"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "UpstreamPullRequestSynchronization.write_label",
+      "purpose": "Adds or removes the in-review label on a fork pull request according to whether it has an upstream pull request to link.",
+      "needs": [
+       {
+        "text": "The given labels are the ones the pull request carries now, because the replacement label set is built from them.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Nothing is written exactly when the labels already agree with the presence of the upstream link.",
+        "condition": "(result is None) == self.label_in_step(labels, link)"
+       },
+       {
+        "text": "A write removes the in-review label when there is no upstream link and adds it when there is one.",
+        "condition": "result is None or result is (UpstreamPullRequestSynchronizationAction.LABEL_REMOVED if link is None else UpstreamPullRequestSynchronizationAction.LABEL_ADDED)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "UpstreamPullRequestSynchronization.write_link",
+      "purpose": "Sets, replaces or removes the upstream pull request link in a fork pull request's description.",
+      "needs": [
+       {
+        "text": "The given description is the one the pull request carries now, because the new description is built from it.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Nothing is written exactly when the description already links the expected upstream pull request, or links none when none is expected.",
+        "condition": "(result is None) == self.link_in_step(description.upstream_link, link)"
+       },
+       {
+        "text": "A write removes the link when none is given and writes it when one is given.",
+        "condition": "result is None or result is (UpstreamPullRequestSynchronizationAction.LINK_REMOVED if link is None else UpstreamPullRequestSynchronizationAction.LINK_WRITTEN)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 22.6
+}

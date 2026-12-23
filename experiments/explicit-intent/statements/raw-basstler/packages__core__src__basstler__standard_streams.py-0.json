@@ -1,0 +1,242 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 17203,
+  "duration_api_ms": 17160,
+  "total_cost_usd": 0.0382571,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2790,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2681,
+   "output_tokens_details": {
+    "thinking_tokens": 1423
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2790,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2681,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2790,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2790
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"StandardStreamHandler.stream_for\",\"purpose\":\"Picks whether a log record should be printed to standard error (warnings and worse) or to standard output (everything below a warning), based on its level.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the current sys.stderr if the record's level is WARNING or higher, and otherwise the current sys.stdout.\",\"condition\":\"result is (sys.stderr if record.levelno >= logging.WARNING else sys.stdout)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StandardStreamHandler.emit\",\"purpose\":\"Prints a log record's message, without level or logger name under the default format, as one line to standard output, or to standard error for warnings and errors, and flushes it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The record, formatted with the handler's formatter and followed by a line break, has been written to the current sys.stderr for level WARNING or higher and otherwise to the current sys.stdout, and that stream has been flushed. With the default format this is the bare message, followed by any traceback or stack information the record carries.\",\"condition\":\"\"}],\"raises\":[\"TypeError: when the record's message arguments do not fit its format string\",\"ValueError: when the target stream is closed, or the record's message format string is malformed\",\"OSError: when writing to or flushing the stream fails\",\"UnicodeEncodeError: when the stream's encoding cannot represent the text\"],\"effects\":[\"writes output\"]},{\"function\":\"StandardStreamHandler.import_name\",\"purpose\":\"Finds the dotted name a loaded module is imported by, even when it was run with python -m and calls itself __main__.\",\"needs\":[{\"text\":\"The named module is already loaded.\",\"condition\":\"module_name in sys.modules\"},{\"text\":\"The loaded module has a module spec, which a script run by file path or an interactive session's __main__ does not.\",\"condition\":\"getattr(sys.modules.get(module_name), '__spec__', None) is not None\"}],\"outcomes\":[{\"text\":\"The result is the name held by the loaded module's spec, not necessarily the module_name passed in.\",\"condition\":\"result == sys.modules[module_name].__spec__.name\"}],\"raises\":[\"KeyError: when no module of that name is loaded\",\"AttributeError: when the module's __spec__ is None or missing\"],\"effects\":[]},{\"function\":\"StandardStreamHandler.logger_for\",\"purpose\":\"Gets a module's logger, set up so that information messages print as bare command output on standard output and warnings and errors go to standard error.\",\"needs\":[{\"text\":\"The named module is already loaded and has a module spec.\",\"condition\":\"getattr(sys.modules.get(module_name), '__spec__', None) is not None\"},{\"text\":\"The module belongs to this package, so that its records reach the package logger's handler.\",\"condition\":\"(sys.modules[module_name].__spec__.name + '.').startswith(__package__ + '.')\"}],\"outcomes\":[{\"text\":\"The result is the logger named by the module's import name, so a module run as __main__ still gets its logger under the package.\",\"condition\":\"result is logging.getLogger(sys.modules[module_name].__spec__.name)\"},{\"text\":\"The package logger has a handler of this class attached.\",\"condition\":\"any(isinstance(handler, cls) for handler in logging.getLogger(__package__).handlers)\"},{\"text\":\"If the package logger had no handler of this class, one is added, its level is set to INFO and it stops propagating to the root logger; otherwise its configuration is left as it was.\",\"condition\":\"\"}],\"raises\":[\"KeyError: when no module of that name is loaded\",\"AttributeError: when the module's __spec__ is None or missing\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "StandardStreamHandler.stream_for",
+     "purpose": "Picks whether a log record should be printed to standard error (warnings and worse) or to standard output (everything below a warning), based on its level.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the current sys.stderr if the record's level is WARNING or higher, and otherwise the current sys.stdout.",
+       "condition": "result is (sys.stderr if record.levelno >= logging.WARNING else sys.stdout)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StandardStreamHandler.emit",
+     "purpose": "Prints a log record's message, without level or logger name under the default format, as one line to standard output, or to standard error for warnings and errors, and flushes it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The record, formatted with the handler's formatter and followed by a line break, has been written to the current sys.stderr for level WARNING or higher and otherwise to the current sys.stdout, and that stream has been flushed. With the default format this is the bare message, followed by any traceback or stack information the record carries.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "TypeError: when the record's message arguments do not fit its format string",
+      "ValueError: when the target stream is closed, or the record's message format string is malformed",
+      "OSError: when writing to or flushing the stream fails",
+      "UnicodeEncodeError: when the stream's encoding cannot represent the text"
+     ],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "StandardStreamHandler.import_name",
+     "purpose": "Finds the dotted name a loaded module is imported by, even when it was run with python -m and calls itself __main__.",
+     "needs": [
+      {
+       "text": "The named module is already loaded.",
+       "condition": "module_name in sys.modules"
+      },
+      {
+       "text": "The loaded module has a module spec, which a script run by file path or an interactive session's __main__ does not.",
+       "condition": "getattr(sys.modules.get(module_name), '__spec__', None) is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the name held by the loaded module's spec, not necessarily the module_name passed in.",
+       "condition": "result == sys.modules[module_name].__spec__.name"
+      }
+     ],
+     "raises": [
+      "KeyError: when no module of that name is loaded",
+      "AttributeError: when the module's __spec__ is None or missing"
+     ],
+     "effects": []
+    },
+    {
+     "function": "StandardStreamHandler.logger_for",
+     "purpose": "Gets a module's logger, set up so that information messages print as bare command output on standard output and warnings and errors go to standard error.",
+     "needs": [
+      {
+       "text": "The named module is already loaded and has a module spec.",
+       "condition": "getattr(sys.modules.get(module_name), '__spec__', None) is not None"
+      },
+      {
+       "text": "The module belongs to this package, so that its records reach the package logger's handler.",
+       "condition": "(sys.modules[module_name].__spec__.name + '.').startswith(__package__ + '.')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the logger named by the module's import name, so a module run as __main__ still gets its logger under the package.",
+       "condition": "result is logging.getLogger(sys.modules[module_name].__spec__.name)"
+      },
+      {
+       "text": "The package logger has a handler of this class attached.",
+       "condition": "any(isinstance(handler, cls) for handler in logging.getLogger(__package__).handlers)"
+      },
+      {
+       "text": "If the package logger had no handler of this class, one is added, its level is set to INFO and it stops propagating to the root logger; otherwise its configuration is left as it was.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "KeyError: when no module of that name is loaded",
+      "AttributeError: when the module's __spec__ is None or missing"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "StandardStreamHandler.stream_for",
+      "purpose": "Picks whether a log record should be printed to standard error (warnings and worse) or to standard output (everything below a warning), based on its level.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the current sys.stderr if the record's level is WARNING or higher, and otherwise the current sys.stdout.",
+        "condition": "result is (sys.stderr if record.levelno >= logging.WARNING else sys.stdout)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StandardStreamHandler.emit",
+      "purpose": "Prints a log record's message, without level or logger name under the default format, as one line to standard output, or to standard error for warnings and errors, and flushes it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The record, formatted with the handler's formatter and followed by a line break, has been written to the current sys.stderr for level WARNING or higher and otherwise to the current sys.stdout, and that stream has been flushed. With the default format this is the bare message, followed by any traceback or stack information the record carries.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "TypeError: when the record's message arguments do not fit its format string",
+       "ValueError: when the target stream is closed, or the record's message format string is malformed",
+       "OSError: when writing to or flushing the stream fails",
+       "UnicodeEncodeError: when the stream's encoding cannot represent the text"
+      ],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "StandardStreamHandler.import_name",
+      "purpose": "Finds the dotted name a loaded module is imported by, even when it was run with python -m and calls itself __main__.",
+      "needs": [
+       {
+        "text": "The named module is already loaded.",
+        "condition": "module_name in sys.modules"
+       },
+       {
+        "text": "The loaded module has a module spec, which a script run by file path or an interactive session's __main__ does not.",
+        "condition": "getattr(sys.modules.get(module_name), '__spec__', None) is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the name held by the loaded module's spec, not necessarily the module_name passed in.",
+        "condition": "result == sys.modules[module_name].__spec__.name"
+       }
+      ],
+      "raises": [
+       "KeyError: when no module of that name is loaded",
+       "AttributeError: when the module's __spec__ is None or missing"
+      ],
+      "effects": []
+     },
+     {
+      "function": "StandardStreamHandler.logger_for",
+      "purpose": "Gets a module's logger, set up so that information messages print as bare command output on standard output and warnings and errors go to standard error.",
+      "needs": [
+       {
+        "text": "The named module is already loaded and has a module spec.",
+        "condition": "getattr(sys.modules.get(module_name), '__spec__', None) is not None"
+       },
+       {
+        "text": "The module belongs to this package, so that its records reach the package logger's handler.",
+        "condition": "(sys.modules[module_name].__spec__.name + '.').startswith(__package__ + '.')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the logger named by the module's import name, so a module run as __main__ still gets its logger under the package.",
+        "condition": "result is logging.getLogger(sys.modules[module_name].__spec__.name)"
+       },
+       {
+        "text": "The package logger has a handler of this class attached.",
+        "condition": "any(isinstance(handler, cls) for handler in logging.getLogger(__package__).handlers)"
+       },
+       {
+        "text": "If the package logger had no handler of this class, one is added, its level is set to INFO and it stops propagating to the root logger; otherwise its configuration is left as it was.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "KeyError: when no module of that name is loaded",
+       "AttributeError: when the module's __spec__ is None or missing"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 17.7
+}

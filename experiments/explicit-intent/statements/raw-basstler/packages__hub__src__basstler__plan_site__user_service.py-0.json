@@ -1,0 +1,504 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 34259,
+  "duration_api_ms": 34211,
+  "total_cost_usd": 0.0770451,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4697,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5797,
+   "output_tokens_details": {
+    "thinking_tokens": 2981
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4697,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5797,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4697,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4697
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SystemdUserService.for_current_user\",\"purpose\":\"Builds the description of a systemd user unit that runs a given command from the current user's configuration directory with the environment's PATH, without installing it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The unit runs the given command and records the given release.\",\"condition\":\"result.command == command and result.release == release\"},{\"text\":\"The unit's directory is the systemd user unit directory under the configuration home that the environment names.\",\"condition\":\"result.unit_directory == UserDirectoryVariable.CONFIGURATION_HOME.directory(environment) / UserServiceLocation.UNIT_DIRECTORY\"},{\"text\":\"The unit's search path is the environment's PATH, or the operating system's default path when PATH is not set.\",\"condition\":\"result.search_path == environment.get(OperatingSystemVariable.EXECUTABLE_SEARCH_PATH, os.defpath)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SystemdUserService.installed_for_current_user\",\"purpose\":\"Loads the plan site's systemd unit already installed for the current user, giving its command, PATH and basstler release.\",\"needs\":[{\"text\":\"An installed unit file, if there is one, has exactly one word in its Environment setting.\",\"condition\":\"not (service := cls.for_current_user((), environment=environment)).unit_path.is_file() or len(service.installed_words(UnitSetting.ENVIRONMENT)) == 1\"}],\"outcomes\":[{\"text\":\"The result is None exactly when no unit file is installed in the user's configuration directory.\",\"condition\":\"(result is None) == (not cls.for_current_user((), environment=environment).unit_path.is_file())\"},{\"text\":\"A returned unit has the command and the PATH written in the installed unit file.\",\"condition\":\"result is None or (result.command == result.installed_command() and result.installed_words(UnitSetting.ENVIRONMENT)[0].removeprefix(f\\\"{OperatingSystemVariable.EXECUTABLE_SEARCH_PATH}=\\\") == result.search_path)\"},{\"text\":\"A returned unit has the release recorded in the installed unit file, or None when none is recorded.\",\"condition\":\"result is None or result.release == (ReleaseVersion.parse(words[0]) if (words := result.installed_words(UnitSetting.RELEASE)) else None)\"}],\"raises\":[\"ValueError: when the installed unit's Environment setting does not hold exactly one word, or a setting that is read has unbalanced quoting\",\"OSError: when the installed unit file cannot be read\"],\"effects\":[\"reads files\"]},{\"function\":\"SystemdUserService.unit_path\",\"purpose\":\"Gives the path of the file where this systemd unit is or would be installed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the unit's file name inside its unit directory.\",\"condition\":\"result == self.unit_directory / self.unit_name\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SystemdUserService.render\",\"purpose\":\"Produces the text of the systemd unit file for this service from its template, without writing it anywhere.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text holds the command's words, each quoted for systemd and with every dollar sign doubled, separated by spaces.\",\"condition\":\"\\\" \\\".join(map(self.quoted, self.command)).replace(\\\"$\\\", \\\"$$\\\") in result\"},{\"text\":\"The text sets PATH to the unit's search path, quoted for systemd.\",\"condition\":\"self.quoted(f\\\"{OperatingSystemVariable.EXECUTABLE_SEARCH_PATH}={self.search_path}\\\") in result\"},{\"text\":\"The text records the release when one is known.\",\"condition\":\"self.release is None or str(self.release) in result\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"SystemdUserService.quoted\",\"purpose\":\"Quotes and escapes one word so that it can be written into a systemd unit setting and be read back unchanged.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is enclosed in double quotes.\",\"condition\":\"len(result) >= 2 and result.startswith('\\\"') and result.endswith('\\\"')\"},{\"text\":\"Splitting the result like a shell gives back the single original word, with each percent sign doubled.\",\"condition\":\"shlex.split(result) == [word.replace(\\\"%\\\", \\\"%%\\\")]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SystemdUserService.installed_words\",\"purpose\":\"Reads one setting, such as the start command or environment, from the installed unit file and splits it into unquoted words.\",\"needs\":[{\"text\":\"The unit file is installed.\",\"condition\":\"self.unit_path.is_file()\"}],\"outcomes\":[{\"text\":\"The words are those of the first line of the unit file that sets the setting, with quoting and doubled percent signs undone, and there are none when no line sets it.\",\"condition\":\"result == tuple(shlex.split((\\\"\\\\n\\\" + \\\"\\\\n\\\".join(TextFile(self.unit_path).read().splitlines())).partition(f\\\"\\\\n{setting}=\\\")[2].partition(\\\"\\\\n\\\")[0].replace(\\\"%%\\\", \\\"%\\\")))\"}],\"raises\":[\"OSError: when the unit file cannot be read\",\"ValueError: when the setting's line has unbalanced quoting\"],\"effects\":[\"reads files\"]},{\"function\":\"SystemdUserService.installed_command\",\"purpose\":\"Tells which command the installed systemd unit actually runs, if a unit is installed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None exactly when the unit file is not installed.\",\"condition\":\"(result is None) == (not self.unit_path.is_file())\"},{\"text\":\"An installed unit's command is the words of its start command setting, with each doubled dollar sign turned back into one.\",\"condition\":\"result is None or result == tuple(map(lambda word: word.replace(\\\"$$\\\", \\\"$\\\"), self.installed_words(UnitSetting.START_COMMAND)))\"}],\"raises\":[\"OSError: when the unit file exists but cannot be read\",\"ValueError: when the start command line has unbalanced quoting\"],\"effects\":[\"reads files\"]},{\"function\":\"SystemdUserService.should_move_to\",\"purpose\":\"Decides whether the unit needs to be upgraded or reinstalled for a given basstler release.\",\"needs\":[{\"text\":\"The command has at least one word when the unit records a release that is not older than the given one.\",\"condition\":\"self.release is None or self.release < release or len(self.command) > 0\"}],\"outcomes\":[{\"text\":\"The answer is yes exactly when the unit's release is unknown or older than the given one, or the command's first word is not an existing file.\",\"condition\":\"result == (self.release is None or self.release < release or not Path(self.command[0]).is_file())\"}],\"raises\":[\"IndexError: when the command is empty and the recorded release is not older than the given one\"],\"effects\":[\"reads files\"]},{\"function\":\"SystemdUserService.is_active\",\"purpose\":\"Checks whether systemd is currently running this user unit.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is never yes when systemctl is not on PATH.\",\"condition\":\"not result or shutil.which(SYSTEMCTL) is not None\"},{\"text\":\"The answer is yes exactly when systemctl is found and its user-level is-active check of the unit succeeds.\",\"condition\":\"\"}],\"raises\":[\"OSError: when systemctl is found but cannot be run\"],\"effects\":[\"runs a program\"]},{\"function\":\"SystemdUserService.install\",\"purpose\":\"Installs this service as a systemd user unit, enabling it and starting or restarting it.\",\"needs\":[{\"text\":\"systemctl is on PATH.\",\"condition\":\"shutil.which(SYSTEMCTL) is not None\"}],\"outcomes\":[{\"text\":\"The unit file holds the rendered unit text followed by a newline.\",\"condition\":\"TextFile(self.unit_path).read() == f\\\"{self.render()}\\\\n\\\"\"},{\"text\":\"systemd has reloaded its units, enabled this one and restarted it.\",\"condition\":\"\"}],\"raises\":[\"UserServiceInstallError: when systemctl is not on PATH or one of its reload, enable or restart calls fails\",\"OSError: when the unit directory or unit file cannot be written\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SystemdUserService.for_current_user",
+     "purpose": "Builds the description of a systemd user unit that runs a given command from the current user's configuration directory with the environment's PATH, without installing it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The unit runs the given command and records the given release.",
+       "condition": "result.command == command and result.release == release"
+      },
+      {
+       "text": "The unit's directory is the systemd user unit directory under the configuration home that the environment names.",
+       "condition": "result.unit_directory == UserDirectoryVariable.CONFIGURATION_HOME.directory(environment) / UserServiceLocation.UNIT_DIRECTORY"
+      },
+      {
+       "text": "The unit's search path is the environment's PATH, or the operating system's default path when PATH is not set.",
+       "condition": "result.search_path == environment.get(OperatingSystemVariable.EXECUTABLE_SEARCH_PATH, os.defpath)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SystemdUserService.installed_for_current_user",
+     "purpose": "Loads the plan site's systemd unit already installed for the current user, giving its command, PATH and basstler release.",
+     "needs": [
+      {
+       "text": "An installed unit file, if there is one, has exactly one word in its Environment setting.",
+       "condition": "not (service := cls.for_current_user((), environment=environment)).unit_path.is_file() or len(service.installed_words(UnitSetting.ENVIRONMENT)) == 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when no unit file is installed in the user's configuration directory.",
+       "condition": "(result is None) == (not cls.for_current_user((), environment=environment).unit_path.is_file())"
+      },
+      {
+       "text": "A returned unit has the command and the PATH written in the installed unit file.",
+       "condition": "result is None or (result.command == result.installed_command() and result.installed_words(UnitSetting.ENVIRONMENT)[0].removeprefix(f\"{OperatingSystemVariable.EXECUTABLE_SEARCH_PATH}=\") == result.search_path)"
+      },
+      {
+       "text": "A returned unit has the release recorded in the installed unit file, or None when none is recorded.",
+       "condition": "result is None or result.release == (ReleaseVersion.parse(words[0]) if (words := result.installed_words(UnitSetting.RELEASE)) else None)"
+      }
+     ],
+     "raises": [
+      "ValueError: when the installed unit's Environment setting does not hold exactly one word, or a setting that is read has unbalanced quoting",
+      "OSError: when the installed unit file cannot be read"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "SystemdUserService.unit_path",
+     "purpose": "Gives the path of the file where this systemd unit is or would be installed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the unit's file name inside its unit directory.",
+       "condition": "result == self.unit_directory / self.unit_name"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SystemdUserService.render",
+     "purpose": "Produces the text of the systemd unit file for this service from its template, without writing it anywhere.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text holds the command's words, each quoted for systemd and with every dollar sign doubled, separated by spaces.",
+       "condition": "\" \".join(map(self.quoted, self.command)).replace(\"$\", \"$$\") in result"
+      },
+      {
+       "text": "The text sets PATH to the unit's search path, quoted for systemd.",
+       "condition": "self.quoted(f\"{OperatingSystemVariable.EXECUTABLE_SEARCH_PATH}={self.search_path}\") in result"
+      },
+      {
+       "text": "The text records the release when one is known.",
+       "condition": "self.release is None or str(self.release) in result"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "SystemdUserService.quoted",
+     "purpose": "Quotes and escapes one word so that it can be written into a systemd unit setting and be read back unchanged.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is enclosed in double quotes.",
+       "condition": "len(result) >= 2 and result.startswith('\"') and result.endswith('\"')"
+      },
+      {
+       "text": "Splitting the result like a shell gives back the single original word, with each percent sign doubled.",
+       "condition": "shlex.split(result) == [word.replace(\"%\", \"%%\")]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SystemdUserService.installed_words",
+     "purpose": "Reads one setting, such as the start command or environment, from the installed unit file and splits it into unquoted words.",
+     "needs": [
+      {
+       "text": "The unit file is installed.",
+       "condition": "self.unit_path.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The words are those of the first line of the unit file that sets the setting, with quoting and doubled percent signs undone, and there are none when no line sets it.",
+       "condition": "result == tuple(shlex.split((\"\\n\" + \"\\n\".join(TextFile(self.unit_path).read().splitlines())).partition(f\"\\n{setting}=\")[2].partition(\"\\n\")[0].replace(\"%%\", \"%\")))"
+      }
+     ],
+     "raises": [
+      "OSError: when the unit file cannot be read",
+      "ValueError: when the setting's line has unbalanced quoting"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "SystemdUserService.installed_command",
+     "purpose": "Tells which command the installed systemd unit actually runs, if a unit is installed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when the unit file is not installed.",
+       "condition": "(result is None) == (not self.unit_path.is_file())"
+      },
+      {
+       "text": "An installed unit's command is the words of its start command setting, with each doubled dollar sign turned back into one.",
+       "condition": "result is None or result == tuple(map(lambda word: word.replace(\"$$\", \"$\"), self.installed_words(UnitSetting.START_COMMAND)))"
+      }
+     ],
+     "raises": [
+      "OSError: when the unit file exists but cannot be read",
+      "ValueError: when the start command line has unbalanced quoting"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "SystemdUserService.should_move_to",
+     "purpose": "Decides whether the unit needs to be upgraded or reinstalled for a given basstler release.",
+     "needs": [
+      {
+       "text": "The command has at least one word when the unit records a release that is not older than the given one.",
+       "condition": "self.release is None or self.release < release or len(self.command) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The answer is yes exactly when the unit's release is unknown or older than the given one, or the command's first word is not an existing file.",
+       "condition": "result == (self.release is None or self.release < release or not Path(self.command[0]).is_file())"
+      }
+     ],
+     "raises": [
+      "IndexError: when the command is empty and the recorded release is not older than the given one"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "SystemdUserService.is_active",
+     "purpose": "Checks whether systemd is currently running this user unit.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is never yes when systemctl is not on PATH.",
+       "condition": "not result or shutil.which(SYSTEMCTL) is not None"
+      },
+      {
+       "text": "The answer is yes exactly when systemctl is found and its user-level is-active check of the unit succeeds.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "OSError: when systemctl is found but cannot be run"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "SystemdUserService.install",
+     "purpose": "Installs this service as a systemd user unit, enabling it and starting or restarting it.",
+     "needs": [
+      {
+       "text": "systemctl is on PATH.",
+       "condition": "shutil.which(SYSTEMCTL) is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The unit file holds the rendered unit text followed by a newline.",
+       "condition": "TextFile(self.unit_path).read() == f\"{self.render()}\\n\""
+      },
+      {
+       "text": "systemd has reloaded its units, enabled this one and restarted it.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UserServiceInstallError: when systemctl is not on PATH or one of its reload, enable or restart calls fails",
+      "OSError: when the unit directory or unit file cannot be written"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SystemdUserService.for_current_user",
+      "purpose": "Builds the description of a systemd user unit that runs a given command from the current user's configuration directory with the environment's PATH, without installing it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The unit runs the given command and records the given release.",
+        "condition": "result.command == command and result.release == release"
+       },
+       {
+        "text": "The unit's directory is the systemd user unit directory under the configuration home that the environment names.",
+        "condition": "result.unit_directory == UserDirectoryVariable.CONFIGURATION_HOME.directory(environment) / UserServiceLocation.UNIT_DIRECTORY"
+       },
+       {
+        "text": "The unit's search path is the environment's PATH, or the operating system's default path when PATH is not set.",
+        "condition": "result.search_path == environment.get(OperatingSystemVariable.EXECUTABLE_SEARCH_PATH, os.defpath)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SystemdUserService.installed_for_current_user",
+      "purpose": "Loads the plan site's systemd unit already installed for the current user, giving its command, PATH and basstler release.",
+      "needs": [
+       {
+        "text": "An installed unit file, if there is one, has exactly one word in its Environment setting.",
+        "condition": "not (service := cls.for_current_user((), environment=environment)).unit_path.is_file() or len(service.installed_words(UnitSetting.ENVIRONMENT)) == 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when no unit file is installed in the user's configuration directory.",
+        "condition": "(result is None) == (not cls.for_current_user((), environment=environment).unit_path.is_file())"
+       },
+       {
+        "text": "A returned unit has the command and the PATH written in the installed unit file.",
+        "condition": "result is None or (result.command == result.installed_command() and result.installed_words(UnitSetting.ENVIRONMENT)[0].removeprefix(f\"{OperatingSystemVariable.EXECUTABLE_SEARCH_PATH}=\") == result.search_path)"
+       },
+       {
+        "text": "A returned unit has the release recorded in the installed unit file, or None when none is recorded.",
+        "condition": "result is None or result.release == (ReleaseVersion.parse(words[0]) if (words := result.installed_words(UnitSetting.RELEASE)) else None)"
+       }
+      ],
+      "raises": [
+       "ValueError: when the installed unit's Environment setting does not hold exactly one word, or a setting that is read has unbalanced quoting",
+       "OSError: when the installed unit file cannot be read"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "SystemdUserService.unit_path",
+      "purpose": "Gives the path of the file where this systemd unit is or would be installed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the unit's file name inside its unit directory.",
+        "condition": "result == self.unit_directory / self.unit_name"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SystemdUserService.render",
+      "purpose": "Produces the text of the systemd unit file for this service from its template, without writing it anywhere.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text holds the command's words, each quoted for systemd and with every dollar sign doubled, separated by spaces.",
+        "condition": "\" \".join(map(self.quoted, self.command)).replace(\"$\", \"$$\") in result"
+       },
+       {
+        "text": "The text sets PATH to the unit's search path, quoted for systemd.",
+        "condition": "self.quoted(f\"{OperatingSystemVariable.EXECUTABLE_SEARCH_PATH}={self.search_path}\") in result"
+       },
+       {
+        "text": "The text records the release when one is known.",
+        "condition": "self.release is None or str(self.release) in result"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "SystemdUserService.quoted",
+      "purpose": "Quotes and escapes one word so that it can be written into a systemd unit setting and be read back unchanged.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is enclosed in double quotes.",
+        "condition": "len(result) >= 2 and result.startswith('\"') and result.endswith('\"')"
+       },
+       {
+        "text": "Splitting the result like a shell gives back the single original word, with each percent sign doubled.",
+        "condition": "shlex.split(result) == [word.replace(\"%\", \"%%\")]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SystemdUserService.installed_words",
+      "purpose": "Reads one setting, such as the start command or environment, from the installed unit file and splits it into unquoted words.",
+      "needs": [
+       {
+        "text": "The unit file is installed.",
+        "condition": "self.unit_path.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The words are those of the first line of the unit file that sets the setting, with quoting and doubled percent signs undone, and there are none when no line sets it.",
+        "condition": "result == tuple(shlex.split((\"\\n\" + \"\\n\".join(TextFile(self.unit_path).read().splitlines())).partition(f\"\\n{setting}=\")[2].partition(\"\\n\")[0].replace(\"%%\", \"%\")))"
+       }
+      ],
+      "raises": [
+       "OSError: when the unit file cannot be read",
+       "ValueError: when the setting's line has unbalanced quoting"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "SystemdUserService.installed_command",
+      "purpose": "Tells which command the installed systemd unit actually runs, if a unit is installed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when the unit file is not installed.",
+        "condition": "(result is None) == (not self.unit_path.is_file())"
+       },
+       {
+        "text": "An installed unit's command is the words of its start command setting, with each doubled dollar sign turned back into one.",
+        "condition": "result is None or result == tuple(map(lambda word: word.replace(\"$$\", \"$\"), self.installed_words(UnitSetting.START_COMMAND)))"
+       }
+      ],
+      "raises": [
+       "OSError: when the unit file exists but cannot be read",
+       "ValueError: when the start command line has unbalanced quoting"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "SystemdUserService.should_move_to",
+      "purpose": "Decides whether the unit needs to be upgraded or reinstalled for a given basstler release.",
+      "needs": [
+       {
+        "text": "The command has at least one word when the unit records a release that is not older than the given one.",
+        "condition": "self.release is None or self.release < release or len(self.command) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The answer is yes exactly when the unit's release is unknown or older than the given one, or the command's first word is not an existing file.",
+        "condition": "result == (self.release is None or self.release < release or not Path(self.command[0]).is_file())"
+       }
+      ],
+      "raises": [
+       "IndexError: when the command is empty and the recorded release is not older than the given one"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "SystemdUserService.is_active",
+      "purpose": "Checks whether systemd is currently running this user unit.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is never yes when systemctl is not on PATH.",
+        "condition": "not result or shutil.which(SYSTEMCTL) is not None"
+       },
+       {
+        "text": "The answer is yes exactly when systemctl is found and its user-level is-active check of the unit succeeds.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "OSError: when systemctl is found but cannot be run"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "SystemdUserService.install",
+      "purpose": "Installs this service as a systemd user unit, enabling it and starting or restarting it.",
+      "needs": [
+       {
+        "text": "systemctl is on PATH.",
+        "condition": "shutil.which(SYSTEMCTL) is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The unit file holds the rendered unit text followed by a newline.",
+        "condition": "TextFile(self.unit_path).read() == f\"{self.render()}\\n\""
+       },
+       {
+        "text": "systemd has reloaded its units, enabled this one and restarted it.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UserServiceInstallError: when systemctl is not on PATH or one of its reload, enable or restart calls fails",
+       "OSError: when the unit directory or unit file cannot be written"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 34.9
+}

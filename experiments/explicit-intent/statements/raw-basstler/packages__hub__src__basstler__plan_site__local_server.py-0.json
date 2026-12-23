@@ -1,0 +1,830 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 44499,
+  "duration_api_ms": 44454,
+  "total_cost_usd": 0.1014071,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6130,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7660,
+   "output_tokens_details": {
+    "thinking_tokens": 3481
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6130,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7660,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 6130,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6130
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"BuiltPage.with_build_status\",\"purpose\":\"Insert a build status banner or notice at the start of an HTML page's body and get back the new HTML.\",\"needs\":[],\"outcomes\":[{\"text\":\"When the page contains a <body> tag, the result is the page with the build status placed immediately after the first one.\",\"condition\":\"PageMarkup.BODY_START not in self.markup or result == self.markup.replace(PageMarkup.BODY_START, PageMarkup.BODY_START + build_status, 1)\"},{\"text\":\"When the page contains no <body> tag, the result is the build status followed by the whole page.\",\"condition\":\"PageMarkup.BODY_START in self.markup or result == build_status + self.markup\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LocalSiteServer.loopback_address\",\"purpose\":\"Get the loopback IP address the local site is served on, which other computers cannot reach.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the IPv4 loopback address 127.0.0.1.\",\"condition\":\"result == '127.0.0.1'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LocalSiteServer.github_api_path\",\"purpose\":\"Get the URL path segment under which the local server proxies the pages' reads of GitHub's API.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the path segment 'github-api', without slashes.\",\"condition\":\"result == 'github-api'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LocalSiteServer.api_root_under\",\"purpose\":\"Build the base URL that pages of a served site use to read GitHub's API through the local server.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the site URL without trailing slashes, followed by a slash and the GitHub API path.\",\"condition\":\"result == f\\\"{site_url.rstrip('/')}/{cls.github_api_path}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LocalSiteServer.url_on_port\",\"purpose\":\"Build the local web address of the site served on a given port.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is an http URL of the loopback address and the given port, ending in a slash.\",\"condition\":\"result == f'http://{cls.loopback_address}:{port}/'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LocalSiteServer.port_is_taken\",\"purpose\":\"Check whether some server is already listening on a port of this computer's loopback address.\",\"needs\":[{\"text\":\"The port is a valid TCP port number.\",\"condition\":\"0 <= port <= 65535\"}],\"outcomes\":[{\"text\":\"The result is True exactly when a TCP connection to the port on the loopback address succeeds.\",\"condition\":\"\"}],\"raises\":[\"OverflowError: when the port is outside 0 to 65535\"],\"effects\":[\"uses the network\"]},{\"function\":\"LocalSiteServer.url\",\"purpose\":\"Get the web address at which this running local server serves the site.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the loopback URL of the port the server actually listens on, even when port 0 was asked for.\",\"condition\":\"result == self.url_on_port(self.server_port)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LocalSiteServer.hosts\",\"purpose\":\"Get the Host header values that are accepted as naming this local server.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is exactly 127.0.0.1 and localhost, each with the port the server listens on.\",\"condition\":\"result == {f'127.0.0.1:{self.server_port}', f'localhost:{self.server_port}'}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PagePullRequestRead.listing_parameters\",\"purpose\":\"Get the query parameters that are passed on to GitHub when a page lists pull requests.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is exactly the state, page size and page number parameters.\",\"condition\":\"result == {ListingParameter.STATE, ListingParameter.PAGE_SIZE, PageParameter.PAGE}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PagePullRequestRead.from_request\",\"purpose\":\"Turn a page's proxy request path into an allowed GitHub pull request read, rejecting every other kind of GitHub read.\",\"needs\":[],\"outcomes\":[{\"text\":\"A returned read is for either one repository's pull request list or one numbered pull request, and anything else gives None.\",\"condition\":\"result is None or (result.path == Repository.parse('/'.join(result.path.split('?')[0].split('/')[1:3])).pull_request_path(int(result.path.split('/')[-1])) if result.path.split('/')[-1].isdigit() else result.path.split('?')[0] == Repository.parse('/'.join(result.path.split('?')[0].split('/')[1:3])).pull_requests_path)\"},{\"text\":\"A returned read's path, apart from its query, is the requested path with the GitHub API prefix removed.\",\"condition\":\"result is None or result.path.partition('?')[0] == urlsplit(request_path).path.removeprefix(f'/{LocalSiteServer.github_api_path}/')\"},{\"text\":\"A returned read keeps no query parameters other than the listing parameters.\",\"condition\":\"result is None or set(dict(parse_qsl(result.path.partition('?')[2]))) <= cls.listing_parameters\"}],\"raises\":[\"ValueError: when the request path cannot be parsed as a URL, such as one with an unbalanced IPv6 bracket\"],\"effects\":[]},{\"function\":\"LocalSiteRequestHandler.parse_request\",\"purpose\":\"Parse an incoming HTTP request and reject it if its Host header names another server, which guards against DNS rebinding.\",\"needs\":[{\"text\":\"The raw request line has been read from the connection.\",\"condition\":\"hasattr(self, 'raw_requestline')\"}],\"outcomes\":[{\"text\":\"The request is accepted only if its Host header is one of this server's own hosts.\",\"condition\":\"not result or self.headers.get('Host') in self.server.hosts\"},{\"text\":\"A rejected request leaves the connection marked to be closed.\",\"condition\":\"result or self.close_connection\"}],\"raises\":[],\"effects\":[\"changes its object\",\"writes output\",\"uses the network\"]},{\"function\":\"LocalSiteRequestHandler.end_headers\",\"purpose\":\"Finish an HTTP response's headers, adding one that stops the browser from caching the response.\",\"needs\":[{\"text\":\"A response to a parsed request has been started.\",\"condition\":\"hasattr(self, 'request_version')\"}],\"outcomes\":[{\"text\":\"The headers sent include 'Cache-Control: no-store' and are terminated, except for HTTP/0.9 requests, which get no headers.\",\"condition\":\"\"}],\"raises\":[\"OSError: when the connection fails while the headers are written\"],\"effects\":[\"changes its object\",\"writes output\",\"uses the network\"]},{\"function\":\"LocalSiteRequestHandler.do_GET\",\"purpose\":\"Answer a browser's GET with an up-to-date page or file of the locally built site, or with a proxied GitHub pull request read.\",\"needs\":[{\"text\":\"The request has been parsed, so its path and headers are set.\",\"condition\":\"hasattr(self, 'path') and hasattr(self, 'headers')\"}],\"outcomes\":[{\"text\":\"A request outside the GitHub API path is served only from the current build's directory when there is a build.\",\"condition\":\"urlsplit(self.path).path.startswith(f'/{LocalSiteServer.github_api_path}/') or self.server.site.current is None or self.directory == str(self.server.site.current)\"},{\"text\":\"A page request first rebuilds a stale site and sends the page with the build status added, or status 503 with only the status when there is no build.\",\"condition\":\"\"},{\"text\":\"A request under the GitHub API path is answered as a pull request read, or with 404 if it is not one, without rebuilding the site.\",\"condition\":\"\"}],\"raises\":[\"OSError: when a file cannot be read or the connection fails while answering\",\"ValueError: when the request path cannot be parsed as a URL\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"changes its object\",\"writes output\"]},{\"function\":\"LocalSiteRequestHandler.do_HEAD\",\"purpose\":\"Answer an HTTP HEAD request with the headers of a file in the current site build, without rebuilding.\",\"needs\":[{\"text\":\"The request has been parsed, so its path and headers are set.\",\"condition\":\"hasattr(self, 'path') and hasattr(self, 'headers')\"}],\"outcomes\":[{\"text\":\"When there is a build, the file described is looked up only in the current build's directory.\",\"condition\":\"self.server.site.current is None or self.directory == str(self.server.site.current)\"},{\"text\":\"When there is no build, the answer is status 503 and the connection is marked to be closed.\",\"condition\":\"self.server.site.current is not None or self.close_connection\"}],\"raises\":[\"OSError: when the connection fails while answering\"],\"effects\":[\"reads files\",\"changes its object\",\"writes output\",\"uses the network\"]},{\"function\":\"LocalSiteRequestHandler.do_POST\",\"purpose\":\"Handle a rebuild form post by starting a site build in the background and redirecting the browser back without waiting.\",\"needs\":[{\"text\":\"The request has been parsed, so its path and headers are set.\",\"condition\":\"hasattr(self, 'path') and hasattr(self, 'headers')\"}],\"outcomes\":[{\"text\":\"A post whose Origin names another host is refused with status 403, starts no build and marks the connection to be closed.\",\"condition\":\"self.headers.get('Origin') is None or urlsplit(self.headers.get('Origin')).netloc in self.server.hosts or self.close_connection\"},{\"text\":\"Any other post starts a background build and gets a 303 redirect to the posted path with exactly one leading slash.\",\"condition\":\"\"}],\"raises\":[\"ValueError: when the Origin header cannot be parsed as a URL\",\"OSError: when the connection fails while answering\"],\"effects\":[\"writes files\",\"runs a program\",\"changes its object\",\"writes output\",\"uses the network\"]},{\"function\":\"LocalSiteRequestHandler.list_directory\",\"purpose\":\"Refuse to show a directory listing, answering 404 Not Found instead.\",\"needs\":[{\"text\":\"A request has been parsed and is being answered.\",\"condition\":\"hasattr(self, 'request_version')\"}],\"outcomes\":[{\"text\":\"No listing is returned, and after the 404 error the connection is marked to be closed.\",\"condition\":\"result is None and self.close_connection\"}],\"raises\":[\"OSError: when the connection fails while answering\"],\"effects\":[\"changes its object\",\"writes output\",\"uses the network\"]},{\"function\":\"LocalSiteRequestHandler.send_github_read\",\"purpose\":\"Forward a page's pull request read to GitHub using the server's login and send GitHub's answer back as JSON.\",\"needs\":[{\"text\":\"A request has been parsed and is being answered.\",\"condition\":\"hasattr(self, 'request_version')\"}],\"outcomes\":[{\"text\":\"When there is no allowed read, the answer is status 404 and the connection is marked to be closed.\",\"condition\":\"read is not None or self.close_connection\"},{\"text\":\"A successful read is answered with status 200 and GitHub's response body encoded as JSON.\",\"condition\":\"\"},{\"text\":\"A failed GitHub request is answered with GitHub's error status, and any other failure with 502 Bad Gateway.\",\"condition\":\"\"}],\"raises\":[\"OSError: when the connection fails while answering\"],\"effects\":[\"runs a program\",\"uses the network\",\"changes its object\",\"writes output\"]},{\"function\":\"LocalSiteRequestHandler.send_page\",\"purpose\":\"Send an HTML page to the browser with a notice of how current the site build is added to it.\",\"needs\":[{\"text\":\"A request has been parsed and is being answered.\",\"condition\":\"hasattr(self, 'request_version')\"}],\"outcomes\":[{\"text\":\"The response has the given status and an HTML body made of the page with the build time, build failure, rebuilding state and any release notice inserted.\",\"condition\":\"\"},{\"text\":\"The Content-Length header is the length in bytes of the UTF-8 page after the status is added.\",\"condition\":\"\"}],\"raises\":[\"OSError: when the connection fails while answering\"],\"effects\":[\"reads files\",\"changes its object\",\"writes output\",\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "BuiltPage.with_build_status",
+     "purpose": "Insert a build status banner or notice at the start of an HTML page's body and get back the new HTML.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When the page contains a <body> tag, the result is the page with the build status placed immediately after the first one.",
+       "condition": "PageMarkup.BODY_START not in self.markup or result == self.markup.replace(PageMarkup.BODY_START, PageMarkup.BODY_START + build_status, 1)"
+      },
+      {
+       "text": "When the page contains no <body> tag, the result is the build status followed by the whole page.",
+       "condition": "PageMarkup.BODY_START in self.markup or result == build_status + self.markup"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LocalSiteServer.loopback_address",
+     "purpose": "Get the loopback IP address the local site is served on, which other computers cannot reach.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the IPv4 loopback address 127.0.0.1.",
+       "condition": "result == '127.0.0.1'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LocalSiteServer.github_api_path",
+     "purpose": "Get the URL path segment under which the local server proxies the pages' reads of GitHub's API.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the path segment 'github-api', without slashes.",
+       "condition": "result == 'github-api'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LocalSiteServer.api_root_under",
+     "purpose": "Build the base URL that pages of a served site use to read GitHub's API through the local server.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the site URL without trailing slashes, followed by a slash and the GitHub API path.",
+       "condition": "result == f\"{site_url.rstrip('/')}/{cls.github_api_path}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LocalSiteServer.url_on_port",
+     "purpose": "Build the local web address of the site served on a given port.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is an http URL of the loopback address and the given port, ending in a slash.",
+       "condition": "result == f'http://{cls.loopback_address}:{port}/'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LocalSiteServer.port_is_taken",
+     "purpose": "Check whether some server is already listening on a port of this computer's loopback address.",
+     "needs": [
+      {
+       "text": "The port is a valid TCP port number.",
+       "condition": "0 <= port <= 65535"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is True exactly when a TCP connection to the port on the loopback address succeeds.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "OverflowError: when the port is outside 0 to 65535"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "LocalSiteServer.url",
+     "purpose": "Get the web address at which this running local server serves the site.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the loopback URL of the port the server actually listens on, even when port 0 was asked for.",
+       "condition": "result == self.url_on_port(self.server_port)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LocalSiteServer.hosts",
+     "purpose": "Get the Host header values that are accepted as naming this local server.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is exactly 127.0.0.1 and localhost, each with the port the server listens on.",
+       "condition": "result == {f'127.0.0.1:{self.server_port}', f'localhost:{self.server_port}'}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PagePullRequestRead.listing_parameters",
+     "purpose": "Get the query parameters that are passed on to GitHub when a page lists pull requests.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is exactly the state, page size and page number parameters.",
+       "condition": "result == {ListingParameter.STATE, ListingParameter.PAGE_SIZE, PageParameter.PAGE}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PagePullRequestRead.from_request",
+     "purpose": "Turn a page's proxy request path into an allowed GitHub pull request read, rejecting every other kind of GitHub read.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A returned read is for either one repository's pull request list or one numbered pull request, and anything else gives None.",
+       "condition": "result is None or (result.path == Repository.parse('/'.join(result.path.split('?')[0].split('/')[1:3])).pull_request_path(int(result.path.split('/')[-1])) if result.path.split('/')[-1].isdigit() else result.path.split('?')[0] == Repository.parse('/'.join(result.path.split('?')[0].split('/')[1:3])).pull_requests_path)"
+      },
+      {
+       "text": "A returned read's path, apart from its query, is the requested path with the GitHub API prefix removed.",
+       "condition": "result is None or result.path.partition('?')[0] == urlsplit(request_path).path.removeprefix(f'/{LocalSiteServer.github_api_path}/')"
+      },
+      {
+       "text": "A returned read keeps no query parameters other than the listing parameters.",
+       "condition": "result is None or set(dict(parse_qsl(result.path.partition('?')[2]))) <= cls.listing_parameters"
+      }
+     ],
+     "raises": [
+      "ValueError: when the request path cannot be parsed as a URL, such as one with an unbalanced IPv6 bracket"
+     ],
+     "effects": []
+    },
+    {
+     "function": "LocalSiteRequestHandler.parse_request",
+     "purpose": "Parse an incoming HTTP request and reject it if its Host header names another server, which guards against DNS rebinding.",
+     "needs": [
+      {
+       "text": "The raw request line has been read from the connection.",
+       "condition": "hasattr(self, 'raw_requestline')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The request is accepted only if its Host header is one of this server's own hosts.",
+       "condition": "not result or self.headers.get('Host') in self.server.hosts"
+      },
+      {
+       "text": "A rejected request leaves the connection marked to be closed.",
+       "condition": "result or self.close_connection"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object",
+      "writes output",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "LocalSiteRequestHandler.end_headers",
+     "purpose": "Finish an HTTP response's headers, adding one that stops the browser from caching the response.",
+     "needs": [
+      {
+       "text": "A response to a parsed request has been started.",
+       "condition": "hasattr(self, 'request_version')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The headers sent include 'Cache-Control: no-store' and are terminated, except for HTTP/0.9 requests, which get no headers.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "OSError: when the connection fails while the headers are written"
+     ],
+     "effects": [
+      "changes its object",
+      "writes output",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "LocalSiteRequestHandler.do_GET",
+     "purpose": "Answer a browser's GET with an up-to-date page or file of the locally built site, or with a proxied GitHub pull request read.",
+     "needs": [
+      {
+       "text": "The request has been parsed, so its path and headers are set.",
+       "condition": "hasattr(self, 'path') and hasattr(self, 'headers')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A request outside the GitHub API path is served only from the current build's directory when there is a build.",
+       "condition": "urlsplit(self.path).path.startswith(f'/{LocalSiteServer.github_api_path}/') or self.server.site.current is None or self.directory == str(self.server.site.current)"
+      },
+      {
+       "text": "A page request first rebuilds a stale site and sends the page with the build status added, or status 503 with only the status when there is no build.",
+       "condition": ""
+      },
+      {
+       "text": "A request under the GitHub API path is answered as a pull request read, or with 404 if it is not one, without rebuilding the site.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "OSError: when a file cannot be read or the connection fails while answering",
+      "ValueError: when the request path cannot be parsed as a URL"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "changes its object",
+      "writes output"
+     ]
+    },
+    {
+     "function": "LocalSiteRequestHandler.do_HEAD",
+     "purpose": "Answer an HTTP HEAD request with the headers of a file in the current site build, without rebuilding.",
+     "needs": [
+      {
+       "text": "The request has been parsed, so its path and headers are set.",
+       "condition": "hasattr(self, 'path') and hasattr(self, 'headers')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When there is a build, the file described is looked up only in the current build's directory.",
+       "condition": "self.server.site.current is None or self.directory == str(self.server.site.current)"
+      },
+      {
+       "text": "When there is no build, the answer is status 503 and the connection is marked to be closed.",
+       "condition": "self.server.site.current is not None or self.close_connection"
+      }
+     ],
+     "raises": [
+      "OSError: when the connection fails while answering"
+     ],
+     "effects": [
+      "reads files",
+      "changes its object",
+      "writes output",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "LocalSiteRequestHandler.do_POST",
+     "purpose": "Handle a rebuild form post by starting a site build in the background and redirecting the browser back without waiting.",
+     "needs": [
+      {
+       "text": "The request has been parsed, so its path and headers are set.",
+       "condition": "hasattr(self, 'path') and hasattr(self, 'headers')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A post whose Origin names another host is refused with status 403, starts no build and marks the connection to be closed.",
+       "condition": "self.headers.get('Origin') is None or urlsplit(self.headers.get('Origin')).netloc in self.server.hosts or self.close_connection"
+      },
+      {
+       "text": "Any other post starts a background build and gets a 303 redirect to the posted path with exactly one leading slash.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ValueError: when the Origin header cannot be parsed as a URL",
+      "OSError: when the connection fails while answering"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "changes its object",
+      "writes output",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "LocalSiteRequestHandler.list_directory",
+     "purpose": "Refuse to show a directory listing, answering 404 Not Found instead.",
+     "needs": [
+      {
+       "text": "A request has been parsed and is being answered.",
+       "condition": "hasattr(self, 'request_version')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "No listing is returned, and after the 404 error the connection is marked to be closed.",
+       "condition": "result is None and self.close_connection"
+      }
+     ],
+     "raises": [
+      "OSError: when the connection fails while answering"
+     ],
+     "effects": [
+      "changes its object",
+      "writes output",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "LocalSiteRequestHandler.send_github_read",
+     "purpose": "Forward a page's pull request read to GitHub using the server's login and send GitHub's answer back as JSON.",
+     "needs": [
+      {
+       "text": "A request has been parsed and is being answered.",
+       "condition": "hasattr(self, 'request_version')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When there is no allowed read, the answer is status 404 and the connection is marked to be closed.",
+       "condition": "read is not None or self.close_connection"
+      },
+      {
+       "text": "A successful read is answered with status 200 and GitHub's response body encoded as JSON.",
+       "condition": ""
+      },
+      {
+       "text": "A failed GitHub request is answered with GitHub's error status, and any other failure with 502 Bad Gateway.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "OSError: when the connection fails while answering"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "changes its object",
+      "writes output"
+     ]
+    },
+    {
+     "function": "LocalSiteRequestHandler.send_page",
+     "purpose": "Send an HTML page to the browser with a notice of how current the site build is added to it.",
+     "needs": [
+      {
+       "text": "A request has been parsed and is being answered.",
+       "condition": "hasattr(self, 'request_version')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The response has the given status and an HTML body made of the page with the build time, build failure, rebuilding state and any release notice inserted.",
+       "condition": ""
+      },
+      {
+       "text": "The Content-Length header is the length in bytes of the UTF-8 page after the status is added.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "OSError: when the connection fails while answering"
+     ],
+     "effects": [
+      "reads files",
+      "changes its object",
+      "writes output",
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "BuiltPage.with_build_status",
+      "purpose": "Insert a build status banner or notice at the start of an HTML page's body and get back the new HTML.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When the page contains a <body> tag, the result is the page with the build status placed immediately after the first one.",
+        "condition": "PageMarkup.BODY_START not in self.markup or result == self.markup.replace(PageMarkup.BODY_START, PageMarkup.BODY_START + build_status, 1)"
+       },
+       {
+        "text": "When the page contains no <body> tag, the result is the build status followed by the whole page.",
+        "condition": "PageMarkup.BODY_START in self.markup or result == build_status + self.markup"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LocalSiteServer.loopback_address",
+      "purpose": "Get the loopback IP address the local site is served on, which other computers cannot reach.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the IPv4 loopback address 127.0.0.1.",
+        "condition": "result == '127.0.0.1'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LocalSiteServer.github_api_path",
+      "purpose": "Get the URL path segment under which the local server proxies the pages' reads of GitHub's API.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the path segment 'github-api', without slashes.",
+        "condition": "result == 'github-api'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LocalSiteServer.api_root_under",
+      "purpose": "Build the base URL that pages of a served site use to read GitHub's API through the local server.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the site URL without trailing slashes, followed by a slash and the GitHub API path.",
+        "condition": "result == f\"{site_url.rstrip('/')}/{cls.github_api_path}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LocalSiteServer.url_on_port",
+      "purpose": "Build the local web address of the site served on a given port.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is an http URL of the loopback address and the given port, ending in a slash.",
+        "condition": "result == f'http://{cls.loopback_address}:{port}/'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LocalSiteServer.port_is_taken",
+      "purpose": "Check whether some server is already listening on a port of this computer's loopback address.",
+      "needs": [
+       {
+        "text": "The port is a valid TCP port number.",
+        "condition": "0 <= port <= 65535"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is True exactly when a TCP connection to the port on the loopback address succeeds.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "OverflowError: when the port is outside 0 to 65535"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "LocalSiteServer.url",
+      "purpose": "Get the web address at which this running local server serves the site.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the loopback URL of the port the server actually listens on, even when port 0 was asked for.",
+        "condition": "result == self.url_on_port(self.server_port)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LocalSiteServer.hosts",
+      "purpose": "Get the Host header values that are accepted as naming this local server.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is exactly 127.0.0.1 and localhost, each with the port the server listens on.",
+        "condition": "result == {f'127.0.0.1:{self.server_port}', f'localhost:{self.server_port}'}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PagePullRequestRead.listing_parameters",
+      "purpose": "Get the query parameters that are passed on to GitHub when a page lists pull requests.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is exactly the state, page size and page number parameters.",
+        "condition": "result == {ListingParameter.STATE, ListingParameter.PAGE_SIZE, PageParameter.PAGE}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PagePullRequestRead.from_request",
+      "purpose": "Turn a page's proxy request path into an allowed GitHub pull request read, rejecting every other kind of GitHub read.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A returned read is for either one repository's pull request list or one numbered pull request, and anything else gives None.",
+        "condition": "result is None or (result.path == Repository.parse('/'.join(result.path.split('?')[0].split('/')[1:3])).pull_request_path(int(result.path.split('/')[-1])) if result.path.split('/')[-1].isdigit() else result.path.split('?')[0] == Repository.parse('/'.join(result.path.split('?')[0].split('/')[1:3])).pull_requests_path)"
+       },
+       {
+        "text": "A returned read's path, apart from its query, is the requested path with the GitHub API prefix removed.",
+        "condition": "result is None or result.path.partition('?')[0] == urlsplit(request_path).path.removeprefix(f'/{LocalSiteServer.github_api_path}/')"
+       },
+       {
+        "text": "A returned read keeps no query parameters other than the listing parameters.",
+        "condition": "result is None or set(dict(parse_qsl(result.path.partition('?')[2]))) <= cls.listing_parameters"
+       }
+      ],
+      "raises": [
+       "ValueError: when the request path cannot be parsed as a URL, such as one with an unbalanced IPv6 bracket"
+      ],
+      "effects": []
+     },
+     {
+      "function": "LocalSiteRequestHandler.parse_request",
+      "purpose": "Parse an incoming HTTP request and reject it if its Host header names another server, which guards against DNS rebinding.",
+      "needs": [
+       {
+        "text": "The raw request line has been read from the connection.",
+        "condition": "hasattr(self, 'raw_requestline')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The request is accepted only if its Host header is one of this server's own hosts.",
+        "condition": "not result or self.headers.get('Host') in self.server.hosts"
+       },
+       {
+        "text": "A rejected request leaves the connection marked to be closed.",
+        "condition": "result or self.close_connection"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object",
+       "writes output",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "LocalSiteRequestHandler.end_headers",
+      "purpose": "Finish an HTTP response's headers, adding one that stops the browser from caching the response.",
+      "needs": [
+       {
+        "text": "A response to a parsed request has been started.",
+        "condition": "hasattr(self, 'request_version')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The headers sent include 'Cache-Control: no-store' and are terminated, except for HTTP/0.9 requests, which get no headers.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "OSError: when the connection fails while the headers are written"
+      ],
+      "effects": [
+       "changes its object",
+       "writes output",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "LocalSiteRequestHandler.do_GET",
+      "purpose": "Answer a browser's GET with an up-to-date page or file of the locally built site, or with a proxied GitHub pull request read.",
+      "needs": [
+       {
+        "text": "The request has been parsed, so its path and headers are set.",
+        "condition": "hasattr(self, 'path') and hasattr(self, 'headers')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A request outside the GitHub API path is served only from the current build's directory when there is a build.",
+        "condition": "urlsplit(self.path).path.startswith(f'/{LocalSiteServer.github_api_path}/') or self.server.site.current is None or self.directory == str(self.server.site.current)"
+       },
+       {
+        "text": "A page request first rebuilds a stale site and sends the page with the build status added, or status 503 with only the status when there is no build.",
+        "condition": ""
+       },
+       {
+        "text": "A request under the GitHub API path is answered as a pull request read, or with 404 if it is not one, without rebuilding the site.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "OSError: when a file cannot be read or the connection fails while answering",
+       "ValueError: when the request path cannot be parsed as a URL"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "changes its object",
+       "writes output"
+      ]
+     },
+     {
+      "function": "LocalSiteRequestHandler.do_HEAD",
+      "purpose": "Answer an HTTP HEAD request with the headers of a file in the current site build, without rebuilding.",
+      "needs": [
+       {
+        "text": "The request has been parsed, so its path and headers are set.",
+        "condition": "hasattr(self, 'path') and hasattr(self, 'headers')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When there is a build, the file described is looked up only in the current build's directory.",
+        "condition": "self.server.site.current is None or self.directory == str(self.server.site.current)"
+       },
+       {
+        "text": "When there is no build, the answer is status 503 and the connection is marked to be closed.",
+        "condition": "self.server.site.current is not None or self.close_connection"
+       }
+      ],
+      "raises": [
+       "OSError: when the connection fails while answering"
+      ],
+      "effects": [
+       "reads files",
+       "changes its object",
+       "writes output",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "LocalSiteRequestHandler.do_POST",
+      "purpose": "Handle a rebuild form post by starting a site build in the background and redirecting the browser back without waiting.",
+      "needs": [
+       {
+        "text": "The request has been parsed, so its path and headers are set.",
+        "condition": "hasattr(self, 'path') and hasattr(self, 'headers')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A post whose Origin names another host is refused with status 403, starts no build and marks the connection to be closed.",
+        "condition": "self.headers.get('Origin') is None or urlsplit(self.headers.get('Origin')).netloc in self.server.hosts or self.close_connection"
+       },
+       {
+        "text": "Any other post starts a background build and gets a 303 redirect to the posted path with exactly one leading slash.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ValueError: when the Origin header cannot be parsed as a URL",
+       "OSError: when the connection fails while answering"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "changes its object",
+       "writes output",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "LocalSiteRequestHandler.list_directory",
+      "purpose": "Refuse to show a directory listing, answering 404 Not Found instead.",
+      "needs": [
+       {
+        "text": "A request has been parsed and is being answered.",
+        "condition": "hasattr(self, 'request_version')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "No listing is returned, and after the 404 error the connection is marked to be closed.",
+        "condition": "result is None and self.close_connection"
+       }
+      ],
+      "raises": [
+       "OSError: when the connection fails while answering"
+      ],
+      "effects": [
+       "changes its object",
+       "writes output",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "LocalSiteRequestHandler.send_github_read",
+      "purpose": "Forward a page's pull request read to GitHub using the server's login and send GitHub's answer back as JSON.",
+      "needs": [
+       {
+        "text": "A request has been parsed and is being answered.",
+        "condition": "hasattr(self, 'request_version')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When there is no allowed read, the answer is status 404 and the connection is marked to be closed.",
+        "condition": "read is not None or self.close_connection"
+       },
+       {
+        "text": "A successful read is answered with status 200 and GitHub's response body encoded as JSON.",
+        "condition": ""
+       },
+       {
+        "text": "A failed GitHub request is answered with GitHub's error status, and any other failure with 502 Bad Gateway.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "OSError: when the connection fails while answering"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "changes its object",
+       "writes output"
+      ]
+     },
+     {
+      "function": "LocalSiteRequestHandler.send_page",
+      "purpose": "Send an HTML page to the browser with a notice of how current the site build is added to it.",
+      "needs": [
+       {
+        "text": "A request has been parsed and is being answered.",
+        "condition": "hasattr(self, 'request_version')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The response has the given status and an HTML body made of the page with the build time, build failure, rebuilding state and any release notice inserted.",
+        "condition": ""
+       },
+       {
+        "text": "The Content-Length header is the length in bytes of the UTF-8 page after the status is added.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "OSError: when the connection fails while answering"
+      ],
+      "effects": [
+       "reads files",
+       "changes its object",
+       "writes output",
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 45.0
+}

@@ -1,0 +1,136 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 6306,
+  "duration_api_ms": 6240,
+  "total_cost_usd": 0.0187591,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2253,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 946,
+   "output_tokens_details": {
+    "thinking_tokens": 354
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2253,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 946,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2253,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2253
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ReferenceTo.matcher\",\"purpose\":\"Gives a LibCST matcher that finds names or attributes referring to a given module, function or class (or any member of it), however the file imported it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a LibCST metadata matcher that tests a node's qualified names, as supplied by QualifiedNameProvider.\",\"condition\":\"isinstance(result, matchers.MatchMetadataIfTrue) and result.key is QualifiedNameProvider\"},{\"text\":\"The matcher decides using this object's is_referred_to, so it matches references to this object's qualified_name or its members.\",\"condition\":\"result.func == self.is_referred_to\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ReferenceTo.is_referred_to\",\"purpose\":\"Tells whether any of a syntax node's qualified names refers to the target module, function or class, or to something inside it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is True exactly when one of the names equals qualified_name or starts with qualified_name followed by a dot.\",\"condition\":\"result is any(n.name == self.qualified_name or n.name.startswith(self.qualified_name + '.') for n in names)\"},{\"text\":\"A name that only shares leading characters with qualified_name, without a dot boundary, does not count: a True result needs an exact or dotted-member match.\",\"condition\":\"not result or any((n.name + '.').startswith(self.qualified_name + '.') for n in names)\"},{\"text\":\"With no names to check, the result is False.\",\"condition\":\"bool(names) or result is False\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ReferenceTo.matcher",
+     "purpose": "Gives a LibCST matcher that finds names or attributes referring to a given module, function or class (or any member of it), however the file imported it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a LibCST metadata matcher that tests a node's qualified names, as supplied by QualifiedNameProvider.",
+       "condition": "isinstance(result, matchers.MatchMetadataIfTrue) and result.key is QualifiedNameProvider"
+      },
+      {
+       "text": "The matcher decides using this object's is_referred_to, so it matches references to this object's qualified_name or its members.",
+       "condition": "result.func == self.is_referred_to"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ReferenceTo.is_referred_to",
+     "purpose": "Tells whether any of a syntax node's qualified names refers to the target module, function or class, or to something inside it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is True exactly when one of the names equals qualified_name or starts with qualified_name followed by a dot.",
+       "condition": "result is any(n.name == self.qualified_name or n.name.startswith(self.qualified_name + '.') for n in names)"
+      },
+      {
+       "text": "A name that only shares leading characters with qualified_name, without a dot boundary, does not count: a True result needs an exact or dotted-member match.",
+       "condition": "not result or any((n.name + '.').startswith(self.qualified_name + '.') for n in names)"
+      },
+      {
+       "text": "With no names to check, the result is False.",
+       "condition": "bool(names) or result is False"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ReferenceTo.matcher",
+      "purpose": "Gives a LibCST matcher that finds names or attributes referring to a given module, function or class (or any member of it), however the file imported it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a LibCST metadata matcher that tests a node's qualified names, as supplied by QualifiedNameProvider.",
+        "condition": "isinstance(result, matchers.MatchMetadataIfTrue) and result.key is QualifiedNameProvider"
+       },
+       {
+        "text": "The matcher decides using this object's is_referred_to, so it matches references to this object's qualified_name or its members.",
+        "condition": "result.func == self.is_referred_to"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ReferenceTo.is_referred_to",
+      "purpose": "Tells whether any of a syntax node's qualified names refers to the target module, function or class, or to something inside it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is True exactly when one of the names equals qualified_name or starts with qualified_name followed by a dot.",
+        "condition": "result is any(n.name == self.qualified_name or n.name.startswith(self.qualified_name + '.') for n in names)"
+       },
+       {
+        "text": "A name that only shares leading characters with qualified_name, without a dot boundary, does not count: a True result needs an exact or dotted-member match.",
+        "condition": "not result or any((n.name + '.').startswith(self.qualified_name + '.') for n in names)"
+       },
+       {
+        "text": "With no names to check, the result is False.",
+        "condition": "bool(names) or result is False"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 6.8
+}

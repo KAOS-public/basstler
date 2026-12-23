@@ -1,0 +1,115 @@
+{
+ "finding": {
+  "added": "packages/github/src/basstler/github/repository_access.py::PullRequestListingSpecification.path_from",
+  "existing": "packages/github/src/basstler/github/repository.py::Repository.open_pull_requests_from_branch_path",
+  "rating": "nearly",
+  "reason": "Both build the REST path listing pull requests whose head is `owner:branch` on the branch's own repository. The existing method fixes the state to open, takes a branch name and asks for no page size. Giving it a state filter and page size, or having it delegate to the new method, would leave one builder of this query.",
+  "question": "Do we already build the REST path that lists the pull requests opened from a given branch?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 16927,
+  "duration_api_ms": 16844,
+  "total_cost_usd": 0.2363304,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 24380,
+   "cache_read_input_tokens": 30632,
+   "output_tokens": 1757,
+   "output_tokens_details": {
+    "thinking_tokens": 353
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 24380,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 980,
+     "cache_read_input_tokens": 19708,
+     "cache_creation_input_tokens": 9234,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9234
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The overlap is real but narrow, and the new code should not have called the existing function. `Repository.open_pull_requests_from_branch_path` (repository.py:402) hardcodes `state=open`, takes a bare branch name and sends no `per_page`. Its two callers, stop_hook.py:66 and mirror/target.py:78, want only the open pull request of a branch.\\n\\n`path_from` is an instance method of `PullRequestListingSpecification`. Its purpose is to apply that object's own state filter (OPEN, CLOSED or ALL) and ask for a full first page. It is the third sibling of `path_on` and `path_between` (repository_access.py:218-238). Like them, it is a single call to the project's existing shared builder `_path` (repository_access.py:240), which already handles state, page size, extra filters and URL encoding. It also reuses `Repository.branch_label`. So the new method already reuses the right code and adds only the HEAD filter.\\n\\nCalling the existing method as it stands would give wrong results for CLOSED and ALL, and would drop the page size. To make it fit, it would need a state parameter and a page-size parameter, and its \\\"open\\\" name would no longer be accurate. That would recreate `_path` inside `Repository`, and `path_from` would bypass the builder its siblings use.\\n\\nThe sensible cleanup runs the other way: the two old callers could later move to `PullRequestListState.OPEN.path_from(branch)`, and the narrow helper could be retired. The old method cannot simply delegate to the new one, because repository_access.py imports repository.py and a top-level import back would be circular. That is an optional follow-up on old code, not a case of the new code failing to call an existing function.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The overlap is real but narrow, and the new code should not have called the existing function. `Repository.open_pull_requests_from_branch_path` (repository.py:402) hardcodes `state=open`, takes a bare branch name and sends no `per_page`. Its two callers, stop_hook.py:66 and mirror/target.py:78, want only the open pull request of a branch.\n\n`path_from` is an instance method of `PullRequestListingSpecification`. Its purpose is to apply that object's own state filter (OPEN, CLOSED or ALL) and ask for a full first page. It is the third sibling of `path_on` and `path_between` (repository_access.py:218-238). Like them, it is a single call to the project's existing shared builder `_path` (repository_access.py:240), which already handles state, page size, extra filters and URL encoding. It also reuses `Repository.branch_label`. So the new method already reuses the right code and adds only the HEAD filter.\n\nCalling the existing method as it stands would give wrong results for CLOSED and ALL, and would drop the page size. To make it fit, it would need a state parameter and a page-size parameter, and its \"open\" name would no longer be accurate. That would recreate `_path` inside `Repository`, and `path_from` would bypass the builder its siblings use.\n\nThe sensible cleanup runs the other way: the two old callers could later move to `PullRequestListState.OPEN.path_from(branch)`, and the narrow helper could be retired. The old method cannot simply delegate to the new one, because repository_access.py imports repository.py and a top-level import back would be circular. That is an optional follow-up on old code, not a case of the new code failing to call an existing function."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "open_pull_requests_from_branch_path|branch_label|pulls\\?|PullRequestListing|ListingParameter|open_pull_requests",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-408/packages/github/src/basstler/github/repository.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^class |^from|^import|    def |pulls|per_page|state=",
+    "path": "packages/github/src/basstler/github/repository_access.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-408/packages/github/src/basstler/github/repository_access.py",
+    "offset": 170,
+    "limit": 240
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-408/packages/review-triage/src/basstler/review_triage/stop_hook.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-408/packages/reviews/src/basstler/upstream_reviews/mirror/target.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "path_between|path_on\\(|PullRequestListState",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The overlap is real but narrow, and the new code should not have called the existing function. `Repository.open_pull_requests_from_branch_path` (repository.py:402) hardcodes `state=open`, takes a bare branch name and sends no `per_page`. Its two callers, stop_hook.py:66 and mirror/target.py:78, want only the open pull request of a branch.\n\n`path_from` is an instance method of `PullRequestListingSpecification`. Its purpose is to apply that object's own state filter (OPEN, CLOSED or ALL) and ask for a full first page. It is the third sibling of `path_on` and `path_between` (repository_access.py:218-238). Like them, it is a single call to the project's existing shared builder `_path` (repository_access.py:240), which already handles state, page size, extra filters and URL encoding. It also reuses `Repository.branch_label`. So the new method already reuses the right code and adds only the HEAD filter.\n\nCalling the existing method as it stands would give wrong results for CLOSED and ALL, and would drop the page size. To make it fit, it would need a state parameter and a page-size parameter, and its \"open\" name would no longer be accurate. That would recreate `_path` inside `Repository`, and `path_from` would bypass the builder its siblings use.\n\nThe sensible cleanup runs the other way: the two old callers could later move to `PullRequestListState.OPEN.path_from(branch)`, and the narrow helper could be retired. The old method cannot simply delegate to the new one, because repository_access.py imports repository.py and a top-level import back would be circular. That is an optional follow-up on old code, not a case of the new code failing to call an existing function."
+   }
+  }
+ ],
+ "seconds": 17.6
+}

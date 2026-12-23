@@ -1,0 +1,86 @@
+{
+ "finding": {
+  "added": "packages/hub/src/basstler/plan_site/__main__.py::HubSite.read_priority_policy",
+  "existing": "packages/hub/src/basstler/plan_site/recommender_command.py::HubPriorityPolicy.from_registry",
+  "rating": "nearly",
+  "reason": "from_registry already reads PRIORITY_POLICY with NotesBranch.read_registry_file and parses it with PriorityPolicy.from_yaml. It raises when the file is absent and also loads the hub file. Extracting the optional read would serve both.",
+  "question": "Do we already load the priority policy from a registry's notes branch?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 11025,
+  "duration_api_ms": 10936,
+  "total_cost_usd": 0.14930559999999998,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 15476,
+   "cache_read_input_tokens": 11108,
+   "output_tokens": 1163,
+   "output_tokens_details": {
+    "thinking_tokens": 276
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 15476,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 848,
+     "cache_read_input_tokens": 6546,
+     "cache_creation_input_tokens": 13492,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 13492
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The overlap is real but small: both functions call NotesBranch.read_registry_file(registry, PRIORITY_POLICY, remote_root) and pass the text to PriorityPolicy.from_yaml. The new code still could not sensibly have called HubPriorityPolicy.from_registry, for three reasons.\\n\\n1. Different contract. from_registry (recommender_command.py:74-103) resolves a missing registry from the working directory's checkout. It raises RegistryFileMissing when the policy is absent, and it also fetches the hub file and raises if that is missing. It returns a hub+policy pair. The new function treats an absent policy as a normal case and returns None. The site's main() already loads the PlanHub itself (__main__.py:567), so calling from_registry would load the hub a second time and turn an optional file into an error.\\n\\n2. Import direction. recommender_command.py:21 imports PlanSource from plan_site/__main__.py, so a module-level import of HubPriorityPolicy in __main__ would be circular. It would also make the site builder depend on a CLI command module.\\n\\n3. The proposed fix is not a small change to the existing function. It means extracting a new optional-read helper, which is essentially the added function itself, and having from_registry call that. This is a reasonable follow-up tidy-up of the old code, but it does not show that the new code rebuilt an existing function.\\n\\nThe reusable parts, read_registry_file and from_yaml, already existed and the new code calls both. What is repeated is a two-call composition with different handling of absence.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The overlap is real but small: both functions call NotesBranch.read_registry_file(registry, PRIORITY_POLICY, remote_root) and pass the text to PriorityPolicy.from_yaml. The new code still could not sensibly have called HubPriorityPolicy.from_registry, for three reasons.\n\n1. Different contract. from_registry (recommender_command.py:74-103) resolves a missing registry from the working directory's checkout. It raises RegistryFileMissing when the policy is absent, and it also fetches the hub file and raises if that is missing. It returns a hub+policy pair. The new function treats an absent policy as a normal case and returns None. The site's main() already loads the PlanHub itself (__main__.py:567), so calling from_registry would load the hub a second time and turn an optional file into an error.\n\n2. Import direction. recommender_command.py:21 imports PlanSource from plan_site/__main__.py, so a module-level import of HubPriorityPolicy in __main__ would be circular. It would also make the site builder depend on a CLI command module.\n\n3. The proposed fix is not a small change to the existing function. It means extracting a new optional-read helper, which is essentially the added function itself, and having from_registry call that. This is a reasonable follow-up tidy-up of the old code, but it does not show that the new code rebuilt an existing function.\n\nThe reusable parts, read_registry_file and from_yaml, already existed and the new code calls both. What is repeated is a two-call composition with different handling of absence."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/hub/src/basstler/plan_site/recommender_command.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/hub/src/basstler/plan_site/__main__.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "PRIORITY_POLICY|HubPriorityPolicy|read_registry_file|PriorityPolicy\\.from_yaml",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The overlap is real but small: both functions call NotesBranch.read_registry_file(registry, PRIORITY_POLICY, remote_root) and pass the text to PriorityPolicy.from_yaml. The new code still could not sensibly have called HubPriorityPolicy.from_registry, for three reasons.\n\n1. Different contract. from_registry (recommender_command.py:74-103) resolves a missing registry from the working directory's checkout. It raises RegistryFileMissing when the policy is absent, and it also fetches the hub file and raises if that is missing. It returns a hub+policy pair. The new function treats an absent policy as a normal case and returns None. The site's main() already loads the PlanHub itself (__main__.py:567), so calling from_registry would load the hub a second time and turn an optional file into an error.\n\n2. Import direction. recommender_command.py:21 imports PlanSource from plan_site/__main__.py, so a module-level import of HubPriorityPolicy in __main__ would be circular. It would also make the site builder depend on a CLI command module.\n\n3. The proposed fix is not a small change to the existing function. It means extracting a new optional-read helper, which is essentially the added function itself, and having from_registry call that. This is a reasonable follow-up tidy-up of the old code, but it does not show that the new code rebuilt an existing function.\n\nThe reusable parts, read_registry_file and from_yaml, already existed and the new code calls both. What is repeated is a two-call composition with different handling of absence."
+   }
+  }
+ ],
+ "seconds": 11.8
+}

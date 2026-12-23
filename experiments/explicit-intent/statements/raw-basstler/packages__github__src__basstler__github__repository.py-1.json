@@ -1,0 +1,674 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 23007,
+  "duration_api_ms": 22958,
+  "total_cost_usd": 0.07422909999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7938,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4219,
+   "output_tokens_details": {
+    "thinking_tokens": 839
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7938,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4219,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7938,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7938
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Repository.head_name\",\"purpose\":\"Gives the string a pull request opened on this repository uses to name its head branch, whether that branch is here or on a fork.\",\"needs\":[{\"text\":\"The head is a branch of this repository or of a fork of it.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"For a branch on this repository, the result is the bare branch name.\",\"condition\":\"head.repository != self or result == head.name\"},{\"text\":\"For a branch on another repository, the result is that repository's owner and the branch name joined by a colon.\",\"condition\":\"head.repository == self or result == f\\\"{head.repository.owner}:{head.name}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.branch_label\",\"purpose\":\"Builds the owner:branch label that tells a branch of this repository apart from branches in its forks.\",\"needs\":[{\"text\":\"The branch is a branch of this repository.\",\"condition\":\"branch.repository == self\"}],\"outcomes\":[{\"text\":\"The result is this repository's owner, a colon and the branch name, even when the branch is on this repository.\",\"condition\":\"result == f\\\"{self.owner}:{branch.name}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.new_actions_secret_url\",\"purpose\":\"Gives the GitHub web page with the form for adding a new Actions secret to the repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the web address of the repository's settings page followed by /secrets/actions/new.\",\"condition\":\"result == f\\\"https://github.com/{self.owner}/{self.name}/settings/secrets/actions/new\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.api_path\",\"purpose\":\"Gives the repository's base REST API path, relative to the API root, as taken by gh api.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is repos/ followed by the owner and name, with no leading slash and no host.\",\"condition\":\"result == f\\\"repos/{self.owner}/{self.name}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.issues_path\",\"purpose\":\"Gives the REST API path for listing or opening the repository's issues.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's API path followed by /issues.\",\"condition\":\"result == f\\\"repos/{self.owner}/{self.name}/issues\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.issue_path\",\"purpose\":\"Gives the REST API path of one issue, chosen by its number.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's issues path followed by the issue number.\",\"condition\":\"result == f\\\"repos/{self.owner}/{self.name}/issues/{number}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.issue_labels_path\",\"purpose\":\"Gives the REST API path for setting the labels of an issue or pull request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the path under the issues endpoint for that number, ending in /labels, for pull requests as well as issues.\",\"condition\":\"result == f\\\"repos/{self.owner}/{self.name}/issues/{number}/labels\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.issue_comments_path\",\"purpose\":\"Gives the REST API path for listing or posting comments on an issue.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the path of the numbered issue followed by /comments.\",\"condition\":\"result == f\\\"repos/{self.owner}/{self.name}/issues/{number}/comments\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.labels_path\",\"purpose\":\"Gives the REST API path for listing or creating the labels defined on the repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's API path followed by /labels, not tied to any issue.\",\"condition\":\"result == f\\\"repos/{self.owner}/{self.name}/labels\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.pull_requests_path\",\"purpose\":\"Gives the REST API path for listing or opening the repository's pull requests.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's API path followed by /pulls.\",\"condition\":\"result == f\\\"repos/{self.owner}/{self.name}/pulls\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.pull_request_path\",\"purpose\":\"Gives the REST API path of one pull request, chosen by its number.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's pulls path followed by the pull request number.\",\"condition\":\"result == f\\\"repos/{self.owner}/{self.name}/pulls/{number}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.open_pull_requests_from_branch_path\",\"purpose\":\"Gives the REST API path that finds the open pull requests whose head is a given branch of this repository.\",\"needs\":[{\"text\":\"The branch is a branch of this repository itself, given by its bare name without an owner prefix.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The path before the query is the repository's pulls path.\",\"condition\":\"urlsplit(result).path == f\\\"repos/{self.owner}/{self.name}/pulls\\\"\"},{\"text\":\"The query filters on head set to this owner and the branch, and state open, URL-encoded with colons left as they are.\",\"condition\":\"urlsplit(result).query == urlencode({\\\"head\\\": f\\\"{self.owner}:{branch}\\\", \\\"state\\\": \\\"open\\\"}, safe=\\\":\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.compare_path\",\"purpose\":\"Gives the start of the REST API path for comparing commits or branches against a base, to which the caller appends ... and the head.\",\"needs\":[{\"text\":\"The base is a branch name, or owner:branch for a branch in another repository of the same network.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the repository's API path, /compare/ and the base unencoded, with no ... or head appended.\",\"condition\":\"result == f\\\"repos/{self.owner}/{self.name}/compare/{base}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.workflow_run_path\",\"purpose\":\"Gives the REST API path of one GitHub Actions workflow run, chosen by its run ID.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's API path followed by /actions/runs/ and the run number.\",\"condition\":\"result == f\\\"repos/{self.owner}/{self.name}/actions/runs/{run}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.job_log_path\",\"purpose\":\"Gives the REST API path for fetching the whole log of one GitHub Actions job.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's API path followed by /actions/jobs/, the job number and /logs.\",\"condition\":\"result == f\\\"repos/{self.owner}/{self.name}/actions/jobs/{job}/logs\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.workflow_resource_path\",\"purpose\":\"Gives the REST API path of a GitHub Actions workflow, used to read its state, from the workflow's file.\",\"needs\":[{\"text\":\"The workflow path ends in a file name.\",\"condition\":\"workflow.name != \\\"\\\"\"}],\"outcomes\":[{\"text\":\"The result identifies the workflow by its file name only, dropping any directories in the given path.\",\"condition\":\"result == f\\\"repos/{self.owner}/{self.name}/actions/workflows/{workflow.name}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.workflow_dispatch_path\",\"purpose\":\"Gives the REST API path for manually triggering a run of a GitHub Actions workflow.\",\"needs\":[{\"text\":\"The workflow path ends in a file name.\",\"condition\":\"workflow.name != \\\"\\\"\"}],\"outcomes\":[{\"text\":\"The result is the workflow's API path, identified by file name only, followed by /dispatches.\",\"condition\":\"result == f\\\"repos/{self.owner}/{self.name}/actions/workflows/{workflow.name}/dispatches\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.actions_permissions_path\",\"purpose\":\"Gives the REST API path for the setting that says whether GitHub Actions may run in the repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's API path followed by /actions/permissions.\",\"condition\":\"result == f\\\"repos/{self.owner}/{self.name}/actions/permissions\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.actions_secret_path\",\"purpose\":\"Gives the REST API path of a named GitHub Actions secret's metadata, which never includes its value.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's API path followed by /actions/secrets/ and the secret name unencoded.\",\"condition\":\"result == f\\\"repos/{self.owner}/{self.name}/actions/secrets/{secret}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Repository.contents_path\",\"purpose\":\"Gives the REST API path for reading a file's contents at a branch or commit, or for writing the file.\",\"needs\":[{\"text\":\"The file path is relative to the repository's root.\",\"condition\":\"not file_path.startswith(\\\"/\\\")\"}],\"outcomes\":[{\"text\":\"With no revision, the result is the contents path of the file with no query added.\",\"condition\":\"revision is not None or result == f\\\"repos/{self.owner}/{self.name}/contents/{file_path}\\\"\"},{\"text\":\"With a revision, the result is the contents path of the file followed by ?ref= and the revision, neither of them URL-encoded.\",\"condition\":\"revision is None or result == f\\\"repos/{self.owner}/{self.name}/contents/{file_path}?ref={revision}\\\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Repository.head_name",
+     "purpose": "Gives the string a pull request opened on this repository uses to name its head branch, whether that branch is here or on a fork.",
+     "needs": [
+      {
+       "text": "The head is a branch of this repository or of a fork of it.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "For a branch on this repository, the result is the bare branch name.",
+       "condition": "head.repository != self or result == head.name"
+      },
+      {
+       "text": "For a branch on another repository, the result is that repository's owner and the branch name joined by a colon.",
+       "condition": "head.repository == self or result == f\"{head.repository.owner}:{head.name}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.branch_label",
+     "purpose": "Builds the owner:branch label that tells a branch of this repository apart from branches in its forks.",
+     "needs": [
+      {
+       "text": "The branch is a branch of this repository.",
+       "condition": "branch.repository == self"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is this repository's owner, a colon and the branch name, even when the branch is on this repository.",
+       "condition": "result == f\"{self.owner}:{branch.name}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.new_actions_secret_url",
+     "purpose": "Gives the GitHub web page with the form for adding a new Actions secret to the repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the web address of the repository's settings page followed by /secrets/actions/new.",
+       "condition": "result == f\"https://github.com/{self.owner}/{self.name}/settings/secrets/actions/new\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.api_path",
+     "purpose": "Gives the repository's base REST API path, relative to the API root, as taken by gh api.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is repos/ followed by the owner and name, with no leading slash and no host.",
+       "condition": "result == f\"repos/{self.owner}/{self.name}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.issues_path",
+     "purpose": "Gives the REST API path for listing or opening the repository's issues.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's API path followed by /issues.",
+       "condition": "result == f\"repos/{self.owner}/{self.name}/issues\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.issue_path",
+     "purpose": "Gives the REST API path of one issue, chosen by its number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's issues path followed by the issue number.",
+       "condition": "result == f\"repos/{self.owner}/{self.name}/issues/{number}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.issue_labels_path",
+     "purpose": "Gives the REST API path for setting the labels of an issue or pull request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the path under the issues endpoint for that number, ending in /labels, for pull requests as well as issues.",
+       "condition": "result == f\"repos/{self.owner}/{self.name}/issues/{number}/labels\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.issue_comments_path",
+     "purpose": "Gives the REST API path for listing or posting comments on an issue.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the path of the numbered issue followed by /comments.",
+       "condition": "result == f\"repos/{self.owner}/{self.name}/issues/{number}/comments\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.labels_path",
+     "purpose": "Gives the REST API path for listing or creating the labels defined on the repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's API path followed by /labels, not tied to any issue.",
+       "condition": "result == f\"repos/{self.owner}/{self.name}/labels\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.pull_requests_path",
+     "purpose": "Gives the REST API path for listing or opening the repository's pull requests.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's API path followed by /pulls.",
+       "condition": "result == f\"repos/{self.owner}/{self.name}/pulls\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.pull_request_path",
+     "purpose": "Gives the REST API path of one pull request, chosen by its number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's pulls path followed by the pull request number.",
+       "condition": "result == f\"repos/{self.owner}/{self.name}/pulls/{number}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.open_pull_requests_from_branch_path",
+     "purpose": "Gives the REST API path that finds the open pull requests whose head is a given branch of this repository.",
+     "needs": [
+      {
+       "text": "The branch is a branch of this repository itself, given by its bare name without an owner prefix.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The path before the query is the repository's pulls path.",
+       "condition": "urlsplit(result).path == f\"repos/{self.owner}/{self.name}/pulls\""
+      },
+      {
+       "text": "The query filters on head set to this owner and the branch, and state open, URL-encoded with colons left as they are.",
+       "condition": "urlsplit(result).query == urlencode({\"head\": f\"{self.owner}:{branch}\", \"state\": \"open\"}, safe=\":\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.compare_path",
+     "purpose": "Gives the start of the REST API path for comparing commits or branches against a base, to which the caller appends ... and the head.",
+     "needs": [
+      {
+       "text": "The base is a branch name, or owner:branch for a branch in another repository of the same network.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the repository's API path, /compare/ and the base unencoded, with no ... or head appended.",
+       "condition": "result == f\"repos/{self.owner}/{self.name}/compare/{base}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.workflow_run_path",
+     "purpose": "Gives the REST API path of one GitHub Actions workflow run, chosen by its run ID.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's API path followed by /actions/runs/ and the run number.",
+       "condition": "result == f\"repos/{self.owner}/{self.name}/actions/runs/{run}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.job_log_path",
+     "purpose": "Gives the REST API path for fetching the whole log of one GitHub Actions job.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's API path followed by /actions/jobs/, the job number and /logs.",
+       "condition": "result == f\"repos/{self.owner}/{self.name}/actions/jobs/{job}/logs\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.workflow_resource_path",
+     "purpose": "Gives the REST API path of a GitHub Actions workflow, used to read its state, from the workflow's file.",
+     "needs": [
+      {
+       "text": "The workflow path ends in a file name.",
+       "condition": "workflow.name != \"\""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result identifies the workflow by its file name only, dropping any directories in the given path.",
+       "condition": "result == f\"repos/{self.owner}/{self.name}/actions/workflows/{workflow.name}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.workflow_dispatch_path",
+     "purpose": "Gives the REST API path for manually triggering a run of a GitHub Actions workflow.",
+     "needs": [
+      {
+       "text": "The workflow path ends in a file name.",
+       "condition": "workflow.name != \"\""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the workflow's API path, identified by file name only, followed by /dispatches.",
+       "condition": "result == f\"repos/{self.owner}/{self.name}/actions/workflows/{workflow.name}/dispatches\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.actions_permissions_path",
+     "purpose": "Gives the REST API path for the setting that says whether GitHub Actions may run in the repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's API path followed by /actions/permissions.",
+       "condition": "result == f\"repos/{self.owner}/{self.name}/actions/permissions\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.actions_secret_path",
+     "purpose": "Gives the REST API path of a named GitHub Actions secret's metadata, which never includes its value.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's API path followed by /actions/secrets/ and the secret name unencoded.",
+       "condition": "result == f\"repos/{self.owner}/{self.name}/actions/secrets/{secret}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Repository.contents_path",
+     "purpose": "Gives the REST API path for reading a file's contents at a branch or commit, or for writing the file.",
+     "needs": [
+      {
+       "text": "The file path is relative to the repository's root.",
+       "condition": "not file_path.startswith(\"/\")"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "With no revision, the result is the contents path of the file with no query added.",
+       "condition": "revision is not None or result == f\"repos/{self.owner}/{self.name}/contents/{file_path}\""
+      },
+      {
+       "text": "With a revision, the result is the contents path of the file followed by ?ref= and the revision, neither of them URL-encoded.",
+       "condition": "revision is None or result == f\"repos/{self.owner}/{self.name}/contents/{file_path}?ref={revision}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Repository.head_name",
+      "purpose": "Gives the string a pull request opened on this repository uses to name its head branch, whether that branch is here or on a fork.",
+      "needs": [
+       {
+        "text": "The head is a branch of this repository or of a fork of it.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "For a branch on this repository, the result is the bare branch name.",
+        "condition": "head.repository != self or result == head.name"
+       },
+       {
+        "text": "For a branch on another repository, the result is that repository's owner and the branch name joined by a colon.",
+        "condition": "head.repository == self or result == f\"{head.repository.owner}:{head.name}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.branch_label",
+      "purpose": "Builds the owner:branch label that tells a branch of this repository apart from branches in its forks.",
+      "needs": [
+       {
+        "text": "The branch is a branch of this repository.",
+        "condition": "branch.repository == self"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is this repository's owner, a colon and the branch name, even when the branch is on this repository.",
+        "condition": "result == f\"{self.owner}:{branch.name}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.new_actions_secret_url",
+      "purpose": "Gives the GitHub web page with the form for adding a new Actions secret to the repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the web address of the repository's settings page followed by /secrets/actions/new.",
+        "condition": "result == f\"https://github.com/{self.owner}/{self.name}/settings/secrets/actions/new\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.api_path",
+      "purpose": "Gives the repository's base REST API path, relative to the API root, as taken by gh api.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is repos/ followed by the owner and name, with no leading slash and no host.",
+        "condition": "result == f\"repos/{self.owner}/{self.name}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.issues_path",
+      "purpose": "Gives the REST API path for listing or opening the repository's issues.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's API path followed by /issues.",
+        "condition": "result == f\"repos/{self.owner}/{self.name}/issues\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.issue_path",
+      "purpose": "Gives the REST API path of one issue, chosen by its number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's issues path followed by the issue number.",
+        "condition": "result == f\"repos/{self.owner}/{self.name}/issues/{number}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.issue_labels_path",
+      "purpose": "Gives the REST API path for setting the labels of an issue or pull request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the path under the issues endpoint for that number, ending in /labels, for pull requests as well as issues.",
+        "condition": "result == f\"repos/{self.owner}/{self.name}/issues/{number}/labels\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.issue_comments_path",
+      "purpose": "Gives the REST API path for listing or posting comments on an issue.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the path of the numbered issue followed by /comments.",
+        "condition": "result == f\"repos/{self.owner}/{self.name}/issues/{number}/comments\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.labels_path",
+      "purpose": "Gives the REST API path for listing or creating the labels defined on the repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's API path followed by /labels, not tied to any issue.",
+        "condition": "result == f\"repos/{self.owner}/{self.name}/labels\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.pull_requests_path",
+      "purpose": "Gives the REST API path for listing or opening the repository's pull requests.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's API path followed by /pulls.",
+        "condition": "result == f\"repos/{self.owner}/{self.name}/pulls\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.pull_request_path",
+      "purpose": "Gives the REST API path of one pull request, chosen by its number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's pulls path followed by the pull request number.",
+        "condition": "result == f\"repos/{self.owner}/{self.name}/pulls/{number}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.open_pull_requests_from_branch_path",
+      "purpose": "Gives the REST API path that finds the open pull requests whose head is a given branch of this repository.",
+      "needs": [
+       {
+        "text": "The branch is a branch of this repository itself, given by its bare name without an owner prefix.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The path before the query is the repository's pulls path.",
+        "condition": "urlsplit(result).path == f\"repos/{self.owner}/{self.name}/pulls\""
+       },
+       {
+        "text": "The query filters on head set to this owner and the branch, and state open, URL-encoded with colons left as they are.",
+        "condition": "urlsplit(result).query == urlencode({\"head\": f\"{self.owner}:{branch}\", \"state\": \"open\"}, safe=\":\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.compare_path",
+      "purpose": "Gives the start of the REST API path for comparing commits or branches against a base, to which the caller appends ... and the head.",
+      "needs": [
+       {
+        "text": "The base is a branch name, or owner:branch for a branch in another repository of the same network.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the repository's API path, /compare/ and the base unencoded, with no ... or head appended.",
+        "condition": "result == f\"repos/{self.owner}/{self.name}/compare/{base}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.workflow_run_path",
+      "purpose": "Gives the REST API path of one GitHub Actions workflow run, chosen by its run ID.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's API path followed by /actions/runs/ and the run number.",
+        "condition": "result == f\"repos/{self.owner}/{self.name}/actions/runs/{run}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.job_log_path",
+      "purpose": "Gives the REST API path for fetching the whole log of one GitHub Actions job.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's API path followed by /actions/jobs/, the job number and /logs.",
+        "condition": "result == f\"repos/{self.owner}/{self.name}/actions/jobs/{job}/logs\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.workflow_resource_path",
+      "purpose": "Gives the REST API path of a GitHub Actions workflow, used to read its state, from the workflow's file.",
+      "needs": [
+       {
+        "text": "The workflow path ends in a file name.",
+        "condition": "workflow.name != \"\""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result identifies the workflow by its file name only, dropping any directories in the given path.",
+        "condition": "result == f\"repos/{self.owner}/{self.name}/actions/workflows/{workflow.name}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.workflow_dispatch_path",
+      "purpose": "Gives the REST API path for manually triggering a run of a GitHub Actions workflow.",
+      "needs": [
+       {
+        "text": "The workflow path ends in a file name.",
+        "condition": "workflow.name != \"\""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the workflow's API path, identified by file name only, followed by /dispatches.",
+        "condition": "result == f\"repos/{self.owner}/{self.name}/actions/workflows/{workflow.name}/dispatches\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.actions_permissions_path",
+      "purpose": "Gives the REST API path for the setting that says whether GitHub Actions may run in the repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's API path followed by /actions/permissions.",
+        "condition": "result == f\"repos/{self.owner}/{self.name}/actions/permissions\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.actions_secret_path",
+      "purpose": "Gives the REST API path of a named GitHub Actions secret's metadata, which never includes its value.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's API path followed by /actions/secrets/ and the secret name unencoded.",
+        "condition": "result == f\"repos/{self.owner}/{self.name}/actions/secrets/{secret}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Repository.contents_path",
+      "purpose": "Gives the REST API path for reading a file's contents at a branch or commit, or for writing the file.",
+      "needs": [
+       {
+        "text": "The file path is relative to the repository's root.",
+        "condition": "not file_path.startswith(\"/\")"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "With no revision, the result is the contents path of the file with no query added.",
+        "condition": "revision is not None or result == f\"repos/{self.owner}/{self.name}/contents/{file_path}\""
+       },
+       {
+        "text": "With a revision, the result is the contents path of the file followed by ?ref= and the revision, neither of them URL-encoded.",
+        "condition": "revision is None or result == f\"repos/{self.owner}/{self.name}/contents/{file_path}?ref={revision}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 23.4
+}

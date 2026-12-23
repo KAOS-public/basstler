@@ -1,0 +1,340 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 37931,
+  "duration_api_ms": 37892,
+  "total_cost_usd": 0.07832510000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4477,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6013,
+   "output_tokens_details": {
+    "thinking_tokens": 3691
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4477,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6013,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4477,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4477
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"hex_to_rgb\",\"purpose\":\"Converts a hex colour code such as \\\"#ff8800\\\" into a red, green, blue tuple of floats scaled by 1/255.\",\"needs\":[{\"text\":\"After any leading '#', the string has hex digits in the two-character slots for red, green and blue (normally RRGGBB; at least five characters).\",\"condition\":\"len(value.lstrip('#')) >= 5\"}],\"outcomes\":[{\"text\":\"The three components are the character pairs 1-2, 3-4 and 5-6 (after leading '#') read as base-16 numbers and divided by 255; later characters are ignored.\",\"condition\":\"[round(c * 255) for c in result] == [int(p, 16) for p in (value.lstrip('#')[0:2], value.lstrip('#')[2:4], value.lstrip('#')[4:6])]\"}],\"raises\":[\"ValueError: when one of the three pairs is empty or is not valid hexadecimal\"],\"effects\":[]},{\"function\":\"read_hex_string_from_stream\",\"purpose\":\"Parses a PDF hexadecimal string (<48656C6C6F>) from a stream and returns it as a text or byte string object.\",\"needs\":[{\"text\":\"The stream is positioned at the opening '<', which is consumed without being checked.\",\"condition\":\"\"},{\"text\":\"A string given as forced_encoding is \\\"bytes\\\" or the name of a known codec.\",\"condition\":\"not isinstance(forced_encoding, str) or forced_encoding == 'bytes' or bool(codecs.lookup(forced_encoding))\"}],\"outcomes\":[{\"text\":\"The stream is left just after the closing '>'.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[stream.tell() - 1:stream.tell()] == b'>'\"},{\"text\":\"The result's original bytes are the hex digits decoded in pairs, ignoring whitespace, with a lone final digit padded with 0.\",\"condition\":\"not hasattr(stream, 'getvalue') or result.original_bytes in [bytes.fromhex(d + '0' * (len(d) % 2)) for d in [b''.join(stream.getvalue()[:stream.tell() - 1].rpartition(b'<')[2].replace(b'\\\\x00', b' ').split()).decode('latin-1')]]\"}],\"raises\":[\"PdfStreamError: when the stream ends before the closing '>'\",\"ValueError: when the content is not valid hexadecimal\",\"UnicodeDecodeError: when the bytes cannot be decoded with a codec named in forced_encoding\",\"LookupError: when forced_encoding names an unknown codec\"],\"effects\":[\"changes an argument\"]},{\"function\":\"read_string_from_stream\",\"purpose\":\"Parses a PDF literal string in parentheses from a stream, resolving backslash escapes, octal codes, line continuations and nested parentheses.\",\"needs\":[{\"text\":\"The stream is positioned at the opening '(', which is consumed without being checked.\",\"condition\":\"\"},{\"text\":\"A string given as forced_encoding is \\\"bytes\\\" or the name of a known codec.\",\"condition\":\"not isinstance(forced_encoding, str) or forced_encoding == 'bytes' or bool(codecs.lookup(forced_encoding))\"}],\"outcomes\":[{\"text\":\"The stream is left just after the ')' that balances the opening parenthesis.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[stream.tell() - 1:stream.tell()] == b')'\"},{\"text\":\"Without backslashes, the result's original bytes are exactly those between the outer parentheses, including nested parentheses.\",\"condition\":\"not hasattr(stream, 'getvalue') or b'\\\\\\\\' in stream.getvalue()[:stream.tell()] or stream.getvalue()[:stream.tell() - 1].endswith(b'(' + result.original_bytes)\"},{\"text\":\"Recognised escapes and octal codes up to 255 become single bytes and an escaped line break is dropped, while an unknown escape or an octal code above 255 keeps its backslash.\",\"condition\":\"\"}],\"raises\":[\"PdfStreamError: when the stream ends before the balancing ')'\",\"UnicodeDecodeError: when the bytes cannot be decoded with a codec named in forced_encoding\",\"LookupError: when forced_encoding names an unknown codec\"],\"effects\":[\"changes an argument\",\"writes output\"]},{\"function\":\"create_string_object\",\"purpose\":\"Wraps a Python str or raw bytes as a PDF string object, decoding bytes with a forced encoding or by auto-detecting UTF-16 or PDFDocEncoding.\",\"needs\":[{\"text\":\"For bytes input, a string given as forced_encoding is \\\"bytes\\\" or a codec that can decode the data.\",\"condition\":\"not (isinstance(string, bytes) and isinstance(forced_encoding, str) and forced_encoding != 'bytes') or isinstance(string.decode(forced_encoding), str)\"}],\"outcomes\":[{\"text\":\"A str input gives a TextStringObject with the same text, regardless of forced_encoding.\",\"condition\":\"not isinstance(string, str) or (isinstance(result, TextStringObject) and result == string)\"},{\"text\":\"A bytes input is preserved as the result's original bytes, whether it was decoded to text or kept as a byte string.\",\"condition\":\"not isinstance(string, bytes) or result.original_bytes == string\"},{\"text\":\"For bytes input, forced_encoding \\\"bytes\\\" gives a ByteStringObject, and any other codec name gives the text decoded with that codec.\",\"condition\":\"not (isinstance(string, bytes) and isinstance(forced_encoding, str)) or (isinstance(result, ByteStringObject) if forced_encoding == 'bytes' else result == string.decode(forced_encoding))\"}],\"raises\":[\"TypeError: when string is neither str nor bytes\",\"UnicodeDecodeError: when bytes cannot be decoded with the codec named in forced_encoding\",\"LookupError: when forced_encoding names an unknown codec\"],\"effects\":[]},{\"function\":\"decode_pdfdocencoding\",\"purpose\":\"Decodes bytes in PDFDocEncoding into a Python string.\",\"needs\":[{\"text\":\"Every byte has a character in the PDFDocEncoding table.\",\"condition\":\"all(_pdfdoc_encoding[b] != '\\\\x00' for b in byte_array)\"}],\"outcomes\":[{\"text\":\"Each input byte is replaced, in order, by its character from the PDFDocEncoding table.\",\"condition\":\"result == ''.join(_pdfdoc_encoding[b] for b in byte_array)\"}],\"raises\":[\"UnicodeDecodeError: when a byte is undefined in PDFDocEncoding\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "hex_to_rgb",
+     "purpose": "Converts a hex colour code such as \"#ff8800\" into a red, green, blue tuple of floats scaled by 1/255.",
+     "needs": [
+      {
+       "text": "After any leading '#', the string has hex digits in the two-character slots for red, green and blue (normally RRGGBB; at least five characters).",
+       "condition": "len(value.lstrip('#')) >= 5"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The three components are the character pairs 1-2, 3-4 and 5-6 (after leading '#') read as base-16 numbers and divided by 255; later characters are ignored.",
+       "condition": "[round(c * 255) for c in result] == [int(p, 16) for p in (value.lstrip('#')[0:2], value.lstrip('#')[2:4], value.lstrip('#')[4:6])]"
+      }
+     ],
+     "raises": [
+      "ValueError: when one of the three pairs is empty or is not valid hexadecimal"
+     ],
+     "effects": []
+    },
+    {
+     "function": "read_hex_string_from_stream",
+     "purpose": "Parses a PDF hexadecimal string (<48656C6C6F>) from a stream and returns it as a text or byte string object.",
+     "needs": [
+      {
+       "text": "The stream is positioned at the opening '<', which is consumed without being checked.",
+       "condition": ""
+      },
+      {
+       "text": "A string given as forced_encoding is \"bytes\" or the name of a known codec.",
+       "condition": "not isinstance(forced_encoding, str) or forced_encoding == 'bytes' or bool(codecs.lookup(forced_encoding))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The stream is left just after the closing '>'.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[stream.tell() - 1:stream.tell()] == b'>'"
+      },
+      {
+       "text": "The result's original bytes are the hex digits decoded in pairs, ignoring whitespace, with a lone final digit padded with 0.",
+       "condition": "not hasattr(stream, 'getvalue') or result.original_bytes in [bytes.fromhex(d + '0' * (len(d) % 2)) for d in [b''.join(stream.getvalue()[:stream.tell() - 1].rpartition(b'<')[2].replace(b'\\x00', b' ').split()).decode('latin-1')]]"
+      }
+     ],
+     "raises": [
+      "PdfStreamError: when the stream ends before the closing '>'",
+      "ValueError: when the content is not valid hexadecimal",
+      "UnicodeDecodeError: when the bytes cannot be decoded with a codec named in forced_encoding",
+      "LookupError: when forced_encoding names an unknown codec"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "read_string_from_stream",
+     "purpose": "Parses a PDF literal string in parentheses from a stream, resolving backslash escapes, octal codes, line continuations and nested parentheses.",
+     "needs": [
+      {
+       "text": "The stream is positioned at the opening '(', which is consumed without being checked.",
+       "condition": ""
+      },
+      {
+       "text": "A string given as forced_encoding is \"bytes\" or the name of a known codec.",
+       "condition": "not isinstance(forced_encoding, str) or forced_encoding == 'bytes' or bool(codecs.lookup(forced_encoding))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The stream is left just after the ')' that balances the opening parenthesis.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[stream.tell() - 1:stream.tell()] == b')'"
+      },
+      {
+       "text": "Without backslashes, the result's original bytes are exactly those between the outer parentheses, including nested parentheses.",
+       "condition": "not hasattr(stream, 'getvalue') or b'\\\\' in stream.getvalue()[:stream.tell()] or stream.getvalue()[:stream.tell() - 1].endswith(b'(' + result.original_bytes)"
+      },
+      {
+       "text": "Recognised escapes and octal codes up to 255 become single bytes and an escaped line break is dropped, while an unknown escape or an octal code above 255 keeps its backslash.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "PdfStreamError: when the stream ends before the balancing ')'",
+      "UnicodeDecodeError: when the bytes cannot be decoded with a codec named in forced_encoding",
+      "LookupError: when forced_encoding names an unknown codec"
+     ],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "create_string_object",
+     "purpose": "Wraps a Python str or raw bytes as a PDF string object, decoding bytes with a forced encoding or by auto-detecting UTF-16 or PDFDocEncoding.",
+     "needs": [
+      {
+       "text": "For bytes input, a string given as forced_encoding is \"bytes\" or a codec that can decode the data.",
+       "condition": "not (isinstance(string, bytes) and isinstance(forced_encoding, str) and forced_encoding != 'bytes') or isinstance(string.decode(forced_encoding), str)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A str input gives a TextStringObject with the same text, regardless of forced_encoding.",
+       "condition": "not isinstance(string, str) or (isinstance(result, TextStringObject) and result == string)"
+      },
+      {
+       "text": "A bytes input is preserved as the result's original bytes, whether it was decoded to text or kept as a byte string.",
+       "condition": "not isinstance(string, bytes) or result.original_bytes == string"
+      },
+      {
+       "text": "For bytes input, forced_encoding \"bytes\" gives a ByteStringObject, and any other codec name gives the text decoded with that codec.",
+       "condition": "not (isinstance(string, bytes) and isinstance(forced_encoding, str)) or (isinstance(result, ByteStringObject) if forced_encoding == 'bytes' else result == string.decode(forced_encoding))"
+      }
+     ],
+     "raises": [
+      "TypeError: when string is neither str nor bytes",
+      "UnicodeDecodeError: when bytes cannot be decoded with the codec named in forced_encoding",
+      "LookupError: when forced_encoding names an unknown codec"
+     ],
+     "effects": []
+    },
+    {
+     "function": "decode_pdfdocencoding",
+     "purpose": "Decodes bytes in PDFDocEncoding into a Python string.",
+     "needs": [
+      {
+       "text": "Every byte has a character in the PDFDocEncoding table.",
+       "condition": "all(_pdfdoc_encoding[b] != '\\x00' for b in byte_array)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Each input byte is replaced, in order, by its character from the PDFDocEncoding table.",
+       "condition": "result == ''.join(_pdfdoc_encoding[b] for b in byte_array)"
+      }
+     ],
+     "raises": [
+      "UnicodeDecodeError: when a byte is undefined in PDFDocEncoding"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "hex_to_rgb",
+      "purpose": "Converts a hex colour code such as \"#ff8800\" into a red, green, blue tuple of floats scaled by 1/255.",
+      "needs": [
+       {
+        "text": "After any leading '#', the string has hex digits in the two-character slots for red, green and blue (normally RRGGBB; at least five characters).",
+        "condition": "len(value.lstrip('#')) >= 5"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The three components are the character pairs 1-2, 3-4 and 5-6 (after leading '#') read as base-16 numbers and divided by 255; later characters are ignored.",
+        "condition": "[round(c * 255) for c in result] == [int(p, 16) for p in (value.lstrip('#')[0:2], value.lstrip('#')[2:4], value.lstrip('#')[4:6])]"
+       }
+      ],
+      "raises": [
+       "ValueError: when one of the three pairs is empty or is not valid hexadecimal"
+      ],
+      "effects": []
+     },
+     {
+      "function": "read_hex_string_from_stream",
+      "purpose": "Parses a PDF hexadecimal string (<48656C6C6F>) from a stream and returns it as a text or byte string object.",
+      "needs": [
+       {
+        "text": "The stream is positioned at the opening '<', which is consumed without being checked.",
+        "condition": ""
+       },
+       {
+        "text": "A string given as forced_encoding is \"bytes\" or the name of a known codec.",
+        "condition": "not isinstance(forced_encoding, str) or forced_encoding == 'bytes' or bool(codecs.lookup(forced_encoding))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The stream is left just after the closing '>'.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[stream.tell() - 1:stream.tell()] == b'>'"
+       },
+       {
+        "text": "The result's original bytes are the hex digits decoded in pairs, ignoring whitespace, with a lone final digit padded with 0.",
+        "condition": "not hasattr(stream, 'getvalue') or result.original_bytes in [bytes.fromhex(d + '0' * (len(d) % 2)) for d in [b''.join(stream.getvalue()[:stream.tell() - 1].rpartition(b'<')[2].replace(b'\\x00', b' ').split()).decode('latin-1')]]"
+       }
+      ],
+      "raises": [
+       "PdfStreamError: when the stream ends before the closing '>'",
+       "ValueError: when the content is not valid hexadecimal",
+       "UnicodeDecodeError: when the bytes cannot be decoded with a codec named in forced_encoding",
+       "LookupError: when forced_encoding names an unknown codec"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "read_string_from_stream",
+      "purpose": "Parses a PDF literal string in parentheses from a stream, resolving backslash escapes, octal codes, line continuations and nested parentheses.",
+      "needs": [
+       {
+        "text": "The stream is positioned at the opening '(', which is consumed without being checked.",
+        "condition": ""
+       },
+       {
+        "text": "A string given as forced_encoding is \"bytes\" or the name of a known codec.",
+        "condition": "not isinstance(forced_encoding, str) or forced_encoding == 'bytes' or bool(codecs.lookup(forced_encoding))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The stream is left just after the ')' that balances the opening parenthesis.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[stream.tell() - 1:stream.tell()] == b')'"
+       },
+       {
+        "text": "Without backslashes, the result's original bytes are exactly those between the outer parentheses, including nested parentheses.",
+        "condition": "not hasattr(stream, 'getvalue') or b'\\\\' in stream.getvalue()[:stream.tell()] or stream.getvalue()[:stream.tell() - 1].endswith(b'(' + result.original_bytes)"
+       },
+       {
+        "text": "Recognised escapes and octal codes up to 255 become single bytes and an escaped line break is dropped, while an unknown escape or an octal code above 255 keeps its backslash.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "PdfStreamError: when the stream ends before the balancing ')'",
+       "UnicodeDecodeError: when the bytes cannot be decoded with a codec named in forced_encoding",
+       "LookupError: when forced_encoding names an unknown codec"
+      ],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "create_string_object",
+      "purpose": "Wraps a Python str or raw bytes as a PDF string object, decoding bytes with a forced encoding or by auto-detecting UTF-16 or PDFDocEncoding.",
+      "needs": [
+       {
+        "text": "For bytes input, a string given as forced_encoding is \"bytes\" or a codec that can decode the data.",
+        "condition": "not (isinstance(string, bytes) and isinstance(forced_encoding, str) and forced_encoding != 'bytes') or isinstance(string.decode(forced_encoding), str)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A str input gives a TextStringObject with the same text, regardless of forced_encoding.",
+        "condition": "not isinstance(string, str) or (isinstance(result, TextStringObject) and result == string)"
+       },
+       {
+        "text": "A bytes input is preserved as the result's original bytes, whether it was decoded to text or kept as a byte string.",
+        "condition": "not isinstance(string, bytes) or result.original_bytes == string"
+       },
+       {
+        "text": "For bytes input, forced_encoding \"bytes\" gives a ByteStringObject, and any other codec name gives the text decoded with that codec.",
+        "condition": "not (isinstance(string, bytes) and isinstance(forced_encoding, str)) or (isinstance(result, ByteStringObject) if forced_encoding == 'bytes' else result == string.decode(forced_encoding))"
+       }
+      ],
+      "raises": [
+       "TypeError: when string is neither str nor bytes",
+       "UnicodeDecodeError: when bytes cannot be decoded with the codec named in forced_encoding",
+       "LookupError: when forced_encoding names an unknown codec"
+      ],
+      "effects": []
+     },
+     {
+      "function": "decode_pdfdocencoding",
+      "purpose": "Decodes bytes in PDFDocEncoding into a Python string.",
+      "needs": [
+       {
+        "text": "Every byte has a character in the PDFDocEncoding table.",
+        "condition": "all(_pdfdoc_encoding[b] != '\\x00' for b in byte_array)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Each input byte is replaced, in order, by its character from the PDFDocEncoding table.",
+        "condition": "result == ''.join(_pdfdoc_encoding[b] for b in byte_array)"
+       }
+      ],
+      "raises": [
+       "UnicodeDecodeError: when a byte is undefined in PDFDocEncoding"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 38.4
+}

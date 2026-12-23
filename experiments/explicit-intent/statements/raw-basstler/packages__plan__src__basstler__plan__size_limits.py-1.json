@@ -1,0 +1,300 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 24021,
+  "duration_api_ms": 23934,
+  "total_cost_usd": 0.07768910000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 9638,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3885,
+   "output_tokens_details": {
+    "thinking_tokens": 2260
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9638,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3885,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 9638,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9638
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PlanFiles.release_dependents\",\"purpose\":\"Removes from every other saved plan its dependencies on items of a given plan that have landed, so no dependency points at a removed item.\",\"needs\":[{\"text\":\"Every other plan manifest in the directories beside the destination's directory can be loaded.\",\"condition\":\"all(isinstance(PlanManifest.from_file(path), PlanManifest) for path in destination.manifest.parent.parent.glob(f'*/{PlanDocument.MANIFEST}') if path != destination.manifest)\"}],\"outcomes\":[{\"text\":\"No other plan beside the destination still depends on a landed item of the given plan.\",\"condition\":\"all(other.without_dependencies({DependencyReference(item_identifier=identifier, plan_id=plan.identifier).text for identifier in plan.landed_identifiers}) == other for other in (PlanManifest.from_file(path) for path in destination.manifest.parent.parent.glob(f'*/{PlanDocument.MANIFEST}') if path != destination.manifest))\"},{\"text\":\"Only the manifests that lose a dependency are rewritten, and the destination's own manifest is left alone.\",\"condition\":\"\"}],\"raises\":[\"OSError: when another plan's manifest cannot be read or written\"],\"effects\":[\"reads files\",\"writes files\"]},{\"function\":\"stage\",\"purpose\":\"Command that saves a plan's manifest and roadmap to a destination without its landed (finished) items, enforcing size limits, or deletes the plan's directory once every item has landed.\",\"needs\":[{\"text\":\"The manifest to stage is an existing file.\",\"condition\":\"manifest_path.is_file()\"},{\"text\":\"The roadmap to stage is an existing file, unless every item has landed.\",\"condition\":\"not PlanManifest.from_file(manifest_path).without_landed_items().items or roadmap_path.is_file()\"},{\"text\":\"The manifest and roadmap destinations are in the same directory.\",\"condition\":\"manifest_destination.parent == roadmap_destination.parent\"}],\"outcomes\":[{\"text\":\"The destination manifest holds the source plan without its landed items, or the destination directory is gone because no items were left.\",\"condition\":\"PlanManifest.from_file(manifest_destination) == PlanManifest.from_file(manifest_path).without_landed_items() if manifest_destination.parent.exists() else (not manifest_path.exists() or not PlanManifest.from_file(manifest_path).without_landed_items().items)\"},{\"text\":\"When the plan is saved, the destination roadmap is an exact copy of the source roadmap.\",\"condition\":\"not manifest_destination.parent.exists() or roadmap_destination.read_bytes() == roadmap_path.read_bytes()\"},{\"text\":\"The command reports success with its exit code.\",\"condition\":\"result == SizeLimitExitCode.SUCCESS\"}],\"raises\":[\"DocumentOverLimitError: when the pruned plan breaks a size limit or the roadmap is badly formatted, ignoring limits broken only by unchanged items\",\"SameFileError: when the plan is to be saved and a source file is also its destination\",\"OSError: when a plan file cannot be read, written or removed\"],\"effects\":[\"reads files\",\"writes files\",\"writes output\"]},{\"function\":\"check_progress\",\"purpose\":\"Command that checks a file of pull request progress notes and refuses it if it is longer than the size limit.\",\"needs\":[{\"text\":\"The progress notes file exists.\",\"condition\":\"progress_path.is_file()\"}],\"outcomes\":[{\"text\":\"The notes, ignoring surrounding whitespace, are no longer than the progress notes limit.\",\"condition\":\"len(TextFile(progress_path).read().strip()) <= Measure.PROGRESS_LENGTH.maximum\"},{\"text\":\"The command reports success with its exit code.\",\"condition\":\"result == SizeLimitExitCode.SUCCESS\"}],\"raises\":[\"DocumentOverLimitError: when the stripped notes exceed the progress notes limit\",\"OSError: when the file cannot be read\"],\"effects\":[\"reads files\"]},{\"function\":\"main\",\"purpose\":\"Command line entry point that runs the plan staging or progress notes check named in the program's arguments and returns the process exit code, turning a command failure into a logged message and its status.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is what the subcommand named in sys.argv returned.\",\"condition\":\"\"},{\"text\":\"When the command fails with a CommandFailure, such as a document over its limit, the error is logged and its exit code is returned instead of raised.\",\"condition\":\"\"}],\"raises\":[\"SystemExit: when the command line arguments cannot be parsed\",\"OSError: when a file the command needs cannot be read, written or removed\"],\"effects\":[\"reads files\",\"writes files\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PlanFiles.release_dependents",
+     "purpose": "Removes from every other saved plan its dependencies on items of a given plan that have landed, so no dependency points at a removed item.",
+     "needs": [
+      {
+       "text": "Every other plan manifest in the directories beside the destination's directory can be loaded.",
+       "condition": "all(isinstance(PlanManifest.from_file(path), PlanManifest) for path in destination.manifest.parent.parent.glob(f'*/{PlanDocument.MANIFEST}') if path != destination.manifest)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "No other plan beside the destination still depends on a landed item of the given plan.",
+       "condition": "all(other.without_dependencies({DependencyReference(item_identifier=identifier, plan_id=plan.identifier).text for identifier in plan.landed_identifiers}) == other for other in (PlanManifest.from_file(path) for path in destination.manifest.parent.parent.glob(f'*/{PlanDocument.MANIFEST}') if path != destination.manifest))"
+      },
+      {
+       "text": "Only the manifests that lose a dependency are rewritten, and the destination's own manifest is left alone.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "OSError: when another plan's manifest cannot be read or written"
+     ],
+     "effects": [
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "stage",
+     "purpose": "Command that saves a plan's manifest and roadmap to a destination without its landed (finished) items, enforcing size limits, or deletes the plan's directory once every item has landed.",
+     "needs": [
+      {
+       "text": "The manifest to stage is an existing file.",
+       "condition": "manifest_path.is_file()"
+      },
+      {
+       "text": "The roadmap to stage is an existing file, unless every item has landed.",
+       "condition": "not PlanManifest.from_file(manifest_path).without_landed_items().items or roadmap_path.is_file()"
+      },
+      {
+       "text": "The manifest and roadmap destinations are in the same directory.",
+       "condition": "manifest_destination.parent == roadmap_destination.parent"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The destination manifest holds the source plan without its landed items, or the destination directory is gone because no items were left.",
+       "condition": "PlanManifest.from_file(manifest_destination) == PlanManifest.from_file(manifest_path).without_landed_items() if manifest_destination.parent.exists() else (not manifest_path.exists() or not PlanManifest.from_file(manifest_path).without_landed_items().items)"
+      },
+      {
+       "text": "When the plan is saved, the destination roadmap is an exact copy of the source roadmap.",
+       "condition": "not manifest_destination.parent.exists() or roadmap_destination.read_bytes() == roadmap_path.read_bytes()"
+      },
+      {
+       "text": "The command reports success with its exit code.",
+       "condition": "result == SizeLimitExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "DocumentOverLimitError: when the pruned plan breaks a size limit or the roadmap is badly formatted, ignoring limits broken only by unchanged items",
+      "SameFileError: when the plan is to be saved and a source file is also its destination",
+      "OSError: when a plan file cannot be read, written or removed"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "writes output"
+     ]
+    },
+    {
+     "function": "check_progress",
+     "purpose": "Command that checks a file of pull request progress notes and refuses it if it is longer than the size limit.",
+     "needs": [
+      {
+       "text": "The progress notes file exists.",
+       "condition": "progress_path.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The notes, ignoring surrounding whitespace, are no longer than the progress notes limit.",
+       "condition": "len(TextFile(progress_path).read().strip()) <= Measure.PROGRESS_LENGTH.maximum"
+      },
+      {
+       "text": "The command reports success with its exit code.",
+       "condition": "result == SizeLimitExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "DocumentOverLimitError: when the stripped notes exceed the progress notes limit",
+      "OSError: when the file cannot be read"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "main",
+     "purpose": "Command line entry point that runs the plan staging or progress notes check named in the program's arguments and returns the process exit code, turning a command failure into a logged message and its status.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is what the subcommand named in sys.argv returned.",
+       "condition": ""
+      },
+      {
+       "text": "When the command fails with a CommandFailure, such as a document over its limit, the error is logged and its exit code is returned instead of raised.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SystemExit: when the command line arguments cannot be parsed",
+      "OSError: when a file the command needs cannot be read, written or removed"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PlanFiles.release_dependents",
+      "purpose": "Removes from every other saved plan its dependencies on items of a given plan that have landed, so no dependency points at a removed item.",
+      "needs": [
+       {
+        "text": "Every other plan manifest in the directories beside the destination's directory can be loaded.",
+        "condition": "all(isinstance(PlanManifest.from_file(path), PlanManifest) for path in destination.manifest.parent.parent.glob(f'*/{PlanDocument.MANIFEST}') if path != destination.manifest)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "No other plan beside the destination still depends on a landed item of the given plan.",
+        "condition": "all(other.without_dependencies({DependencyReference(item_identifier=identifier, plan_id=plan.identifier).text for identifier in plan.landed_identifiers}) == other for other in (PlanManifest.from_file(path) for path in destination.manifest.parent.parent.glob(f'*/{PlanDocument.MANIFEST}') if path != destination.manifest))"
+       },
+       {
+        "text": "Only the manifests that lose a dependency are rewritten, and the destination's own manifest is left alone.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "OSError: when another plan's manifest cannot be read or written"
+      ],
+      "effects": [
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "stage",
+      "purpose": "Command that saves a plan's manifest and roadmap to a destination without its landed (finished) items, enforcing size limits, or deletes the plan's directory once every item has landed.",
+      "needs": [
+       {
+        "text": "The manifest to stage is an existing file.",
+        "condition": "manifest_path.is_file()"
+       },
+       {
+        "text": "The roadmap to stage is an existing file, unless every item has landed.",
+        "condition": "not PlanManifest.from_file(manifest_path).without_landed_items().items or roadmap_path.is_file()"
+       },
+       {
+        "text": "The manifest and roadmap destinations are in the same directory.",
+        "condition": "manifest_destination.parent == roadmap_destination.parent"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The destination manifest holds the source plan without its landed items, or the destination directory is gone because no items were left.",
+        "condition": "PlanManifest.from_file(manifest_destination) == PlanManifest.from_file(manifest_path).without_landed_items() if manifest_destination.parent.exists() else (not manifest_path.exists() or not PlanManifest.from_file(manifest_path).without_landed_items().items)"
+       },
+       {
+        "text": "When the plan is saved, the destination roadmap is an exact copy of the source roadmap.",
+        "condition": "not manifest_destination.parent.exists() or roadmap_destination.read_bytes() == roadmap_path.read_bytes()"
+       },
+       {
+        "text": "The command reports success with its exit code.",
+        "condition": "result == SizeLimitExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "DocumentOverLimitError: when the pruned plan breaks a size limit or the roadmap is badly formatted, ignoring limits broken only by unchanged items",
+       "SameFileError: when the plan is to be saved and a source file is also its destination",
+       "OSError: when a plan file cannot be read, written or removed"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "check_progress",
+      "purpose": "Command that checks a file of pull request progress notes and refuses it if it is longer than the size limit.",
+      "needs": [
+       {
+        "text": "The progress notes file exists.",
+        "condition": "progress_path.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The notes, ignoring surrounding whitespace, are no longer than the progress notes limit.",
+        "condition": "len(TextFile(progress_path).read().strip()) <= Measure.PROGRESS_LENGTH.maximum"
+       },
+       {
+        "text": "The command reports success with its exit code.",
+        "condition": "result == SizeLimitExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "DocumentOverLimitError: when the stripped notes exceed the progress notes limit",
+       "OSError: when the file cannot be read"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "main",
+      "purpose": "Command line entry point that runs the plan staging or progress notes check named in the program's arguments and returns the process exit code, turning a command failure into a logged message and its status.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is what the subcommand named in sys.argv returned.",
+        "condition": ""
+       },
+       {
+        "text": "When the command fails with a CommandFailure, such as a document over its limit, the error is logged and its exit code is returned instead of raised.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SystemExit: when the command line arguments cannot be parsed",
+       "OSError: when a file the command needs cannot be read, written or removed"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 24.6
+}

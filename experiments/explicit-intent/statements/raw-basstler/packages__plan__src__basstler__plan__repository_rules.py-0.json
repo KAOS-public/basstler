@@ -1,0 +1,394 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 22183,
+  "duration_api_ms": 22092,
+  "total_cost_usd": 0.0501931,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3299,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3671,
+   "output_tokens_details": {
+    "thinking_tokens": 1794
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3299,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3671,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3299,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3299
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RepositoryRules.refuse_repeated_identifier\",\"purpose\":\"Checks that no two repository rules share an id, rejecting the list if any do and otherwise handing it back unchanged.\",\"needs\":[{\"text\":\"No two of the rules share an id.\",\"condition\":\"len(set(map(lambda r: r.identifier, rules))) == len(rules)\"}],\"outcomes\":[{\"text\":\"The very list that was passed in is returned, not a copy.\",\"condition\":\"result is rules\"},{\"text\":\"Every id in the returned list occurs only once.\",\"condition\":\"len({r.identifier for r in result}) == len(result)\"}],\"raises\":[\"ValueError: two or more rules share an id; the message lists the repeated ids\"],\"effects\":[]},{\"function\":\"RepositoryRules.from_yaml\",\"purpose\":\"Parses the YAML text of a repository's rules file into a validated set of rules, treating empty text as no rules.\",\"needs\":[],\"outcomes\":[{\"text\":\"The rules are those validated from the parsed YAML, or from an empty mapping when the YAML parses to nothing.\",\"condition\":\"result == cls.from_json(yaml.safe_load(text) or {})\"},{\"text\":\"Text that parses to nothing, such as an empty string, gives no rules.\",\"condition\":\"bool(yaml.safe_load(text)) or result.rules == []\"}],\"raises\":[\"pydantic.ValidationError: the YAML does not hold valid rules, for example when an id is repeated\",\"yaml.YAMLError: the text is not well-formed YAML\"],\"effects\":[]},{\"function\":\"RepositoryRules.from_file\",\"purpose\":\"Loads a repository's rules from a YAML file on disk, giving an empty set of rules if the file does not exist.\",\"needs\":[{\"text\":\"If something exists at the path, it is a file.\",\"condition\":\"not path.exists() or path.is_file()\"}],\"outcomes\":[{\"text\":\"A path where nothing exists gives no rules.\",\"condition\":\"path.exists() or result.rules == []\"},{\"text\":\"The rules are those parsed from the file's text, or from empty text when there is no file.\",\"condition\":\"result == cls.from_yaml(TextFile(path).read() if path.exists() else '')\"}],\"raises\":[\"pydantic.ValidationError: the file does not hold valid rules\",\"yaml.YAMLError: the file is not well-formed YAML\"],\"effects\":[\"reads files\"]},{\"function\":\"RepositoryRules.identifiers\",\"purpose\":\"Lists the ids of all the repository's rules, in the order the rules are written.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a tuple holding each rule's id, in the same order as the rules.\",\"condition\":\"result == tuple(map(lambda r: r.identifier, self.rules))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryRules.render\",\"purpose\":\"Serialises the repository's rules to the YAML text of a rules file, ready to be saved.\",\"needs\":[],\"outcomes\":[{\"text\":\"The YAML parses to the JSON form of these rules.\",\"condition\":\"yaml.safe_load(result) == self.to_json()\"},{\"text\":\"Reading the text back gives rules equal to these.\",\"condition\":\"RepositoryRules.from_yaml(result) == self\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryRules.with_rule\",\"purpose\":\"Adds a rule, or replaces the existing rule with the same id, returning a new set of rules and leaving the original as it was.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds the given rule under its id.\",\"condition\":\"result.rules[result.identifiers.index(rule.identifier)] == rule\"},{\"text\":\"When the id already exists, the ids and their order stay the same, so the new rule takes the old one's position.\",\"condition\":\"rule.identifier not in self.identifiers or result.identifiers == self.identifiers\"},{\"text\":\"When the id is new, the rule is appended after all the existing rules.\",\"condition\":\"rule.identifier in self.identifiers or result.rules == [*self.rules, rule]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryRules.with_rules\",\"purpose\":\"Merges another set of rules into this one, replacing rules that have matching ids and appending the new ones.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every one of the given rules is in the result.\",\"condition\":\"all(map(result.rules.__contains__, rules.rules))\"},{\"text\":\"The ids are this set's ids in their order, followed by the ids that are new in the given rules in their order.\",\"condition\":\"result.identifiers == tuple(dict.fromkeys(self.identifiers + rules.identifiers))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryRules.without\",\"purpose\":\"Removes the rule with a given id, returning a new set of rules and leaving the original as it was.\",\"needs\":[{\"text\":\"Some rule has the given id.\",\"condition\":\"identifier in self.identifiers\"}],\"outcomes\":[{\"text\":\"No rule in the result has the given id.\",\"condition\":\"identifier not in result.identifiers\"},{\"text\":\"Exactly one rule fewer remains.\",\"condition\":\"len(result.rules) == len(self.rules) - 1\"},{\"text\":\"The other rules keep their order.\",\"condition\":\"result.identifiers == tuple(filter(identifier.__ne__, self.identifiers))\"}],\"raises\":[\"UnknownRepositoryRuleError: no rule has the given id\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RepositoryRules.refuse_repeated_identifier",
+     "purpose": "Checks that no two repository rules share an id, rejecting the list if any do and otherwise handing it back unchanged.",
+     "needs": [
+      {
+       "text": "No two of the rules share an id.",
+       "condition": "len(set(map(lambda r: r.identifier, rules))) == len(rules)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The very list that was passed in is returned, not a copy.",
+       "condition": "result is rules"
+      },
+      {
+       "text": "Every id in the returned list occurs only once.",
+       "condition": "len({r.identifier for r in result}) == len(result)"
+      }
+     ],
+     "raises": [
+      "ValueError: two or more rules share an id; the message lists the repeated ids"
+     ],
+     "effects": []
+    },
+    {
+     "function": "RepositoryRules.from_yaml",
+     "purpose": "Parses the YAML text of a repository's rules file into a validated set of rules, treating empty text as no rules.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The rules are those validated from the parsed YAML, or from an empty mapping when the YAML parses to nothing.",
+       "condition": "result == cls.from_json(yaml.safe_load(text) or {})"
+      },
+      {
+       "text": "Text that parses to nothing, such as an empty string, gives no rules.",
+       "condition": "bool(yaml.safe_load(text)) or result.rules == []"
+      }
+     ],
+     "raises": [
+      "pydantic.ValidationError: the YAML does not hold valid rules, for example when an id is repeated",
+      "yaml.YAMLError: the text is not well-formed YAML"
+     ],
+     "effects": []
+    },
+    {
+     "function": "RepositoryRules.from_file",
+     "purpose": "Loads a repository's rules from a YAML file on disk, giving an empty set of rules if the file does not exist.",
+     "needs": [
+      {
+       "text": "If something exists at the path, it is a file.",
+       "condition": "not path.exists() or path.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A path where nothing exists gives no rules.",
+       "condition": "path.exists() or result.rules == []"
+      },
+      {
+       "text": "The rules are those parsed from the file's text, or from empty text when there is no file.",
+       "condition": "result == cls.from_yaml(TextFile(path).read() if path.exists() else '')"
+      }
+     ],
+     "raises": [
+      "pydantic.ValidationError: the file does not hold valid rules",
+      "yaml.YAMLError: the file is not well-formed YAML"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "RepositoryRules.identifiers",
+     "purpose": "Lists the ids of all the repository's rules, in the order the rules are written.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a tuple holding each rule's id, in the same order as the rules.",
+       "condition": "result == tuple(map(lambda r: r.identifier, self.rules))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryRules.render",
+     "purpose": "Serialises the repository's rules to the YAML text of a rules file, ready to be saved.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The YAML parses to the JSON form of these rules.",
+       "condition": "yaml.safe_load(result) == self.to_json()"
+      },
+      {
+       "text": "Reading the text back gives rules equal to these.",
+       "condition": "RepositoryRules.from_yaml(result) == self"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryRules.with_rule",
+     "purpose": "Adds a rule, or replaces the existing rule with the same id, returning a new set of rules and leaving the original as it was.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds the given rule under its id.",
+       "condition": "result.rules[result.identifiers.index(rule.identifier)] == rule"
+      },
+      {
+       "text": "When the id already exists, the ids and their order stay the same, so the new rule takes the old one's position.",
+       "condition": "rule.identifier not in self.identifiers or result.identifiers == self.identifiers"
+      },
+      {
+       "text": "When the id is new, the rule is appended after all the existing rules.",
+       "condition": "rule.identifier in self.identifiers or result.rules == [*self.rules, rule]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryRules.with_rules",
+     "purpose": "Merges another set of rules into this one, replacing rules that have matching ids and appending the new ones.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every one of the given rules is in the result.",
+       "condition": "all(map(result.rules.__contains__, rules.rules))"
+      },
+      {
+       "text": "The ids are this set's ids in their order, followed by the ids that are new in the given rules in their order.",
+       "condition": "result.identifiers == tuple(dict.fromkeys(self.identifiers + rules.identifiers))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryRules.without",
+     "purpose": "Removes the rule with a given id, returning a new set of rules and leaving the original as it was.",
+     "needs": [
+      {
+       "text": "Some rule has the given id.",
+       "condition": "identifier in self.identifiers"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "No rule in the result has the given id.",
+       "condition": "identifier not in result.identifiers"
+      },
+      {
+       "text": "Exactly one rule fewer remains.",
+       "condition": "len(result.rules) == len(self.rules) - 1"
+      },
+      {
+       "text": "The other rules keep their order.",
+       "condition": "result.identifiers == tuple(filter(identifier.__ne__, self.identifiers))"
+      }
+     ],
+     "raises": [
+      "UnknownRepositoryRuleError: no rule has the given id"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RepositoryRules.refuse_repeated_identifier",
+      "purpose": "Checks that no two repository rules share an id, rejecting the list if any do and otherwise handing it back unchanged.",
+      "needs": [
+       {
+        "text": "No two of the rules share an id.",
+        "condition": "len(set(map(lambda r: r.identifier, rules))) == len(rules)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The very list that was passed in is returned, not a copy.",
+        "condition": "result is rules"
+       },
+       {
+        "text": "Every id in the returned list occurs only once.",
+        "condition": "len({r.identifier for r in result}) == len(result)"
+       }
+      ],
+      "raises": [
+       "ValueError: two or more rules share an id; the message lists the repeated ids"
+      ],
+      "effects": []
+     },
+     {
+      "function": "RepositoryRules.from_yaml",
+      "purpose": "Parses the YAML text of a repository's rules file into a validated set of rules, treating empty text as no rules.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The rules are those validated from the parsed YAML, or from an empty mapping when the YAML parses to nothing.",
+        "condition": "result == cls.from_json(yaml.safe_load(text) or {})"
+       },
+       {
+        "text": "Text that parses to nothing, such as an empty string, gives no rules.",
+        "condition": "bool(yaml.safe_load(text)) or result.rules == []"
+       }
+      ],
+      "raises": [
+       "pydantic.ValidationError: the YAML does not hold valid rules, for example when an id is repeated",
+       "yaml.YAMLError: the text is not well-formed YAML"
+      ],
+      "effects": []
+     },
+     {
+      "function": "RepositoryRules.from_file",
+      "purpose": "Loads a repository's rules from a YAML file on disk, giving an empty set of rules if the file does not exist.",
+      "needs": [
+       {
+        "text": "If something exists at the path, it is a file.",
+        "condition": "not path.exists() or path.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A path where nothing exists gives no rules.",
+        "condition": "path.exists() or result.rules == []"
+       },
+       {
+        "text": "The rules are those parsed from the file's text, or from empty text when there is no file.",
+        "condition": "result == cls.from_yaml(TextFile(path).read() if path.exists() else '')"
+       }
+      ],
+      "raises": [
+       "pydantic.ValidationError: the file does not hold valid rules",
+       "yaml.YAMLError: the file is not well-formed YAML"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "RepositoryRules.identifiers",
+      "purpose": "Lists the ids of all the repository's rules, in the order the rules are written.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a tuple holding each rule's id, in the same order as the rules.",
+        "condition": "result == tuple(map(lambda r: r.identifier, self.rules))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryRules.render",
+      "purpose": "Serialises the repository's rules to the YAML text of a rules file, ready to be saved.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The YAML parses to the JSON form of these rules.",
+        "condition": "yaml.safe_load(result) == self.to_json()"
+       },
+       {
+        "text": "Reading the text back gives rules equal to these.",
+        "condition": "RepositoryRules.from_yaml(result) == self"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryRules.with_rule",
+      "purpose": "Adds a rule, or replaces the existing rule with the same id, returning a new set of rules and leaving the original as it was.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds the given rule under its id.",
+        "condition": "result.rules[result.identifiers.index(rule.identifier)] == rule"
+       },
+       {
+        "text": "When the id already exists, the ids and their order stay the same, so the new rule takes the old one's position.",
+        "condition": "rule.identifier not in self.identifiers or result.identifiers == self.identifiers"
+       },
+       {
+        "text": "When the id is new, the rule is appended after all the existing rules.",
+        "condition": "rule.identifier in self.identifiers or result.rules == [*self.rules, rule]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryRules.with_rules",
+      "purpose": "Merges another set of rules into this one, replacing rules that have matching ids and appending the new ones.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every one of the given rules is in the result.",
+        "condition": "all(map(result.rules.__contains__, rules.rules))"
+       },
+       {
+        "text": "The ids are this set's ids in their order, followed by the ids that are new in the given rules in their order.",
+        "condition": "result.identifiers == tuple(dict.fromkeys(self.identifiers + rules.identifiers))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryRules.without",
+      "purpose": "Removes the rule with a given id, returning a new set of rules and leaving the original as it was.",
+      "needs": [
+       {
+        "text": "Some rule has the given id.",
+        "condition": "identifier in self.identifiers"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "No rule in the result has the given id.",
+        "condition": "identifier not in result.identifiers"
+       },
+       {
+        "text": "Exactly one rule fewer remains.",
+        "condition": "len(result.rules) == len(self.rules) - 1"
+       },
+       {
+        "text": "The other rules keep their order.",
+        "condition": "result.identifiers == tuple(filter(identifier.__ne__, self.identifiers))"
+       }
+      ],
+      "raises": [
+       "UnknownRepositoryRuleError: no rule has the given id"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 22.8
+}

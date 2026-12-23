@@ -1,0 +1,136 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 9940,
+  "duration_api_ms": 9893,
+  "total_cost_usd": 0.0249851,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2627,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1419,
+   "output_tokens_details": {
+    "thinking_tokens": 720
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2627,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1419,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2627,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2627
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"HomeVariableSetting.matcher\",\"purpose\":\"Gives a syntax-tree pattern that recognises a method call such as monkeypatch.setenv(\\\"HOME\\\", ...), which sets the HOME environment variable by its literal name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The pattern matches a call of a method named setenv whose first argument is the string literal HOME, whatever arguments follow.\",\"condition\":\"all(matchers.matches(__import__('libcst').parse_expression(code), result) for code in ('monkeypatch.setenv(\\\"HOME\\\", str(tmp_path))', \\\"other.setenv('HOME')\\\"))\"},{\"text\":\"The pattern does not match another variable name, another method, a plain function named setenv, or HOME given through a name instead of a literal.\",\"condition\":\"not any(matchers.matches(__import__('libcst').parse_expression(code), result) for code in ('m.setenv(\\\"PATH\\\", \\\"x\\\")', 'm.delenv(\\\"HOME\\\")', 'setenv(\\\"HOME\\\", \\\"x\\\")', 'm.setenv(HOME, \\\"x\\\")', 'm.setenv()'))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HomeVariableChecker.violations_of_module\",\"purpose\":\"Finds the places in a parsed module where code sets HOME with a setenv method to move the home directory, which Path.home() ignores on Windows, and reports each as a code rule violation.\",\"needs\":[],\"outcomes\":[{\"text\":\"The iterator yields one violation for each occurrence of the HomeVariableSetting pattern in the module, and none if there is no occurrence.\",\"condition\":\"\"},{\"text\":\"Each violation carries the given path and the start and end line of the matching call.\",\"condition\":\"\"},{\"text\":\"Each violation's message says that Path.home() ignores HOME on Windows and advises patching Path.home instead.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "HomeVariableSetting.matcher",
+     "purpose": "Gives a syntax-tree pattern that recognises a method call such as monkeypatch.setenv(\"HOME\", ...), which sets the HOME environment variable by its literal name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The pattern matches a call of a method named setenv whose first argument is the string literal HOME, whatever arguments follow.",
+       "condition": "all(matchers.matches(__import__('libcst').parse_expression(code), result) for code in ('monkeypatch.setenv(\"HOME\", str(tmp_path))', \"other.setenv('HOME')\"))"
+      },
+      {
+       "text": "The pattern does not match another variable name, another method, a plain function named setenv, or HOME given through a name instead of a literal.",
+       "condition": "not any(matchers.matches(__import__('libcst').parse_expression(code), result) for code in ('m.setenv(\"PATH\", \"x\")', 'm.delenv(\"HOME\")', 'setenv(\"HOME\", \"x\")', 'm.setenv(HOME, \"x\")', 'm.setenv()'))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HomeVariableChecker.violations_of_module",
+     "purpose": "Finds the places in a parsed module where code sets HOME with a setenv method to move the home directory, which Path.home() ignores on Windows, and reports each as a code rule violation.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The iterator yields one violation for each occurrence of the HomeVariableSetting pattern in the module, and none if there is no occurrence.",
+       "condition": ""
+      },
+      {
+       "text": "Each violation carries the given path and the start and end line of the matching call.",
+       "condition": ""
+      },
+      {
+       "text": "Each violation's message says that Path.home() ignores HOME on Windows and advises patching Path.home instead.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "HomeVariableSetting.matcher",
+      "purpose": "Gives a syntax-tree pattern that recognises a method call such as monkeypatch.setenv(\"HOME\", ...), which sets the HOME environment variable by its literal name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The pattern matches a call of a method named setenv whose first argument is the string literal HOME, whatever arguments follow.",
+        "condition": "all(matchers.matches(__import__('libcst').parse_expression(code), result) for code in ('monkeypatch.setenv(\"HOME\", str(tmp_path))', \"other.setenv('HOME')\"))"
+       },
+       {
+        "text": "The pattern does not match another variable name, another method, a plain function named setenv, or HOME given through a name instead of a literal.",
+        "condition": "not any(matchers.matches(__import__('libcst').parse_expression(code), result) for code in ('m.setenv(\"PATH\", \"x\")', 'm.delenv(\"HOME\")', 'setenv(\"HOME\", \"x\")', 'm.setenv(HOME, \"x\")', 'm.setenv()'))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HomeVariableChecker.violations_of_module",
+      "purpose": "Finds the places in a parsed module where code sets HOME with a setenv method to move the home directory, which Path.home() ignores on Windows, and reports each as a code rule violation.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The iterator yields one violation for each occurrence of the HomeVariableSetting pattern in the module, and none if there is no occurrence.",
+        "condition": ""
+       },
+       {
+        "text": "Each violation carries the given path and the start and end line of the matching call.",
+        "condition": ""
+       },
+       {
+        "text": "Each violation's message says that Path.home() ignores HOME on Windows and advises patching Path.home instead.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 10.5
+}

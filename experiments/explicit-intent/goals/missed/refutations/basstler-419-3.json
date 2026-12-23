@@ -1,0 +1,80 @@
+{
+ "finding": {
+  "added": "packages/github/src/basstler/github/pull_request_models.py::PullRequestReviewState.unresolved_count",
+  "existing": "packages/github/src/basstler/github/pull_request_models.py::UpstreamPullRequestSnapshot.unresolved_threads",
+  "rating": "nearly",
+  "reason": "Both pick out the unresolved threads from a list of review threads; the new one is the length of that list. Sharing it needs a common base or helper over `threads`. This is a one-line duplication, so the gain is small.",
+  "question": "Is there already something that picks the unresolved review threads of a pull request?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 6788,
+  "duration_api_ms": 6696,
+  "total_cost_usd": 0.074331,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 7253,
+   "cache_read_input_tokens": 10855,
+   "output_tokens": 706,
+   "output_tokens_details": {
+    "thinking_tokens": 78
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7253,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 507,
+     "cache_read_input_tokens": 6293,
+     "cache_creation_input_tokens": 5522,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5522
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The existing `unresolved_threads` (pull_request_models.py:296-298) is a one-line property on the frozen dataclass `UpstreamPullRequestSnapshot`. That class is assembled from fully paged data and needs a reference, title, reviews, full `ReviewThread` objects and checks. The new method is on a different class, `PullRequestReviewState`, so it has no snapshot to call the property on. Building one just to count threads would mean supplying unrelated data. The existing property returns the thread objects, which callers render (item_live_state.py:597, report.py:93), while the new method returns only a number. What they share is a filter or count over the `is_resolved` boolean, which is a generic idiom; the actual domain fact already lives in that field. Sharing it would need a new base class, mixin or free function across two separate models to save one short expression. That is more than a small change to the existing function, and a careful maintainer would be unlikely to ask for it. The source of `PullRequestReviewState` is not in this pre-merge tree, so its exact fields and thread type are inferred from the added method alone.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The existing `unresolved_threads` (pull_request_models.py:296-298) is a one-line property on the frozen dataclass `UpstreamPullRequestSnapshot`. That class is assembled from fully paged data and needs a reference, title, reviews, full `ReviewThread` objects and checks. The new method is on a different class, `PullRequestReviewState`, so it has no snapshot to call the property on. Building one just to count threads would mean supplying unrelated data. The existing property returns the thread objects, which callers render (item_live_state.py:597, report.py:93), while the new method returns only a number. What they share is a filter or count over the `is_resolved` boolean, which is a generic idiom; the actual domain fact already lives in that field. Sharing it would need a new base class, mixin or free function across two separate models to save one short expression. That is more than a small change to the existing function, and a careful maintainer would be unlikely to ask for it. The source of `PullRequestReviewState` is not in this pre-merge tree, so its exact fields and thread type are inferred from the added method alone."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/github/src/basstler/github/pull_request_models.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "unresolved_threads|is_resolved|PullRequestReviewState|unresolved_count",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The existing `unresolved_threads` (pull_request_models.py:296-298) is a one-line property on the frozen dataclass `UpstreamPullRequestSnapshot`. That class is assembled from fully paged data and needs a reference, title, reviews, full `ReviewThread` objects and checks. The new method is on a different class, `PullRequestReviewState`, so it has no snapshot to call the property on. Building one just to count threads would mean supplying unrelated data. The existing property returns the thread objects, which callers render (item_live_state.py:597, report.py:93), while the new method returns only a number. What they share is a filter or count over the `is_resolved` boolean, which is a generic idiom; the actual domain fact already lives in that field. Sharing it would need a new base class, mixin or free function across two separate models to save one short expression. That is more than a small change to the existing function, and a careful maintainer would be unlikely to ask for it. The source of `PullRequestReviewState` is not in this pre-merge tree, so its exact fields and thread type are inferred from the added method alone."
+   }
+  }
+ ],
+ "seconds": 7.4
+}

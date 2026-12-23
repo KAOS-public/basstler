@@ -1,0 +1,454 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 40182,
+  "duration_api_ms": 40122,
+  "total_cost_usd": 0.1077911,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 10771,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6442,
+   "output_tokens_details": {
+    "thinking_tokens": 3380
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10771,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6442,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 10771,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10771
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Stack.parent_landed\",\"purpose\":\"Tells whether the branch underneath a given stacked branch has already merged upstream, so the given branch is no longer blocked by its parent from being promoted.\",\"needs\":[],\"outcomes\":[{\"text\":\"A branch based directly on the upstream base, where no tracked branch has that name, counts as having a landed parent.\",\"condition\":\"branch.parent != self.configuration.upstream_base or self.tracks(branch.parent) or result is True\"},{\"text\":\"A parent that an open pull request on the board still describes, other than the upstream base, counts as landed only if it is merged; being in review is not enough.\",\"condition\":\"not result or branch.parent == self.configuration.upstream_base or next((other.status is BranchStatus.MERGED for other in self.branches if other.name == branch.parent), True)\"},{\"text\":\"A parent that no open pull request describes counts as landed only if git finds its commits in the upstream base, not if they are only in another branch or nowhere visible.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"Stack.integration_parent\",\"purpose\":\"Gives the name of the branch that a stacked branch should now be rebased onto or merged with, even if its original parent has landed or been merged into another branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"If the named parent is a tracked branch that has merged, the answer is the upstream base.\",\"condition\":\"not any(other.name == branch.parent and other.status is BranchStatus.MERGED for other in self.branches) or result == self.configuration.upstream_base\"},{\"text\":\"If the named parent is the upstream base or is still tracked and unmerged, the answer is that parent itself.\",\"condition\":\"not (branch.parent == self.configuration.upstream_base or any(other.name == branch.parent and other.status is not BranchStatus.MERGED for other in self.branches)) or result == branch.parent\"},{\"text\":\"The answer is the named parent, the upstream base, or a tracked branch that now carries the parent's commits.\",\"condition\":\"result in (branch.parent, self.configuration.upstream_base) or self.tracks(result)\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"Stack.readiness_of\",\"purpose\":\"Collects the facts that decide whether a stacked branch may be promoted upstream, together with the resulting verdict.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status and failed-checks facts are those of the given branch.\",\"condition\":\"result.status == branch.status and result.checks_failed == branch.checks_failed\"},{\"text\":\"The branch is marked withheld exactly when it carries the configured needs-resolution label.\",\"condition\":\"result.withheld == (self.configuration.needs_resolution_label in branch.labels)\"},{\"text\":\"The parent-landed fact says whether the branch's parent has merged upstream, so the branch is not waiting on it.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"Stack.promotion_order\",\"purpose\":\"Lists the branches that are ready to be submitted as upstream pull requests next, with parents before children.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every listed branch is on the fork, is ready, has no failed checks and is not withheld for conflict resolution.\",\"condition\":\"all(b.skipped_pull_request is None and b.status == BranchStatus.READY and not b.checks_failed and self.configuration.needs_resolution_label not in b.labels for b in result)\"},{\"text\":\"A project with no upstream gets an empty list.\",\"condition\":\"self.configuration.has_upstream or result == []\"},{\"text\":\"The listed branches, all of whose parents have landed, keep the stack's parent-before-child order.\",\"condition\":\"result == [b for b in self.maintained_branches() if b in result]\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"Stack.withheld_by_failing_checks\",\"purpose\":\"Lists the approved branches whose parent has landed but which cannot be promoted because their CI checks failed.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every listed branch is on the fork, is ready and has failed checks.\",\"condition\":\"all(b.skipped_pull_request is None and b.status == BranchStatus.READY and b.checks_failed for b in result)\"},{\"text\":\"A project with no upstream gets an empty list.\",\"condition\":\"self.configuration.has_upstream or result == []\"},{\"text\":\"The listed branches, all of whose parents have landed, are in parent-before-child order.\",\"condition\":\"result == [b for b in self.maintained_branches() if b in result]\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"Stack.awaiting_promotion_link\",\"purpose\":\"Lists the promotable branches for which no upstream promotion link has been recorded as sent yet.\",\"needs\":[],\"outcomes\":[{\"text\":\"No listed branch carries the label saying its promotion link was sent.\",\"condition\":\"all(GitHubLabel.PROMOTION_LINK_SENT not in b.labels for b in result)\"},{\"text\":\"Every listed branch is on the fork, is ready, has no failed checks and is not withheld for conflict resolution.\",\"condition\":\"all(b.skipped_pull_request is None and b.status == BranchStatus.READY and not b.checks_failed and self.configuration.needs_resolution_label not in b.labels for b in result)\"},{\"text\":\"The list is in parent-before-child order, and empty for a project with no upstream.\",\"condition\":\"result == [b for b in self.maintained_branches() if b in result] and (self.configuration.has_upstream or result == [])\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"Stack.restack_plan\",\"purpose\":\"Produces the bottom-up plan for bringing stacked branches up to date, saying for each branch what to update it from and whether to rebase or merge.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one entry per unmerged fork branch, parent before child, limited to the branches stacked on stacked_on (excluding itself) when one is named.\",\"condition\":\"[e.branch for e in result] == [b.name for b in (self.maintained_branches() if stacked_on is None else self.branches_stacked_on(stacked_on)) if b.status != BranchStatus.MERGED]\"},{\"text\":\"Each entry uses its branch's own integration strategy.\",\"condition\":\"all(e.strategy == next(b.strategy for b in self.maintained_branches() if b.name == e.branch) for e in result)\"},{\"text\":\"Each entry's parent is where the branch's parent commits are now, so a child of a tracked branch that has merged is moved onto the upstream base.\",\"condition\":\"all(e.parent == self.configuration.upstream_base for e in result if any(b.name == e.branch and any(p.name == b.parent and p.status is BranchStatus.MERGED for p in self.branches) for b in self.maintained_branches()))\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"Stack.reparents\",\"purpose\":\"Finds the open pull requests whose base branch has landed or been merged elsewhere, and says which new base each should be retargeted to.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each entry names an unmerged branch of the stack, its pull request number and its current base.\",\"condition\":\"all(any(b.name == r.branch and b.pull_request_number == r.pull_request_number and b.parent == r.current_base and b.status != BranchStatus.MERGED for b in self.branches) for r in result)\"},{\"text\":\"The new base differs from the current one and is either the upstream base or a tracked branch carrying the old base's commits.\",\"condition\":\"all(r.target_base != r.current_base and (r.target_base == self.configuration.upstream_base or self.tracks(r.target_base)) for r in result)\"},{\"text\":\"Every unmerged pull request based on a tracked branch that has merged is listed, including those whose head is not on the fork.\",\"condition\":\"all(any(r.pull_request_number == b.pull_request_number and r.target_base == self.configuration.upstream_base for r in result) for b in self.branches if b.status != BranchStatus.MERGED and b.parent != self.configuration.upstream_base and any(p.name == b.parent and p.status is BranchStatus.MERGED for p in self.branches))\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"Stack.landed_branches\",\"purpose\":\"Lists the fork branches with open pull requests that have already merged upstream and so can be labelled as landed and closed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The list is exactly the branches with merged status whose head is on the fork, parent before child.\",\"condition\":\"result == [b for b in self.ordered() if b.skipped_pull_request is None and b.status == BranchStatus.MERGED]\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Stack.parent_landed",
+     "purpose": "Tells whether the branch underneath a given stacked branch has already merged upstream, so the given branch is no longer blocked by its parent from being promoted.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A branch based directly on the upstream base, where no tracked branch has that name, counts as having a landed parent.",
+       "condition": "branch.parent != self.configuration.upstream_base or self.tracks(branch.parent) or result is True"
+      },
+      {
+       "text": "A parent that an open pull request on the board still describes, other than the upstream base, counts as landed only if it is merged; being in review is not enough.",
+       "condition": "not result or branch.parent == self.configuration.upstream_base or next((other.status is BranchStatus.MERGED for other in self.branches if other.name == branch.parent), True)"
+      },
+      {
+       "text": "A parent that no open pull request describes counts as landed only if git finds its commits in the upstream base, not if they are only in another branch or nowhere visible.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "Stack.integration_parent",
+     "purpose": "Gives the name of the branch that a stacked branch should now be rebased onto or merged with, even if its original parent has landed or been merged into another branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "If the named parent is a tracked branch that has merged, the answer is the upstream base.",
+       "condition": "not any(other.name == branch.parent and other.status is BranchStatus.MERGED for other in self.branches) or result == self.configuration.upstream_base"
+      },
+      {
+       "text": "If the named parent is the upstream base or is still tracked and unmerged, the answer is that parent itself.",
+       "condition": "not (branch.parent == self.configuration.upstream_base or any(other.name == branch.parent and other.status is not BranchStatus.MERGED for other in self.branches)) or result == branch.parent"
+      },
+      {
+       "text": "The answer is the named parent, the upstream base, or a tracked branch that now carries the parent's commits.",
+       "condition": "result in (branch.parent, self.configuration.upstream_base) or self.tracks(result)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "Stack.readiness_of",
+     "purpose": "Collects the facts that decide whether a stacked branch may be promoted upstream, together with the resulting verdict.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status and failed-checks facts are those of the given branch.",
+       "condition": "result.status == branch.status and result.checks_failed == branch.checks_failed"
+      },
+      {
+       "text": "The branch is marked withheld exactly when it carries the configured needs-resolution label.",
+       "condition": "result.withheld == (self.configuration.needs_resolution_label in branch.labels)"
+      },
+      {
+       "text": "The parent-landed fact says whether the branch's parent has merged upstream, so the branch is not waiting on it.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "Stack.promotion_order",
+     "purpose": "Lists the branches that are ready to be submitted as upstream pull requests next, with parents before children.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every listed branch is on the fork, is ready, has no failed checks and is not withheld for conflict resolution.",
+       "condition": "all(b.skipped_pull_request is None and b.status == BranchStatus.READY and not b.checks_failed and self.configuration.needs_resolution_label not in b.labels for b in result)"
+      },
+      {
+       "text": "A project with no upstream gets an empty list.",
+       "condition": "self.configuration.has_upstream or result == []"
+      },
+      {
+       "text": "The listed branches, all of whose parents have landed, keep the stack's parent-before-child order.",
+       "condition": "result == [b for b in self.maintained_branches() if b in result]"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "Stack.withheld_by_failing_checks",
+     "purpose": "Lists the approved branches whose parent has landed but which cannot be promoted because their CI checks failed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every listed branch is on the fork, is ready and has failed checks.",
+       "condition": "all(b.skipped_pull_request is None and b.status == BranchStatus.READY and b.checks_failed for b in result)"
+      },
+      {
+       "text": "A project with no upstream gets an empty list.",
+       "condition": "self.configuration.has_upstream or result == []"
+      },
+      {
+       "text": "The listed branches, all of whose parents have landed, are in parent-before-child order.",
+       "condition": "result == [b for b in self.maintained_branches() if b in result]"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "Stack.awaiting_promotion_link",
+     "purpose": "Lists the promotable branches for which no upstream promotion link has been recorded as sent yet.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "No listed branch carries the label saying its promotion link was sent.",
+       "condition": "all(GitHubLabel.PROMOTION_LINK_SENT not in b.labels for b in result)"
+      },
+      {
+       "text": "Every listed branch is on the fork, is ready, has no failed checks and is not withheld for conflict resolution.",
+       "condition": "all(b.skipped_pull_request is None and b.status == BranchStatus.READY and not b.checks_failed and self.configuration.needs_resolution_label not in b.labels for b in result)"
+      },
+      {
+       "text": "The list is in parent-before-child order, and empty for a project with no upstream.",
+       "condition": "result == [b for b in self.maintained_branches() if b in result] and (self.configuration.has_upstream or result == [])"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "Stack.restack_plan",
+     "purpose": "Produces the bottom-up plan for bringing stacked branches up to date, saying for each branch what to update it from and whether to rebase or merge.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one entry per unmerged fork branch, parent before child, limited to the branches stacked on stacked_on (excluding itself) when one is named.",
+       "condition": "[e.branch for e in result] == [b.name for b in (self.maintained_branches() if stacked_on is None else self.branches_stacked_on(stacked_on)) if b.status != BranchStatus.MERGED]"
+      },
+      {
+       "text": "Each entry uses its branch's own integration strategy.",
+       "condition": "all(e.strategy == next(b.strategy for b in self.maintained_branches() if b.name == e.branch) for e in result)"
+      },
+      {
+       "text": "Each entry's parent is where the branch's parent commits are now, so a child of a tracked branch that has merged is moved onto the upstream base.",
+       "condition": "all(e.parent == self.configuration.upstream_base for e in result if any(b.name == e.branch and any(p.name == b.parent and p.status is BranchStatus.MERGED for p in self.branches) for b in self.maintained_branches()))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "Stack.reparents",
+     "purpose": "Finds the open pull requests whose base branch has landed or been merged elsewhere, and says which new base each should be retargeted to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each entry names an unmerged branch of the stack, its pull request number and its current base.",
+       "condition": "all(any(b.name == r.branch and b.pull_request_number == r.pull_request_number and b.parent == r.current_base and b.status != BranchStatus.MERGED for b in self.branches) for r in result)"
+      },
+      {
+       "text": "The new base differs from the current one and is either the upstream base or a tracked branch carrying the old base's commits.",
+       "condition": "all(r.target_base != r.current_base and (r.target_base == self.configuration.upstream_base or self.tracks(r.target_base)) for r in result)"
+      },
+      {
+       "text": "Every unmerged pull request based on a tracked branch that has merged is listed, including those whose head is not on the fork.",
+       "condition": "all(any(r.pull_request_number == b.pull_request_number and r.target_base == self.configuration.upstream_base for r in result) for b in self.branches if b.status != BranchStatus.MERGED and b.parent != self.configuration.upstream_base and any(p.name == b.parent and p.status is BranchStatus.MERGED for p in self.branches))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "Stack.landed_branches",
+     "purpose": "Lists the fork branches with open pull requests that have already merged upstream and so can be labelled as landed and closed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The list is exactly the branches with merged status whose head is on the fork, parent before child.",
+       "condition": "result == [b for b in self.ordered() if b.skipped_pull_request is None and b.status == BranchStatus.MERGED]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Stack.parent_landed",
+      "purpose": "Tells whether the branch underneath a given stacked branch has already merged upstream, so the given branch is no longer blocked by its parent from being promoted.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A branch based directly on the upstream base, where no tracked branch has that name, counts as having a landed parent.",
+        "condition": "branch.parent != self.configuration.upstream_base or self.tracks(branch.parent) or result is True"
+       },
+       {
+        "text": "A parent that an open pull request on the board still describes, other than the upstream base, counts as landed only if it is merged; being in review is not enough.",
+        "condition": "not result or branch.parent == self.configuration.upstream_base or next((other.status is BranchStatus.MERGED for other in self.branches if other.name == branch.parent), True)"
+       },
+       {
+        "text": "A parent that no open pull request describes counts as landed only if git finds its commits in the upstream base, not if they are only in another branch or nowhere visible.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "Stack.integration_parent",
+      "purpose": "Gives the name of the branch that a stacked branch should now be rebased onto or merged with, even if its original parent has landed or been merged into another branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "If the named parent is a tracked branch that has merged, the answer is the upstream base.",
+        "condition": "not any(other.name == branch.parent and other.status is BranchStatus.MERGED for other in self.branches) or result == self.configuration.upstream_base"
+       },
+       {
+        "text": "If the named parent is the upstream base or is still tracked and unmerged, the answer is that parent itself.",
+        "condition": "not (branch.parent == self.configuration.upstream_base or any(other.name == branch.parent and other.status is not BranchStatus.MERGED for other in self.branches)) or result == branch.parent"
+       },
+       {
+        "text": "The answer is the named parent, the upstream base, or a tracked branch that now carries the parent's commits.",
+        "condition": "result in (branch.parent, self.configuration.upstream_base) or self.tracks(result)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "Stack.readiness_of",
+      "purpose": "Collects the facts that decide whether a stacked branch may be promoted upstream, together with the resulting verdict.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status and failed-checks facts are those of the given branch.",
+        "condition": "result.status == branch.status and result.checks_failed == branch.checks_failed"
+       },
+       {
+        "text": "The branch is marked withheld exactly when it carries the configured needs-resolution label.",
+        "condition": "result.withheld == (self.configuration.needs_resolution_label in branch.labels)"
+       },
+       {
+        "text": "The parent-landed fact says whether the branch's parent has merged upstream, so the branch is not waiting on it.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "Stack.promotion_order",
+      "purpose": "Lists the branches that are ready to be submitted as upstream pull requests next, with parents before children.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every listed branch is on the fork, is ready, has no failed checks and is not withheld for conflict resolution.",
+        "condition": "all(b.skipped_pull_request is None and b.status == BranchStatus.READY and not b.checks_failed and self.configuration.needs_resolution_label not in b.labels for b in result)"
+       },
+       {
+        "text": "A project with no upstream gets an empty list.",
+        "condition": "self.configuration.has_upstream or result == []"
+       },
+       {
+        "text": "The listed branches, all of whose parents have landed, keep the stack's parent-before-child order.",
+        "condition": "result == [b for b in self.maintained_branches() if b in result]"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "Stack.withheld_by_failing_checks",
+      "purpose": "Lists the approved branches whose parent has landed but which cannot be promoted because their CI checks failed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every listed branch is on the fork, is ready and has failed checks.",
+        "condition": "all(b.skipped_pull_request is None and b.status == BranchStatus.READY and b.checks_failed for b in result)"
+       },
+       {
+        "text": "A project with no upstream gets an empty list.",
+        "condition": "self.configuration.has_upstream or result == []"
+       },
+       {
+        "text": "The listed branches, all of whose parents have landed, are in parent-before-child order.",
+        "condition": "result == [b for b in self.maintained_branches() if b in result]"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "Stack.awaiting_promotion_link",
+      "purpose": "Lists the promotable branches for which no upstream promotion link has been recorded as sent yet.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "No listed branch carries the label saying its promotion link was sent.",
+        "condition": "all(GitHubLabel.PROMOTION_LINK_SENT not in b.labels for b in result)"
+       },
+       {
+        "text": "Every listed branch is on the fork, is ready, has no failed checks and is not withheld for conflict resolution.",
+        "condition": "all(b.skipped_pull_request is None and b.status == BranchStatus.READY and not b.checks_failed and self.configuration.needs_resolution_label not in b.labels for b in result)"
+       },
+       {
+        "text": "The list is in parent-before-child order, and empty for a project with no upstream.",
+        "condition": "result == [b for b in self.maintained_branches() if b in result] and (self.configuration.has_upstream or result == [])"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "Stack.restack_plan",
+      "purpose": "Produces the bottom-up plan for bringing stacked branches up to date, saying for each branch what to update it from and whether to rebase or merge.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one entry per unmerged fork branch, parent before child, limited to the branches stacked on stacked_on (excluding itself) when one is named.",
+        "condition": "[e.branch for e in result] == [b.name for b in (self.maintained_branches() if stacked_on is None else self.branches_stacked_on(stacked_on)) if b.status != BranchStatus.MERGED]"
+       },
+       {
+        "text": "Each entry uses its branch's own integration strategy.",
+        "condition": "all(e.strategy == next(b.strategy for b in self.maintained_branches() if b.name == e.branch) for e in result)"
+       },
+       {
+        "text": "Each entry's parent is where the branch's parent commits are now, so a child of a tracked branch that has merged is moved onto the upstream base.",
+        "condition": "all(e.parent == self.configuration.upstream_base for e in result if any(b.name == e.branch and any(p.name == b.parent and p.status is BranchStatus.MERGED for p in self.branches) for b in self.maintained_branches()))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "Stack.reparents",
+      "purpose": "Finds the open pull requests whose base branch has landed or been merged elsewhere, and says which new base each should be retargeted to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each entry names an unmerged branch of the stack, its pull request number and its current base.",
+        "condition": "all(any(b.name == r.branch and b.pull_request_number == r.pull_request_number and b.parent == r.current_base and b.status != BranchStatus.MERGED for b in self.branches) for r in result)"
+       },
+       {
+        "text": "The new base differs from the current one and is either the upstream base or a tracked branch carrying the old base's commits.",
+        "condition": "all(r.target_base != r.current_base and (r.target_base == self.configuration.upstream_base or self.tracks(r.target_base)) for r in result)"
+       },
+       {
+        "text": "Every unmerged pull request based on a tracked branch that has merged is listed, including those whose head is not on the fork.",
+        "condition": "all(any(r.pull_request_number == b.pull_request_number and r.target_base == self.configuration.upstream_base for r in result) for b in self.branches if b.status != BranchStatus.MERGED and b.parent != self.configuration.upstream_base and any(p.name == b.parent and p.status is BranchStatus.MERGED for p in self.branches))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "Stack.landed_branches",
+      "purpose": "Lists the fork branches with open pull requests that have already merged upstream and so can be labelled as landed and closed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The list is exactly the branches with merged status whose head is on the fork, parent before child.",
+        "condition": "result == [b for b in self.ordered() if b.skipped_pull_request is None and b.status == BranchStatus.MERGED]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 40.6
+}

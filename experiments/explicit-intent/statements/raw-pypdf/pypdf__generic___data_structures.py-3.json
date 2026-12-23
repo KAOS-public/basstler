@@ -1,0 +1,264 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 9531,
+  "duration_api_ms": 9476,
+  "total_cost_usd": 0.1144571,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 24690,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1541,
+   "output_tokens_details": {
+    "thinking_tokens": 379
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 24690,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1541,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 24690,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 24690
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"Destination.right\",\"purpose\":\"Gets the right-hand horizontal coordinate of a PDF destination or bookmark's target view, or None if it has none.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the object stored under /Right, returned as stored (an indirect reference is not resolved).\",\"condition\":\"result is self.get('/Right', None)\"},{\"text\":\"The result is None when the destination has no /Right entry.\",\"condition\":\"'/Right' in self or result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Destination.top\",\"purpose\":\"Gets the top vertical coordinate that a PDF destination or bookmark scrolls to, or None if it has none.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the object stored under /Top, returned as stored (an indirect reference is not resolved).\",\"condition\":\"result is self.get('/Top', None)\"},{\"text\":\"The result is None when the destination has no /Top entry.\",\"condition\":\"'/Top' in self or result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Destination.bottom\",\"purpose\":\"Gets the bottom vertical coordinate of a PDF destination or bookmark's target view, or None if it has none.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the object stored under /Bottom, returned as stored (an indirect reference is not resolved).\",\"condition\":\"result is self.get('/Bottom', None)\"},{\"text\":\"The result is None when the destination has no /Bottom entry.\",\"condition\":\"'/Bottom' in self or result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Destination.color\",\"purpose\":\"Gets the RGB text color of a PDF bookmark (outline item), defaulting to black when none is set.\",\"needs\":[],\"outcomes\":[{\"text\":\"When a /C entry exists, the result is that stored object itself.\",\"condition\":\"'/C' not in self or result is self.raw_get('/C')\"},{\"text\":\"When there is no /C entry, the result is a new ArrayObject of three zeros (black).\",\"condition\":\"'/C' in self or (isinstance(result, ArrayObject) and result == [0, 0, 0])\"},{\"text\":\"The default black is only returned and is not stored in the destination.\",\"condition\":\"'/C' in self or result is not self.get('/C')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Destination.font_format\",\"purpose\":\"Gets the font style flags of a PDF bookmark (italic, bold, or both), with 0 meaning plain.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the value stored under /F, or 0 when there is no /F entry.\",\"condition\":\"result is self.raw_get('/F') if '/F' in self else result == 0\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Destination.outline_count\",\"purpose\":\"Gets a PDF bookmark's /Count value, which tells how many descendants are visible and whether it is expanded (positive) or collapsed (negative).\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the value stored under /Count, as stored; it is read from the entry and not computed from the children.\",\"condition\":\"result is self.get('/Count', None)\"},{\"text\":\"The result is None when there is no /Count entry.\",\"condition\":\"'/Count' in self or result is None\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "Destination.right",
+     "purpose": "Gets the right-hand horizontal coordinate of a PDF destination or bookmark's target view, or None if it has none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the object stored under /Right, returned as stored (an indirect reference is not resolved).",
+       "condition": "result is self.get('/Right', None)"
+      },
+      {
+       "text": "The result is None when the destination has no /Right entry.",
+       "condition": "'/Right' in self or result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Destination.top",
+     "purpose": "Gets the top vertical coordinate that a PDF destination or bookmark scrolls to, or None if it has none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the object stored under /Top, returned as stored (an indirect reference is not resolved).",
+       "condition": "result is self.get('/Top', None)"
+      },
+      {
+       "text": "The result is None when the destination has no /Top entry.",
+       "condition": "'/Top' in self or result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Destination.bottom",
+     "purpose": "Gets the bottom vertical coordinate of a PDF destination or bookmark's target view, or None if it has none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the object stored under /Bottom, returned as stored (an indirect reference is not resolved).",
+       "condition": "result is self.get('/Bottom', None)"
+      },
+      {
+       "text": "The result is None when the destination has no /Bottom entry.",
+       "condition": "'/Bottom' in self or result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Destination.color",
+     "purpose": "Gets the RGB text color of a PDF bookmark (outline item), defaulting to black when none is set.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When a /C entry exists, the result is that stored object itself.",
+       "condition": "'/C' not in self or result is self.raw_get('/C')"
+      },
+      {
+       "text": "When there is no /C entry, the result is a new ArrayObject of three zeros (black).",
+       "condition": "'/C' in self or (isinstance(result, ArrayObject) and result == [0, 0, 0])"
+      },
+      {
+       "text": "The default black is only returned and is not stored in the destination.",
+       "condition": "'/C' in self or result is not self.get('/C')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Destination.font_format",
+     "purpose": "Gets the font style flags of a PDF bookmark (italic, bold, or both), with 0 meaning plain.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the value stored under /F, or 0 when there is no /F entry.",
+       "condition": "result is self.raw_get('/F') if '/F' in self else result == 0"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Destination.outline_count",
+     "purpose": "Gets a PDF bookmark's /Count value, which tells how many descendants are visible and whether it is expanded (positive) or collapsed (negative).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the value stored under /Count, as stored; it is read from the entry and not computed from the children.",
+       "condition": "result is self.get('/Count', None)"
+      },
+      {
+       "text": "The result is None when there is no /Count entry.",
+       "condition": "'/Count' in self or result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "Destination.right",
+      "purpose": "Gets the right-hand horizontal coordinate of a PDF destination or bookmark's target view, or None if it has none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the object stored under /Right, returned as stored (an indirect reference is not resolved).",
+        "condition": "result is self.get('/Right', None)"
+       },
+       {
+        "text": "The result is None when the destination has no /Right entry.",
+        "condition": "'/Right' in self or result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Destination.top",
+      "purpose": "Gets the top vertical coordinate that a PDF destination or bookmark scrolls to, or None if it has none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the object stored under /Top, returned as stored (an indirect reference is not resolved).",
+        "condition": "result is self.get('/Top', None)"
+       },
+       {
+        "text": "The result is None when the destination has no /Top entry.",
+        "condition": "'/Top' in self or result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Destination.bottom",
+      "purpose": "Gets the bottom vertical coordinate of a PDF destination or bookmark's target view, or None if it has none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the object stored under /Bottom, returned as stored (an indirect reference is not resolved).",
+        "condition": "result is self.get('/Bottom', None)"
+       },
+       {
+        "text": "The result is None when the destination has no /Bottom entry.",
+        "condition": "'/Bottom' in self or result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Destination.color",
+      "purpose": "Gets the RGB text color of a PDF bookmark (outline item), defaulting to black when none is set.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When a /C entry exists, the result is that stored object itself.",
+        "condition": "'/C' not in self or result is self.raw_get('/C')"
+       },
+       {
+        "text": "When there is no /C entry, the result is a new ArrayObject of three zeros (black).",
+        "condition": "'/C' in self or (isinstance(result, ArrayObject) and result == [0, 0, 0])"
+       },
+       {
+        "text": "The default black is only returned and is not stored in the destination.",
+        "condition": "'/C' in self or result is not self.get('/C')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Destination.font_format",
+      "purpose": "Gets the font style flags of a PDF bookmark (italic, bold, or both), with 0 meaning plain.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the value stored under /F, or 0 when there is no /F entry.",
+        "condition": "result is self.raw_get('/F') if '/F' in self else result == 0"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Destination.outline_count",
+      "purpose": "Gets a PDF bookmark's /Count value, which tells how many descendants are visible and whether it is expanded (positive) or collapsed (negative).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the value stored under /Count, as stored; it is read from the entry and not computed from the children.",
+        "condition": "result is self.get('/Count', None)"
+       },
+       {
+        "text": "The result is None when there is no /Count entry.",
+        "condition": "'/Count' in self or result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 10.0
+}

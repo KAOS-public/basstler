@@ -1,0 +1,274 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 17463,
+  "duration_api_ms": 17423,
+  "total_cost_usd": 0.04538710000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3520,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3102,
+   "output_tokens_details": {
+    "thinking_tokens": 1213
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3520,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3102,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3520,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3520
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SiteReadFix.describe\",\"purpose\":\"Gets a human-readable explanation of why reading the site repository failed, what to do about it, and what to run afterwards.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says why the read failed and what to do, ending with what to run then; each concrete fix words this for its own cause.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SiteReadFix.for_failed_read\",\"purpose\":\"Diagnoses a failed GitHub read of the site repository and picks the matching remedy: rejected credential or moved repository, GitHub outage, repository not attached to the session, or no access.\",\"needs\":[{\"text\":\"The read of the site repository failed, so the response carries a failure.\",\"condition\":\"read.failure is not None\"}],\"outcomes\":[{\"text\":\"A rejected credential or a moved repository gives a RefusalCorrectionFix carrying that kind of refusal and the access's retry command, and no other failure does.\",\"condition\":\"isinstance(result, RefusalCorrectionFix) == isinstance(read.failure, (GitHubCredentialRejected, GitHubRepositoryMoved)) and (not isinstance(result, RefusalCorrectionFix) or (type(result.refusal) is type(read.failure) and result.retry_command == access.retry_command))\"},{\"text\":\"Otherwise, an unreachable GitHub or a server error gives a GitHubOutageFix carrying the read's waits and the access's retry command.\",\"condition\":\"isinstance(result, GitHubOutageFix) == (not isinstance(read.failure, (GitHubCredentialRejected, GitHubRepositoryMoved)) and bool(isinstance(read.failure, GitHubUnreachableError) or read.is_server_error)) and (not isinstance(result, GitHubOutageFix) or (result.waits == read.waits and result.retry_command == access.retry_command))\"},{\"text\":\"Any other refusal gives a RepositoryAttachmentFix if the proxy says the repository is not attached, and otherwise a CredentialAccessFix that records whether this is a cloud session; both keep the given access.\",\"condition\":\"isinstance(result, (RefusalCorrectionFix, GitHubOutageFix)) or (type(result) is (RepositoryAttachmentFix if SessionProxyAnswer.REPOSITORY_NOT_ATTACHED in read.failure.detail else CredentialAccessFix) and result.access == access and (not isinstance(result, CredentialAccessFix) or result.in_cloud_session == in_cloud_session))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryAttachmentFix.describe\",\"purpose\":\"Explains that the cloud session's proxy refused the read because the site repository is not attached, and how to attach it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says the session's proxy answers that the repository is not attached.\",\"condition\":\"result.startswith(\\\"This session's proxy answers that it is not attached. \\\")\"},{\"text\":\"The message ends with the access's remedy for a cloud session.\",\"condition\":\"result.endswith(f\\\"{self.access.remedy(in_cloud_session=True)}\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CredentialAccessFix.describe\",\"purpose\":\"Explains why GitHub may be refusing the session's credential for the site repository (private repository, SSO, Claude GitHub App not installed) and how to get access.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says GitHub refuses this session's credential and names SSO and a missing Claude GitHub App installation among the causes.\",\"condition\":\"result.startswith(\\\"GitHub refuses this session's credential\\\") and 'SSO' in result and 'Claude GitHub App is not installed' in result\"},{\"text\":\"The message ends with the access's remedy for this kind of session, cloud or not.\",\"condition\":\"result.endswith(f\\\"{self.access.remedy(self.in_cloud_session)}\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubOutageFix.describe\",\"purpose\":\"Explains that GitHub did not answer or returned a server error, how often the read was tried and how long it waited, where to check GitHub's status, and what to rerun.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message reports one more attempt than there were waits, and the total waiting time in seconds.\",\"condition\":\"f\\\"Attempts made: {len(self.waits) + 1}, with {sum(self.waits, timedelta()).total_seconds():g} seconds of waiting\\\" in result\"},{\"text\":\"The message points to GitHub's status page to check for an incident.\",\"condition\":\"f\\\"{GitHubAddress.STATUS} shows whether GitHub has an incident\\\" in result\"},{\"text\":\"The message ends by saying to run the retry command once it recovers.\",\"condition\":\"result.endswith(f\\\"Run {self.retry_command} once it recovers.\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RefusalCorrectionFix.describe\",\"purpose\":\"Gives the correction suggested by GitHub's refusal itself (rejected credential or moved repository), followed by the command to rerun.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message is the refusal's suggested correction followed by the instruction to then run the retry command.\",\"condition\":\"result == f\\\"{self.refusal.suggest_correction()} Then run {self.retry_command}.\\\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SiteReadFix.describe",
+     "purpose": "Gets a human-readable explanation of why reading the site repository failed, what to do about it, and what to run afterwards.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says why the read failed and what to do, ending with what to run then; each concrete fix words this for its own cause.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SiteReadFix.for_failed_read",
+     "purpose": "Diagnoses a failed GitHub read of the site repository and picks the matching remedy: rejected credential or moved repository, GitHub outage, repository not attached to the session, or no access.",
+     "needs": [
+      {
+       "text": "The read of the site repository failed, so the response carries a failure.",
+       "condition": "read.failure is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A rejected credential or a moved repository gives a RefusalCorrectionFix carrying that kind of refusal and the access's retry command, and no other failure does.",
+       "condition": "isinstance(result, RefusalCorrectionFix) == isinstance(read.failure, (GitHubCredentialRejected, GitHubRepositoryMoved)) and (not isinstance(result, RefusalCorrectionFix) or (type(result.refusal) is type(read.failure) and result.retry_command == access.retry_command))"
+      },
+      {
+       "text": "Otherwise, an unreachable GitHub or a server error gives a GitHubOutageFix carrying the read's waits and the access's retry command.",
+       "condition": "isinstance(result, GitHubOutageFix) == (not isinstance(read.failure, (GitHubCredentialRejected, GitHubRepositoryMoved)) and bool(isinstance(read.failure, GitHubUnreachableError) or read.is_server_error)) and (not isinstance(result, GitHubOutageFix) or (result.waits == read.waits and result.retry_command == access.retry_command))"
+      },
+      {
+       "text": "Any other refusal gives a RepositoryAttachmentFix if the proxy says the repository is not attached, and otherwise a CredentialAccessFix that records whether this is a cloud session; both keep the given access.",
+       "condition": "isinstance(result, (RefusalCorrectionFix, GitHubOutageFix)) or (type(result) is (RepositoryAttachmentFix if SessionProxyAnswer.REPOSITORY_NOT_ATTACHED in read.failure.detail else CredentialAccessFix) and result.access == access and (not isinstance(result, CredentialAccessFix) or result.in_cloud_session == in_cloud_session))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryAttachmentFix.describe",
+     "purpose": "Explains that the cloud session's proxy refused the read because the site repository is not attached, and how to attach it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says the session's proxy answers that the repository is not attached.",
+       "condition": "result.startswith(\"This session's proxy answers that it is not attached. \")"
+      },
+      {
+       "text": "The message ends with the access's remedy for a cloud session.",
+       "condition": "result.endswith(f\"{self.access.remedy(in_cloud_session=True)}\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CredentialAccessFix.describe",
+     "purpose": "Explains why GitHub may be refusing the session's credential for the site repository (private repository, SSO, Claude GitHub App not installed) and how to get access.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says GitHub refuses this session's credential and names SSO and a missing Claude GitHub App installation among the causes.",
+       "condition": "result.startswith(\"GitHub refuses this session's credential\") and 'SSO' in result and 'Claude GitHub App is not installed' in result"
+      },
+      {
+       "text": "The message ends with the access's remedy for this kind of session, cloud or not.",
+       "condition": "result.endswith(f\"{self.access.remedy(self.in_cloud_session)}\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubOutageFix.describe",
+     "purpose": "Explains that GitHub did not answer or returned a server error, how often the read was tried and how long it waited, where to check GitHub's status, and what to rerun.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message reports one more attempt than there were waits, and the total waiting time in seconds.",
+       "condition": "f\"Attempts made: {len(self.waits) + 1}, with {sum(self.waits, timedelta()).total_seconds():g} seconds of waiting\" in result"
+      },
+      {
+       "text": "The message points to GitHub's status page to check for an incident.",
+       "condition": "f\"{GitHubAddress.STATUS} shows whether GitHub has an incident\" in result"
+      },
+      {
+       "text": "The message ends by saying to run the retry command once it recovers.",
+       "condition": "result.endswith(f\"Run {self.retry_command} once it recovers.\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RefusalCorrectionFix.describe",
+     "purpose": "Gives the correction suggested by GitHub's refusal itself (rejected credential or moved repository), followed by the command to rerun.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message is the refusal's suggested correction followed by the instruction to then run the retry command.",
+       "condition": "result == f\"{self.refusal.suggest_correction()} Then run {self.retry_command}.\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SiteReadFix.describe",
+      "purpose": "Gets a human-readable explanation of why reading the site repository failed, what to do about it, and what to run afterwards.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says why the read failed and what to do, ending with what to run then; each concrete fix words this for its own cause.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SiteReadFix.for_failed_read",
+      "purpose": "Diagnoses a failed GitHub read of the site repository and picks the matching remedy: rejected credential or moved repository, GitHub outage, repository not attached to the session, or no access.",
+      "needs": [
+       {
+        "text": "The read of the site repository failed, so the response carries a failure.",
+        "condition": "read.failure is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A rejected credential or a moved repository gives a RefusalCorrectionFix carrying that kind of refusal and the access's retry command, and no other failure does.",
+        "condition": "isinstance(result, RefusalCorrectionFix) == isinstance(read.failure, (GitHubCredentialRejected, GitHubRepositoryMoved)) and (not isinstance(result, RefusalCorrectionFix) or (type(result.refusal) is type(read.failure) and result.retry_command == access.retry_command))"
+       },
+       {
+        "text": "Otherwise, an unreachable GitHub or a server error gives a GitHubOutageFix carrying the read's waits and the access's retry command.",
+        "condition": "isinstance(result, GitHubOutageFix) == (not isinstance(read.failure, (GitHubCredentialRejected, GitHubRepositoryMoved)) and bool(isinstance(read.failure, GitHubUnreachableError) or read.is_server_error)) and (not isinstance(result, GitHubOutageFix) or (result.waits == read.waits and result.retry_command == access.retry_command))"
+       },
+       {
+        "text": "Any other refusal gives a RepositoryAttachmentFix if the proxy says the repository is not attached, and otherwise a CredentialAccessFix that records whether this is a cloud session; both keep the given access.",
+        "condition": "isinstance(result, (RefusalCorrectionFix, GitHubOutageFix)) or (type(result) is (RepositoryAttachmentFix if SessionProxyAnswer.REPOSITORY_NOT_ATTACHED in read.failure.detail else CredentialAccessFix) and result.access == access and (not isinstance(result, CredentialAccessFix) or result.in_cloud_session == in_cloud_session))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryAttachmentFix.describe",
+      "purpose": "Explains that the cloud session's proxy refused the read because the site repository is not attached, and how to attach it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says the session's proxy answers that the repository is not attached.",
+        "condition": "result.startswith(\"This session's proxy answers that it is not attached. \")"
+       },
+       {
+        "text": "The message ends with the access's remedy for a cloud session.",
+        "condition": "result.endswith(f\"{self.access.remedy(in_cloud_session=True)}\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CredentialAccessFix.describe",
+      "purpose": "Explains why GitHub may be refusing the session's credential for the site repository (private repository, SSO, Claude GitHub App not installed) and how to get access.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says GitHub refuses this session's credential and names SSO and a missing Claude GitHub App installation among the causes.",
+        "condition": "result.startswith(\"GitHub refuses this session's credential\") and 'SSO' in result and 'Claude GitHub App is not installed' in result"
+       },
+       {
+        "text": "The message ends with the access's remedy for this kind of session, cloud or not.",
+        "condition": "result.endswith(f\"{self.access.remedy(self.in_cloud_session)}\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubOutageFix.describe",
+      "purpose": "Explains that GitHub did not answer or returned a server error, how often the read was tried and how long it waited, where to check GitHub's status, and what to rerun.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message reports one more attempt than there were waits, and the total waiting time in seconds.",
+        "condition": "f\"Attempts made: {len(self.waits) + 1}, with {sum(self.waits, timedelta()).total_seconds():g} seconds of waiting\" in result"
+       },
+       {
+        "text": "The message points to GitHub's status page to check for an incident.",
+        "condition": "f\"{GitHubAddress.STATUS} shows whether GitHub has an incident\" in result"
+       },
+       {
+        "text": "The message ends by saying to run the retry command once it recovers.",
+        "condition": "result.endswith(f\"Run {self.retry_command} once it recovers.\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RefusalCorrectionFix.describe",
+      "purpose": "Gives the correction suggested by GitHub's refusal itself (rejected credential or moved repository), followed by the command to rerun.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message is the refusal's suggested correction followed by the instruction to then run the retry command.",
+        "condition": "result == f\"{self.refusal.suggest_correction()} Then run {self.retry_command}.\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 17.9
+}

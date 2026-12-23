@@ -1,0 +1,484 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 22082,
+  "duration_api_ms": 22027,
+  "total_cost_usd": 0.0588711,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4496,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4060,
+   "output_tokens_details": {
+    "thinking_tokens": 1054
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4496,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4060,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4496,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4496
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"OpenPullRequestsRequest.kind\",\"purpose\":\"Tells which kind of Action read this request asks for, namely listing the upstream's open pull requests, so the run can dispatch on it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the open-pull-requests request kind.\",\"condition\":\"result == ActionRequestKind.OPEN_PULL_REQUESTS\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OpenPullRequestsRequest.fresh\",\"purpose\":\"Creates a new request, with its own random identifier, to find the upstream's open pull requests that come from a fork's branches.\",\"needs\":[],\"outcomes\":[{\"text\":\"The request names the given upstream repository and fork.\",\"condition\":\"result.upstream == upstream and result.fork == fork\"},{\"text\":\"The request has a randomly generated identifier of 16 hexadecimal characters.\",\"condition\":\"len(result.identifier) == 16 and all(c in '0123456789abcdef' for c in result.identifier)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OpenPullRequestsRequest.from_json\",\"purpose\":\"Parses a pushed JSON request for open upstream pull requests back into a request object.\",\"needs\":[{\"text\":\"The data holds the request identifier, the upstream repository and the fork.\",\"condition\":\"all(key in data for key in (ActionJSONKey.REQUEST_IDENTIFIER, OpenPullRequestsKey.UPSTREAM, OpenPullRequestsKey.FORK))\"}],\"outcomes\":[{\"text\":\"The request keeps the identifier written in the data.\",\"condition\":\"result.identifier == data[ActionJSONKey.REQUEST_IDENTIFIER]\"},{\"text\":\"The upstream and fork are the repositories parsed from the names in the data.\",\"condition\":\"result.upstream == Repository.parse(data[OpenPullRequestsKey.UPSTREAM]) and result.fork == Repository.parse(data[OpenPullRequestsKey.FORK])\"}],\"raises\":[\"KeyError: when the data lacks the identifier, upstream or fork key\"],\"effects\":[]},{\"function\":\"OpenPullRequestsRequest.to_json\",\"purpose\":\"Serialises a request for open upstream pull requests into a JSON-ready dictionary that can be pushed on a branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The dictionary holds exactly the request identifier and the full names of the upstream and the fork.\",\"condition\":\"result == {ActionJSONKey.REQUEST_IDENTIFIER: self.identifier, OpenPullRequestsKey.UPSTREAM: self.upstream.full_name, OpenPullRequestsKey.FORK: self.fork.full_name}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OpenPullRequestsAnswer.answering\",\"purpose\":\"Reads the upstream's open pull requests and builds the answer listing which of the requesting fork's branches are under upstream review.\",\"needs\":[{\"text\":\"The reader reads the upstream repository named by the request, with a credential that can access it.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The answer carries the identifier of the request it answers.\",\"condition\":\"result.request_identifier == request.identifier\"},{\"text\":\"The pull requests listed are recorded against the request's fork.\",\"condition\":\"result.upstream_pull_requests.fork == request.fork\"},{\"text\":\"The listing maps each of the fork's branches that heads an open upstream pull request to that pull request's number.\",\"condition\":\"\"}],\"raises\":[\"MissingPullRequestFieldError: when a pull request record read from the upstream omits its number or its head\"],\"effects\":[\"uses the network\"]},{\"function\":\"OpenPullRequestsAnswer.from_json\",\"purpose\":\"Parses a committed JSON answer back into an object holding the upstream pull request for each fork branch.\",\"needs\":[{\"text\":\"The data holds the request identifier and the upstream pull requests.\",\"condition\":\"ActionJSONKey.REQUEST_IDENTIFIER in data and OpenPullRequestsKey.UPSTREAM_PULL_REQUESTS in data\"}],\"outcomes\":[{\"text\":\"The answer keeps the request identifier written in the data.\",\"condition\":\"result.request_identifier == data[ActionJSONKey.REQUEST_IDENTIFIER]\"},{\"text\":\"The pull requests are those parsed from the data's upstream pull requests entry.\",\"condition\":\"result.upstream_pull_requests == UpstreamPullRequests.from_json(data[OpenPullRequestsKey.UPSTREAM_PULL_REQUESTS])\"}],\"raises\":[\"KeyError: when the data or its upstream pull requests entry lacks a required key\"],\"effects\":[]},{\"function\":\"OpenPullRequestsAnswer.to_json\",\"purpose\":\"Serialises the answer about open upstream pull requests into a JSON-ready dictionary that the run can commit.\",\"needs\":[],\"outcomes\":[{\"text\":\"The dictionary holds exactly the answered request's identifier and the serialised upstream pull requests.\",\"condition\":\"result == {ActionJSONKey.REQUEST_IDENTIFIER: self.request_identifier, OpenPullRequestsKey.UPSTREAM_PULL_REQUESTS: self.upstream_pull_requests.to_json()}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamPullRequests.pull_request_for\",\"purpose\":\"Looks up the number of the open upstream pull request that was opened from a given fork pull request's head branch, if any.\",\"needs\":[],\"outcomes\":[{\"text\":\"A head in the fork gives the number recorded for its branch, or None if the branch has none; a head outside the fork always gives None.\",\"condition\":\"result == (self.pull_request_by_branch.get(head.branch) if head.repository == self.fork.full_name else None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamPullRequests.from_json\",\"purpose\":\"Rebuilds the fork's branch-to-upstream-pull-request mapping from the JSON that to_json wrote.\",\"needs\":[{\"text\":\"The data holds the fork and the pull request by branch mapping.\",\"condition\":\"UpstreamPullRequestsKey.FORK in data and UpstreamPullRequestsKey.PULL_REQUEST_BY_BRANCH in data\"}],\"outcomes\":[{\"text\":\"The fork is the repository parsed from the name in the data.\",\"condition\":\"result.fork == Repository.parse(data[UpstreamPullRequestsKey.FORK])\"},{\"text\":\"The branch mapping is a copy of the one in the data.\",\"condition\":\"result.pull_request_by_branch == dict(data[UpstreamPullRequestsKey.PULL_REQUEST_BY_BRANCH]) and result.pull_request_by_branch is not data[UpstreamPullRequestsKey.PULL_REQUEST_BY_BRANCH]\"}],\"raises\":[\"KeyError: when the data lacks the fork or the pull request by branch key\"],\"effects\":[]},{\"function\":\"UpstreamPullRequests.to_json\",\"purpose\":\"Serialises the fork and the upstream pull request number of each of its branches into a JSON-ready dictionary.\",\"needs\":[],\"outcomes\":[{\"text\":\"The dictionary holds the fork's full name and a plain dictionary of the branch mapping.\",\"condition\":\"result == {UpstreamPullRequestsKey.FORK: self.fork.full_name, UpstreamPullRequestsKey.PULL_REQUEST_BY_BRANCH: dict(self.pull_request_by_branch)}\"},{\"text\":\"The branch mapping in the result is a copy, so changing it leaves this object unchanged.\",\"condition\":\"result[UpstreamPullRequestsKey.PULL_REQUEST_BY_BRANCH] is not self.pull_request_by_branch\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamPullRequests.from_api_records\",\"purpose\":\"Filters the upstream's open pull request records down to those opened from a fork's branches, indexed by branch name.\",\"needs\":[{\"text\":\"The records are the upstream's open pull requests.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is recorded against the given fork.\",\"condition\":\"result.fork == fork\"},{\"text\":\"Each branch of the fork that heads one of the records maps to that pull request's number, and records from other repositories are left out.\",\"condition\":\"not isinstance(records, (list, tuple)) or result.pull_request_by_branch == PullRequestHead.numbers_by_branch(records, fork.full_name)\"}],\"raises\":[\"MissingPullRequestFieldError: when a record omits its number or its head\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "OpenPullRequestsRequest.kind",
+     "purpose": "Tells which kind of Action read this request asks for, namely listing the upstream's open pull requests, so the run can dispatch on it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the open-pull-requests request kind.",
+       "condition": "result == ActionRequestKind.OPEN_PULL_REQUESTS"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OpenPullRequestsRequest.fresh",
+     "purpose": "Creates a new request, with its own random identifier, to find the upstream's open pull requests that come from a fork's branches.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The request names the given upstream repository and fork.",
+       "condition": "result.upstream == upstream and result.fork == fork"
+      },
+      {
+       "text": "The request has a randomly generated identifier of 16 hexadecimal characters.",
+       "condition": "len(result.identifier) == 16 and all(c in '0123456789abcdef' for c in result.identifier)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OpenPullRequestsRequest.from_json",
+     "purpose": "Parses a pushed JSON request for open upstream pull requests back into a request object.",
+     "needs": [
+      {
+       "text": "The data holds the request identifier, the upstream repository and the fork.",
+       "condition": "all(key in data for key in (ActionJSONKey.REQUEST_IDENTIFIER, OpenPullRequestsKey.UPSTREAM, OpenPullRequestsKey.FORK))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The request keeps the identifier written in the data.",
+       "condition": "result.identifier == data[ActionJSONKey.REQUEST_IDENTIFIER]"
+      },
+      {
+       "text": "The upstream and fork are the repositories parsed from the names in the data.",
+       "condition": "result.upstream == Repository.parse(data[OpenPullRequestsKey.UPSTREAM]) and result.fork == Repository.parse(data[OpenPullRequestsKey.FORK])"
+      }
+     ],
+     "raises": [
+      "KeyError: when the data lacks the identifier, upstream or fork key"
+     ],
+     "effects": []
+    },
+    {
+     "function": "OpenPullRequestsRequest.to_json",
+     "purpose": "Serialises a request for open upstream pull requests into a JSON-ready dictionary that can be pushed on a branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The dictionary holds exactly the request identifier and the full names of the upstream and the fork.",
+       "condition": "result == {ActionJSONKey.REQUEST_IDENTIFIER: self.identifier, OpenPullRequestsKey.UPSTREAM: self.upstream.full_name, OpenPullRequestsKey.FORK: self.fork.full_name}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OpenPullRequestsAnswer.answering",
+     "purpose": "Reads the upstream's open pull requests and builds the answer listing which of the requesting fork's branches are under upstream review.",
+     "needs": [
+      {
+       "text": "The reader reads the upstream repository named by the request, with a credential that can access it.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The answer carries the identifier of the request it answers.",
+       "condition": "result.request_identifier == request.identifier"
+      },
+      {
+       "text": "The pull requests listed are recorded against the request's fork.",
+       "condition": "result.upstream_pull_requests.fork == request.fork"
+      },
+      {
+       "text": "The listing maps each of the fork's branches that heads an open upstream pull request to that pull request's number.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "MissingPullRequestFieldError: when a pull request record read from the upstream omits its number or its head"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "OpenPullRequestsAnswer.from_json",
+     "purpose": "Parses a committed JSON answer back into an object holding the upstream pull request for each fork branch.",
+     "needs": [
+      {
+       "text": "The data holds the request identifier and the upstream pull requests.",
+       "condition": "ActionJSONKey.REQUEST_IDENTIFIER in data and OpenPullRequestsKey.UPSTREAM_PULL_REQUESTS in data"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The answer keeps the request identifier written in the data.",
+       "condition": "result.request_identifier == data[ActionJSONKey.REQUEST_IDENTIFIER]"
+      },
+      {
+       "text": "The pull requests are those parsed from the data's upstream pull requests entry.",
+       "condition": "result.upstream_pull_requests == UpstreamPullRequests.from_json(data[OpenPullRequestsKey.UPSTREAM_PULL_REQUESTS])"
+      }
+     ],
+     "raises": [
+      "KeyError: when the data or its upstream pull requests entry lacks a required key"
+     ],
+     "effects": []
+    },
+    {
+     "function": "OpenPullRequestsAnswer.to_json",
+     "purpose": "Serialises the answer about open upstream pull requests into a JSON-ready dictionary that the run can commit.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The dictionary holds exactly the answered request's identifier and the serialised upstream pull requests.",
+       "condition": "result == {ActionJSONKey.REQUEST_IDENTIFIER: self.request_identifier, OpenPullRequestsKey.UPSTREAM_PULL_REQUESTS: self.upstream_pull_requests.to_json()}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamPullRequests.pull_request_for",
+     "purpose": "Looks up the number of the open upstream pull request that was opened from a given fork pull request's head branch, if any.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A head in the fork gives the number recorded for its branch, or None if the branch has none; a head outside the fork always gives None.",
+       "condition": "result == (self.pull_request_by_branch.get(head.branch) if head.repository == self.fork.full_name else None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamPullRequests.from_json",
+     "purpose": "Rebuilds the fork's branch-to-upstream-pull-request mapping from the JSON that to_json wrote.",
+     "needs": [
+      {
+       "text": "The data holds the fork and the pull request by branch mapping.",
+       "condition": "UpstreamPullRequestsKey.FORK in data and UpstreamPullRequestsKey.PULL_REQUEST_BY_BRANCH in data"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The fork is the repository parsed from the name in the data.",
+       "condition": "result.fork == Repository.parse(data[UpstreamPullRequestsKey.FORK])"
+      },
+      {
+       "text": "The branch mapping is a copy of the one in the data.",
+       "condition": "result.pull_request_by_branch == dict(data[UpstreamPullRequestsKey.PULL_REQUEST_BY_BRANCH]) and result.pull_request_by_branch is not data[UpstreamPullRequestsKey.PULL_REQUEST_BY_BRANCH]"
+      }
+     ],
+     "raises": [
+      "KeyError: when the data lacks the fork or the pull request by branch key"
+     ],
+     "effects": []
+    },
+    {
+     "function": "UpstreamPullRequests.to_json",
+     "purpose": "Serialises the fork and the upstream pull request number of each of its branches into a JSON-ready dictionary.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The dictionary holds the fork's full name and a plain dictionary of the branch mapping.",
+       "condition": "result == {UpstreamPullRequestsKey.FORK: self.fork.full_name, UpstreamPullRequestsKey.PULL_REQUEST_BY_BRANCH: dict(self.pull_request_by_branch)}"
+      },
+      {
+       "text": "The branch mapping in the result is a copy, so changing it leaves this object unchanged.",
+       "condition": "result[UpstreamPullRequestsKey.PULL_REQUEST_BY_BRANCH] is not self.pull_request_by_branch"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamPullRequests.from_api_records",
+     "purpose": "Filters the upstream's open pull request records down to those opened from a fork's branches, indexed by branch name.",
+     "needs": [
+      {
+       "text": "The records are the upstream's open pull requests.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is recorded against the given fork.",
+       "condition": "result.fork == fork"
+      },
+      {
+       "text": "Each branch of the fork that heads one of the records maps to that pull request's number, and records from other repositories are left out.",
+       "condition": "not isinstance(records, (list, tuple)) or result.pull_request_by_branch == PullRequestHead.numbers_by_branch(records, fork.full_name)"
+      }
+     ],
+     "raises": [
+      "MissingPullRequestFieldError: when a record omits its number or its head"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "OpenPullRequestsRequest.kind",
+      "purpose": "Tells which kind of Action read this request asks for, namely listing the upstream's open pull requests, so the run can dispatch on it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the open-pull-requests request kind.",
+        "condition": "result == ActionRequestKind.OPEN_PULL_REQUESTS"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OpenPullRequestsRequest.fresh",
+      "purpose": "Creates a new request, with its own random identifier, to find the upstream's open pull requests that come from a fork's branches.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The request names the given upstream repository and fork.",
+        "condition": "result.upstream == upstream and result.fork == fork"
+       },
+       {
+        "text": "The request has a randomly generated identifier of 16 hexadecimal characters.",
+        "condition": "len(result.identifier) == 16 and all(c in '0123456789abcdef' for c in result.identifier)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OpenPullRequestsRequest.from_json",
+      "purpose": "Parses a pushed JSON request for open upstream pull requests back into a request object.",
+      "needs": [
+       {
+        "text": "The data holds the request identifier, the upstream repository and the fork.",
+        "condition": "all(key in data for key in (ActionJSONKey.REQUEST_IDENTIFIER, OpenPullRequestsKey.UPSTREAM, OpenPullRequestsKey.FORK))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The request keeps the identifier written in the data.",
+        "condition": "result.identifier == data[ActionJSONKey.REQUEST_IDENTIFIER]"
+       },
+       {
+        "text": "The upstream and fork are the repositories parsed from the names in the data.",
+        "condition": "result.upstream == Repository.parse(data[OpenPullRequestsKey.UPSTREAM]) and result.fork == Repository.parse(data[OpenPullRequestsKey.FORK])"
+       }
+      ],
+      "raises": [
+       "KeyError: when the data lacks the identifier, upstream or fork key"
+      ],
+      "effects": []
+     },
+     {
+      "function": "OpenPullRequestsRequest.to_json",
+      "purpose": "Serialises a request for open upstream pull requests into a JSON-ready dictionary that can be pushed on a branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The dictionary holds exactly the request identifier and the full names of the upstream and the fork.",
+        "condition": "result == {ActionJSONKey.REQUEST_IDENTIFIER: self.identifier, OpenPullRequestsKey.UPSTREAM: self.upstream.full_name, OpenPullRequestsKey.FORK: self.fork.full_name}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OpenPullRequestsAnswer.answering",
+      "purpose": "Reads the upstream's open pull requests and builds the answer listing which of the requesting fork's branches are under upstream review.",
+      "needs": [
+       {
+        "text": "The reader reads the upstream repository named by the request, with a credential that can access it.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The answer carries the identifier of the request it answers.",
+        "condition": "result.request_identifier == request.identifier"
+       },
+       {
+        "text": "The pull requests listed are recorded against the request's fork.",
+        "condition": "result.upstream_pull_requests.fork == request.fork"
+       },
+       {
+        "text": "The listing maps each of the fork's branches that heads an open upstream pull request to that pull request's number.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "MissingPullRequestFieldError: when a pull request record read from the upstream omits its number or its head"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "OpenPullRequestsAnswer.from_json",
+      "purpose": "Parses a committed JSON answer back into an object holding the upstream pull request for each fork branch.",
+      "needs": [
+       {
+        "text": "The data holds the request identifier and the upstream pull requests.",
+        "condition": "ActionJSONKey.REQUEST_IDENTIFIER in data and OpenPullRequestsKey.UPSTREAM_PULL_REQUESTS in data"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The answer keeps the request identifier written in the data.",
+        "condition": "result.request_identifier == data[ActionJSONKey.REQUEST_IDENTIFIER]"
+       },
+       {
+        "text": "The pull requests are those parsed from the data's upstream pull requests entry.",
+        "condition": "result.upstream_pull_requests == UpstreamPullRequests.from_json(data[OpenPullRequestsKey.UPSTREAM_PULL_REQUESTS])"
+       }
+      ],
+      "raises": [
+       "KeyError: when the data or its upstream pull requests entry lacks a required key"
+      ],
+      "effects": []
+     },
+     {
+      "function": "OpenPullRequestsAnswer.to_json",
+      "purpose": "Serialises the answer about open upstream pull requests into a JSON-ready dictionary that the run can commit.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The dictionary holds exactly the answered request's identifier and the serialised upstream pull requests.",
+        "condition": "result == {ActionJSONKey.REQUEST_IDENTIFIER: self.request_identifier, OpenPullRequestsKey.UPSTREAM_PULL_REQUESTS: self.upstream_pull_requests.to_json()}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamPullRequests.pull_request_for",
+      "purpose": "Looks up the number of the open upstream pull request that was opened from a given fork pull request's head branch, if any.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A head in the fork gives the number recorded for its branch, or None if the branch has none; a head outside the fork always gives None.",
+        "condition": "result == (self.pull_request_by_branch.get(head.branch) if head.repository == self.fork.full_name else None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamPullRequests.from_json",
+      "purpose": "Rebuilds the fork's branch-to-upstream-pull-request mapping from the JSON that to_json wrote.",
+      "needs": [
+       {
+        "text": "The data holds the fork and the pull request by branch mapping.",
+        "condition": "UpstreamPullRequestsKey.FORK in data and UpstreamPullRequestsKey.PULL_REQUEST_BY_BRANCH in data"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The fork is the repository parsed from the name in the data.",
+        "condition": "result.fork == Repository.parse(data[UpstreamPullRequestsKey.FORK])"
+       },
+       {
+        "text": "The branch mapping is a copy of the one in the data.",
+        "condition": "result.pull_request_by_branch == dict(data[UpstreamPullRequestsKey.PULL_REQUEST_BY_BRANCH]) and result.pull_request_by_branch is not data[UpstreamPullRequestsKey.PULL_REQUEST_BY_BRANCH]"
+       }
+      ],
+      "raises": [
+       "KeyError: when the data lacks the fork or the pull request by branch key"
+      ],
+      "effects": []
+     },
+     {
+      "function": "UpstreamPullRequests.to_json",
+      "purpose": "Serialises the fork and the upstream pull request number of each of its branches into a JSON-ready dictionary.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The dictionary holds the fork's full name and a plain dictionary of the branch mapping.",
+        "condition": "result == {UpstreamPullRequestsKey.FORK: self.fork.full_name, UpstreamPullRequestsKey.PULL_REQUEST_BY_BRANCH: dict(self.pull_request_by_branch)}"
+       },
+       {
+        "text": "The branch mapping in the result is a copy, so changing it leaves this object unchanged.",
+        "condition": "result[UpstreamPullRequestsKey.PULL_REQUEST_BY_BRANCH] is not self.pull_request_by_branch"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamPullRequests.from_api_records",
+      "purpose": "Filters the upstream's open pull request records down to those opened from a fork's branches, indexed by branch name.",
+      "needs": [
+       {
+        "text": "The records are the upstream's open pull requests.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is recorded against the given fork.",
+        "condition": "result.fork == fork"
+       },
+       {
+        "text": "Each branch of the fork that heads one of the records maps to that pull request's number, and records from other repositories are left out.",
+        "condition": "not isinstance(records, (list, tuple)) or result.pull_request_by_branch == PullRequestHead.numbers_by_branch(records, fork.full_name)"
+       }
+      ],
+      "raises": [
+       "MissingPullRequestFieldError: when a record omits its number or its head"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 22.6
+}

@@ -1,0 +1,128 @@
+{
+ "finding": {
+  "added": "packages/recommender/src/basstler/recommender/task_source.py::StartableItemSource.tasks_in",
+  "existing": "packages/hub/src/basstler/plan_site/plan_overview.py::NextSteps.of_plan",
+  "rating": "nearly",
+  "reason": "NextSteps.of_plan's ready_to_start already selects NOT_STARTED items whose dependencies are ready. The new filter only adds 'no open pull request' and wraps each item in a task. Sharing it means moving the predicate to the plan package, such as onto DependencyResolver, because it currently lives in hub.",
+  "question": "Do we already work out which plan items are ready to start?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 11,
+  "duration_ms": 13606,
+  "duration_api_ms": 13522,
+  "total_cost_usd": 0.2054086,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 21234,
+   "cache_read_input_tokens": 29363,
+   "output_tokens": 1482,
+   "output_tokens_details": {
+    "thinking_tokens": 117
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 21234,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 577,
+     "cache_read_input_tokens": 18351,
+     "cache_creation_input_tokens": 7445,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7445
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The new code could not call NextSteps.of_plan. It lives in basstler-hub (plan_site), and packages/hub/pyproject.toml:48 already depends on basstler-recommender (hub's recommender_command.py imports it). The recommender depends only on core, github and plan, so importing from hub would create a circular dependency.\\n\\nof_plan is also a page view-model builder. It computes three sidebar lists (ready_to_start, blocker_maybe_cleared, ready_to_review), and two of them are irrelevant to the recommender.\\n\\nThe substantive shared logic, dependency readiness, is already factored into DependencyResolver.dependencies_are_ready in the plan package (dependencies.py:517), and the new function calls it. What is left in common is a one-line `status is NOT_STARTED` check inside a comprehension.\\n\\nThe rules also differ. The recommender excludes items with an open pull request, while the page's list keeps them. The new function then works across several plans and builds tasks with a leverage value.\\n\\nSharing would mean extracting a new predicate into a third package and still adding the extra condition. That is an optional tidy-up of a two-term condition, not a case of failing to call an existing function.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The new code could not call NextSteps.of_plan. It lives in basstler-hub (plan_site), and packages/hub/pyproject.toml:48 already depends on basstler-recommender (hub's recommender_command.py imports it). The recommender depends only on core, github and plan, so importing from hub would create a circular dependency.\n\nof_plan is also a page view-model builder. It computes three sidebar lists (ready_to_start, blocker_maybe_cleared, ready_to_review), and two of them are irrelevant to the recommender.\n\nThe substantive shared logic, dependency readiness, is already factored into DependencyResolver.dependencies_are_ready in the plan package (dependencies.py:517), and the new function calls it. What is left in common is a one-line `status is NOT_STARTED` check inside a comprehension.\n\nThe rules also differ. The recommender excludes items with an open pull request, while the page's list keeps them. The new function then works across several plans and builds tasks with a leverage value.\n\nSharing would mean extracting a new predicate into a third package and still adding the extra condition. That is an optional tidy-up of a two-term condition, not a case of failing to call an existing function."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/hub/src/basstler/plan_site/plan_overview.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "dependencies_are_ready|ready_to_start|has_open_pull_request|NOT_STARTED|NextSteps|is_startable|class DependencyResolver",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/*/pyproject.toml"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/recommender/**/*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/recommender/pyproject.toml"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/hub/pyproject.toml"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/plan/src/basstler/plan/dependencies.py",
+    "offset": 385
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "recommender",
+    "output_mode": "content",
+    "head_limit": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-419/packages/hub/src/basstler/plan_site/item_classifier.py",
+    "offset": 190,
+    "limit": 90
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The new code could not call NextSteps.of_plan. It lives in basstler-hub (plan_site), and packages/hub/pyproject.toml:48 already depends on basstler-recommender (hub's recommender_command.py imports it). The recommender depends only on core, github and plan, so importing from hub would create a circular dependency.\n\nof_plan is also a page view-model builder. It computes three sidebar lists (ready_to_start, blocker_maybe_cleared, ready_to_review), and two of them are irrelevant to the recommender.\n\nThe substantive shared logic, dependency readiness, is already factored into DependencyResolver.dependencies_are_ready in the plan package (dependencies.py:517), and the new function calls it. What is left in common is a one-line `status is NOT_STARTED` check inside a comprehension.\n\nThe rules also differ. The recommender excludes items with an open pull request, while the page's list keeps them. The new function then works across several plans and builds tasks with a leverage value.\n\nSharing would mean extracting a new predicate into a third package and still adding the extra condition. That is an optional tidy-up of a two-term condition, not a case of failing to call an existing function."
+   }
+  }
+ ],
+ "seconds": 14.3
+}

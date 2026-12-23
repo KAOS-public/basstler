@@ -1,0 +1,128 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 7821,
+  "duration_api_ms": 7784,
+  "total_cost_usd": 0.0261671,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3675,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1118,
+   "output_tokens_details": {
+    "thinking_tokens": 661
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3675,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1118,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3675,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3675
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"main\",\"purpose\":\"Runs the stacked pull request maintenance command line (export the board, push, fast-forward, restack, promote, run report and the other maintenance commands) and returns the process exit status, naming any failure on stderr.\",\"needs\":[{\"text\":\"The process command line (sys.argv) names one of the maintenance commands, with arguments that the parser accepts.\",\"condition\":\"any(command.invoked_as in sys.argv[1:] for command in MaintenanceCommand.every_command())\"}],\"outcomes\":[{\"text\":\"The returned status is that of the maintenance command named on the command line, run with the current directory as the git working directory.\",\"condition\":\"\"},{\"text\":\"A CommandFailure is logged and returned as its own exit code, and an UpstreamReadError or GraphQLErrorsReturned is logged and returned as StackExitCode.UPSTREAM_UNREADABLE, instead of propagating.\",\"condition\":\"\"},{\"text\":\"For any status other than success, the status's name and number are also logged; on success this function adds no message of its own.\",\"condition\":\"\"}],\"raises\":[\"SystemExit: the command line is invalid or asks for help\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "main",
+     "purpose": "Runs the stacked pull request maintenance command line (export the board, push, fast-forward, restack, promote, run report and the other maintenance commands) and returns the process exit status, naming any failure on stderr.",
+     "needs": [
+      {
+       "text": "The process command line (sys.argv) names one of the maintenance commands, with arguments that the parser accepts.",
+       "condition": "any(command.invoked_as in sys.argv[1:] for command in MaintenanceCommand.every_command())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned status is that of the maintenance command named on the command line, run with the current directory as the git working directory.",
+       "condition": ""
+      },
+      {
+       "text": "A CommandFailure is logged and returned as its own exit code, and an UpstreamReadError or GraphQLErrorsReturned is logged and returned as StackExitCode.UPSTREAM_UNREADABLE, instead of propagating.",
+       "condition": ""
+      },
+      {
+       "text": "For any status other than success, the status's name and number are also logged; on success this function adds no message of its own.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SystemExit: the command line is invalid or asks for help"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "main",
+      "purpose": "Runs the stacked pull request maintenance command line (export the board, push, fast-forward, restack, promote, run report and the other maintenance commands) and returns the process exit status, naming any failure on stderr.",
+      "needs": [
+       {
+        "text": "The process command line (sys.argv) names one of the maintenance commands, with arguments that the parser accepts.",
+        "condition": "any(command.invoked_as in sys.argv[1:] for command in MaintenanceCommand.every_command())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned status is that of the maintenance command named on the command line, run with the current directory as the git working directory.",
+        "condition": ""
+       },
+       {
+        "text": "A CommandFailure is logged and returned as its own exit code, and an UpstreamReadError or GraphQLErrorsReturned is logged and returned as StackExitCode.UPSTREAM_UNREADABLE, instead of propagating.",
+        "condition": ""
+       },
+       {
+        "text": "For any status other than success, the status's name and number are also logged; on success this function adds no message of its own.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SystemExit: the command line is invalid or asks for help"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 8.3
+}

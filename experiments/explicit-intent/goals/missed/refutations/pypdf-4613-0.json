@@ -1,0 +1,80 @@
+{
+ "finding": {
+  "added": "pypdf/_cmap.py::_check_cmap_preparation_size",
+  "existing": "pypdf/_cmap.py::_check_mapping_size",
+  "rating": "nearly",
+  "reason": "Both compare a /ToUnicode size count against a module constant and raise LimitReachedError with a 'Maximum /ToUnicode ... limit reached: size > limit' message. They differ only in the constant (MAPPING_DICTIONARY_SIZE_LIMIT, not the new preparation limit) and the message wording. Adding limit and description parameters would let one helper serve both. This is a small duplication, since the two enforce separate budgets.",
+  "question": "Is there already a helper that raises LimitReachedError when a /ToUnicode CMap count exceeds its maximum?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 9313,
+  "duration_api_ms": 9252,
+  "total_cost_usd": 0.153635,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 16776,
+   "cache_read_input_tokens": 10955,
+   "output_tokens": 861,
+   "output_tokens_details": {
+    "thinking_tokens": 193
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 16776,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 659,
+     "cache_read_input_tokens": 6393,
+     "cache_creation_input_tokens": 14945,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 14945
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The two functions share only a generic guard idiom: compare a size to a constant and raise LimitReachedError. `_check_mapping_size` (pypdf/_cmap.py:301-303) caps the number of character mappings at MAPPING_DICTIONARY_SIZE_LIMIT. It is called only from parse_bfrange and parse_bfchar, with counts based on len(int_entry). The added function caps structural items during CMap preparation, before any mapping is parsed, using its own constant and message. Calling the existing helper unchanged would apply the wrong budget and report the wrong limit. Reusing it would mean adding both a limit and a description parameter, and changing its name or meaning. What remained would be just `if size > limit: raise`, with the constant and wording moved to the call sites. No real logic is duplicated, since each body is a single comparison and raise. The same check-and-raise pattern is written separately for each limit throughout pypdf (filters.py, _reader.py, _font.py, xmp.py). The best counterargument is that both sit in the same module and `_check_token_length` there already takes a limit parameter. That makes merging possible, but it is a style preference and not something the pull request should have done.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The two functions share only a generic guard idiom: compare a size to a constant and raise LimitReachedError. `_check_mapping_size` (pypdf/_cmap.py:301-303) caps the number of character mappings at MAPPING_DICTIONARY_SIZE_LIMIT. It is called only from parse_bfrange and parse_bfchar, with counts based on len(int_entry). The added function caps structural items during CMap preparation, before any mapping is parsed, using its own constant and message. Calling the existing helper unchanged would apply the wrong budget and report the wrong limit. Reusing it would mean adding both a limit and a description parameter, and changing its name or meaning. What remained would be just `if size > limit: raise`, with the constant and wording moved to the call sites. No real logic is duplicated, since each body is a single comparison and raise. The same check-and-raise pattern is written separately for each limit throughout pypdf (filters.py, _reader.py, _font.py, xmp.py). The best counterargument is that both sit in the same module and `_check_token_length` there already takes a limit parameter. That makes merging possible, but it is a style preference and not something the pull request should have done."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_check_mapping_size|MAPPING_DICTIONARY_SIZE_LIMIT|LimitReachedError",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-4613/pypdf/_cmap.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The two functions share only a generic guard idiom: compare a size to a constant and raise LimitReachedError. `_check_mapping_size` (pypdf/_cmap.py:301-303) caps the number of character mappings at MAPPING_DICTIONARY_SIZE_LIMIT. It is called only from parse_bfrange and parse_bfchar, with counts based on len(int_entry). The added function caps structural items during CMap preparation, before any mapping is parsed, using its own constant and message. Calling the existing helper unchanged would apply the wrong budget and report the wrong limit. Reusing it would mean adding both a limit and a description parameter, and changing its name or meaning. What remained would be just `if size > limit: raise`, with the constant and wording moved to the call sites. No real logic is duplicated, since each body is a single comparison and raise. The same check-and-raise pattern is written separately for each limit throughout pypdf (filters.py, _reader.py, _font.py, xmp.py). The best counterargument is that both sit in the same module and `_check_token_length` there already takes a limit parameter. That makes merging possible, but it is a style preference and not something the pull request should have done."
+   }
+  }
+ ],
+ "seconds": 9.9
+}

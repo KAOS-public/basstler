@@ -1,0 +1,128 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 4913,
+  "duration_api_ms": 4844,
+  "total_cost_usd": 0.0157631,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2114,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 702,
+   "output_tokens_details": {
+    "thinking_tokens": 192
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2114,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 702,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2114,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2114
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"FixDoesNotConvergeError.error_message\",\"purpose\":\"Gives the message explaining that automatic fixing of code rule violations stopped making progress, saying how many places still break a rule and on which lines.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message states the number of places still breaking a rule, which is the number of entries in the error's lines.\",\"condition\":\"result.startswith(f\\\"fixing left {len(self.lines)} places breaking a rule, no fewer than before\\\")\"},{\"text\":\"The message ends with the first line number of each place still breaking a rule, in the order stored, separated by commas.\",\"condition\":\"result.endswith(\\\"on lines \\\" + \\\", \\\".join(str(line) for line in self.lines))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FixDoesNotConvergeError.suggest_correction\",\"purpose\":\"Gives advice on what to correct when applying code rule fixes never finishes because a fix's replacement still breaks its rule.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says to correct the fix whose replacement still breaks its rule.\",\"condition\":\"\\\"replacement still breaks its rule needs correcting\\\" in result\"},{\"text\":\"The advice points to the tests of the fix's examples as the way to find which fix is wrong.\",\"condition\":\"\\\"examples' tests\\\" in result\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "FixDoesNotConvergeError.error_message",
+     "purpose": "Gives the message explaining that automatic fixing of code rule violations stopped making progress, saying how many places still break a rule and on which lines.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message states the number of places still breaking a rule, which is the number of entries in the error's lines.",
+       "condition": "result.startswith(f\"fixing left {len(self.lines)} places breaking a rule, no fewer than before\")"
+      },
+      {
+       "text": "The message ends with the first line number of each place still breaking a rule, in the order stored, separated by commas.",
+       "condition": "result.endswith(\"on lines \" + \", \".join(str(line) for line in self.lines))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FixDoesNotConvergeError.suggest_correction",
+     "purpose": "Gives advice on what to correct when applying code rule fixes never finishes because a fix's replacement still breaks its rule.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says to correct the fix whose replacement still breaks its rule.",
+       "condition": "\"replacement still breaks its rule needs correcting\" in result"
+      },
+      {
+       "text": "The advice points to the tests of the fix's examples as the way to find which fix is wrong.",
+       "condition": "\"examples' tests\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "FixDoesNotConvergeError.error_message",
+      "purpose": "Gives the message explaining that automatic fixing of code rule violations stopped making progress, saying how many places still break a rule and on which lines.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message states the number of places still breaking a rule, which is the number of entries in the error's lines.",
+        "condition": "result.startswith(f\"fixing left {len(self.lines)} places breaking a rule, no fewer than before\")"
+       },
+       {
+        "text": "The message ends with the first line number of each place still breaking a rule, in the order stored, separated by commas.",
+        "condition": "result.endswith(\"on lines \" + \", \".join(str(line) for line in self.lines))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FixDoesNotConvergeError.suggest_correction",
+      "purpose": "Gives advice on what to correct when applying code rule fixes never finishes because a fix's replacement still breaks its rule.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says to correct the fix whose replacement still breaks its rule.",
+        "condition": "\"replacement still breaks its rule needs correcting\" in result"
+       },
+       {
+        "text": "The advice points to the tests of the fix's examples as the way to find which fix is wrong.",
+        "condition": "\"examples' tests\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 5.5
+}

@@ -1,0 +1,170 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 11909,
+  "duration_api_ms": 11875,
+  "total_cost_usd": 0.0322171,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3090,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1957,
+   "output_tokens_details": {
+    "thinking_tokens": 1045
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3090,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1957,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3090,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3090
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RecordedNote.extended_by\",\"purpose\":\"Gives the full text of an item's existing note with a new paragraph added at the end, without replacing what was already written.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the recorded note's non-empty paragraphs, split according to its manifest style, followed by the stripped addition, all separated by blank lines.\",\"condition\":\"result == '\\\\n\\\\n'.join([p for p in self.style.paragraph_separator.split((self.text or '').strip()) if p] + [addition.strip()])\"},{\"text\":\"With no recorded note (none or only whitespace), the result is just the stripped addition; otherwise the addition follows the old text as a separate last paragraph.\",\"condition\":\"result == addition.strip() if not (self.text or '').strip() else result.endswith('\\\\n\\\\n' + addition.strip())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ItemUpdateRequest.update\",\"purpose\":\"Sets fields, or adds a paragraph to the note, on an already tracked item in a plan's manifest, pushes the manifest and reports what was written.\",\"needs\":[{\"text\":\"The plan named by plan_identifier has a manifest on the notes branch of the repository at project_root.\",\"condition\":\"\"},{\"text\":\"The plan already tracks an item with the id item_identifier.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The pushed manifest has the requested values on the item, and the roadmap is left as it was. When notes_to_append is given, the note written is the recorded note extended by it, which overrides any note value in values_by_key.\",\"condition\":\"\"},{\"text\":\"The report names the same plan and item as the request.\",\"condition\":\"result.plan_identifier == self.plan_identifier and result.item_identifier == self.item_identifier\"},{\"text\":\"The report's paragraph count is absent only when no note was written (nothing to append and no note value given); a note given directly without appending is counted by its own paragraphs.\",\"condition\":\"(result.note_paragraphs is None) == (self.notes_to_append is None and self.values_by_key.get(ManifestKey.NOTES) is None) and (self.notes_to_append is not None or self.values_by_key.get(ManifestKey.NOTES) is None or result.note_paragraphs == len(Prose(self.values_by_key[ManifestKey.NOTES]).paragraphs))\"}],\"raises\":[\"UnknownPlanError: if the plan has no manifest on the notes branch\",\"UnknownItemError: if the plan tracks no item with that id\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RecordedNote.extended_by",
+     "purpose": "Gives the full text of an item's existing note with a new paragraph added at the end, without replacing what was already written.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the recorded note's non-empty paragraphs, split according to its manifest style, followed by the stripped addition, all separated by blank lines.",
+       "condition": "result == '\\n\\n'.join([p for p in self.style.paragraph_separator.split((self.text or '').strip()) if p] + [addition.strip()])"
+      },
+      {
+       "text": "With no recorded note (none or only whitespace), the result is just the stripped addition; otherwise the addition follows the old text as a separate last paragraph.",
+       "condition": "result == addition.strip() if not (self.text or '').strip() else result.endswith('\\n\\n' + addition.strip())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ItemUpdateRequest.update",
+     "purpose": "Sets fields, or adds a paragraph to the note, on an already tracked item in a plan's manifest, pushes the manifest and reports what was written.",
+     "needs": [
+      {
+       "text": "The plan named by plan_identifier has a manifest on the notes branch of the repository at project_root.",
+       "condition": ""
+      },
+      {
+       "text": "The plan already tracks an item with the id item_identifier.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The pushed manifest has the requested values on the item, and the roadmap is left as it was. When notes_to_append is given, the note written is the recorded note extended by it, which overrides any note value in values_by_key.",
+       "condition": ""
+      },
+      {
+       "text": "The report names the same plan and item as the request.",
+       "condition": "result.plan_identifier == self.plan_identifier and result.item_identifier == self.item_identifier"
+      },
+      {
+       "text": "The report's paragraph count is absent only when no note was written (nothing to append and no note value given); a note given directly without appending is counted by its own paragraphs.",
+       "condition": "(result.note_paragraphs is None) == (self.notes_to_append is None and self.values_by_key.get(ManifestKey.NOTES) is None) and (self.notes_to_append is not None or self.values_by_key.get(ManifestKey.NOTES) is None or result.note_paragraphs == len(Prose(self.values_by_key[ManifestKey.NOTES]).paragraphs))"
+      }
+     ],
+     "raises": [
+      "UnknownPlanError: if the plan has no manifest on the notes branch",
+      "UnknownItemError: if the plan tracks no item with that id"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RecordedNote.extended_by",
+      "purpose": "Gives the full text of an item's existing note with a new paragraph added at the end, without replacing what was already written.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the recorded note's non-empty paragraphs, split according to its manifest style, followed by the stripped addition, all separated by blank lines.",
+        "condition": "result == '\\n\\n'.join([p for p in self.style.paragraph_separator.split((self.text or '').strip()) if p] + [addition.strip()])"
+       },
+       {
+        "text": "With no recorded note (none or only whitespace), the result is just the stripped addition; otherwise the addition follows the old text as a separate last paragraph.",
+        "condition": "result == addition.strip() if not (self.text or '').strip() else result.endswith('\\n\\n' + addition.strip())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ItemUpdateRequest.update",
+      "purpose": "Sets fields, or adds a paragraph to the note, on an already tracked item in a plan's manifest, pushes the manifest and reports what was written.",
+      "needs": [
+       {
+        "text": "The plan named by plan_identifier has a manifest on the notes branch of the repository at project_root.",
+        "condition": ""
+       },
+       {
+        "text": "The plan already tracks an item with the id item_identifier.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The pushed manifest has the requested values on the item, and the roadmap is left as it was. When notes_to_append is given, the note written is the recorded note extended by it, which overrides any note value in values_by_key.",
+        "condition": ""
+       },
+       {
+        "text": "The report names the same plan and item as the request.",
+        "condition": "result.plan_identifier == self.plan_identifier and result.item_identifier == self.item_identifier"
+       },
+       {
+        "text": "The report's paragraph count is absent only when no note was written (nothing to append and no note value given); a note given directly without appending is counted by its own paragraphs.",
+        "condition": "(result.note_paragraphs is None) == (self.notes_to_append is None and self.values_by_key.get(ManifestKey.NOTES) is None) and (self.notes_to_append is not None or self.values_by_key.get(ManifestKey.NOTES) is None or result.note_paragraphs == len(Prose(self.values_by_key[ManifestKey.NOTES]).paragraphs))"
+       }
+      ],
+      "raises": [
+       "UnknownPlanError: if the plan has no manifest on the notes branch",
+       "UnknownItemError: if the plan tracks no item with that id"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 12.4
+}

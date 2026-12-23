@@ -1,0 +1,115 @@
+{
+ "finding": {
+  "added": "packages/recommender/src/basstler/recommender/priority_policy.py::PriorityPolicy.undeclared_focus_of",
+  "existing": "packages/plan/src/basstler/plan/validation.py::PlanValidator.plan_focus_problems",
+  "rating": "nearly",
+  "reason": "It already returns UnknownManifestValue(ManifestKey.FOCUS, entry, None) for each plan focus that is not declared, and ItemFocusCheck.problems (plan/item_checks.py) does the same for each item. Both ask ValidationConfiguration.accepts_focus, so letting the configuration take the policy's area names would let the new code reuse these checks instead of walking the focus lists again. The difference is that they work on the raw manifest rather than a Plan.",
+  "question": "Does anything already report which focus entries of a plan and its items name an area that is not declared?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 12566,
+  "duration_api_ms": 12474,
+  "total_cost_usd": 0.226439,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 23925,
+   "cache_read_input_tokens": 34475,
+   "output_tokens": 1406,
+   "output_tokens_details": {
+    "thinking_tokens": 131
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 23925,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 509,
+     "cache_read_input_tokens": 23346,
+     "cache_creation_input_tokens": 5141,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5141
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"The two functions share only the construction of UnknownManifestValue and a membership filter; they take different inputs and do different jobs. plan_focus_problems (validation.py:302-316) is a no-argument method of PlanValidator. It reads the raw `focus` key from the unvalidated YAML dict, handles a missing or non-list value (InvalidFocus), covers only the plan level, and asks the playbook's ValidationConfiguration. The new method takes an already validated Plan, covers the plan and its items, treats item.focus as a collection, skips items whose focus equals the plan's, and checks against the areas the owner's priority policy declares. Calling the old method would need a raw manifest, which the new method is not given, and a PlanValidator built around a ValidationConfiguration filled with FocusArea components adapted from policy names. It would still not cover items: that is ItemFocusCheck, a separate class that also works on raw dicts and reports shape errors. Running the validator's full `problems` would add unrelated schema, dependency and repository problems. This is more than a small change, and what could be shared is a short comprehension over a set-membership test. The new code already reuses the meaningful shared part, the UnknownManifestValue problem type.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "The two functions share only the construction of UnknownManifestValue and a membership filter; they take different inputs and do different jobs. plan_focus_problems (validation.py:302-316) is a no-argument method of PlanValidator. It reads the raw `focus` key from the unvalidated YAML dict, handles a missing or non-list value (InvalidFocus), covers only the plan level, and asks the playbook's ValidationConfiguration. The new method takes an already validated Plan, covers the plan and its items, treats item.focus as a collection, skips items whose focus equals the plan's, and checks against the areas the owner's priority policy declares. Calling the old method would need a raw manifest, which the new method is not given, and a PlanValidator built around a ValidationConfiguration filled with FocusArea components adapted from policy names. It would still not cover items: that is ItemFocusCheck, a separate class that also works on raw dicts and reports shape errors. Running the validator's full `problems` would add unrelated schema, dependency and repository problems. This is more than a small change, and what could be shared is a short comprehension over a set-membership test. The new code already reuses the meaningful shared part, the UnknownManifestValue problem type."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-412/packages/plan/src/basstler/plan/validation.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-412/packages/plan/src/basstler/plan/item_checks.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-412/packages/recommender/src/basstler/recommender/priority_policy.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "accepts_focus|UnknownManifestValue|focus_areas|focus_area_names|ValidationConfiguration\\(",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "focus|def (to_|from_)|manifest\\b",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-412/packages/plan/src/basstler/plan/model.py",
+    "output_mode": "content",
+    "-A": 4
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-412/packages/plan/src/basstler/plan/validation_configuration.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "PlanValidator|validation_configuration|focus_area",
+    "output_mode": "content",
+    "glob": "**/src/**/*.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "The two functions share only the construction of UnknownManifestValue and a membership filter; they take different inputs and do different jobs. plan_focus_problems (validation.py:302-316) is a no-argument method of PlanValidator. It reads the raw `focus` key from the unvalidated YAML dict, handles a missing or non-list value (InvalidFocus), covers only the plan level, and asks the playbook's ValidationConfiguration. The new method takes an already validated Plan, covers the plan and its items, treats item.focus as a collection, skips items whose focus equals the plan's, and checks against the areas the owner's priority policy declares. Calling the old method would need a raw manifest, which the new method is not given, and a PlanValidator built around a ValidationConfiguration filled with FocusArea components adapted from policy names. It would still not cover items: that is ItemFocusCheck, a separate class that also works on raw dicts and reports shape errors. Running the validator's full `problems` would add unrelated schema, dependency and repository problems. This is more than a small change, and what could be shared is a short comprehension over a set-membership test. The new code already reuses the meaningful shared part, the UnknownManifestValue problem type."
+   }
+  }
+ ],
+ "seconds": 13.1
+}

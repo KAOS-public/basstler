@@ -1,0 +1,478 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 21118,
+  "duration_api_ms": 21079,
+  "total_cost_usd": 0.061645099999999994,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5317,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4009,
+   "output_tokens_details": {
+    "thinking_tokens": 736
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5317,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4009,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5317,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5317
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"AddPlanItemSkill.description\",\"purpose\":\"Gives the help text for the /add-plan-item skill, which decides where new work belongs in the plans and proposes it without writing code.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text describes deciding whether new work is folded into an unlanded item, becomes a new item or plan, or stays untracked.\",\"condition\":\"all(part in result for part in ('Decide where new work belongs', 'unlanded item', 'new plan', 'untracked'))\"},{\"text\":\"The text says the proposal is made through plan mode without writing code, and that the skill is invoked as /add-plan-item with a description of the work.\",\"condition\":\"'without writing code' in result and '/add-plan-item {description of the work}' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"AddPlanItemSkill.allowed_tools\",\"purpose\":\"Lists the tools the /add-plan-item skill may use to decide where new work goes and propose it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The tools include entering and exiting plan mode, so the skill can propose its decision.\",\"condition\":\"BuiltInTool.ENTER_PLAN_MODE in result and BuiltInTool.EXIT_PLAN_MODE in result\"},{\"text\":\"The tools allow neither editing or writing files nor creating or updating pull requests.\",\"condition\":\"not {BuiltInTool.EDIT_FILE, BuiltInTool.WRITE_FILE, GitHubTool.CREATE_PULL_REQUEST, GitHubTool.UPDATE_PULL_REQUEST} & set(result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanCreateSkill.description\",\"purpose\":\"Gives the help text for the /plan-create skill, which starts a multi-PR plan or migrates a roadmap document into one.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text describes creating a multi-PR plan on the personal-notes branch, or migrating a roadmap doc into one, which publishes its page on the plan site.\",\"condition\":\"all(part in result for part in ('Create a multi-PR plan', 'personal-notes branch', 'migrate a roadmap doc', 'plan site'))\"},{\"text\":\"The text says the skill is invoked as /plan-create with a plan id.\",\"condition\":\"'/plan-create {plan-id}' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanCreateSkill.allowed_tools\",\"purpose\":\"Lists the tools the /plan-create skill may use to set up a new tracked plan.\",\"needs\":[],\"outcomes\":[{\"text\":\"The tools allow writing files, writing issues and creating pull requests.\",\"condition\":\"{BuiltInTool.WRITE_FILE, GitHubTool.WRITE_ISSUE, GitHubTool.CREATE_PULL_REQUEST} <= set(result)\"},{\"text\":\"The tools allow neither editing files in place nor entering plan mode.\",\"condition\":\"BuiltInTool.EDIT_FILE not in result and BuiltInTool.ENTER_PLAN_MODE not in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanItemKickoffSkill.description\",\"purpose\":\"Gives the help text for the /plan-item-kickoff skill, which starts work on one tracked plan item.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text describes starting one plan item by gathering context, opening its branch and draft PR, recording it, then planning or implementing.\",\"condition\":\"all(part in result for part in ('Start one tracked plan item', 'open its branch', 'draft PR', 'plan or implement'))\"},{\"text\":\"The text says the skill is invoked as /plan-item-kickoff with a plan id and an item id.\",\"condition\":\"'/plan-item-kickoff {plan-id} {item-id}' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanItemKickoffSkill.allowed_tools\",\"purpose\":\"Lists the tools the /plan-item-kickoff skill may use to start a plan item, from opening its pull request to implementing it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The tools allow editing and writing files and both creating and updating pull requests.\",\"condition\":\"{BuiltInTool.EDIT_FILE, BuiltInTool.WRITE_FILE, GitHubTool.CREATE_PULL_REQUEST, GitHubTool.UPDATE_PULL_REQUEST} <= set(result)\"},{\"text\":\"The tools include entering and exiting plan mode but not writing issues.\",\"condition\":\"{BuiltInTool.ENTER_PLAN_MODE, BuiltInTool.EXIT_PLAN_MODE} <= set(result) and GitHubTool.WRITE_ISSUE not in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanItemModeSkill.description\",\"purpose\":\"Gives the help text for the /plan-item-mode skill, which sets whether kickoff and resolve implement directly, show a plan first, or ask each time.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text describes pinning the execution mode to auto, plan or ask.\",\"condition\":\"all(part in result for part in ('implement directly (auto)', 'present a plan first (plan)', 'ask each time (ask)'))\"},{\"text\":\"The text says the skill is invoked as /plan-item-mode with a mode and optionally kickoff, resolve or both.\",\"condition\":\"'/plan-item-mode {auto|plan|ask} [kickoff|resolve|both]' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanItemModeSkill.allowed_tools\",\"purpose\":\"Lists the tools the /plan-item-mode skill may use to record the preferred execution mode.\",\"needs\":[],\"outcomes\":[{\"text\":\"The only tools are running shell commands and reading files.\",\"condition\":\"result == (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanItemResolveSkill.description\",\"purpose\":\"Gives the help text for the /plan-item-resolve skill, which unblocks a stalled plan item that is already underway.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text describes resolving conflicts, CI, review threads and tracking-issue discussion on the item's existing branch.\",\"condition\":\"all(part in result for part in ('conflicts', 'CI', 'review threads', 'tracking-issue discussion', 'existing branch'))\"},{\"text\":\"The text says the skill is invoked with either a plan id and item id or a pull request number.\",\"condition\":\"'/plan-item-resolve {plan-id} {item-id}' in result and '/plan-item-resolve {pull-request-number}' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanItemResolveSkill.allowed_tools\",\"purpose\":\"Lists the tools the /plan-item-resolve skill may use to unblock a plan item on its existing branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The tools allow editing and writing files and updating pull requests.\",\"condition\":\"{BuiltInTool.EDIT_FILE, BuiltInTool.WRITE_FILE, GitHubTool.UPDATE_PULL_REQUEST} <= set(result)\"},{\"text\":\"The tools allow neither creating a pull request nor writing issues.\",\"condition\":\"GitHubTool.CREATE_PULL_REQUEST not in result and GitHubTool.WRITE_ISSUE not in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanRecommendModelsSkill.description\",\"purpose\":\"Gives the help text for the /plan-recommend-models skill, which picks which model (opus, sonnet or haiku) should work on each plan item based on difficulty.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text describes judging and setting the recommended model of plan items by task difficulty.\",\"condition\":\"all(part in result for part in ('recommended model', 'opus, sonnet or haiku', 'task difficulty'))\"},{\"text\":\"The text says the skill is invoked with a plan id and optionally item ids.\",\"condition\":\"'/plan-recommend-models {plan-id} [{item-id}...]' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanRecommendModelsSkill.allowed_tools\",\"purpose\":\"Lists the tools the /plan-recommend-models skill may use to set recommended models on plan items.\",\"needs\":[],\"outcomes\":[{\"text\":\"The only tools are running shell commands and reading files.\",\"condition\":\"result == (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanContribution.playbook_components\",\"purpose\":\"Lists everything the plan package adds to the default playbook: its command groups, its planning skills and the step that ends a kickoff with a code review.\",\"needs\":[],\"outcomes\":[{\"text\":\"The components are, in order, two command groups, the six plan skills and the kickoff review step.\",\"condition\":\"[type(component) for component in result] == [CommandGroup, CommandGroup, AddPlanItemSkill, PlanCreateSkill, PlanItemKickoffSkill, PlanItemModeSkill, PlanItemResolveSkill, PlanRecommendModelsSkill, KickoffReviewStep]\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "AddPlanItemSkill.description",
+     "purpose": "Gives the help text for the /add-plan-item skill, which decides where new work belongs in the plans and proposes it without writing code.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text describes deciding whether new work is folded into an unlanded item, becomes a new item or plan, or stays untracked.",
+       "condition": "all(part in result for part in ('Decide where new work belongs', 'unlanded item', 'new plan', 'untracked'))"
+      },
+      {
+       "text": "The text says the proposal is made through plan mode without writing code, and that the skill is invoked as /add-plan-item with a description of the work.",
+       "condition": "'without writing code' in result and '/add-plan-item {description of the work}' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "AddPlanItemSkill.allowed_tools",
+     "purpose": "Lists the tools the /add-plan-item skill may use to decide where new work goes and propose it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The tools include entering and exiting plan mode, so the skill can propose its decision.",
+       "condition": "BuiltInTool.ENTER_PLAN_MODE in result and BuiltInTool.EXIT_PLAN_MODE in result"
+      },
+      {
+       "text": "The tools allow neither editing or writing files nor creating or updating pull requests.",
+       "condition": "not {BuiltInTool.EDIT_FILE, BuiltInTool.WRITE_FILE, GitHubTool.CREATE_PULL_REQUEST, GitHubTool.UPDATE_PULL_REQUEST} & set(result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanCreateSkill.description",
+     "purpose": "Gives the help text for the /plan-create skill, which starts a multi-PR plan or migrates a roadmap document into one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text describes creating a multi-PR plan on the personal-notes branch, or migrating a roadmap doc into one, which publishes its page on the plan site.",
+       "condition": "all(part in result for part in ('Create a multi-PR plan', 'personal-notes branch', 'migrate a roadmap doc', 'plan site'))"
+      },
+      {
+       "text": "The text says the skill is invoked as /plan-create with a plan id.",
+       "condition": "'/plan-create {plan-id}' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanCreateSkill.allowed_tools",
+     "purpose": "Lists the tools the /plan-create skill may use to set up a new tracked plan.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The tools allow writing files, writing issues and creating pull requests.",
+       "condition": "{BuiltInTool.WRITE_FILE, GitHubTool.WRITE_ISSUE, GitHubTool.CREATE_PULL_REQUEST} <= set(result)"
+      },
+      {
+       "text": "The tools allow neither editing files in place nor entering plan mode.",
+       "condition": "BuiltInTool.EDIT_FILE not in result and BuiltInTool.ENTER_PLAN_MODE not in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanItemKickoffSkill.description",
+     "purpose": "Gives the help text for the /plan-item-kickoff skill, which starts work on one tracked plan item.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text describes starting one plan item by gathering context, opening its branch and draft PR, recording it, then planning or implementing.",
+       "condition": "all(part in result for part in ('Start one tracked plan item', 'open its branch', 'draft PR', 'plan or implement'))"
+      },
+      {
+       "text": "The text says the skill is invoked as /plan-item-kickoff with a plan id and an item id.",
+       "condition": "'/plan-item-kickoff {plan-id} {item-id}' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanItemKickoffSkill.allowed_tools",
+     "purpose": "Lists the tools the /plan-item-kickoff skill may use to start a plan item, from opening its pull request to implementing it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The tools allow editing and writing files and both creating and updating pull requests.",
+       "condition": "{BuiltInTool.EDIT_FILE, BuiltInTool.WRITE_FILE, GitHubTool.CREATE_PULL_REQUEST, GitHubTool.UPDATE_PULL_REQUEST} <= set(result)"
+      },
+      {
+       "text": "The tools include entering and exiting plan mode but not writing issues.",
+       "condition": "{BuiltInTool.ENTER_PLAN_MODE, BuiltInTool.EXIT_PLAN_MODE} <= set(result) and GitHubTool.WRITE_ISSUE not in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanItemModeSkill.description",
+     "purpose": "Gives the help text for the /plan-item-mode skill, which sets whether kickoff and resolve implement directly, show a plan first, or ask each time.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text describes pinning the execution mode to auto, plan or ask.",
+       "condition": "all(part in result for part in ('implement directly (auto)', 'present a plan first (plan)', 'ask each time (ask)'))"
+      },
+      {
+       "text": "The text says the skill is invoked as /plan-item-mode with a mode and optionally kickoff, resolve or both.",
+       "condition": "'/plan-item-mode {auto|plan|ask} [kickoff|resolve|both]' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanItemModeSkill.allowed_tools",
+     "purpose": "Lists the tools the /plan-item-mode skill may use to record the preferred execution mode.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The only tools are running shell commands and reading files.",
+       "condition": "result == (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanItemResolveSkill.description",
+     "purpose": "Gives the help text for the /plan-item-resolve skill, which unblocks a stalled plan item that is already underway.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text describes resolving conflicts, CI, review threads and tracking-issue discussion on the item's existing branch.",
+       "condition": "all(part in result for part in ('conflicts', 'CI', 'review threads', 'tracking-issue discussion', 'existing branch'))"
+      },
+      {
+       "text": "The text says the skill is invoked with either a plan id and item id or a pull request number.",
+       "condition": "'/plan-item-resolve {plan-id} {item-id}' in result and '/plan-item-resolve {pull-request-number}' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanItemResolveSkill.allowed_tools",
+     "purpose": "Lists the tools the /plan-item-resolve skill may use to unblock a plan item on its existing branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The tools allow editing and writing files and updating pull requests.",
+       "condition": "{BuiltInTool.EDIT_FILE, BuiltInTool.WRITE_FILE, GitHubTool.UPDATE_PULL_REQUEST} <= set(result)"
+      },
+      {
+       "text": "The tools allow neither creating a pull request nor writing issues.",
+       "condition": "GitHubTool.CREATE_PULL_REQUEST not in result and GitHubTool.WRITE_ISSUE not in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanRecommendModelsSkill.description",
+     "purpose": "Gives the help text for the /plan-recommend-models skill, which picks which model (opus, sonnet or haiku) should work on each plan item based on difficulty.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text describes judging and setting the recommended model of plan items by task difficulty.",
+       "condition": "all(part in result for part in ('recommended model', 'opus, sonnet or haiku', 'task difficulty'))"
+      },
+      {
+       "text": "The text says the skill is invoked with a plan id and optionally item ids.",
+       "condition": "'/plan-recommend-models {plan-id} [{item-id}...]' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanRecommendModelsSkill.allowed_tools",
+     "purpose": "Lists the tools the /plan-recommend-models skill may use to set recommended models on plan items.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The only tools are running shell commands and reading files.",
+       "condition": "result == (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanContribution.playbook_components",
+     "purpose": "Lists everything the plan package adds to the default playbook: its command groups, its planning skills and the step that ends a kickoff with a code review.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The components are, in order, two command groups, the six plan skills and the kickoff review step.",
+       "condition": "[type(component) for component in result] == [CommandGroup, CommandGroup, AddPlanItemSkill, PlanCreateSkill, PlanItemKickoffSkill, PlanItemModeSkill, PlanItemResolveSkill, PlanRecommendModelsSkill, KickoffReviewStep]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "AddPlanItemSkill.description",
+      "purpose": "Gives the help text for the /add-plan-item skill, which decides where new work belongs in the plans and proposes it without writing code.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text describes deciding whether new work is folded into an unlanded item, becomes a new item or plan, or stays untracked.",
+        "condition": "all(part in result for part in ('Decide where new work belongs', 'unlanded item', 'new plan', 'untracked'))"
+       },
+       {
+        "text": "The text says the proposal is made through plan mode without writing code, and that the skill is invoked as /add-plan-item with a description of the work.",
+        "condition": "'without writing code' in result and '/add-plan-item {description of the work}' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "AddPlanItemSkill.allowed_tools",
+      "purpose": "Lists the tools the /add-plan-item skill may use to decide where new work goes and propose it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The tools include entering and exiting plan mode, so the skill can propose its decision.",
+        "condition": "BuiltInTool.ENTER_PLAN_MODE in result and BuiltInTool.EXIT_PLAN_MODE in result"
+       },
+       {
+        "text": "The tools allow neither editing or writing files nor creating or updating pull requests.",
+        "condition": "not {BuiltInTool.EDIT_FILE, BuiltInTool.WRITE_FILE, GitHubTool.CREATE_PULL_REQUEST, GitHubTool.UPDATE_PULL_REQUEST} & set(result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanCreateSkill.description",
+      "purpose": "Gives the help text for the /plan-create skill, which starts a multi-PR plan or migrates a roadmap document into one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text describes creating a multi-PR plan on the personal-notes branch, or migrating a roadmap doc into one, which publishes its page on the plan site.",
+        "condition": "all(part in result for part in ('Create a multi-PR plan', 'personal-notes branch', 'migrate a roadmap doc', 'plan site'))"
+       },
+       {
+        "text": "The text says the skill is invoked as /plan-create with a plan id.",
+        "condition": "'/plan-create {plan-id}' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanCreateSkill.allowed_tools",
+      "purpose": "Lists the tools the /plan-create skill may use to set up a new tracked plan.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The tools allow writing files, writing issues and creating pull requests.",
+        "condition": "{BuiltInTool.WRITE_FILE, GitHubTool.WRITE_ISSUE, GitHubTool.CREATE_PULL_REQUEST} <= set(result)"
+       },
+       {
+        "text": "The tools allow neither editing files in place nor entering plan mode.",
+        "condition": "BuiltInTool.EDIT_FILE not in result and BuiltInTool.ENTER_PLAN_MODE not in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanItemKickoffSkill.description",
+      "purpose": "Gives the help text for the /plan-item-kickoff skill, which starts work on one tracked plan item.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text describes starting one plan item by gathering context, opening its branch and draft PR, recording it, then planning or implementing.",
+        "condition": "all(part in result for part in ('Start one tracked plan item', 'open its branch', 'draft PR', 'plan or implement'))"
+       },
+       {
+        "text": "The text says the skill is invoked as /plan-item-kickoff with a plan id and an item id.",
+        "condition": "'/plan-item-kickoff {plan-id} {item-id}' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanItemKickoffSkill.allowed_tools",
+      "purpose": "Lists the tools the /plan-item-kickoff skill may use to start a plan item, from opening its pull request to implementing it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The tools allow editing and writing files and both creating and updating pull requests.",
+        "condition": "{BuiltInTool.EDIT_FILE, BuiltInTool.WRITE_FILE, GitHubTool.CREATE_PULL_REQUEST, GitHubTool.UPDATE_PULL_REQUEST} <= set(result)"
+       },
+       {
+        "text": "The tools include entering and exiting plan mode but not writing issues.",
+        "condition": "{BuiltInTool.ENTER_PLAN_MODE, BuiltInTool.EXIT_PLAN_MODE} <= set(result) and GitHubTool.WRITE_ISSUE not in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanItemModeSkill.description",
+      "purpose": "Gives the help text for the /plan-item-mode skill, which sets whether kickoff and resolve implement directly, show a plan first, or ask each time.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text describes pinning the execution mode to auto, plan or ask.",
+        "condition": "all(part in result for part in ('implement directly (auto)', 'present a plan first (plan)', 'ask each time (ask)'))"
+       },
+       {
+        "text": "The text says the skill is invoked as /plan-item-mode with a mode and optionally kickoff, resolve or both.",
+        "condition": "'/plan-item-mode {auto|plan|ask} [kickoff|resolve|both]' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanItemModeSkill.allowed_tools",
+      "purpose": "Lists the tools the /plan-item-mode skill may use to record the preferred execution mode.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The only tools are running shell commands and reading files.",
+        "condition": "result == (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanItemResolveSkill.description",
+      "purpose": "Gives the help text for the /plan-item-resolve skill, which unblocks a stalled plan item that is already underway.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text describes resolving conflicts, CI, review threads and tracking-issue discussion on the item's existing branch.",
+        "condition": "all(part in result for part in ('conflicts', 'CI', 'review threads', 'tracking-issue discussion', 'existing branch'))"
+       },
+       {
+        "text": "The text says the skill is invoked with either a plan id and item id or a pull request number.",
+        "condition": "'/plan-item-resolve {plan-id} {item-id}' in result and '/plan-item-resolve {pull-request-number}' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanItemResolveSkill.allowed_tools",
+      "purpose": "Lists the tools the /plan-item-resolve skill may use to unblock a plan item on its existing branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The tools allow editing and writing files and updating pull requests.",
+        "condition": "{BuiltInTool.EDIT_FILE, BuiltInTool.WRITE_FILE, GitHubTool.UPDATE_PULL_REQUEST} <= set(result)"
+       },
+       {
+        "text": "The tools allow neither creating a pull request nor writing issues.",
+        "condition": "GitHubTool.CREATE_PULL_REQUEST not in result and GitHubTool.WRITE_ISSUE not in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanRecommendModelsSkill.description",
+      "purpose": "Gives the help text for the /plan-recommend-models skill, which picks which model (opus, sonnet or haiku) should work on each plan item based on difficulty.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text describes judging and setting the recommended model of plan items by task difficulty.",
+        "condition": "all(part in result for part in ('recommended model', 'opus, sonnet or haiku', 'task difficulty'))"
+       },
+       {
+        "text": "The text says the skill is invoked with a plan id and optionally item ids.",
+        "condition": "'/plan-recommend-models {plan-id} [{item-id}...]' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanRecommendModelsSkill.allowed_tools",
+      "purpose": "Lists the tools the /plan-recommend-models skill may use to set recommended models on plan items.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The only tools are running shell commands and reading files.",
+        "condition": "result == (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanContribution.playbook_components",
+      "purpose": "Lists everything the plan package adds to the default playbook: its command groups, its planning skills and the step that ends a kickoff with a code review.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The components are, in order, two command groups, the six plan skills and the kickoff review step.",
+        "condition": "[type(component) for component in result] == [CommandGroup, CommandGroup, AddPlanItemSkill, PlanCreateSkill, PlanItemKickoffSkill, PlanItemModeSkill, PlanItemResolveSkill, PlanRecommendModelsSkill, KickoffReviewStep]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 21.6
+}

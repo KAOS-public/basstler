@@ -1,0 +1,274 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 9980,
+  "duration_api_ms": 9935,
+  "total_cost_usd": 0.0382511,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5001,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1796,
+   "output_tokens_details": {
+    "thinking_tokens": 431
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5001,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1796,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5001,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5001
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PlanSaveRefusedError.suggest_correction\",\"purpose\":\"Gives the advice for recovering when the plan save rejected an edit: fix what it names and rerun, passing the number of any pull request already created.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says to fix what the plan save names and run the command again.\",\"condition\":\"result.startswith('Fix what the plan save names and run the command again')\"},{\"text\":\"The advice says to pass --pull-request-number for a pull request that opening already created.\",\"condition\":\"'--pull-request-number' in result and 'already created' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanNotWrittenError.exit_code\",\"purpose\":\"Gives the exit status a command ends with when a plan save reported success but the notes branch does not carry the edit.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the plan-not-written member of the item-bootstrap exit codes.\",\"condition\":\"result == PlanItemBootstrapExitCode.PLAN_NOT_WRITTEN\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanNotWrittenError.error_message\",\"purpose\":\"Builds the message saying a plan save claimed success but the personal-notes branch is missing the edit, naming the plan and the affected documents.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the plan identifier in quoted form.\",\"condition\":\"f'plan {self.plan_identifier!r} on the personal-notes branch' in result\"},{\"text\":\"The message ends with the values of the unwritten documents, comma-separated in their given order.\",\"condition\":\"result.endswith('does not carry the edit to ' + ', '.join(document.value for document in self.documents))\"},{\"text\":\"The message states that the plan save reported success.\",\"condition\":\"result.startswith('the plan save reported success')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanNotWrittenError.suggest_correction\",\"purpose\":\"Gives the advice for a plan edit missing after a successful save: reread the plan from the notes branch before editing again, since another write may have intervened.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says to read the plan off the notes branch before editing it again.\",\"condition\":\"result.startswith('Read the plan off the notes branch before editing it again')\"},{\"text\":\"The advice says another write may have landed in between.\",\"condition\":\"'another write may have landed in between' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NotesBranchUnavailableError.exit_code\",\"purpose\":\"Gives the exit status a command ends with when the personal-notes branch cannot be fetched, which is the same status used for an unknown plan.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the unknown-plan member of the item-bootstrap exit codes.\",\"condition\":\"result == PlanItemBootstrapExitCode.UNKNOWN_PLAN\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NotesBranchUnavailableError.error_message\",\"purpose\":\"Builds the message saying the personal-notes branch could not be fetched, including the reason for the failure.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message is the fetch-failure statement followed by the recorded reason.\",\"condition\":\"result == f'could not fetch the personal-notes branch: {self.detail}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NotesBranchUnavailableError.suggest_correction\",\"purpose\":\"Tells the user which script to run to create the personal-notes branch when it cannot be fetched.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice says to first run the personal-notes branch creation script, given by its path under the exported plugin root.\",\"condition\":\"result == f'Run {PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.path_under_exported_root} first.'\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PlanSaveRefusedError.suggest_correction",
+     "purpose": "Gives the advice for recovering when the plan save rejected an edit: fix what it names and rerun, passing the number of any pull request already created.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says to fix what the plan save names and run the command again.",
+       "condition": "result.startswith('Fix what the plan save names and run the command again')"
+      },
+      {
+       "text": "The advice says to pass --pull-request-number for a pull request that opening already created.",
+       "condition": "'--pull-request-number' in result and 'already created' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanNotWrittenError.exit_code",
+     "purpose": "Gives the exit status a command ends with when a plan save reported success but the notes branch does not carry the edit.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the plan-not-written member of the item-bootstrap exit codes.",
+       "condition": "result == PlanItemBootstrapExitCode.PLAN_NOT_WRITTEN"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanNotWrittenError.error_message",
+     "purpose": "Builds the message saying a plan save claimed success but the personal-notes branch is missing the edit, naming the plan and the affected documents.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the plan identifier in quoted form.",
+       "condition": "f'plan {self.plan_identifier!r} on the personal-notes branch' in result"
+      },
+      {
+       "text": "The message ends with the values of the unwritten documents, comma-separated in their given order.",
+       "condition": "result.endswith('does not carry the edit to ' + ', '.join(document.value for document in self.documents))"
+      },
+      {
+       "text": "The message states that the plan save reported success.",
+       "condition": "result.startswith('the plan save reported success')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanNotWrittenError.suggest_correction",
+     "purpose": "Gives the advice for a plan edit missing after a successful save: reread the plan from the notes branch before editing again, since another write may have intervened.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says to read the plan off the notes branch before editing it again.",
+       "condition": "result.startswith('Read the plan off the notes branch before editing it again')"
+      },
+      {
+       "text": "The advice says another write may have landed in between.",
+       "condition": "'another write may have landed in between' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NotesBranchUnavailableError.exit_code",
+     "purpose": "Gives the exit status a command ends with when the personal-notes branch cannot be fetched, which is the same status used for an unknown plan.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the unknown-plan member of the item-bootstrap exit codes.",
+       "condition": "result == PlanItemBootstrapExitCode.UNKNOWN_PLAN"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NotesBranchUnavailableError.error_message",
+     "purpose": "Builds the message saying the personal-notes branch could not be fetched, including the reason for the failure.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message is the fetch-failure statement followed by the recorded reason.",
+       "condition": "result == f'could not fetch the personal-notes branch: {self.detail}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NotesBranchUnavailableError.suggest_correction",
+     "purpose": "Tells the user which script to run to create the personal-notes branch when it cannot be fetched.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice says to first run the personal-notes branch creation script, given by its path under the exported plugin root.",
+       "condition": "result == f'Run {PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.path_under_exported_root} first.'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PlanSaveRefusedError.suggest_correction",
+      "purpose": "Gives the advice for recovering when the plan save rejected an edit: fix what it names and rerun, passing the number of any pull request already created.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says to fix what the plan save names and run the command again.",
+        "condition": "result.startswith('Fix what the plan save names and run the command again')"
+       },
+       {
+        "text": "The advice says to pass --pull-request-number for a pull request that opening already created.",
+        "condition": "'--pull-request-number' in result and 'already created' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanNotWrittenError.exit_code",
+      "purpose": "Gives the exit status a command ends with when a plan save reported success but the notes branch does not carry the edit.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the plan-not-written member of the item-bootstrap exit codes.",
+        "condition": "result == PlanItemBootstrapExitCode.PLAN_NOT_WRITTEN"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanNotWrittenError.error_message",
+      "purpose": "Builds the message saying a plan save claimed success but the personal-notes branch is missing the edit, naming the plan and the affected documents.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the plan identifier in quoted form.",
+        "condition": "f'plan {self.plan_identifier!r} on the personal-notes branch' in result"
+       },
+       {
+        "text": "The message ends with the values of the unwritten documents, comma-separated in their given order.",
+        "condition": "result.endswith('does not carry the edit to ' + ', '.join(document.value for document in self.documents))"
+       },
+       {
+        "text": "The message states that the plan save reported success.",
+        "condition": "result.startswith('the plan save reported success')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanNotWrittenError.suggest_correction",
+      "purpose": "Gives the advice for a plan edit missing after a successful save: reread the plan from the notes branch before editing again, since another write may have intervened.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says to read the plan off the notes branch before editing it again.",
+        "condition": "result.startswith('Read the plan off the notes branch before editing it again')"
+       },
+       {
+        "text": "The advice says another write may have landed in between.",
+        "condition": "'another write may have landed in between' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NotesBranchUnavailableError.exit_code",
+      "purpose": "Gives the exit status a command ends with when the personal-notes branch cannot be fetched, which is the same status used for an unknown plan.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the unknown-plan member of the item-bootstrap exit codes.",
+        "condition": "result == PlanItemBootstrapExitCode.UNKNOWN_PLAN"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NotesBranchUnavailableError.error_message",
+      "purpose": "Builds the message saying the personal-notes branch could not be fetched, including the reason for the failure.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message is the fetch-failure statement followed by the recorded reason.",
+        "condition": "result == f'could not fetch the personal-notes branch: {self.detail}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NotesBranchUnavailableError.suggest_correction",
+      "purpose": "Tells the user which script to run to create the personal-notes branch when it cannot be fetched.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice says to first run the personal-notes branch creation script, given by its path under the exported plugin root.",
+        "condition": "result == f'Run {PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.path_under_exported_root} first.'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 10.5
+}

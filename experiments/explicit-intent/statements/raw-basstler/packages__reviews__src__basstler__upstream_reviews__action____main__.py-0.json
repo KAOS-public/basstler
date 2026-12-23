@@ -1,0 +1,136 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 12776,
+  "duration_api_ms": 12741,
+  "total_cost_usd": 0.0359111,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4351,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1822,
+   "output_tokens_details": {
+    "thinking_tokens": 1165
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4351,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1822,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4351,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4351
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"main\",\"purpose\":\"Command-line entry point that reads an upstream repository's pull requests through a fork's own GitHub Actions: it installs or checks the fork's Action branch, requests a read and prints the report, or answers a request on the runner, and returns an exit status.\",\"needs\":[{\"text\":\"The arguments (the process's own when argv is None) name one of the commands install, status, read or run.\",\"condition\":\"any(command in (sys.argv[1:] if argv is None else argv) for command in ActionCommand)\"},{\"text\":\"The command's required options are given: install and status need --branch-or-tag; read needs --upstream, --fork-owner and exactly one of --pull-request or --branch.\",\"condition\":\"\"},{\"text\":\"The project root (--project-root, by default the current directory) is a git checkout whose remote (--remote, by default origin) is the fork.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The exit status is 0 on success, 3 when the fork's Action could not answer (so the upstream should be read another way), and 1 when the upstream read, a GraphQL query or a git command failed; those failures are logged rather than raised.\",\"condition\":\"result in (ActionExitCode.SUCCESS, ActionExitCode.READ_FAILED, ActionExitCode.UNAVAILABLE)\"},{\"text\":\"On status 0, the named command has been done: install brought the fork's Action branch to the given basstler branch or tag, status printed whether that branch is missing, stale or current, read sent a request, waited for the run and printed the report, and run committed the answer to the request and deleted abandoned request branches.\",\"condition\":\"\"}],\"raises\":[\"SystemExit: when the command line is invalid (status 2) or help is requested with -h or --help (status 0)\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "main",
+     "purpose": "Command-line entry point that reads an upstream repository's pull requests through a fork's own GitHub Actions: it installs or checks the fork's Action branch, requests a read and prints the report, or answers a request on the runner, and returns an exit status.",
+     "needs": [
+      {
+       "text": "The arguments (the process's own when argv is None) name one of the commands install, status, read or run.",
+       "condition": "any(command in (sys.argv[1:] if argv is None else argv) for command in ActionCommand)"
+      },
+      {
+       "text": "The command's required options are given: install and status need --branch-or-tag; read needs --upstream, --fork-owner and exactly one of --pull-request or --branch.",
+       "condition": ""
+      },
+      {
+       "text": "The project root (--project-root, by default the current directory) is a git checkout whose remote (--remote, by default origin) is the fork.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The exit status is 0 on success, 3 when the fork's Action could not answer (so the upstream should be read another way), and 1 when the upstream read, a GraphQL query or a git command failed; those failures are logged rather than raised.",
+       "condition": "result in (ActionExitCode.SUCCESS, ActionExitCode.READ_FAILED, ActionExitCode.UNAVAILABLE)"
+      },
+      {
+       "text": "On status 0, the named command has been done: install brought the fork's Action branch to the given basstler branch or tag, status printed whether that branch is missing, stale or current, read sent a request, waited for the run and printed the report, and run committed the answer to the request and deleted abandoned request branches.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SystemExit: when the command line is invalid (status 2) or help is requested with -h or --help (status 0)"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "main",
+      "purpose": "Command-line entry point that reads an upstream repository's pull requests through a fork's own GitHub Actions: it installs or checks the fork's Action branch, requests a read and prints the report, or answers a request on the runner, and returns an exit status.",
+      "needs": [
+       {
+        "text": "The arguments (the process's own when argv is None) name one of the commands install, status, read or run.",
+        "condition": "any(command in (sys.argv[1:] if argv is None else argv) for command in ActionCommand)"
+       },
+       {
+        "text": "The command's required options are given: install and status need --branch-or-tag; read needs --upstream, --fork-owner and exactly one of --pull-request or --branch.",
+        "condition": ""
+       },
+       {
+        "text": "The project root (--project-root, by default the current directory) is a git checkout whose remote (--remote, by default origin) is the fork.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The exit status is 0 on success, 3 when the fork's Action could not answer (so the upstream should be read another way), and 1 when the upstream read, a GraphQL query or a git command failed; those failures are logged rather than raised.",
+        "condition": "result in (ActionExitCode.SUCCESS, ActionExitCode.READ_FAILED, ActionExitCode.UNAVAILABLE)"
+       },
+       {
+        "text": "On status 0, the named command has been done: install brought the fork's Action branch to the given basstler branch or tag, status printed whether that branch is missing, stale or current, read sent a request, waited for the run and printed the report, and run committed the answer to the request and deleted abandoned request branches.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SystemExit: when the command line is invalid (status 2) or help is requested with -h or --help (status 0)"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 13.3
+}

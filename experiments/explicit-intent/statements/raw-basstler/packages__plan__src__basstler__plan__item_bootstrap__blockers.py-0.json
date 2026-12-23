@@ -1,0 +1,350 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 20518,
+  "duration_api_ms": 20476,
+  "total_cost_usd": 0.0527591,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4408,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3484,
+   "output_tokens_details": {
+    "thinking_tokens": 1502
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4408,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3484,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4408,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4408
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"TrackedItem.to_json\",\"purpose\":\"Turns a tracked plan item into a JSON-ready dictionary holding its id, recorded status and list of blockers.\",\"needs\":[],\"outcomes\":[{\"text\":\"The item id, the status's string value and the blockers as a list are stored under the item, status and blockers keys.\",\"condition\":\"result[ReportKey.ITEM] == self.item_identifier and result[ManifestKey.STATUS.key] == self.status.value and result[ManifestKey.BLOCKERS.key] == list(self.blockers)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ItemWrite.to_json\",\"purpose\":\"Turns the record of an item write into a JSON-ready dictionary that includes the status the item had before the write.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the plain tracked-item dictionary with the previous status's string value added.\",\"condition\":\"result == {**TrackedItem.to_json(self), ReportKey.PREVIOUS_STATUS: self.previous_status.value}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BranchReport.of_branch\",\"purpose\":\"Looks up which plan and which plan item a git branch belongs to, with the item's recorded status and blockers.\",\"needs\":[],\"outcomes\":[{\"text\":\"The report is for the branch that was asked about.\",\"condition\":\"result.branch == branch\"},{\"text\":\"An item is reported only together with the plan tracking the branch, so a branch no plan claims gets neither.\",\"condition\":\"result.plan_identifier is not None or result.item is None\"},{\"text\":\"A found item is the first entry in that plan's manifest that records the branch, with its status and blockers as recorded there; it is None if no entry records it.\",\"condition\":\"\"}],\"raises\":[\"UnknownPlanError: if the index names a plan that has no manifest\"],\"effects\":[\"reads files\"]},{\"function\":\"BranchReport.exit_code\",\"purpose\":\"Gives the process exit code for a branch lookup, telling success apart from a branch that carries no plan item.\",\"needs\":[],\"outcomes\":[{\"text\":\"The code is 'branch tracks no item' when the report has no item, and success otherwise.\",\"condition\":\"result == (PlanItemBootstrapExitCode.BRANCH_TRACKS_NO_ITEM if self.item is None else PlanItemBootstrapExitCode.SUCCESS)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BranchReport.to_json\",\"purpose\":\"Turns a branch lookup report into a JSON-ready dictionary with its status name, exit code, branch, plan and tracked item.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status name and the integer exit code both come from the report's exit code.\",\"condition\":\"result[ReportKey.STATUS] == self.exit_code.name_for_a_caller and result[ReportKey.EXIT_CODE] == int(self.exit_code)\"},{\"text\":\"The branch and plan identifier are copied from the report.\",\"condition\":\"result[ManifestKey.BRANCH.key] == self.branch and result[ReportKey.PLAN] == self.plan_identifier\"},{\"text\":\"The tracked item is given as its own JSON dictionary, or None when the report has no item.\",\"condition\":\"result[ReportKey.TRACKED_ITEM] == (None if self.item is None else self.item.to_json())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OwnedBlocker.owner_separator\",\"purpose\":\"Gives the text that separates the owner from the reason in a written blocker.\",\"needs\":[],\"outcomes\":[{\"text\":\"The separator is a colon followed by a space.\",\"condition\":\"result == \\\": \\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OwnedBlocker.write\",\"purpose\":\"Sets, replaces or withdraws one owner's blocker on the plan item a branch carries, and updates the item's status to match.\",\"needs\":[],\"outcomes\":[{\"text\":\"If the branch carries an item, the owner's only blocker afterwards is '<owner>: <reason>', or the owner has none when the reason is None.\",\"condition\":\"result.item is None or [blocker for blocker in result.item.blockers if blocker.startswith(f\\\"{self.owner}{self.owner_separator}\\\")] == ([] if self.reason is None else [f\\\"{self.owner}{self.owner_separator}{self.reason}\\\"])\"},{\"text\":\"If the branch carries an item, its status is derived from the blockers left and the status it had before the write.\",\"condition\":\"result.item is None or (isinstance(result.item, ItemWrite) and result.item.status == OwnedBlocker.status_beside(result.item.blockers, result.item.previous_status))\"},{\"text\":\"The report is for this blocker's branch; if that branch carries no item, the lookup is returned and nothing is written.\",\"condition\":\"result.branch == self.branch\"}],\"raises\":[\"UnknownPlanError: if the index names a plan that has no manifest\"],\"effects\":[\"reads files\",\"writes files\"]},{\"function\":\"OwnedBlocker.status_beside\",\"purpose\":\"Decides what status a plan item should have, given what now blocks it and the status it had before.\",\"needs\":[],\"outcomes\":[{\"text\":\"An item with any blocker is blocked.\",\"condition\":\"not blockers or result is ItemStatus.BLOCKED\"},{\"text\":\"An item that was blocked and has no blockers left becomes in progress.\",\"condition\":\"bool(blockers) or previous is not ItemStatus.BLOCKED or result is ItemStatus.IN_PROGRESS\"},{\"text\":\"An item with no blockers that was not blocked keeps its previous status.\",\"condition\":\"bool(blockers) or previous is ItemStatus.BLOCKED or result is previous\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "TrackedItem.to_json",
+     "purpose": "Turns a tracked plan item into a JSON-ready dictionary holding its id, recorded status and list of blockers.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The item id, the status's string value and the blockers as a list are stored under the item, status and blockers keys.",
+       "condition": "result[ReportKey.ITEM] == self.item_identifier and result[ManifestKey.STATUS.key] == self.status.value and result[ManifestKey.BLOCKERS.key] == list(self.blockers)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ItemWrite.to_json",
+     "purpose": "Turns the record of an item write into a JSON-ready dictionary that includes the status the item had before the write.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the plain tracked-item dictionary with the previous status's string value added.",
+       "condition": "result == {**TrackedItem.to_json(self), ReportKey.PREVIOUS_STATUS: self.previous_status.value}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BranchReport.of_branch",
+     "purpose": "Looks up which plan and which plan item a git branch belongs to, with the item's recorded status and blockers.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The report is for the branch that was asked about.",
+       "condition": "result.branch == branch"
+      },
+      {
+       "text": "An item is reported only together with the plan tracking the branch, so a branch no plan claims gets neither.",
+       "condition": "result.plan_identifier is not None or result.item is None"
+      },
+      {
+       "text": "A found item is the first entry in that plan's manifest that records the branch, with its status and blockers as recorded there; it is None if no entry records it.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "UnknownPlanError: if the index names a plan that has no manifest"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "BranchReport.exit_code",
+     "purpose": "Gives the process exit code for a branch lookup, telling success apart from a branch that carries no plan item.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The code is 'branch tracks no item' when the report has no item, and success otherwise.",
+       "condition": "result == (PlanItemBootstrapExitCode.BRANCH_TRACKS_NO_ITEM if self.item is None else PlanItemBootstrapExitCode.SUCCESS)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BranchReport.to_json",
+     "purpose": "Turns a branch lookup report into a JSON-ready dictionary with its status name, exit code, branch, plan and tracked item.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status name and the integer exit code both come from the report's exit code.",
+       "condition": "result[ReportKey.STATUS] == self.exit_code.name_for_a_caller and result[ReportKey.EXIT_CODE] == int(self.exit_code)"
+      },
+      {
+       "text": "The branch and plan identifier are copied from the report.",
+       "condition": "result[ManifestKey.BRANCH.key] == self.branch and result[ReportKey.PLAN] == self.plan_identifier"
+      },
+      {
+       "text": "The tracked item is given as its own JSON dictionary, or None when the report has no item.",
+       "condition": "result[ReportKey.TRACKED_ITEM] == (None if self.item is None else self.item.to_json())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OwnedBlocker.owner_separator",
+     "purpose": "Gives the text that separates the owner from the reason in a written blocker.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The separator is a colon followed by a space.",
+       "condition": "result == \": \""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OwnedBlocker.write",
+     "purpose": "Sets, replaces or withdraws one owner's blocker on the plan item a branch carries, and updates the item's status to match.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "If the branch carries an item, the owner's only blocker afterwards is '<owner>: <reason>', or the owner has none when the reason is None.",
+       "condition": "result.item is None or [blocker for blocker in result.item.blockers if blocker.startswith(f\"{self.owner}{self.owner_separator}\")] == ([] if self.reason is None else [f\"{self.owner}{self.owner_separator}{self.reason}\"])"
+      },
+      {
+       "text": "If the branch carries an item, its status is derived from the blockers left and the status it had before the write.",
+       "condition": "result.item is None or (isinstance(result.item, ItemWrite) and result.item.status == OwnedBlocker.status_beside(result.item.blockers, result.item.previous_status))"
+      },
+      {
+       "text": "The report is for this blocker's branch; if that branch carries no item, the lookup is returned and nothing is written.",
+       "condition": "result.branch == self.branch"
+      }
+     ],
+     "raises": [
+      "UnknownPlanError: if the index names a plan that has no manifest"
+     ],
+     "effects": [
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "OwnedBlocker.status_beside",
+     "purpose": "Decides what status a plan item should have, given what now blocks it and the status it had before.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An item with any blocker is blocked.",
+       "condition": "not blockers or result is ItemStatus.BLOCKED"
+      },
+      {
+       "text": "An item that was blocked and has no blockers left becomes in progress.",
+       "condition": "bool(blockers) or previous is not ItemStatus.BLOCKED or result is ItemStatus.IN_PROGRESS"
+      },
+      {
+       "text": "An item with no blockers that was not blocked keeps its previous status.",
+       "condition": "bool(blockers) or previous is ItemStatus.BLOCKED or result is previous"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "TrackedItem.to_json",
+      "purpose": "Turns a tracked plan item into a JSON-ready dictionary holding its id, recorded status and list of blockers.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The item id, the status's string value and the blockers as a list are stored under the item, status and blockers keys.",
+        "condition": "result[ReportKey.ITEM] == self.item_identifier and result[ManifestKey.STATUS.key] == self.status.value and result[ManifestKey.BLOCKERS.key] == list(self.blockers)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ItemWrite.to_json",
+      "purpose": "Turns the record of an item write into a JSON-ready dictionary that includes the status the item had before the write.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the plain tracked-item dictionary with the previous status's string value added.",
+        "condition": "result == {**TrackedItem.to_json(self), ReportKey.PREVIOUS_STATUS: self.previous_status.value}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BranchReport.of_branch",
+      "purpose": "Looks up which plan and which plan item a git branch belongs to, with the item's recorded status and blockers.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The report is for the branch that was asked about.",
+        "condition": "result.branch == branch"
+       },
+       {
+        "text": "An item is reported only together with the plan tracking the branch, so a branch no plan claims gets neither.",
+        "condition": "result.plan_identifier is not None or result.item is None"
+       },
+       {
+        "text": "A found item is the first entry in that plan's manifest that records the branch, with its status and blockers as recorded there; it is None if no entry records it.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "UnknownPlanError: if the index names a plan that has no manifest"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "BranchReport.exit_code",
+      "purpose": "Gives the process exit code for a branch lookup, telling success apart from a branch that carries no plan item.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The code is 'branch tracks no item' when the report has no item, and success otherwise.",
+        "condition": "result == (PlanItemBootstrapExitCode.BRANCH_TRACKS_NO_ITEM if self.item is None else PlanItemBootstrapExitCode.SUCCESS)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BranchReport.to_json",
+      "purpose": "Turns a branch lookup report into a JSON-ready dictionary with its status name, exit code, branch, plan and tracked item.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status name and the integer exit code both come from the report's exit code.",
+        "condition": "result[ReportKey.STATUS] == self.exit_code.name_for_a_caller and result[ReportKey.EXIT_CODE] == int(self.exit_code)"
+       },
+       {
+        "text": "The branch and plan identifier are copied from the report.",
+        "condition": "result[ManifestKey.BRANCH.key] == self.branch and result[ReportKey.PLAN] == self.plan_identifier"
+       },
+       {
+        "text": "The tracked item is given as its own JSON dictionary, or None when the report has no item.",
+        "condition": "result[ReportKey.TRACKED_ITEM] == (None if self.item is None else self.item.to_json())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OwnedBlocker.owner_separator",
+      "purpose": "Gives the text that separates the owner from the reason in a written blocker.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The separator is a colon followed by a space.",
+        "condition": "result == \": \""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OwnedBlocker.write",
+      "purpose": "Sets, replaces or withdraws one owner's blocker on the plan item a branch carries, and updates the item's status to match.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "If the branch carries an item, the owner's only blocker afterwards is '<owner>: <reason>', or the owner has none when the reason is None.",
+        "condition": "result.item is None or [blocker for blocker in result.item.blockers if blocker.startswith(f\"{self.owner}{self.owner_separator}\")] == ([] if self.reason is None else [f\"{self.owner}{self.owner_separator}{self.reason}\"])"
+       },
+       {
+        "text": "If the branch carries an item, its status is derived from the blockers left and the status it had before the write.",
+        "condition": "result.item is None or (isinstance(result.item, ItemWrite) and result.item.status == OwnedBlocker.status_beside(result.item.blockers, result.item.previous_status))"
+       },
+       {
+        "text": "The report is for this blocker's branch; if that branch carries no item, the lookup is returned and nothing is written.",
+        "condition": "result.branch == self.branch"
+       }
+      ],
+      "raises": [
+       "UnknownPlanError: if the index names a plan that has no manifest"
+      ],
+      "effects": [
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "OwnedBlocker.status_beside",
+      "purpose": "Decides what status a plan item should have, given what now blocks it and the status it had before.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An item with any blocker is blocked.",
+        "condition": "not blockers or result is ItemStatus.BLOCKED"
+       },
+       {
+        "text": "An item that was blocked and has no blockers left becomes in progress.",
+        "condition": "bool(blockers) or previous is not ItemStatus.BLOCKED or result is ItemStatus.IN_PROGRESS"
+       },
+       {
+        "text": "An item with no blockers that was not blocked keeps its previous status.",
+        "condition": "bool(blockers) or previous is ItemStatus.BLOCKED or result is previous"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 21.0
+}

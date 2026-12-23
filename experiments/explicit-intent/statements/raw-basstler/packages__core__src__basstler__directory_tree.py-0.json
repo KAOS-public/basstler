@@ -1,0 +1,184 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 13811,
+  "duration_api_ms": 13728,
+  "total_cost_usd": 0.030763100000000005,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2274,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2138,
+   "output_tokens_details": {
+    "thinking_tokens": 1189
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2274,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2138,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2274,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2274
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"DirectoryTree.remove\",\"purpose\":\"Recursively delete a directory with all its files and subdirectories, including read-only entries such as git object files that would otherwise refuse deletion, and do nothing if it does not exist.\",\"needs\":[{\"text\":\"If the root exists, it is a real directory, not a file or a symbolic link to a directory.\",\"condition\":\"not self.root.exists() or (self.root.is_dir() and not self.root.is_symlink())\"}],\"outcomes\":[{\"text\":\"Nothing exists at the root path any more, whether the tree was deleted or was never there (a dangling symbolic link there is left in place).\",\"condition\":\"not self.root.exists()\"}],\"raises\":[\"NotADirectoryError: when the root exists but is a file\",\"OSError: when the root is a symbolic link to a directory, or an entry cannot be removed for a reason other than permissions\",\"PermissionError: when changing permissions or retrying the removal is still refused\",\"TypeError: possibly, when the refused operation is one such as os.open that cannot be retried with only a path\"],\"effects\":[\"writes files\"]},{\"function\":\"DirectoryTree.remove_writable\",\"purpose\":\"Error handler for shutil.rmtree (onexc) that, after a permission error, gives the owner full access to the refused entry and its parent directory and retries the failed operation.\",\"needs\":[{\"text\":\"The path includes a parent directory part, because that directory's permissions are changed too.\",\"condition\":\"os.path.dirname(path) != ''\"},{\"text\":\"The entry at the path exists, and the caller is allowed to change the permissions of it and of its parent directory.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"A normal return happens only when the original refusal was a permission error; any other error is raised again.\",\"condition\":\"isinstance(refusal, PermissionError)\"},{\"text\":\"The parent directory's permissions are replaced with owner read, write and execute only (on systems with POSIX modes), removing any group and other access.\",\"condition\":\"os.name == 'nt' or stat.S_IMODE(os.stat(os.path.dirname(path)).st_mode) == stat.S_IRWXU\"},{\"text\":\"The refused operation has been called again on the path, so if it was a file or empty-directory removal the entry is gone.\",\"condition\":\"removal not in (os.unlink, os.remove, os.rmdir) or not os.path.lexists(path)\"}],\"raises\":[\"BaseException: the given refusal itself, when it is not a PermissionError\",\"FileNotFoundError: when the path or its parent directory is missing\",\"PermissionError: when changing the permissions or retrying the operation is refused\",\"OSError: when the retried operation fails, for example because a directory is not empty\"],\"effects\":[\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "DirectoryTree.remove",
+     "purpose": "Recursively delete a directory with all its files and subdirectories, including read-only entries such as git object files that would otherwise refuse deletion, and do nothing if it does not exist.",
+     "needs": [
+      {
+       "text": "If the root exists, it is a real directory, not a file or a symbolic link to a directory.",
+       "condition": "not self.root.exists() or (self.root.is_dir() and not self.root.is_symlink())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Nothing exists at the root path any more, whether the tree was deleted or was never there (a dangling symbolic link there is left in place).",
+       "condition": "not self.root.exists()"
+      }
+     ],
+     "raises": [
+      "NotADirectoryError: when the root exists but is a file",
+      "OSError: when the root is a symbolic link to a directory, or an entry cannot be removed for a reason other than permissions",
+      "PermissionError: when changing permissions or retrying the removal is still refused",
+      "TypeError: possibly, when the refused operation is one such as os.open that cannot be retried with only a path"
+     ],
+     "effects": [
+      "writes files"
+     ]
+    },
+    {
+     "function": "DirectoryTree.remove_writable",
+     "purpose": "Error handler for shutil.rmtree (onexc) that, after a permission error, gives the owner full access to the refused entry and its parent directory and retries the failed operation.",
+     "needs": [
+      {
+       "text": "The path includes a parent directory part, because that directory's permissions are changed too.",
+       "condition": "os.path.dirname(path) != ''"
+      },
+      {
+       "text": "The entry at the path exists, and the caller is allowed to change the permissions of it and of its parent directory.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A normal return happens only when the original refusal was a permission error; any other error is raised again.",
+       "condition": "isinstance(refusal, PermissionError)"
+      },
+      {
+       "text": "The parent directory's permissions are replaced with owner read, write and execute only (on systems with POSIX modes), removing any group and other access.",
+       "condition": "os.name == 'nt' or stat.S_IMODE(os.stat(os.path.dirname(path)).st_mode) == stat.S_IRWXU"
+      },
+      {
+       "text": "The refused operation has been called again on the path, so if it was a file or empty-directory removal the entry is gone.",
+       "condition": "removal not in (os.unlink, os.remove, os.rmdir) or not os.path.lexists(path)"
+      }
+     ],
+     "raises": [
+      "BaseException: the given refusal itself, when it is not a PermissionError",
+      "FileNotFoundError: when the path or its parent directory is missing",
+      "PermissionError: when changing the permissions or retrying the operation is refused",
+      "OSError: when the retried operation fails, for example because a directory is not empty"
+     ],
+     "effects": [
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "DirectoryTree.remove",
+      "purpose": "Recursively delete a directory with all its files and subdirectories, including read-only entries such as git object files that would otherwise refuse deletion, and do nothing if it does not exist.",
+      "needs": [
+       {
+        "text": "If the root exists, it is a real directory, not a file or a symbolic link to a directory.",
+        "condition": "not self.root.exists() or (self.root.is_dir() and not self.root.is_symlink())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Nothing exists at the root path any more, whether the tree was deleted or was never there (a dangling symbolic link there is left in place).",
+        "condition": "not self.root.exists()"
+       }
+      ],
+      "raises": [
+       "NotADirectoryError: when the root exists but is a file",
+       "OSError: when the root is a symbolic link to a directory, or an entry cannot be removed for a reason other than permissions",
+       "PermissionError: when changing permissions or retrying the removal is still refused",
+       "TypeError: possibly, when the refused operation is one such as os.open that cannot be retried with only a path"
+      ],
+      "effects": [
+       "writes files"
+      ]
+     },
+     {
+      "function": "DirectoryTree.remove_writable",
+      "purpose": "Error handler for shutil.rmtree (onexc) that, after a permission error, gives the owner full access to the refused entry and its parent directory and retries the failed operation.",
+      "needs": [
+       {
+        "text": "The path includes a parent directory part, because that directory's permissions are changed too.",
+        "condition": "os.path.dirname(path) != ''"
+       },
+       {
+        "text": "The entry at the path exists, and the caller is allowed to change the permissions of it and of its parent directory.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A normal return happens only when the original refusal was a permission error; any other error is raised again.",
+        "condition": "isinstance(refusal, PermissionError)"
+       },
+       {
+        "text": "The parent directory's permissions are replaced with owner read, write and execute only (on systems with POSIX modes), removing any group and other access.",
+        "condition": "os.name == 'nt' or stat.S_IMODE(os.stat(os.path.dirname(path)).st_mode) == stat.S_IRWXU"
+       },
+       {
+        "text": "The refused operation has been called again on the path, so if it was a file or empty-directory removal the entry is gone.",
+        "condition": "removal not in (os.unlink, os.remove, os.rmdir) or not os.path.lexists(path)"
+       }
+      ],
+      "raises": [
+       "BaseException: the given refusal itself, when it is not a PermissionError",
+       "FileNotFoundError: when the path or its parent directory is missing",
+       "PermissionError: when changing the permissions or retrying the operation is refused",
+       "OSError: when the retried operation fails, for example because a directory is not empty"
+      ],
+      "effects": [
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 14.7
+}

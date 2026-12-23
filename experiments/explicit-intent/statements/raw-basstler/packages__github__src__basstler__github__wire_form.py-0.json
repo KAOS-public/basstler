@@ -1,0 +1,502 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 19633,
+  "duration_api_ms": 19598,
+  "total_cost_usd": 0.0484211,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3676,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3343,
+   "output_tokens_details": {
+    "thinking_tokens": 1163
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3676,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3343,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3676,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3676
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"WireForm.read\",\"purpose\":\"Interface for turning the form a GitHub payload writes a repository-owned thing (such as a branch or pull request) in into the model object it names.\",\"needs\":[],\"outcomes\":[{\"text\":\"An implementation returns the thing that the payload value names, using the repository read where the payload form does not name one.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WireForm.write\",\"purpose\":\"Interface for serialising a repository-owned thing (such as a branch or pull request) back into the form a GitHub payload writes it in.\",\"needs\":[],\"outcomes\":[{\"text\":\"An implementation returns the thing in the payload's own form.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WireForm.__get_pydantic_core_schema__.<locals>.read_field\",\"purpose\":\"Validates a pydantic field holding a repository-owned thing, parsing a raw payload value into the model while passing through a missing or already-built value.\",\"needs\":[],\"outcomes\":[{\"text\":\"A missing value (None) stays None.\",\"condition\":\"value is not None or result is None\"},{\"text\":\"A value that is already an instance of the field's type is returned unchanged, and any other value is parsed by the form's read method with the validation context as the repository read.\",\"condition\":\"\"}],\"raises\":[\"RepositoryUnknown: when the form needs the repository read to parse a raw value and the validation context is None\"],\"effects\":[]},{\"function\":\"ReadRepositoryBranchForm.name_in\",\"purpose\":\"Interface for extracting the bare branch name from the text a payload writes a branch as.\",\"needs\":[],\"outcomes\":[{\"text\":\"An implementation returns the name of the branch that the text denotes.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ReadRepositoryBranchForm.read\",\"purpose\":\"Builds a Branch of the repository the payload was read from, given only the text naming the branch.\",\"needs\":[{\"text\":\"The payload value is a string naming a branch.\",\"condition\":\"isinstance(value, str)\"}],\"outcomes\":[{\"text\":\"The branch belongs to the repository of the given read.\",\"condition\":\"result.repository == read.repository\"},{\"text\":\"The branch's name is the one this form extracts from the value.\",\"condition\":\"result.name == self.name_in(value)\"}],\"raises\":[\"RepositoryUnknown: when read is None, so the branch's repository cannot be known\"],\"effects\":[]},{\"function\":\"BranchName.name_in\",\"purpose\":\"Gets the branch name from a payload that writes a branch as its bare name, such as main.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text is returned unchanged as the branch name, with no prefix removed.\",\"condition\":\"result == text\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BranchName.write\",\"purpose\":\"Serialises a branch as its bare name, such as main, without the refs/heads/ prefix.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the branch's name.\",\"condition\":\"result == owned.name\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BranchFullReference.name_in\",\"purpose\":\"Gets the bare branch name from a full git reference such as refs/heads/main.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the text with a leading branch namespace and slash removed, or the text unchanged if it lacks that prefix.\",\"condition\":\"result == text.removeprefix(f\\\"{Branch.namespace}/\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BranchFullReference.write\",\"purpose\":\"Serialises a branch as its full git reference, such as refs/heads/main.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the branch's full reference.\",\"condition\":\"result == owned.reference\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryDefaultBranch.read_keys\",\"purpose\":\"Lists the keys of a GitHub repository resource that are needed to read its default branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The keys are exactly full_name and default_branch.\",\"condition\":\"result == frozenset({\\\"full_name\\\", \\\"default_branch\\\"})\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryDefaultBranch.read\",\"purpose\":\"Gets a repository's default branch as a Branch object from a GitHub repository resource in a payload.\",\"needs\":[{\"text\":\"The value is a repository resource holding full_name and default_branch.\",\"condition\":\"\\\"full_name\\\" in value and \\\"default_branch\\\" in value\"}],\"outcomes\":[{\"text\":\"The branch belongs to the repository parsed from the resource's full_name, whatever repository the payload was read from.\",\"condition\":\"result.repository == Repository.parse(value[\\\"full_name\\\"])\"},{\"text\":\"The branch's name is the resource's default_branch.\",\"condition\":\"result.name == value[\\\"default_branch\\\"]\"}],\"raises\":[\"KeyError: when the resource mapping lacks full_name or default_branch\"],\"effects\":[]},{\"function\":\"RepositoryDefaultBranch.write\",\"purpose\":\"Serialises a default branch back into a minimal GitHub repository resource naming the repository and the branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a dict of exactly the repository's full name under full_name and the branch's name under default_branch.\",\"condition\":\"result == {\\\"full_name\\\": owned.repository.full_name, \\\"default_branch\\\": owned.name}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestNumber.read\",\"purpose\":\"Builds a reference to a pull request of the repository the payload was read from, given its number.\",\"needs\":[{\"text\":\"The payload value is the pull request's integer number.\",\"condition\":\"isinstance(value, int)\"}],\"outcomes\":[{\"text\":\"The reference points into the repository of the given read.\",\"condition\":\"result.repository == read.repository\"},{\"text\":\"The reference carries the given number.\",\"condition\":\"result.number == value\"}],\"raises\":[\"RepositoryUnknown: when read is None, so the pull request's repository cannot be known\"],\"effects\":[]},{\"function\":\"PullRequestNumber.write\",\"purpose\":\"Serialises a pull request reference as just its number, dropping the repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the pull request's number.\",\"condition\":\"result == owned.number\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "WireForm.read",
+     "purpose": "Interface for turning the form a GitHub payload writes a repository-owned thing (such as a branch or pull request) in into the model object it names.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An implementation returns the thing that the payload value names, using the repository read where the payload form does not name one.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WireForm.write",
+     "purpose": "Interface for serialising a repository-owned thing (such as a branch or pull request) back into the form a GitHub payload writes it in.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An implementation returns the thing in the payload's own form.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WireForm.__get_pydantic_core_schema__.<locals>.read_field",
+     "purpose": "Validates a pydantic field holding a repository-owned thing, parsing a raw payload value into the model while passing through a missing or already-built value.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A missing value (None) stays None.",
+       "condition": "value is not None or result is None"
+      },
+      {
+       "text": "A value that is already an instance of the field's type is returned unchanged, and any other value is parsed by the form's read method with the validation context as the repository read.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "RepositoryUnknown: when the form needs the repository read to parse a raw value and the validation context is None"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ReadRepositoryBranchForm.name_in",
+     "purpose": "Interface for extracting the bare branch name from the text a payload writes a branch as.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An implementation returns the name of the branch that the text denotes.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ReadRepositoryBranchForm.read",
+     "purpose": "Builds a Branch of the repository the payload was read from, given only the text naming the branch.",
+     "needs": [
+      {
+       "text": "The payload value is a string naming a branch.",
+       "condition": "isinstance(value, str)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The branch belongs to the repository of the given read.",
+       "condition": "result.repository == read.repository"
+      },
+      {
+       "text": "The branch's name is the one this form extracts from the value.",
+       "condition": "result.name == self.name_in(value)"
+      }
+     ],
+     "raises": [
+      "RepositoryUnknown: when read is None, so the branch's repository cannot be known"
+     ],
+     "effects": []
+    },
+    {
+     "function": "BranchName.name_in",
+     "purpose": "Gets the branch name from a payload that writes a branch as its bare name, such as main.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text is returned unchanged as the branch name, with no prefix removed.",
+       "condition": "result == text"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BranchName.write",
+     "purpose": "Serialises a branch as its bare name, such as main, without the refs/heads/ prefix.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the branch's name.",
+       "condition": "result == owned.name"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BranchFullReference.name_in",
+     "purpose": "Gets the bare branch name from a full git reference such as refs/heads/main.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the text with a leading branch namespace and slash removed, or the text unchanged if it lacks that prefix.",
+       "condition": "result == text.removeprefix(f\"{Branch.namespace}/\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BranchFullReference.write",
+     "purpose": "Serialises a branch as its full git reference, such as refs/heads/main.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the branch's full reference.",
+       "condition": "result == owned.reference"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryDefaultBranch.read_keys",
+     "purpose": "Lists the keys of a GitHub repository resource that are needed to read its default branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The keys are exactly full_name and default_branch.",
+       "condition": "result == frozenset({\"full_name\", \"default_branch\"})"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryDefaultBranch.read",
+     "purpose": "Gets a repository's default branch as a Branch object from a GitHub repository resource in a payload.",
+     "needs": [
+      {
+       "text": "The value is a repository resource holding full_name and default_branch.",
+       "condition": "\"full_name\" in value and \"default_branch\" in value"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The branch belongs to the repository parsed from the resource's full_name, whatever repository the payload was read from.",
+       "condition": "result.repository == Repository.parse(value[\"full_name\"])"
+      },
+      {
+       "text": "The branch's name is the resource's default_branch.",
+       "condition": "result.name == value[\"default_branch\"]"
+      }
+     ],
+     "raises": [
+      "KeyError: when the resource mapping lacks full_name or default_branch"
+     ],
+     "effects": []
+    },
+    {
+     "function": "RepositoryDefaultBranch.write",
+     "purpose": "Serialises a default branch back into a minimal GitHub repository resource naming the repository and the branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a dict of exactly the repository's full name under full_name and the branch's name under default_branch.",
+       "condition": "result == {\"full_name\": owned.repository.full_name, \"default_branch\": owned.name}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestNumber.read",
+     "purpose": "Builds a reference to a pull request of the repository the payload was read from, given its number.",
+     "needs": [
+      {
+       "text": "The payload value is the pull request's integer number.",
+       "condition": "isinstance(value, int)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The reference points into the repository of the given read.",
+       "condition": "result.repository == read.repository"
+      },
+      {
+       "text": "The reference carries the given number.",
+       "condition": "result.number == value"
+      }
+     ],
+     "raises": [
+      "RepositoryUnknown: when read is None, so the pull request's repository cannot be known"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PullRequestNumber.write",
+     "purpose": "Serialises a pull request reference as just its number, dropping the repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the pull request's number.",
+       "condition": "result == owned.number"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "WireForm.read",
+      "purpose": "Interface for turning the form a GitHub payload writes a repository-owned thing (such as a branch or pull request) in into the model object it names.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An implementation returns the thing that the payload value names, using the repository read where the payload form does not name one.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WireForm.write",
+      "purpose": "Interface for serialising a repository-owned thing (such as a branch or pull request) back into the form a GitHub payload writes it in.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An implementation returns the thing in the payload's own form.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WireForm.__get_pydantic_core_schema__.<locals>.read_field",
+      "purpose": "Validates a pydantic field holding a repository-owned thing, parsing a raw payload value into the model while passing through a missing or already-built value.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A missing value (None) stays None.",
+        "condition": "value is not None or result is None"
+       },
+       {
+        "text": "A value that is already an instance of the field's type is returned unchanged, and any other value is parsed by the form's read method with the validation context as the repository read.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "RepositoryUnknown: when the form needs the repository read to parse a raw value and the validation context is None"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ReadRepositoryBranchForm.name_in",
+      "purpose": "Interface for extracting the bare branch name from the text a payload writes a branch as.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An implementation returns the name of the branch that the text denotes.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ReadRepositoryBranchForm.read",
+      "purpose": "Builds a Branch of the repository the payload was read from, given only the text naming the branch.",
+      "needs": [
+       {
+        "text": "The payload value is a string naming a branch.",
+        "condition": "isinstance(value, str)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The branch belongs to the repository of the given read.",
+        "condition": "result.repository == read.repository"
+       },
+       {
+        "text": "The branch's name is the one this form extracts from the value.",
+        "condition": "result.name == self.name_in(value)"
+       }
+      ],
+      "raises": [
+       "RepositoryUnknown: when read is None, so the branch's repository cannot be known"
+      ],
+      "effects": []
+     },
+     {
+      "function": "BranchName.name_in",
+      "purpose": "Gets the branch name from a payload that writes a branch as its bare name, such as main.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text is returned unchanged as the branch name, with no prefix removed.",
+        "condition": "result == text"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BranchName.write",
+      "purpose": "Serialises a branch as its bare name, such as main, without the refs/heads/ prefix.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the branch's name.",
+        "condition": "result == owned.name"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BranchFullReference.name_in",
+      "purpose": "Gets the bare branch name from a full git reference such as refs/heads/main.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the text with a leading branch namespace and slash removed, or the text unchanged if it lacks that prefix.",
+        "condition": "result == text.removeprefix(f\"{Branch.namespace}/\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BranchFullReference.write",
+      "purpose": "Serialises a branch as its full git reference, such as refs/heads/main.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the branch's full reference.",
+        "condition": "result == owned.reference"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryDefaultBranch.read_keys",
+      "purpose": "Lists the keys of a GitHub repository resource that are needed to read its default branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The keys are exactly full_name and default_branch.",
+        "condition": "result == frozenset({\"full_name\", \"default_branch\"})"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryDefaultBranch.read",
+      "purpose": "Gets a repository's default branch as a Branch object from a GitHub repository resource in a payload.",
+      "needs": [
+       {
+        "text": "The value is a repository resource holding full_name and default_branch.",
+        "condition": "\"full_name\" in value and \"default_branch\" in value"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The branch belongs to the repository parsed from the resource's full_name, whatever repository the payload was read from.",
+        "condition": "result.repository == Repository.parse(value[\"full_name\"])"
+       },
+       {
+        "text": "The branch's name is the resource's default_branch.",
+        "condition": "result.name == value[\"default_branch\"]"
+       }
+      ],
+      "raises": [
+       "KeyError: when the resource mapping lacks full_name or default_branch"
+      ],
+      "effects": []
+     },
+     {
+      "function": "RepositoryDefaultBranch.write",
+      "purpose": "Serialises a default branch back into a minimal GitHub repository resource naming the repository and the branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a dict of exactly the repository's full name under full_name and the branch's name under default_branch.",
+        "condition": "result == {\"full_name\": owned.repository.full_name, \"default_branch\": owned.name}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestNumber.read",
+      "purpose": "Builds a reference to a pull request of the repository the payload was read from, given its number.",
+      "needs": [
+       {
+        "text": "The payload value is the pull request's integer number.",
+        "condition": "isinstance(value, int)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The reference points into the repository of the given read.",
+        "condition": "result.repository == read.repository"
+       },
+       {
+        "text": "The reference carries the given number.",
+        "condition": "result.number == value"
+       }
+      ],
+      "raises": [
+       "RepositoryUnknown: when read is None, so the pull request's repository cannot be known"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PullRequestNumber.write",
+      "purpose": "Serialises a pull request reference as just its number, dropping the repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the pull request's number.",
+        "condition": "result == owned.number"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 20.1
+}

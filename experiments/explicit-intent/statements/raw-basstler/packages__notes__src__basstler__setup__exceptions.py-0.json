@@ -1,0 +1,436 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15048,
+  "duration_api_ms": 15006,
+  "total_cost_usd": 0.042179100000000004,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3593,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2752,
+   "output_tokens_details": {
+    "thinking_tokens": 592
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3593,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2752,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3593,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3593
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ForeignNotesRemoteError.exit_code\",\"purpose\":\"Gives the command exit status used when personal-notes setup refuses a notes remote that belongs to someone else.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the foreign-notes-remote exit code of the personal-notes setup.\",\"condition\":\"result == PersonalNotesSetupExitCode.FOREIGN_NOTES_REMOTE\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ForeignNotesRemoteError.error_message\",\"purpose\":\"Explains that personal-notes setup was refused because the notes repository is owned by a different account than the credential's.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the refused repository by its full name, in quotes.\",\"condition\":\"f\\\"refusing to set up personal notes on '{self.repository.full_name}'\\\" in result\"},{\"text\":\"The message states who owns the repository.\",\"condition\":\"f\\\"it is owned by '{self.repository.owner}'\\\" in result\"},{\"text\":\"The message ends by naming the account the credential belongs to.\",\"condition\":\"result.endswith(f\\\"the credential belongs to '{self.login}'\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ForeignNotesRemoteError.suggest_correction\",\"purpose\":\"Tells the user how to fix a refused notes remote: choose their own fork or a pushable repository that already has a notes branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice is to pass the --remote option.\",\"condition\":\"result.startswith('pass --remote ')\"},{\"text\":\"The advice offers the user's own fork, or a repository they may push to whose owner has set up its notes branch.\",\"condition\":\"'your own fork' in result and 'you may push to' in result and 'notes branch' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HookScriptFailedError.exit_code\",\"purpose\":\"Gives the command exit status used when a hook script run by a personal-notes setup step fails.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the hook-script-failed exit code of the personal-notes setup.\",\"condition\":\"result == PersonalNotesSetupExitCode.HOOK_SCRIPT_FAILED\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HookScriptFailedError.error_message\",\"purpose\":\"Reports which hook script failed and the status it exited with.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message starts with the script's file name, without its directory.\",\"condition\":\"result.startswith(f'{self.script.name} exited')\"},{\"text\":\"The message ends with the status the script exited with.\",\"condition\":\"result.endswith(f'exited with status {self.status}')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"HookScriptFailedError.suggest_correction\",\"purpose\":\"Tells the user to read the failed hook script's own output, fix the cause and run the setup again.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice points to the script's own output above for the reason.\",\"condition\":\"'its own output above' in result\"},{\"text\":\"The advice ends by asking to run the setup again.\",\"condition\":\"result.endswith('run the setup again')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CheckSetupFailedError.exit_code\",\"purpose\":\"Gives the command exit status used when check-setup.sh fails or produces an incomplete or unreadable report.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the check-setup-failed exit code of the personal-notes setup.\",\"condition\":\"result == PersonalNotesSetupExitCode.CHECK_SETUP_FAILED\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CheckSetupFailedError.error_message\",\"purpose\":\"Describes why a check-setup.sh run could not be used: its exit status, any missing checks, any unreadable report rows and its standard error.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message starts with the status check-setup.sh exited with and ends with its standard error.\",\"condition\":\"result.startswith(f'check-setup.sh exited with status {self.status}') and result.endswith(f'\\\\nIts standard error:\\\\n{self.standard_error}')\"},{\"text\":\"When requested checks are missing from the report, the message lists them separated by commas.\",\"condition\":\"not self.missing_checks or f\\\"; reported no row for {', '.join(self.missing_checks)}\\\" in result\"},{\"text\":\"When there are unreadable rows, the message shows them as a list.\",\"condition\":\"not self.unreadable_rows or f'; printed rows this package cannot read: {self.unreadable_rows}' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CheckSetupFailedError.suggest_correction\",\"purpose\":\"Tells the user to fix what check-setup.sh's standard error names and run the setup again.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice points to what the standard error names.\",\"condition\":\"'its standard error names' in result\"},{\"text\":\"The advice ends by asking to run the setup again.\",\"condition\":\"result.endswith('run the setup again')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnknownSkillError.exit_code\",\"purpose\":\"Gives the command exit status used when the setup gate is asked about a skill it does not gate.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the usage-error exit code of the personal-notes setup.\",\"condition\":\"result == PersonalNotesSetupExitCode.USAGE\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnknownSkillError.error_message\",\"purpose\":\"Says that no gated skill has the requested name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says no gated skill has the name asked for, quoting that name.\",\"condition\":\"result == f\\\"no gated skill is named '{self.skill_name}'\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnknownSkillError.suggest_correction\",\"purpose\":\"Lists the valid gated skill names the user can choose from.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice asks to name one of the gated skills, listed in order and separated by commas.\",\"condition\":\"result == 'name one of: ' + ', '.join(self.gated_skill_names)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ForeignNotesRemoteError.exit_code",
+     "purpose": "Gives the command exit status used when personal-notes setup refuses a notes remote that belongs to someone else.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the foreign-notes-remote exit code of the personal-notes setup.",
+       "condition": "result == PersonalNotesSetupExitCode.FOREIGN_NOTES_REMOTE"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ForeignNotesRemoteError.error_message",
+     "purpose": "Explains that personal-notes setup was refused because the notes repository is owned by a different account than the credential's.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the refused repository by its full name, in quotes.",
+       "condition": "f\"refusing to set up personal notes on '{self.repository.full_name}'\" in result"
+      },
+      {
+       "text": "The message states who owns the repository.",
+       "condition": "f\"it is owned by '{self.repository.owner}'\" in result"
+      },
+      {
+       "text": "The message ends by naming the account the credential belongs to.",
+       "condition": "result.endswith(f\"the credential belongs to '{self.login}'\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ForeignNotesRemoteError.suggest_correction",
+     "purpose": "Tells the user how to fix a refused notes remote: choose their own fork or a pushable repository that already has a notes branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice is to pass the --remote option.",
+       "condition": "result.startswith('pass --remote ')"
+      },
+      {
+       "text": "The advice offers the user's own fork, or a repository they may push to whose owner has set up its notes branch.",
+       "condition": "'your own fork' in result and 'you may push to' in result and 'notes branch' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HookScriptFailedError.exit_code",
+     "purpose": "Gives the command exit status used when a hook script run by a personal-notes setup step fails.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the hook-script-failed exit code of the personal-notes setup.",
+       "condition": "result == PersonalNotesSetupExitCode.HOOK_SCRIPT_FAILED"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HookScriptFailedError.error_message",
+     "purpose": "Reports which hook script failed and the status it exited with.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message starts with the script's file name, without its directory.",
+       "condition": "result.startswith(f'{self.script.name} exited')"
+      },
+      {
+       "text": "The message ends with the status the script exited with.",
+       "condition": "result.endswith(f'exited with status {self.status}')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "HookScriptFailedError.suggest_correction",
+     "purpose": "Tells the user to read the failed hook script's own output, fix the cause and run the setup again.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice points to the script's own output above for the reason.",
+       "condition": "'its own output above' in result"
+      },
+      {
+       "text": "The advice ends by asking to run the setup again.",
+       "condition": "result.endswith('run the setup again')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CheckSetupFailedError.exit_code",
+     "purpose": "Gives the command exit status used when check-setup.sh fails or produces an incomplete or unreadable report.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the check-setup-failed exit code of the personal-notes setup.",
+       "condition": "result == PersonalNotesSetupExitCode.CHECK_SETUP_FAILED"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CheckSetupFailedError.error_message",
+     "purpose": "Describes why a check-setup.sh run could not be used: its exit status, any missing checks, any unreadable report rows and its standard error.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message starts with the status check-setup.sh exited with and ends with its standard error.",
+       "condition": "result.startswith(f'check-setup.sh exited with status {self.status}') and result.endswith(f'\\nIts standard error:\\n{self.standard_error}')"
+      },
+      {
+       "text": "When requested checks are missing from the report, the message lists them separated by commas.",
+       "condition": "not self.missing_checks or f\"; reported no row for {', '.join(self.missing_checks)}\" in result"
+      },
+      {
+       "text": "When there are unreadable rows, the message shows them as a list.",
+       "condition": "not self.unreadable_rows or f'; printed rows this package cannot read: {self.unreadable_rows}' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CheckSetupFailedError.suggest_correction",
+     "purpose": "Tells the user to fix what check-setup.sh's standard error names and run the setup again.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice points to what the standard error names.",
+       "condition": "'its standard error names' in result"
+      },
+      {
+       "text": "The advice ends by asking to run the setup again.",
+       "condition": "result.endswith('run the setup again')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnknownSkillError.exit_code",
+     "purpose": "Gives the command exit status used when the setup gate is asked about a skill it does not gate.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the usage-error exit code of the personal-notes setup.",
+       "condition": "result == PersonalNotesSetupExitCode.USAGE"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnknownSkillError.error_message",
+     "purpose": "Says that no gated skill has the requested name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says no gated skill has the name asked for, quoting that name.",
+       "condition": "result == f\"no gated skill is named '{self.skill_name}'\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnknownSkillError.suggest_correction",
+     "purpose": "Lists the valid gated skill names the user can choose from.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice asks to name one of the gated skills, listed in order and separated by commas.",
+       "condition": "result == 'name one of: ' + ', '.join(self.gated_skill_names)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ForeignNotesRemoteError.exit_code",
+      "purpose": "Gives the command exit status used when personal-notes setup refuses a notes remote that belongs to someone else.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the foreign-notes-remote exit code of the personal-notes setup.",
+        "condition": "result == PersonalNotesSetupExitCode.FOREIGN_NOTES_REMOTE"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ForeignNotesRemoteError.error_message",
+      "purpose": "Explains that personal-notes setup was refused because the notes repository is owned by a different account than the credential's.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the refused repository by its full name, in quotes.",
+        "condition": "f\"refusing to set up personal notes on '{self.repository.full_name}'\" in result"
+       },
+       {
+        "text": "The message states who owns the repository.",
+        "condition": "f\"it is owned by '{self.repository.owner}'\" in result"
+       },
+       {
+        "text": "The message ends by naming the account the credential belongs to.",
+        "condition": "result.endswith(f\"the credential belongs to '{self.login}'\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ForeignNotesRemoteError.suggest_correction",
+      "purpose": "Tells the user how to fix a refused notes remote: choose their own fork or a pushable repository that already has a notes branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice is to pass the --remote option.",
+        "condition": "result.startswith('pass --remote ')"
+       },
+       {
+        "text": "The advice offers the user's own fork, or a repository they may push to whose owner has set up its notes branch.",
+        "condition": "'your own fork' in result and 'you may push to' in result and 'notes branch' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HookScriptFailedError.exit_code",
+      "purpose": "Gives the command exit status used when a hook script run by a personal-notes setup step fails.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the hook-script-failed exit code of the personal-notes setup.",
+        "condition": "result == PersonalNotesSetupExitCode.HOOK_SCRIPT_FAILED"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HookScriptFailedError.error_message",
+      "purpose": "Reports which hook script failed and the status it exited with.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message starts with the script's file name, without its directory.",
+        "condition": "result.startswith(f'{self.script.name} exited')"
+       },
+       {
+        "text": "The message ends with the status the script exited with.",
+        "condition": "result.endswith(f'exited with status {self.status}')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "HookScriptFailedError.suggest_correction",
+      "purpose": "Tells the user to read the failed hook script's own output, fix the cause and run the setup again.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice points to the script's own output above for the reason.",
+        "condition": "'its own output above' in result"
+       },
+       {
+        "text": "The advice ends by asking to run the setup again.",
+        "condition": "result.endswith('run the setup again')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CheckSetupFailedError.exit_code",
+      "purpose": "Gives the command exit status used when check-setup.sh fails or produces an incomplete or unreadable report.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the check-setup-failed exit code of the personal-notes setup.",
+        "condition": "result == PersonalNotesSetupExitCode.CHECK_SETUP_FAILED"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CheckSetupFailedError.error_message",
+      "purpose": "Describes why a check-setup.sh run could not be used: its exit status, any missing checks, any unreadable report rows and its standard error.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message starts with the status check-setup.sh exited with and ends with its standard error.",
+        "condition": "result.startswith(f'check-setup.sh exited with status {self.status}') and result.endswith(f'\\nIts standard error:\\n{self.standard_error}')"
+       },
+       {
+        "text": "When requested checks are missing from the report, the message lists them separated by commas.",
+        "condition": "not self.missing_checks or f\"; reported no row for {', '.join(self.missing_checks)}\" in result"
+       },
+       {
+        "text": "When there are unreadable rows, the message shows them as a list.",
+        "condition": "not self.unreadable_rows or f'; printed rows this package cannot read: {self.unreadable_rows}' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CheckSetupFailedError.suggest_correction",
+      "purpose": "Tells the user to fix what check-setup.sh's standard error names and run the setup again.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice points to what the standard error names.",
+        "condition": "'its standard error names' in result"
+       },
+       {
+        "text": "The advice ends by asking to run the setup again.",
+        "condition": "result.endswith('run the setup again')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnknownSkillError.exit_code",
+      "purpose": "Gives the command exit status used when the setup gate is asked about a skill it does not gate.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the usage-error exit code of the personal-notes setup.",
+        "condition": "result == PersonalNotesSetupExitCode.USAGE"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnknownSkillError.error_message",
+      "purpose": "Says that no gated skill has the requested name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says no gated skill has the name asked for, quoting that name.",
+        "condition": "result == f\"no gated skill is named '{self.skill_name}'\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnknownSkillError.suggest_correction",
+      "purpose": "Lists the valid gated skill names the user can choose from.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice asks to name one of the gated skills, listed in order and separated by commas.",
+        "condition": "result == 'name one of: ' + ', '.join(self.gated_skill_names)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 15.6
+}

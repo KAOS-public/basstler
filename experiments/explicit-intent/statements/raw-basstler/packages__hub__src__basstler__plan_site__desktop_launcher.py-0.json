@@ -1,0 +1,228 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 10573,
+  "duration_api_ms": 10527,
+  "total_cost_usd": 0.028565100000000003,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2587,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1793,
+   "output_tokens_details": {
+    "thinking_tokens": 746
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2587,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1793,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2587,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2587
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"DesktopLauncher.listed_name\",\"purpose\":\"Gives the name under which the plan site's launcher appears in the desktop's applications, so it can be found by searching the apps.\",\"needs\":[],\"outcomes\":[{\"text\":\"The name is the fixed text \\\"Basstler plans\\\", whatever the address or directory of any launcher.\",\"condition\":\"result == \\\"Basstler plans\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DesktopLauncher.for_current_user\",\"purpose\":\"Creates, without installing it, a desktop launcher that opens a given web address and belongs in the current user's own applications directory.\",\"needs\":[],\"outcomes\":[{\"text\":\"The launcher opens the given address.\",\"condition\":\"isinstance(result, cls) and result.url == url\"},{\"text\":\"The launcher's application directory is the applications location inside the user data directory that the given environment names.\",\"condition\":\"result.application_directory == UserDirectoryVariable.DATA_HOME.directory(environment) / LauncherLocation.APPLICATIONS\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DesktopLauncher.entry_path\",\"purpose\":\"Gives the path of the desktop entry file that belongs to this launcher, whether or not it has been installed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the plan site's entry file name inside this launcher's application directory.\",\"condition\":\"result == self.application_directory / LauncherLocation.PLAN_SITE_ENTRY\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DesktopLauncher.render\",\"purpose\":\"Produces the text of the desktop entry that opens this launcher's address in the browser, without writing it to disk.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text is the launcher template filled in with the listed name and this launcher's address, with surrounding whitespace removed.\",\"condition\":\"result == TemplatePage.render_named_template(SiteTemplate.LAUNCHER.name, name=self.listed_name, url=self.url).strip()\"},{\"text\":\"The text contains both the name the desktop lists and the address to open.\",\"condition\":\"self.listed_name in result and self.url in result\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"DesktopLauncher.install\",\"purpose\":\"Installs a desktop shortcut for the plan site into the application directory, so it can be opened from the desktop's apps, replacing any earlier one.\",\"needs\":[],\"outcomes\":[{\"text\":\"The application directory exists, including any parent directories that were missing.\",\"condition\":\"self.application_directory.is_dir()\"},{\"text\":\"The entry file holds exactly the rendered desktop entry followed by a newline, replacing whatever it held before.\",\"condition\":\"self.entry_path.read_text(encoding=\\\"utf-8\\\") == f\\\"{self.render()}\\\\n\\\"\"}],\"raises\":[\"OSError: when the application directory cannot be created or the entry file cannot be written\"],\"effects\":[\"reads files\",\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "DesktopLauncher.listed_name",
+     "purpose": "Gives the name under which the plan site's launcher appears in the desktop's applications, so it can be found by searching the apps.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The name is the fixed text \"Basstler plans\", whatever the address or directory of any launcher.",
+       "condition": "result == \"Basstler plans\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DesktopLauncher.for_current_user",
+     "purpose": "Creates, without installing it, a desktop launcher that opens a given web address and belongs in the current user's own applications directory.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The launcher opens the given address.",
+       "condition": "isinstance(result, cls) and result.url == url"
+      },
+      {
+       "text": "The launcher's application directory is the applications location inside the user data directory that the given environment names.",
+       "condition": "result.application_directory == UserDirectoryVariable.DATA_HOME.directory(environment) / LauncherLocation.APPLICATIONS"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DesktopLauncher.entry_path",
+     "purpose": "Gives the path of the desktop entry file that belongs to this launcher, whether or not it has been installed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the plan site's entry file name inside this launcher's application directory.",
+       "condition": "result == self.application_directory / LauncherLocation.PLAN_SITE_ENTRY"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DesktopLauncher.render",
+     "purpose": "Produces the text of the desktop entry that opens this launcher's address in the browser, without writing it to disk.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text is the launcher template filled in with the listed name and this launcher's address, with surrounding whitespace removed.",
+       "condition": "result == TemplatePage.render_named_template(SiteTemplate.LAUNCHER.name, name=self.listed_name, url=self.url).strip()"
+      },
+      {
+       "text": "The text contains both the name the desktop lists and the address to open.",
+       "condition": "self.listed_name in result and self.url in result"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "DesktopLauncher.install",
+     "purpose": "Installs a desktop shortcut for the plan site into the application directory, so it can be opened from the desktop's apps, replacing any earlier one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The application directory exists, including any parent directories that were missing.",
+       "condition": "self.application_directory.is_dir()"
+      },
+      {
+       "text": "The entry file holds exactly the rendered desktop entry followed by a newline, replacing whatever it held before.",
+       "condition": "self.entry_path.read_text(encoding=\"utf-8\") == f\"{self.render()}\\n\""
+      }
+     ],
+     "raises": [
+      "OSError: when the application directory cannot be created or the entry file cannot be written"
+     ],
+     "effects": [
+      "reads files",
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "DesktopLauncher.listed_name",
+      "purpose": "Gives the name under which the plan site's launcher appears in the desktop's applications, so it can be found by searching the apps.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The name is the fixed text \"Basstler plans\", whatever the address or directory of any launcher.",
+        "condition": "result == \"Basstler plans\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DesktopLauncher.for_current_user",
+      "purpose": "Creates, without installing it, a desktop launcher that opens a given web address and belongs in the current user's own applications directory.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The launcher opens the given address.",
+        "condition": "isinstance(result, cls) and result.url == url"
+       },
+       {
+        "text": "The launcher's application directory is the applications location inside the user data directory that the given environment names.",
+        "condition": "result.application_directory == UserDirectoryVariable.DATA_HOME.directory(environment) / LauncherLocation.APPLICATIONS"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DesktopLauncher.entry_path",
+      "purpose": "Gives the path of the desktop entry file that belongs to this launcher, whether or not it has been installed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the plan site's entry file name inside this launcher's application directory.",
+        "condition": "result == self.application_directory / LauncherLocation.PLAN_SITE_ENTRY"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DesktopLauncher.render",
+      "purpose": "Produces the text of the desktop entry that opens this launcher's address in the browser, without writing it to disk.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text is the launcher template filled in with the listed name and this launcher's address, with surrounding whitespace removed.",
+        "condition": "result == TemplatePage.render_named_template(SiteTemplate.LAUNCHER.name, name=self.listed_name, url=self.url).strip()"
+       },
+       {
+        "text": "The text contains both the name the desktop lists and the address to open.",
+        "condition": "self.listed_name in result and self.url in result"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "DesktopLauncher.install",
+      "purpose": "Installs a desktop shortcut for the plan site into the application directory, so it can be opened from the desktop's apps, replacing any earlier one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The application directory exists, including any parent directories that were missing.",
+        "condition": "self.application_directory.is_dir()"
+       },
+       {
+        "text": "The entry file holds exactly the rendered desktop entry followed by a newline, replacing whatever it held before.",
+        "condition": "self.entry_path.read_text(encoding=\"utf-8\") == f\"{self.render()}\\n\""
+       }
+      ],
+      "raises": [
+       "OSError: when the application directory cannot be created or the entry file cannot be written"
+      ],
+      "effects": [
+       "reads files",
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 11.1
+}

@@ -1,0 +1,520 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 22680,
+  "duration_api_ms": 22629,
+  "total_cost_usd": 0.0574671,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3670,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4250,
+   "output_tokens_details": {
+    "thinking_tokens": 882
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3670,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4250,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3670,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3670
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PythonWheel.distribution_name\",\"purpose\":\"Gets the normalised package name of a built wheel from its file name.\",\"needs\":[{\"text\":\"The wheel's file name follows the wheel naming scheme, starting with the distribution name followed by a hyphen.\",\"condition\":\"self.path.name.endswith(DistributionSuffix.WHEEL) and '-' in self.path.name\"}],\"outcomes\":[{\"text\":\"The result is the canonical form of the part of the file name before the first hyphen.\",\"condition\":\"result == canonicalize_name(self.path.name.split('-')[0])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PythonWheel.version\",\"purpose\":\"Gets the version number of a built wheel from its file name, without opening the file.\",\"needs\":[{\"text\":\"The wheel's file name has a hyphen-separated version as its second part.\",\"condition\":\"len(self.path.name.split('-')) > 1\"}],\"outcomes\":[{\"text\":\"The result is the second hyphen-separated part of the file name, exactly as written there.\",\"condition\":\"result == self.path.name.split('-')[1]\"}],\"raises\":[\"IndexError: when the file name contains no hyphen\"],\"effects\":[]},{\"function\":\"PythonWheel.requirements\",\"purpose\":\"Lists the dependencies a built wheel declares in its metadata, as parsed requirement objects.\",\"needs\":[{\"text\":\"The path is an existing wheel (zip) file.\",\"condition\":\"zipfile.is_zipfile(self.path)\"},{\"text\":\"The archive holds exactly one dist-info/METADATA file.\",\"condition\":\"sum(name.endswith(DistributionMember.METADATA) for name in zipfile.ZipFile(self.path).namelist()) == 1\"}],\"outcomes\":[{\"text\":\"The result has one parsed requirement for each Requires-Dist line of the wheel's METADATA file, in the order of those lines.\",\"condition\":\"[str(requirement) for requirement in result] == [str(Requirement(line.removeprefix(RequirementField.REQUIRES_DIST))) for name in zipfile.ZipFile(self.path).namelist() if name.endswith(DistributionMember.METADATA) for line in zipfile.ZipFile(self.path).read(name).decode('utf-8').splitlines() if line.startswith(RequirementField.REQUIRES_DIST)]\"}],\"raises\":[\"FileNotFoundError: when the wheel file does not exist\",\"zipfile.BadZipFile: when the file is not a zip archive\",\"ValueError: when the archive does not hold exactly one dist-info/METADATA file\",\"packaging.requirements.InvalidRequirement: when a Requires-Dist line cannot be parsed\"],\"effects\":[\"reads files\"]},{\"function\":\"PythonWheel.licence\",\"purpose\":\"Reads the bytes of the LICENSE file packaged inside a built wheel.\",\"needs\":[{\"text\":\"The path is an existing wheel (zip) file.\",\"condition\":\"zipfile.is_zipfile(self.path)\"},{\"text\":\"Exactly one file named LICENSE sits under the wheel's dist-info/licenses folder.\",\"condition\":\"sum(DistributionMember.LICENSES in name and Path(name).name == ReleaseFile.LICENSE for name in zipfile.ZipFile(self.path).namelist()) == 1\"}],\"outcomes\":[{\"text\":\"The result is the content of the LICENSE entry under the wheel's dist-info/licenses folder.\",\"condition\":\"any(DistributionMember.LICENSES in name and Path(name).name == ReleaseFile.LICENSE and zipfile.ZipFile(self.path).read(name) == result for name in zipfile.ZipFile(self.path).namelist())\"}],\"raises\":[\"FileNotFoundError: when the wheel file does not exist\",\"zipfile.BadZipFile: when the file is not a zip archive\",\"ValueError: when the wheel does not carry exactly one LICENSE file among its licences\"],\"effects\":[\"reads files\"]},{\"function\":\"PythonWheel.notice\",\"purpose\":\"Reads the bytes of the NOTICE file packaged inside a built wheel.\",\"needs\":[{\"text\":\"The path is an existing wheel (zip) file.\",\"condition\":\"zipfile.is_zipfile(self.path)\"},{\"text\":\"Exactly one file named NOTICE sits under the wheel's dist-info/licenses folder.\",\"condition\":\"sum(DistributionMember.LICENSES in name and Path(name).name == ReleaseFile.NOTICE for name in zipfile.ZipFile(self.path).namelist()) == 1\"}],\"outcomes\":[{\"text\":\"The result is the content of the NOTICE entry under the wheel's dist-info/licenses folder.\",\"condition\":\"any(DistributionMember.LICENSES in name and Path(name).name == ReleaseFile.NOTICE and zipfile.ZipFile(self.path).read(name) == result for name in zipfile.ZipFile(self.path).namelist())\"}],\"raises\":[\"FileNotFoundError: when the wheel file does not exist\",\"zipfile.BadZipFile: when the file is not a zip archive\",\"ValueError: when the wheel does not carry exactly one NOTICE file among its licences\"],\"effects\":[\"reads files\"]},{\"function\":\"PythonWheel.carried_file\",\"purpose\":\"Reads the bytes of a chosen release file (LICENSE or NOTICE) from the licences folder inside a built wheel.\",\"needs\":[{\"text\":\"The path is an existing wheel (zip) file.\",\"condition\":\"zipfile.is_zipfile(self.path)\"},{\"text\":\"Exactly one file with the requested name sits under the wheel's dist-info/licenses folder.\",\"condition\":\"sum(DistributionMember.LICENSES in name and Path(name).name == release_file for name in zipfile.ZipFile(self.path).namelist()) == 1\"}],\"outcomes\":[{\"text\":\"The result is the content of the archive entry under dist-info/licenses whose file name is the requested release file.\",\"condition\":\"any(DistributionMember.LICENSES in name and Path(name).name == release_file and zipfile.ZipFile(self.path).read(name) == result for name in zipfile.ZipFile(self.path).namelist())\"}],\"raises\":[\"FileNotFoundError: when the wheel file does not exist\",\"zipfile.BadZipFile: when the file is not a zip archive\",\"ValueError: when the wheel does not carry exactly one file of that name among its licences\"],\"effects\":[\"reads files\"]},{\"function\":\"SourceDistribution.distribution_name\",\"purpose\":\"Gets the normalised package name of a source distribution (sdist) from its file name.\",\"needs\":[{\"text\":\"The archive's file name has the form name-version.tar.gz.\",\"condition\":\"self.path.name.endswith(DistributionSuffix.SOURCE) and '-' in self.path.name\"}],\"outcomes\":[{\"text\":\"The result is the canonical form of the file name up to its last hyphen.\",\"condition\":\"result == canonicalize_name(self.path.name.rsplit('-', 1)[0])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SourceDistribution.carries_file_at_root\",\"purpose\":\"Checks whether a source distribution (sdist) includes LICENSE or NOTICE in its top-level folder.\",\"needs\":[{\"text\":\"The path is an existing tar archive.\",\"condition\":\"tarfile.is_tarfile(self.path)\"}],\"outcomes\":[{\"text\":\"The result is true exactly when the archive has an entry with the release file's name directly inside the folder named after the archive without .tar.gz.\",\"condition\":\"result == (f\\\"{self.path.name.removesuffix(DistributionSuffix.SOURCE)}/{release_file}\\\" in tarfile.open(self.path).getnames())\"}],\"raises\":[\"FileNotFoundError: when the archive does not exist\",\"tarfile.ReadError: when the file is not a readable tar archive\"],\"effects\":[\"reads files\"]},{\"function\":\"BuiltRelease.wheels_by_distribution_name\",\"purpose\":\"Finds all built wheels in a release output directory and indexes them by package name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The keys are the canonical distribution names of the .whl files directly in the directory, so the result is empty when there are none.\",\"condition\":\"set(result) == {canonicalize_name(path.name.split('-')[0]) for path in self.directory.glob(f'*{DistributionSuffix.WHEEL}')}\"},{\"text\":\"Each value is a PythonWheel for a .whl file in the directory whose distribution name is its key.\",\"condition\":\"all(isinstance(wheel, PythonWheel) and wheel.distribution_name == name and wheel.path.parent == self.directory and wheel.path.name.endswith(DistributionSuffix.WHEEL) for name, wheel in result.items())\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"BuiltRelease.source_distributions_by_distribution_name\",\"purpose\":\"Finds all source distributions (.tar.gz sdists) in a release output directory and indexes them by package name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The keys are the canonical distribution names of the .tar.gz files directly in the directory, so the result is empty when there are none.\",\"condition\":\"set(result) == {canonicalize_name(path.name.rsplit('-', 1)[0]) for path in self.directory.glob(f'*{DistributionSuffix.SOURCE}')}\"},{\"text\":\"Each value is a SourceDistribution for a .tar.gz file in the directory whose distribution name is its key.\",\"condition\":\"all(isinstance(source, SourceDistribution) and source.distribution_name == name and source.path.parent == self.directory and source.path.name.endswith(DistributionSuffix.SOURCE) for name, source in result.items())\"}],\"raises\":[],\"effects\":[\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PythonWheel.distribution_name",
+     "purpose": "Gets the normalised package name of a built wheel from its file name.",
+     "needs": [
+      {
+       "text": "The wheel's file name follows the wheel naming scheme, starting with the distribution name followed by a hyphen.",
+       "condition": "self.path.name.endswith(DistributionSuffix.WHEEL) and '-' in self.path.name"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the canonical form of the part of the file name before the first hyphen.",
+       "condition": "result == canonicalize_name(self.path.name.split('-')[0])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PythonWheel.version",
+     "purpose": "Gets the version number of a built wheel from its file name, without opening the file.",
+     "needs": [
+      {
+       "text": "The wheel's file name has a hyphen-separated version as its second part.",
+       "condition": "len(self.path.name.split('-')) > 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the second hyphen-separated part of the file name, exactly as written there.",
+       "condition": "result == self.path.name.split('-')[1]"
+      }
+     ],
+     "raises": [
+      "IndexError: when the file name contains no hyphen"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PythonWheel.requirements",
+     "purpose": "Lists the dependencies a built wheel declares in its metadata, as parsed requirement objects.",
+     "needs": [
+      {
+       "text": "The path is an existing wheel (zip) file.",
+       "condition": "zipfile.is_zipfile(self.path)"
+      },
+      {
+       "text": "The archive holds exactly one dist-info/METADATA file.",
+       "condition": "sum(name.endswith(DistributionMember.METADATA) for name in zipfile.ZipFile(self.path).namelist()) == 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result has one parsed requirement for each Requires-Dist line of the wheel's METADATA file, in the order of those lines.",
+       "condition": "[str(requirement) for requirement in result] == [str(Requirement(line.removeprefix(RequirementField.REQUIRES_DIST))) for name in zipfile.ZipFile(self.path).namelist() if name.endswith(DistributionMember.METADATA) for line in zipfile.ZipFile(self.path).read(name).decode('utf-8').splitlines() if line.startswith(RequirementField.REQUIRES_DIST)]"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the wheel file does not exist",
+      "zipfile.BadZipFile: when the file is not a zip archive",
+      "ValueError: when the archive does not hold exactly one dist-info/METADATA file",
+      "packaging.requirements.InvalidRequirement: when a Requires-Dist line cannot be parsed"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PythonWheel.licence",
+     "purpose": "Reads the bytes of the LICENSE file packaged inside a built wheel.",
+     "needs": [
+      {
+       "text": "The path is an existing wheel (zip) file.",
+       "condition": "zipfile.is_zipfile(self.path)"
+      },
+      {
+       "text": "Exactly one file named LICENSE sits under the wheel's dist-info/licenses folder.",
+       "condition": "sum(DistributionMember.LICENSES in name and Path(name).name == ReleaseFile.LICENSE for name in zipfile.ZipFile(self.path).namelist()) == 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the content of the LICENSE entry under the wheel's dist-info/licenses folder.",
+       "condition": "any(DistributionMember.LICENSES in name and Path(name).name == ReleaseFile.LICENSE and zipfile.ZipFile(self.path).read(name) == result for name in zipfile.ZipFile(self.path).namelist())"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the wheel file does not exist",
+      "zipfile.BadZipFile: when the file is not a zip archive",
+      "ValueError: when the wheel does not carry exactly one LICENSE file among its licences"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PythonWheel.notice",
+     "purpose": "Reads the bytes of the NOTICE file packaged inside a built wheel.",
+     "needs": [
+      {
+       "text": "The path is an existing wheel (zip) file.",
+       "condition": "zipfile.is_zipfile(self.path)"
+      },
+      {
+       "text": "Exactly one file named NOTICE sits under the wheel's dist-info/licenses folder.",
+       "condition": "sum(DistributionMember.LICENSES in name and Path(name).name == ReleaseFile.NOTICE for name in zipfile.ZipFile(self.path).namelist()) == 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the content of the NOTICE entry under the wheel's dist-info/licenses folder.",
+       "condition": "any(DistributionMember.LICENSES in name and Path(name).name == ReleaseFile.NOTICE and zipfile.ZipFile(self.path).read(name) == result for name in zipfile.ZipFile(self.path).namelist())"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the wheel file does not exist",
+      "zipfile.BadZipFile: when the file is not a zip archive",
+      "ValueError: when the wheel does not carry exactly one NOTICE file among its licences"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PythonWheel.carried_file",
+     "purpose": "Reads the bytes of a chosen release file (LICENSE or NOTICE) from the licences folder inside a built wheel.",
+     "needs": [
+      {
+       "text": "The path is an existing wheel (zip) file.",
+       "condition": "zipfile.is_zipfile(self.path)"
+      },
+      {
+       "text": "Exactly one file with the requested name sits under the wheel's dist-info/licenses folder.",
+       "condition": "sum(DistributionMember.LICENSES in name and Path(name).name == release_file for name in zipfile.ZipFile(self.path).namelist()) == 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the content of the archive entry under dist-info/licenses whose file name is the requested release file.",
+       "condition": "any(DistributionMember.LICENSES in name and Path(name).name == release_file and zipfile.ZipFile(self.path).read(name) == result for name in zipfile.ZipFile(self.path).namelist())"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the wheel file does not exist",
+      "zipfile.BadZipFile: when the file is not a zip archive",
+      "ValueError: when the wheel does not carry exactly one file of that name among its licences"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "SourceDistribution.distribution_name",
+     "purpose": "Gets the normalised package name of a source distribution (sdist) from its file name.",
+     "needs": [
+      {
+       "text": "The archive's file name has the form name-version.tar.gz.",
+       "condition": "self.path.name.endswith(DistributionSuffix.SOURCE) and '-' in self.path.name"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the canonical form of the file name up to its last hyphen.",
+       "condition": "result == canonicalize_name(self.path.name.rsplit('-', 1)[0])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SourceDistribution.carries_file_at_root",
+     "purpose": "Checks whether a source distribution (sdist) includes LICENSE or NOTICE in its top-level folder.",
+     "needs": [
+      {
+       "text": "The path is an existing tar archive.",
+       "condition": "tarfile.is_tarfile(self.path)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the archive has an entry with the release file's name directly inside the folder named after the archive without .tar.gz.",
+       "condition": "result == (f\"{self.path.name.removesuffix(DistributionSuffix.SOURCE)}/{release_file}\" in tarfile.open(self.path).getnames())"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the archive does not exist",
+      "tarfile.ReadError: when the file is not a readable tar archive"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "BuiltRelease.wheels_by_distribution_name",
+     "purpose": "Finds all built wheels in a release output directory and indexes them by package name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The keys are the canonical distribution names of the .whl files directly in the directory, so the result is empty when there are none.",
+       "condition": "set(result) == {canonicalize_name(path.name.split('-')[0]) for path in self.directory.glob(f'*{DistributionSuffix.WHEEL}')}"
+      },
+      {
+       "text": "Each value is a PythonWheel for a .whl file in the directory whose distribution name is its key.",
+       "condition": "all(isinstance(wheel, PythonWheel) and wheel.distribution_name == name and wheel.path.parent == self.directory and wheel.path.name.endswith(DistributionSuffix.WHEEL) for name, wheel in result.items())"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "BuiltRelease.source_distributions_by_distribution_name",
+     "purpose": "Finds all source distributions (.tar.gz sdists) in a release output directory and indexes them by package name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The keys are the canonical distribution names of the .tar.gz files directly in the directory, so the result is empty when there are none.",
+       "condition": "set(result) == {canonicalize_name(path.name.rsplit('-', 1)[0]) for path in self.directory.glob(f'*{DistributionSuffix.SOURCE}')}"
+      },
+      {
+       "text": "Each value is a SourceDistribution for a .tar.gz file in the directory whose distribution name is its key.",
+       "condition": "all(isinstance(source, SourceDistribution) and source.distribution_name == name and source.path.parent == self.directory and source.path.name.endswith(DistributionSuffix.SOURCE) for name, source in result.items())"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PythonWheel.distribution_name",
+      "purpose": "Gets the normalised package name of a built wheel from its file name.",
+      "needs": [
+       {
+        "text": "The wheel's file name follows the wheel naming scheme, starting with the distribution name followed by a hyphen.",
+        "condition": "self.path.name.endswith(DistributionSuffix.WHEEL) and '-' in self.path.name"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the canonical form of the part of the file name before the first hyphen.",
+        "condition": "result == canonicalize_name(self.path.name.split('-')[0])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PythonWheel.version",
+      "purpose": "Gets the version number of a built wheel from its file name, without opening the file.",
+      "needs": [
+       {
+        "text": "The wheel's file name has a hyphen-separated version as its second part.",
+        "condition": "len(self.path.name.split('-')) > 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the second hyphen-separated part of the file name, exactly as written there.",
+        "condition": "result == self.path.name.split('-')[1]"
+       }
+      ],
+      "raises": [
+       "IndexError: when the file name contains no hyphen"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PythonWheel.requirements",
+      "purpose": "Lists the dependencies a built wheel declares in its metadata, as parsed requirement objects.",
+      "needs": [
+       {
+        "text": "The path is an existing wheel (zip) file.",
+        "condition": "zipfile.is_zipfile(self.path)"
+       },
+       {
+        "text": "The archive holds exactly one dist-info/METADATA file.",
+        "condition": "sum(name.endswith(DistributionMember.METADATA) for name in zipfile.ZipFile(self.path).namelist()) == 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result has one parsed requirement for each Requires-Dist line of the wheel's METADATA file, in the order of those lines.",
+        "condition": "[str(requirement) for requirement in result] == [str(Requirement(line.removeprefix(RequirementField.REQUIRES_DIST))) for name in zipfile.ZipFile(self.path).namelist() if name.endswith(DistributionMember.METADATA) for line in zipfile.ZipFile(self.path).read(name).decode('utf-8').splitlines() if line.startswith(RequirementField.REQUIRES_DIST)]"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the wheel file does not exist",
+       "zipfile.BadZipFile: when the file is not a zip archive",
+       "ValueError: when the archive does not hold exactly one dist-info/METADATA file",
+       "packaging.requirements.InvalidRequirement: when a Requires-Dist line cannot be parsed"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PythonWheel.licence",
+      "purpose": "Reads the bytes of the LICENSE file packaged inside a built wheel.",
+      "needs": [
+       {
+        "text": "The path is an existing wheel (zip) file.",
+        "condition": "zipfile.is_zipfile(self.path)"
+       },
+       {
+        "text": "Exactly one file named LICENSE sits under the wheel's dist-info/licenses folder.",
+        "condition": "sum(DistributionMember.LICENSES in name and Path(name).name == ReleaseFile.LICENSE for name in zipfile.ZipFile(self.path).namelist()) == 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the content of the LICENSE entry under the wheel's dist-info/licenses folder.",
+        "condition": "any(DistributionMember.LICENSES in name and Path(name).name == ReleaseFile.LICENSE and zipfile.ZipFile(self.path).read(name) == result for name in zipfile.ZipFile(self.path).namelist())"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the wheel file does not exist",
+       "zipfile.BadZipFile: when the file is not a zip archive",
+       "ValueError: when the wheel does not carry exactly one LICENSE file among its licences"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PythonWheel.notice",
+      "purpose": "Reads the bytes of the NOTICE file packaged inside a built wheel.",
+      "needs": [
+       {
+        "text": "The path is an existing wheel (zip) file.",
+        "condition": "zipfile.is_zipfile(self.path)"
+       },
+       {
+        "text": "Exactly one file named NOTICE sits under the wheel's dist-info/licenses folder.",
+        "condition": "sum(DistributionMember.LICENSES in name and Path(name).name == ReleaseFile.NOTICE for name in zipfile.ZipFile(self.path).namelist()) == 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the content of the NOTICE entry under the wheel's dist-info/licenses folder.",
+        "condition": "any(DistributionMember.LICENSES in name and Path(name).name == ReleaseFile.NOTICE and zipfile.ZipFile(self.path).read(name) == result for name in zipfile.ZipFile(self.path).namelist())"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the wheel file does not exist",
+       "zipfile.BadZipFile: when the file is not a zip archive",
+       "ValueError: when the wheel does not carry exactly one NOTICE file among its licences"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PythonWheel.carried_file",
+      "purpose": "Reads the bytes of a chosen release file (LICENSE or NOTICE) from the licences folder inside a built wheel.",
+      "needs": [
+       {
+        "text": "The path is an existing wheel (zip) file.",
+        "condition": "zipfile.is_zipfile(self.path)"
+       },
+       {
+        "text": "Exactly one file with the requested name sits under the wheel's dist-info/licenses folder.",
+        "condition": "sum(DistributionMember.LICENSES in name and Path(name).name == release_file for name in zipfile.ZipFile(self.path).namelist()) == 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the content of the archive entry under dist-info/licenses whose file name is the requested release file.",
+        "condition": "any(DistributionMember.LICENSES in name and Path(name).name == release_file and zipfile.ZipFile(self.path).read(name) == result for name in zipfile.ZipFile(self.path).namelist())"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the wheel file does not exist",
+       "zipfile.BadZipFile: when the file is not a zip archive",
+       "ValueError: when the wheel does not carry exactly one file of that name among its licences"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "SourceDistribution.distribution_name",
+      "purpose": "Gets the normalised package name of a source distribution (sdist) from its file name.",
+      "needs": [
+       {
+        "text": "The archive's file name has the form name-version.tar.gz.",
+        "condition": "self.path.name.endswith(DistributionSuffix.SOURCE) and '-' in self.path.name"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the canonical form of the file name up to its last hyphen.",
+        "condition": "result == canonicalize_name(self.path.name.rsplit('-', 1)[0])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SourceDistribution.carries_file_at_root",
+      "purpose": "Checks whether a source distribution (sdist) includes LICENSE or NOTICE in its top-level folder.",
+      "needs": [
+       {
+        "text": "The path is an existing tar archive.",
+        "condition": "tarfile.is_tarfile(self.path)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the archive has an entry with the release file's name directly inside the folder named after the archive without .tar.gz.",
+        "condition": "result == (f\"{self.path.name.removesuffix(DistributionSuffix.SOURCE)}/{release_file}\" in tarfile.open(self.path).getnames())"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the archive does not exist",
+       "tarfile.ReadError: when the file is not a readable tar archive"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "BuiltRelease.wheels_by_distribution_name",
+      "purpose": "Finds all built wheels in a release output directory and indexes them by package name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The keys are the canonical distribution names of the .whl files directly in the directory, so the result is empty when there are none.",
+        "condition": "set(result) == {canonicalize_name(path.name.split('-')[0]) for path in self.directory.glob(f'*{DistributionSuffix.WHEEL}')}"
+       },
+       {
+        "text": "Each value is a PythonWheel for a .whl file in the directory whose distribution name is its key.",
+        "condition": "all(isinstance(wheel, PythonWheel) and wheel.distribution_name == name and wheel.path.parent == self.directory and wheel.path.name.endswith(DistributionSuffix.WHEEL) for name, wheel in result.items())"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "BuiltRelease.source_distributions_by_distribution_name",
+      "purpose": "Finds all source distributions (.tar.gz sdists) in a release output directory and indexes them by package name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The keys are the canonical distribution names of the .tar.gz files directly in the directory, so the result is empty when there are none.",
+        "condition": "set(result) == {canonicalize_name(path.name.rsplit('-', 1)[0]) for path in self.directory.glob(f'*{DistributionSuffix.SOURCE}')}"
+       },
+       {
+        "text": "Each value is a SourceDistribution for a .tar.gz file in the directory whose distribution name is its key.",
+        "condition": "all(isinstance(source, SourceDistribution) and source.distribution_name == name and source.path.parent == self.directory and source.path.name.endswith(DistributionSuffix.SOURCE) for name, source in result.items())"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 23.2
+}

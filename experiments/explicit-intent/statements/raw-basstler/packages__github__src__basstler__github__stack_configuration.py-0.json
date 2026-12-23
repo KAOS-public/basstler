@@ -1,0 +1,274 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15221,
+  "duration_api_ms": 15188,
+  "total_cost_usd": 0.0422091,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3923,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2623,
+   "output_tokens_details": {
+    "thinking_tokens": 1086
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3923,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2623,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3923,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3923
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"MissingUpstreamRepositoryError.exit_code\",\"purpose\":\"Gives the exit status a command ends with when no upstream repository is configured.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is the stack exit code for an unconfigured upstream.\",\"condition\":\"result == StackExitCode.UPSTREAM_UNCONFIGURED\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CommittedStackConfiguration.project_file\",\"purpose\":\"Gives the path where a project keeps its own committed stack settings (its stack.toml), whether or not that file exists.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the standard project stack configuration location under this configuration's project root.\",\"condition\":\"result == self.project_root / ProjectLocation.PROJECT_STACK_CONFIGURATION\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CommittedStackConfiguration.values\",\"purpose\":\"Loads the effective stack settings, such as label names, remotes and the upstream, by layering the project's committed stack.toml over the defaults shipped with the package.\",\"needs\":[{\"text\":\"The shipped defaults file exists.\",\"condition\":\"self.shipped.is_file()\"}],\"outcomes\":[{\"text\":\"Every setting in the project's file, when there is one, appears with the project's value.\",\"condition\":\"not self.project_file.is_file() or all(result[key] == value for key, value in tomllib.loads(TextFile(self.project_file).read()).items())\"},{\"text\":\"Every shipped setting that the project does not override keeps its shipped value.\",\"condition\":\"all(result[key] == value for key, value in tomllib.loads(TextFile(self.shipped).read()).items() if not self.project_file.is_file() or key not in tomllib.loads(TextFile(self.project_file).read()))\"},{\"text\":\"There are no settings other than those in the shipped file and the project's file.\",\"condition\":\"set(result) == set(tomllib.loads(TextFile(self.shipped).read())) | (set(tomllib.loads(TextFile(self.project_file).read())) if self.project_file.is_file() else set())\"}],\"raises\":[\"tomllib.TOMLDecodeError: when the shipped file or the project's file is not valid TOML\"],\"effects\":[\"reads files\"]},{\"function\":\"CommittedStackConfiguration.upstream_repository\",\"purpose\":\"Finds the upstream repository where the project's pull requests are reviewed, from the shipped defaults and the project's committed settings, failing if none is named.\",\"needs\":[{\"text\":\"The shipped defaults file exists.\",\"condition\":\"self.shipped.is_file()\"}],\"outcomes\":[{\"text\":\"The repository is the one parsed from the upstream_repository setting of the layered committed settings, without any personal-notes layer.\",\"condition\":\"result == Repository.parse(self.values()[StackSetting.UPSTREAM_REPOSITORY])\"}],\"raises\":[\"MissingUpstreamRepositoryError: when neither the shipped defaults nor the project's file sets upstream_repository\",\"tomllib.TOMLDecodeError: when the shipped file or the project's file is not valid TOML\"],\"effects\":[\"reads files\"]},{\"function\":\"CommittedStackConfiguration.upstream_repository_in\",\"purpose\":\"Gets the upstream repository from already-layered stack settings, failing with an error that says where to configure it if they name none.\",\"needs\":[],\"outcomes\":[{\"text\":\"The repository is the one parsed from the upstream_repository setting in the given values, not one re-read from the configuration files.\",\"condition\":\"result == Repository.parse(values[StackSetting.UPSTREAM_REPOSITORY])\"}],\"raises\":[\"MissingUpstreamRepositoryError: when the values have no upstream_repository key; its message names the project file and, if given, the personal file\"],\"effects\":[]},{\"function\":\"CommittedStackConfiguration.named_upstream_repository\",\"purpose\":\"Looks up the upstream repository in stack settings if they name one, returning None instead of failing for a project that is not a fork.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None when the values have no upstream_repository key, and otherwise the repository parsed from that setting.\",\"condition\":\"result is None if StackSetting.UPSTREAM_REPOSITORY not in values else result == Repository.parse(values[StackSetting.UPSTREAM_REPOSITORY])\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "MissingUpstreamRepositoryError.exit_code",
+     "purpose": "Gives the exit status a command ends with when no upstream repository is configured.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is the stack exit code for an unconfigured upstream.",
+       "condition": "result == StackExitCode.UPSTREAM_UNCONFIGURED"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CommittedStackConfiguration.project_file",
+     "purpose": "Gives the path where a project keeps its own committed stack settings (its stack.toml), whether or not that file exists.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the standard project stack configuration location under this configuration's project root.",
+       "condition": "result == self.project_root / ProjectLocation.PROJECT_STACK_CONFIGURATION"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CommittedStackConfiguration.values",
+     "purpose": "Loads the effective stack settings, such as label names, remotes and the upstream, by layering the project's committed stack.toml over the defaults shipped with the package.",
+     "needs": [
+      {
+       "text": "The shipped defaults file exists.",
+       "condition": "self.shipped.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every setting in the project's file, when there is one, appears with the project's value.",
+       "condition": "not self.project_file.is_file() or all(result[key] == value for key, value in tomllib.loads(TextFile(self.project_file).read()).items())"
+      },
+      {
+       "text": "Every shipped setting that the project does not override keeps its shipped value.",
+       "condition": "all(result[key] == value for key, value in tomllib.loads(TextFile(self.shipped).read()).items() if not self.project_file.is_file() or key not in tomllib.loads(TextFile(self.project_file).read()))"
+      },
+      {
+       "text": "There are no settings other than those in the shipped file and the project's file.",
+       "condition": "set(result) == set(tomllib.loads(TextFile(self.shipped).read())) | (set(tomllib.loads(TextFile(self.project_file).read())) if self.project_file.is_file() else set())"
+      }
+     ],
+     "raises": [
+      "tomllib.TOMLDecodeError: when the shipped file or the project's file is not valid TOML"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "CommittedStackConfiguration.upstream_repository",
+     "purpose": "Finds the upstream repository where the project's pull requests are reviewed, from the shipped defaults and the project's committed settings, failing if none is named.",
+     "needs": [
+      {
+       "text": "The shipped defaults file exists.",
+       "condition": "self.shipped.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The repository is the one parsed from the upstream_repository setting of the layered committed settings, without any personal-notes layer.",
+       "condition": "result == Repository.parse(self.values()[StackSetting.UPSTREAM_REPOSITORY])"
+      }
+     ],
+     "raises": [
+      "MissingUpstreamRepositoryError: when neither the shipped defaults nor the project's file sets upstream_repository",
+      "tomllib.TOMLDecodeError: when the shipped file or the project's file is not valid TOML"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "CommittedStackConfiguration.upstream_repository_in",
+     "purpose": "Gets the upstream repository from already-layered stack settings, failing with an error that says where to configure it if they name none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The repository is the one parsed from the upstream_repository setting in the given values, not one re-read from the configuration files.",
+       "condition": "result == Repository.parse(values[StackSetting.UPSTREAM_REPOSITORY])"
+      }
+     ],
+     "raises": [
+      "MissingUpstreamRepositoryError: when the values have no upstream_repository key; its message names the project file and, if given, the personal file"
+     ],
+     "effects": []
+    },
+    {
+     "function": "CommittedStackConfiguration.named_upstream_repository",
+     "purpose": "Looks up the upstream repository in stack settings if they name one, returning None instead of failing for a project that is not a fork.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None when the values have no upstream_repository key, and otherwise the repository parsed from that setting.",
+       "condition": "result is None if StackSetting.UPSTREAM_REPOSITORY not in values else result == Repository.parse(values[StackSetting.UPSTREAM_REPOSITORY])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "MissingUpstreamRepositoryError.exit_code",
+      "purpose": "Gives the exit status a command ends with when no upstream repository is configured.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is the stack exit code for an unconfigured upstream.",
+        "condition": "result == StackExitCode.UPSTREAM_UNCONFIGURED"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CommittedStackConfiguration.project_file",
+      "purpose": "Gives the path where a project keeps its own committed stack settings (its stack.toml), whether or not that file exists.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the standard project stack configuration location under this configuration's project root.",
+        "condition": "result == self.project_root / ProjectLocation.PROJECT_STACK_CONFIGURATION"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CommittedStackConfiguration.values",
+      "purpose": "Loads the effective stack settings, such as label names, remotes and the upstream, by layering the project's committed stack.toml over the defaults shipped with the package.",
+      "needs": [
+       {
+        "text": "The shipped defaults file exists.",
+        "condition": "self.shipped.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every setting in the project's file, when there is one, appears with the project's value.",
+        "condition": "not self.project_file.is_file() or all(result[key] == value for key, value in tomllib.loads(TextFile(self.project_file).read()).items())"
+       },
+       {
+        "text": "Every shipped setting that the project does not override keeps its shipped value.",
+        "condition": "all(result[key] == value for key, value in tomllib.loads(TextFile(self.shipped).read()).items() if not self.project_file.is_file() or key not in tomllib.loads(TextFile(self.project_file).read()))"
+       },
+       {
+        "text": "There are no settings other than those in the shipped file and the project's file.",
+        "condition": "set(result) == set(tomllib.loads(TextFile(self.shipped).read())) | (set(tomllib.loads(TextFile(self.project_file).read())) if self.project_file.is_file() else set())"
+       }
+      ],
+      "raises": [
+       "tomllib.TOMLDecodeError: when the shipped file or the project's file is not valid TOML"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "CommittedStackConfiguration.upstream_repository",
+      "purpose": "Finds the upstream repository where the project's pull requests are reviewed, from the shipped defaults and the project's committed settings, failing if none is named.",
+      "needs": [
+       {
+        "text": "The shipped defaults file exists.",
+        "condition": "self.shipped.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The repository is the one parsed from the upstream_repository setting of the layered committed settings, without any personal-notes layer.",
+        "condition": "result == Repository.parse(self.values()[StackSetting.UPSTREAM_REPOSITORY])"
+       }
+      ],
+      "raises": [
+       "MissingUpstreamRepositoryError: when neither the shipped defaults nor the project's file sets upstream_repository",
+       "tomllib.TOMLDecodeError: when the shipped file or the project's file is not valid TOML"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "CommittedStackConfiguration.upstream_repository_in",
+      "purpose": "Gets the upstream repository from already-layered stack settings, failing with an error that says where to configure it if they name none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The repository is the one parsed from the upstream_repository setting in the given values, not one re-read from the configuration files.",
+        "condition": "result == Repository.parse(values[StackSetting.UPSTREAM_REPOSITORY])"
+       }
+      ],
+      "raises": [
+       "MissingUpstreamRepositoryError: when the values have no upstream_repository key; its message names the project file and, if given, the personal file"
+      ],
+      "effects": []
+     },
+     {
+      "function": "CommittedStackConfiguration.named_upstream_repository",
+      "purpose": "Looks up the upstream repository in stack settings if they name one, returning None instead of failing for a project that is not a fork.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None when the values have no upstream_repository key, and otherwise the repository parsed from that setting.",
+        "condition": "result is None if StackSetting.UPSTREAM_REPOSITORY not in values else result == Repository.parse(values[StackSetting.UPSTREAM_REPOSITORY])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 15.7
+}

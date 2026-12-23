@@ -1,0 +1,180 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 7910,
+  "duration_api_ms": 7861,
+  "total_cost_usd": 0.0242111,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2566,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1366,
+   "output_tokens_details": {
+    "thinking_tokens": 443
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2566,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1366,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2566,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2566
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SetupReviewTriageSkill.title\",\"purpose\":\"Gives the human-readable imperative title of the skill that sets up the review triage's automatic marking of files as viewed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The title is the fixed imperative phrase about setting up the review triage's marking of files viewed.\",\"condition\":\"result == \\\"Set up the review triage's marking of files viewed\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SetupReviewTriageSkill.description\",\"purpose\":\"Gives the text telling a user or agent what the /setup-review-triage skill does and when to use it: to get marking a pull request's mechanical files as viewed working, or to fix it after it failed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The description says the skill is invoked as \\\"/setup-review-triage\\\".\",\"condition\":\"'\\\"/setup-review-triage\\\"' in result\"},{\"text\":\"The description says to use the skill for the `basstler review-triage mark-viewed` command, when the user wants it to work or it failed.\",\"condition\":\"'`basstler review-triage mark-viewed`' in result and 'or when it failed' in result\"},{\"text\":\"The description says the setup can be from the user's own computer or from a repository's Actions.\",\"condition\":\"\\\"from the user's own computer or from a repository's Actions\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SetupReviewTriageSkill.allowed_tools\",\"purpose\":\"Lists the session tools the review triage setup skill is allowed to use: running shell commands, reading files and asking the user.\",\"needs\":[],\"outcomes\":[{\"text\":\"The allowed tools are exactly running a shell command, reading a file and asking the user, in that order.\",\"condition\":\"result == (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE, BuiltInTool.ASK_USER)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ReviewTriageContribution.playbook_components\",\"purpose\":\"Gives the pieces the review triage package adds to the default playbook: its `basstler review-triage` command group, its setup skill and the turn-end step that marks files viewed.\",\"needs\":[],\"outcomes\":[{\"text\":\"There are exactly three components: a command group, the review triage setup skill and the mark-viewed step, in that order.\",\"condition\":\"len(result) == 3 and isinstance(result[0], CommandGroup) and isinstance(result[1], SetupReviewTriageSkill) and isinstance(result[2], MarkViewedStep)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SetupReviewTriageSkill.title",
+     "purpose": "Gives the human-readable imperative title of the skill that sets up the review triage's automatic marking of files as viewed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The title is the fixed imperative phrase about setting up the review triage's marking of files viewed.",
+       "condition": "result == \"Set up the review triage's marking of files viewed\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SetupReviewTriageSkill.description",
+     "purpose": "Gives the text telling a user or agent what the /setup-review-triage skill does and when to use it: to get marking a pull request's mechanical files as viewed working, or to fix it after it failed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The description says the skill is invoked as \"/setup-review-triage\".",
+       "condition": "'\"/setup-review-triage\"' in result"
+      },
+      {
+       "text": "The description says to use the skill for the `basstler review-triage mark-viewed` command, when the user wants it to work or it failed.",
+       "condition": "'`basstler review-triage mark-viewed`' in result and 'or when it failed' in result"
+      },
+      {
+       "text": "The description says the setup can be from the user's own computer or from a repository's Actions.",
+       "condition": "\"from the user's own computer or from a repository's Actions\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SetupReviewTriageSkill.allowed_tools",
+     "purpose": "Lists the session tools the review triage setup skill is allowed to use: running shell commands, reading files and asking the user.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The allowed tools are exactly running a shell command, reading a file and asking the user, in that order.",
+       "condition": "result == (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE, BuiltInTool.ASK_USER)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ReviewTriageContribution.playbook_components",
+     "purpose": "Gives the pieces the review triage package adds to the default playbook: its `basstler review-triage` command group, its setup skill and the turn-end step that marks files viewed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There are exactly three components: a command group, the review triage setup skill and the mark-viewed step, in that order.",
+       "condition": "len(result) == 3 and isinstance(result[0], CommandGroup) and isinstance(result[1], SetupReviewTriageSkill) and isinstance(result[2], MarkViewedStep)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SetupReviewTriageSkill.title",
+      "purpose": "Gives the human-readable imperative title of the skill that sets up the review triage's automatic marking of files as viewed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The title is the fixed imperative phrase about setting up the review triage's marking of files viewed.",
+        "condition": "result == \"Set up the review triage's marking of files viewed\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SetupReviewTriageSkill.description",
+      "purpose": "Gives the text telling a user or agent what the /setup-review-triage skill does and when to use it: to get marking a pull request's mechanical files as viewed working, or to fix it after it failed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The description says the skill is invoked as \"/setup-review-triage\".",
+        "condition": "'\"/setup-review-triage\"' in result"
+       },
+       {
+        "text": "The description says to use the skill for the `basstler review-triage mark-viewed` command, when the user wants it to work or it failed.",
+        "condition": "'`basstler review-triage mark-viewed`' in result and 'or when it failed' in result"
+       },
+       {
+        "text": "The description says the setup can be from the user's own computer or from a repository's Actions.",
+        "condition": "\"from the user's own computer or from a repository's Actions\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SetupReviewTriageSkill.allowed_tools",
+      "purpose": "Lists the session tools the review triage setup skill is allowed to use: running shell commands, reading files and asking the user.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The allowed tools are exactly running a shell command, reading a file and asking the user, in that order.",
+        "condition": "result == (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE, BuiltInTool.ASK_USER)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ReviewTriageContribution.playbook_components",
+      "purpose": "Gives the pieces the review triage package adds to the default playbook: its `basstler review-triage` command group, its setup skill and the turn-end step that marks files viewed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There are exactly three components: a command group, the review triage setup skill and the mark-viewed step, in that order.",
+        "condition": "len(result) == 3 and isinstance(result[0], CommandGroup) and isinstance(result[1], SetupReviewTriageSkill) and isinstance(result[2], MarkViewedStep)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 8.5
+}

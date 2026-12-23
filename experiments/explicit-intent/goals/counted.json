@@ -1,0 +1,810 @@
+[
+ {
+  "key": "basstler-28",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/github/src/basstler/github/repository_access.py::PullRequestListingSpecification.path_from",
+  "goal": "When listing pull requests through GitHub's REST API, we want only those whose changes come from one particular branch. Given that branch, which knows the repository it lives in, return the query parameters for the listing: a dictionary with the single key `head`, whose value is in the format GitHub's `head` filter requires, i.e. the login of the account holding the repository, a colon, then the branch's name. A bare branch name is not enough, because GitHub would not restrict the results and a same-named branch in someone else's fork must not match. Names containing slashes, such as `feature/login`, must appear unchanged, with no URL encoding applied at this stage.",
+  "signature": "def pull_request_head_filter(*, head: Branch[Repository]) -> dict[str, str]:",
+  "imports": "from basstler.github.repository import Branch, Repository",
+  "reused": [
+   "packages/github/src/basstler/github/repository.py::Repository.branch_label"
+  ],
+  "solution": "return {\"head\": head.repository.branch_label(branch=head)}"
+ },
+ {
+  "key": "basstler-29",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/rules/src/basstler/code_rules/bash_by_name.py::BashByNameChecker.unfixable_places",
+  "goal": "A code rule has to tell the user which spots in a parsed source file it cannot repair automatically, and why. The function gets a mapping from kinds of code construct to the explanation that applies to each kind, along with the parsed file. It yields one pair for every spot in the file where such a construct appears, nested ones included, holding the syntax node with its position and the explanation for its kind. Kinds are handled in the order of the mapping, spots of one kind come from top to bottom of the file, and a kind that never appears contributes nothing.",
+  "signature": "def places_needing_manual_repair(reasons: dict[type[CodePattern], str], module: PositionedModule) -> Iterator[tuple[Occurrence, str]]:",
+  "imports": "from collections.abc import Iterator\nfrom basstler.code_modification.patterns import CodePattern, Occurrence, PositionedModule",
+  "reused": [
+   "packages/rules/src/basstler/code_modification/patterns.py::CodePattern.found_in"
+  ],
+  "solution": "for pattern, reason in reasons.items():\n    for occurrence in pattern.found_in(module=module):\n        yield occurrence, reason"
+ },
+ {
+  "key": "basstler-9",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/plan/src/basstler/plan/deferred_dependencies.py::DeferredDependencyReport.dependents_in_other_plans",
+  "goal": "When a piece of work is postponed, we need to know which work across all our plans is left waiting for it. The function gets the folder of plans and the postponed work written as plan id, slash, item id, and returns one structured reference per waiting item, with its plan id and its item id available separately. Only items that list exactly that postponed work among their dependencies count, and they come back ordered by plan folder and then in the order their plan lists them. A plan whose manifest does not hold a mapping is skipped, and the result is an empty list when nothing is waiting.",
+  "signature": "def find_blocked_work(plans: PlanDirectory, postponed: str) -> list[DependencyReference]:",
+  "imports": "from basstler.plan.dependencies import DependencyReference, PlanDirectory",
+  "reused": [
+   "packages/plan/src/basstler/plan/dependencies.py::PlanDirectory.items_naming",
+   "packages/plan/src/basstler/plan/dependencies.py::DependencyReference.from_text"
+  ],
+  "solution": "    return [\n        DependencyReference.from_text(text=dependent)\n        for dependent in plans.items_naming(reference_text=postponed)\n    ]"
+ },
+ {
+  "key": "basstler-2",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/reviews/src/basstler/upstream_reviews/mirror/refresh.py::MirrorRefreshes.commit_refresh",
+  "goal": "A refresh of a mirrored upstream review is started by a small JSON file that says what to refresh. Given the branch the refresh is meant for, the SHA `installed` of the commit that already holds the Action, the file's path, the request data and the fork pull request's number, create a Git commit whose only parent is `installed` and which stores the request at that path as human-readable JSON, indented by two spaces. Its message must be `Refresh the upstream review of #<number>`. Return the SHA of the created commit, and do not push anything or move the branch, because the caller publishes it later.",
+  "signature": "def record_refresh_request(branch: RemoteBranch, installed: str, path: str, request: dict[str, object], pull_request_number: int) -> str:",
+  "imports": "from basstler.git.remote_branch import RemoteBranch",
+  "reused": [
+   "packages/git/src/basstler/git/remote_branch.py::RemoteBranch.commit_on"
+  ],
+  "solution": "return branch.commit_on(\n    parent=installed,\n    files={path: request},\n    message=f\"Refresh the upstream review of #{pull_request_number}\",\n)"
+ },
+ {
+  "key": "basstler-11",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.move_onto_upstream",
+  "goal": "Before a clone's base branch is moved forward, we need to know how far it lags behind the upstream's fetched tip and whether it can be moved without losing work. Given a git runner for the clone, the full ref of the local base and the upstream's remote-tracking ref, return how many commits the upstream has that the local base lacks. Return 0 when both point at the same place or when this clone has no local base yet, and return None when the local base holds any commit the upstream does not, since it then cannot simply be moved forward. A missing upstream ref is a real error and must raise rather than be reported as a number or None.",
+  "signature": "def fast_forward_distance(git: GitCommandRunner, local_reference: str, upstream_reference: str) -> int | None:",
+  "imports": "from basstler.git.commands import GitCommandRunner",
+  "reused": [
+   "packages/git/src/basstler/git/commands.py::GitCommandRunner.commit_at",
+   "packages/git/src/basstler/git/commands.py::GitCommandRunner.commit_or_none",
+   "packages/git/src/basstler/git/commands.py::GitCommandRunner.contains"
+  ],
+  "solution": "    upstream_tip = git.commit_at(reference=upstream_reference)\n    local_tip = git.commit_or_none(reference=local_reference)\n    if local_tip is None or local_tip == upstream_tip:\n        return 0\n    if not git.contains(candidate=local_tip, descendant=upstream_tip):\n        return None\n    return int(git.run(\"rev-list\", \"--count\", f\"{local_tip}..{upstream_tip}\"))"
+ },
+ {
+  "key": "basstler-3",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/github/src/basstler/github/session_start_checks.py::ActionsUsageCheck.report_on",
+  "goal": "At the start of a session, a developer should be told which GitHub Actions workflows of a repository are consuming too much of their daily budget. Given a GitHub client, the repository, the budget and the current time, return one readable text line for each workflow whose activity over the preceding day is a concern under its daily ceilings, stating which workflow it is, how serious it is, and how many runs and jobs it had relative to what is allowed. Workflows that are comfortably within their ceilings are left out, so the result is empty when nothing stands out. If the budget sets no daily ceilings at all, return an empty result without asking GitHub anything.",
+  "signature": "def find_heavy_ci_consumers(github: GitHubReader, repository: Repository, budget: ActionsBudget, now: datetime) -> tuple[str, ...]:",
+  "imports": "from datetime import datetime\n\nfrom basstler.github.actions_usage import ActionsBudget, GitHubReader, Repository",
+  "reused": [
+   "packages/github/src/basstler/github/actions_usage.py::UsageReport.measure",
+   "packages/github/src/basstler/github/actions_usage.py::WorkflowUsage.summary"
+  ],
+  "solution": "    if not budget.has_daily_ceilings:\n        return ()\n    flagged = UsageReport.measure(\n        client=github,\n        repository=repository,\n        budget=budget,\n        now=now,\n    ).flagged\n    return tuple(usage.summary() for usage in flagged)"
+ },
+ {
+  "key": "basstler-8",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/stack/src/basstler/pull_request_stack/restack.py::StackRestack._fetch",
+  "goal": "Before a pull request's branch is rewritten, we need to know where it stands on both sides: what was published and what the developer has in their own clone. Given the git runner of the clone, the full reference the published branch was already fetched into, and the branch's short name, return a pair of object hashes: first the published one, then the one the clone's own branch of that name points to. Many developers never checked the branch out, so a missing branch in the clone is normal and must give None as the second value rather than an error; a tag or remote-tracking reference with the same name must not be mistaken for it. A fetched reference that does not exist is a real failure and must raise.",
+  "signature": "def published_and_kept(git: GitCommandRunner, fetched_reference: str, name: str) -> tuple[str, str | None]:",
+  "imports": "from basstler.git.commands import GitCommandRunner",
+  "reused": [
+   "packages/git/src/basstler/git/commands.py::GitCommandRunner.commit_at",
+   "packages/git/src/basstler/git/commands.py::GitCommandRunner.local_commit"
+  ],
+  "solution": "    return (\n        git.commit_at(reference=fetched_reference),\n        git.local_commit(branch=name),\n    )"
+ },
+ {
+  "key": "basstler-31",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/plan/src/basstler/plan/save_staging.py::PlanSave.merge_into",
+  "goal": "A session edits its own copy of a plan while other writers may be saving to the same plan, so its edit has to be combined with theirs before saving. The function gets three plan folders: the plan as the session first saw it, the session's edited copy, and the plan as it stands now; it returns the manifest and roadmap texts to save, without writing anything to disk. The result must carry everything the session altered and leave other writers' work elsewhere in the plan intact; if both sides altered the same piece differently, or the plan has since been deleted, it must fail with an error instead of overwriting anything. Any of the folders may lack a manifest or a roadmap, and a plan that is new in this session, absent from both the first and the current folder, comes out just as the session wrote it.",
+  "signature": "def reconcile_plan_edits(*, before: Path, edited: Path, current: Path) -> PlanVersion:",
+  "imports": "from pathlib import Path\n\nfrom basstler.plan.merge import PlanVersion",
+  "reused": [
+   "packages/plan/src/basstler/plan/merge.py::PlanVersion.from_directory",
+   "packages/plan/src/basstler/plan/merge.py::PlanMerge.merged"
+  ],
+  "solution": "    return PlanMerge(\n        read=PlanVersion.from_directory(directory=before),\n        session=PlanVersion.from_directory(directory=edited),\n        latest=PlanVersion.from_directory(directory=current),\n    ).merged()"
+ },
+ {
+  "key": "basstler-26",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/plan/src/basstler/plan/save_staging.py::stage_plan_save",
+  "goal": "Saving a plan has to find out on GitHub which of the plan's items have already been merged. Provide the object the save uses for that lookup; it takes no arguments, and must work with the GitHub login already set up for the running process, so the caller never handles a token. The save only cares whether something was merged, so the lookup must not spend requests on CI results or on whether an open pull request could be merged cleanly. When the repository is a fork, pull requests made against the original repository must still be found.",
+  "signature": "def merged_items_reader() -> GitHubPullRequestSource:",
+  "imports": "from basstler.github.pull_request_source import GitHubPullRequestSource",
+  "reused": [
+   "packages/github/src/basstler/github/pull_request_source.py::GitHubPullRequestSource.from_environment"
+  ],
+  "solution": "    return GitHubPullRequestSource.from_environment(reads_check_states=False)"
+ },
+ {
+  "key": "basstler-20",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/github/src/basstler/github/session_start_checks.py::MainTestsCheck.report_on",
+  "goal": "At the start of a session, a developer wants one line saying whether the tests on the repository's main branch are currently broken. The function gets a GitHub client that can read and the repository to look at. When the project currently has a breakage of main reported on GitHub, the result must be \"Main tests are failing: \" followed by the web address of that report, so the developer can click through to it. When no such breakage is currently reported, including when earlier ones have all been resolved, the result must be exactly \"Main tests are passing\".",
+  "signature": "def describe_default_branch_health(*, github: GitHubReader, repository: Repository) -> str:",
+  "imports": "from __future__ import annotations\n\nfrom typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    from basstler.github.session_start_checks import GitHubReader, Repository",
+  "reused": [
+   "packages/github/src/basstler/github/main_failure.py::MainFailureTracker.open_issue"
+  ],
+  "solution": "    issue = MainFailureTracker(repository=repository).open_issue(github=github)\n    if issue is None:\n        return \"Main tests are passing\"\n    return f\"Main tests are failing: {issue.url}\""
+ },
+ {
+  "key": "basstler-23",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/plan/src/basstler/plan/item_live_state.py::ItemLiveContext.review_state",
+  "goal": "Given the live context of a plan item whose pull request is already open, return what GitHub shows for that pull request right now: its title, the CI results of its latest commit, the submitted reviews and the discussion threads. The pull request is the one whose number is recorded on the item, and it lives in the context's own repository, whose owner also owns the branch it comes from. The data must be fetched live through the GitHub client the context already carries, not taken from anything stored in the plan. The caller guarantees that the item has a pull request number, and errors from GitHub should reach the caller rather than be turned into an empty result.",
+  "signature": "def fetch_item_feedback(context: ItemLiveContext) -> UpstreamPullRequestSnapshot:",
+  "imports": "from basstler.plan.item_live_state import ItemLiveContext, UpstreamPullRequestSnapshot",
+  "reused": [
+   "packages/reviews/src/basstler/upstream_reviews/readers.py::RestPullRequestReader.read_current_state"
+  ],
+  "solution": "    return RestPullRequestReader(\n        client=context.sources.client,\n        upstream_repository=context.repository,\n        fork_owner=context.repository.owner,\n    ).read_current_state(pull_request_number=context.item.pull_request_number)"
+ },
+ {
+  "key": "basstler-6",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/github/src/basstler/github/main_failure.py::FinishedRun.failed_suites",
+  "goal": "Given the GitHub API path that lists the jobs of one finished workflow run, tell which of those jobs broke, so that their details can be looked at next. The result holds the identifiers of the broken jobs in the order GitHub lists them, and is an empty tuple when none broke. A job that timed out or could not start counts as broken just like one that failed, while a job that succeeded, was cancelled or was skipped does not. When GitHub denies the request or cannot be reached, the result is None and no exception escapes, so the caller can tell \"unknown\" from \"nothing broke\".",
+  "signature": "def broken_job_identifiers(*, listing_path: str, github: GitHubAttemptReader) -> tuple[int, ...] | None:",
+  "imports": "from basstler.github.client import GitHubAttemptReader",
+  "reused": [
+   "packages/github/src/basstler/github/client.py::GitHubAttemptReader.attempt_get",
+   "packages/github/src/basstler/github/main_failure.py::TestsRunVerdict.from_run_check"
+  ],
+  "solution": "    listed = github.attempt_get(path=listing_path)\n    if listed.failure is not None:\n        return None\n    return tuple(\n        job.identifier\n        for job in RunJobPage.from_json(data=listed.body).jobs\n        if TestsRunVerdict.from_run_check(outcome=job.outcome)\n        is TestsRunVerdict.FAILING\n    )"
+ },
+ {
+  "key": "basstler-14",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/plan/src/basstler/plan/size_limits.py::Roadmap.printed_size",
+  "goal": "We limit how large the overview of a plan may get when it is shown to a reader, so we need to measure one before showing it. Given the overview as a dictionary of plain values, return the number of UTF-8 bytes it takes up in the YAML form in which plan overviews are printed, including the final newline. The number must match the printed output exactly: entries are not re-sorted, nested values are laid out over indented lines, and long lines wrap at the same width as in the output. Characters outside ASCII appear as themselves rather than as escapes, and each counts for all the bytes it needs, not as one.",
+  "signature": "def printed_size(overview: dict[str, Any]) -> int:",
+  "imports": "from typing import Any",
+  "reused": [
+   "packages/plan/src/basstler/plan/model.py::PlanManifest.summary_text"
+  ],
+  "solution": "return len(PlanManifest.summary_text(summary=overview).encode(\"utf-8\"))"
+ },
+ {
+  "key": "basstler-36",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/git/src/basstler/git/worktree.py::DetachedCheckout.detaching",
+  "goal": "Before a working copy is temporarily moved to a detached HEAD, we need to remember what to put back afterwards. Given the command runner for that working copy, return the short name of the branch HEAD is on right now, for example `main` or `feature/x`, without the `refs/heads/` prefix. If HEAD is already detached there is nothing to put back, so the result must be None, never an empty string or the text `HEAD`. The working copy itself must not be changed.",
+  "signature": "def name_to_restore(git: GitCommandRunner) -> str | None:",
+  "imports": "from basstler.git.commands import GitCommandRunner",
+  "reused": [
+   "packages/git/src/basstler/git/commands.py::GitCommandRunner.checked_out_branch"
+  ],
+  "solution": "    return git.checked_out_branch() or None"
+ },
+ {
+  "key": "basstler-43",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/stack/src/basstler/maintenance/report.py::MaintenanceReport.from_pass",
+  "goal": "At the end of a maintenance pass, tell the caller what they still have to do by hand, as two tuples of branch names. The first names the open fork pull requests whose work is already in the upstream base and that still need closing, leaving out any branch named in `already_closed`; the second names the branches that can be sent to the upstream now, meaning they are approved, wait on no unmerged parent, are not held back by a conflict and have no failed checks. Pull requests that the tool does not maintain appear in neither tuple, and a parent always comes ahead of its children. The second tuple is empty when the project has no upstream configured, and either tuple is empty when nothing qualifies.",
+  "signature": "def remaining_work_after_pass(stack: Stack, already_closed: Collection[str]) -> tuple[tuple[str, ...], tuple[str, ...]]:",
+  "imports": "from collections.abc import Collection\n\nfrom basstler.stack.model import Stack",
+  "reused": [
+   "packages/stack/src/basstler/stack/model.py::Stack.landed_branches",
+   "packages/stack/src/basstler/stack/model.py::Stack.promotion_order"
+  ],
+  "solution": "    to_close = tuple(\n        branch.name\n        for branch in stack.landed_branches()\n        if branch.name not in already_closed\n    )\n    to_submit = tuple(branch.name for branch in stack.promotion_order())\n    return to_close, to_submit"
+ },
+ {
+  "key": "basstler-24",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/plan/src/basstler/plan/size_limits.py::Plan.brief_size_violations",
+  "goal": "When a plan is saved, we want to tell the author how much room each entry they just worked on takes up in the brief. Given the plan being saved, return each such entry of its manifest, in manifest order, paired with the size in UTF-8 bytes (not characters) of the short YAML text the brief shows for that entry, not of its full content. Entries that are identical to what was already saved must be left out, while new and edited ones are included. If the plan has never been saved before, every entry counts.",
+  "signature": "def touched_entry_byte_counts(plan: Plan) -> list[tuple[PlanItem, int]]:",
+  "imports": "from basstler.plan.model import PlanItem\nfrom basstler.plan.size_limits import Plan",
+  "reused": [
+   "packages/plan/src/basstler/plan/size_limits.py::Plan.item_is_changed",
+   "packages/plan/src/basstler/plan/model.py::PlanManifest.item_summary"
+  ],
+  "solution": "return [\n    (item, len(plan.manifest.item_summary(item=item).encode(\"utf-8\")))\n    for item in plan.manifest.items\n    if plan.item_is_changed(item=item)\n]"
+ },
+ {
+  "key": "basstler-38",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/reviews/src/basstler/upstream_reviews/readers.py::RestPullRequestReader.read_review_threads",
+  "goal": "Read all the review discussions of one pull request over REST, for a session that cannot use GraphQL, and return them in the order the server lists them. `fetch` takes a path and returns the decoded JSON list found there; `fetch_pages` takes a path and yields one decoded list per page, and is needed for the individual remarks because there can be more than one page of them. Each returned discussion must say whether it is resolved and whether it is outdated, give its file and line, and hold the full remarks that belong to it in their original order. The server sends no id for a discussion, so use the id of its opening remark as text; if a discussion refers to a remark that is no longer among those fetched, skip that remark and still return the discussion.",
+  "signature": "def load_conversations(route: UpstreamRestRoute, pull_request_number: int, fetch: Callable[[str], list[dict[str, Any]]], fetch_pages: Callable[[str], Iterable[list[dict[str, Any]]]]) -> list[ReviewThread]:",
+  "imports": "from collections.abc import Callable, Iterable\nfrom typing import Any\n\nfrom basstler.github.pull_request_models import ReviewThread\nfrom basstler.upstream_reviews.readers import UpstreamRestRoute",
+  "reused": [
+   "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.review_comments",
+   "packages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.review_threads",
+   "packages/github/src/basstler/github/rest_models.py::RestReviewThread.thread"
+  ],
+  "solution": "    comments = {\n        comment.database_identifier: comment\n        for comment in (\n            RestReviewComment.from_json(data=entry).comment\n            for page in fetch_pages(route.review_comments(number=pull_request_number))\n            for entry in page\n        )\n    }\n    return [\n        RestReviewThread.from_json(data=entry).thread(comments=comments)\n        for entry in fetch(route.review_threads(number=pull_request_number))\n    ]"
+ },
+ {
+  "key": "basstler-10",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/rules/src/basstler/code_modification/symbolic_expression.py::SymbolicExpression.__call__",
+  "goal": "When a rule rewrites code, it needs to produce a new invocation of a function from expressions it already holds. Given the expression for the function, the expressions to pass by position and a mapping from parameter names to the expressions to pass by name, return the libcst node for that invocation. The positional values come first, then the named ones, each in the order given, and the generated code must follow PEP 8 formatting, such as `f(a, key=b)` rather than `f(a, key = b)`. Either collection may be empty, and with both empty the result is `f()`.",
+  "signature": "def build_invocation(function: libcst.BaseExpression, positional: list[libcst.BaseExpression], named: dict[str, libcst.BaseExpression]) -> libcst.Call:",
+  "imports": "import libcst",
+  "reused": [
+   "packages/rules/src/basstler/code_modification/syntax.py::CallSyntax.keyword_argument"
+  ],
+  "solution": "return libcst.Call(\n    function,\n    [\n        *(libcst.Arg(value) for value in positional),\n        *(\n            CallSyntax.keyword_argument(keyword=name, value=value)\n            for name, value in named.items()\n        ),\n    ],\n)"
+ },
+ {
+  "key": "basstler-30",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/plan/src/basstler/plan/item_bootstrap/documents.py::ProjectCheckout.plan_address",
+  "goal": "When a plan has no page on the plan site, people still need a link they can open in a browser to read it. Given the GitHub repository that keeps the personal notes, the branch the notes are on, and a plan's id, return the GitHub web address where that plan's manifest can be read on that branch. The address must point at the place the project actually stores the manifest for that plan, and must use forward slashes even when run on Windows. It only builds the address: it does not check that the plan exists or contact GitHub.",
+  "signature": "def manifest_web_address(notes_repository: Repository, notes_branch: Branch, plan_identifier: str) -> str:",
+  "imports": "from basstler.github.repository import Branch, Repository",
+  "reused": [
+   "packages/plan/src/basstler/plan/model.py::PlanDocument.path_within_notes_branch",
+   "packages/github/src/basstler/github/repository.py::Repository.file_url"
+  ],
+  "solution": "    return notes_repository.file_url(\n        branch=notes_branch,\n        file_path=PlanDocument.MANIFEST.path_within_notes_branch(\n            plan_identifier=plan_identifier\n        ),\n    )"
+ },
+ {
+  "key": "basstler-32",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/notes/src/basstler/review_criteria/evidence.py::CommentLink.from_url",
+  "goal": "Before a link to a comment is accepted as evidence, we need to know that the web address in front of its `#` really is the place where the given numbered discussion of the given repository is held on GitHub. The function gets the repository, the number and the address without its fragment, and returns True only if the address is exactly that of the issue or of the pull request with that number. Both kinds count, and nothing may be fetched over the network. An address with another repository, another number, another host, or anything extra at the end, such as `/files` or a trailing slash, gives False.",
+  "signature": "def is_discussion_page(repository: Repository, number: int, address: str) -> bool:",
+  "imports": "from basstler.github.repository import Repository",
+  "reused": [
+   "packages/github/src/basstler/github/repository.py::Repository.pull_request_url",
+   "packages/github/src/basstler/github/repository.py::Repository.issue_url"
+  ],
+  "solution": "    return address in (\n        repository.pull_request_url(number=number),\n        repository.issue_url(number=number),\n    )"
+ },
+ {
+  "key": "basstler-12",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/plan/src/basstler/plan/dependency_graph.py::DependencyGraph.record_node",
+  "goal": "Record in the dependency graph everything one plan item depends on, as one edge without a payload from the item to each thing it references. It gets the graph, the item's name as the graph identifies it, the item's references, and the id of the plan those references were written in (`None` when that is the plan being validated). Each item must appear in the graph only once, however often and from whichever plan it is referenced, while items of different plans that share an id must stay separate. Items not yet in the graph are added, and an item with no references must still end up in the graph, without outgoing edges.",
+  "signature": "def record_dependencies(dependency_graph: DependencyGraph, item: str, references: list[DependencyReference], source_plan: str | None) -> None:",
+  "imports": "from basstler.plan.validation import DependencyGraph, DependencyReference",
+  "reused": [
+   "packages/plan/src/basstler/plan/validation.py::DependencyGraph.index_of",
+   "packages/plan/src/basstler/plan/validation.py::DependencyGraph.key_of"
+  ],
+  "solution": "    node_index = dependency_graph.index_of(item)\n    for reference in references:\n        target = dependency_graph.key_of(reference, source_plan)\n        dependency_graph.graph.add_edge(\n            node_index, dependency_graph.index_of(target), None\n        )"
+ },
+ {
+  "key": "basstler-17",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/stack/src/basstler/pull_request_stack/restack.py::StackRestack._restore_local_branches_not_published",
+  "goal": "After an operation has rewritten several branches in a local repository and only some of them were pushed, undo the rewrite for the rest. The function gets the git runner for the repository, a mapping from each branch name to the commit hash it pointed at locally before the operation (None when the branch did not exist locally), and the names of the branches that were pushed. Afterwards every branch in the mapping that was not pushed must point at its recorded commit again, and one recorded as None must no longer exist locally. Pushed branches must be left untouched, and nothing on the remote may change.",
+  "signature": "def roll_back_heads(git: GitCommandRunner, recorded: dict[str, str | None], published: set[str]) -> None:",
+  "imports": "from basstler.git.commands import GitCommandRunner",
+  "reused": [
+   "packages/git/src/basstler/git/commands.py::GitCommandRunner.restore_branch"
+  ],
+  "solution": "for name, commit in recorded.items():\n    if name in published:\n        continue\n    git.restore_branch(branch=name, commit=commit)"
+ },
+ {
+  "key": "basstler-0",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/hub/src/basstler/plan_site/user_service.py::SystemdUserService.user_unit_directory",
+  "goal": "We install services that run under a person's own systemd instance, so we need to know the folder where that instance looks for their unit files. Given a mapping of environment variables, return the path `systemd/user` below the person's XDG configuration folder. That configuration folder is the value of `XDG_CONFIG_HOME` in the given mapping; when the variable is missing or is an empty string, it is `.config` in the current home folder. Only the mapping passed in decides whether the variable is set, not the variables of the running process, and nothing is created on disk.",
+  "signature": "def systemd_unit_folder(*, environment: Mapping[str, str]) -> Path:",
+  "imports": "from collections.abc import Mapping\nfrom pathlib import Path",
+  "reused": [
+   "packages/core/src/basstler/environment.py::UserDirectorySpecification.directory"
+  ],
+  "solution": "from basstler.environment import UserDirectoryVariable\n\nreturn (\n    UserDirectoryVariable.CONFIGURATION_HOME.directory(environment=environment)\n    / \"systemd\"\n    / \"user\"\n)"
+ },
+ {
+  "key": "basstler-5",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/core/src/basstler/affected_tests.py::run_suites",
+  "goal": "When test suites fail, we log a readable report, and on GitHub Actions we also log a workflow command so that the failure shows up as an annotation on the run. Given the report and the workflow command, return the lines to log, in order: the report always comes first, and the workflow command follows only when the process is running inside a GitHub Actions job. On a developer's machine, where GITHUB_ACTIONS is absent or holds something other than the `true` that GitHub gives it, the result holds the report alone. Both texts are returned unchanged.",
+  "signature": "def failure_log_lines(report: str, workflow_command: str) -> list[str]:",
+  "imports": "",
+  "reused": [
+   "packages/core/src/basstler/environment.py::EnvironmentVariable.is_true"
+  ],
+  "solution": "    lines = [report]\n    if GitHubActionsVariable.ACTIONS.is_true():\n        lines.append(workflow_command)\n    return lines"
+ },
+ {
+  "key": "basstler-16",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/hub/src/basstler/plan_site/cards.py::ItemCard.deferred_dependency_chips",
+  "goal": "An item's card on the plan site lists the names of the postponed items it depends on, so a reader sees what it is still waiting for. The function gets the item and those names, and returns the names to show, in the order given. Once the item's own work is complete the list is only noise, so the result must be empty. That holds both when the plan records the item as finished and when its change has already been merged but the plan has not been updated yet; in every other case all names are returned.",
+  "signature": "def postponed_names_to_show(item: Item, postponed_names: list[str]) -> list[str]:",
+  "imports": "from basstler.plan.structure import Item",
+  "reused": [
+   "packages/plan/src/basstler/plan/structure.py::Item.is_effectively_done"
+  ],
+  "solution": "    if item.is_effectively_done():\n        return []\n    return list(postponed_names)"
+ },
+ {
+  "key": "basstler-41",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/reviews/src/basstler/upstream_reviews/mirror/refresh.py::MirrorRefreshes.push_refresh",
+  "goal": "Make a branch on a remote repository point at a refresh commit that exists in the local repository, so that the run watching that branch starts. The function gets the git runner of the local repository, the remote's location, the commit, and the full reference of the branch (such as `refs/heads/refresh/12`). Afterwards the remote branch must be exactly that commit: it is created if missing, and replaced unconditionally if it holds unrelated history, while no other remote branch changes. Return the finished git command's result, also when the remote refuses the update or cannot be reached, so that the caller can inspect the failure instead of catching an exception.",
+  "signature": "def replace_refresh_branch(git: GitCommandRunner, *, remote: str, commit: str, branch_reference: str) -> GitCommandResult:",
+  "imports": "from basstler.git.commands import GitCommandResult, GitCommandRunner",
+  "reused": [
+   "packages/git/src/basstler/git/commands.py::GitCommandRunner.push"
+  ],
+  "solution": "return git.push(\n    proposed=ProposedPush(\n        remote=remote,\n        refspec=f\"+{commit}:{branch_reference}\",\n    )\n)"
+ },
+ {
+  "key": "basstler-34",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/notes/src/basstler/setup/inspection.py::SetupInspection.from_project",
+  "goal": "Before a project's setup can be inspected, we need two things: the checks its playbook declares and the installed plugin those checks run against. Given an already read playbook, the class that represents a check, and the environment variables of the session, return both as a pair. The checks must include only entries of the given class (subclasses count), stay in the sequence the playbook lists them, and be an empty tuple when there are none. The plugin must be the one the given variables point to; if they name none, or name a path that is missing or is a file, the function must fail with an error that tells these two cases apart instead of returning an unusable location.",
+  "signature": "def prepare_inspection[CheckType: PlaybookComponent](playbook: Playbook, check_type: type[CheckType], environment: Mapping[str, str]) -> tuple[tuple[CheckType, ...], PluginRoot]:",
+  "imports": "from collections.abc import Mapping\n\nfrom basstler.playbook.playbook import Playbook, PlaybookComponent\nfrom basstler.plugin_root import PluginRoot",
+  "reused": [
+   "packages/core/src/basstler/playbook/playbook.py::Playbook.components_of",
+   "packages/core/src/basstler/plugin_root.py::PluginRoot.locate"
+  ],
+  "solution": "    return (\n        playbook.components_of(kind=check_type),\n        PluginRoot.locate(environment=environment),\n    )"
+ },
+ {
+  "key": "basstler-13",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/github/src/basstler/github/pull_request_source.py::GitHubPullRequestSource.open_issues",
+  "goal": "Collect the raw JSON objects of one GitHub listing of a repository, such as its issues, given the pull request source in use, the repository and the listing's API path with its leading slash. The result must be complete and in GitHub's order, even when the listing spans several pages. If the token has no access to the repository, the result is an empty list and the listing is not requested; calling this again for the same repository must not check its access with GitHub a second time, while a check that breaks for another reason, such as a server error, must raise. If the repository is accessible but GitHub turns down the listing itself, as it does when issues are disabled, the result is also an empty list rather than an exception.",
+  "signature": "def list_repository_items(source: GitHubPullRequestSource, repository: Repository, listing_path: str) -> list[dict[str, Any]]:",
+  "imports": "from typing import Any\n\nfrom basstler.github.pull_request_source import GitHubPullRequestSource, Repository",
+  "reused": [
+   "packages/github/src/basstler/github/pull_request_source.py::GitHubPullRequestSource.read_failure_of",
+   "packages/github/src/basstler/github/client.py::GitHubAttemptReader.attempt_get",
+   "packages/github/src/basstler/github/client.py::GitHubReader.get_entries"
+  ],
+  "solution": "    if source.read_failure_of(repository=repository) is not None:\n        return []\n    if source.client.attempt_get(path=listing_path).failure is not None:\n        return []\n    return source.client.get_entries(path=listing_path)"
+ },
+ {
+  "key": "basstler-4",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/hub/src/basstler/plan_site/session_start_steps.py::SiteRepositoryStep.read_site",
+  "goal": "When a session starts, we need to know which repository the user's plans are published to, but asking the personal notes' remote is slow and pointless if the user has never set up a plan hub. Given the checkout of the current session, the already fetched notes commit (a hash or a ref) and the hub's path inside that commit, first check locally whether the commit contains the hub. If it does not, or the commit cannot be resolved, return `None` without contacting any remote. If it does, even when the hub is empty, return the publishing repository that the current project's personal notes on their remote name for it, or `None` when they name none.",
+  "signature": "def find_plan_destination(project_root: Path, notes_commit: str, hub_path: PurePath) -> SiteRepository | None:",
+  "imports": "from pathlib import Path, PurePath\n\nfrom basstler.plan_site.build_start import SiteRepository",
+  "reused": [
+   "packages/git/src/basstler/git/commands.py::GitCommandRunner.file_at",
+   "packages/hub/src/basstler/plan_site/build_start.py::recorded_site"
+  ],
+  "solution": "    hub_text = GitCommandRunner(working_directory=project_root).file_at(\n        commit=notes_commit, path=hub_path\n    )\n    return None if hub_text is None else recorded_site()"
+ },
+ {
+  "key": "basstler-15",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/orchestration/src/basstler/orchestration/delegation.py::Delegation.system_prompt_text",
+  "goal": "When a session hands work to a child session, the child needs text appended to its system prompt that states what it has been asked to do and what it must not do. Given the delegation and the two enumerations of delegated and forbidden requests, return that text as a string, with the wording coming from the delegation's own template file rather than from Python code. The template must be able to refer to the delegation itself as `delegation`, and to the two enumeration classes (not instances or lists of their members) as `delegated_requests` and `forbidden_requests`.",
+  "signature": "def child_session_prompt(delegation: TemplatePage, delegated_requests: type[Enum], forbidden_requests: type[Enum]) -> str:",
+  "imports": "from enum import Enum\n\nfrom basstler.render_common import TemplatePage",
+  "reused": [
+   "packages/core/src/basstler/render_common.py::TemplatePage.render_template"
+  ],
+  "solution": "    return delegation.render_template(\n        delegation=delegation,\n        delegated_requests=delegated_requests,\n        forbidden_requests=forbidden_requests,\n    )"
+ },
+ {
+  "key": "basstler-51",
+  "project": "basstler",
+  "new": true,
+  "from": "packages/rules/src/basstler/code_rules/posix_path_text.py::EnumeratedPath.applies",
+  "goal": "Decide whether a Python expression reads a member directly off one of a known set of path enumerations, as in `ProjectPath.CONFIG`. It gets the parsed expression node and the names of the enumerations, which may be dotted (such as `paths.ProjectPath`), and returns True only when the expression is an attribute access whose part before the last dot is, as a complete dotted name, exactly one of those names. The result must be False when the accessed attribute is `parent`, when the expression is not an attribute access (a bare `ProjectPath`, for instance), and when it goes one level further, as in `ProjectPath.CONFIG.name` with only `ProjectPath` known. It must also be False, without raising, when the part before the last dot is not a plain dotted name, for example when it contains a call or a subscript.",
+  "signature": "def is_enumerated_path_member(expression: ast.expr, enumeration_names: frozenset[str]) -> bool:",
+  "imports": "import ast",
+  "reused": [],
+  "solution": "    if not isinstance(expression, ast.Attribute) or expression.attr == \"parent\":\n        return False\n    parts: list[str] = []\n    node = expression.value\n    while isinstance(node, ast.Attribute):\n        parts.append(node.attr)\n        node = node.value\n    if not isinstance(node, ast.Name):\n        return False\n    parts.append(node.id)\n    return \".\".join(reversed(parts)) in enumeration_names"
+ },
+ {
+  "key": "basstler-48",
+  "project": "basstler",
+  "new": true,
+  "from": "packages/recommender/src/basstler/recommender/priority_policy.py::NamedPolicyEntry.refuse_repeated_names",
+  "goal": "Check that no two entries of a list read from a policy share a name, where `name_of` gives the name of an entry. If all names are distinct, return the same entries unchanged and in their original order; an empty tuple is valid and comes back empty. If any names occur more than once, raise a `ValueError` whose message lists every repeated name, each once and in alphabetical order, rather than stopping at the first one found. Names are compared exactly, so names differing only in case or whitespace are distinct.",
+  "signature": "def refuse_repeated_names[Entry](entries: tuple[Entry, ...], name_of: Callable[[Entry], str]) -> tuple[Entry, ...]:",
+  "imports": "from collections.abc import Callable",
+  "reused": [],
+  "solution": "    names = [name_of(entry) for entry in entries]\n    repeated = sorted({name for name in names if names.count(name) > 1})\n    if repeated:\n        raise ValueError(f\"Repeated names: {', '.join(repeated)}\")\n    return entries"
+ },
+ {
+  "key": "basstler-50",
+  "project": "basstler",
+  "new": true,
+  "from": "packages/rules/src/basstler/code_rules/file_uri.py::FileUriChecker.path_after_scheme",
+  "goal": "Help a lint rule spot file URIs that are built by hand with an f-string, such as `f\"file://{path}\"`. The function gets the parsed f-string node and returns the expression node interpolated directly after the literal text `file://`, whatever kind of expression it is. It returns `None` unless the f-string consists of exactly that literal text followed by one interpolation: other or additional leading text (`file:///`, `see file://`), a different scheme, a missing interpolation, or anything after the interpolation all give `None`. An interpolation with a conversion (`{path!r}`) or a format specification (`{path:>10}`, even an empty one as in `{path:}`) also gives `None`.",
+  "signature": "def path_after_file_scheme(*, formatted: ast.JoinedStr) -> ast.expr | None:",
+  "imports": "import ast",
+  "reused": [],
+  "solution": "    if len(formatted.values) != 2:\n        return None\n    scheme, replacement = formatted.values\n    if not isinstance(scheme, ast.Constant) or scheme.value != \"file://\":\n        return None\n    if not isinstance(replacement, ast.FormattedValue):\n        return None\n    if replacement.conversion != -1 or replacement.format_spec is not None:\n        return None\n    return replacement.value"
+ },
+ {
+  "key": "pypdf-7",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_text_extraction/__init__.py::_get_content_stream_for_text",
+  "goal": "Before extracting text, we want a cheap check that lets us skip page content that only draws graphics, such as a large figure. Given the content of a page, return True if any of the PDF text-showing operators (Tj, TJ, ' or \") occurs in its serialized bytes, and False otherwise, including for empty content. Content that has not been parsed yet must not be split into individual operations just for this check, since that is the slow part we want to avoid. The answer must also be right for content whose operations were set or edited in memory and not yet written out as bytes; a false positive is acceptable, but text must never be missed.",
+  "signature": "def may_show_text(page_content: ContentStream) -> bool:",
+  "imports": "from pypdf.generic import ContentStream",
+  "reused": [
+   "pypdf/generic/_data_structures.py::ContentStream.get_data"
+  ],
+  "solution": "    raw = page_content.get_data()\n    return any(operator in raw for operator in (b\"Tj\", b\"TJ\", b\"'\", b'\"'))"
+ },
+ {
+  "key": "pypdf-11",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/generic/_image_inline.py::extract_inline__not_set",
+  "goal": "Get the raw data of an unfiltered picture embedded directly in a PDF content stream, given the stream positioned at the first byte of that data and the data's size in bytes, or `None` if the size could not be worked out. With a known size, return exactly that many bytes; otherwise return everything up to the closing `EI` operator, including any blanks right before it. In that second case, the letters `EI` occurring by chance inside the binary pixel data must not end the picture early, and a stream that runs out before the operator appears must raise `PdfReadError`. In both cases, leave the stream positioned exactly on the `E` of the closing `EI`, even if spaces or line breaks separate it from the data.",
+  "signature": "def take_embedded_picture_payload(stream: IO[bytes], byte_count: Optional[int]) -> bytes:",
+  "imports": "from typing import IO, Optional",
+  "reused": [
+   "pypdf/generic/_image_inline.py::extract_inline_default",
+   "pypdf/_utils.py::read_non_whitespace"
+  ],
+  "solution": "    if byte_count is not None:\n        data = stream.read(byte_count)\n    else:\n        data = extract_inline_default(stream)\n\n    # Move to the `EI`.\n    read_non_whitespace(stream)\n    stream.seek(-1, 1)\n\n    return data"
+ },
+ {
+  "key": "pypdf-18",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_writer.py::PdfWriter._add_named_destination_array_indexed",
+  "goal": "While merging PDFs, we need to store a jump target in the output document under a title, so that links can refer to it by that title. Given the writer, the title and the target, record the pair in the document-wide flat list that alternates titles and targets, keeping an already sorted list sorted by title and placing the new pair after any existing entries with the same title. Return the list the document itself holds, not a copy, so the caller can keep its own bookkeeping in step with it. This must also work on a document that has no such list yet, in which case the list becomes part of the document and contains just the new pair.",
+  "signature": "def register_link_target(writer: PdfWriter, title: TextStringObject, target: Union[IndirectObject, ArrayObject]) -> ArrayObject:",
+  "imports": "from typing import Union\n\nfrom pypdf import PdfWriter\nfrom pypdf.generic import ArrayObject, IndirectObject, TextStringObject",
+  "reused": [
+   "pypdf/_writer.py::PdfWriter.add_named_destination_array",
+   "pypdf/_doc_common.py::PdfDocCommon.get_named_dest_root"
+  ],
+  "solution": "    writer.add_named_destination_array(title, target)\n    return writer.get_named_dest_root()"
+ },
+ {
+  "key": "pypdf-16",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_text_extraction/__init__.py::_get_page_resources",
+  "goal": "Text extraction needs the /Resources dictionary that applies to a page. A page may carry its own /Resources, or leave the entry out and rely on the closest ancestor in the page tree (linked through /Parent, any number of levels up) that has one; the page's own entry wins when the key is there. Return that dictionary itself, not a reference to it. If no level has the entry, or the entry that applies is a PDF null (written directly or reached through an indirect reference, including one whose target does not exist) or is anything other than a dictionary, return a new empty dictionary instead of raising.",
+  "signature": "def effective_page_resources(page: DictionaryObject) -> DictionaryObject:",
+  "imports": "from pypdf.generic import DictionaryObject",
+  "reused": [
+   "pypdf/generic/_data_structures.py::DictionaryObject.get_inherited",
+   "pypdf/generic/_base.py::is_null_or_none"
+  ],
+  "solution": "    resources = page.get_inherited(\"/Resources\", None)\n    if is_null_or_none(resources):\n        return DictionaryObject()\n    resources = resources.get_object()\n    if not isinstance(resources, DictionaryObject):\n        return DictionaryObject()\n    return resources"
+ },
+ {
+  "key": "pypdf-20",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::set_font_operation",
+  "goal": "While reading a page's content stream in layout mode, handle one Tf operator so that text shown afterwards is measured with the right typeface and point size. The function gets the text state tracker, the typeface already looked up for the operator, and the raw operand list, which should be [name, size] but may be damaged. Afterwards the tracker must use the given typeface together with the size from the operands. If the size is missing or is not a number (an int or float), the size already in effect stays in place, the typeface still changes, and no exception is raised, even for an empty operand list.",
+  "signature": "def apply_tf_operands(state_mgr: TextStateManager, typeface: Font, operands: list[Any]) -> None:",
+  "imports": "from typing import Any\n\nfrom pypdf._text_extraction._layout_mode._text_state_manager import Font, TextStateManager",
+  "reused": [
+   "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.set_font"
+  ],
+  "solution": "    size = operands[1] if len(operands) > 1 else None\n    if not isinstance(size, (int, float)):\n        size = state_mgr.font_size\n    state_mgr.set_font(typeface, float(size))"
+ },
+ {
+  "key": "pypdf-17",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/generic/_appearance_stream.py::transform_annotation_appearance",
+  "goal": "When a page is rotated, scaled or moved, the drawn content of an annotation has to follow, so the `/Matrix` entry of its appearance stream must be updated in place. The function gets one appearance stream and the geometric change made to the page. Afterwards `/Matrix` must be a PDF array of six float objects that maps any point as if the stream's old matrix acted on it first and the page change second, so whatever the stream already had is kept rather than overwritten. A stream without a `/Matrix` counts as having the identity matrix `(1, 0, 0, 1, 0, 0)`.",
+  "signature": "def update_appearance_matrix(appearance: StreamObject, change: Transformation) -> None:",
+  "imports": "from pypdf import Transformation\nfrom pypdf.generic import StreamObject",
+  "reused": [
+   "pypdf/_page.py::Transformation.transform"
+  ],
+  "solution": "    old_matrix = tuple(appearance.get(\"/Matrix\", (1, 0, 0, 1, 0, 0)))\n    combined = Transformation(old_matrix).transform(change)\n    appearance[NameObject(\"/Matrix\")] = ArrayObject(\n        FloatObject(x) for x in combined.ctm\n    )"
+ },
+ {
+  "key": "pypdf-4",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_page.py::PageObject._parse_images_from_content_stream",
+  "goal": "Given a PDF page, report which external objects (images or forms) the page really paints, as opposed to those merely declared in its resources. The result lists the operand names of the page's `Do` drawing operators as strings such as \"/Im0\", each name once, in the order it is first painted; a `Do` without an operand is ignored. It must work whether the page's drawing instructions are stored as one stream or split over an array of streams. A page that has no drawing instructions, or whose entry for them is a PDF null (directly or through a reference), gives an empty list rather than an error.",
+  "signature": "def list_painted_xobjects(page: PageObject) -> list[str]:",
+  "imports": "from pypdf._page import PageObject",
+  "reused": [
+   "pypdf/_page.py::PageObject.get_contents",
+   "pypdf/generic/_base.py::is_null_or_none"
+  ],
+  "solution": "    content = page.get_contents()\n    if is_null_or_none(content):\n        return []\n    assert content is not None, \"mypy\"\n    names = [\n        str(operands[0])\n        for operands, operator in content.operations\n        if operator == b\"Do\" and operands\n    ]\n    return list(dict.fromkeys(names))"
+ },
+ {
+  "key": "pypdf-9",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_reader.py::PdfReader._read_standard_xref_table__handle_size",
+  "goal": "When loading a PDF's cross-reference table, we need the number of entries that a subsection header declares. The stream is positioned on the first byte of that value, and the function returns it as an integer, leaving the stream just after the value. Damaged files may hold any other kind of PDF value there, such as a name, a string, a dictionary, a decimal number or a reference like `1 0 R`; in that case the whole value must be consumed and None returned, so the caller can start its recovery. Bytes that are not a valid PDF value at all should raise the library's usual PDF read error.",
+  "signature": "def parse_declared_entry_count(stream: IO[bytes], reader: Optional[PdfReaderProtocol]) -> Optional[int]:",
+  "imports": "from typing import IO, Optional\n\nfrom pypdf._protocols import PdfReaderProtocol",
+  "reused": [
+   "pypdf/generic/_data_structures.py::read_object"
+  ],
+  "solution": "    value = read_object(stream, reader)\n    if not isinstance(value, int):\n        return None\n    return value"
+ },
+ {
+  "key": "pypdf-3",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/constants.py::_CatalogDictionaryMeta.__getattribute__",
+  "goal": "The constants class `CatalogDictionary` is no longer part of the public API as of pypdf 7.0.0, and callers should switch to `CatalogAttributes`. Given the name of an attribute someone is reading from the old class, the function must stop the access with an exception whose message states the old class name, the class to switch to, and the version 7.0.0. The exception should be of the same kind users get for any other retired part of the library's API. Names that start with a double underscore are looked up by Python itself, so for those the function must return None without any error or warning.",
+  "signature": "def check_catalog_constant_access(attribute: str) -> None:",
+  "imports": "",
+  "reused": [
+   "pypdf/_utils.py::deprecation_with_replacement"
+  ],
+  "solution": "    if not attribute.startswith(\"__\"):\n        deprecation_with_replacement(\"CatalogDictionary\", \"CatalogAttributes\", \"7.0.0\")"
+ },
+ {
+  "key": "pypdf-19",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/generic/_image_xobject.py::__handle_flate__valid_mode",
+  "goal": "Bring the raw color lookup table of a two-color indexed PDF image to exactly `expected_count` bytes, and report whether the table was really malformed. A table that is too short is filled up with zero bytes and reported as malformed (True); a table of the right length is returned unchanged with False. A table that is too long is cut to `expected_count` bytes, and is reported as malformed only if the bytes cut off hold real data: PDF writers often leave harmless filler such as spaces, line breaks or NUL bytes after the table, and that must give False.",
+  "signature": "def fit_color_table(lookup: bytes, expected_count: int) -> tuple[bytes, bool]:",
+  "imports": "",
+  "reused": [
+   "pypdf/_utils.py::check_if_whitespace_only"
+  ],
+  "solution": "    actual_count = len(lookup)\n    if actual_count < expected_count:\n        return lookup + bytes(expected_count - actual_count), True\n    malformed = not check_if_whitespace_only(lookup[expected_count:])\n    return lookup[:expected_count], malformed"
+ },
+ {
+  "key": "pypdf-1",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/generic/_font.py::Font.from_truetype_font_file",
+  "goal": "To embed a TrueType font in a PDF, the complete font file has to be carried in a PDF stream that a font descriptor can refer to. Given the font file as an in-memory binary buffer, return a new, uncompressed stream whose content is exactly the bytes of that file and whose dictionary has a `/Length1` entry, a PDF number equal to the size of the font file in bytes. The whole file must be included even if the buffer has already been partly or fully read, and the buffer must be left open and unchanged. An empty buffer gives an empty stream with a `/Length1` of 0.",
+  "signature": "def build_embedded_font_program(font_file: BytesIO) -> StreamObject:",
+  "imports": "from io import BytesIO\n\nfrom pypdf.generic import StreamObject",
+  "reused": [
+   "pypdf/generic/_data_structures.py::StreamObject.set_data"
+  ],
+  "solution": "    from pypdf.generic import NameObject, NumberObject\n\n    raw_bytes = font_file.getvalue()\n    font_program = StreamObject()\n    font_program.set_data(raw_bytes)\n    font_program.update({NameObject(\"/Length1\"): NumberObject(len(raw_bytes))})\n    return font_program"
+ },
+ {
+  "key": "pypdf-21",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/generic/_image_xobject.py::_expand_low_bit_samples",
+  "goal": "Pillow cannot build an image from palette samples that are packed several to a byte, so prepare the decoded data of an indexed PDF image for it. The function gets the image mode, the (width, height) in pixels and the raw data; when the mode is \"2bits\" or \"4bits\", it returns the mode \"P\" and data holding exactly one byte per pixel, row by row, each being the unscaled palette index. Within a packed byte the leftmost pixel sits in the highest-order position, and every row starts on a fresh byte, so leftover padding at the end of a row must not show up as pixels. For any other mode, the mode and data are returned unchanged.",
+  "signature": "def expand_indexed_samples(mode: str, size: tuple[int, int], data: bytes) -> tuple[str, bytes]:",
+  "imports": "",
+  "reused": [
+   "pypdf/_xobj_image_helpers.py::bits2byte"
+  ],
+  "solution": "    if mode not in (\"2bits\", \"4bits\"):\n        return mode, data\n    return \"P\", bits2byte(data, size, int(mode[0]))"
+ },
+ {
+  "key": "pypdf-22",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_text_extraction/__init__.py::_create_fonts",
+  "goal": "Text extraction needs to know, for each typeface a page declares, its encoding, character map, character widths and descriptor. Given the page's /Font dictionary, which maps names such as \"/F1\" to the PDF dictionaries describing each typeface, return a dict with the same names as keys and a fully populated Font object as each value. This must work for simple typefaces (Type1, TrueType, Type3) as well as composite ones. An entry that is not a dictionary, or whose data is so malformed that reading it raises an AttributeError or TypeError, is left out without affecting the others; an empty input gives an empty dict.",
+  "signature": "def load_page_typefaces(typeface_entries: DictionaryObject) -> dict[str, Font]:",
+  "imports": "from pypdf._font import Font\nfrom pypdf.generic import DictionaryObject",
+  "reused": [
+   "pypdf/_font.py::Font.from_font_resource"
+  ],
+  "solution": "    result: dict[str, Font] = {}\n    for name in typeface_entries:\n        entry = typeface_entries[name]\n        if not isinstance(entry, DictionaryObject):\n            continue\n        try:\n            result[name] = Font.from_font_resource(entry)\n        except (AttributeError, TypeError):\n            continue\n    return result"
+ },
+ {
+  "key": "pypdf-13",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_text_extraction/_layout_mode/_fixed_width_page.py::recurse_to_target_op",
+  "goal": "Process the array operand of a PDF `TJ` operator, which mixes byte strings to show with numeric kerning adjustments, for layout-mode extraction. Given the array items and the manager holding the current font and position, return one entry per byte string, in order, each carrying the decoded string and the font settings and page position in force when it is shown. Each number must move the position for everything that follows, by the width of the most recent string in the array (zero if there has been none yet) less the adjustment, which is in thousandths of the font size; the manager must keep that moved position after the call. Items that are neither byte strings nor numbers are skipped, and an array without byte strings gives an empty list, though its numbers still move the position.",
+  "signature": "def read_kerned_array(items: list[Any], manager: TextStateManager) -> list[TextStateParams]:",
+  "imports": "from typing import Any\n\nfrom pypdf._text_extraction._layout_mode._text_state_manager import TextStateManager\nfrom pypdf._text_extraction._layout_mode._text_state_params import TextStateParams",
+  "reused": [
+   "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.text_state_params",
+   "pypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.displacement_matrix",
+   "pypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.add_trm"
+  ],
+  "solution": "    shown: list[TextStateParams] = []\n    current = manager.text_state_params()\n    for item in items:\n        if isinstance(item, bytes):\n            current = manager.text_state_params(item)\n            shown.append(current)\n        elif isinstance(item, (int, float)):\n            manager.add_trm(current.displacement_matrix(td_offset=item))\n    return shown"
+ },
+ {
+  "key": "pypdf-14",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/generic/_data_structures.py::DictionaryObject._read_stream_data",
+  "goal": "Some damaged PDF files have a dictionary followed by binary content whose length was never declared, and we still want to recover that content. Given a seekable binary file positioned just after the dictionary, skip any blanks or line breaks and check for the keyword `stream`; if it is not there, return None and leave the file position where it was on entry. Otherwise skip any spaces after the keyword and one line ending (`\\n`, `\\r\\n` or a lone `\\r`), raising `PdfStreamError` if there is no line ending, and return every byte that comes before the first `endstream`, leaving the file positioned at the start of that marker. The content can be large and the marker can fall anywhere in it; if the file finishes without the marker, return everything that was left.",
+  "signature": "def extract_payload_of_unknown_length(source: IO[bytes]) -> bytes | None:",
+  "imports": "from typing import IO",
+  "reused": [
+   "pypdf/_utils.py::read_non_whitespace",
+   "pypdf/_utils.py::read_until_regex"
+  ],
+  "solution": "    pos = source.tell()\n    if read_non_whitespace(source) != b\"s\" or source.read(5) != b\"tream\":\n        source.seek(pos, 0)\n        return None\n    eol = source.read(1)\n    while eol == b\" \":\n        eol = source.read(1)\n    if eol not in (b\"\\n\", b\"\\r\"):\n        raise PdfStreamError(\"Stream data must be followed by a newline\")\n    if eol == b\"\\r\":\n        following = source.read(1)\n        if following and following != b\"\\n\":\n            source.seek(-1, 1)\n    return read_until_regex(source, re.compile(b\"endstream\"))"
+ },
+ {
+  "key": "pypdf-5",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_encryption.py::AlgV5.compute_user_password_value",
+  "goal": "When writing a PDF protected with 256-bit AES (security handler revision 5 or 6), produce the /UE entry, which lets someone who knows the user password recover the document's 32-byte file key. The function gets the revision, the already prepared password bytes, the 8-byte user key salt and the file key. It must derive a 32-byte intermediate key from the password and salt by the rule the given revision prescribes (a single SHA-256 digest for revision 5, the hardened iterative derivation for revision 6), then return the file key enciphered under it with AES-CBC, using sixteen zero bytes as the IV. The result must be exactly 32 bytes, with no padding or IV attached, and an empty password must work as well.",
+  "signature": "def wrap_file_key_for_user(revision: int, password: bytes, key_salt: bytes, file_key: bytes) -> bytes:",
+  "imports": "",
+  "reused": [
+   "pypdf/_encryption.py::AlgV5.calculate_hash",
+   "pypdf/_crypt_providers/_cryptography.py::aes_cbc_encrypt"
+  ],
+  "solution": "    tmp_key = AlgV5.calculate_hash(revision, password, key_salt, b\"\")\n    iv = bytes(16)\n    return aes_cbc_encrypt(tmp_key, iv, file_key)"
+ },
+ {
+  "key": "pypdf-24",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_reader.py::PdfReader._get_trailer_offset",
+  "goal": "While a PDF's cross-reference data is still being loaded, we need the byte offset that a trailer dictionary stores under a given key, such as the position of the previous cross-reference section. Return the offset only if the trailer itself holds an integer under that key, and return None if the key is missing or the stored value is anything else. If the entry is an indirect reference, the result must be None even when the referenced object is an integer, and the function must never try to load that object, because the tables needed to find it are not complete yet.",
+  "signature": "def trailer_byte_offset(trailer: DictionaryObject, key: str) -> int | None:",
+  "imports": "from pypdf.generic import DictionaryObject",
+  "reused": [
+   "pypdf/generic/_data_structures.py::DictionaryObject.raw_get"
+  ],
+  "solution": "    if key not in trailer:\n        return None\n    value = trailer.raw_get(key)\n    if isinstance(value, int):\n        return value\n    return None"
+ },
+ {
+  "key": "pypdf-8",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_reader.py::PdfReader._find_previous_startxref_pos",
+  "goal": "When the final `startxref` pointer of a PDF is damaged, we want to fall back to the closest intact one earlier in the file. The function gets a seekable binary stream positioned at the end of the text just above the damaged pointer, and searches from there towards the start of the file for a row beginning with `startxref`, returning the integer written on the row directly below that keyword. Rows may end in CR, LF or CRLF, and the file can be very large, so it must not load everything ahead of the position into memory. Return None if the closest keyword has no plain non-negative integer below it, if the start of the file is reached, or if `max_rows` rows have been inspected without finding the keyword.",
+  "signature": "def recover_xref_offset(stream: IO[Any], max_rows: int) -> int | None:",
+  "imports": "from typing import IO, Any",
+  "reused": [
+   "pypdf/_utils.py::read_previous_line"
+  ],
+  "solution": "    offset: int | None = None\n    for _ in range(max_rows):\n        if stream.tell() <= 0:\n            break\n        line = read_previous_line(stream)\n        if line.startswith(b\"startxref\"):\n            return offset\n        value = line.strip()\n        offset = int(value) if value.isdigit() else None\n    return None"
+ },
+ {
+  "key": "pypdf-2",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_doc_common.py::PdfDocCommon.are_permissions_valid",
+  "goal": "Report the outcome of a PDF's permissions integrity check to callers, but only when that outcome means something. The function gets the document's encryption handler, or None when the document is not protected at all, and the recorded result of the check. It must return None when there is no handler, and also when no correct user or owner password has been supplied to the handler so far, because the recorded result is then only a default. Once either password has been accepted, it returns the recorded result unchanged, whether True or False.",
+  "signature": "def permissions_verdict(encryption: Encryption | None, check_passed: bool) -> bool | None:",
+  "imports": "from __future__ import annotations\n\nfrom pypdf._encryption import Encryption",
+  "reused": [
+   "pypdf/_encryption.py::Encryption.is_decrypted"
+  ],
+  "solution": "    if encryption is None:\n        return None\n    if not encryption.is_decrypted():\n        return None\n    return check_passed"
+ },
+ {
+  "key": "pypdf-10",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_text_extraction/__init__.py::measure_shown_string",
+  "goal": "Character spacing is applied once per character code in the PDF file, so we need to know how many codes the operand of a text-showing operator holds, given that every code of the font is `code_length` bytes long (1 or 2). The operand may be raw bytes, or a pypdf `TextStringObject` when the content stream was already turned into text; in that case the count must be that of the codes as they stood in the file, not the number of characters in the decoded text, which differs for example for UTF-16 strings with a byte order mark. A plain Python `str` was never in the file (it is a gap we inserted ourselves) and counts as 0. An incomplete code at the end counts as one code.",
+  "signature": "def count_shown_codes(operand: str | bytes, code_length: int) -> int:",
+  "imports": "",
+  "reused": [
+   "pypdf/generic/_base.py::TextStringObject.get_original_bytes"
+  ],
+  "solution": "    if isinstance(operand, TextStringObject):\n        data = operand.get_original_bytes()\n    elif isinstance(operand, str):\n        return 0\n    else:\n        data = operand\n    return (len(data) + code_length - 1) // code_length"
+ },
+ {
+  "key": "pypdf-30",
+  "project": "pypdf",
+  "new": true,
+  "from": "pypdf/generic/_font.py::Font._get_space_char",
+  "goal": "Given a PDF font's encoding (either an encoding name, or a dict from integer character code to the text it stands for) and its character map (a dict from raw character key to the text it decodes to), return the raw, still-encoded character that the font uses for a space. The character map takes priority: return, as a string, the first key whose value is exactly a single space. If there is none and the encoding is a dict, return the character whose code point is the first code mapped to a single space. If neither yields a match, including when the encoding is only a name or both dicts are empty, return a plain space.",
+  "signature": "def find_space_char(encoding: str | dict[int, str], character_map: dict[Any, Any]) -> str:",
+  "imports": "from typing import Any",
+  "reused": [],
+  "solution": "    for key, text in character_map.items():\n        if text == \" \":\n            return str(key)\n\n    if isinstance(encoding, dict):\n        for char_code, text in encoding.items():\n            if text == \" \":\n                return chr(char_code)\n\n    return \" \""
+ },
+ {
+  "key": "pypdf-36",
+  "project": "pypdf",
+  "new": true,
+  "from": "pypdf/generic/_font.py::Font.from_core_font_name",
+  "goal": "Produce the character width table needed to lay out text in one of the standard PDF core fonts when the text is written with WinAnsiEncoding (Windows-1252). It gets the font's name, with or without the leading slash (`/Helvetica` and `Helvetica` are equivalent), and returns a new dictionary that maps each Unicode character to its width in that font's metrics. Only characters that Windows-1252 can encode and for which the font has a width may appear, so byte values with no assigned character are skipped, and the euro sign is keyed as `\u20ac` rather than by its byte value; the font's fallback width must also be present under the key `\"default\"`. A name that is not a core font raises `KeyError`, and changing the returned dictionary must not affect the project's shared font metrics.",
+  "signature": "def winansi_widths_for_core_font(core_font_name: str = \"/Helvetica\") -> dict[str, int]:",
+  "imports": "",
+  "reused": [],
+  "solution": "    from pypdf._codecs.core_font_metrics import CORE_FONT_METRICS\n\n    metrics = CORE_FONT_METRICS[core_font_name.removeprefix(\"/\")]\n    font_widths = metrics.character_widths\n\n    widths: dict[str, int] = {}\n    for code in range(256):\n        try:\n            character = bytes([code]).decode(\"cp1252\")\n        except UnicodeDecodeError:\n            continue  # byte value is not assigned in Windows-1252\n        if character in font_widths:\n            widths[character] = font_widths[character]\n\n    widths[\"default\"] = font_widths[\"default\"]\n    return widths"
+ },
+ {
+  "key": "pypdf-37",
+  "project": "pypdf",
+  "new": true,
+  "from": "pypdf/_cmap.py::load_fonttools_table",
+  "goal": "Fetch one named table (such as \"head\" or \"OS/2\") from an already opened fontTools font object, whose `.get(table_name)` decompiles the table on access, returns None if the table is absent, and may raise almost any exception if the embedded font data is corrupt. Return the table unchanged when it loads. If a critical table is missing or fails to decompile, raise `PdfReadError` with a message that names the table and says which of the two happened, chaining the original exception in the corrupt case; if an optional table is missing or corrupt, log a warning naming the table and return None. A `MemoryError` must always propagate unchanged, whether or not the table is critical.",
+  "signature": "def load_font_table(font: Any, table_name: str, is_critical: bool) -> Optional[Any]:",
+  "imports": "from typing import Any, Optional",
+  "reused": [],
+  "solution": "    from pypdf._utils import logger_warning\n    from pypdf.errors import PdfReadError\n\n    try:\n        table = font.get(table_name)\n    except MemoryError:\n        raise\n    except Exception as exception:\n        if is_critical:\n            raise PdfReadError(\n                f\"Font table {table_name!r} is corrupt or truncated: {exception}\"\n            ) from exception\n        logger_warning(\n            \"Optional font table %(table_name)r is corrupt and will be ignored: %(exception)s\",\n            source=__name__,\n            table_name=table_name,\n            exception=exception,\n        )\n        return None\n\n    if table is None:\n        if is_critical:\n            raise PdfReadError(f\"Font file does not have a {table_name!r} table\")\n        logger_warning(\n            \"Optional font table %(table_name)r is missing from font file\",\n            source=__name__,\n            table_name=table_name,\n        )\n        return None\n\n    return table"
+ },
+ {
+  "key": "pypdf-35",
+  "project": "pypdf",
+  "new": true,
+  "from": "pypdf/_cmap.py::_correct_encoding",
+  "goal": "Correct a font's character encoding in place, using the encoding read from the embedded font program. It gets the embedded font's mapping from character code to Unicode string, which may be None or empty, and the encoding to correct, which is either a dict keyed by character code or a list indexed by character code. Afterwards every character code in the embedded mapping must have the embedded value in the encoding: existing entries are overwritten, codes missing from a dict are added, and all other entries stay as they were; a list can be assumed long enough to hold every code. If the embedded mapping is None or empty, the encoding is left unchanged, and the function always returns None.",
+  "signature": "def correct_encoding(embedded_font_encoding: dict[int, str] | None, encoding: dict[int, str] | list[str]) -> None:",
+  "imports": "",
+  "reused": [],
+  "solution": "    if not embedded_font_encoding:\n        return\n\n    for character_code, unicode_code_point in embedded_font_encoding.items():\n        encoding[character_code] = unicode_code_point"
+ },
+ {
+  "key": "pypdf-32",
+  "project": "pypdf",
+  "new": true,
+  "from": "pypdf/_page_labels.py::_get_label",
+  "goal": "Produce the label a PDF viewer would show for the page at zero-based `page_index`, given the page label dictionary `entry` of the range that covers it and the zero-based index `range_start` of that range's first page. The label is the optional prefix `/P` followed by the page's number within the range, counted from `/St` (default 1) and written in the style `/S`: `/D` decimal, `/R` or `/r` upper- or lowercase Roman, `/A` or `/a` upper- or lowercase letters; without `/S` the label is the prefix alone. Any of these three values may be an indirect reference that has to be resolved first, and a PDF null counts as the key being omitted. The function must not raise on bad file content: if `entry` is not a dictionary, the style is unknown, the prefix is not text, the start is not an integer, the resulting number is below 1, or the label would be longer than `max_length` characters, it returns the one-based page position (`page_index + 1`) as a string, and an absurdly large `/St` must not cause a huge string to be built.",
+  "signature": "def format_page_label(entry: Any, range_start: int, page_index: int, max_length: int) -> str:",
+  "imports": "from typing import Any",
+  "reused": [],
+  "solution": "    from pypdf._page_labels import (\n        number2lowercase_letter,\n        number2lowercase_roman_numeral,\n        number2uppercase_letter,\n        number2uppercase_roman_numeral,\n    )\n    from pypdf.generic import NullObject\n\n    fallback = str(page_index + 1)\n    if not isinstance(entry, dict):\n        return fallback\n\n    def resolve(key: str, default: Any) -> Any:\n        value = entry.get(key)\n        if hasattr(value, \"get_object\"):\n            value = value.get_object()\n        if value is None or isinstance(value, NullObject):\n            return default\n        return value\n\n    prefix = resolve(\"/P\", \"\")\n    start = resolve(\"/St\", 1)\n    style = resolve(\"/S\", None)\n    if not isinstance(prefix, str) or not isinstance(start, int):\n        return fallback\n\n    number = int(start) + page_index - range_start\n    if number < 1:\n        return fallback\n\n    if style is None:\n        text = \"\"\n    elif not isinstance(style, str):\n        return fallback\n    elif style == \"/D\":\n        try:\n            text = str(number)\n        except ValueError:  # exceeds Python's integer-to-string digit limit\n            return fallback\n    else:\n        converters = {\n            \"/R\": number2uppercase_roman_numeral,\n            \"/r\": number2lowercase_roman_numeral,\n            \"/A\": number2uppercase_letter,\n            \"/a\": number2lowercase_letter,\n        }\n        converter = converters.get(style)\n        if converter is None:\n            return fallback\n        # Roman numerals need at least one \"M\" per thousand, so check the size\n        # before building the string.\n        if style in (\"/R\", \"/r\") and number // 1000 > max_length:\n            return fallback\n        text = converter(number)\n\n    label = str(prefix) + text\n    return label if len(label) <= max_length else fallback"
+ },
+ {
+  "key": "pypdf-27",
+  "project": "pypdf",
+  "new": true,
+  "from": "pypdf/_crypt_providers/_cryptography.py::_needs_rc4_key_length_fallback",
+  "goal": "Decide whether an RC4 key taken from an encrypted PDF has to be handled by the pure-Python RC4 implementation because the installed crypto backend rejects its length. The function gets the raw key, the key sizes in bits that the backend supports, and a mutable set of the key sizes in bits that have already been warned about. It returns True only when the key is 40 to 128 bits long, both ends included, and its size is not among the supported ones; keys outside that range, including an empty key, and keys of a supported size return False without any warning and without changing the set. The first time an unsupported size is seen it logs one warning that names the size in bits and says the pure-Python implementation is used instead, and records the size in the set; later calls with the same size still return True but do not warn again.",
+  "signature": "def needs_rc4_key_length_fallback(key: bytes, supported_key_sizes: Collection[int], warned_key_sizes: set[int]) -> bool:",
+  "imports": "from collections.abc import Collection",
+  "reused": [],
+  "solution": "    key_size = len(key) * 8\n    if not 40 <= key_size <= 128 or key_size in supported_key_sizes:\n        return False\n\n    if key_size not in warned_key_sizes:\n        warned_key_sizes.add(key_size)\n        logger_warning(\n            (\n                \"The crypto backend does not support %(key_size)d-bit RC4 keys; \"\n                \"falling back to the pure-Python RC4 implementation.\"\n            ),\n            source=__name__,\n            key_size=key_size,\n        )\n    return True"
+ },
+ {
+  "key": "pypdf-31",
+  "project": "pypdf",
+  "new": true,
+  "from": "pypdf/_cmap.py::_derive_encoding_from_type1_font_file",
+  "goal": "Given the raw bytes of an embedded Type 1 font program, work out the font's built-in encoding as a mapping from character code to the Unicode text it stands for. Only the clear-text part before `eexec` counts, and within it the `/Encoding` section, whose entries are lines such as `dup 63 /question put` (the space before the slash may be missing, and lines may end in CR, LF or both). Glyph names are resolved to Unicode through the Adobe glyph names, and names of the form `uniXXXX` through their four hex digits. Entries that are malformed, have a non-integer code or a code outside 0-255, or have a glyph name that cannot be resolved are skipped without raising, and a font with no `/Encoding` section gives an empty dict.",
+  "signature": "def derive_encoding_from_type1_font_file(font_data: bytes) -> dict[int, str]:",
+  "imports": "",
+  "reused": [],
+  "solution": "    from pypdf._codecs import adobe_glyphs\n\n    encoding: dict[int, str] = {}\n    clear_text = font_data.split(b\"eexec\", 1)[0]\n    parts = clear_text.split(b\"/Encoding\")\n    if len(parts) < 2:\n        return encoding\n\n    for line in parts[1].replace(b\"\\r\", b\"\\n\").split(b\"\\n\"):\n        words = line.replace(b\"/\", b\" /\").split()\n        # Expected format: dup <code> /<glyph name> put\n        if len(words) < 4 or words[0] != b\"dup\" or words[3] != b\"put\":\n            continue\n        try:\n            code = int(words[1])\n        except ValueError:\n            continue\n        if not 0 <= code <= 255:\n            continue\n\n        name = words[2].decode(\"latin-1\")\n        if not name.startswith(\"/\"):\n            continue\n        text = adobe_glyphs.get(name, \"\")\n        if not text and name.startswith(\"/uni\") and len(name) == 8:\n            try:\n                text = chr(int(name[4:], 16))\n            except ValueError:\n                continue\n        if text:\n            encoding[code] = text\n\n    return encoding"
+ },
+ {
+  "key": "pypdf-33",
+  "project": "pypdf",
+  "new": true,
+  "from": "pypdf/generic/_font.py::Font._parse_bbox",
+  "goal": "Convert the raw /FontBBox value read from a PDF font descriptor into a tuple of four floats, in their original order. The value comes from an untrusted file, so it may be anything: a sequence of numbers, a sequence of the wrong length, a sequence with entries that cannot be converted to float, or something that is not iterable at all, such as None or a single number. Return the four values as plain floats when there are exactly four entries and each converts to float; in every other one of these cases return None instead of raising, so that the caller can fall back to a default bounding box.",
+  "signature": "def parse_font_bbox(raw_bbox: Any) -> tuple[float, float, float, float] | None:",
+  "imports": "from typing import Any",
+  "reused": [],
+  "solution": "    try:\n        bbox = [float(value) for value in raw_bbox]\n    except (TypeError, ValueError):\n        return None\n    if len(bbox) != 4:\n        return None\n    return bbox[0], bbox[1], bbox[2], bbox[3]"
+ },
+ {
+  "key": "pypdf-29",
+  "project": "pypdf",
+  "new": true,
+  "from": "pypdf/generic/_image_xobject.py::_get_allocated_bytes_per_pixel",
+  "goal": "Given a Pillow image mode name, return how many bytes of memory Pillow allocates for each pixel of a decoded image in that mode, so that a memory limit can be checked before the image is created. This is the size of the internal pixel, not of the raw data: every mode with two or more bands (such as \"LA\", \"RGB\" or \"CMYK\") counts as 4, the single-band modes \"1\", \"L\" and \"P\" take 1, the 16-bit modes \"I;16\", \"I;16L\", \"I;16B\" and \"I;16N\" take 2, and \"I\" and \"F\" take 4. A single-band mode that Pillow knows but that is not listed here must count as 4, the safe direction for a limit. A name Pillow does not know, including the empty string, must not raise; the result is then the length of the name, so 0 for the empty string.",
+  "signature": "def get_allocated_bytes_per_pixel(mode: str) -> int:",
+  "imports": "",
+  "reused": [],
+  "solution": "    from PIL import Image\n\n    single_band_bytes = {\n        \"1\": 1,\n        \"L\": 1,\n        \"P\": 1,\n        \"I;16\": 2,\n        \"I;16L\": 2,\n        \"I;16B\": 2,\n        \"I;16N\": 2,\n        \"I\": 4,\n        \"F\": 4,\n    }\n    try:\n        bands = Image.getmodebands(mode)\n    except KeyError:\n        # Not a mode Pillow knows, for example an empty name.\n        return len(mode)\n    if bands > 1:\n        # Pillow stores every multi-band mode in a four-byte pixel.\n        return 4\n    return single_band_bytes.get(mode, 4)"
+ }
+]

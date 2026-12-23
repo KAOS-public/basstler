@@ -1,0 +1,402 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 23763,
+  "duration_api_ms": 23722,
+  "total_cost_usd": 0.0547711,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3551,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4028,
+   "output_tokens_details": {
+    "thinking_tokens": 1802
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3551,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4028,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3551,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3551
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PostSection.heading\",\"purpose\":\"Gives the Markdown level-three heading line under which a section's text appears in a GitHub post, as GitHub writes issue form answers.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the section's label preceded by '### '.\",\"condition\":\"result == f\\\"### {self.label}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubPost.kind\",\"purpose\":\"Gives the hyphenated lower-case kind name of a post class, derived from its class name, used to identify which template a GitHub issue or comment body follows.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the words of the class name, without a trailing 'Post', lower-cased and joined by hyphens.\",\"condition\":\"result == \\\"-\\\".join(word.lower() for word in ClassNameWords.split(cls.__name__.removesuffix(\\\"Post\\\")))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubPost.template\",\"purpose\":\"Names the template used to render a GitHub issue or comment body, which is the shared post template for every post class.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the name of the POST GitHub template.\",\"condition\":\"result == GitHubTemplate.POST.name\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubPost.marker\",\"purpose\":\"Gives the hidden HTML comment line that opens every post of a kind, so a GitHub body can be recognised as that kind.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is an HTML comment holding 'basstler:' followed by the post's kind.\",\"condition\":\"result == f\\\"<!-- basstler:{cls.kind} -->\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubPost.sections\",\"purpose\":\"Lists the titled sections of a post class, mapping each field name to its section title in the order they are rendered.\",\"needs\":[{\"text\":\"Every field of the post class is annotated with a PostSection.\",\"condition\":\"all(any(isinstance(annotation, PostSection) for annotation in field.metadata) for field in cls.__pydantic_fields__.values())\"}],\"outcomes\":[{\"text\":\"The keys are all the post's field names, in declaration order.\",\"condition\":\"list(result) == list(cls.__pydantic_fields__)\"},{\"text\":\"Each field maps to the first PostSection that annotates it.\",\"condition\":\"all(result[name] is next(annotation for annotation in cls.__pydantic_fields__[name].metadata if isinstance(annotation, PostSection)) for name in result)\"}],\"raises\":[\"SectionlessPostField: when a field is annotated with no PostSection\"],\"effects\":[]},{\"function\":\"GitHubPost.markdown\",\"purpose\":\"Renders a structured post into the Markdown body to send to GitHub as an issue or comment, with a hidden kind marker and one headed section per filled field.\",\"needs\":[],\"outcomes\":[{\"text\":\"The body opens with the post kind's marker line.\",\"condition\":\"result.splitlines()[0] == self.marker\"},{\"text\":\"Every section whose field is not None appears under its heading line.\",\"condition\":\"all(section.heading in result.splitlines() for name, section in self.sections.items() if self.to_json()[name] is not None)\"},{\"text\":\"A section whose field is None gets no heading, unless another section's text contains that line.\",\"condition\":\"all(section.heading not in result.splitlines() or any(section.heading in (text or \\\"\\\").splitlines() for text in self.to_json().values()) for name, section in self.sections.items() if self.to_json()[name] is None)\"}],\"raises\":[\"SectionlessPostField: when a field is annotated with no PostSection\"],\"effects\":[\"reads files\"]},{\"function\":\"GitHubPost.from_markdown\",\"purpose\":\"Parses the Markdown body of a GitHub issue or comment back into a structured post object of the given class.\",\"needs\":[{\"text\":\"The body's first line is this post kind's marker.\",\"condition\":\"markdown.splitlines()[:1] == [cls.marker]\"},{\"text\":\"The body has the heading of every section the post must hold.\",\"condition\":\"all(section.heading in markdown.splitlines() for name, section in cls.sections.items() if cls.__pydantic_fields__[name].is_required())\"}],\"outcomes\":[{\"text\":\"The result is a post of the class it was called on.\",\"condition\":\"isinstance(result, cls)\"},{\"text\":\"Each section found in the body holds the stripped text from its first heading line up to the next heading of this post kind, or to the end.\",\"condition\":\"all(result.to_json()[name] == \\\"\\\\n\\\".join(rest[:next((index for index, line in enumerate(rest) if line in {other.heading for other in cls.sections.values()}), len(rest))]).strip() for name, section in cls.sections.items() if section.heading in markdown.splitlines() for rest in [markdown.splitlines()[markdown.splitlines().index(section.heading) + 1:]])\"},{\"text\":\"Each section whose heading is missing from the body is left at its field's default.\",\"condition\":\"all(getattr(result, name) == cls.__pydantic_fields__[name].get_default(call_default_factory=True) for name, section in cls.sections.items() if section.heading not in markdown.splitlines())\"}],\"raises\":[\"PostKindMismatch: when the body is empty or its first line is not this kind's marker\",\"pydantic.ValidationError: when a required section is missing or a section's text is not valid for its field\",\"SectionlessPostField: when a field of the class is annotated with no PostSection\"],\"effects\":[]},{\"function\":\"PostMarkdown.read\",\"purpose\":\"Rejects any incoming value for a post body field that is not already a known post template, always raising an error instead of parsing it.\",\"needs\":[],\"outcomes\":[{\"text\":\"It never returns normally, whatever value it is given.\",\"condition\":\"False\"}],\"raises\":[\"BodyIsNotAKnownTemplate: always\"],\"effects\":[]},{\"function\":\"PostMarkdown.write\",\"purpose\":\"Converts a post object into the Markdown string sent on the wire when it is used as a body field.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the post's rendered Markdown.\",\"condition\":\"result == owned.markdown\"},{\"text\":\"The result opens with the marker line of the post's kind.\",\"condition\":\"result.splitlines()[0] == owned.marker\"}],\"raises\":[\"SectionlessPostField: when a field of the post is annotated with no PostSection\"],\"effects\":[\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PostSection.heading",
+     "purpose": "Gives the Markdown level-three heading line under which a section's text appears in a GitHub post, as GitHub writes issue form answers.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the section's label preceded by '### '.",
+       "condition": "result == f\"### {self.label}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubPost.kind",
+     "purpose": "Gives the hyphenated lower-case kind name of a post class, derived from its class name, used to identify which template a GitHub issue or comment body follows.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the words of the class name, without a trailing 'Post', lower-cased and joined by hyphens.",
+       "condition": "result == \"-\".join(word.lower() for word in ClassNameWords.split(cls.__name__.removesuffix(\"Post\")))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubPost.template",
+     "purpose": "Names the template used to render a GitHub issue or comment body, which is the shared post template for every post class.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the name of the POST GitHub template.",
+       "condition": "result == GitHubTemplate.POST.name"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubPost.marker",
+     "purpose": "Gives the hidden HTML comment line that opens every post of a kind, so a GitHub body can be recognised as that kind.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is an HTML comment holding 'basstler:' followed by the post's kind.",
+       "condition": "result == f\"<!-- basstler:{cls.kind} -->\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubPost.sections",
+     "purpose": "Lists the titled sections of a post class, mapping each field name to its section title in the order they are rendered.",
+     "needs": [
+      {
+       "text": "Every field of the post class is annotated with a PostSection.",
+       "condition": "all(any(isinstance(annotation, PostSection) for annotation in field.metadata) for field in cls.__pydantic_fields__.values())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The keys are all the post's field names, in declaration order.",
+       "condition": "list(result) == list(cls.__pydantic_fields__)"
+      },
+      {
+       "text": "Each field maps to the first PostSection that annotates it.",
+       "condition": "all(result[name] is next(annotation for annotation in cls.__pydantic_fields__[name].metadata if isinstance(annotation, PostSection)) for name in result)"
+      }
+     ],
+     "raises": [
+      "SectionlessPostField: when a field is annotated with no PostSection"
+     ],
+     "effects": []
+    },
+    {
+     "function": "GitHubPost.markdown",
+     "purpose": "Renders a structured post into the Markdown body to send to GitHub as an issue or comment, with a hidden kind marker and one headed section per filled field.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The body opens with the post kind's marker line.",
+       "condition": "result.splitlines()[0] == self.marker"
+      },
+      {
+       "text": "Every section whose field is not None appears under its heading line.",
+       "condition": "all(section.heading in result.splitlines() for name, section in self.sections.items() if self.to_json()[name] is not None)"
+      },
+      {
+       "text": "A section whose field is None gets no heading, unless another section's text contains that line.",
+       "condition": "all(section.heading not in result.splitlines() or any(section.heading in (text or \"\").splitlines() for text in self.to_json().values()) for name, section in self.sections.items() if self.to_json()[name] is None)"
+      }
+     ],
+     "raises": [
+      "SectionlessPostField: when a field is annotated with no PostSection"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "GitHubPost.from_markdown",
+     "purpose": "Parses the Markdown body of a GitHub issue or comment back into a structured post object of the given class.",
+     "needs": [
+      {
+       "text": "The body's first line is this post kind's marker.",
+       "condition": "markdown.splitlines()[:1] == [cls.marker]"
+      },
+      {
+       "text": "The body has the heading of every section the post must hold.",
+       "condition": "all(section.heading in markdown.splitlines() for name, section in cls.sections.items() if cls.__pydantic_fields__[name].is_required())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a post of the class it was called on.",
+       "condition": "isinstance(result, cls)"
+      },
+      {
+       "text": "Each section found in the body holds the stripped text from its first heading line up to the next heading of this post kind, or to the end.",
+       "condition": "all(result.to_json()[name] == \"\\n\".join(rest[:next((index for index, line in enumerate(rest) if line in {other.heading for other in cls.sections.values()}), len(rest))]).strip() for name, section in cls.sections.items() if section.heading in markdown.splitlines() for rest in [markdown.splitlines()[markdown.splitlines().index(section.heading) + 1:]])"
+      },
+      {
+       "text": "Each section whose heading is missing from the body is left at its field's default.",
+       "condition": "all(getattr(result, name) == cls.__pydantic_fields__[name].get_default(call_default_factory=True) for name, section in cls.sections.items() if section.heading not in markdown.splitlines())"
+      }
+     ],
+     "raises": [
+      "PostKindMismatch: when the body is empty or its first line is not this kind's marker",
+      "pydantic.ValidationError: when a required section is missing or a section's text is not valid for its field",
+      "SectionlessPostField: when a field of the class is annotated with no PostSection"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PostMarkdown.read",
+     "purpose": "Rejects any incoming value for a post body field that is not already a known post template, always raising an error instead of parsing it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It never returns normally, whatever value it is given.",
+       "condition": "False"
+      }
+     ],
+     "raises": [
+      "BodyIsNotAKnownTemplate: always"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PostMarkdown.write",
+     "purpose": "Converts a post object into the Markdown string sent on the wire when it is used as a body field.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the post's rendered Markdown.",
+       "condition": "result == owned.markdown"
+      },
+      {
+       "text": "The result opens with the marker line of the post's kind.",
+       "condition": "result.splitlines()[0] == owned.marker"
+      }
+     ],
+     "raises": [
+      "SectionlessPostField: when a field of the post is annotated with no PostSection"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PostSection.heading",
+      "purpose": "Gives the Markdown level-three heading line under which a section's text appears in a GitHub post, as GitHub writes issue form answers.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the section's label preceded by '### '.",
+        "condition": "result == f\"### {self.label}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubPost.kind",
+      "purpose": "Gives the hyphenated lower-case kind name of a post class, derived from its class name, used to identify which template a GitHub issue or comment body follows.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the words of the class name, without a trailing 'Post', lower-cased and joined by hyphens.",
+        "condition": "result == \"-\".join(word.lower() for word in ClassNameWords.split(cls.__name__.removesuffix(\"Post\")))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubPost.template",
+      "purpose": "Names the template used to render a GitHub issue or comment body, which is the shared post template for every post class.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the name of the POST GitHub template.",
+        "condition": "result == GitHubTemplate.POST.name"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubPost.marker",
+      "purpose": "Gives the hidden HTML comment line that opens every post of a kind, so a GitHub body can be recognised as that kind.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is an HTML comment holding 'basstler:' followed by the post's kind.",
+        "condition": "result == f\"<!-- basstler:{cls.kind} -->\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubPost.sections",
+      "purpose": "Lists the titled sections of a post class, mapping each field name to its section title in the order they are rendered.",
+      "needs": [
+       {
+        "text": "Every field of the post class is annotated with a PostSection.",
+        "condition": "all(any(isinstance(annotation, PostSection) for annotation in field.metadata) for field in cls.__pydantic_fields__.values())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The keys are all the post's field names, in declaration order.",
+        "condition": "list(result) == list(cls.__pydantic_fields__)"
+       },
+       {
+        "text": "Each field maps to the first PostSection that annotates it.",
+        "condition": "all(result[name] is next(annotation for annotation in cls.__pydantic_fields__[name].metadata if isinstance(annotation, PostSection)) for name in result)"
+       }
+      ],
+      "raises": [
+       "SectionlessPostField: when a field is annotated with no PostSection"
+      ],
+      "effects": []
+     },
+     {
+      "function": "GitHubPost.markdown",
+      "purpose": "Renders a structured post into the Markdown body to send to GitHub as an issue or comment, with a hidden kind marker and one headed section per filled field.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The body opens with the post kind's marker line.",
+        "condition": "result.splitlines()[0] == self.marker"
+       },
+       {
+        "text": "Every section whose field is not None appears under its heading line.",
+        "condition": "all(section.heading in result.splitlines() for name, section in self.sections.items() if self.to_json()[name] is not None)"
+       },
+       {
+        "text": "A section whose field is None gets no heading, unless another section's text contains that line.",
+        "condition": "all(section.heading not in result.splitlines() or any(section.heading in (text or \"\").splitlines() for text in self.to_json().values()) for name, section in self.sections.items() if self.to_json()[name] is None)"
+       }
+      ],
+      "raises": [
+       "SectionlessPostField: when a field is annotated with no PostSection"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "GitHubPost.from_markdown",
+      "purpose": "Parses the Markdown body of a GitHub issue or comment back into a structured post object of the given class.",
+      "needs": [
+       {
+        "text": "The body's first line is this post kind's marker.",
+        "condition": "markdown.splitlines()[:1] == [cls.marker]"
+       },
+       {
+        "text": "The body has the heading of every section the post must hold.",
+        "condition": "all(section.heading in markdown.splitlines() for name, section in cls.sections.items() if cls.__pydantic_fields__[name].is_required())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a post of the class it was called on.",
+        "condition": "isinstance(result, cls)"
+       },
+       {
+        "text": "Each section found in the body holds the stripped text from its first heading line up to the next heading of this post kind, or to the end.",
+        "condition": "all(result.to_json()[name] == \"\\n\".join(rest[:next((index for index, line in enumerate(rest) if line in {other.heading for other in cls.sections.values()}), len(rest))]).strip() for name, section in cls.sections.items() if section.heading in markdown.splitlines() for rest in [markdown.splitlines()[markdown.splitlines().index(section.heading) + 1:]])"
+       },
+       {
+        "text": "Each section whose heading is missing from the body is left at its field's default.",
+        "condition": "all(getattr(result, name) == cls.__pydantic_fields__[name].get_default(call_default_factory=True) for name, section in cls.sections.items() if section.heading not in markdown.splitlines())"
+       }
+      ],
+      "raises": [
+       "PostKindMismatch: when the body is empty or its first line is not this kind's marker",
+       "pydantic.ValidationError: when a required section is missing or a section's text is not valid for its field",
+       "SectionlessPostField: when a field of the class is annotated with no PostSection"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PostMarkdown.read",
+      "purpose": "Rejects any incoming value for a post body field that is not already a known post template, always raising an error instead of parsing it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It never returns normally, whatever value it is given.",
+        "condition": "False"
+       }
+      ],
+      "raises": [
+       "BodyIsNotAKnownTemplate: always"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PostMarkdown.write",
+      "purpose": "Converts a post object into the Markdown string sent on the wire when it is used as a body field.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the post's rendered Markdown.",
+        "condition": "result == owned.markdown"
+       },
+       {
+        "text": "The result opens with the marker line of the post's kind.",
+        "condition": "result.splitlines()[0] == owned.marker"
+       }
+      ],
+      "raises": [
+       "SectionlessPostField: when a field of the post is annotated with no PostSection"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 24.2
+}

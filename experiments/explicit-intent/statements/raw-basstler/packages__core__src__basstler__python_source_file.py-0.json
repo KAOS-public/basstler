@@ -1,0 +1,186 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 11232,
+  "duration_api_ms": 11194,
+  "total_cost_usd": 0.027819100000000003,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2288,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1838,
+   "output_tokens_details": {
+    "thinking_tokens": 976
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2288,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1838,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2288,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2288
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PythonSourceFile.module_below\",\"purpose\":\"Work out which Python module, relative to a given package, a source file inside that package's directory holds, turning its file path into a module name, with an `__init__` file standing for the directory that contains it.\",\"needs\":[{\"text\":\"The file lies inside the given directory once both paths are resolved, and is not the directory itself.\",\"condition\":\"self.path.resolve() != directory.resolve() and self.path.resolve().is_relative_to(directory.resolve())\"},{\"text\":\"The directory is the directory of the given package.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is the module below the package whose name parts are the file's path relative to the directory, without the file suffix and without a final `__init__`.\",\"condition\":\"result == PythonModule((lambda parts: parts[:-1] if parts[-1] == INITIALIZER_STEM else parts)(self.path.resolve().relative_to(directory.resolve()).with_suffix('').parts), package)\"}],\"raises\":[\"ValueError: when the file is not inside the directory, or its resolved path is the directory itself\"],\"effects\":[]},{\"function\":\"PythonSourceFile.load_module\",\"purpose\":\"Import a Python source file from its path by executing it as a fresh module object, named after the file, without adding it to `sys.modules`.\",\"needs\":[{\"text\":\"The file exists.\",\"condition\":\"self.path.is_file()\"},{\"text\":\"The file has a suffix that Python's import system can load, such as `.py`.\",\"condition\":\"importlib.util.spec_from_file_location(self.path.stem, self.path) is not None\"}],\"outcomes\":[{\"text\":\"The result is a module named after the file's stem, without any package prefix.\",\"condition\":\"isinstance(result, ModuleType) and result.__name__ == self.path.stem\"},{\"text\":\"The module was loaded from this file.\",\"condition\":\"Path(result.__file__).resolve() == self.path.resolve()\"},{\"text\":\"The returned module is not the one registered under its name in `sys.modules`.\",\"condition\":\"__import__('sys').modules.get(result.__name__) is not result\"}],\"raises\":[\"FileNotFoundError: when the file does not exist\",\"SyntaxError: when the file is not valid Python\",\"AttributeError: when the file's suffix is not one the import system recognises\",\"Exception: any error raised by the file's own top-level code, including ImportError for a failed or relative import\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PythonSourceFile.module_below",
+     "purpose": "Work out which Python module, relative to a given package, a source file inside that package's directory holds, turning its file path into a module name, with an `__init__` file standing for the directory that contains it.",
+     "needs": [
+      {
+       "text": "The file lies inside the given directory once both paths are resolved, and is not the directory itself.",
+       "condition": "self.path.resolve() != directory.resolve() and self.path.resolve().is_relative_to(directory.resolve())"
+      },
+      {
+       "text": "The directory is the directory of the given package.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the module below the package whose name parts are the file's path relative to the directory, without the file suffix and without a final `__init__`.",
+       "condition": "result == PythonModule((lambda parts: parts[:-1] if parts[-1] == INITIALIZER_STEM else parts)(self.path.resolve().relative_to(directory.resolve()).with_suffix('').parts), package)"
+      }
+     ],
+     "raises": [
+      "ValueError: when the file is not inside the directory, or its resolved path is the directory itself"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PythonSourceFile.load_module",
+     "purpose": "Import a Python source file from its path by executing it as a fresh module object, named after the file, without adding it to `sys.modules`.",
+     "needs": [
+      {
+       "text": "The file exists.",
+       "condition": "self.path.is_file()"
+      },
+      {
+       "text": "The file has a suffix that Python's import system can load, such as `.py`.",
+       "condition": "importlib.util.spec_from_file_location(self.path.stem, self.path) is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a module named after the file's stem, without any package prefix.",
+       "condition": "isinstance(result, ModuleType) and result.__name__ == self.path.stem"
+      },
+      {
+       "text": "The module was loaded from this file.",
+       "condition": "Path(result.__file__).resolve() == self.path.resolve()"
+      },
+      {
+       "text": "The returned module is not the one registered under its name in `sys.modules`.",
+       "condition": "__import__('sys').modules.get(result.__name__) is not result"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the file does not exist",
+      "SyntaxError: when the file is not valid Python",
+      "AttributeError: when the file's suffix is not one the import system recognises",
+      "Exception: any error raised by the file's own top-level code, including ImportError for a failed or relative import"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PythonSourceFile.module_below",
+      "purpose": "Work out which Python module, relative to a given package, a source file inside that package's directory holds, turning its file path into a module name, with an `__init__` file standing for the directory that contains it.",
+      "needs": [
+       {
+        "text": "The file lies inside the given directory once both paths are resolved, and is not the directory itself.",
+        "condition": "self.path.resolve() != directory.resolve() and self.path.resolve().is_relative_to(directory.resolve())"
+       },
+       {
+        "text": "The directory is the directory of the given package.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the module below the package whose name parts are the file's path relative to the directory, without the file suffix and without a final `__init__`.",
+        "condition": "result == PythonModule((lambda parts: parts[:-1] if parts[-1] == INITIALIZER_STEM else parts)(self.path.resolve().relative_to(directory.resolve()).with_suffix('').parts), package)"
+       }
+      ],
+      "raises": [
+       "ValueError: when the file is not inside the directory, or its resolved path is the directory itself"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PythonSourceFile.load_module",
+      "purpose": "Import a Python source file from its path by executing it as a fresh module object, named after the file, without adding it to `sys.modules`.",
+      "needs": [
+       {
+        "text": "The file exists.",
+        "condition": "self.path.is_file()"
+       },
+       {
+        "text": "The file has a suffix that Python's import system can load, such as `.py`.",
+        "condition": "importlib.util.spec_from_file_location(self.path.stem, self.path) is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a module named after the file's stem, without any package prefix.",
+        "condition": "isinstance(result, ModuleType) and result.__name__ == self.path.stem"
+       },
+       {
+        "text": "The module was loaded from this file.",
+        "condition": "Path(result.__file__).resolve() == self.path.resolve()"
+       },
+       {
+        "text": "The returned module is not the one registered under its name in `sys.modules`.",
+        "condition": "__import__('sys').modules.get(result.__name__) is not result"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the file does not exist",
+       "SyntaxError: when the file is not valid Python",
+       "AttributeError: when the file's suffix is not one the import system recognises",
+       "Exception: any error raised by the file's own top-level code, including ImportError for a failed or relative import"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 11.7
+}

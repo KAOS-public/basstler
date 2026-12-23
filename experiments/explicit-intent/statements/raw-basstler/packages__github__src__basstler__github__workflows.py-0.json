@@ -1,0 +1,738 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 46675,
+  "duration_api_ms": 46621,
+  "total_cost_usd": 0.11424109999999998,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7571,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 8367,
+   "output_tokens_details": {
+    "thinking_tokens": 3256
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7571,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 8367,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7571,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7571
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ActivityType.pull_request_defaults\",\"purpose\":\"Gives the pull request activity types GitHub runs a `pull_request` workflow on when the trigger names none.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is exactly the opened, synchronize and reopened activity types.\",\"condition\":\"result == frozenset({ActivityType.OPENED, ActivityType.SYNCHRONIZE, ActivityType.REOPENED})\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Trigger.runs_on_every_pull_request_push\",\"purpose\":\"Tells whether a workflow trigger fires on each new push to an open pull request, so a newer run makes an older one obsolete.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when the event is pull_request or pull_request_target and its activity types are either unnamed or include synchronize; branch and path filters are ignored.\",\"condition\":\"result == (self.event in (TriggerEvent.PULL_REQUEST, TriggerEvent.PULL_REQUEST_TARGET) and (not self.activity_types or ActivityType.SYNCHRONIZE in self.activity_types))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Trigger.runs_on_every_push\",\"purpose\":\"Tells whether a trigger fires on every push, either to a pull request or to branches not limited to specific names.\",\"needs\":[],\"outcomes\":[{\"text\":\"A trigger that runs on every pull request push gives True.\",\"condition\":\"not self.runs_on_every_pull_request_push or result is True\"},{\"text\":\"A push trigger gives True exactly when it names no branches or some branch filter contains a `*`; path filters are ignored.\",\"condition\":\"self.event is not TriggerEvent.PUSH or result == (not self.branches or any('*' in branch for branch in self.branches))\"},{\"text\":\"Any other trigger that does not run on every pull request push gives False.\",\"condition\":\"self.event is TriggerEvent.PUSH or self.runs_on_every_pull_request_push or result is False\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Trigger.from_workflow\",\"purpose\":\"Parses one entry of a workflow's `on` block (event name and its filters) into a Trigger object.\",\"needs\":[],\"outcomes\":[{\"text\":\"The trigger's event is the one named by the key.\",\"condition\":\"result.event is TriggerEvent(event)\"},{\"text\":\"The activity types are those listed under `types`, and empty when the filters are not a mapping or name none.\",\"condition\":\"result.activity_types == frozenset(map(ActivityType, filters.get(WorkflowKey.TYPES, ()) if isinstance(filters, Mapping) else ()))\"},{\"text\":\"The branch and path filters are those listed under `branches` and `paths`, and empty when the filters are not a mapping or name none.\",\"condition\":\"(result.branches, result.paths) == ((frozenset(filters.get(WorkflowKey.BRANCHES, ())), frozenset(filters.get(WorkflowKey.PATHS, ()))) if isinstance(filters, Mapping) else (frozenset(), frozenset()))\"}],\"raises\":[\"ValueError: when the event or a listed activity type is not one of the known values\",\"TypeError: when a filter key is present but holds a non-iterable such as null\"],\"effects\":[]},{\"function\":\"Concurrency.from_workflow\",\"purpose\":\"Parses a workflow's `concurrency` value, a bare group string or a mapping, into its group and cancel-in-progress setting.\",\"needs\":[{\"text\":\"A mapping must name a group.\",\"condition\":\"isinstance(declared, str) or WorkflowKey.GROUP in declared\"}],\"outcomes\":[{\"text\":\"The group is the string itself, or the mapping's `group` value as written.\",\"condition\":\"result.group == (declared if isinstance(declared, str) else declared[WorkflowKey.GROUP])\"},{\"text\":\"Cancel-in-progress is False for a bare string, and otherwise the mapping's `cancel-in-progress` value, False if absent.\",\"condition\":\"result.cancel_in_progress == (False if isinstance(declared, str) else declared.get(WorkflowKey.CANCEL_IN_PROGRESS, False))\"}],\"raises\":[\"KeyError: when the mapping has no `group`\"],\"effects\":[]},{\"function\":\"Job.from_workflow\",\"purpose\":\"Parses one entry under a workflow's `jobs` into a Job with its runner use, timeout, dependencies, condition, matrix size and called reusable workflow.\",\"needs\":[{\"text\":\"A declared `strategy` must be a mapping.\",\"condition\":\"isinstance(declared.get(WorkflowKey.STRATEGY, {}), Mapping)\"}],\"outcomes\":[{\"text\":\"The job takes its identifier from the argument, counts as using a runner exactly when it declares `runs-on`, and carries the declared timeout and reusable workflow (`uses`), or None for each if absent.\",\"condition\":\"(result.identifier, result.runs_on_a_runner, result.timeout_minutes, result.reusable_workflow) == (identifier, WorkflowKey.RUNS_ON in declared, declared.get(WorkflowKey.TIMEOUT_MINUTES), declared.get(WorkflowKey.USES))\"},{\"text\":\"`needs` is always a tuple, wrapping a single job name, and the `if` condition is a string, empty when absent.\",\"condition\":\"result.needs == ((declared.get(WorkflowKey.NEEDS),) if isinstance(declared.get(WorkflowKey.NEEDS), str) else tuple(declared.get(WorkflowKey.NEEDS, ()))) and result.condition == str(declared.get(WorkflowKey.CONDITION, ''))\"},{\"text\":\"The instance count is the number of matrix combinations of the job's strategy.\",\"condition\":\"result.instances == Job.matrix_combinations(declared.get(WorkflowKey.STRATEGY, {}).get(WorkflowKey.MATRIX))\"}],\"raises\":[\"AttributeError: when `strategy` is present but not a mapping\",\"TypeError: when `needs` is present but neither a string nor iterable\"],\"effects\":[]},{\"function\":\"Job.matrix_combinations\",\"purpose\":\"Counts how many job runs a `strategy.matrix` expands to at most.\",\"needs\":[],\"outcomes\":[{\"text\":\"No matrix counts as one combination.\",\"condition\":\"matrix is not None or result == 1\"},{\"text\":\"The result is None exactly when the matrix is not a mapping, or one of its axes, include or exclude is not a list (computed at run time).\",\"condition\":\"(result is None) == (matrix is not None and (not isinstance(matrix, Mapping) or not all(isinstance(values, list) for values in matrix.values())))\"},{\"text\":\"A countable matrix with axes gives the product of the axis lengths minus the number of exclude entries plus the number of include entries; without axes it gives the number of include entries, at least one.\",\"condition\":\"result is None or not isinstance(matrix, Mapping) or result == (math.prod(len(values) for key, values in matrix.items() if key not in (WorkflowKey.INCLUDE, WorkflowKey.EXCLUDE)) - len(matrix.get(WorkflowKey.EXCLUDE, [])) + len(matrix.get(WorkflowKey.INCLUDE, [])) if any(key not in (WorkflowKey.INCLUDE, WorkflowKey.EXCLUDE) for key in matrix) else max(len(matrix.get(WorkflowKey.INCLUDE, [])), 1))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Workflow.at\",\"purpose\":\"Loads a GitHub Actions workflow YAML file from a path into its triggers, concurrency and jobs.\",\"needs\":[{\"text\":\"The path is an existing file.\",\"condition\":\"path.is_file()\"}],\"outcomes\":[{\"text\":\"The workflow keeps the given path and has one job per key under `jobs`, in file order.\",\"condition\":\"result.path == path and tuple(job.identifier for job in result.jobs) == tuple(yaml.safe_load(TextFile(path).read())[WorkflowKey.JOBS])\"},{\"text\":\"It has one trigger per event in the `on` block, in file order, whether that block is a single name, a list or a mapping.\",\"condition\":\"tuple(trigger.event for trigger in result.triggers) == (lambda declared: (lambda block: tuple(dict.fromkeys([block] if isinstance(block, str) else block)))(declared.get(True, declared.get(WorkflowKey.TRIGGERS))))(yaml.safe_load(TextFile(path).read()))\"},{\"text\":\"Concurrency is None exactly when the file declares none.\",\"condition\":\"(result.concurrency is None) == (yaml.safe_load(TextFile(path).read()).get(WorkflowKey.CONCURRENCY) is None)\"}],\"raises\":[\"FileNotFoundError: when the file does not exist\",\"yaml.YAMLError: when the file is not valid YAML\",\"KeyError: when there is no `jobs` block, or a concurrency mapping has no `group`\",\"ValueError: when a trigger event or activity type is unknown\",\"AttributeError: when the file is empty or has no trigger block\"],\"effects\":[\"reads files\"]},{\"function\":\"Workflow.every_workflow_in_the_repository\",\"purpose\":\"Loads all the GitHub Actions workflows of this repository checkout.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one workflow for each `*.yml` file in the repository's workflow directory, in sorted path order; `.yaml` files are not included.\",\"condition\":\"tuple(workflow.path for workflow in result) == tuple(sorted((PackageLocation.SOURCE_TREE / WorkflowLocation.DIRECTORY).glob('*.yml')))\"}],\"raises\":[\"yaml.YAMLError: when a workflow file is not valid YAML\",\"KeyError: when a workflow lacks `jobs` or a concurrency mapping lacks `group`\",\"ValueError: when a trigger event or activity type is unknown\",\"AttributeError: when a workflow file is empty or has no trigger block\"],\"effects\":[\"reads files\"]},{\"function\":\"Workflow.local_reference_prefix\",\"purpose\":\"Gives the `./.../` prefix a job's `uses` starts with when it calls a reusable workflow in the same repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the workflow directory as a POSIX path, preceded by `./` and followed by `/`.\",\"condition\":\"result == f'./{WorkflowLocation.DIRECTORY.value.as_posix()}/'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Workflow.file_name\",\"purpose\":\"Gives the workflow's file name without its directory, which is how the budget refers to it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the last component of the workflow's path, extension included.\",\"condition\":\"result == self.path.name\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Workflow.runs_on_every_push\",\"purpose\":\"Tells whether a workflow is run by every push, through any of its triggers.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when at least one trigger runs on every push.\",\"condition\":\"result == any(trigger.runs_on_every_push for trigger in self.triggers)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Workflow.jobs_per_run\",\"purpose\":\"Counts the most runner jobs one run of a workflow uses, including matrix expansions and called reusable workflows.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None exactly when the runner jobs of at least one job cannot be counted.\",\"condition\":\"(result is None) == (None in tuple(map(self.runner_jobs_of, self.jobs)))\"},{\"text\":\"Otherwise it is the sum of the runner jobs of every job.\",\"condition\":\"result is None or result == sum(map(self.runner_jobs_of, self.jobs))\"}],\"raises\":[\"FileNotFoundError: when a locally called reusable workflow file does not exist\",\"yaml.YAMLError: when a called workflow file is not valid YAML\",\"RecursionError: when local reusable workflows call each other in a cycle\"],\"effects\":[\"reads files\"]},{\"function\":\"Workflow.runner_jobs_of\",\"purpose\":\"Counts how many runner jobs a single job of a workflow accounts for, following a local reusable workflow call.\",\"needs\":[{\"text\":\"The job is one of this workflow's jobs.\",\"condition\":\"job in self.jobs\"}],\"outcomes\":[{\"text\":\"A job whose matrix size is unknown gives None.\",\"condition\":\"job.instances is not None or result is None\"},{\"text\":\"A job that calls no reusable workflow gives its instance count.\",\"condition\":\"job.reusable_workflow is not None or result == job.instances\"},{\"text\":\"A job calling a reusable workflow gives its instance count times that workflow's jobs per run, or None if the workflow is in another repository or cannot be counted.\",\"condition\":\"job.instances is None or job.reusable_workflow is None or (result is None if not job.reusable_workflow.startswith(self.local_reference_prefix) else result == (lambda called, instances: None if called is None else instances * called)(Workflow.at(self.path.parent / job.reusable_workflow.removeprefix(self.local_reference_prefix)).jobs_per_run, job.instances))\"}],\"raises\":[\"FileNotFoundError: when the locally called workflow file does not exist\",\"yaml.YAMLError: when a called workflow file is not valid YAML\",\"RecursionError: when local reusable workflows call each other in a cycle\"],\"effects\":[\"reads files\"]},{\"function\":\"Workflow.events\",\"purpose\":\"Gives the set of events that trigger a workflow.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the distinct events of the workflow's triggers.\",\"condition\":\"result == frozenset(trigger.event for trigger in self.triggers)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Workflow.trigger\",\"purpose\":\"Looks up a workflow's trigger, with its filters, for a given event.\",\"needs\":[{\"text\":\"The workflow answers to the event.\",\"condition\":\"event in self.events\"}],\"outcomes\":[{\"text\":\"The result is the first of the workflow's triggers whose event is the one asked for.\",\"condition\":\"result.event is event and result is self.triggers[[trigger.event for trigger in self.triggers].index(event)]\"}],\"raises\":[\"StopIteration: when the workflow has no trigger for the event\"],\"effects\":[]},{\"function\":\"Workflow.first_jobs\",\"purpose\":\"Gives the entry jobs of a workflow, those that depend on no other job.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is exactly the jobs with an empty `needs`, in file order.\",\"condition\":\"result == tuple(filter(lambda job: not job.needs, self.jobs))\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ActivityType.pull_request_defaults",
+     "purpose": "Gives the pull request activity types GitHub runs a `pull_request` workflow on when the trigger names none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is exactly the opened, synchronize and reopened activity types.",
+       "condition": "result == frozenset({ActivityType.OPENED, ActivityType.SYNCHRONIZE, ActivityType.REOPENED})"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Trigger.runs_on_every_pull_request_push",
+     "purpose": "Tells whether a workflow trigger fires on each new push to an open pull request, so a newer run makes an older one obsolete.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when the event is pull_request or pull_request_target and its activity types are either unnamed or include synchronize; branch and path filters are ignored.",
+       "condition": "result == (self.event in (TriggerEvent.PULL_REQUEST, TriggerEvent.PULL_REQUEST_TARGET) and (not self.activity_types or ActivityType.SYNCHRONIZE in self.activity_types))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Trigger.runs_on_every_push",
+     "purpose": "Tells whether a trigger fires on every push, either to a pull request or to branches not limited to specific names.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A trigger that runs on every pull request push gives True.",
+       "condition": "not self.runs_on_every_pull_request_push or result is True"
+      },
+      {
+       "text": "A push trigger gives True exactly when it names no branches or some branch filter contains a `*`; path filters are ignored.",
+       "condition": "self.event is not TriggerEvent.PUSH or result == (not self.branches or any('*' in branch for branch in self.branches))"
+      },
+      {
+       "text": "Any other trigger that does not run on every pull request push gives False.",
+       "condition": "self.event is TriggerEvent.PUSH or self.runs_on_every_pull_request_push or result is False"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Trigger.from_workflow",
+     "purpose": "Parses one entry of a workflow's `on` block (event name and its filters) into a Trigger object.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The trigger's event is the one named by the key.",
+       "condition": "result.event is TriggerEvent(event)"
+      },
+      {
+       "text": "The activity types are those listed under `types`, and empty when the filters are not a mapping or name none.",
+       "condition": "result.activity_types == frozenset(map(ActivityType, filters.get(WorkflowKey.TYPES, ()) if isinstance(filters, Mapping) else ()))"
+      },
+      {
+       "text": "The branch and path filters are those listed under `branches` and `paths`, and empty when the filters are not a mapping or name none.",
+       "condition": "(result.branches, result.paths) == ((frozenset(filters.get(WorkflowKey.BRANCHES, ())), frozenset(filters.get(WorkflowKey.PATHS, ()))) if isinstance(filters, Mapping) else (frozenset(), frozenset()))"
+      }
+     ],
+     "raises": [
+      "ValueError: when the event or a listed activity type is not one of the known values",
+      "TypeError: when a filter key is present but holds a non-iterable such as null"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Concurrency.from_workflow",
+     "purpose": "Parses a workflow's `concurrency` value, a bare group string or a mapping, into its group and cancel-in-progress setting.",
+     "needs": [
+      {
+       "text": "A mapping must name a group.",
+       "condition": "isinstance(declared, str) or WorkflowKey.GROUP in declared"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The group is the string itself, or the mapping's `group` value as written.",
+       "condition": "result.group == (declared if isinstance(declared, str) else declared[WorkflowKey.GROUP])"
+      },
+      {
+       "text": "Cancel-in-progress is False for a bare string, and otherwise the mapping's `cancel-in-progress` value, False if absent.",
+       "condition": "result.cancel_in_progress == (False if isinstance(declared, str) else declared.get(WorkflowKey.CANCEL_IN_PROGRESS, False))"
+      }
+     ],
+     "raises": [
+      "KeyError: when the mapping has no `group`"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Job.from_workflow",
+     "purpose": "Parses one entry under a workflow's `jobs` into a Job with its runner use, timeout, dependencies, condition, matrix size and called reusable workflow.",
+     "needs": [
+      {
+       "text": "A declared `strategy` must be a mapping.",
+       "condition": "isinstance(declared.get(WorkflowKey.STRATEGY, {}), Mapping)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The job takes its identifier from the argument, counts as using a runner exactly when it declares `runs-on`, and carries the declared timeout and reusable workflow (`uses`), or None for each if absent.",
+       "condition": "(result.identifier, result.runs_on_a_runner, result.timeout_minutes, result.reusable_workflow) == (identifier, WorkflowKey.RUNS_ON in declared, declared.get(WorkflowKey.TIMEOUT_MINUTES), declared.get(WorkflowKey.USES))"
+      },
+      {
+       "text": "`needs` is always a tuple, wrapping a single job name, and the `if` condition is a string, empty when absent.",
+       "condition": "result.needs == ((declared.get(WorkflowKey.NEEDS),) if isinstance(declared.get(WorkflowKey.NEEDS), str) else tuple(declared.get(WorkflowKey.NEEDS, ()))) and result.condition == str(declared.get(WorkflowKey.CONDITION, ''))"
+      },
+      {
+       "text": "The instance count is the number of matrix combinations of the job's strategy.",
+       "condition": "result.instances == Job.matrix_combinations(declared.get(WorkflowKey.STRATEGY, {}).get(WorkflowKey.MATRIX))"
+      }
+     ],
+     "raises": [
+      "AttributeError: when `strategy` is present but not a mapping",
+      "TypeError: when `needs` is present but neither a string nor iterable"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Job.matrix_combinations",
+     "purpose": "Counts how many job runs a `strategy.matrix` expands to at most.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "No matrix counts as one combination.",
+       "condition": "matrix is not None or result == 1"
+      },
+      {
+       "text": "The result is None exactly when the matrix is not a mapping, or one of its axes, include or exclude is not a list (computed at run time).",
+       "condition": "(result is None) == (matrix is not None and (not isinstance(matrix, Mapping) or not all(isinstance(values, list) for values in matrix.values())))"
+      },
+      {
+       "text": "A countable matrix with axes gives the product of the axis lengths minus the number of exclude entries plus the number of include entries; without axes it gives the number of include entries, at least one.",
+       "condition": "result is None or not isinstance(matrix, Mapping) or result == (math.prod(len(values) for key, values in matrix.items() if key not in (WorkflowKey.INCLUDE, WorkflowKey.EXCLUDE)) - len(matrix.get(WorkflowKey.EXCLUDE, [])) + len(matrix.get(WorkflowKey.INCLUDE, [])) if any(key not in (WorkflowKey.INCLUDE, WorkflowKey.EXCLUDE) for key in matrix) else max(len(matrix.get(WorkflowKey.INCLUDE, [])), 1))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Workflow.at",
+     "purpose": "Loads a GitHub Actions workflow YAML file from a path into its triggers, concurrency and jobs.",
+     "needs": [
+      {
+       "text": "The path is an existing file.",
+       "condition": "path.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The workflow keeps the given path and has one job per key under `jobs`, in file order.",
+       "condition": "result.path == path and tuple(job.identifier for job in result.jobs) == tuple(yaml.safe_load(TextFile(path).read())[WorkflowKey.JOBS])"
+      },
+      {
+       "text": "It has one trigger per event in the `on` block, in file order, whether that block is a single name, a list or a mapping.",
+       "condition": "tuple(trigger.event for trigger in result.triggers) == (lambda declared: (lambda block: tuple(dict.fromkeys([block] if isinstance(block, str) else block)))(declared.get(True, declared.get(WorkflowKey.TRIGGERS))))(yaml.safe_load(TextFile(path).read()))"
+      },
+      {
+       "text": "Concurrency is None exactly when the file declares none.",
+       "condition": "(result.concurrency is None) == (yaml.safe_load(TextFile(path).read()).get(WorkflowKey.CONCURRENCY) is None)"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the file does not exist",
+      "yaml.YAMLError: when the file is not valid YAML",
+      "KeyError: when there is no `jobs` block, or a concurrency mapping has no `group`",
+      "ValueError: when a trigger event or activity type is unknown",
+      "AttributeError: when the file is empty or has no trigger block"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "Workflow.every_workflow_in_the_repository",
+     "purpose": "Loads all the GitHub Actions workflows of this repository checkout.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one workflow for each `*.yml` file in the repository's workflow directory, in sorted path order; `.yaml` files are not included.",
+       "condition": "tuple(workflow.path for workflow in result) == tuple(sorted((PackageLocation.SOURCE_TREE / WorkflowLocation.DIRECTORY).glob('*.yml')))"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when a workflow file is not valid YAML",
+      "KeyError: when a workflow lacks `jobs` or a concurrency mapping lacks `group`",
+      "ValueError: when a trigger event or activity type is unknown",
+      "AttributeError: when a workflow file is empty or has no trigger block"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "Workflow.local_reference_prefix",
+     "purpose": "Gives the `./.../` prefix a job's `uses` starts with when it calls a reusable workflow in the same repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the workflow directory as a POSIX path, preceded by `./` and followed by `/`.",
+       "condition": "result == f'./{WorkflowLocation.DIRECTORY.value.as_posix()}/'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Workflow.file_name",
+     "purpose": "Gives the workflow's file name without its directory, which is how the budget refers to it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the last component of the workflow's path, extension included.",
+       "condition": "result == self.path.name"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Workflow.runs_on_every_push",
+     "purpose": "Tells whether a workflow is run by every push, through any of its triggers.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when at least one trigger runs on every push.",
+       "condition": "result == any(trigger.runs_on_every_push for trigger in self.triggers)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Workflow.jobs_per_run",
+     "purpose": "Counts the most runner jobs one run of a workflow uses, including matrix expansions and called reusable workflows.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when the runner jobs of at least one job cannot be counted.",
+       "condition": "(result is None) == (None in tuple(map(self.runner_jobs_of, self.jobs)))"
+      },
+      {
+       "text": "Otherwise it is the sum of the runner jobs of every job.",
+       "condition": "result is None or result == sum(map(self.runner_jobs_of, self.jobs))"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when a locally called reusable workflow file does not exist",
+      "yaml.YAMLError: when a called workflow file is not valid YAML",
+      "RecursionError: when local reusable workflows call each other in a cycle"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "Workflow.runner_jobs_of",
+     "purpose": "Counts how many runner jobs a single job of a workflow accounts for, following a local reusable workflow call.",
+     "needs": [
+      {
+       "text": "The job is one of this workflow's jobs.",
+       "condition": "job in self.jobs"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A job whose matrix size is unknown gives None.",
+       "condition": "job.instances is not None or result is None"
+      },
+      {
+       "text": "A job that calls no reusable workflow gives its instance count.",
+       "condition": "job.reusable_workflow is not None or result == job.instances"
+      },
+      {
+       "text": "A job calling a reusable workflow gives its instance count times that workflow's jobs per run, or None if the workflow is in another repository or cannot be counted.",
+       "condition": "job.instances is None or job.reusable_workflow is None or (result is None if not job.reusable_workflow.startswith(self.local_reference_prefix) else result == (lambda called, instances: None if called is None else instances * called)(Workflow.at(self.path.parent / job.reusable_workflow.removeprefix(self.local_reference_prefix)).jobs_per_run, job.instances))"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the locally called workflow file does not exist",
+      "yaml.YAMLError: when a called workflow file is not valid YAML",
+      "RecursionError: when local reusable workflows call each other in a cycle"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "Workflow.events",
+     "purpose": "Gives the set of events that trigger a workflow.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the distinct events of the workflow's triggers.",
+       "condition": "result == frozenset(trigger.event for trigger in self.triggers)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Workflow.trigger",
+     "purpose": "Looks up a workflow's trigger, with its filters, for a given event.",
+     "needs": [
+      {
+       "text": "The workflow answers to the event.",
+       "condition": "event in self.events"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the first of the workflow's triggers whose event is the one asked for.",
+       "condition": "result.event is event and result is self.triggers[[trigger.event for trigger in self.triggers].index(event)]"
+      }
+     ],
+     "raises": [
+      "StopIteration: when the workflow has no trigger for the event"
+     ],
+     "effects": []
+    },
+    {
+     "function": "Workflow.first_jobs",
+     "purpose": "Gives the entry jobs of a workflow, those that depend on no other job.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is exactly the jobs with an empty `needs`, in file order.",
+       "condition": "result == tuple(filter(lambda job: not job.needs, self.jobs))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ActivityType.pull_request_defaults",
+      "purpose": "Gives the pull request activity types GitHub runs a `pull_request` workflow on when the trigger names none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is exactly the opened, synchronize and reopened activity types.",
+        "condition": "result == frozenset({ActivityType.OPENED, ActivityType.SYNCHRONIZE, ActivityType.REOPENED})"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Trigger.runs_on_every_pull_request_push",
+      "purpose": "Tells whether a workflow trigger fires on each new push to an open pull request, so a newer run makes an older one obsolete.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when the event is pull_request or pull_request_target and its activity types are either unnamed or include synchronize; branch and path filters are ignored.",
+        "condition": "result == (self.event in (TriggerEvent.PULL_REQUEST, TriggerEvent.PULL_REQUEST_TARGET) and (not self.activity_types or ActivityType.SYNCHRONIZE in self.activity_types))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Trigger.runs_on_every_push",
+      "purpose": "Tells whether a trigger fires on every push, either to a pull request or to branches not limited to specific names.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A trigger that runs on every pull request push gives True.",
+        "condition": "not self.runs_on_every_pull_request_push or result is True"
+       },
+       {
+        "text": "A push trigger gives True exactly when it names no branches or some branch filter contains a `*`; path filters are ignored.",
+        "condition": "self.event is not TriggerEvent.PUSH or result == (not self.branches or any('*' in branch for branch in self.branches))"
+       },
+       {
+        "text": "Any other trigger that does not run on every pull request push gives False.",
+        "condition": "self.event is TriggerEvent.PUSH or self.runs_on_every_pull_request_push or result is False"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Trigger.from_workflow",
+      "purpose": "Parses one entry of a workflow's `on` block (event name and its filters) into a Trigger object.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The trigger's event is the one named by the key.",
+        "condition": "result.event is TriggerEvent(event)"
+       },
+       {
+        "text": "The activity types are those listed under `types`, and empty when the filters are not a mapping or name none.",
+        "condition": "result.activity_types == frozenset(map(ActivityType, filters.get(WorkflowKey.TYPES, ()) if isinstance(filters, Mapping) else ()))"
+       },
+       {
+        "text": "The branch and path filters are those listed under `branches` and `paths`, and empty when the filters are not a mapping or name none.",
+        "condition": "(result.branches, result.paths) == ((frozenset(filters.get(WorkflowKey.BRANCHES, ())), frozenset(filters.get(WorkflowKey.PATHS, ()))) if isinstance(filters, Mapping) else (frozenset(), frozenset()))"
+       }
+      ],
+      "raises": [
+       "ValueError: when the event or a listed activity type is not one of the known values",
+       "TypeError: when a filter key is present but holds a non-iterable such as null"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Concurrency.from_workflow",
+      "purpose": "Parses a workflow's `concurrency` value, a bare group string or a mapping, into its group and cancel-in-progress setting.",
+      "needs": [
+       {
+        "text": "A mapping must name a group.",
+        "condition": "isinstance(declared, str) or WorkflowKey.GROUP in declared"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The group is the string itself, or the mapping's `group` value as written.",
+        "condition": "result.group == (declared if isinstance(declared, str) else declared[WorkflowKey.GROUP])"
+       },
+       {
+        "text": "Cancel-in-progress is False for a bare string, and otherwise the mapping's `cancel-in-progress` value, False if absent.",
+        "condition": "result.cancel_in_progress == (False if isinstance(declared, str) else declared.get(WorkflowKey.CANCEL_IN_PROGRESS, False))"
+       }
+      ],
+      "raises": [
+       "KeyError: when the mapping has no `group`"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Job.from_workflow",
+      "purpose": "Parses one entry under a workflow's `jobs` into a Job with its runner use, timeout, dependencies, condition, matrix size and called reusable workflow.",
+      "needs": [
+       {
+        "text": "A declared `strategy` must be a mapping.",
+        "condition": "isinstance(declared.get(WorkflowKey.STRATEGY, {}), Mapping)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The job takes its identifier from the argument, counts as using a runner exactly when it declares `runs-on`, and carries the declared timeout and reusable workflow (`uses`), or None for each if absent.",
+        "condition": "(result.identifier, result.runs_on_a_runner, result.timeout_minutes, result.reusable_workflow) == (identifier, WorkflowKey.RUNS_ON in declared, declared.get(WorkflowKey.TIMEOUT_MINUTES), declared.get(WorkflowKey.USES))"
+       },
+       {
+        "text": "`needs` is always a tuple, wrapping a single job name, and the `if` condition is a string, empty when absent.",
+        "condition": "result.needs == ((declared.get(WorkflowKey.NEEDS),) if isinstance(declared.get(WorkflowKey.NEEDS), str) else tuple(declared.get(WorkflowKey.NEEDS, ()))) and result.condition == str(declared.get(WorkflowKey.CONDITION, ''))"
+       },
+       {
+        "text": "The instance count is the number of matrix combinations of the job's strategy.",
+        "condition": "result.instances == Job.matrix_combinations(declared.get(WorkflowKey.STRATEGY, {}).get(WorkflowKey.MATRIX))"
+       }
+      ],
+      "raises": [
+       "AttributeError: when `strategy` is present but not a mapping",
+       "TypeError: when `needs` is present but neither a string nor iterable"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Job.matrix_combinations",
+      "purpose": "Counts how many job runs a `strategy.matrix` expands to at most.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "No matrix counts as one combination.",
+        "condition": "matrix is not None or result == 1"
+       },
+       {
+        "text": "The result is None exactly when the matrix is not a mapping, or one of its axes, include or exclude is not a list (computed at run time).",
+        "condition": "(result is None) == (matrix is not None and (not isinstance(matrix, Mapping) or not all(isinstance(values, list) for values in matrix.values())))"
+       },
+       {
+        "text": "A countable matrix with axes gives the product of the axis lengths minus the number of exclude entries plus the number of include entries; without axes it gives the number of include entries, at least one.",
+        "condition": "result is None or not isinstance(matrix, Mapping) or result == (math.prod(len(values) for key, values in matrix.items() if key not in (WorkflowKey.INCLUDE, WorkflowKey.EXCLUDE)) - len(matrix.get(WorkflowKey.EXCLUDE, [])) + len(matrix.get(WorkflowKey.INCLUDE, [])) if any(key not in (WorkflowKey.INCLUDE, WorkflowKey.EXCLUDE) for key in matrix) else max(len(matrix.get(WorkflowKey.INCLUDE, [])), 1))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Workflow.at",
+      "purpose": "Loads a GitHub Actions workflow YAML file from a path into its triggers, concurrency and jobs.",
+      "needs": [
+       {
+        "text": "The path is an existing file.",
+        "condition": "path.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The workflow keeps the given path and has one job per key under `jobs`, in file order.",
+        "condition": "result.path == path and tuple(job.identifier for job in result.jobs) == tuple(yaml.safe_load(TextFile(path).read())[WorkflowKey.JOBS])"
+       },
+       {
+        "text": "It has one trigger per event in the `on` block, in file order, whether that block is a single name, a list or a mapping.",
+        "condition": "tuple(trigger.event for trigger in result.triggers) == (lambda declared: (lambda block: tuple(dict.fromkeys([block] if isinstance(block, str) else block)))(declared.get(True, declared.get(WorkflowKey.TRIGGERS))))(yaml.safe_load(TextFile(path).read()))"
+       },
+       {
+        "text": "Concurrency is None exactly when the file declares none.",
+        "condition": "(result.concurrency is None) == (yaml.safe_load(TextFile(path).read()).get(WorkflowKey.CONCURRENCY) is None)"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the file does not exist",
+       "yaml.YAMLError: when the file is not valid YAML",
+       "KeyError: when there is no `jobs` block, or a concurrency mapping has no `group`",
+       "ValueError: when a trigger event or activity type is unknown",
+       "AttributeError: when the file is empty or has no trigger block"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "Workflow.every_workflow_in_the_repository",
+      "purpose": "Loads all the GitHub Actions workflows of this repository checkout.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one workflow for each `*.yml` file in the repository's workflow directory, in sorted path order; `.yaml` files are not included.",
+        "condition": "tuple(workflow.path for workflow in result) == tuple(sorted((PackageLocation.SOURCE_TREE / WorkflowLocation.DIRECTORY).glob('*.yml')))"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when a workflow file is not valid YAML",
+       "KeyError: when a workflow lacks `jobs` or a concurrency mapping lacks `group`",
+       "ValueError: when a trigger event or activity type is unknown",
+       "AttributeError: when a workflow file is empty or has no trigger block"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "Workflow.local_reference_prefix",
+      "purpose": "Gives the `./.../` prefix a job's `uses` starts with when it calls a reusable workflow in the same repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the workflow directory as a POSIX path, preceded by `./` and followed by `/`.",
+        "condition": "result == f'./{WorkflowLocation.DIRECTORY.value.as_posix()}/'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Workflow.file_name",
+      "purpose": "Gives the workflow's file name without its directory, which is how the budget refers to it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the last component of the workflow's path, extension included.",
+        "condition": "result == self.path.name"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Workflow.runs_on_every_push",
+      "purpose": "Tells whether a workflow is run by every push, through any of its triggers.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when at least one trigger runs on every push.",
+        "condition": "result == any(trigger.runs_on_every_push for trigger in self.triggers)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Workflow.jobs_per_run",
+      "purpose": "Counts the most runner jobs one run of a workflow uses, including matrix expansions and called reusable workflows.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when the runner jobs of at least one job cannot be counted.",
+        "condition": "(result is None) == (None in tuple(map(self.runner_jobs_of, self.jobs)))"
+       },
+       {
+        "text": "Otherwise it is the sum of the runner jobs of every job.",
+        "condition": "result is None or result == sum(map(self.runner_jobs_of, self.jobs))"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when a locally called reusable workflow file does not exist",
+       "yaml.YAMLError: when a called workflow file is not valid YAML",
+       "RecursionError: when local reusable workflows call each other in a cycle"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "Workflow.runner_jobs_of",
+      "purpose": "Counts how many runner jobs a single job of a workflow accounts for, following a local reusable workflow call.",
+      "needs": [
+       {
+        "text": "The job is one of this workflow's jobs.",
+        "condition": "job in self.jobs"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A job whose matrix size is unknown gives None.",
+        "condition": "job.instances is not None or result is None"
+       },
+       {
+        "text": "A job that calls no reusable workflow gives its instance count.",
+        "condition": "job.reusable_workflow is not None or result == job.instances"
+       },
+       {
+        "text": "A job calling a reusable workflow gives its instance count times that workflow's jobs per run, or None if the workflow is in another repository or cannot be counted.",
+        "condition": "job.instances is None or job.reusable_workflow is None or (result is None if not job.reusable_workflow.startswith(self.local_reference_prefix) else result == (lambda called, instances: None if called is None else instances * called)(Workflow.at(self.path.parent / job.reusable_workflow.removeprefix(self.local_reference_prefix)).jobs_per_run, job.instances))"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the locally called workflow file does not exist",
+       "yaml.YAMLError: when a called workflow file is not valid YAML",
+       "RecursionError: when local reusable workflows call each other in a cycle"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "Workflow.events",
+      "purpose": "Gives the set of events that trigger a workflow.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the distinct events of the workflow's triggers.",
+        "condition": "result == frozenset(trigger.event for trigger in self.triggers)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Workflow.trigger",
+      "purpose": "Looks up a workflow's trigger, with its filters, for a given event.",
+      "needs": [
+       {
+        "text": "The workflow answers to the event.",
+        "condition": "event in self.events"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the first of the workflow's triggers whose event is the one asked for.",
+        "condition": "result.event is event and result is self.triggers[[trigger.event for trigger in self.triggers].index(event)]"
+       }
+      ],
+      "raises": [
+       "StopIteration: when the workflow has no trigger for the event"
+      ],
+      "effects": []
+     },
+     {
+      "function": "Workflow.first_jobs",
+      "purpose": "Gives the entry jobs of a workflow, those that depend on no other job.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is exactly the jobs with an empty `needs`, in file order.",
+        "condition": "result == tuple(filter(lambda job: not job.needs, self.jobs))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 47.3
+}

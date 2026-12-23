@@ -1,0 +1,866 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 53001,
+  "duration_api_ms": 52943,
+  "total_cost_usd": 0.1478131,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 14309,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 9029,
+   "output_tokens_details": {
+    "thinking_tokens": 4118
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 14309,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9029,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 14309,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 14309
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"IndirectObject.write_to_stream\",\"purpose\":\"Writes a PDF indirect reference in the form 'number generation R' to an output stream.\",\"needs\":[{\"text\":\"The deprecated encryption_key argument is not supplied.\",\"condition\":\"encryption_key is None\"}],\"outcomes\":[{\"text\":\"The bytes just written are this reference's object number, its generation number and 'R', separated by spaces.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(f'{self.idnum} {self.generation} R'.encode())\"}],\"raises\":[\"DeprecationError: when encryption_key is not None\"],\"effects\":[\"changes an argument\"]},{\"function\":\"IndirectObject.read_from_stream\",\"purpose\":\"Parses an indirect reference such as '12 0 R' from a PDF byte stream into an IndirectObject tied to the given reader.\",\"needs\":[{\"text\":\"The stream is positioned at the first digit of the object number, followed by whitespace, the generation number, whitespace and 'R'.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The returned reference belongs to the pdf that was passed in.\",\"condition\":\"result.pdf is pdf\"},{\"text\":\"The object and generation numbers are those of the 'number generation R' text just consumed, and the stream is left immediately after the 'R'.\",\"condition\":\"not hasattr(stream, 'getvalue') or ((m := re.search(rb'(\\\\d+)\\\\s+(\\\\d+)\\\\s+R\\\\Z', stream.getvalue()[:stream.tell()])) is not None and (int(m.group(1)), int(m.group(2))) == (result.idnum, result.generation))\"}],\"raises\":[\"PdfStreamError: when the stream ends before the object number or generation number is terminated by whitespace\",\"PdfReadError: when the next non-whitespace byte after the generation number is not 'R'\",\"ValueError: when the object or generation number is not an integer\"],\"effects\":[\"changes an argument\"]},{\"function\":\"FloatObject.clone\",\"purpose\":\"Copies a PDF real number into a destination PdfWriter and returns the copy.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a FloatObject with the same numeric value as this one.\",\"condition\":\"isinstance(result, FloatObject) and (result == self or self != self)\"},{\"text\":\"If this object has an indirect_reference attribute, the returned copy is referenced in the destination writer.\",\"condition\":\"not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"FloatObject.hash_bin\",\"purpose\":\"Gives an integer hash of a PDF real number object, intended for detecting modification.\",\"needs\":[],\"outcomes\":[{\"text\":\"The hash combines the class with the as_numeric method object itself, not the number it returns, so it is not a pure function of the numeric value.\",\"condition\":\"result == hash((self.__class__, self.as_numeric))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FloatObject.myrepr\",\"purpose\":\"Formats a PDF real number as plain decimal text, without scientific notation or unnecessary trailing zeros.\",\"needs\":[{\"text\":\"The number is finite.\",\"condition\":\"self - self == 0\"}],\"outcomes\":[{\"text\":\"Zero is formatted as '0.0'.\",\"condition\":\"self != 0 or result == '0.0'\"},{\"text\":\"A non-zero value is written in positional notation that reads back as the same number to within the write precision.\",\"condition\":\"self == 0 or ('e' not in result and abs(float(result) - float(self)) <= abs(float(self)) * 10 ** (1 - FLOAT_WRITE_PRECISION))\"},{\"text\":\"A non-zero value's text has no trailing zeros after a decimal point and does not end with a point.\",\"condition\":\"self == 0 or (not result.endswith('.') and not ('.' in result and result.endswith('0')))\"}],\"raises\":[\"OverflowError: when the value is infinite\",\"ValueError: when the value is NaN\"],\"effects\":[]},{\"function\":\"FloatObject.as_numeric\",\"purpose\":\"Converts a PDF real number object to a plain Python float.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a built-in float, not a FloatObject, with the same value.\",\"condition\":\"type(result) is float and (result == self or self != self)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FloatObject.write_to_stream\",\"purpose\":\"Writes a PDF real number to an output stream in PDF syntax.\",\"needs\":[{\"text\":\"The deprecated encryption_key argument is not supplied.\",\"condition\":\"encryption_key is None\"},{\"text\":\"The number is finite.\",\"condition\":\"self - self == 0\"}],\"outcomes\":[{\"text\":\"The bytes just written are the number's compact decimal text as produced by myrepr.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(self.myrepr().encode('utf8'))\"}],\"raises\":[\"DeprecationError: when encryption_key is not None\",\"OverflowError: when the value is infinite\",\"ValueError: when the value is NaN\"],\"effects\":[\"changes an argument\"]},{\"function\":\"NumberObject.clone\",\"purpose\":\"Copies a PDF integer into a destination PdfWriter and returns the copy.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a NumberObject with the same integer value as this one.\",\"condition\":\"isinstance(result, NumberObject) and result == self\"},{\"text\":\"If this object has an indirect_reference attribute, the returned copy is referenced in the destination writer.\",\"condition\":\"not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"NumberObject.hash_bin\",\"purpose\":\"Gives an integer hash of a PDF integer based on its type and value, for detecting modification.\",\"needs\":[],\"outcomes\":[{\"text\":\"The hash is derived from the class and the integer value, so equal NumberObjects hash alike.\",\"condition\":\"result == hash((self.__class__, int(self)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NumberObject.as_numeric\",\"purpose\":\"Converts a PDF integer object to a plain Python int.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a built-in int, not a NumberObject, with the same value.\",\"condition\":\"type(result) is int and result == self\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NumberObject.write_to_stream\",\"purpose\":\"Writes a PDF integer to an output stream in PDF syntax.\",\"needs\":[{\"text\":\"The deprecated encryption_key argument is not supplied.\",\"condition\":\"encryption_key is None\"}],\"outcomes\":[{\"text\":\"The bytes just written are the integer's decimal digits, with a minus sign if negative.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(str(int(self)).encode())\"}],\"raises\":[\"DeprecationError: when encryption_key is not None\"],\"effects\":[\"changes an argument\"]},{\"function\":\"NumberObject.read_from_stream\",\"purpose\":\"Parses the next number from a PDF byte stream, returning an integer or real number object.\",\"needs\":[{\"text\":\"The stream is positioned at the start of a number.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is a FloatObject if the consumed number text contains a decimal point, otherwise a NumberObject.\",\"condition\":\"isinstance(result, (NumberObject, FloatObject)) and (not hasattr(stream, 'getvalue') or isinstance(result, FloatObject) == (b'.' in re.search(rb'[+-.0-9]*\\\\Z', stream.getvalue()[:stream.tell()]).group()))\"},{\"text\":\"The stream is left at the first byte that cannot be part of a number, or at the end of the data.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.tell() >= len(stream.getvalue()) or NumberObject.NumberPattern.match(stream.getvalue(), stream.tell()) is not None\"}],\"raises\":[],\"effects\":[\"changes an argument\",\"writes output\"]},{\"function\":\"ByteStringObject.clone\",\"purpose\":\"Copies a PDF byte string (undecodable or binary string) into a destination PdfWriter and returns the copy.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a ByteStringObject holding the same bytes.\",\"condition\":\"isinstance(result, ByteStringObject) and bytes(result) == bytes(self)\"},{\"text\":\"If this object has an indirect_reference attribute, the returned copy is referenced in the destination writer.\",\"condition\":\"not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"ByteStringObject.hash_bin\",\"purpose\":\"Gives an integer hash of a PDF byte string based on its type and bytes, for detecting modification.\",\"needs\":[],\"outcomes\":[{\"text\":\"The hash is derived from the class and the raw bytes.\",\"condition\":\"result == hash((self.__class__, bytes(self)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ByteStringObject.original_bytes\",\"purpose\":\"Gets the raw bytes of a PDF byte string, with the same property name that text strings offer.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is this object itself, with no decoding or re-encoding.\",\"condition\":\"result is self\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ByteStringObject.write_to_stream\",\"purpose\":\"Writes a byte string to an output stream as a PDF hexadecimal string in angle brackets.\",\"needs\":[{\"text\":\"The deprecated encryption_key argument is not supplied.\",\"condition\":\"encryption_key is None\"}],\"outcomes\":[{\"text\":\"The bytes just written are '<', the hexadecimal form of the content, then '>'.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'<' + binascii.hexlify(self) + b'>')\"}],\"raises\":[\"DeprecationError: when encryption_key is not None\"],\"effects\":[\"changes an argument\"]},{\"function\":\"TextStringObject.clone\",\"purpose\":\"Copies a PDF text string, including how it was originally encoded, into a destination PdfWriter.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a TextStringObject with the same text.\",\"condition\":\"isinstance(result, TextStringObject) and str.__eq__(result, self)\"},{\"text\":\"The copy keeps the original bytes, encoding detection flags and byte order mark.\",\"condition\":\"(result._original_bytes, result.autodetect_pdfdocencoding, result.autodetect_utf16, result.utf16_bom) == (self._original_bytes, self.autodetect_pdfdocencoding, self.autodetect_utf16, self.utf16_bom)\"},{\"text\":\"If this object has an indirect_reference attribute, the returned copy is referenced in the destination writer.\",\"condition\":\"not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"TextStringObject.hash_bin\",\"purpose\":\"Gives an integer hash of a PDF text string based on its type and encoded bytes, for detecting modification.\",\"needs\":[{\"text\":\"The original bytes are stored or can be rebuilt from an encoding detection flag.\",\"condition\":\"self._original_bytes is not None or self.autodetect_utf16 or self.autodetect_pdfdocencoding\"}],\"outcomes\":[{\"text\":\"The hash is derived from the class and the string's original bytes (stored, or else re-encoded), not from the decoded text.\",\"condition\":\"result == hash((self.__class__, self._original_bytes if self._original_bytes is not None else self.get_original_bytes()))\"}],\"raises\":[\"Exception: when there are no stored bytes and neither encoding detection flag is set\"],\"effects\":[]},{\"function\":\"TextStringObject.original_bytes\",\"purpose\":\"Recovers the encoded bytes behind a decoded PDF text string, for when it should really have been treated as binary data.\",\"needs\":[{\"text\":\"The original bytes are stored or can be rebuilt from an encoding detection flag.\",\"condition\":\"self._original_bytes is not None or self.autodetect_utf16 or self.autodetect_pdfdocencoding\"}],\"outcomes\":[{\"text\":\"If the object was built from bytes, exactly those bytes are returned.\",\"condition\":\"self._original_bytes is None or result == self._original_bytes\"},{\"text\":\"Otherwise the bytes are re-encoded from the text according to the detected encoding.\",\"condition\":\"self._original_bytes is not None or result == self.get_original_bytes()\"}],\"raises\":[\"Exception: when there are no stored bytes and neither encoding detection flag is set\"],\"effects\":[]},{\"function\":\"TextStringObject.get_original_bytes\",\"purpose\":\"Re-encodes a PDF text string into bytes using its detected encoding (UTF-16 or PDFDocEncoding), ignoring any stored source bytes.\",\"needs\":[{\"text\":\"One of the encoding detection flags is set.\",\"condition\":\"self.autodetect_utf16 or self.autodetect_pdfdocencoding\"}],\"outcomes\":[{\"text\":\"For a UTF-16 string, the result is the recorded byte order mark followed by the text in that byte order (big-endian with no mark if none is recorded).\",\"condition\":\"not self.autodetect_utf16 or result == self.utf16_bom + self.encode('utf-16le' if self.utf16_bom == codecs.BOM_UTF16_LE else 'utf-16be')\"},{\"text\":\"Otherwise the result is the text encoded in PDFDocEncoding.\",\"condition\":\"self.autodetect_utf16 or result == encode_pdfdocencoding(self)\"}],\"raises\":[\"Exception: when neither encoding detection flag is set\",\"UnicodeEncodeError: when the text cannot be encoded in the detected encoding\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "IndirectObject.write_to_stream",
+     "purpose": "Writes a PDF indirect reference in the form 'number generation R' to an output stream.",
+     "needs": [
+      {
+       "text": "The deprecated encryption_key argument is not supplied.",
+       "condition": "encryption_key is None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The bytes just written are this reference's object number, its generation number and 'R', separated by spaces.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(f'{self.idnum} {self.generation} R'.encode())"
+      }
+     ],
+     "raises": [
+      "DeprecationError: when encryption_key is not None"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "IndirectObject.read_from_stream",
+     "purpose": "Parses an indirect reference such as '12 0 R' from a PDF byte stream into an IndirectObject tied to the given reader.",
+     "needs": [
+      {
+       "text": "The stream is positioned at the first digit of the object number, followed by whitespace, the generation number, whitespace and 'R'.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned reference belongs to the pdf that was passed in.",
+       "condition": "result.pdf is pdf"
+      },
+      {
+       "text": "The object and generation numbers are those of the 'number generation R' text just consumed, and the stream is left immediately after the 'R'.",
+       "condition": "not hasattr(stream, 'getvalue') or ((m := re.search(rb'(\\d+)\\s+(\\d+)\\s+R\\Z', stream.getvalue()[:stream.tell()])) is not None and (int(m.group(1)), int(m.group(2))) == (result.idnum, result.generation))"
+      }
+     ],
+     "raises": [
+      "PdfStreamError: when the stream ends before the object number or generation number is terminated by whitespace",
+      "PdfReadError: when the next non-whitespace byte after the generation number is not 'R'",
+      "ValueError: when the object or generation number is not an integer"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "FloatObject.clone",
+     "purpose": "Copies a PDF real number into a destination PdfWriter and returns the copy.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a FloatObject with the same numeric value as this one.",
+       "condition": "isinstance(result, FloatObject) and (result == self or self != self)"
+      },
+      {
+       "text": "If this object has an indirect_reference attribute, the returned copy is referenced in the destination writer.",
+       "condition": "not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "FloatObject.hash_bin",
+     "purpose": "Gives an integer hash of a PDF real number object, intended for detecting modification.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The hash combines the class with the as_numeric method object itself, not the number it returns, so it is not a pure function of the numeric value.",
+       "condition": "result == hash((self.__class__, self.as_numeric))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FloatObject.myrepr",
+     "purpose": "Formats a PDF real number as plain decimal text, without scientific notation or unnecessary trailing zeros.",
+     "needs": [
+      {
+       "text": "The number is finite.",
+       "condition": "self - self == 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Zero is formatted as '0.0'.",
+       "condition": "self != 0 or result == '0.0'"
+      },
+      {
+       "text": "A non-zero value is written in positional notation that reads back as the same number to within the write precision.",
+       "condition": "self == 0 or ('e' not in result and abs(float(result) - float(self)) <= abs(float(self)) * 10 ** (1 - FLOAT_WRITE_PRECISION))"
+      },
+      {
+       "text": "A non-zero value's text has no trailing zeros after a decimal point and does not end with a point.",
+       "condition": "self == 0 or (not result.endswith('.') and not ('.' in result and result.endswith('0')))"
+      }
+     ],
+     "raises": [
+      "OverflowError: when the value is infinite",
+      "ValueError: when the value is NaN"
+     ],
+     "effects": []
+    },
+    {
+     "function": "FloatObject.as_numeric",
+     "purpose": "Converts a PDF real number object to a plain Python float.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a built-in float, not a FloatObject, with the same value.",
+       "condition": "type(result) is float and (result == self or self != self)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FloatObject.write_to_stream",
+     "purpose": "Writes a PDF real number to an output stream in PDF syntax.",
+     "needs": [
+      {
+       "text": "The deprecated encryption_key argument is not supplied.",
+       "condition": "encryption_key is None"
+      },
+      {
+       "text": "The number is finite.",
+       "condition": "self - self == 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The bytes just written are the number's compact decimal text as produced by myrepr.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(self.myrepr().encode('utf8'))"
+      }
+     ],
+     "raises": [
+      "DeprecationError: when encryption_key is not None",
+      "OverflowError: when the value is infinite",
+      "ValueError: when the value is NaN"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "NumberObject.clone",
+     "purpose": "Copies a PDF integer into a destination PdfWriter and returns the copy.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a NumberObject with the same integer value as this one.",
+       "condition": "isinstance(result, NumberObject) and result == self"
+      },
+      {
+       "text": "If this object has an indirect_reference attribute, the returned copy is referenced in the destination writer.",
+       "condition": "not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "NumberObject.hash_bin",
+     "purpose": "Gives an integer hash of a PDF integer based on its type and value, for detecting modification.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The hash is derived from the class and the integer value, so equal NumberObjects hash alike.",
+       "condition": "result == hash((self.__class__, int(self)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NumberObject.as_numeric",
+     "purpose": "Converts a PDF integer object to a plain Python int.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a built-in int, not a NumberObject, with the same value.",
+       "condition": "type(result) is int and result == self"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NumberObject.write_to_stream",
+     "purpose": "Writes a PDF integer to an output stream in PDF syntax.",
+     "needs": [
+      {
+       "text": "The deprecated encryption_key argument is not supplied.",
+       "condition": "encryption_key is None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The bytes just written are the integer's decimal digits, with a minus sign if negative.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(str(int(self)).encode())"
+      }
+     ],
+     "raises": [
+      "DeprecationError: when encryption_key is not None"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "NumberObject.read_from_stream",
+     "purpose": "Parses the next number from a PDF byte stream, returning an integer or real number object.",
+     "needs": [
+      {
+       "text": "The stream is positioned at the start of a number.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a FloatObject if the consumed number text contains a decimal point, otherwise a NumberObject.",
+       "condition": "isinstance(result, (NumberObject, FloatObject)) and (not hasattr(stream, 'getvalue') or isinstance(result, FloatObject) == (b'.' in re.search(rb'[+-.0-9]*\\Z', stream.getvalue()[:stream.tell()]).group()))"
+      },
+      {
+       "text": "The stream is left at the first byte that cannot be part of a number, or at the end of the data.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.tell() >= len(stream.getvalue()) or NumberObject.NumberPattern.match(stream.getvalue(), stream.tell()) is not None"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument",
+      "writes output"
+     ]
+    },
+    {
+     "function": "ByteStringObject.clone",
+     "purpose": "Copies a PDF byte string (undecodable or binary string) into a destination PdfWriter and returns the copy.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a ByteStringObject holding the same bytes.",
+       "condition": "isinstance(result, ByteStringObject) and bytes(result) == bytes(self)"
+      },
+      {
+       "text": "If this object has an indirect_reference attribute, the returned copy is referenced in the destination writer.",
+       "condition": "not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "ByteStringObject.hash_bin",
+     "purpose": "Gives an integer hash of a PDF byte string based on its type and bytes, for detecting modification.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The hash is derived from the class and the raw bytes.",
+       "condition": "result == hash((self.__class__, bytes(self)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ByteStringObject.original_bytes",
+     "purpose": "Gets the raw bytes of a PDF byte string, with the same property name that text strings offer.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is this object itself, with no decoding or re-encoding.",
+       "condition": "result is self"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ByteStringObject.write_to_stream",
+     "purpose": "Writes a byte string to an output stream as a PDF hexadecimal string in angle brackets.",
+     "needs": [
+      {
+       "text": "The deprecated encryption_key argument is not supplied.",
+       "condition": "encryption_key is None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The bytes just written are '<', the hexadecimal form of the content, then '>'.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'<' + binascii.hexlify(self) + b'>')"
+      }
+     ],
+     "raises": [
+      "DeprecationError: when encryption_key is not None"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "TextStringObject.clone",
+     "purpose": "Copies a PDF text string, including how it was originally encoded, into a destination PdfWriter.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a TextStringObject with the same text.",
+       "condition": "isinstance(result, TextStringObject) and str.__eq__(result, self)"
+      },
+      {
+       "text": "The copy keeps the original bytes, encoding detection flags and byte order mark.",
+       "condition": "(result._original_bytes, result.autodetect_pdfdocencoding, result.autodetect_utf16, result.utf16_bom) == (self._original_bytes, self.autodetect_pdfdocencoding, self.autodetect_utf16, self.utf16_bom)"
+      },
+      {
+       "text": "If this object has an indirect_reference attribute, the returned copy is referenced in the destination writer.",
+       "condition": "not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "TextStringObject.hash_bin",
+     "purpose": "Gives an integer hash of a PDF text string based on its type and encoded bytes, for detecting modification.",
+     "needs": [
+      {
+       "text": "The original bytes are stored or can be rebuilt from an encoding detection flag.",
+       "condition": "self._original_bytes is not None or self.autodetect_utf16 or self.autodetect_pdfdocencoding"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The hash is derived from the class and the string's original bytes (stored, or else re-encoded), not from the decoded text.",
+       "condition": "result == hash((self.__class__, self._original_bytes if self._original_bytes is not None else self.get_original_bytes()))"
+      }
+     ],
+     "raises": [
+      "Exception: when there are no stored bytes and neither encoding detection flag is set"
+     ],
+     "effects": []
+    },
+    {
+     "function": "TextStringObject.original_bytes",
+     "purpose": "Recovers the encoded bytes behind a decoded PDF text string, for when it should really have been treated as binary data.",
+     "needs": [
+      {
+       "text": "The original bytes are stored or can be rebuilt from an encoding detection flag.",
+       "condition": "self._original_bytes is not None or self.autodetect_utf16 or self.autodetect_pdfdocencoding"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "If the object was built from bytes, exactly those bytes are returned.",
+       "condition": "self._original_bytes is None or result == self._original_bytes"
+      },
+      {
+       "text": "Otherwise the bytes are re-encoded from the text according to the detected encoding.",
+       "condition": "self._original_bytes is not None or result == self.get_original_bytes()"
+      }
+     ],
+     "raises": [
+      "Exception: when there are no stored bytes and neither encoding detection flag is set"
+     ],
+     "effects": []
+    },
+    {
+     "function": "TextStringObject.get_original_bytes",
+     "purpose": "Re-encodes a PDF text string into bytes using its detected encoding (UTF-16 or PDFDocEncoding), ignoring any stored source bytes.",
+     "needs": [
+      {
+       "text": "One of the encoding detection flags is set.",
+       "condition": "self.autodetect_utf16 or self.autodetect_pdfdocencoding"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "For a UTF-16 string, the result is the recorded byte order mark followed by the text in that byte order (big-endian with no mark if none is recorded).",
+       "condition": "not self.autodetect_utf16 or result == self.utf16_bom + self.encode('utf-16le' if self.utf16_bom == codecs.BOM_UTF16_LE else 'utf-16be')"
+      },
+      {
+       "text": "Otherwise the result is the text encoded in PDFDocEncoding.",
+       "condition": "self.autodetect_utf16 or result == encode_pdfdocencoding(self)"
+      }
+     ],
+     "raises": [
+      "Exception: when neither encoding detection flag is set",
+      "UnicodeEncodeError: when the text cannot be encoded in the detected encoding"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "IndirectObject.write_to_stream",
+      "purpose": "Writes a PDF indirect reference in the form 'number generation R' to an output stream.",
+      "needs": [
+       {
+        "text": "The deprecated encryption_key argument is not supplied.",
+        "condition": "encryption_key is None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The bytes just written are this reference's object number, its generation number and 'R', separated by spaces.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(f'{self.idnum} {self.generation} R'.encode())"
+       }
+      ],
+      "raises": [
+       "DeprecationError: when encryption_key is not None"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "IndirectObject.read_from_stream",
+      "purpose": "Parses an indirect reference such as '12 0 R' from a PDF byte stream into an IndirectObject tied to the given reader.",
+      "needs": [
+       {
+        "text": "The stream is positioned at the first digit of the object number, followed by whitespace, the generation number, whitespace and 'R'.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned reference belongs to the pdf that was passed in.",
+        "condition": "result.pdf is pdf"
+       },
+       {
+        "text": "The object and generation numbers are those of the 'number generation R' text just consumed, and the stream is left immediately after the 'R'.",
+        "condition": "not hasattr(stream, 'getvalue') or ((m := re.search(rb'(\\d+)\\s+(\\d+)\\s+R\\Z', stream.getvalue()[:stream.tell()])) is not None and (int(m.group(1)), int(m.group(2))) == (result.idnum, result.generation))"
+       }
+      ],
+      "raises": [
+       "PdfStreamError: when the stream ends before the object number or generation number is terminated by whitespace",
+       "PdfReadError: when the next non-whitespace byte after the generation number is not 'R'",
+       "ValueError: when the object or generation number is not an integer"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "FloatObject.clone",
+      "purpose": "Copies a PDF real number into a destination PdfWriter and returns the copy.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a FloatObject with the same numeric value as this one.",
+        "condition": "isinstance(result, FloatObject) and (result == self or self != self)"
+       },
+       {
+        "text": "If this object has an indirect_reference attribute, the returned copy is referenced in the destination writer.",
+        "condition": "not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "FloatObject.hash_bin",
+      "purpose": "Gives an integer hash of a PDF real number object, intended for detecting modification.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The hash combines the class with the as_numeric method object itself, not the number it returns, so it is not a pure function of the numeric value.",
+        "condition": "result == hash((self.__class__, self.as_numeric))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FloatObject.myrepr",
+      "purpose": "Formats a PDF real number as plain decimal text, without scientific notation or unnecessary trailing zeros.",
+      "needs": [
+       {
+        "text": "The number is finite.",
+        "condition": "self - self == 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Zero is formatted as '0.0'.",
+        "condition": "self != 0 or result == '0.0'"
+       },
+       {
+        "text": "A non-zero value is written in positional notation that reads back as the same number to within the write precision.",
+        "condition": "self == 0 or ('e' not in result and abs(float(result) - float(self)) <= abs(float(self)) * 10 ** (1 - FLOAT_WRITE_PRECISION))"
+       },
+       {
+        "text": "A non-zero value's text has no trailing zeros after a decimal point and does not end with a point.",
+        "condition": "self == 0 or (not result.endswith('.') and not ('.' in result and result.endswith('0')))"
+       }
+      ],
+      "raises": [
+       "OverflowError: when the value is infinite",
+       "ValueError: when the value is NaN"
+      ],
+      "effects": []
+     },
+     {
+      "function": "FloatObject.as_numeric",
+      "purpose": "Converts a PDF real number object to a plain Python float.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a built-in float, not a FloatObject, with the same value.",
+        "condition": "type(result) is float and (result == self or self != self)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FloatObject.write_to_stream",
+      "purpose": "Writes a PDF real number to an output stream in PDF syntax.",
+      "needs": [
+       {
+        "text": "The deprecated encryption_key argument is not supplied.",
+        "condition": "encryption_key is None"
+       },
+       {
+        "text": "The number is finite.",
+        "condition": "self - self == 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The bytes just written are the number's compact decimal text as produced by myrepr.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(self.myrepr().encode('utf8'))"
+       }
+      ],
+      "raises": [
+       "DeprecationError: when encryption_key is not None",
+       "OverflowError: when the value is infinite",
+       "ValueError: when the value is NaN"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "NumberObject.clone",
+      "purpose": "Copies a PDF integer into a destination PdfWriter and returns the copy.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a NumberObject with the same integer value as this one.",
+        "condition": "isinstance(result, NumberObject) and result == self"
+       },
+       {
+        "text": "If this object has an indirect_reference attribute, the returned copy is referenced in the destination writer.",
+        "condition": "not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "NumberObject.hash_bin",
+      "purpose": "Gives an integer hash of a PDF integer based on its type and value, for detecting modification.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The hash is derived from the class and the integer value, so equal NumberObjects hash alike.",
+        "condition": "result == hash((self.__class__, int(self)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NumberObject.as_numeric",
+      "purpose": "Converts a PDF integer object to a plain Python int.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a built-in int, not a NumberObject, with the same value.",
+        "condition": "type(result) is int and result == self"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NumberObject.write_to_stream",
+      "purpose": "Writes a PDF integer to an output stream in PDF syntax.",
+      "needs": [
+       {
+        "text": "The deprecated encryption_key argument is not supplied.",
+        "condition": "encryption_key is None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The bytes just written are the integer's decimal digits, with a minus sign if negative.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(str(int(self)).encode())"
+       }
+      ],
+      "raises": [
+       "DeprecationError: when encryption_key is not None"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "NumberObject.read_from_stream",
+      "purpose": "Parses the next number from a PDF byte stream, returning an integer or real number object.",
+      "needs": [
+       {
+        "text": "The stream is positioned at the start of a number.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a FloatObject if the consumed number text contains a decimal point, otherwise a NumberObject.",
+        "condition": "isinstance(result, (NumberObject, FloatObject)) and (not hasattr(stream, 'getvalue') or isinstance(result, FloatObject) == (b'.' in re.search(rb'[+-.0-9]*\\Z', stream.getvalue()[:stream.tell()]).group()))"
+       },
+       {
+        "text": "The stream is left at the first byte that cannot be part of a number, or at the end of the data.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.tell() >= len(stream.getvalue()) or NumberObject.NumberPattern.match(stream.getvalue(), stream.tell()) is not None"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument",
+       "writes output"
+      ]
+     },
+     {
+      "function": "ByteStringObject.clone",
+      "purpose": "Copies a PDF byte string (undecodable or binary string) into a destination PdfWriter and returns the copy.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a ByteStringObject holding the same bytes.",
+        "condition": "isinstance(result, ByteStringObject) and bytes(result) == bytes(self)"
+       },
+       {
+        "text": "If this object has an indirect_reference attribute, the returned copy is referenced in the destination writer.",
+        "condition": "not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "ByteStringObject.hash_bin",
+      "purpose": "Gives an integer hash of a PDF byte string based on its type and bytes, for detecting modification.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The hash is derived from the class and the raw bytes.",
+        "condition": "result == hash((self.__class__, bytes(self)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ByteStringObject.original_bytes",
+      "purpose": "Gets the raw bytes of a PDF byte string, with the same property name that text strings offer.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is this object itself, with no decoding or re-encoding.",
+        "condition": "result is self"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ByteStringObject.write_to_stream",
+      "purpose": "Writes a byte string to an output stream as a PDF hexadecimal string in angle brackets.",
+      "needs": [
+       {
+        "text": "The deprecated encryption_key argument is not supplied.",
+        "condition": "encryption_key is None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The bytes just written are '<', the hexadecimal form of the content, then '>'.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'<' + binascii.hexlify(self) + b'>')"
+       }
+      ],
+      "raises": [
+       "DeprecationError: when encryption_key is not None"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "TextStringObject.clone",
+      "purpose": "Copies a PDF text string, including how it was originally encoded, into a destination PdfWriter.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a TextStringObject with the same text.",
+        "condition": "isinstance(result, TextStringObject) and str.__eq__(result, self)"
+       },
+       {
+        "text": "The copy keeps the original bytes, encoding detection flags and byte order mark.",
+        "condition": "(result._original_bytes, result.autodetect_pdfdocencoding, result.autodetect_utf16, result.utf16_bom) == (self._original_bytes, self.autodetect_pdfdocencoding, self.autodetect_utf16, self.utf16_bom)"
+       },
+       {
+        "text": "If this object has an indirect_reference attribute, the returned copy is referenced in the destination writer.",
+        "condition": "not hasattr(self, 'indirect_reference') or result.indirect_reference.pdf == pdf_dest"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "TextStringObject.hash_bin",
+      "purpose": "Gives an integer hash of a PDF text string based on its type and encoded bytes, for detecting modification.",
+      "needs": [
+       {
+        "text": "The original bytes are stored or can be rebuilt from an encoding detection flag.",
+        "condition": "self._original_bytes is not None or self.autodetect_utf16 or self.autodetect_pdfdocencoding"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The hash is derived from the class and the string's original bytes (stored, or else re-encoded), not from the decoded text.",
+        "condition": "result == hash((self.__class__, self._original_bytes if self._original_bytes is not None else self.get_original_bytes()))"
+       }
+      ],
+      "raises": [
+       "Exception: when there are no stored bytes and neither encoding detection flag is set"
+      ],
+      "effects": []
+     },
+     {
+      "function": "TextStringObject.original_bytes",
+      "purpose": "Recovers the encoded bytes behind a decoded PDF text string, for when it should really have been treated as binary data.",
+      "needs": [
+       {
+        "text": "The original bytes are stored or can be rebuilt from an encoding detection flag.",
+        "condition": "self._original_bytes is not None or self.autodetect_utf16 or self.autodetect_pdfdocencoding"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "If the object was built from bytes, exactly those bytes are returned.",
+        "condition": "self._original_bytes is None or result == self._original_bytes"
+       },
+       {
+        "text": "Otherwise the bytes are re-encoded from the text according to the detected encoding.",
+        "condition": "self._original_bytes is not None or result == self.get_original_bytes()"
+       }
+      ],
+      "raises": [
+       "Exception: when there are no stored bytes and neither encoding detection flag is set"
+      ],
+      "effects": []
+     },
+     {
+      "function": "TextStringObject.get_original_bytes",
+      "purpose": "Re-encodes a PDF text string into bytes using its detected encoding (UTF-16 or PDFDocEncoding), ignoring any stored source bytes.",
+      "needs": [
+       {
+        "text": "One of the encoding detection flags is set.",
+        "condition": "self.autodetect_utf16 or self.autodetect_pdfdocencoding"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "For a UTF-16 string, the result is the recorded byte order mark followed by the text in that byte order (big-endian with no mark if none is recorded).",
+        "condition": "not self.autodetect_utf16 or result == self.utf16_bom + self.encode('utf-16le' if self.utf16_bom == codecs.BOM_UTF16_LE else 'utf-16be')"
+       },
+       {
+        "text": "Otherwise the result is the text encoded in PDFDocEncoding.",
+        "condition": "self.autodetect_utf16 or result == encode_pdfdocencoding(self)"
+       }
+      ],
+      "raises": [
+       "Exception: when neither encoding detection flag is set",
+       "UnicodeEncodeError: when the text cannot be encoded in the detected encoding"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 53.6
+}

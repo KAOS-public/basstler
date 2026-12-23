@@ -1,0 +1,514 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 28574,
+  "duration_api_ms": 28532,
+  "total_cost_usd": 0.0685151,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4787,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4908,
+   "output_tokens_details": {
+    "thinking_tokens": 1852
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4787,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4908,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4787,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4787
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RecordedGraphQLResponse.from_json\",\"purpose\":\"Loads one saved GraphQL response (query digest, variables and data) from its JSON dictionary form.\",\"needs\":[{\"text\":\"The dictionary has the query, variables and data keys.\",\"condition\":\"all(key in data for key in (ActionJSONKey.QUERY, ActionJSONKey.VARIABLES, ActionJSONKey.DATA))\"}],\"outcomes\":[{\"text\":\"The response holds the query, variables and data stored under those keys, with the query taken as is and not digested again.\",\"condition\":\"isinstance(result, cls) and result.query == data[ActionJSONKey.QUERY] and result.variables == data[ActionJSONKey.VARIABLES] and result.data == data[ActionJSONKey.DATA]\"}],\"raises\":[\"KeyError: when the query, variables or data key is missing\"],\"effects\":[]},{\"function\":\"RecordedGraphQLResponse.digest\",\"purpose\":\"Computes a short, stable fingerprint of a GraphQL query document, used to match a query against recorded ones.\",\"needs\":[],\"outcomes\":[{\"text\":\"The fingerprint is the first 16 hexadecimal characters of the SHA-256 hash of the encoded query text.\",\"condition\":\"result == hashlib.sha256(query.encode()).hexdigest()[:16]\"}],\"raises\":[\"UnicodeEncodeError: when the query contains characters that cannot be encoded as UTF-8, such as lone surrogates\"],\"effects\":[]},{\"function\":\"RecordedGraphQLResponse.to_json\",\"purpose\":\"Converts one recorded GraphQL response into a JSON-ready dictionary for saving.\",\"needs\":[],\"outcomes\":[{\"text\":\"The dictionary holds exactly the query digest, variables and data of this response under the query, variables and data keys.\",\"condition\":\"result == {ActionJSONKey.QUERY: self.query, ActionJSONKey.VARIABLES: self.variables, ActionJSONKey.DATA: self.data}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionResult.from_json\",\"purpose\":\"Loads a saved Action run result, with its error, GraphQL responses and job log tails, from its JSON dictionary form.\",\"needs\":[{\"text\":\"The dictionary has the request_identifier, error, responses and job_logs keys.\",\"condition\":\"all(key in data for key in (ActionJSONKey.REQUEST_IDENTIFIER, ActionJSONKey.ERROR, ActionJSONKey.RESPONSES, ActionJSONKey.JOB_LOGS))\"}],\"outcomes\":[{\"text\":\"The result carries the request identifier and error stored in the dictionary.\",\"condition\":\"result.request_identifier == data[ActionJSONKey.REQUEST_IDENTIFIER] and result.error == data[ActionJSONKey.ERROR]\"},{\"text\":\"Every saved response is parsed, in the same order.\",\"condition\":\"result.responses == [RecordedGraphQLResponse.from_json(entry) for entry in data[ActionJSONKey.RESPONSES]]\"},{\"text\":\"Every saved job log is parsed, in the same order.\",\"condition\":\"result.job_logs == [RecordedJobLog.from_json(entry) for entry in data[ActionJSONKey.JOB_LOGS]]\"}],\"raises\":[\"KeyError: when a required key is missing from the result or from one of its entries\"],\"effects\":[]},{\"function\":\"ActionResult.answering\",\"purpose\":\"Performs an upstream pull request read against GitHub for a request and records everything read, or the reason the read failed, so it can be committed and replayed later.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result answers this request, carrying its identifier.\",\"condition\":\"result.request_identifier == request.identifier\"},{\"text\":\"A failed read is returned as an error message instead of being raised, and then no responses or job logs are kept.\",\"condition\":\"result.error is None or (result.responses == [] and result.job_logs == [])\"}],\"raises\":[\"Exception: when the read fails with anything other than UpstreamReadError or GraphQLErrorsReturned, which is passed through\"],\"effects\":[\"runs a program\",\"uses the network\"]},{\"function\":\"ActionResult.report\",\"purpose\":\"Renders the markdown report of an upstream read offline, from the recorded responses instead of querying GitHub.\",\"needs\":[{\"text\":\"The recorded run did not end in an error.\",\"condition\":\"self.error is None\"},{\"text\":\"The request is the one the run performed.\",\"condition\":\"request.identifier == self.request_identifier\"}],\"outcomes\":[{\"text\":\"The report is what the request renders when its reader and job logs are served only from this recording, listing resolved threads if asked.\",\"condition\":\"result == request.report(UpstreamPullRequestReader(ReplayingGraphQLClient(self), request.upstream, request.fork_owner), ReplayingGraphQLClient(self), include_resolved)\"}],\"raises\":[\"ActionRunFailed: when the recording holds an error from the run\",\"ActionResponseMissing: when rendering needs a response or job log that was not recorded\"],\"effects\":[]},{\"function\":\"ActionResult.to_json\",\"purpose\":\"Converts an Action run result into the JSON-ready dictionary that gets committed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The dictionary holds the request identifier and error of this result.\",\"condition\":\"result[ActionJSONKey.REQUEST_IDENTIFIER] == self.request_identifier and result[ActionJSONKey.ERROR] == self.error\"},{\"text\":\"The responses are each converted to their dictionary form, in order.\",\"condition\":\"result[ActionJSONKey.RESPONSES] == [response.to_json() for response in self.responses]\"},{\"text\":\"Each job log is written as a dictionary of its job and log text, in order.\",\"condition\":\"result[ActionJSONKey.JOB_LOGS] == [{'job': log.job, 'log': log.log} for log in self.job_logs]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RecordingClient.execute\",\"purpose\":\"Runs a GraphQL query against GitHub through the wrapped client and records the response for later replay.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned data is what was appended as the latest recorded response.\",\"condition\":\"self.responses[-1].data == result\"},{\"text\":\"The latest record is filed under the query's digest and the variables sent.\",\"condition\":\"self.responses[-1].query == RecordedGraphQLResponse.digest(query) and self.responses[-1].variables == variables\"}],\"raises\":[\"GraphQLErrorsReturned: when the wrapped client gets errors back from GraphQL\",\"UpstreamReadError: when the wrapped client cannot read upstream\"],\"effects\":[\"changes its object\",\"runs a program\",\"uses the network\"]},{\"function\":\"RecordingClient.read_job_log\",\"purpose\":\"Fetches the log of a CI job from GitHub through the wrapped client and records only its last lines for later replay.\",\"needs\":[],\"outcomes\":[{\"text\":\"The latest recorded job log is for this job and keeps only the last RecordedJobLog.line_limit lines of the returned log.\",\"condition\":\"self.job_logs[-1].job == job_identifier and self.job_logs[-1].log == '\\\\n'.join(result.splitlines()[-RecordedJobLog.line_limit:])\"}],\"raises\":[\"UpstreamReadError: when the wrapped client cannot read the log\"],\"effects\":[\"changes its object\",\"runs a program\",\"uses the network\"]},{\"function\":\"ReplayingGraphQLClient.execute\",\"purpose\":\"Answers a GraphQL query offline with the data recorded for the same query and variables.\",\"needs\":[{\"text\":\"The recording holds a response for this query and these variables.\",\"condition\":\"any(response.query == RecordedGraphQLResponse.digest(query) and response.variables == variables for response in self.result.responses)\"}],\"outcomes\":[{\"text\":\"The data is that of the first recorded response whose query digest and variables both match.\",\"condition\":\"result == next(response.data for response in self.result.responses if response.query == RecordedGraphQLResponse.digest(query) and response.variables == variables)\"}],\"raises\":[\"ActionResponseMissing: when no recorded response matches the query and variables\"],\"effects\":[]},{\"function\":\"ReplayingGraphQLClient.read_job_log\",\"purpose\":\"Returns the recorded tail of a CI job's log offline, without contacting GitHub.\",\"needs\":[{\"text\":\"The recording holds a log for this job.\",\"condition\":\"any(log.job == job_identifier for log in self.result.job_logs)\"}],\"outcomes\":[{\"text\":\"The text is that of the first recorded log with this job identifier; the repository is not used for matching.\",\"condition\":\"result == next(log.log for log in self.result.job_logs if log.job == job_identifier)\"}],\"raises\":[\"ActionResponseMissing: when no log was recorded for the job\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RecordedGraphQLResponse.from_json",
+     "purpose": "Loads one saved GraphQL response (query digest, variables and data) from its JSON dictionary form.",
+     "needs": [
+      {
+       "text": "The dictionary has the query, variables and data keys.",
+       "condition": "all(key in data for key in (ActionJSONKey.QUERY, ActionJSONKey.VARIABLES, ActionJSONKey.DATA))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The response holds the query, variables and data stored under those keys, with the query taken as is and not digested again.",
+       "condition": "isinstance(result, cls) and result.query == data[ActionJSONKey.QUERY] and result.variables == data[ActionJSONKey.VARIABLES] and result.data == data[ActionJSONKey.DATA]"
+      }
+     ],
+     "raises": [
+      "KeyError: when the query, variables or data key is missing"
+     ],
+     "effects": []
+    },
+    {
+     "function": "RecordedGraphQLResponse.digest",
+     "purpose": "Computes a short, stable fingerprint of a GraphQL query document, used to match a query against recorded ones.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The fingerprint is the first 16 hexadecimal characters of the SHA-256 hash of the encoded query text.",
+       "condition": "result == hashlib.sha256(query.encode()).hexdigest()[:16]"
+      }
+     ],
+     "raises": [
+      "UnicodeEncodeError: when the query contains characters that cannot be encoded as UTF-8, such as lone surrogates"
+     ],
+     "effects": []
+    },
+    {
+     "function": "RecordedGraphQLResponse.to_json",
+     "purpose": "Converts one recorded GraphQL response into a JSON-ready dictionary for saving.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The dictionary holds exactly the query digest, variables and data of this response under the query, variables and data keys.",
+       "condition": "result == {ActionJSONKey.QUERY: self.query, ActionJSONKey.VARIABLES: self.variables, ActionJSONKey.DATA: self.data}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionResult.from_json",
+     "purpose": "Loads a saved Action run result, with its error, GraphQL responses and job log tails, from its JSON dictionary form.",
+     "needs": [
+      {
+       "text": "The dictionary has the request_identifier, error, responses and job_logs keys.",
+       "condition": "all(key in data for key in (ActionJSONKey.REQUEST_IDENTIFIER, ActionJSONKey.ERROR, ActionJSONKey.RESPONSES, ActionJSONKey.JOB_LOGS))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result carries the request identifier and error stored in the dictionary.",
+       "condition": "result.request_identifier == data[ActionJSONKey.REQUEST_IDENTIFIER] and result.error == data[ActionJSONKey.ERROR]"
+      },
+      {
+       "text": "Every saved response is parsed, in the same order.",
+       "condition": "result.responses == [RecordedGraphQLResponse.from_json(entry) for entry in data[ActionJSONKey.RESPONSES]]"
+      },
+      {
+       "text": "Every saved job log is parsed, in the same order.",
+       "condition": "result.job_logs == [RecordedJobLog.from_json(entry) for entry in data[ActionJSONKey.JOB_LOGS]]"
+      }
+     ],
+     "raises": [
+      "KeyError: when a required key is missing from the result or from one of its entries"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ActionResult.answering",
+     "purpose": "Performs an upstream pull request read against GitHub for a request and records everything read, or the reason the read failed, so it can be committed and replayed later.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result answers this request, carrying its identifier.",
+       "condition": "result.request_identifier == request.identifier"
+      },
+      {
+       "text": "A failed read is returned as an error message instead of being raised, and then no responses or job logs are kept.",
+       "condition": "result.error is None or (result.responses == [] and result.job_logs == [])"
+      }
+     ],
+     "raises": [
+      "Exception: when the read fails with anything other than UpstreamReadError or GraphQLErrorsReturned, which is passed through"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "ActionResult.report",
+     "purpose": "Renders the markdown report of an upstream read offline, from the recorded responses instead of querying GitHub.",
+     "needs": [
+      {
+       "text": "The recorded run did not end in an error.",
+       "condition": "self.error is None"
+      },
+      {
+       "text": "The request is the one the run performed.",
+       "condition": "request.identifier == self.request_identifier"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The report is what the request renders when its reader and job logs are served only from this recording, listing resolved threads if asked.",
+       "condition": "result == request.report(UpstreamPullRequestReader(ReplayingGraphQLClient(self), request.upstream, request.fork_owner), ReplayingGraphQLClient(self), include_resolved)"
+      }
+     ],
+     "raises": [
+      "ActionRunFailed: when the recording holds an error from the run",
+      "ActionResponseMissing: when rendering needs a response or job log that was not recorded"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ActionResult.to_json",
+     "purpose": "Converts an Action run result into the JSON-ready dictionary that gets committed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The dictionary holds the request identifier and error of this result.",
+       "condition": "result[ActionJSONKey.REQUEST_IDENTIFIER] == self.request_identifier and result[ActionJSONKey.ERROR] == self.error"
+      },
+      {
+       "text": "The responses are each converted to their dictionary form, in order.",
+       "condition": "result[ActionJSONKey.RESPONSES] == [response.to_json() for response in self.responses]"
+      },
+      {
+       "text": "Each job log is written as a dictionary of its job and log text, in order.",
+       "condition": "result[ActionJSONKey.JOB_LOGS] == [{'job': log.job, 'log': log.log} for log in self.job_logs]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RecordingClient.execute",
+     "purpose": "Runs a GraphQL query against GitHub through the wrapped client and records the response for later replay.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned data is what was appended as the latest recorded response.",
+       "condition": "self.responses[-1].data == result"
+      },
+      {
+       "text": "The latest record is filed under the query's digest and the variables sent.",
+       "condition": "self.responses[-1].query == RecordedGraphQLResponse.digest(query) and self.responses[-1].variables == variables"
+      }
+     ],
+     "raises": [
+      "GraphQLErrorsReturned: when the wrapped client gets errors back from GraphQL",
+      "UpstreamReadError: when the wrapped client cannot read upstream"
+     ],
+     "effects": [
+      "changes its object",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "RecordingClient.read_job_log",
+     "purpose": "Fetches the log of a CI job from GitHub through the wrapped client and records only its last lines for later replay.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The latest recorded job log is for this job and keeps only the last RecordedJobLog.line_limit lines of the returned log.",
+       "condition": "self.job_logs[-1].job == job_identifier and self.job_logs[-1].log == '\\n'.join(result.splitlines()[-RecordedJobLog.line_limit:])"
+      }
+     ],
+     "raises": [
+      "UpstreamReadError: when the wrapped client cannot read the log"
+     ],
+     "effects": [
+      "changes its object",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "ReplayingGraphQLClient.execute",
+     "purpose": "Answers a GraphQL query offline with the data recorded for the same query and variables.",
+     "needs": [
+      {
+       "text": "The recording holds a response for this query and these variables.",
+       "condition": "any(response.query == RecordedGraphQLResponse.digest(query) and response.variables == variables for response in self.result.responses)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The data is that of the first recorded response whose query digest and variables both match.",
+       "condition": "result == next(response.data for response in self.result.responses if response.query == RecordedGraphQLResponse.digest(query) and response.variables == variables)"
+      }
+     ],
+     "raises": [
+      "ActionResponseMissing: when no recorded response matches the query and variables"
+     ],
+     "effects": []
+    },
+    {
+     "function": "ReplayingGraphQLClient.read_job_log",
+     "purpose": "Returns the recorded tail of a CI job's log offline, without contacting GitHub.",
+     "needs": [
+      {
+       "text": "The recording holds a log for this job.",
+       "condition": "any(log.job == job_identifier for log in self.result.job_logs)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The text is that of the first recorded log with this job identifier; the repository is not used for matching.",
+       "condition": "result == next(log.log for log in self.result.job_logs if log.job == job_identifier)"
+      }
+     ],
+     "raises": [
+      "ActionResponseMissing: when no log was recorded for the job"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RecordedGraphQLResponse.from_json",
+      "purpose": "Loads one saved GraphQL response (query digest, variables and data) from its JSON dictionary form.",
+      "needs": [
+       {
+        "text": "The dictionary has the query, variables and data keys.",
+        "condition": "all(key in data for key in (ActionJSONKey.QUERY, ActionJSONKey.VARIABLES, ActionJSONKey.DATA))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The response holds the query, variables and data stored under those keys, with the query taken as is and not digested again.",
+        "condition": "isinstance(result, cls) and result.query == data[ActionJSONKey.QUERY] and result.variables == data[ActionJSONKey.VARIABLES] and result.data == data[ActionJSONKey.DATA]"
+       }
+      ],
+      "raises": [
+       "KeyError: when the query, variables or data key is missing"
+      ],
+      "effects": []
+     },
+     {
+      "function": "RecordedGraphQLResponse.digest",
+      "purpose": "Computes a short, stable fingerprint of a GraphQL query document, used to match a query against recorded ones.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The fingerprint is the first 16 hexadecimal characters of the SHA-256 hash of the encoded query text.",
+        "condition": "result == hashlib.sha256(query.encode()).hexdigest()[:16]"
+       }
+      ],
+      "raises": [
+       "UnicodeEncodeError: when the query contains characters that cannot be encoded as UTF-8, such as lone surrogates"
+      ],
+      "effects": []
+     },
+     {
+      "function": "RecordedGraphQLResponse.to_json",
+      "purpose": "Converts one recorded GraphQL response into a JSON-ready dictionary for saving.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The dictionary holds exactly the query digest, variables and data of this response under the query, variables and data keys.",
+        "condition": "result == {ActionJSONKey.QUERY: self.query, ActionJSONKey.VARIABLES: self.variables, ActionJSONKey.DATA: self.data}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionResult.from_json",
+      "purpose": "Loads a saved Action run result, with its error, GraphQL responses and job log tails, from its JSON dictionary form.",
+      "needs": [
+       {
+        "text": "The dictionary has the request_identifier, error, responses and job_logs keys.",
+        "condition": "all(key in data for key in (ActionJSONKey.REQUEST_IDENTIFIER, ActionJSONKey.ERROR, ActionJSONKey.RESPONSES, ActionJSONKey.JOB_LOGS))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result carries the request identifier and error stored in the dictionary.",
+        "condition": "result.request_identifier == data[ActionJSONKey.REQUEST_IDENTIFIER] and result.error == data[ActionJSONKey.ERROR]"
+       },
+       {
+        "text": "Every saved response is parsed, in the same order.",
+        "condition": "result.responses == [RecordedGraphQLResponse.from_json(entry) for entry in data[ActionJSONKey.RESPONSES]]"
+       },
+       {
+        "text": "Every saved job log is parsed, in the same order.",
+        "condition": "result.job_logs == [RecordedJobLog.from_json(entry) for entry in data[ActionJSONKey.JOB_LOGS]]"
+       }
+      ],
+      "raises": [
+       "KeyError: when a required key is missing from the result or from one of its entries"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ActionResult.answering",
+      "purpose": "Performs an upstream pull request read against GitHub for a request and records everything read, or the reason the read failed, so it can be committed and replayed later.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result answers this request, carrying its identifier.",
+        "condition": "result.request_identifier == request.identifier"
+       },
+       {
+        "text": "A failed read is returned as an error message instead of being raised, and then no responses or job logs are kept.",
+        "condition": "result.error is None or (result.responses == [] and result.job_logs == [])"
+       }
+      ],
+      "raises": [
+       "Exception: when the read fails with anything other than UpstreamReadError or GraphQLErrorsReturned, which is passed through"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "ActionResult.report",
+      "purpose": "Renders the markdown report of an upstream read offline, from the recorded responses instead of querying GitHub.",
+      "needs": [
+       {
+        "text": "The recorded run did not end in an error.",
+        "condition": "self.error is None"
+       },
+       {
+        "text": "The request is the one the run performed.",
+        "condition": "request.identifier == self.request_identifier"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The report is what the request renders when its reader and job logs are served only from this recording, listing resolved threads if asked.",
+        "condition": "result == request.report(UpstreamPullRequestReader(ReplayingGraphQLClient(self), request.upstream, request.fork_owner), ReplayingGraphQLClient(self), include_resolved)"
+       }
+      ],
+      "raises": [
+       "ActionRunFailed: when the recording holds an error from the run",
+       "ActionResponseMissing: when rendering needs a response or job log that was not recorded"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ActionResult.to_json",
+      "purpose": "Converts an Action run result into the JSON-ready dictionary that gets committed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The dictionary holds the request identifier and error of this result.",
+        "condition": "result[ActionJSONKey.REQUEST_IDENTIFIER] == self.request_identifier and result[ActionJSONKey.ERROR] == self.error"
+       },
+       {
+        "text": "The responses are each converted to their dictionary form, in order.",
+        "condition": "result[ActionJSONKey.RESPONSES] == [response.to_json() for response in self.responses]"
+       },
+       {
+        "text": "Each job log is written as a dictionary of its job and log text, in order.",
+        "condition": "result[ActionJSONKey.JOB_LOGS] == [{'job': log.job, 'log': log.log} for log in self.job_logs]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RecordingClient.execute",
+      "purpose": "Runs a GraphQL query against GitHub through the wrapped client and records the response for later replay.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned data is what was appended as the latest recorded response.",
+        "condition": "self.responses[-1].data == result"
+       },
+       {
+        "text": "The latest record is filed under the query's digest and the variables sent.",
+        "condition": "self.responses[-1].query == RecordedGraphQLResponse.digest(query) and self.responses[-1].variables == variables"
+       }
+      ],
+      "raises": [
+       "GraphQLErrorsReturned: when the wrapped client gets errors back from GraphQL",
+       "UpstreamReadError: when the wrapped client cannot read upstream"
+      ],
+      "effects": [
+       "changes its object",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "RecordingClient.read_job_log",
+      "purpose": "Fetches the log of a CI job from GitHub through the wrapped client and records only its last lines for later replay.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The latest recorded job log is for this job and keeps only the last RecordedJobLog.line_limit lines of the returned log.",
+        "condition": "self.job_logs[-1].job == job_identifier and self.job_logs[-1].log == '\\n'.join(result.splitlines()[-RecordedJobLog.line_limit:])"
+       }
+      ],
+      "raises": [
+       "UpstreamReadError: when the wrapped client cannot read the log"
+      ],
+      "effects": [
+       "changes its object",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "ReplayingGraphQLClient.execute",
+      "purpose": "Answers a GraphQL query offline with the data recorded for the same query and variables.",
+      "needs": [
+       {
+        "text": "The recording holds a response for this query and these variables.",
+        "condition": "any(response.query == RecordedGraphQLResponse.digest(query) and response.variables == variables for response in self.result.responses)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The data is that of the first recorded response whose query digest and variables both match.",
+        "condition": "result == next(response.data for response in self.result.responses if response.query == RecordedGraphQLResponse.digest(query) and response.variables == variables)"
+       }
+      ],
+      "raises": [
+       "ActionResponseMissing: when no recorded response matches the query and variables"
+      ],
+      "effects": []
+     },
+     {
+      "function": "ReplayingGraphQLClient.read_job_log",
+      "purpose": "Returns the recorded tail of a CI job's log offline, without contacting GitHub.",
+      "needs": [
+       {
+        "text": "The recording holds a log for this job.",
+        "condition": "any(log.job == job_identifier for log in self.result.job_logs)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The text is that of the first recorded log with this job identifier; the repository is not used for matching.",
+        "condition": "result == next(log.log for log in self.result.job_logs if log.job == job_identifier)"
+       }
+      ],
+      "raises": [
+       "ActionResponseMissing: when no log was recorded for the job"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 29.1
+}

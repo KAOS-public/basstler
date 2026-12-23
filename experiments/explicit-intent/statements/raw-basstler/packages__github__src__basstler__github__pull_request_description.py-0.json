@@ -1,0 +1,382 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 31787,
+  "duration_api_ms": 31724,
+  "total_cost_usd": 0.06666709999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3595,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5200,
+   "output_tokens_details": {
+    "thinking_tokens": 2560
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3595,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5200,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3595,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3595
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"UpstreamPullRequestLink.url\",\"purpose\":\"Gives the GitHub web address of the upstream pull request with this number.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's pull request URL for this link's number.\",\"condition\":\"result == self.repository.pull_request_url(self.number)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamPullRequestLink.markdown\",\"purpose\":\"Gives a clickable Markdown link to the upstream pull request, labelled owner/repo#number.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a Markdown link labelled with the repository's full name and the pull request number, pointing at the pull request's URL.\",\"condition\":\"result == f\\\"[{self.repository.full_name}#{self.number}]({self.url})\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestDescription.session_link\",\"purpose\":\"Finds the first session link mentioned in a pull request description.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the first match of the session link pattern in the description text, or None when there is none.\",\"condition\":\"result == DescriptionPattern.SESSION_LINK.first_in(self.text)\"},{\"text\":\"A link that is returned appears in the description text.\",\"condition\":\"result is None or result in self.text\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestDescription.prose\",\"purpose\":\"Gets the author's own description of a pull request, leaving out the automatically written promotion and upstream pull request sections.\",\"needs\":[],\"outcomes\":[{\"text\":\"When the description has neither of those sections, the result is the whole text with surrounding whitespace stripped.\",\"condition\":\"PullRequestDescription(self.text).section(MaintenanceText.PROMOTION_HEADING) is not None or PullRequestDescription(self.text).section(MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING) is not None or result == self.text.strip()\"},{\"text\":\"A promotion section that occurs at most once is absent from the result.\",\"condition\":\"[line.rstrip(' \\\\t') for line in self.text.splitlines()].count(f\\\"{MaintenanceText.PROMOTION_HEADING}\\\") > 1 or PullRequestDescription(result).section(MaintenanceText.PROMOTION_HEADING) is None\"},{\"text\":\"An upstream pull request section that occurs at most once is absent from the result.\",\"condition\":\"[line.rstrip(' \\\\t') for line in self.text.splitlines()].count(f\\\"{MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING}\\\") > 1 or PullRequestDescription(result).section(MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING) is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestDescription.with_promotion_link\",\"purpose\":\"Returns a new description text that records a promotion link in its own section at the end, replacing an earlier one.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result ends with the promotion heading followed by the given URL.\",\"condition\":\"result.endswith(f\\\"\\\\n\\\\n{MaintenanceText.PROMOTION_HEADING}\\\\n\\\\n{url}\\\\n\\\")\"},{\"text\":\"When the description had at most one promotion heading line and the URL does not contain the heading, the result has exactly one.\",\"condition\":\"[line.rstrip(' \\\\t') for line in self.text.splitlines()].count(f\\\"{MaintenanceText.PROMOTION_HEADING}\\\") > 1 or f\\\"{MaintenanceText.PROMOTION_HEADING}\\\" in url or [line.rstrip(' \\\\t') for line in result.splitlines()].count(f\\\"{MaintenanceText.PROMOTION_HEADING}\\\") == 1\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestDescription.upstream_link\",\"purpose\":\"Reads the URL of the upstream pull request recorded in a description's upstream pull request section.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the first link target found in the upstream pull request section.\",\"condition\":\"result == DescriptionPattern.LINK_TARGET.first_in(self.section(MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING))\"},{\"text\":\"The result is None when the description has no upstream pull request section.\",\"condition\":\"self.section(MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING) is not None or result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestDescription.with_upstream_link\",\"purpose\":\"Returns a new description text that adds, replaces or removes the section linking to the upstream pull request.\",\"needs\":[],\"outcomes\":[{\"text\":\"Given a link, the result ends with the upstream pull request heading followed by the link in Markdown.\",\"condition\":\"link is None or result.endswith(f\\\"\\\\n\\\\n{MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING}\\\\n\\\\n{link.markdown}\\\\n\\\")\"},{\"text\":\"Given None, an upstream pull request section that occurred at most once is gone from the result.\",\"condition\":\"link is not None or [line.rstrip(' \\\\t') for line in self.text.splitlines()].count(f\\\"{MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING}\\\") > 1 or PullRequestDescription(result).section(MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING) is None\"},{\"text\":\"Given a link and at most one earlier upstream section, the link's URL can be read back from the result.\",\"condition\":\"link is None or [line.rstrip(' \\\\t') for line in self.text.splitlines()].count(f\\\"{MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING}\\\") > 1 or PullRequestDescription(result).upstream_link == link.url\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestDescription.section\",\"purpose\":\"Extracts the text written under a given heading in a pull request description.\",\"needs\":[],\"outcomes\":[{\"text\":\"A returned section is a piece of the description text with no surrounding whitespace.\",\"condition\":\"result is None or (result in self.text and result == result.strip())\"},{\"text\":\"The result is None when the heading does not occur in the description.\",\"condition\":\"f\\\"{heading}\\\" in self.text or result is None\"},{\"text\":\"The returned content stops before the next heading, so it contains no heading.\",\"condition\":\"result is None or DescriptionPattern.HEADING.value.search(result) is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestDescription.with_section\",\"purpose\":\"Returns a new description text with the section under a given heading added or replaced at the end, or removed.\",\"needs\":[],\"outcomes\":[{\"text\":\"Given content, the result ends with the heading followed by that content.\",\"condition\":\"content is None or result.endswith(f\\\"\\\\n\\\\n{heading}\\\\n\\\\n{content}\\\\n\\\")\"},{\"text\":\"Given None, a section whose heading occurred at most once is gone from the result.\",\"condition\":\"content is not None or [line.rstrip(' \\\\t') for line in self.text.splitlines()].count(f\\\"{heading}\\\") > 1 or PullRequestDescription(result).section(heading) is None\"},{\"text\":\"Given None for a section that is not there, the result is the original text with trailing whitespace replaced by one newline.\",\"condition\":\"content is not None or self.section(heading) is not None or result == self.text.rstrip() + \\\"\\\\n\\\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "UpstreamPullRequestLink.url",
+     "purpose": "Gives the GitHub web address of the upstream pull request with this number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's pull request URL for this link's number.",
+       "condition": "result == self.repository.pull_request_url(self.number)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamPullRequestLink.markdown",
+     "purpose": "Gives a clickable Markdown link to the upstream pull request, labelled owner/repo#number.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a Markdown link labelled with the repository's full name and the pull request number, pointing at the pull request's URL.",
+       "condition": "result == f\"[{self.repository.full_name}#{self.number}]({self.url})\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestDescription.session_link",
+     "purpose": "Finds the first session link mentioned in a pull request description.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the first match of the session link pattern in the description text, or None when there is none.",
+       "condition": "result == DescriptionPattern.SESSION_LINK.first_in(self.text)"
+      },
+      {
+       "text": "A link that is returned appears in the description text.",
+       "condition": "result is None or result in self.text"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestDescription.prose",
+     "purpose": "Gets the author's own description of a pull request, leaving out the automatically written promotion and upstream pull request sections.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When the description has neither of those sections, the result is the whole text with surrounding whitespace stripped.",
+       "condition": "PullRequestDescription(self.text).section(MaintenanceText.PROMOTION_HEADING) is not None or PullRequestDescription(self.text).section(MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING) is not None or result == self.text.strip()"
+      },
+      {
+       "text": "A promotion section that occurs at most once is absent from the result.",
+       "condition": "[line.rstrip(' \\t') for line in self.text.splitlines()].count(f\"{MaintenanceText.PROMOTION_HEADING}\") > 1 or PullRequestDescription(result).section(MaintenanceText.PROMOTION_HEADING) is None"
+      },
+      {
+       "text": "An upstream pull request section that occurs at most once is absent from the result.",
+       "condition": "[line.rstrip(' \\t') for line in self.text.splitlines()].count(f\"{MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING}\") > 1 or PullRequestDescription(result).section(MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING) is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestDescription.with_promotion_link",
+     "purpose": "Returns a new description text that records a promotion link in its own section at the end, replacing an earlier one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result ends with the promotion heading followed by the given URL.",
+       "condition": "result.endswith(f\"\\n\\n{MaintenanceText.PROMOTION_HEADING}\\n\\n{url}\\n\")"
+      },
+      {
+       "text": "When the description had at most one promotion heading line and the URL does not contain the heading, the result has exactly one.",
+       "condition": "[line.rstrip(' \\t') for line in self.text.splitlines()].count(f\"{MaintenanceText.PROMOTION_HEADING}\") > 1 or f\"{MaintenanceText.PROMOTION_HEADING}\" in url or [line.rstrip(' \\t') for line in result.splitlines()].count(f\"{MaintenanceText.PROMOTION_HEADING}\") == 1"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestDescription.upstream_link",
+     "purpose": "Reads the URL of the upstream pull request recorded in a description's upstream pull request section.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the first link target found in the upstream pull request section.",
+       "condition": "result == DescriptionPattern.LINK_TARGET.first_in(self.section(MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING))"
+      },
+      {
+       "text": "The result is None when the description has no upstream pull request section.",
+       "condition": "self.section(MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING) is not None or result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestDescription.with_upstream_link",
+     "purpose": "Returns a new description text that adds, replaces or removes the section linking to the upstream pull request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Given a link, the result ends with the upstream pull request heading followed by the link in Markdown.",
+       "condition": "link is None or result.endswith(f\"\\n\\n{MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING}\\n\\n{link.markdown}\\n\")"
+      },
+      {
+       "text": "Given None, an upstream pull request section that occurred at most once is gone from the result.",
+       "condition": "link is not None or [line.rstrip(' \\t') for line in self.text.splitlines()].count(f\"{MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING}\") > 1 or PullRequestDescription(result).section(MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING) is None"
+      },
+      {
+       "text": "Given a link and at most one earlier upstream section, the link's URL can be read back from the result.",
+       "condition": "link is None or [line.rstrip(' \\t') for line in self.text.splitlines()].count(f\"{MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING}\") > 1 or PullRequestDescription(result).upstream_link == link.url"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestDescription.section",
+     "purpose": "Extracts the text written under a given heading in a pull request description.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A returned section is a piece of the description text with no surrounding whitespace.",
+       "condition": "result is None or (result in self.text and result == result.strip())"
+      },
+      {
+       "text": "The result is None when the heading does not occur in the description.",
+       "condition": "f\"{heading}\" in self.text or result is None"
+      },
+      {
+       "text": "The returned content stops before the next heading, so it contains no heading.",
+       "condition": "result is None or DescriptionPattern.HEADING.value.search(result) is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestDescription.with_section",
+     "purpose": "Returns a new description text with the section under a given heading added or replaced at the end, or removed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Given content, the result ends with the heading followed by that content.",
+       "condition": "content is None or result.endswith(f\"\\n\\n{heading}\\n\\n{content}\\n\")"
+      },
+      {
+       "text": "Given None, a section whose heading occurred at most once is gone from the result.",
+       "condition": "content is not None or [line.rstrip(' \\t') for line in self.text.splitlines()].count(f\"{heading}\") > 1 or PullRequestDescription(result).section(heading) is None"
+      },
+      {
+       "text": "Given None for a section that is not there, the result is the original text with trailing whitespace replaced by one newline.",
+       "condition": "content is not None or self.section(heading) is not None or result == self.text.rstrip() + \"\\n\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "UpstreamPullRequestLink.url",
+      "purpose": "Gives the GitHub web address of the upstream pull request with this number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's pull request URL for this link's number.",
+        "condition": "result == self.repository.pull_request_url(self.number)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamPullRequestLink.markdown",
+      "purpose": "Gives a clickable Markdown link to the upstream pull request, labelled owner/repo#number.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a Markdown link labelled with the repository's full name and the pull request number, pointing at the pull request's URL.",
+        "condition": "result == f\"[{self.repository.full_name}#{self.number}]({self.url})\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestDescription.session_link",
+      "purpose": "Finds the first session link mentioned in a pull request description.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the first match of the session link pattern in the description text, or None when there is none.",
+        "condition": "result == DescriptionPattern.SESSION_LINK.first_in(self.text)"
+       },
+       {
+        "text": "A link that is returned appears in the description text.",
+        "condition": "result is None or result in self.text"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestDescription.prose",
+      "purpose": "Gets the author's own description of a pull request, leaving out the automatically written promotion and upstream pull request sections.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When the description has neither of those sections, the result is the whole text with surrounding whitespace stripped.",
+        "condition": "PullRequestDescription(self.text).section(MaintenanceText.PROMOTION_HEADING) is not None or PullRequestDescription(self.text).section(MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING) is not None or result == self.text.strip()"
+       },
+       {
+        "text": "A promotion section that occurs at most once is absent from the result.",
+        "condition": "[line.rstrip(' \\t') for line in self.text.splitlines()].count(f\"{MaintenanceText.PROMOTION_HEADING}\") > 1 or PullRequestDescription(result).section(MaintenanceText.PROMOTION_HEADING) is None"
+       },
+       {
+        "text": "An upstream pull request section that occurs at most once is absent from the result.",
+        "condition": "[line.rstrip(' \\t') for line in self.text.splitlines()].count(f\"{MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING}\") > 1 or PullRequestDescription(result).section(MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING) is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestDescription.with_promotion_link",
+      "purpose": "Returns a new description text that records a promotion link in its own section at the end, replacing an earlier one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result ends with the promotion heading followed by the given URL.",
+        "condition": "result.endswith(f\"\\n\\n{MaintenanceText.PROMOTION_HEADING}\\n\\n{url}\\n\")"
+       },
+       {
+        "text": "When the description had at most one promotion heading line and the URL does not contain the heading, the result has exactly one.",
+        "condition": "[line.rstrip(' \\t') for line in self.text.splitlines()].count(f\"{MaintenanceText.PROMOTION_HEADING}\") > 1 or f\"{MaintenanceText.PROMOTION_HEADING}\" in url or [line.rstrip(' \\t') for line in result.splitlines()].count(f\"{MaintenanceText.PROMOTION_HEADING}\") == 1"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestDescription.upstream_link",
+      "purpose": "Reads the URL of the upstream pull request recorded in a description's upstream pull request section.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the first link target found in the upstream pull request section.",
+        "condition": "result == DescriptionPattern.LINK_TARGET.first_in(self.section(MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING))"
+       },
+       {
+        "text": "The result is None when the description has no upstream pull request section.",
+        "condition": "self.section(MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING) is not None or result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestDescription.with_upstream_link",
+      "purpose": "Returns a new description text that adds, replaces or removes the section linking to the upstream pull request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Given a link, the result ends with the upstream pull request heading followed by the link in Markdown.",
+        "condition": "link is None or result.endswith(f\"\\n\\n{MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING}\\n\\n{link.markdown}\\n\")"
+       },
+       {
+        "text": "Given None, an upstream pull request section that occurred at most once is gone from the result.",
+        "condition": "link is not None or [line.rstrip(' \\t') for line in self.text.splitlines()].count(f\"{MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING}\") > 1 or PullRequestDescription(result).section(MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING) is None"
+       },
+       {
+        "text": "Given a link and at most one earlier upstream section, the link's URL can be read back from the result.",
+        "condition": "link is None or [line.rstrip(' \\t') for line in self.text.splitlines()].count(f\"{MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING}\") > 1 or PullRequestDescription(result).upstream_link == link.url"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestDescription.section",
+      "purpose": "Extracts the text written under a given heading in a pull request description.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A returned section is a piece of the description text with no surrounding whitespace.",
+        "condition": "result is None or (result in self.text and result == result.strip())"
+       },
+       {
+        "text": "The result is None when the heading does not occur in the description.",
+        "condition": "f\"{heading}\" in self.text or result is None"
+       },
+       {
+        "text": "The returned content stops before the next heading, so it contains no heading.",
+        "condition": "result is None or DescriptionPattern.HEADING.value.search(result) is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestDescription.with_section",
+      "purpose": "Returns a new description text with the section under a given heading added or replaced at the end, or removed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Given content, the result ends with the heading followed by that content.",
+        "condition": "content is None or result.endswith(f\"\\n\\n{heading}\\n\\n{content}\\n\")"
+       },
+       {
+        "text": "Given None, a section whose heading occurred at most once is gone from the result.",
+        "condition": "content is not None or [line.rstrip(' \\t') for line in self.text.splitlines()].count(f\"{heading}\") > 1 or PullRequestDescription(result).section(heading) is None"
+       },
+       {
+        "text": "Given None for a section that is not there, the result is the original text with trailing whitespace replaced by one newline.",
+        "condition": "content is not None or self.section(heading) is not None or result == self.text.rstrip() + \"\\n\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 32.3
+}

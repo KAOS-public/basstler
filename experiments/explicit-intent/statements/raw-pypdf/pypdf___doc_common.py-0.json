@@ -1,0 +1,690 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 34454,
+  "duration_api_ms": 34388,
+  "total_cost_usd": 0.155036,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 23333,
+   "cache_read_input_tokens": 0,
+   "output_tokens": 6170,
+   "output_tokens_details": {
+    "thinking_tokens": 2008
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 23333,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6170,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 23333,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 23333
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"convert_to_int\",\"purpose\":\"Decodes a big-endian byte string of up to 8 bytes into an integer.\",\"needs\":[{\"text\":\"The declared size is at most 8.\",\"condition\":\"size <= 8\"}],\"outcomes\":[{\"text\":\"The result is the last 8 bytes of d, left-padded with zero bytes to 8, read as a big-endian signed 64-bit integer. The value of size does not affect it.\",\"condition\":\"result == int.from_bytes((bytes(8) + d)[-8:], 'big', signed=True)\"}],\"raises\":[\"PdfReadError: when size is greater than 8\"],\"effects\":[]},{\"function\":\"DocumentInformation.title\",\"purpose\":\"Gets the PDF document's title from its metadata.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None when the title entry is missing or empty.\",\"condition\":\"bool(self.get(DI.TITLE)) or result is None\"},{\"text\":\"A non-empty title stored as a text string is returned as it is.\",\"condition\":\"not (isinstance(self.get(DI.TITLE), TextStringObject) and self.get(DI.TITLE)) or result == self.get(DI.TITLE)\"},{\"text\":\"A non-empty title stored in another form, such as an indirect reference, is returned resolved, with byte strings converted to str.\",\"condition\":\"not self.get(DI.TITLE) or isinstance(self.get(DI.TITLE), TextStringObject) or result == (str(self.get(DI.TITLE)) if isinstance(self.get(DI.TITLE), ByteStringObject) and str(self.get(DI.TITLE)) else self.get(DI.TITLE).get_object())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DocumentInformation.title_raw\",\"purpose\":\"Gets the PDF's title metadata exactly as stored, without any decoding or conversion.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the stored title object itself, or None if there is no title entry.\",\"condition\":\"result is self.get(DI.TITLE)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DocumentInformation.author\",\"purpose\":\"Gets the name of the PDF document's author from its metadata, as text.\",\"needs\":[],\"outcomes\":[{\"text\":\"A stored text string is returned as it is, and a stored byte string is converted with str.\",\"condition\":\"not isinstance(self.get(DI.AUTHOR), (TextStringObject, ByteStringObject)) or result == (self.get(DI.AUTHOR) if isinstance(self.get(DI.AUTHOR), TextStringObject) else str(self.get(DI.AUTHOR)))\"},{\"text\":\"The result is None when the author entry is missing or is not directly a text or byte string (an indirect reference is not followed).\",\"condition\":\"isinstance(self.get(DI.AUTHOR), (TextStringObject, ByteStringObject)) or result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DocumentInformation.author_raw\",\"purpose\":\"Gets the PDF's author metadata exactly as stored, without any decoding or conversion.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the stored author object itself, or None if there is no author entry.\",\"condition\":\"result is self.get(DI.AUTHOR)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DocumentInformation.subject\",\"purpose\":\"Gets the PDF document's subject from its metadata, as text.\",\"needs\":[],\"outcomes\":[{\"text\":\"A stored text string is returned as it is, and a stored byte string is converted with str.\",\"condition\":\"not isinstance(self.get(DI.SUBJECT), (TextStringObject, ByteStringObject)) or result == (self.get(DI.SUBJECT) if isinstance(self.get(DI.SUBJECT), TextStringObject) else str(self.get(DI.SUBJECT)))\"},{\"text\":\"The result is None when the subject entry is missing or is not directly a text or byte string.\",\"condition\":\"isinstance(self.get(DI.SUBJECT), (TextStringObject, ByteStringObject)) or result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DocumentInformation.subject_raw\",\"purpose\":\"Gets the PDF's subject metadata exactly as stored, without any decoding or conversion.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the stored subject object itself, or None if there is no subject entry.\",\"condition\":\"result is self.get(DI.SUBJECT)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DocumentInformation.creator\",\"purpose\":\"Gets the name of the application that created the original document, before any conversion to PDF, from the metadata.\",\"needs\":[],\"outcomes\":[{\"text\":\"A stored text string is returned as it is, and a stored byte string is converted with str.\",\"condition\":\"not isinstance(self.get(DI.CREATOR), (TextStringObject, ByteStringObject)) or result == (self.get(DI.CREATOR) if isinstance(self.get(DI.CREATOR), TextStringObject) else str(self.get(DI.CREATOR)))\"},{\"text\":\"The result is None when the creator entry is missing or is not directly a text or byte string.\",\"condition\":\"isinstance(self.get(DI.CREATOR), (TextStringObject, ByteStringObject)) or result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DocumentInformation.creator_raw\",\"purpose\":\"Gets the PDF's creator-application metadata exactly as stored, without any decoding or conversion.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the stored creator object itself, or None if there is no creator entry.\",\"condition\":\"result is self.get(DI.CREATOR)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DocumentInformation.producer\",\"purpose\":\"Gets the name of the software that produced or converted the file to PDF, from the metadata.\",\"needs\":[],\"outcomes\":[{\"text\":\"A stored text string is returned as it is, and a stored byte string is converted with str.\",\"condition\":\"not isinstance(self.get(DI.PRODUCER), (TextStringObject, ByteStringObject)) or result == (self.get(DI.PRODUCER) if isinstance(self.get(DI.PRODUCER), TextStringObject) else str(self.get(DI.PRODUCER)))\"},{\"text\":\"The result is None when the producer entry is missing or is not directly a text or byte string.\",\"condition\":\"isinstance(self.get(DI.PRODUCER), (TextStringObject, ByteStringObject)) or result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DocumentInformation.producer_raw\",\"purpose\":\"Gets the PDF's producer-software metadata exactly as stored, without any decoding or conversion.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the stored producer object itself, or None if there is no producer entry.\",\"condition\":\"result is self.get(DI.PRODUCER)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DocumentInformation.creation_date\",\"purpose\":\"Gets when the PDF document was created, as a datetime object.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the stored creation date text parsed as a PDF (ISO 8824) date.\",\"condition\":\"result == parse_iso8824_date(self._get_text(DI.CREATION_DATE))\"},{\"text\":\"The result is None when there is no creation date stored as a text or byte string.\",\"condition\":\"isinstance(self.get(DI.CREATION_DATE), (TextStringObject, ByteStringObject)) or result is None\"}],\"raises\":[\"ValueError: when the stored creation date cannot be parsed\"],\"effects\":[]},{\"function\":\"DocumentInformation.creation_date_raw\",\"purpose\":\"Gets the PDF's creation date exactly as stored (typically a D:YYYYMMDDhhmmss string), without parsing it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the stored creation date object itself, or None if there is no such entry.\",\"condition\":\"result is self.get(DI.CREATION_DATE)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DocumentInformation.modification_date\",\"purpose\":\"Gets when the PDF document was last modified, as a datetime object.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the stored modification date text parsed as a PDF (ISO 8824) date.\",\"condition\":\"result == parse_iso8824_date(self._get_text(DI.MOD_DATE))\"},{\"text\":\"The result is None when there is no modification date stored as a text or byte string.\",\"condition\":\"isinstance(self.get(DI.MOD_DATE), (TextStringObject, ByteStringObject)) or result is None\"}],\"raises\":[\"ValueError: when the stored modification date cannot be parsed\"],\"effects\":[]},{\"function\":\"DocumentInformation.modification_date_raw\",\"purpose\":\"Gets the PDF's last-modified date exactly as stored, without parsing it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the stored modification date object itself, or None if there is no such entry.\",\"condition\":\"result is self.get(DI.MOD_DATE)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DocumentInformation.keywords\",\"purpose\":\"Gets the PDF document's keywords from its metadata, as a single text value.\",\"needs\":[],\"outcomes\":[{\"text\":\"A stored text string is returned as it is, and a stored byte string is converted with str.\",\"condition\":\"not isinstance(self.get(DI.KEYWORDS), (TextStringObject, ByteStringObject)) or result == (self.get(DI.KEYWORDS) if isinstance(self.get(DI.KEYWORDS), TextStringObject) else str(self.get(DI.KEYWORDS)))\"},{\"text\":\"The result is None when the keywords entry is missing or is not directly a text or byte string.\",\"condition\":\"isinstance(self.get(DI.KEYWORDS), (TextStringObject, ByteStringObject)) or result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DocumentInformation.keywords_raw\",\"purpose\":\"Gets the PDF's keywords metadata exactly as stored, without any decoding or conversion.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the stored keywords object itself, or None if there is no keywords entry.\",\"condition\":\"result is self.get(DI.KEYWORDS)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfDocCommon.root_object\",\"purpose\":\"Gets the PDF's document catalog (the root dictionary of the whole document); this is an abstract declaration that the reader and writer classes implement.\",\"needs\":[],\"outcomes\":[{\"text\":\"In an implementing class, the result is the document catalog dictionary.\",\"condition\":\"isinstance(result, DictionaryObject)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PdfDocCommon.pdf_header\",\"purpose\":\"Gets the PDF file's header line, which states the PDF version (such as %PDF-1.7); this is an abstract declaration that subclasses implement.\",\"needs\":[],\"outcomes\":[{\"text\":\"In an implementing class, the result is the header string of this document, which for a damaged file may not be a valid PDF version marker.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"PdfDocCommon.get_object\",\"purpose\":\"Looks up an object in the PDF by its object number or indirect reference; this is an abstract declaration that the reader and writer classes implement.\",\"needs\":[],\"outcomes\":[{\"text\":\"In an implementing class, a returned object that records its own reference has the requested object number.\",\"condition\":\"getattr(result, 'indirect_reference', None) is None or result.indirect_reference.idnum == (indirect_reference if isinstance(indirect_reference, int) else indirect_reference.idnum)\"}],\"raises\":[\"PdfReadError: when an implementation cannot read the object from a malformed file\",\"ValueError: when an implementation rejects a reference that belongs to another document\"],\"effects\":[\"reads files\",\"changes its object\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "convert_to_int",
+     "purpose": "Decodes a big-endian byte string of up to 8 bytes into an integer.",
+     "needs": [
+      {
+       "text": "The declared size is at most 8.",
+       "condition": "size <= 8"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the last 8 bytes of d, left-padded with zero bytes to 8, read as a big-endian signed 64-bit integer. The value of size does not affect it.",
+       "condition": "result == int.from_bytes((bytes(8) + d)[-8:], 'big', signed=True)"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when size is greater than 8"
+     ],
+     "effects": []
+    },
+    {
+     "function": "DocumentInformation.title",
+     "purpose": "Gets the PDF document's title from its metadata.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None when the title entry is missing or empty.",
+       "condition": "bool(self.get(DI.TITLE)) or result is None"
+      },
+      {
+       "text": "A non-empty title stored as a text string is returned as it is.",
+       "condition": "not (isinstance(self.get(DI.TITLE), TextStringObject) and self.get(DI.TITLE)) or result == self.get(DI.TITLE)"
+      },
+      {
+       "text": "A non-empty title stored in another form, such as an indirect reference, is returned resolved, with byte strings converted to str.",
+       "condition": "not self.get(DI.TITLE) or isinstance(self.get(DI.TITLE), TextStringObject) or result == (str(self.get(DI.TITLE)) if isinstance(self.get(DI.TITLE), ByteStringObject) and str(self.get(DI.TITLE)) else self.get(DI.TITLE).get_object())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DocumentInformation.title_raw",
+     "purpose": "Gets the PDF's title metadata exactly as stored, without any decoding or conversion.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the stored title object itself, or None if there is no title entry.",
+       "condition": "result is self.get(DI.TITLE)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DocumentInformation.author",
+     "purpose": "Gets the name of the PDF document's author from its metadata, as text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A stored text string is returned as it is, and a stored byte string is converted with str.",
+       "condition": "not isinstance(self.get(DI.AUTHOR), (TextStringObject, ByteStringObject)) or result == (self.get(DI.AUTHOR) if isinstance(self.get(DI.AUTHOR), TextStringObject) else str(self.get(DI.AUTHOR)))"
+      },
+      {
+       "text": "The result is None when the author entry is missing or is not directly a text or byte string (an indirect reference is not followed).",
+       "condition": "isinstance(self.get(DI.AUTHOR), (TextStringObject, ByteStringObject)) or result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DocumentInformation.author_raw",
+     "purpose": "Gets the PDF's author metadata exactly as stored, without any decoding or conversion.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the stored author object itself, or None if there is no author entry.",
+       "condition": "result is self.get(DI.AUTHOR)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DocumentInformation.subject",
+     "purpose": "Gets the PDF document's subject from its metadata, as text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A stored text string is returned as it is, and a stored byte string is converted with str.",
+       "condition": "not isinstance(self.get(DI.SUBJECT), (TextStringObject, ByteStringObject)) or result == (self.get(DI.SUBJECT) if isinstance(self.get(DI.SUBJECT), TextStringObject) else str(self.get(DI.SUBJECT)))"
+      },
+      {
+       "text": "The result is None when the subject entry is missing or is not directly a text or byte string.",
+       "condition": "isinstance(self.get(DI.SUBJECT), (TextStringObject, ByteStringObject)) or result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DocumentInformation.subject_raw",
+     "purpose": "Gets the PDF's subject metadata exactly as stored, without any decoding or conversion.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the stored subject object itself, or None if there is no subject entry.",
+       "condition": "result is self.get(DI.SUBJECT)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DocumentInformation.creator",
+     "purpose": "Gets the name of the application that created the original document, before any conversion to PDF, from the metadata.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A stored text string is returned as it is, and a stored byte string is converted with str.",
+       "condition": "not isinstance(self.get(DI.CREATOR), (TextStringObject, ByteStringObject)) or result == (self.get(DI.CREATOR) if isinstance(self.get(DI.CREATOR), TextStringObject) else str(self.get(DI.CREATOR)))"
+      },
+      {
+       "text": "The result is None when the creator entry is missing or is not directly a text or byte string.",
+       "condition": "isinstance(self.get(DI.CREATOR), (TextStringObject, ByteStringObject)) or result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DocumentInformation.creator_raw",
+     "purpose": "Gets the PDF's creator-application metadata exactly as stored, without any decoding or conversion.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the stored creator object itself, or None if there is no creator entry.",
+       "condition": "result is self.get(DI.CREATOR)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DocumentInformation.producer",
+     "purpose": "Gets the name of the software that produced or converted the file to PDF, from the metadata.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A stored text string is returned as it is, and a stored byte string is converted with str.",
+       "condition": "not isinstance(self.get(DI.PRODUCER), (TextStringObject, ByteStringObject)) or result == (self.get(DI.PRODUCER) if isinstance(self.get(DI.PRODUCER), TextStringObject) else str(self.get(DI.PRODUCER)))"
+      },
+      {
+       "text": "The result is None when the producer entry is missing or is not directly a text or byte string.",
+       "condition": "isinstance(self.get(DI.PRODUCER), (TextStringObject, ByteStringObject)) or result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DocumentInformation.producer_raw",
+     "purpose": "Gets the PDF's producer-software metadata exactly as stored, without any decoding or conversion.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the stored producer object itself, or None if there is no producer entry.",
+       "condition": "result is self.get(DI.PRODUCER)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DocumentInformation.creation_date",
+     "purpose": "Gets when the PDF document was created, as a datetime object.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the stored creation date text parsed as a PDF (ISO 8824) date.",
+       "condition": "result == parse_iso8824_date(self._get_text(DI.CREATION_DATE))"
+      },
+      {
+       "text": "The result is None when there is no creation date stored as a text or byte string.",
+       "condition": "isinstance(self.get(DI.CREATION_DATE), (TextStringObject, ByteStringObject)) or result is None"
+      }
+     ],
+     "raises": [
+      "ValueError: when the stored creation date cannot be parsed"
+     ],
+     "effects": []
+    },
+    {
+     "function": "DocumentInformation.creation_date_raw",
+     "purpose": "Gets the PDF's creation date exactly as stored (typically a D:YYYYMMDDhhmmss string), without parsing it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the stored creation date object itself, or None if there is no such entry.",
+       "condition": "result is self.get(DI.CREATION_DATE)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DocumentInformation.modification_date",
+     "purpose": "Gets when the PDF document was last modified, as a datetime object.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the stored modification date text parsed as a PDF (ISO 8824) date.",
+       "condition": "result == parse_iso8824_date(self._get_text(DI.MOD_DATE))"
+      },
+      {
+       "text": "The result is None when there is no modification date stored as a text or byte string.",
+       "condition": "isinstance(self.get(DI.MOD_DATE), (TextStringObject, ByteStringObject)) or result is None"
+      }
+     ],
+     "raises": [
+      "ValueError: when the stored modification date cannot be parsed"
+     ],
+     "effects": []
+    },
+    {
+     "function": "DocumentInformation.modification_date_raw",
+     "purpose": "Gets the PDF's last-modified date exactly as stored, without parsing it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the stored modification date object itself, or None if there is no such entry.",
+       "condition": "result is self.get(DI.MOD_DATE)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DocumentInformation.keywords",
+     "purpose": "Gets the PDF document's keywords from its metadata, as a single text value.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A stored text string is returned as it is, and a stored byte string is converted with str.",
+       "condition": "not isinstance(self.get(DI.KEYWORDS), (TextStringObject, ByteStringObject)) or result == (self.get(DI.KEYWORDS) if isinstance(self.get(DI.KEYWORDS), TextStringObject) else str(self.get(DI.KEYWORDS)))"
+      },
+      {
+       "text": "The result is None when the keywords entry is missing or is not directly a text or byte string.",
+       "condition": "isinstance(self.get(DI.KEYWORDS), (TextStringObject, ByteStringObject)) or result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DocumentInformation.keywords_raw",
+     "purpose": "Gets the PDF's keywords metadata exactly as stored, without any decoding or conversion.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the stored keywords object itself, or None if there is no keywords entry.",
+       "condition": "result is self.get(DI.KEYWORDS)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfDocCommon.root_object",
+     "purpose": "Gets the PDF's document catalog (the root dictionary of the whole document); this is an abstract declaration that the reader and writer classes implement.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "In an implementing class, the result is the document catalog dictionary.",
+       "condition": "isinstance(result, DictionaryObject)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PdfDocCommon.pdf_header",
+     "purpose": "Gets the PDF file's header line, which states the PDF version (such as %PDF-1.7); this is an abstract declaration that subclasses implement.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "In an implementing class, the result is the header string of this document, which for a damaged file may not be a valid PDF version marker.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PdfDocCommon.get_object",
+     "purpose": "Looks up an object in the PDF by its object number or indirect reference; this is an abstract declaration that the reader and writer classes implement.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "In an implementing class, a returned object that records its own reference has the requested object number.",
+       "condition": "getattr(result, 'indirect_reference', None) is None or result.indirect_reference.idnum == (indirect_reference if isinstance(indirect_reference, int) else indirect_reference.idnum)"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when an implementation cannot read the object from a malformed file",
+      "ValueError: when an implementation rejects a reference that belongs to another document"
+     ],
+     "effects": [
+      "reads files",
+      "changes its object"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "convert_to_int",
+      "purpose": "Decodes a big-endian byte string of up to 8 bytes into an integer.",
+      "needs": [
+       {
+        "text": "The declared size is at most 8.",
+        "condition": "size <= 8"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the last 8 bytes of d, left-padded with zero bytes to 8, read as a big-endian signed 64-bit integer. The value of size does not affect it.",
+        "condition": "result == int.from_bytes((bytes(8) + d)[-8:], 'big', signed=True)"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when size is greater than 8"
+      ],
+      "effects": []
+     },
+     {
+      "function": "DocumentInformation.title",
+      "purpose": "Gets the PDF document's title from its metadata.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None when the title entry is missing or empty.",
+        "condition": "bool(self.get(DI.TITLE)) or result is None"
+       },
+       {
+        "text": "A non-empty title stored as a text string is returned as it is.",
+        "condition": "not (isinstance(self.get(DI.TITLE), TextStringObject) and self.get(DI.TITLE)) or result == self.get(DI.TITLE)"
+       },
+       {
+        "text": "A non-empty title stored in another form, such as an indirect reference, is returned resolved, with byte strings converted to str.",
+        "condition": "not self.get(DI.TITLE) or isinstance(self.get(DI.TITLE), TextStringObject) or result == (str(self.get(DI.TITLE)) if isinstance(self.get(DI.TITLE), ByteStringObject) and str(self.get(DI.TITLE)) else self.get(DI.TITLE).get_object())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DocumentInformation.title_raw",
+      "purpose": "Gets the PDF's title metadata exactly as stored, without any decoding or conversion.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the stored title object itself, or None if there is no title entry.",
+        "condition": "result is self.get(DI.TITLE)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DocumentInformation.author",
+      "purpose": "Gets the name of the PDF document's author from its metadata, as text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A stored text string is returned as it is, and a stored byte string is converted with str.",
+        "condition": "not isinstance(self.get(DI.AUTHOR), (TextStringObject, ByteStringObject)) or result == (self.get(DI.AUTHOR) if isinstance(self.get(DI.AUTHOR), TextStringObject) else str(self.get(DI.AUTHOR)))"
+       },
+       {
+        "text": "The result is None when the author entry is missing or is not directly a text or byte string (an indirect reference is not followed).",
+        "condition": "isinstance(self.get(DI.AUTHOR), (TextStringObject, ByteStringObject)) or result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DocumentInformation.author_raw",
+      "purpose": "Gets the PDF's author metadata exactly as stored, without any decoding or conversion.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the stored author object itself, or None if there is no author entry.",
+        "condition": "result is self.get(DI.AUTHOR)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DocumentInformation.subject",
+      "purpose": "Gets the PDF document's subject from its metadata, as text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A stored text string is returned as it is, and a stored byte string is converted with str.",
+        "condition": "not isinstance(self.get(DI.SUBJECT), (TextStringObject, ByteStringObject)) or result == (self.get(DI.SUBJECT) if isinstance(self.get(DI.SUBJECT), TextStringObject) else str(self.get(DI.SUBJECT)))"
+       },
+       {
+        "text": "The result is None when the subject entry is missing or is not directly a text or byte string.",
+        "condition": "isinstance(self.get(DI.SUBJECT), (TextStringObject, ByteStringObject)) or result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DocumentInformation.subject_raw",
+      "purpose": "Gets the PDF's subject metadata exactly as stored, without any decoding or conversion.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the stored subject object itself, or None if there is no subject entry.",
+        "condition": "result is self.get(DI.SUBJECT)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DocumentInformation.creator",
+      "purpose": "Gets the name of the application that created the original document, before any conversion to PDF, from the metadata.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A stored text string is returned as it is, and a stored byte string is converted with str.",
+        "condition": "not isinstance(self.get(DI.CREATOR), (TextStringObject, ByteStringObject)) or result == (self.get(DI.CREATOR) if isinstance(self.get(DI.CREATOR), TextStringObject) else str(self.get(DI.CREATOR)))"
+       },
+       {
+        "text": "The result is None when the creator entry is missing or is not directly a text or byte string.",
+        "condition": "isinstance(self.get(DI.CREATOR), (TextStringObject, ByteStringObject)) or result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DocumentInformation.creator_raw",
+      "purpose": "Gets the PDF's creator-application metadata exactly as stored, without any decoding or conversion.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the stored creator object itself, or None if there is no creator entry.",
+        "condition": "result is self.get(DI.CREATOR)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DocumentInformation.producer",
+      "purpose": "Gets the name of the software that produced or converted the file to PDF, from the metadata.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A stored text string is returned as it is, and a stored byte string is converted with str.",
+        "condition": "not isinstance(self.get(DI.PRODUCER), (TextStringObject, ByteStringObject)) or result == (self.get(DI.PRODUCER) if isinstance(self.get(DI.PRODUCER), TextStringObject) else str(self.get(DI.PRODUCER)))"
+       },
+       {
+        "text": "The result is None when the producer entry is missing or is not directly a text or byte string.",
+        "condition": "isinstance(self.get(DI.PRODUCER), (TextStringObject, ByteStringObject)) or result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DocumentInformation.producer_raw",
+      "purpose": "Gets the PDF's producer-software metadata exactly as stored, without any decoding or conversion.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the stored producer object itself, or None if there is no producer entry.",
+        "condition": "result is self.get(DI.PRODUCER)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DocumentInformation.creation_date",
+      "purpose": "Gets when the PDF document was created, as a datetime object.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the stored creation date text parsed as a PDF (ISO 8824) date.",
+        "condition": "result == parse_iso8824_date(self._get_text(DI.CREATION_DATE))"
+       },
+       {
+        "text": "The result is None when there is no creation date stored as a text or byte string.",
+        "condition": "isinstance(self.get(DI.CREATION_DATE), (TextStringObject, ByteStringObject)) or result is None"
+       }
+      ],
+      "raises": [
+       "ValueError: when the stored creation date cannot be parsed"
+      ],
+      "effects": []
+     },
+     {
+      "function": "DocumentInformation.creation_date_raw",
+      "purpose": "Gets the PDF's creation date exactly as stored (typically a D:YYYYMMDDhhmmss string), without parsing it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the stored creation date object itself, or None if there is no such entry.",
+        "condition": "result is self.get(DI.CREATION_DATE)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DocumentInformation.modification_date",
+      "purpose": "Gets when the PDF document was last modified, as a datetime object.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the stored modification date text parsed as a PDF (ISO 8824) date.",
+        "condition": "result == parse_iso8824_date(self._get_text(DI.MOD_DATE))"
+       },
+       {
+        "text": "The result is None when there is no modification date stored as a text or byte string.",
+        "condition": "isinstance(self.get(DI.MOD_DATE), (TextStringObject, ByteStringObject)) or result is None"
+       }
+      ],
+      "raises": [
+       "ValueError: when the stored modification date cannot be parsed"
+      ],
+      "effects": []
+     },
+     {
+      "function": "DocumentInformation.modification_date_raw",
+      "purpose": "Gets the PDF's last-modified date exactly as stored, without parsing it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the stored modification date object itself, or None if there is no such entry.",
+        "condition": "result is self.get(DI.MOD_DATE)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DocumentInformation.keywords",
+      "purpose": "Gets the PDF document's keywords from its metadata, as a single text value.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A stored text string is returned as it is, and a stored byte string is converted with str.",
+        "condition": "not isinstance(self.get(DI.KEYWORDS), (TextStringObject, ByteStringObject)) or result == (self.get(DI.KEYWORDS) if isinstance(self.get(DI.KEYWORDS), TextStringObject) else str(self.get(DI.KEYWORDS)))"
+       },
+       {
+        "text": "The result is None when the keywords entry is missing or is not directly a text or byte string.",
+        "condition": "isinstance(self.get(DI.KEYWORDS), (TextStringObject, ByteStringObject)) or result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DocumentInformation.keywords_raw",
+      "purpose": "Gets the PDF's keywords metadata exactly as stored, without any decoding or conversion.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the stored keywords object itself, or None if there is no keywords entry.",
+        "condition": "result is self.get(DI.KEYWORDS)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfDocCommon.root_object",
+      "purpose": "Gets the PDF's document catalog (the root dictionary of the whole document); this is an abstract declaration that the reader and writer classes implement.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "In an implementing class, the result is the document catalog dictionary.",
+        "condition": "isinstance(result, DictionaryObject)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PdfDocCommon.pdf_header",
+      "purpose": "Gets the PDF file's header line, which states the PDF version (such as %PDF-1.7); this is an abstract declaration that subclasses implement.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "In an implementing class, the result is the header string of this document, which for a damaged file may not be a valid PDF version marker.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PdfDocCommon.get_object",
+      "purpose": "Looks up an object in the PDF by its object number or indirect reference; this is an abstract declaration that the reader and writer classes implement.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "In an implementing class, a returned object that records its own reference has the requested object number.",
+        "condition": "getattr(result, 'indirect_reference', None) is None or result.indirect_reference.idnum == (indirect_reference if isinstance(indirect_reference, int) else indirect_reference.idnum)"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when an implementation cannot read the object from a malformed file",
+       "ValueError: when an implementation rejects a reference that belongs to another document"
+      ],
+      "effects": [
+       "reads files",
+       "changes its object"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 35.2
+}

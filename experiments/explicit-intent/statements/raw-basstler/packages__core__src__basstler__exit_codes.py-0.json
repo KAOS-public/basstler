@@ -1,0 +1,190 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 14616,
+  "duration_api_ms": 14580,
+  "total_cost_usd": 0.042631100000000005,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5156,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2172,
+   "output_tokens_details": {
+    "thinking_tokens": 1237
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5156,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2172,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5156,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5156
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ExitCode.name_for_a_caller\",\"purpose\":\"Gives a readable lowercase word form of an exit status, keeping underscores, to report alongside its numeric code.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the status member's own name lowercased, with underscores kept.\",\"condition\":\"result == self.name.lower()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StackExitCode.name_for_a_caller\",\"purpose\":\"Gives the hyphenated lowercase name of a stacked-pull-request tool's exit status, the form the stack skills match on.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the status member's name lowercased, with every underscore replaced by a hyphen.\",\"condition\":\"result == self.name.lower().replace('_', '-')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SetupCheckExitCode.reporting_statuses\",\"purpose\":\"Gives the set of check-setup.sh exit statuses that mean the script printed its whole report, so a caller knows whether the output is complete.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is exactly the SUCCESS and SETUP_INCOMPLETE statuses.\",\"condition\":\"result == frozenset({cls.SUCCESS, cls.SETUP_INCOMPLETE})\"},{\"text\":\"The usage-error and not-in-a-repository statuses are not in the result.\",\"condition\":\"cls.USAGE not in result and cls.NOT_IN_REPOSITORY not in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CommandFailure.exit_code\",\"purpose\":\"Gives the exit status a command should end with when a particular kind of reported error stops it, so entry points need no error-to-status table.\",\"needs\":[{\"text\":\"It is read on an error class that provides its own exit_code, because the base declaration is abstract and supplies no status.\",\"condition\":\"'exit_code' not in cls.__abstractmethods__\"}],\"outcomes\":[{\"text\":\"The result is a member of an exit status table extending ExitCode, as declared by the concrete error class.\",\"condition\":\"isinstance(result, ExitCode)\"},{\"text\":\"The status depends only on the kind of error, not on the particular instance or where it was raised.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ExitCode.name_for_a_caller",
+     "purpose": "Gives a readable lowercase word form of an exit status, keeping underscores, to report alongside its numeric code.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the status member's own name lowercased, with underscores kept.",
+       "condition": "result == self.name.lower()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StackExitCode.name_for_a_caller",
+     "purpose": "Gives the hyphenated lowercase name of a stacked-pull-request tool's exit status, the form the stack skills match on.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the status member's name lowercased, with every underscore replaced by a hyphen.",
+       "condition": "result == self.name.lower().replace('_', '-')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SetupCheckExitCode.reporting_statuses",
+     "purpose": "Gives the set of check-setup.sh exit statuses that mean the script printed its whole report, so a caller knows whether the output is complete.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is exactly the SUCCESS and SETUP_INCOMPLETE statuses.",
+       "condition": "result == frozenset({cls.SUCCESS, cls.SETUP_INCOMPLETE})"
+      },
+      {
+       "text": "The usage-error and not-in-a-repository statuses are not in the result.",
+       "condition": "cls.USAGE not in result and cls.NOT_IN_REPOSITORY not in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CommandFailure.exit_code",
+     "purpose": "Gives the exit status a command should end with when a particular kind of reported error stops it, so entry points need no error-to-status table.",
+     "needs": [
+      {
+       "text": "It is read on an error class that provides its own exit_code, because the base declaration is abstract and supplies no status.",
+       "condition": "'exit_code' not in cls.__abstractmethods__"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a member of an exit status table extending ExitCode, as declared by the concrete error class.",
+       "condition": "isinstance(result, ExitCode)"
+      },
+      {
+       "text": "The status depends only on the kind of error, not on the particular instance or where it was raised.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ExitCode.name_for_a_caller",
+      "purpose": "Gives a readable lowercase word form of an exit status, keeping underscores, to report alongside its numeric code.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the status member's own name lowercased, with underscores kept.",
+        "condition": "result == self.name.lower()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StackExitCode.name_for_a_caller",
+      "purpose": "Gives the hyphenated lowercase name of a stacked-pull-request tool's exit status, the form the stack skills match on.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the status member's name lowercased, with every underscore replaced by a hyphen.",
+        "condition": "result == self.name.lower().replace('_', '-')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SetupCheckExitCode.reporting_statuses",
+      "purpose": "Gives the set of check-setup.sh exit statuses that mean the script printed its whole report, so a caller knows whether the output is complete.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is exactly the SUCCESS and SETUP_INCOMPLETE statuses.",
+        "condition": "result == frozenset({cls.SUCCESS, cls.SETUP_INCOMPLETE})"
+       },
+       {
+        "text": "The usage-error and not-in-a-repository statuses are not in the result.",
+        "condition": "cls.USAGE not in result and cls.NOT_IN_REPOSITORY not in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CommandFailure.exit_code",
+      "purpose": "Gives the exit status a command should end with when a particular kind of reported error stops it, so entry points need no error-to-status table.",
+      "needs": [
+       {
+        "text": "It is read on an error class that provides its own exit_code, because the base declaration is abstract and supplies no status.",
+        "condition": "'exit_code' not in cls.__abstractmethods__"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a member of an exit status table extending ExitCode, as declared by the concrete error class.",
+        "condition": "isinstance(result, ExitCode)"
+       },
+       {
+        "text": "The status depends only on the kind of error, not on the particular instance or where it was raised.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 15.1
+}

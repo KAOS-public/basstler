@@ -1,0 +1,882 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 49806,
+  "duration_api_ms": 49763,
+  "total_cost_usd": 0.1262811,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8896,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 9041,
+   "output_tokens_details": {
+    "thinking_tokens": 3305
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8896,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9041,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 8896,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8896
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ReadRefusal.describe\",\"purpose\":\"Turns a failed GitHub read into a one-line, human-readable explanation with the suggested fix, for use in a report row.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text is a single line with all whitespace runs collapsed to single spaces.\",\"condition\":\"result == ' '.join(result.split())\"},{\"text\":\"It contains the failure's error message and its suggested correction, with their whitespace collapsed.\",\"condition\":\"' '.join(self.failure.error_message().split()) in result and ' '.join((self.failure.suggest_correction() or '').split()) in result\"},{\"text\":\"When the credential was rejected, it says this is the session's own credential and not the plan site token secret.\",\"condition\":\"not isinstance(self.failure, GitHubCredentialRejected) or f\\\"it is this session's own credential, not the {PlanSiteSecret.TOKEN} secret\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TokenSecret.from_json\",\"purpose\":\"Parses GitHub's REST response for a repository secret into a record saying the token is stored and when it was last set.\",\"needs\":[{\"text\":\"The data has an 'updated_at' string holding an ISO 8601 timestamp.\",\"condition\":\"isinstance(data.get('updated_at'), str)\"}],\"outcomes\":[{\"text\":\"The secret is marked as stored, with no refusal.\",\"condition\":\"result.state is SecretState.STORED and result.refusal is None\"},{\"text\":\"Its last-set time is the parsed 'updated_at' value of the data.\",\"condition\":\"result.updated_at == datetime.fromisoformat(data['updated_at'])\"}],\"raises\":[\"KeyError: when the data has no 'updated_at'\",\"ValueError: when 'updated_at' is not an ISO 8601 timestamp\"],\"effects\":[]},{\"function\":\"TokenSecret.path\",\"purpose\":\"Gives the GitHub REST API path for the plan site token secret of a given repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is that of the plan site token secret on the given repository.\",\"condition\":\"result == PlanSiteSecret.TOKEN.path_on(repository)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TokenSecret.read\",\"purpose\":\"Asks GitHub whether a repository stores the plan site token secret (stored, missing or unreadable), without reading its value.\",\"needs\":[],\"outcomes\":[{\"text\":\"A last-set time is present exactly when the secret is reported as stored.\",\"condition\":\"(result.updated_at is not None) == (result.state is SecretState.STORED)\"},{\"text\":\"A refusal explaining the failed read is present exactly when the state is unreadable.\",\"condition\":\"(result.refusal is not None) == (result.state is SecretState.UNREADABLE)\"},{\"text\":\"A not-found answer is reported as a missing secret, never as an unreadable one.\",\"condition\":\"not (isinstance(result.refusal, GitHubRequestFailed) and result.refusal.status == HTTPStatus.NOT_FOUND)\"}],\"raises\":[\"KeyError: when a successful response has no 'updated_at'\",\"ValueError: when a successful response's 'updated_at' is not an ISO 8601 timestamp\"],\"effects\":[\"uses the network\"]},{\"function\":\"TokenSecret.describe\",\"purpose\":\"Gives a sentence saying whether a repository stores the plan site token, when it was set, or why that could not be read.\",\"needs\":[{\"text\":\"A stored secret has a last-set time.\",\"condition\":\"self.state is not SecretState.STORED or self.updated_at is not None\"},{\"text\":\"An unreadable secret carries the failure that explains why.\",\"condition\":\"self.state is not SecretState.UNREADABLE or self.refusal is not None\"}],\"outcomes\":[{\"text\":\"The sentence names both the repository and the token secret.\",\"condition\":\"repository.full_name in result and str(PlanSiteSecret.TOKEN) in result\"},{\"text\":\"For a stored secret it gives the date it was last set, as year-month-day.\",\"condition\":\"self.state is not SecretState.STORED or f'{self.updated_at:%Y-%m-%d}' in result\"},{\"text\":\"For an unreadable secret it includes the explanation of the refused read.\",\"condition\":\"self.state is not SecretState.UNREADABLE or ReadRefusal(self.refusal).describe() in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DispatchState.status\",\"purpose\":\"Maps where a repository's plan site build dispatch stands to the setup check status (OK, unverified or needs setup).\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is OK exactly when the dispatch starts the build.\",\"condition\":\"(result is CheckStatus.OK) == (self is DispatchState.STARTS_BUILD)\"},{\"text\":\"The status is unverified exactly when the token was stored after the latest failed run.\",\"condition\":\"(result is CheckStatus.UNVERIFIED) == (self is DispatchState.TOKEN_STORED_AFTER_FAILURE)\"},{\"text\":\"Every other state needs setup.\",\"condition\":\"self in (DispatchState.STARTS_BUILD, DispatchState.TOKEN_STORED_AFTER_FAILURE) or result is CheckStatus.NEEDS_SETUP\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DispatchReading.status\",\"purpose\":\"Gives the plan site check status that one published repository's dispatch reading amounts to.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is OK, unverified or needs setup.\",\"condition\":\"result in (CheckStatus.OK, CheckStatus.UNVERIFIED, CheckStatus.NEEDS_SETUP)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DispatchReading.describe\",\"purpose\":\"Gives a sentence saying what was found about one repository's plan site build dispatch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The sentence names the repository that was read.\",\"condition\":\"self.repository.full_name in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DispatchReading.read\",\"purpose\":\"Fetches from GitHub a repository's dispatch workflow runs on the notes branch and its token secret, or records why the runs could not be listed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The reading is for the given repository.\",\"condition\":\"result.repository == repository\"},{\"text\":\"The reading is either an unreadable one holding the listing failure, or a full one for the given notes branch.\",\"condition\":\"(isinstance(result, UnreadableDispatch) and result.failure is not None) or (isinstance(result, RepositoryDispatch) and result.notes_branch == notes_branch)\"}],\"raises\":[\"KeyError: when a successful GitHub response lacks an expected field\",\"ValueError: when a successful GitHub response holds a malformed value\"],\"effects\":[\"uses the network\"]},{\"function\":\"UnreadableDispatch.status\",\"purpose\":\"Gives the check status for a repository whose dispatch runs GitHub would not list, which is always unverified.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is unverified.\",\"condition\":\"result is CheckStatus.UNVERIFIED\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnreadableDispatch.describe\",\"purpose\":\"Explains that a repository's dispatch runs could not be read, why, and the web page where they can be read by hand.\",\"needs\":[],\"outcomes\":[{\"text\":\"It names the repository.\",\"condition\":\"self.repository.full_name in result\"},{\"text\":\"It includes the explanation of why the listing failed.\",\"condition\":\"ReadRefusal(self.failure).describe() in result\"},{\"text\":\"It ends with the URL of the dispatch workflow's page on the repository.\",\"condition\":\"result.endswith(f'{self.repository.url}/actions/workflows/{DispatchWorkflow.location.name}')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryDispatch.latest_run\",\"purpose\":\"Gets the most recent run of the repository's plan site dispatch workflow, if there is one.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is the latest listed run of the dispatch workflow.\",\"condition\":\"result == self.runs.latest(DispatchWorkflow.location)\"},{\"text\":\"It is either nothing or one of the listed runs.\",\"condition\":\"result is None or result in self.runs.workflow_runs\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryDispatch.latest_success\",\"purpose\":\"Gets the most recent successful run of the repository's plan site dispatch workflow, if any listed run succeeded.\",\"needs\":[],\"outcomes\":[{\"text\":\"A returned run is one of the listed runs and succeeded.\",\"condition\":\"result is None or (result in self.runs.workflow_runs and result.outcome is CheckOutcome.SUCCESS)\"},{\"text\":\"There is a result whenever the latest run succeeded.\",\"condition\":\"self.latest_run is None or self.latest_run.outcome is not CheckOutcome.SUCCESS or result is not None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryDispatch.state\",\"purpose\":\"Diagnoses whether a repository's dispatch starts the plan site build, and if not, which way it is failing (no token, never ran, new token untried, stopped working or never worked).\",\"needs\":[{\"text\":\"When the token's set time is compared with an unsuccessful latest run, both times are alike in having or lacking a timezone.\",\"condition\":\"self.token.state is SecretState.MISSING or self.token.updated_at is None or self.latest_run is None or self.latest_run.outcome is CheckOutcome.SUCCESS or (self.token.updated_at.utcoffset() is None) == (self.latest_run.created_at.utcoffset() is None)\"}],\"outcomes\":[{\"text\":\"The state is token missing exactly when the token secret is missing, whatever the runs show.\",\"condition\":\"(result is DispatchState.TOKEN_MISSING) == (self.token.state is SecretState.MISSING)\"},{\"text\":\"The state is starts build exactly when the token is not missing and the latest run succeeded.\",\"condition\":\"(result is DispatchState.STARTS_BUILD) == (self.token.state is not SecretState.MISSING and self.latest_run is not None and self.latest_run.outcome is CheckOutcome.SUCCESS)\"},{\"text\":\"The state is token stored after failure exactly when the token is not missing, the latest run did not succeed, and the token was set after that run was created.\",\"condition\":\"(result is DispatchState.TOKEN_STORED_AFTER_FAILURE) == (self.token.state is not SecretState.MISSING and self.latest_run is not None and self.latest_run.outcome is not CheckOutcome.SUCCESS and self.token.updated_at is not None and self.token.updated_at > self.latest_run.created_at)\"}],\"raises\":[\"TypeError: when a timezone-aware time is compared with a naive one\"],\"effects\":[]},{\"function\":\"RepositoryDispatch.status\",\"purpose\":\"Gives the plan site check status for a repository from its token secret and dispatch runs.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is the status belonging to the repository's dispatch state.\",\"condition\":\"result is self.state.status\"},{\"text\":\"It is OK exactly when the token is not missing and the latest dispatch run succeeded.\",\"condition\":\"(result is CheckStatus.OK) == (self.token.state is not SecretState.MISSING and self.latest_run is not None and self.latest_run.outcome is CheckOutcome.SUCCESS)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryDispatch.run_history\",\"purpose\":\"Summarizes how many of the listed dispatch runs failed and how the latest one ended, with its link.\",\"needs\":[],\"outcomes\":[{\"text\":\"With no dispatch run, it says there is none on the notes branch.\",\"condition\":\"self.latest_run is not None or result == f\\\"it has no dispatch run on '{self.notes_branch}'\\\"\"},{\"text\":\"With runs, it opens with the number of failures out of the number of listed runs.\",\"condition\":\"self.latest_run is None or result.startswith(f'{self.runs.count(CheckOutcome.FAILURE)} of its {len(self.runs.workflow_runs)} latest dispatch runs failed')\"},{\"text\":\"With runs, it gives the latest run's outcome and page URL.\",\"condition\":\"self.latest_run is None or f'the latest is {self.latest_run.outcome} ({self.latest_run.page_url})' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RepositoryDispatch.describe\",\"purpose\":\"Gives a diagnosis of a repository's plan site build dispatch, including run links and what to do to fix it.\",\"needs\":[{\"text\":\"A stored token secret has a last-set time.\",\"condition\":\"self.token.state is not SecretState.STORED or self.token.updated_at is not None\"},{\"text\":\"An unreadable token secret carries the failure that explains why.\",\"condition\":\"self.token.state is not SecretState.UNREADABLE or self.token.refusal is not None\"}],\"outcomes\":[{\"text\":\"The diagnosis names the repository.\",\"condition\":\"self.repository.full_name in result\"},{\"text\":\"When the token is missing, it gives the gh command that stores it on this repository.\",\"condition\":\"self.state is not DispatchState.TOKEN_MISSING or f'gh secret set {PlanSiteSecret.TOKEN} --repo {self.repository.full_name}' in result\"},{\"text\":\"When the dispatch stopped starting the build, it links the last successful run and lists every possible cause.\",\"condition\":\"self.state is not DispatchState.STOPPED_STARTING_BUILD or (self.latest_success.page_url in result and all(cause in result for cause in FailureAfterSuccessCause))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DispatchCheck.publication_command\",\"purpose\":\"Builds the shell command that lists the remaining steps to publish the plan site, naming the recorded site repository if there is one.\",\"needs\":[],\"outcomes\":[{\"text\":\"The command runs the publication module with the current Python interpreter.\",\"condition\":\"result.startswith(f'{sys.executable} -m {publication.__name__}')\"},{\"text\":\"With no recorded site, the command has no further arguments.\",\"condition\":\"self.site is not None or result == f'{sys.executable} -m {publication.__name__}'\"},{\"text\":\"With a recorded site, the command ends with the site repository option and its full name.\",\"condition\":\"self.site is None or result.endswith(f' {publication.PublicationOption.SITE_REPOSITORY} {self.site.repository.full_name}')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DispatchCheck.result\",\"purpose\":\"Gives the setup check row judging whether the clone's own repository starts the plan site build, with what to run if it does not.\",\"needs\":[],\"outcomes\":[{\"text\":\"For a private own repository, the row is informational and recommends the local site.\",\"condition\":\"self.own_repository_visibility is not RepositoryVisibility.PRIVATE or (result.status is CheckStatus.INFORMATIONAL and LocalSiteRecommendation.text in result.detail)\"},{\"text\":\"Otherwise the row takes the own repository's dispatch status, ignoring the other repositories.\",\"condition\":\"self.own_repository_visibility is RepositoryVisibility.PRIVATE or result.status is self.own_repository_dispatch_reading.status\"},{\"text\":\"A non-private repository that is not OK gets the publication command, and an unverified one has a detail opening with 'not verified'.\",\"condition\":\"self.own_repository_visibility is RepositoryVisibility.PRIVATE or self.own_repository_dispatch_reading.status is CheckStatus.OK or (self.publication_command in result.detail and (self.own_repository_dispatch_reading.status is not CheckStatus.UNVERIFIED or result.detail.startswith(UNVERIFIED_PREFIX)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DispatchCheck.other_results\",\"purpose\":\"Gives informational report rows describing the dispatch of every other published repository, without judging them.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one row for each other repository reading.\",\"condition\":\"len(result) == len(self.other_repositories_dispatch_readings)\"},{\"text\":\"Every row is informational, whatever was found.\",\"condition\":\"all(row.status is CheckStatus.INFORMATIONAL for row in result)\"},{\"text\":\"Each row's detail is the description of the matching reading, in the same order.\",\"condition\":\"[row.detail for row in result] == [other.describe() for other in self.other_repositories_dispatch_readings]\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ReadRefusal.describe",
+     "purpose": "Turns a failed GitHub read into a one-line, human-readable explanation with the suggested fix, for use in a report row.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text is a single line with all whitespace runs collapsed to single spaces.",
+       "condition": "result == ' '.join(result.split())"
+      },
+      {
+       "text": "It contains the failure's error message and its suggested correction, with their whitespace collapsed.",
+       "condition": "' '.join(self.failure.error_message().split()) in result and ' '.join((self.failure.suggest_correction() or '').split()) in result"
+      },
+      {
+       "text": "When the credential was rejected, it says this is the session's own credential and not the plan site token secret.",
+       "condition": "not isinstance(self.failure, GitHubCredentialRejected) or f\"it is this session's own credential, not the {PlanSiteSecret.TOKEN} secret\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TokenSecret.from_json",
+     "purpose": "Parses GitHub's REST response for a repository secret into a record saying the token is stored and when it was last set.",
+     "needs": [
+      {
+       "text": "The data has an 'updated_at' string holding an ISO 8601 timestamp.",
+       "condition": "isinstance(data.get('updated_at'), str)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The secret is marked as stored, with no refusal.",
+       "condition": "result.state is SecretState.STORED and result.refusal is None"
+      },
+      {
+       "text": "Its last-set time is the parsed 'updated_at' value of the data.",
+       "condition": "result.updated_at == datetime.fromisoformat(data['updated_at'])"
+      }
+     ],
+     "raises": [
+      "KeyError: when the data has no 'updated_at'",
+      "ValueError: when 'updated_at' is not an ISO 8601 timestamp"
+     ],
+     "effects": []
+    },
+    {
+     "function": "TokenSecret.path",
+     "purpose": "Gives the GitHub REST API path for the plan site token secret of a given repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is that of the plan site token secret on the given repository.",
+       "condition": "result == PlanSiteSecret.TOKEN.path_on(repository)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TokenSecret.read",
+     "purpose": "Asks GitHub whether a repository stores the plan site token secret (stored, missing or unreadable), without reading its value.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A last-set time is present exactly when the secret is reported as stored.",
+       "condition": "(result.updated_at is not None) == (result.state is SecretState.STORED)"
+      },
+      {
+       "text": "A refusal explaining the failed read is present exactly when the state is unreadable.",
+       "condition": "(result.refusal is not None) == (result.state is SecretState.UNREADABLE)"
+      },
+      {
+       "text": "A not-found answer is reported as a missing secret, never as an unreadable one.",
+       "condition": "not (isinstance(result.refusal, GitHubRequestFailed) and result.refusal.status == HTTPStatus.NOT_FOUND)"
+      }
+     ],
+     "raises": [
+      "KeyError: when a successful response has no 'updated_at'",
+      "ValueError: when a successful response's 'updated_at' is not an ISO 8601 timestamp"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "TokenSecret.describe",
+     "purpose": "Gives a sentence saying whether a repository stores the plan site token, when it was set, or why that could not be read.",
+     "needs": [
+      {
+       "text": "A stored secret has a last-set time.",
+       "condition": "self.state is not SecretState.STORED or self.updated_at is not None"
+      },
+      {
+       "text": "An unreadable secret carries the failure that explains why.",
+       "condition": "self.state is not SecretState.UNREADABLE or self.refusal is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The sentence names both the repository and the token secret.",
+       "condition": "repository.full_name in result and str(PlanSiteSecret.TOKEN) in result"
+      },
+      {
+       "text": "For a stored secret it gives the date it was last set, as year-month-day.",
+       "condition": "self.state is not SecretState.STORED or f'{self.updated_at:%Y-%m-%d}' in result"
+      },
+      {
+       "text": "For an unreadable secret it includes the explanation of the refused read.",
+       "condition": "self.state is not SecretState.UNREADABLE or ReadRefusal(self.refusal).describe() in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DispatchState.status",
+     "purpose": "Maps where a repository's plan site build dispatch stands to the setup check status (OK, unverified or needs setup).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is OK exactly when the dispatch starts the build.",
+       "condition": "(result is CheckStatus.OK) == (self is DispatchState.STARTS_BUILD)"
+      },
+      {
+       "text": "The status is unverified exactly when the token was stored after the latest failed run.",
+       "condition": "(result is CheckStatus.UNVERIFIED) == (self is DispatchState.TOKEN_STORED_AFTER_FAILURE)"
+      },
+      {
+       "text": "Every other state needs setup.",
+       "condition": "self in (DispatchState.STARTS_BUILD, DispatchState.TOKEN_STORED_AFTER_FAILURE) or result is CheckStatus.NEEDS_SETUP"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DispatchReading.status",
+     "purpose": "Gives the plan site check status that one published repository's dispatch reading amounts to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is OK, unverified or needs setup.",
+       "condition": "result in (CheckStatus.OK, CheckStatus.UNVERIFIED, CheckStatus.NEEDS_SETUP)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DispatchReading.describe",
+     "purpose": "Gives a sentence saying what was found about one repository's plan site build dispatch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The sentence names the repository that was read.",
+       "condition": "self.repository.full_name in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DispatchReading.read",
+     "purpose": "Fetches from GitHub a repository's dispatch workflow runs on the notes branch and its token secret, or records why the runs could not be listed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The reading is for the given repository.",
+       "condition": "result.repository == repository"
+      },
+      {
+       "text": "The reading is either an unreadable one holding the listing failure, or a full one for the given notes branch.",
+       "condition": "(isinstance(result, UnreadableDispatch) and result.failure is not None) or (isinstance(result, RepositoryDispatch) and result.notes_branch == notes_branch)"
+      }
+     ],
+     "raises": [
+      "KeyError: when a successful GitHub response lacks an expected field",
+      "ValueError: when a successful GitHub response holds a malformed value"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "UnreadableDispatch.status",
+     "purpose": "Gives the check status for a repository whose dispatch runs GitHub would not list, which is always unverified.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is unverified.",
+       "condition": "result is CheckStatus.UNVERIFIED"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnreadableDispatch.describe",
+     "purpose": "Explains that a repository's dispatch runs could not be read, why, and the web page where they can be read by hand.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It names the repository.",
+       "condition": "self.repository.full_name in result"
+      },
+      {
+       "text": "It includes the explanation of why the listing failed.",
+       "condition": "ReadRefusal(self.failure).describe() in result"
+      },
+      {
+       "text": "It ends with the URL of the dispatch workflow's page on the repository.",
+       "condition": "result.endswith(f'{self.repository.url}/actions/workflows/{DispatchWorkflow.location.name}')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryDispatch.latest_run",
+     "purpose": "Gets the most recent run of the repository's plan site dispatch workflow, if there is one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is the latest listed run of the dispatch workflow.",
+       "condition": "result == self.runs.latest(DispatchWorkflow.location)"
+      },
+      {
+       "text": "It is either nothing or one of the listed runs.",
+       "condition": "result is None or result in self.runs.workflow_runs"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryDispatch.latest_success",
+     "purpose": "Gets the most recent successful run of the repository's plan site dispatch workflow, if any listed run succeeded.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A returned run is one of the listed runs and succeeded.",
+       "condition": "result is None or (result in self.runs.workflow_runs and result.outcome is CheckOutcome.SUCCESS)"
+      },
+      {
+       "text": "There is a result whenever the latest run succeeded.",
+       "condition": "self.latest_run is None or self.latest_run.outcome is not CheckOutcome.SUCCESS or result is not None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryDispatch.state",
+     "purpose": "Diagnoses whether a repository's dispatch starts the plan site build, and if not, which way it is failing (no token, never ran, new token untried, stopped working or never worked).",
+     "needs": [
+      {
+       "text": "When the token's set time is compared with an unsuccessful latest run, both times are alike in having or lacking a timezone.",
+       "condition": "self.token.state is SecretState.MISSING or self.token.updated_at is None or self.latest_run is None or self.latest_run.outcome is CheckOutcome.SUCCESS or (self.token.updated_at.utcoffset() is None) == (self.latest_run.created_at.utcoffset() is None)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The state is token missing exactly when the token secret is missing, whatever the runs show.",
+       "condition": "(result is DispatchState.TOKEN_MISSING) == (self.token.state is SecretState.MISSING)"
+      },
+      {
+       "text": "The state is starts build exactly when the token is not missing and the latest run succeeded.",
+       "condition": "(result is DispatchState.STARTS_BUILD) == (self.token.state is not SecretState.MISSING and self.latest_run is not None and self.latest_run.outcome is CheckOutcome.SUCCESS)"
+      },
+      {
+       "text": "The state is token stored after failure exactly when the token is not missing, the latest run did not succeed, and the token was set after that run was created.",
+       "condition": "(result is DispatchState.TOKEN_STORED_AFTER_FAILURE) == (self.token.state is not SecretState.MISSING and self.latest_run is not None and self.latest_run.outcome is not CheckOutcome.SUCCESS and self.token.updated_at is not None and self.token.updated_at > self.latest_run.created_at)"
+      }
+     ],
+     "raises": [
+      "TypeError: when a timezone-aware time is compared with a naive one"
+     ],
+     "effects": []
+    },
+    {
+     "function": "RepositoryDispatch.status",
+     "purpose": "Gives the plan site check status for a repository from its token secret and dispatch runs.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is the status belonging to the repository's dispatch state.",
+       "condition": "result is self.state.status"
+      },
+      {
+       "text": "It is OK exactly when the token is not missing and the latest dispatch run succeeded.",
+       "condition": "(result is CheckStatus.OK) == (self.token.state is not SecretState.MISSING and self.latest_run is not None and self.latest_run.outcome is CheckOutcome.SUCCESS)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryDispatch.run_history",
+     "purpose": "Summarizes how many of the listed dispatch runs failed and how the latest one ended, with its link.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "With no dispatch run, it says there is none on the notes branch.",
+       "condition": "self.latest_run is not None or result == f\"it has no dispatch run on '{self.notes_branch}'\""
+      },
+      {
+       "text": "With runs, it opens with the number of failures out of the number of listed runs.",
+       "condition": "self.latest_run is None or result.startswith(f'{self.runs.count(CheckOutcome.FAILURE)} of its {len(self.runs.workflow_runs)} latest dispatch runs failed')"
+      },
+      {
+       "text": "With runs, it gives the latest run's outcome and page URL.",
+       "condition": "self.latest_run is None or f'the latest is {self.latest_run.outcome} ({self.latest_run.page_url})' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RepositoryDispatch.describe",
+     "purpose": "Gives a diagnosis of a repository's plan site build dispatch, including run links and what to do to fix it.",
+     "needs": [
+      {
+       "text": "A stored token secret has a last-set time.",
+       "condition": "self.token.state is not SecretState.STORED or self.token.updated_at is not None"
+      },
+      {
+       "text": "An unreadable token secret carries the failure that explains why.",
+       "condition": "self.token.state is not SecretState.UNREADABLE or self.token.refusal is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The diagnosis names the repository.",
+       "condition": "self.repository.full_name in result"
+      },
+      {
+       "text": "When the token is missing, it gives the gh command that stores it on this repository.",
+       "condition": "self.state is not DispatchState.TOKEN_MISSING or f'gh secret set {PlanSiteSecret.TOKEN} --repo {self.repository.full_name}' in result"
+      },
+      {
+       "text": "When the dispatch stopped starting the build, it links the last successful run and lists every possible cause.",
+       "condition": "self.state is not DispatchState.STOPPED_STARTING_BUILD or (self.latest_success.page_url in result and all(cause in result for cause in FailureAfterSuccessCause))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DispatchCheck.publication_command",
+     "purpose": "Builds the shell command that lists the remaining steps to publish the plan site, naming the recorded site repository if there is one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The command runs the publication module with the current Python interpreter.",
+       "condition": "result.startswith(f'{sys.executable} -m {publication.__name__}')"
+      },
+      {
+       "text": "With no recorded site, the command has no further arguments.",
+       "condition": "self.site is not None or result == f'{sys.executable} -m {publication.__name__}'"
+      },
+      {
+       "text": "With a recorded site, the command ends with the site repository option and its full name.",
+       "condition": "self.site is None or result.endswith(f' {publication.PublicationOption.SITE_REPOSITORY} {self.site.repository.full_name}')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DispatchCheck.result",
+     "purpose": "Gives the setup check row judging whether the clone's own repository starts the plan site build, with what to run if it does not.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "For a private own repository, the row is informational and recommends the local site.",
+       "condition": "self.own_repository_visibility is not RepositoryVisibility.PRIVATE or (result.status is CheckStatus.INFORMATIONAL and LocalSiteRecommendation.text in result.detail)"
+      },
+      {
+       "text": "Otherwise the row takes the own repository's dispatch status, ignoring the other repositories.",
+       "condition": "self.own_repository_visibility is RepositoryVisibility.PRIVATE or result.status is self.own_repository_dispatch_reading.status"
+      },
+      {
+       "text": "A non-private repository that is not OK gets the publication command, and an unverified one has a detail opening with 'not verified'.",
+       "condition": "self.own_repository_visibility is RepositoryVisibility.PRIVATE or self.own_repository_dispatch_reading.status is CheckStatus.OK or (self.publication_command in result.detail and (self.own_repository_dispatch_reading.status is not CheckStatus.UNVERIFIED or result.detail.startswith(UNVERIFIED_PREFIX)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DispatchCheck.other_results",
+     "purpose": "Gives informational report rows describing the dispatch of every other published repository, without judging them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one row for each other repository reading.",
+       "condition": "len(result) == len(self.other_repositories_dispatch_readings)"
+      },
+      {
+       "text": "Every row is informational, whatever was found.",
+       "condition": "all(row.status is CheckStatus.INFORMATIONAL for row in result)"
+      },
+      {
+       "text": "Each row's detail is the description of the matching reading, in the same order.",
+       "condition": "[row.detail for row in result] == [other.describe() for other in self.other_repositories_dispatch_readings]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ReadRefusal.describe",
+      "purpose": "Turns a failed GitHub read into a one-line, human-readable explanation with the suggested fix, for use in a report row.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text is a single line with all whitespace runs collapsed to single spaces.",
+        "condition": "result == ' '.join(result.split())"
+       },
+       {
+        "text": "It contains the failure's error message and its suggested correction, with their whitespace collapsed.",
+        "condition": "' '.join(self.failure.error_message().split()) in result and ' '.join((self.failure.suggest_correction() or '').split()) in result"
+       },
+       {
+        "text": "When the credential was rejected, it says this is the session's own credential and not the plan site token secret.",
+        "condition": "not isinstance(self.failure, GitHubCredentialRejected) or f\"it is this session's own credential, not the {PlanSiteSecret.TOKEN} secret\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TokenSecret.from_json",
+      "purpose": "Parses GitHub's REST response for a repository secret into a record saying the token is stored and when it was last set.",
+      "needs": [
+       {
+        "text": "The data has an 'updated_at' string holding an ISO 8601 timestamp.",
+        "condition": "isinstance(data.get('updated_at'), str)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The secret is marked as stored, with no refusal.",
+        "condition": "result.state is SecretState.STORED and result.refusal is None"
+       },
+       {
+        "text": "Its last-set time is the parsed 'updated_at' value of the data.",
+        "condition": "result.updated_at == datetime.fromisoformat(data['updated_at'])"
+       }
+      ],
+      "raises": [
+       "KeyError: when the data has no 'updated_at'",
+       "ValueError: when 'updated_at' is not an ISO 8601 timestamp"
+      ],
+      "effects": []
+     },
+     {
+      "function": "TokenSecret.path",
+      "purpose": "Gives the GitHub REST API path for the plan site token secret of a given repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is that of the plan site token secret on the given repository.",
+        "condition": "result == PlanSiteSecret.TOKEN.path_on(repository)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TokenSecret.read",
+      "purpose": "Asks GitHub whether a repository stores the plan site token secret (stored, missing or unreadable), without reading its value.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A last-set time is present exactly when the secret is reported as stored.",
+        "condition": "(result.updated_at is not None) == (result.state is SecretState.STORED)"
+       },
+       {
+        "text": "A refusal explaining the failed read is present exactly when the state is unreadable.",
+        "condition": "(result.refusal is not None) == (result.state is SecretState.UNREADABLE)"
+       },
+       {
+        "text": "A not-found answer is reported as a missing secret, never as an unreadable one.",
+        "condition": "not (isinstance(result.refusal, GitHubRequestFailed) and result.refusal.status == HTTPStatus.NOT_FOUND)"
+       }
+      ],
+      "raises": [
+       "KeyError: when a successful response has no 'updated_at'",
+       "ValueError: when a successful response's 'updated_at' is not an ISO 8601 timestamp"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "TokenSecret.describe",
+      "purpose": "Gives a sentence saying whether a repository stores the plan site token, when it was set, or why that could not be read.",
+      "needs": [
+       {
+        "text": "A stored secret has a last-set time.",
+        "condition": "self.state is not SecretState.STORED or self.updated_at is not None"
+       },
+       {
+        "text": "An unreadable secret carries the failure that explains why.",
+        "condition": "self.state is not SecretState.UNREADABLE or self.refusal is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The sentence names both the repository and the token secret.",
+        "condition": "repository.full_name in result and str(PlanSiteSecret.TOKEN) in result"
+       },
+       {
+        "text": "For a stored secret it gives the date it was last set, as year-month-day.",
+        "condition": "self.state is not SecretState.STORED or f'{self.updated_at:%Y-%m-%d}' in result"
+       },
+       {
+        "text": "For an unreadable secret it includes the explanation of the refused read.",
+        "condition": "self.state is not SecretState.UNREADABLE or ReadRefusal(self.refusal).describe() in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DispatchState.status",
+      "purpose": "Maps where a repository's plan site build dispatch stands to the setup check status (OK, unverified or needs setup).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is OK exactly when the dispatch starts the build.",
+        "condition": "(result is CheckStatus.OK) == (self is DispatchState.STARTS_BUILD)"
+       },
+       {
+        "text": "The status is unverified exactly when the token was stored after the latest failed run.",
+        "condition": "(result is CheckStatus.UNVERIFIED) == (self is DispatchState.TOKEN_STORED_AFTER_FAILURE)"
+       },
+       {
+        "text": "Every other state needs setup.",
+        "condition": "self in (DispatchState.STARTS_BUILD, DispatchState.TOKEN_STORED_AFTER_FAILURE) or result is CheckStatus.NEEDS_SETUP"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DispatchReading.status",
+      "purpose": "Gives the plan site check status that one published repository's dispatch reading amounts to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is OK, unverified or needs setup.",
+        "condition": "result in (CheckStatus.OK, CheckStatus.UNVERIFIED, CheckStatus.NEEDS_SETUP)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DispatchReading.describe",
+      "purpose": "Gives a sentence saying what was found about one repository's plan site build dispatch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The sentence names the repository that was read.",
+        "condition": "self.repository.full_name in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DispatchReading.read",
+      "purpose": "Fetches from GitHub a repository's dispatch workflow runs on the notes branch and its token secret, or records why the runs could not be listed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The reading is for the given repository.",
+        "condition": "result.repository == repository"
+       },
+       {
+        "text": "The reading is either an unreadable one holding the listing failure, or a full one for the given notes branch.",
+        "condition": "(isinstance(result, UnreadableDispatch) and result.failure is not None) or (isinstance(result, RepositoryDispatch) and result.notes_branch == notes_branch)"
+       }
+      ],
+      "raises": [
+       "KeyError: when a successful GitHub response lacks an expected field",
+       "ValueError: when a successful GitHub response holds a malformed value"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "UnreadableDispatch.status",
+      "purpose": "Gives the check status for a repository whose dispatch runs GitHub would not list, which is always unverified.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is unverified.",
+        "condition": "result is CheckStatus.UNVERIFIED"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnreadableDispatch.describe",
+      "purpose": "Explains that a repository's dispatch runs could not be read, why, and the web page where they can be read by hand.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It names the repository.",
+        "condition": "self.repository.full_name in result"
+       },
+       {
+        "text": "It includes the explanation of why the listing failed.",
+        "condition": "ReadRefusal(self.failure).describe() in result"
+       },
+       {
+        "text": "It ends with the URL of the dispatch workflow's page on the repository.",
+        "condition": "result.endswith(f'{self.repository.url}/actions/workflows/{DispatchWorkflow.location.name}')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryDispatch.latest_run",
+      "purpose": "Gets the most recent run of the repository's plan site dispatch workflow, if there is one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is the latest listed run of the dispatch workflow.",
+        "condition": "result == self.runs.latest(DispatchWorkflow.location)"
+       },
+       {
+        "text": "It is either nothing or one of the listed runs.",
+        "condition": "result is None or result in self.runs.workflow_runs"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryDispatch.latest_success",
+      "purpose": "Gets the most recent successful run of the repository's plan site dispatch workflow, if any listed run succeeded.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A returned run is one of the listed runs and succeeded.",
+        "condition": "result is None or (result in self.runs.workflow_runs and result.outcome is CheckOutcome.SUCCESS)"
+       },
+       {
+        "text": "There is a result whenever the latest run succeeded.",
+        "condition": "self.latest_run is None or self.latest_run.outcome is not CheckOutcome.SUCCESS or result is not None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryDispatch.state",
+      "purpose": "Diagnoses whether a repository's dispatch starts the plan site build, and if not, which way it is failing (no token, never ran, new token untried, stopped working or never worked).",
+      "needs": [
+       {
+        "text": "When the token's set time is compared with an unsuccessful latest run, both times are alike in having or lacking a timezone.",
+        "condition": "self.token.state is SecretState.MISSING or self.token.updated_at is None or self.latest_run is None or self.latest_run.outcome is CheckOutcome.SUCCESS or (self.token.updated_at.utcoffset() is None) == (self.latest_run.created_at.utcoffset() is None)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The state is token missing exactly when the token secret is missing, whatever the runs show.",
+        "condition": "(result is DispatchState.TOKEN_MISSING) == (self.token.state is SecretState.MISSING)"
+       },
+       {
+        "text": "The state is starts build exactly when the token is not missing and the latest run succeeded.",
+        "condition": "(result is DispatchState.STARTS_BUILD) == (self.token.state is not SecretState.MISSING and self.latest_run is not None and self.latest_run.outcome is CheckOutcome.SUCCESS)"
+       },
+       {
+        "text": "The state is token stored after failure exactly when the token is not missing, the latest run did not succeed, and the token was set after that run was created.",
+        "condition": "(result is DispatchState.TOKEN_STORED_AFTER_FAILURE) == (self.token.state is not SecretState.MISSING and self.latest_run is not None and self.latest_run.outcome is not CheckOutcome.SUCCESS and self.token.updated_at is not None and self.token.updated_at > self.latest_run.created_at)"
+       }
+      ],
+      "raises": [
+       "TypeError: when a timezone-aware time is compared with a naive one"
+      ],
+      "effects": []
+     },
+     {
+      "function": "RepositoryDispatch.status",
+      "purpose": "Gives the plan site check status for a repository from its token secret and dispatch runs.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is the status belonging to the repository's dispatch state.",
+        "condition": "result is self.state.status"
+       },
+       {
+        "text": "It is OK exactly when the token is not missing and the latest dispatch run succeeded.",
+        "condition": "(result is CheckStatus.OK) == (self.token.state is not SecretState.MISSING and self.latest_run is not None and self.latest_run.outcome is CheckOutcome.SUCCESS)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryDispatch.run_history",
+      "purpose": "Summarizes how many of the listed dispatch runs failed and how the latest one ended, with its link.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "With no dispatch run, it says there is none on the notes branch.",
+        "condition": "self.latest_run is not None or result == f\"it has no dispatch run on '{self.notes_branch}'\""
+       },
+       {
+        "text": "With runs, it opens with the number of failures out of the number of listed runs.",
+        "condition": "self.latest_run is None or result.startswith(f'{self.runs.count(CheckOutcome.FAILURE)} of its {len(self.runs.workflow_runs)} latest dispatch runs failed')"
+       },
+       {
+        "text": "With runs, it gives the latest run's outcome and page URL.",
+        "condition": "self.latest_run is None or f'the latest is {self.latest_run.outcome} ({self.latest_run.page_url})' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RepositoryDispatch.describe",
+      "purpose": "Gives a diagnosis of a repository's plan site build dispatch, including run links and what to do to fix it.",
+      "needs": [
+       {
+        "text": "A stored token secret has a last-set time.",
+        "condition": "self.token.state is not SecretState.STORED or self.token.updated_at is not None"
+       },
+       {
+        "text": "An unreadable token secret carries the failure that explains why.",
+        "condition": "self.token.state is not SecretState.UNREADABLE or self.token.refusal is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The diagnosis names the repository.",
+        "condition": "self.repository.full_name in result"
+       },
+       {
+        "text": "When the token is missing, it gives the gh command that stores it on this repository.",
+        "condition": "self.state is not DispatchState.TOKEN_MISSING or f'gh secret set {PlanSiteSecret.TOKEN} --repo {self.repository.full_name}' in result"
+       },
+       {
+        "text": "When the dispatch stopped starting the build, it links the last successful run and lists every possible cause.",
+        "condition": "self.state is not DispatchState.STOPPED_STARTING_BUILD or (self.latest_success.page_url in result and all(cause in result for cause in FailureAfterSuccessCause))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DispatchCheck.publication_command",
+      "purpose": "Builds the shell command that lists the remaining steps to publish the plan site, naming the recorded site repository if there is one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The command runs the publication module with the current Python interpreter.",
+        "condition": "result.startswith(f'{sys.executable} -m {publication.__name__}')"
+       },
+       {
+        "text": "With no recorded site, the command has no further arguments.",
+        "condition": "self.site is not None or result == f'{sys.executable} -m {publication.__name__}'"
+       },
+       {
+        "text": "With a recorded site, the command ends with the site repository option and its full name.",
+        "condition": "self.site is None or result.endswith(f' {publication.PublicationOption.SITE_REPOSITORY} {self.site.repository.full_name}')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DispatchCheck.result",
+      "purpose": "Gives the setup check row judging whether the clone's own repository starts the plan site build, with what to run if it does not.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "For a private own repository, the row is informational and recommends the local site.",
+        "condition": "self.own_repository_visibility is not RepositoryVisibility.PRIVATE or (result.status is CheckStatus.INFORMATIONAL and LocalSiteRecommendation.text in result.detail)"
+       },
+       {
+        "text": "Otherwise the row takes the own repository's dispatch status, ignoring the other repositories.",
+        "condition": "self.own_repository_visibility is RepositoryVisibility.PRIVATE or result.status is self.own_repository_dispatch_reading.status"
+       },
+       {
+        "text": "A non-private repository that is not OK gets the publication command, and an unverified one has a detail opening with 'not verified'.",
+        "condition": "self.own_repository_visibility is RepositoryVisibility.PRIVATE or self.own_repository_dispatch_reading.status is CheckStatus.OK or (self.publication_command in result.detail and (self.own_repository_dispatch_reading.status is not CheckStatus.UNVERIFIED or result.detail.startswith(UNVERIFIED_PREFIX)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DispatchCheck.other_results",
+      "purpose": "Gives informational report rows describing the dispatch of every other published repository, without judging them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one row for each other repository reading.",
+        "condition": "len(result) == len(self.other_repositories_dispatch_readings)"
+       },
+       {
+        "text": "Every row is informational, whatever was found.",
+        "condition": "all(row.status is CheckStatus.INFORMATIONAL for row in result)"
+       },
+       {
+        "text": "Each row's detail is the description of the matching reading, in the same order.",
+        "condition": "[row.detail for row in result] == [other.describe() for other in self.other_repositories_dispatch_readings]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 50.3
+}

@@ -1,0 +1,534 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 20157,
+  "duration_api_ms": 20069,
+  "total_cost_usd": 0.056837099999999995,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5455,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3473,
+   "output_tokens_details": {
+    "thinking_tokens": 1003
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5455,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3473,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5455,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5455
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"TriagePublication.outcome\",\"purpose\":\"Works out which files of a GitHub pull request need a reviewer and which are mechanical, such as pure renames, and returns that triage without publishing it.\",\"needs\":[{\"text\":\"The current working directory is inside a git checkout.\",\"condition\":\"any((directory / '.git').exists() for directory in (Path.cwd(), *Path.cwd().parents))\"},{\"text\":\"The pull request number is positive.\",\"condition\":\"self.pull_request > 0\"},{\"text\":\"A repository, if given, is written as owner/name.\",\"condition\":\"self.repository is None or self.repository.count('/') == 1\"}],\"outcomes\":[{\"text\":\"The result is the triage outcome of the pull request's changes, read from the given repository or, when none is given, from the remote's repository.\",\"condition\":\"isinstance(result, TriageOutcome)\"},{\"text\":\"The renames given and rejected in the declaration are applied as an extra rename source that outranks the pull request description's.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\"]},{\"function\":\"TriagePublication.publish\",\"purpose\":\"Triages the pull request once and sends that same outcome to each of the given destinations, such as a Markdown report.\",\"needs\":[{\"text\":\"The current working directory is inside a git checkout.\",\"condition\":\"any((directory / '.git').exists() for directory in (Path.cwd(), *Path.cwd().parents))\"},{\"text\":\"The pull request number is positive.\",\"condition\":\"self.pull_request > 0\"},{\"text\":\"A repository, if given, is written as owner/name.\",\"condition\":\"self.repository is None or self.repository.count('/') == 1\"}],\"outcomes\":[{\"text\":\"Every output has been given the triage outcome, one after another in the order of the tuple.\",\"condition\":\"\"},{\"text\":\"Nothing is returned; the triage is only handed to the outputs.\",\"condition\":\"result is None\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\"]},{\"function\":\"report\",\"purpose\":\"Prints a Markdown report of which files of a pull request need review, without marking any file viewed.\",\"needs\":[{\"text\":\"The current working directory is inside a git checkout.\",\"condition\":\"any((directory / '.git').exists() for directory in (Path.cwd(), *Path.cwd().parents))\"},{\"text\":\"The pull request number is positive.\",\"condition\":\"pull_request > 0\"},{\"text\":\"Each declared rename is written as old=new.\",\"condition\":\"all('=' in declared for declared in rename)\"}],\"outcomes\":[{\"text\":\"The pull request's triage has been printed as Markdown, taking the given and rejected renames over those of its description.\",\"condition\":\"\"},{\"text\":\"The exit status is success; a failure raises instead.\",\"condition\":\"result == ReviewTriageExitCode.SUCCESS\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"mark_viewed\",\"purpose\":\"Marks a pull request's mechanical files as viewed on GitHub, directly or by asking a repository's Actions when that fails, and prints the triage.\",\"needs\":[{\"text\":\"The current working directory is inside a git checkout.\",\"condition\":\"any((directory / '.git').exists() for directory in (Path.cwd(), *Path.cwd().parents))\"},{\"text\":\"The pull request number is positive.\",\"condition\":\"pull_request > 0\"},{\"text\":\"Each declared rename is written as old=new.\",\"condition\":\"all('=' in declared for declared in rename)\"}],\"outcomes\":[{\"text\":\"The mechanical files are marked viewed for the logged-in account, or, unless only direct marking was asked for, a workflow has been asked to mark them when direct marking failed.\",\"condition\":\"\"},{\"text\":\"The Markdown triage is printed, followed by a message saying how the files were marked.\",\"condition\":\"\"},{\"text\":\"The exit status is success; a failure raises instead.\",\"condition\":\"result == ReviewTriageExitCode.SUCCESS\"}],\"raises\":[\"GraphQLErrorsReturned: when marking directly is the only way tried and it fails\",\"FilesNotMarkedViewed: when neither direct marking nor the Actions request marks the files\"],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"request_mark_viewed\",\"purpose\":\"Asks a repository's GitHub Actions workflow to mark a pull request's mechanical files viewed, for the account whose token that repository stores, without trying to mark them directly.\",\"needs\":[{\"text\":\"When either repository is left out, the current working directory is inside a git checkout.\",\"condition\":\"(repository is not None and workflow_repository is not None) or any((directory / '.git').exists() for directory in (Path.cwd(), *Path.cwd().parents))\"},{\"text\":\"The pull request number is positive.\",\"condition\":\"pull_request > 0\"},{\"text\":\"Each repository given is written as owner/name.\",\"condition\":\"all(name is None or name.count('/') == 1 for name in (repository, workflow_repository))\"}],\"outcomes\":[{\"text\":\"The workflow repository has been sent the request for this pull request, and a message gives the pull request's URL and where the workflow run shows.\",\"condition\":\"\"},{\"text\":\"The exit status is success, meaning the request was sent rather than that the files are already marked.\",\"condition\":\"result == ReviewTriageExitCode.SUCCESS\"}],\"raises\":[],\"effects\":[\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"set_up_mark_viewed\",\"purpose\":\"Installs and configures, as far as a command can, the GitHub Actions workflow that marks pull request files viewed, and prints what each step did and what is left to do by hand.\",\"needs\":[{\"text\":\"When no workflow repository is given, the current working directory is inside a git checkout.\",\"condition\":\"workflow_repository is not None or any((directory / '.git').exists() for directory in (Path.cwd(), *Path.cwd().parents))\"},{\"text\":\"A pull request repository, if given, is written as owner/name.\",\"condition\":\"not repository or repository.count('/') == 1\"}],\"outcomes\":[{\"text\":\"The setup has been run for the workflow repository, installing a workflow that runs the given basstler branch or tag, for pull requests on the given repository or else the workflow repository's parent or itself.\",\"condition\":\"\"},{\"text\":\"The result of each setup step and the steps left to the user are printed.\",\"condition\":\"\"},{\"text\":\"The exit status is success; a failure raises instead.\",\"condition\":\"result == ReviewTriageExitCode.SUCCESS\"}],\"raises\":[],\"effects\":[\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"declare\",\"purpose\":\"Prints the comment to paste into a pull request's description to declare renamed identifiers or reject detected renames.\",\"needs\":[{\"text\":\"Each declared rename is written as old=new.\",\"condition\":\"all('=' in declared for declared in rename)\"}],\"outcomes\":[{\"text\":\"The declaration comment built from the given and rejected renames is printed, and the pull request itself is not edited.\",\"condition\":\"\"},{\"text\":\"The exit status is success; a failure raises instead.\",\"condition\":\"result == ReviewTriageExitCode.SUCCESS\"}],\"raises\":[],\"effects\":[\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "TriagePublication.outcome",
+     "purpose": "Works out which files of a GitHub pull request need a reviewer and which are mechanical, such as pure renames, and returns that triage without publishing it.",
+     "needs": [
+      {
+       "text": "The current working directory is inside a git checkout.",
+       "condition": "any((directory / '.git').exists() for directory in (Path.cwd(), *Path.cwd().parents))"
+      },
+      {
+       "text": "The pull request number is positive.",
+       "condition": "self.pull_request > 0"
+      },
+      {
+       "text": "A repository, if given, is written as owner/name.",
+       "condition": "self.repository is None or self.repository.count('/') == 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the triage outcome of the pull request's changes, read from the given repository or, when none is given, from the remote's repository.",
+       "condition": "isinstance(result, TriageOutcome)"
+      },
+      {
+       "text": "The renames given and rejected in the declaration are applied as an extra rename source that outranks the pull request description's.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "TriagePublication.publish",
+     "purpose": "Triages the pull request once and sends that same outcome to each of the given destinations, such as a Markdown report.",
+     "needs": [
+      {
+       "text": "The current working directory is inside a git checkout.",
+       "condition": "any((directory / '.git').exists() for directory in (Path.cwd(), *Path.cwd().parents))"
+      },
+      {
+       "text": "The pull request number is positive.",
+       "condition": "self.pull_request > 0"
+      },
+      {
+       "text": "A repository, if given, is written as owner/name.",
+       "condition": "self.repository is None or self.repository.count('/') == 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every output has been given the triage outcome, one after another in the order of the tuple.",
+       "condition": ""
+      },
+      {
+       "text": "Nothing is returned; the triage is only handed to the outputs.",
+       "condition": "result is None"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "report",
+     "purpose": "Prints a Markdown report of which files of a pull request need review, without marking any file viewed.",
+     "needs": [
+      {
+       "text": "The current working directory is inside a git checkout.",
+       "condition": "any((directory / '.git').exists() for directory in (Path.cwd(), *Path.cwd().parents))"
+      },
+      {
+       "text": "The pull request number is positive.",
+       "condition": "pull_request > 0"
+      },
+      {
+       "text": "Each declared rename is written as old=new.",
+       "condition": "all('=' in declared for declared in rename)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The pull request's triage has been printed as Markdown, taking the given and rejected renames over those of its description.",
+       "condition": ""
+      },
+      {
+       "text": "The exit status is success; a failure raises instead.",
+       "condition": "result == ReviewTriageExitCode.SUCCESS"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "mark_viewed",
+     "purpose": "Marks a pull request's mechanical files as viewed on GitHub, directly or by asking a repository's Actions when that fails, and prints the triage.",
+     "needs": [
+      {
+       "text": "The current working directory is inside a git checkout.",
+       "condition": "any((directory / '.git').exists() for directory in (Path.cwd(), *Path.cwd().parents))"
+      },
+      {
+       "text": "The pull request number is positive.",
+       "condition": "pull_request > 0"
+      },
+      {
+       "text": "Each declared rename is written as old=new.",
+       "condition": "all('=' in declared for declared in rename)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The mechanical files are marked viewed for the logged-in account, or, unless only direct marking was asked for, a workflow has been asked to mark them when direct marking failed.",
+       "condition": ""
+      },
+      {
+       "text": "The Markdown triage is printed, followed by a message saying how the files were marked.",
+       "condition": ""
+      },
+      {
+       "text": "The exit status is success; a failure raises instead.",
+       "condition": "result == ReviewTriageExitCode.SUCCESS"
+      }
+     ],
+     "raises": [
+      "GraphQLErrorsReturned: when marking directly is the only way tried and it fails",
+      "FilesNotMarkedViewed: when neither direct marking nor the Actions request marks the files"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "request_mark_viewed",
+     "purpose": "Asks a repository's GitHub Actions workflow to mark a pull request's mechanical files viewed, for the account whose token that repository stores, without trying to mark them directly.",
+     "needs": [
+      {
+       "text": "When either repository is left out, the current working directory is inside a git checkout.",
+       "condition": "(repository is not None and workflow_repository is not None) or any((directory / '.git').exists() for directory in (Path.cwd(), *Path.cwd().parents))"
+      },
+      {
+       "text": "The pull request number is positive.",
+       "condition": "pull_request > 0"
+      },
+      {
+       "text": "Each repository given is written as owner/name.",
+       "condition": "all(name is None or name.count('/') == 1 for name in (repository, workflow_repository))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The workflow repository has been sent the request for this pull request, and a message gives the pull request's URL and where the workflow run shows.",
+       "condition": ""
+      },
+      {
+       "text": "The exit status is success, meaning the request was sent rather than that the files are already marked.",
+       "condition": "result == ReviewTriageExitCode.SUCCESS"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "set_up_mark_viewed",
+     "purpose": "Installs and configures, as far as a command can, the GitHub Actions workflow that marks pull request files viewed, and prints what each step did and what is left to do by hand.",
+     "needs": [
+      {
+       "text": "When no workflow repository is given, the current working directory is inside a git checkout.",
+       "condition": "workflow_repository is not None or any((directory / '.git').exists() for directory in (Path.cwd(), *Path.cwd().parents))"
+      },
+      {
+       "text": "A pull request repository, if given, is written as owner/name.",
+       "condition": "not repository or repository.count('/') == 1"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The setup has been run for the workflow repository, installing a workflow that runs the given basstler branch or tag, for pull requests on the given repository or else the workflow repository's parent or itself.",
+       "condition": ""
+      },
+      {
+       "text": "The result of each setup step and the steps left to the user are printed.",
+       "condition": ""
+      },
+      {
+       "text": "The exit status is success; a failure raises instead.",
+       "condition": "result == ReviewTriageExitCode.SUCCESS"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "declare",
+     "purpose": "Prints the comment to paste into a pull request's description to declare renamed identifiers or reject detected renames.",
+     "needs": [
+      {
+       "text": "Each declared rename is written as old=new.",
+       "condition": "all('=' in declared for declared in rename)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The declaration comment built from the given and rejected renames is printed, and the pull request itself is not edited.",
+       "condition": ""
+      },
+      {
+       "text": "The exit status is success; a failure raises instead.",
+       "condition": "result == ReviewTriageExitCode.SUCCESS"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "TriagePublication.outcome",
+      "purpose": "Works out which files of a GitHub pull request need a reviewer and which are mechanical, such as pure renames, and returns that triage without publishing it.",
+      "needs": [
+       {
+        "text": "The current working directory is inside a git checkout.",
+        "condition": "any((directory / '.git').exists() for directory in (Path.cwd(), *Path.cwd().parents))"
+       },
+       {
+        "text": "The pull request number is positive.",
+        "condition": "self.pull_request > 0"
+       },
+       {
+        "text": "A repository, if given, is written as owner/name.",
+        "condition": "self.repository is None or self.repository.count('/') == 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the triage outcome of the pull request's changes, read from the given repository or, when none is given, from the remote's repository.",
+        "condition": "isinstance(result, TriageOutcome)"
+       },
+       {
+        "text": "The renames given and rejected in the declaration are applied as an extra rename source that outranks the pull request description's.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "TriagePublication.publish",
+      "purpose": "Triages the pull request once and sends that same outcome to each of the given destinations, such as a Markdown report.",
+      "needs": [
+       {
+        "text": "The current working directory is inside a git checkout.",
+        "condition": "any((directory / '.git').exists() for directory in (Path.cwd(), *Path.cwd().parents))"
+       },
+       {
+        "text": "The pull request number is positive.",
+        "condition": "self.pull_request > 0"
+       },
+       {
+        "text": "A repository, if given, is written as owner/name.",
+        "condition": "self.repository is None or self.repository.count('/') == 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every output has been given the triage outcome, one after another in the order of the tuple.",
+        "condition": ""
+       },
+       {
+        "text": "Nothing is returned; the triage is only handed to the outputs.",
+        "condition": "result is None"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "report",
+      "purpose": "Prints a Markdown report of which files of a pull request need review, without marking any file viewed.",
+      "needs": [
+       {
+        "text": "The current working directory is inside a git checkout.",
+        "condition": "any((directory / '.git').exists() for directory in (Path.cwd(), *Path.cwd().parents))"
+       },
+       {
+        "text": "The pull request number is positive.",
+        "condition": "pull_request > 0"
+       },
+       {
+        "text": "Each declared rename is written as old=new.",
+        "condition": "all('=' in declared for declared in rename)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The pull request's triage has been printed as Markdown, taking the given and rejected renames over those of its description.",
+        "condition": ""
+       },
+       {
+        "text": "The exit status is success; a failure raises instead.",
+        "condition": "result == ReviewTriageExitCode.SUCCESS"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "mark_viewed",
+      "purpose": "Marks a pull request's mechanical files as viewed on GitHub, directly or by asking a repository's Actions when that fails, and prints the triage.",
+      "needs": [
+       {
+        "text": "The current working directory is inside a git checkout.",
+        "condition": "any((directory / '.git').exists() for directory in (Path.cwd(), *Path.cwd().parents))"
+       },
+       {
+        "text": "The pull request number is positive.",
+        "condition": "pull_request > 0"
+       },
+       {
+        "text": "Each declared rename is written as old=new.",
+        "condition": "all('=' in declared for declared in rename)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The mechanical files are marked viewed for the logged-in account, or, unless only direct marking was asked for, a workflow has been asked to mark them when direct marking failed.",
+        "condition": ""
+       },
+       {
+        "text": "The Markdown triage is printed, followed by a message saying how the files were marked.",
+        "condition": ""
+       },
+       {
+        "text": "The exit status is success; a failure raises instead.",
+        "condition": "result == ReviewTriageExitCode.SUCCESS"
+       }
+      ],
+      "raises": [
+       "GraphQLErrorsReturned: when marking directly is the only way tried and it fails",
+       "FilesNotMarkedViewed: when neither direct marking nor the Actions request marks the files"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "request_mark_viewed",
+      "purpose": "Asks a repository's GitHub Actions workflow to mark a pull request's mechanical files viewed, for the account whose token that repository stores, without trying to mark them directly.",
+      "needs": [
+       {
+        "text": "When either repository is left out, the current working directory is inside a git checkout.",
+        "condition": "(repository is not None and workflow_repository is not None) or any((directory / '.git').exists() for directory in (Path.cwd(), *Path.cwd().parents))"
+       },
+       {
+        "text": "The pull request number is positive.",
+        "condition": "pull_request > 0"
+       },
+       {
+        "text": "Each repository given is written as owner/name.",
+        "condition": "all(name is None or name.count('/') == 1 for name in (repository, workflow_repository))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The workflow repository has been sent the request for this pull request, and a message gives the pull request's URL and where the workflow run shows.",
+        "condition": ""
+       },
+       {
+        "text": "The exit status is success, meaning the request was sent rather than that the files are already marked.",
+        "condition": "result == ReviewTriageExitCode.SUCCESS"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "set_up_mark_viewed",
+      "purpose": "Installs and configures, as far as a command can, the GitHub Actions workflow that marks pull request files viewed, and prints what each step did and what is left to do by hand.",
+      "needs": [
+       {
+        "text": "When no workflow repository is given, the current working directory is inside a git checkout.",
+        "condition": "workflow_repository is not None or any((directory / '.git').exists() for directory in (Path.cwd(), *Path.cwd().parents))"
+       },
+       {
+        "text": "A pull request repository, if given, is written as owner/name.",
+        "condition": "not repository or repository.count('/') == 1"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The setup has been run for the workflow repository, installing a workflow that runs the given basstler branch or tag, for pull requests on the given repository or else the workflow repository's parent or itself.",
+        "condition": ""
+       },
+       {
+        "text": "The result of each setup step and the steps left to the user are printed.",
+        "condition": ""
+       },
+       {
+        "text": "The exit status is success; a failure raises instead.",
+        "condition": "result == ReviewTriageExitCode.SUCCESS"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "declare",
+      "purpose": "Prints the comment to paste into a pull request's description to declare renamed identifiers or reject detected renames.",
+      "needs": [
+       {
+        "text": "Each declared rename is written as old=new.",
+        "condition": "all('=' in declared for declared in rename)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The declaration comment built from the given and rejected renames is printed, and the pull request itself is not edited.",
+        "condition": ""
+       },
+       {
+        "text": "The exit status is success; a failure raises instead.",
+        "condition": "result == ReviewTriageExitCode.SUCCESS"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 20.8
+}

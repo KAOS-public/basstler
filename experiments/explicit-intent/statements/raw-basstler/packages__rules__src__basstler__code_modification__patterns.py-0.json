@@ -1,0 +1,218 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15266,
+  "duration_api_ms": 15220,
+  "total_cost_usd": 0.03436310000000001,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2724,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2318,
+   "output_tokens_details": {
+    "thinking_tokens": 1300
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2724,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2318,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2724,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2724
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"CodePattern.matcher\",\"purpose\":\"Gives the libcst matcher that defines which syntax tree nodes have this code pattern's shape, for use on its own or for building another pattern on top of it.\",\"needs\":[{\"text\":\"The class is a concrete pattern that overrides this abstract property; the base declaration supplies no matcher.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is a libcst matcher (a node matcher, or a OneOf or AllOf combination) that the nodes of this pattern satisfy.\",\"condition\":\"isinstance(result, (matchers.BaseMatcherNode, matchers.OneOf, matchers.AllOf))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"CodePattern.matches\",\"purpose\":\"Checks whether one libcst syntax tree node has the shape of a given code pattern, answering true or false.\",\"needs\":[{\"text\":\"If the pattern matches on metadata, a metadata wrapper is given that can resolve it, and the node belongs to that wrapper's tree.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is true exactly when the node satisfies the class's matcher, with any metadata resolved through the given wrapper.\",\"condition\":\"result == matchers.matches(node, cls.matcher, metadata_resolver=metadata)\"}],\"raises\":[\"LookupError: when the matcher tests metadata and no metadata wrapper is given\"],\"effects\":[]},{\"function\":\"CodePattern.captures\",\"purpose\":\"Extracts the named sub-nodes that a code pattern saves from a syntax tree node, or gives None if the node does not match the pattern.\",\"needs\":[{\"text\":\"If the pattern matches on metadata, a metadata wrapper is given that can resolve it, and the node belongs to that wrapper's tree.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is None exactly when the node does not satisfy the class's matcher.\",\"condition\":\"(result is None) == (not matchers.matches(node, cls.matcher, metadata_resolver=metadata))\"},{\"text\":\"The result holds, by name, the nodes that the class's matcher saved from this node.\",\"condition\":\"result == matchers.extract(node, cls.matcher, metadata_resolver=metadata)\"}],\"raises\":[\"LookupError: when the matcher tests metadata and no metadata wrapper is given\"],\"effects\":[]},{\"function\":\"CodePattern.found_in\",\"purpose\":\"Searches a whole parsed module for every node with a code pattern's shape and yields each one together with its location in the source.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result lazily yields one Occurrence for every node of the module's tree that satisfies the class's matcher, in source order.\",\"condition\":\"\"},{\"text\":\"Each yielded occurrence carries the matching node and that node's code range as recorded in the module's positions.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "CodePattern.matcher",
+     "purpose": "Gives the libcst matcher that defines which syntax tree nodes have this code pattern's shape, for use on its own or for building another pattern on top of it.",
+     "needs": [
+      {
+       "text": "The class is a concrete pattern that overrides this abstract property; the base declaration supplies no matcher.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a libcst matcher (a node matcher, or a OneOf or AllOf combination) that the nodes of this pattern satisfy.",
+       "condition": "isinstance(result, (matchers.BaseMatcherNode, matchers.OneOf, matchers.AllOf))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "CodePattern.matches",
+     "purpose": "Checks whether one libcst syntax tree node has the shape of a given code pattern, answering true or false.",
+     "needs": [
+      {
+       "text": "If the pattern matches on metadata, a metadata wrapper is given that can resolve it, and the node belongs to that wrapper's tree.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the node satisfies the class's matcher, with any metadata resolved through the given wrapper.",
+       "condition": "result == matchers.matches(node, cls.matcher, metadata_resolver=metadata)"
+      }
+     ],
+     "raises": [
+      "LookupError: when the matcher tests metadata and no metadata wrapper is given"
+     ],
+     "effects": []
+    },
+    {
+     "function": "CodePattern.captures",
+     "purpose": "Extracts the named sub-nodes that a code pattern saves from a syntax tree node, or gives None if the node does not match the pattern.",
+     "needs": [
+      {
+       "text": "If the pattern matches on metadata, a metadata wrapper is given that can resolve it, and the node belongs to that wrapper's tree.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when the node does not satisfy the class's matcher.",
+       "condition": "(result is None) == (not matchers.matches(node, cls.matcher, metadata_resolver=metadata))"
+      },
+      {
+       "text": "The result holds, by name, the nodes that the class's matcher saved from this node.",
+       "condition": "result == matchers.extract(node, cls.matcher, metadata_resolver=metadata)"
+      }
+     ],
+     "raises": [
+      "LookupError: when the matcher tests metadata and no metadata wrapper is given"
+     ],
+     "effects": []
+    },
+    {
+     "function": "CodePattern.found_in",
+     "purpose": "Searches a whole parsed module for every node with a code pattern's shape and yields each one together with its location in the source.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result lazily yields one Occurrence for every node of the module's tree that satisfies the class's matcher, in source order.",
+       "condition": ""
+      },
+      {
+       "text": "Each yielded occurrence carries the matching node and that node's code range as recorded in the module's positions.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "CodePattern.matcher",
+      "purpose": "Gives the libcst matcher that defines which syntax tree nodes have this code pattern's shape, for use on its own or for building another pattern on top of it.",
+      "needs": [
+       {
+        "text": "The class is a concrete pattern that overrides this abstract property; the base declaration supplies no matcher.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a libcst matcher (a node matcher, or a OneOf or AllOf combination) that the nodes of this pattern satisfy.",
+        "condition": "isinstance(result, (matchers.BaseMatcherNode, matchers.OneOf, matchers.AllOf))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "CodePattern.matches",
+      "purpose": "Checks whether one libcst syntax tree node has the shape of a given code pattern, answering true or false.",
+      "needs": [
+       {
+        "text": "If the pattern matches on metadata, a metadata wrapper is given that can resolve it, and the node belongs to that wrapper's tree.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the node satisfies the class's matcher, with any metadata resolved through the given wrapper.",
+        "condition": "result == matchers.matches(node, cls.matcher, metadata_resolver=metadata)"
+       }
+      ],
+      "raises": [
+       "LookupError: when the matcher tests metadata and no metadata wrapper is given"
+      ],
+      "effects": []
+     },
+     {
+      "function": "CodePattern.captures",
+      "purpose": "Extracts the named sub-nodes that a code pattern saves from a syntax tree node, or gives None if the node does not match the pattern.",
+      "needs": [
+       {
+        "text": "If the pattern matches on metadata, a metadata wrapper is given that can resolve it, and the node belongs to that wrapper's tree.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when the node does not satisfy the class's matcher.",
+        "condition": "(result is None) == (not matchers.matches(node, cls.matcher, metadata_resolver=metadata))"
+       },
+       {
+        "text": "The result holds, by name, the nodes that the class's matcher saved from this node.",
+        "condition": "result == matchers.extract(node, cls.matcher, metadata_resolver=metadata)"
+       }
+      ],
+      "raises": [
+       "LookupError: when the matcher tests metadata and no metadata wrapper is given"
+      ],
+      "effects": []
+     },
+     {
+      "function": "CodePattern.found_in",
+      "purpose": "Searches a whole parsed module for every node with a code pattern's shape and yields each one together with its location in the source.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result lazily yields one Occurrence for every node of the module's tree that satisfies the class's matcher, in source order.",
+        "condition": ""
+       },
+       {
+        "text": "Each yielded occurrence carries the matching node and that node's code range as recorded in the module's positions.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 15.9
+}

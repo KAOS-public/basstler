@@ -1,0 +1,474 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 23457,
+  "duration_api_ms": 23404,
+  "total_cost_usd": 0.0605251,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5077,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3993,
+   "output_tokens_details": {
+    "thinking_tokens": 1724
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5077,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3993,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5077,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5077
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SiteAccess.read\",\"purpose\":\"Asks GitHub for the plan site's repository with this session's credential, to see whether the session can reach it, and returns the answer even if it is a refusal.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is GitHub's answer to a GET of the site repository's API path, and a refusal is recorded in its failure instead of being raised.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"SiteAccess.missing_access\",\"purpose\":\"Checks whether this session can reach the plan site's repository to start its build, and if not, explains why and how to get access.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None when reading the site repository succeeds.\",\"condition\":\"\"},{\"text\":\"Otherwise the result says a plan save cannot yet start the build in the site repository and ends with the access instructions for this kind of session.\",\"condition\":\"result is None or (result.startswith(f'A plan save cannot start the build in {self.site.repository.full_name} yet (') and result.endswith(self.remedy(in_cloud_session)))\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"SiteAccess.remedy\",\"purpose\":\"Gives the instructions for getting this session access to the plan site's repository, including the command to run again afterwards.\",\"needs\":[],\"outcomes\":[{\"text\":\"Outside a cloud session, the instructions say to log gh in with an account that can run workflows in the site repository, then run the retry command, and end with the login command as a bash code block.\",\"condition\":\"in_cloud_session or (f'run workflows in {self.site.repository.full_name}, then run {self.retry_command}:' in result and result.endswith(CodeBlockLanguage.BASH.fenced(GitHubCommand.LOG_IN)))\"},{\"text\":\"In a cloud session, the instructions are those for attaching the site repository, with this retry command and attachment benefit.\",\"condition\":\"not in_cloud_session or result == RepositoryAttachment(self.site.repository, retry_command=self.retry_command, benefit=self.attachment_benefit).instruction()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BuildStart.attempt\",\"purpose\":\"Triggers the plan site's build workflow on the site repository's default branch and returns GitHub's answer, whether or not it was accepted.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned attempt is for the given site repository.\",\"condition\":\"result.site is site\"},{\"text\":\"If reading the repository is refused, no dispatch is sent and the response is that refusal; otherwise the response is GitHub's answer to the workflow dispatch.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"BuildStart.started\",\"purpose\":\"Tells whether GitHub accepted the request to start the plan site's build.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when the recorded response has no failure.\",\"condition\":\"result == (self.response.failure is None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BuildStart.describe\",\"purpose\":\"Turns a build start attempt into a message saying whether the plan site build started and, if not, why and how to get it to start.\",\"needs\":[],\"outcomes\":[{\"text\":\"When the build started, the message only says that it was started in the site repository.\",\"condition\":\"not self.started or result == f'Started the plan site build in {self.site.repository.full_name}.'\"},{\"text\":\"When it did not start, the message gives GitHub's error, mentions the stored token that would still let the notes branch start it, and ends with the access instructions for this kind of session.\",\"condition\":\"self.started or (self.response.failure.error_message() in result and f'{PlanSiteSecret.TOKEN}' in result and result.endswith(SiteAccess(self.site).remedy(in_cloud_session)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanSiteRebuild.respond_to_closing\",\"purpose\":\"After a maintenance pass closes pull requests, rebuilds the plan site so it shows their items as done.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None or a message about starting the plan site build, whichever pull requests were closed.\",\"condition\":\"result is None or 'plan site build in ' in result\"},{\"text\":\"The result is None, and no build is started, when no plan site lists this repository.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\"]},{\"function\":\"recorded_site\",\"purpose\":\"Finds which plan site repository this clone is listed in, as recorded on its personal notes branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the site repository recorded on the notes branch of the clone at the Claude Code project directory, or at the current directory if that variable is unset.\",\"condition\":\"\"},{\"text\":\"The result is None when no plan site lists this repository.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\"]},{\"function\":\"start_recorded_build\",\"purpose\":\"Starts the build of the plan site that lists this repository and returns a message saying what happened.\",\"needs\":[],\"outcomes\":[{\"text\":\"When a plan site lists this repository, the result says whether its build started, and a refusal is reported in the message.\",\"condition\":\"result is None or 'plan site build in ' in result\"},{\"text\":\"The result is None, and no build is started, when no plan site lists this repository.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\"]},{\"function\":\"start_build\",\"purpose\":\"Command that starts this clone's plan site build after the notes are pushed and prints whether it started.\",\"needs\":[],\"outcomes\":[{\"text\":\"The exit code is success, even when the build did not start or no plan site lists this repository.\",\"condition\":\"result == StackExitCode.SUCCESS\"},{\"text\":\"It logs what happened to the build, or that no build was started because no plan site lists this repository.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"check_access\",\"purpose\":\"Command that checks before any push whether this session could start the plan site build, and prints how to get access if it cannot.\",\"needs\":[],\"outcomes\":[{\"text\":\"The exit code is success, even when access is missing.\",\"condition\":\"result == StackExitCode.SUCCESS\"},{\"text\":\"It logs instructions only when a plan site lists this repository and the session cannot reach it, and prints nothing otherwise. It does not start a build.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SiteAccess.read",
+     "purpose": "Asks GitHub for the plan site's repository with this session's credential, to see whether the session can reach it, and returns the answer even if it is a refusal.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is GitHub's answer to a GET of the site repository's API path, and a refusal is recorded in its failure instead of being raised.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "SiteAccess.missing_access",
+     "purpose": "Checks whether this session can reach the plan site's repository to start its build, and if not, explains why and how to get access.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None when reading the site repository succeeds.",
+       "condition": ""
+      },
+      {
+       "text": "Otherwise the result says a plan save cannot yet start the build in the site repository and ends with the access instructions for this kind of session.",
+       "condition": "result is None or (result.startswith(f'A plan save cannot start the build in {self.site.repository.full_name} yet (') and result.endswith(self.remedy(in_cloud_session)))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "SiteAccess.remedy",
+     "purpose": "Gives the instructions for getting this session access to the plan site's repository, including the command to run again afterwards.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Outside a cloud session, the instructions say to log gh in with an account that can run workflows in the site repository, then run the retry command, and end with the login command as a bash code block.",
+       "condition": "in_cloud_session or (f'run workflows in {self.site.repository.full_name}, then run {self.retry_command}:' in result and result.endswith(CodeBlockLanguage.BASH.fenced(GitHubCommand.LOG_IN)))"
+      },
+      {
+       "text": "In a cloud session, the instructions are those for attaching the site repository, with this retry command and attachment benefit.",
+       "condition": "not in_cloud_session or result == RepositoryAttachment(self.site.repository, retry_command=self.retry_command, benefit=self.attachment_benefit).instruction()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BuildStart.attempt",
+     "purpose": "Triggers the plan site's build workflow on the site repository's default branch and returns GitHub's answer, whether or not it was accepted.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned attempt is for the given site repository.",
+       "condition": "result.site is site"
+      },
+      {
+       "text": "If reading the repository is refused, no dispatch is sent and the response is that refusal; otherwise the response is GitHub's answer to the workflow dispatch.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "BuildStart.started",
+     "purpose": "Tells whether GitHub accepted the request to start the plan site's build.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the recorded response has no failure.",
+       "condition": "result == (self.response.failure is None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BuildStart.describe",
+     "purpose": "Turns a build start attempt into a message saying whether the plan site build started and, if not, why and how to get it to start.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When the build started, the message only says that it was started in the site repository.",
+       "condition": "not self.started or result == f'Started the plan site build in {self.site.repository.full_name}.'"
+      },
+      {
+       "text": "When it did not start, the message gives GitHub's error, mentions the stored token that would still let the notes branch start it, and ends with the access instructions for this kind of session.",
+       "condition": "self.started or (self.response.failure.error_message() in result and f'{PlanSiteSecret.TOKEN}' in result and result.endswith(SiteAccess(self.site).remedy(in_cloud_session)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanSiteRebuild.respond_to_closing",
+     "purpose": "After a maintenance pass closes pull requests, rebuilds the plan site so it shows their items as done.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None or a message about starting the plan site build, whichever pull requests were closed.",
+       "condition": "result is None or 'plan site build in ' in result"
+      },
+      {
+       "text": "The result is None, and no build is started, when no plan site lists this repository.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "recorded_site",
+     "purpose": "Finds which plan site repository this clone is listed in, as recorded on its personal notes branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the site repository recorded on the notes branch of the clone at the Claude Code project directory, or at the current directory if that variable is unset.",
+       "condition": ""
+      },
+      {
+       "text": "The result is None when no plan site lists this repository.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "start_recorded_build",
+     "purpose": "Starts the build of the plan site that lists this repository and returns a message saying what happened.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When a plan site lists this repository, the result says whether its build started, and a refusal is reported in the message.",
+       "condition": "result is None or 'plan site build in ' in result"
+      },
+      {
+       "text": "The result is None, and no build is started, when no plan site lists this repository.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "start_build",
+     "purpose": "Command that starts this clone's plan site build after the notes are pushed and prints whether it started.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The exit code is success, even when the build did not start or no plan site lists this repository.",
+       "condition": "result == StackExitCode.SUCCESS"
+      },
+      {
+       "text": "It logs what happened to the build, or that no build was started because no plan site lists this repository.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "check_access",
+     "purpose": "Command that checks before any push whether this session could start the plan site build, and prints how to get access if it cannot.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The exit code is success, even when access is missing.",
+       "condition": "result == StackExitCode.SUCCESS"
+      },
+      {
+       "text": "It logs instructions only when a plan site lists this repository and the session cannot reach it, and prints nothing otherwise. It does not start a build.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SiteAccess.read",
+      "purpose": "Asks GitHub for the plan site's repository with this session's credential, to see whether the session can reach it, and returns the answer even if it is a refusal.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is GitHub's answer to a GET of the site repository's API path, and a refusal is recorded in its failure instead of being raised.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "SiteAccess.missing_access",
+      "purpose": "Checks whether this session can reach the plan site's repository to start its build, and if not, explains why and how to get access.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None when reading the site repository succeeds.",
+        "condition": ""
+       },
+       {
+        "text": "Otherwise the result says a plan save cannot yet start the build in the site repository and ends with the access instructions for this kind of session.",
+        "condition": "result is None or (result.startswith(f'A plan save cannot start the build in {self.site.repository.full_name} yet (') and result.endswith(self.remedy(in_cloud_session)))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "SiteAccess.remedy",
+      "purpose": "Gives the instructions for getting this session access to the plan site's repository, including the command to run again afterwards.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Outside a cloud session, the instructions say to log gh in with an account that can run workflows in the site repository, then run the retry command, and end with the login command as a bash code block.",
+        "condition": "in_cloud_session or (f'run workflows in {self.site.repository.full_name}, then run {self.retry_command}:' in result and result.endswith(CodeBlockLanguage.BASH.fenced(GitHubCommand.LOG_IN)))"
+       },
+       {
+        "text": "In a cloud session, the instructions are those for attaching the site repository, with this retry command and attachment benefit.",
+        "condition": "not in_cloud_session or result == RepositoryAttachment(self.site.repository, retry_command=self.retry_command, benefit=self.attachment_benefit).instruction()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BuildStart.attempt",
+      "purpose": "Triggers the plan site's build workflow on the site repository's default branch and returns GitHub's answer, whether or not it was accepted.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned attempt is for the given site repository.",
+        "condition": "result.site is site"
+       },
+       {
+        "text": "If reading the repository is refused, no dispatch is sent and the response is that refusal; otherwise the response is GitHub's answer to the workflow dispatch.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "BuildStart.started",
+      "purpose": "Tells whether GitHub accepted the request to start the plan site's build.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the recorded response has no failure.",
+        "condition": "result == (self.response.failure is None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BuildStart.describe",
+      "purpose": "Turns a build start attempt into a message saying whether the plan site build started and, if not, why and how to get it to start.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When the build started, the message only says that it was started in the site repository.",
+        "condition": "not self.started or result == f'Started the plan site build in {self.site.repository.full_name}.'"
+       },
+       {
+        "text": "When it did not start, the message gives GitHub's error, mentions the stored token that would still let the notes branch start it, and ends with the access instructions for this kind of session.",
+        "condition": "self.started or (self.response.failure.error_message() in result and f'{PlanSiteSecret.TOKEN}' in result and result.endswith(SiteAccess(self.site).remedy(in_cloud_session)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanSiteRebuild.respond_to_closing",
+      "purpose": "After a maintenance pass closes pull requests, rebuilds the plan site so it shows their items as done.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None or a message about starting the plan site build, whichever pull requests were closed.",
+        "condition": "result is None or 'plan site build in ' in result"
+       },
+       {
+        "text": "The result is None, and no build is started, when no plan site lists this repository.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "recorded_site",
+      "purpose": "Finds which plan site repository this clone is listed in, as recorded on its personal notes branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the site repository recorded on the notes branch of the clone at the Claude Code project directory, or at the current directory if that variable is unset.",
+        "condition": ""
+       },
+       {
+        "text": "The result is None when no plan site lists this repository.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "start_recorded_build",
+      "purpose": "Starts the build of the plan site that lists this repository and returns a message saying what happened.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When a plan site lists this repository, the result says whether its build started, and a refusal is reported in the message.",
+        "condition": "result is None or 'plan site build in ' in result"
+       },
+       {
+        "text": "The result is None, and no build is started, when no plan site lists this repository.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "start_build",
+      "purpose": "Command that starts this clone's plan site build after the notes are pushed and prints whether it started.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The exit code is success, even when the build did not start or no plan site lists this repository.",
+        "condition": "result == StackExitCode.SUCCESS"
+       },
+       {
+        "text": "It logs what happened to the build, or that no build was started because no plan site lists this repository.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "check_access",
+      "purpose": "Command that checks before any push whether this session could start the plan site build, and prints how to get access if it cannot.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The exit code is success, even when access is missing.",
+        "condition": "result == StackExitCode.SUCCESS"
+       },
+       {
+        "text": "It logs instructions only when a plan site lists this repository and the session cannot reach it, and prints nothing otherwise. It does not start a build.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 24.0
+}

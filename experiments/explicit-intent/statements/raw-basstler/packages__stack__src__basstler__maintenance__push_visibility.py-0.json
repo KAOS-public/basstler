@@ -1,0 +1,106 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 4536,
+  "duration_api_ms": 4493,
+  "total_cost_usd": 0.015839100000000002,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2333,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 622,
+   "output_tokens_details": {
+    "thinking_tokens": 303
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2333,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 622,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2333,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2333
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PushVisibilityGuard.refusal\",\"purpose\":\"Checks whether pushing one repository's commits into another could leak private commits to a more visible place, and gives the reason to refuse the push, or None if it is safe.\",\"needs\":[],\"outcomes\":[{\"text\":\"Pushing a repository into itself is never refused.\",\"condition\":\"self.source != self.target or result is None\"},{\"text\":\"A refusal is a message that names both the target and the source repository by their full names.\",\"condition\":\"result is None or (self.target.full_name in result and self.source.full_name in result)\"},{\"text\":\"For two different repositories, the push is allowed only if the source is known to be public or the target is known to be private; otherwise, including when visibility is not known, it is refused.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PushVisibilityGuard.refusal",
+     "purpose": "Checks whether pushing one repository's commits into another could leak private commits to a more visible place, and gives the reason to refuse the push, or None if it is safe.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Pushing a repository into itself is never refused.",
+       "condition": "self.source != self.target or result is None"
+      },
+      {
+       "text": "A refusal is a message that names both the target and the source repository by their full names.",
+       "condition": "result is None or (self.target.full_name in result and self.source.full_name in result)"
+      },
+      {
+       "text": "For two different repositories, the push is allowed only if the source is known to be public or the target is known to be private; otherwise, including when visibility is not known, it is refused.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PushVisibilityGuard.refusal",
+      "purpose": "Checks whether pushing one repository's commits into another could leak private commits to a more visible place, and gives the reason to refuse the push, or None if it is safe.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Pushing a repository into itself is never refused.",
+        "condition": "self.source != self.target or result is None"
+       },
+       {
+        "text": "A refusal is a message that names both the target and the source repository by their full names.",
+        "condition": "result is None or (self.target.full_name in result and self.source.full_name in result)"
+       },
+       {
+        "text": "For two different repositories, the push is allowed only if the source is known to be public or the target is known to be private; otherwise, including when visibility is not known, it is refused.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 5.1
+}

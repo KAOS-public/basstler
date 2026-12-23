@@ -1,0 +1,844 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 52091,
+  "duration_api_ms": 52041,
+  "total_cost_usd": 0.1257531,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8869,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 8999,
+   "output_tokens_details": {
+    "thinking_tokens": 3910
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8869,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 8999,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 8869,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8869
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ImportCrossing.new_import_message\",\"purpose\":\"Gives the error text telling a developer that a module has newly gained an import it is not allowed to have.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the module holding the import by its absolute name.\",\"condition\":\"str(self.importing_module.absolute) in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BoundaryCrossing.new_import_message\",\"purpose\":\"Gives the error text for a new import of a module belonging to a distribution that the importer's distribution does not list.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message starts by saying that the importing module newly imports the imported module, both by absolute name.\",\"condition\":\"result.startswith(f'{self.importing_module.absolute} newly imports {self.imported_module.absolute} ')\"},{\"text\":\"The message calls it a distribution boundary crossing and advises moving the code or the import.\",\"condition\":\"result.endswith('across a distribution boundary; move the code or the import')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"LibraryCrossing.new_import_message\",\"purpose\":\"Gives the error text for a new import of a third-party library that the importer's distribution does not require.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says that the importing module newly imports the named library.\",\"condition\":\"result.startswith(f'{self.importing_module.absolute} newly imports the library {self.imported_library}, ')\"},{\"text\":\"The message advises requiring the library in pyproject.toml or moving the import.\",\"condition\":\"result.endswith(\\\"require it in the distribution's pyproject.toml or move the import\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ModuleRenames.current_module\",\"purpose\":\"Translates a module's name from before a change into its name after the change, following moves and renames.\",\"needs\":[],\"outcomes\":[{\"text\":\"A moved module gives the module it was moved to.\",\"condition\":\"module not in self.new_module_by_old_module or result == self.new_module_by_old_module[module]\"},{\"text\":\"A module that did not move is returned as it is.\",\"condition\":\"module in self.new_module_by_old_module or result == module\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PackageCrossings.all_crossings\",\"purpose\":\"Lists every forbidden import of a checkout, both across distributions and into unrequired libraries, in one tuple.\",\"needs\":[],\"outcomes\":[{\"text\":\"The distribution crossings come first, followed by the library crossings, each in their stored order.\",\"condition\":\"result == (*self.crossings, *self.library_crossings)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PackageCrossings.added_since\",\"purpose\":\"Finds the forbidden imports that are new compared with a base checkout, ignoring those that already existed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds exactly the distribution and library crossings of this checkout that the base lacks, in this checkout's order.\",\"condition\":\"result == tuple(c for c in (*self.crossings, *self.library_crossings) if c not in (*base.crossings, *base.library_crossings))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PackageCrossings.renamed\",\"purpose\":\"Rewrites recorded crossings to use post-move module names, so that moved files can be compared with a base without looking like new violations.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each distribution crossing has both its importing and imported module translated through the renames, in the same order.\",\"condition\":\"[(c.importing_module, c.imported_module) for c in result.crossings] == [(renames.current_module(c.importing_module), renames.current_module(c.imported_module)) for c in self.crossings]\"},{\"text\":\"Each library crossing has its importing module translated and keeps the same library, in the same order.\",\"condition\":\"[(c.importing_module, c.imported_library) for c in result.library_crossings] == [(renames.current_module(c.importing_module), c.imported_library) for c in self.library_crossings]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"InstalledLibraries.name_separators\",\"purpose\":\"Gives the regular expression matching the runs of hyphens, underscores and dots that separate words in a distribution name.\",\"needs\":[],\"outcomes\":[{\"text\":\"A mixed run of '-', '_' and '.' is matched as one separator.\",\"condition\":\"result.findall('a-_.b') == ['-_.']\"},{\"text\":\"Letters, digits and spaces are not matched.\",\"condition\":\"result.search('abc XYZ 019') is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"InstalledLibraries.canonical_distribution_name\",\"purpose\":\"Normalizes a Python distribution (pip package) name so that different spellings of it compare equal.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every run of '-', '_' and '.' becomes a single '-', and the name is lower-cased.\",\"condition\":\"result == re.sub(r'[-_.]+', '-', name).lower()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"InstalledLibraries.distributions_by_package\",\"purpose\":\"Maps each importable top-level package in the running environment to the installed distributions (pip packages) that provide it.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one entry for every top-level package that the installed metadata reports.\",\"condition\":\"set(result) == set(importlib.metadata.packages_distributions())\"},{\"text\":\"Each entry is the set of canonical names of the distributions providing that package.\",\"condition\":\"all(result[package] == frozenset(map(InstalledLibraries.canonical_distribution_name, names)) for package, names in importlib.metadata.packages_distributions().items())\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"InstalledLibraries.requirements_by_distribution\",\"purpose\":\"Maps each installed distribution to the names of its direct dependencies, leaving out optional extras.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one entry, under its canonical name, for every installed distribution.\",\"condition\":\"set(result) == {InstalledLibraries.canonical_distribution_name(d.metadata['Name']) for d in importlib.metadata.distributions()}\"},{\"text\":\"Each entry holds the canonical names of the direct requirements that are not marked as belonging to an extra.\",\"condition\":\"result == {InstalledLibraries.canonical_distribution_name(d.metadata['Name']): frozenset(InstalledLibraries.canonical_distribution_name(REQUIREMENT_NAME.match(r).group()) for r in d.requires or () if not EXTRA_MARKER.search(r)) for d in importlib.metadata.distributions()}\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"InstalledLibraries.distributions_providing_package\",\"purpose\":\"Tells which installed distributions (pip packages) provide a given top-level import name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the recorded providers of the package, or an empty set when no installed distribution provides it.\",\"condition\":\"result == self.distributions_by_package.get(str(package), frozenset())\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"InstalledLibraries.resolve_required_distributions\",\"purpose\":\"Computes the full transitive dependency closure of some distributions from what is installed.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every given name is in the result in canonical form.\",\"condition\":\"all(InstalledLibraries.canonical_distribution_name(n) in result for n in names)\"},{\"text\":\"The result is closed under requirements: whatever a member directly requires, extras aside, is also a member.\",\"condition\":\"all(self.requirements_by_distribution.get(n, frozenset()) <= result for n in result)\"},{\"text\":\"Nothing else is included: each member was asked for or is required by another member.\",\"condition\":\"iter(names) is names or all(n in {InstalledLibraries.canonical_distribution_name(x) for x in names} or any(n in self.requirements_by_distribution.get(m, ()) for m in result) for n in result)\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"PackageBoundaryChecker.namespace_root\",\"purpose\":\"Gives the top-level namespace package, as a module, that every distribution's modules lie in.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is the module named after the package directory location.\",\"condition\":\"result == PythonModule.from_dotted_name(PackageLocation.DIRECTORY.name)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PackageBoundaryChecker.violations\",\"purpose\":\"Reports, with line numbers and messages, each import in one source file that breaks distribution boundaries or uses an unrequired third-party library.\",\"needs\":[{\"text\":\"A file that lies in a distribution's part of the namespace package exists and can be read.\",\"condition\":\"self.module_of_file(path) is None or path.is_file()\"}],\"outcomes\":[{\"text\":\"A file outside every distribution's part of the namespace package yields no violations.\",\"condition\":\"\"},{\"text\":\"One violation is yielded for each imported module belonging to a distribution that the file's distribution does not list, spanning the import statement's lines and naming both distributions.\",\"condition\":\"\"},{\"text\":\"One violation is also yielded for each import of a third-party package that neither the file's distribution nor a distribution it lists requires, directly or transitively.\",\"condition\":\"\"}],\"raises\":[\"libcst.ParserSyntaxError: when the file is in a distribution and is not valid Python\",\"FileNotFoundError: when the file is in a distribution's directory but does not exist\"],\"effects\":[\"reads files\"]},{\"function\":\"PackageBoundaryChecker.package_crossings\",\"purpose\":\"Scans the whole workspace and collects every forbidden cross-distribution import and every unrequired library import.\",\"needs\":[],\"outcomes\":[{\"text\":\"Both kinds of crossing are free of duplicates and sorted by importing module, then by imported module or library.\",\"condition\":\"result.crossings == tuple(sorted(set(result.crossings))) and result.library_crossings == tuple(sorted(set(result.library_crossings)))\"},{\"text\":\"Each distribution crossing imports from a distribution that is neither the importer's own nor one of its dependencies.\",\"condition\":\"all(imported.distribution not in {importing.distribution, *importing.dependencies} for importing, imported in ((self.workspace.package_map.claiming(c.importing_module.dotted_name), self.workspace.package_map.claiming(c.imported_module.dotted_name)) for c in result.crossings))\"},{\"text\":\"No library crossing is for the standard library or the namespace package itself.\",\"condition\":\"all(str(c.imported_library) not in sys.stdlib_module_names and c.imported_library != self.namespace_root for c in result.library_crossings)\"}],\"raises\":[\"libcst.ParserSyntaxError: when a source file of the workspace is not valid Python\"],\"effects\":[\"reads files\"]},{\"function\":\"PackageBoundaryChecker.module_renames\",\"purpose\":\"Asks git which Python modules of the workspace were moved or renamed between a base commit and HEAD.\",\"needs\":[{\"text\":\"base_commit names a commit that exists in the git checkout.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"Each renamed .py file that git detects, whose old and new paths both lie in a distribution, maps its old module to its new module; other renames are left out.\",\"condition\":\"\"},{\"text\":\"Every new module exists in the workspace as a package directory or a .py file, provided the working tree matches HEAD.\",\"condition\":\"all(self.workspace.namespace_package.every(m.path) or self.workspace.namespace_package.every(m.path.with_suffix('.py')) for m in result.new_module_by_old_module.values())\"}],\"raises\":[\"Exception: when the git command fails, for instance for an unknown base_commit; the type is whatever GitCommandRunner.run raises\"],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"PackageBoundaryChecker.module_of_file\",\"purpose\":\"Converts a source file path into the module it holds, relative to the namespace package, if the file belongs to one of the workspace's distributions.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None exactly when the resolved path is outside every distribution's part of the namespace package.\",\"condition\":\"(result is None) == (not any(path.resolve().is_relative_to(d.resolve()) for d in self.workspace.namespace_package.directories))\"},{\"text\":\"Otherwise the module is derived from the file's position below the first distribution directory that contains it.\",\"condition\":\"result is None or result == EditablePythonSourceFile(path.resolve()).module_below(next(d.resolve() for d in self.workspace.namespace_package.directories if path.resolve().is_relative_to(d.resolve())), PythonModule.from_dotted_name(PackageLocation.DIRECTORY.name))\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"PackageBoundaryChecker.crossings\",\"purpose\":\"Finds the imports in one source file that reach into a distribution which the file's own distribution does not list as a dependency.\",\"needs\":[{\"text\":\"The file belongs to a module that some distribution claims.\",\"condition\":\"self.module_of_file(path) is not None and self.workspace.package_map.claiming(self.module_of_file(path).dotted_name) is not None\"},{\"text\":\"The file exists.\",\"condition\":\"path.is_file()\"}],\"outcomes\":[{\"text\":\"Yields, with its statement, each imported package module claimed by a distribution other than the file's own and its listed dependencies.\",\"condition\":\"\"},{\"text\":\"Imports of modules that no distribution claims, and of anything outside the namespace package, are not yielded.\",\"condition\":\"\"}],\"raises\":[\"AttributeError: when the file is outside every distribution\",\"libcst.ParserSyntaxError: when the file is not valid Python\",\"FileNotFoundError: when the file does not exist\"],\"effects\":[\"reads files\"]},{\"function\":\"PackageBoundaryChecker.library_crossings\",\"purpose\":\"Finds the imports of third-party libraries in one source file that its distribution does not require, directly or transitively.\",\"needs\":[{\"text\":\"The file belongs to a module that some distribution claims.\",\"condition\":\"self.module_of_file(path) is not None and self.workspace.package_map.claiming(self.module_of_file(path).dotted_name) is not None\"},{\"text\":\"The file exists.\",\"condition\":\"path.is_file()\"}],\"outcomes\":[{\"text\":\"Yields each absolute import statement whose top-level package is provided by no distribution in the dependency closure of the libraries required for the file's distribution, including packages that are not installed.\",\"condition\":\"\"},{\"text\":\"Standard library imports, namespace package imports and relative from-imports are never yielded.\",\"condition\":\"\"}],\"raises\":[\"AttributeError: when the file is outside every distribution\",\"libcst.ParserSyntaxError: when the file is not valid Python\",\"FileNotFoundError: when the file does not exist\"],\"effects\":[\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ImportCrossing.new_import_message",
+     "purpose": "Gives the error text telling a developer that a module has newly gained an import it is not allowed to have.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the module holding the import by its absolute name.",
+       "condition": "str(self.importing_module.absolute) in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BoundaryCrossing.new_import_message",
+     "purpose": "Gives the error text for a new import of a module belonging to a distribution that the importer's distribution does not list.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message starts by saying that the importing module newly imports the imported module, both by absolute name.",
+       "condition": "result.startswith(f'{self.importing_module.absolute} newly imports {self.imported_module.absolute} ')"
+      },
+      {
+       "text": "The message calls it a distribution boundary crossing and advises moving the code or the import.",
+       "condition": "result.endswith('across a distribution boundary; move the code or the import')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "LibraryCrossing.new_import_message",
+     "purpose": "Gives the error text for a new import of a third-party library that the importer's distribution does not require.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says that the importing module newly imports the named library.",
+       "condition": "result.startswith(f'{self.importing_module.absolute} newly imports the library {self.imported_library}, ')"
+      },
+      {
+       "text": "The message advises requiring the library in pyproject.toml or moving the import.",
+       "condition": "result.endswith(\"require it in the distribution's pyproject.toml or move the import\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ModuleRenames.current_module",
+     "purpose": "Translates a module's name from before a change into its name after the change, following moves and renames.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A moved module gives the module it was moved to.",
+       "condition": "module not in self.new_module_by_old_module or result == self.new_module_by_old_module[module]"
+      },
+      {
+       "text": "A module that did not move is returned as it is.",
+       "condition": "module in self.new_module_by_old_module or result == module"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PackageCrossings.all_crossings",
+     "purpose": "Lists every forbidden import of a checkout, both across distributions and into unrequired libraries, in one tuple.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The distribution crossings come first, followed by the library crossings, each in their stored order.",
+       "condition": "result == (*self.crossings, *self.library_crossings)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PackageCrossings.added_since",
+     "purpose": "Finds the forbidden imports that are new compared with a base checkout, ignoring those that already existed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds exactly the distribution and library crossings of this checkout that the base lacks, in this checkout's order.",
+       "condition": "result == tuple(c for c in (*self.crossings, *self.library_crossings) if c not in (*base.crossings, *base.library_crossings))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PackageCrossings.renamed",
+     "purpose": "Rewrites recorded crossings to use post-move module names, so that moved files can be compared with a base without looking like new violations.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each distribution crossing has both its importing and imported module translated through the renames, in the same order.",
+       "condition": "[(c.importing_module, c.imported_module) for c in result.crossings] == [(renames.current_module(c.importing_module), renames.current_module(c.imported_module)) for c in self.crossings]"
+      },
+      {
+       "text": "Each library crossing has its importing module translated and keeps the same library, in the same order.",
+       "condition": "[(c.importing_module, c.imported_library) for c in result.library_crossings] == [(renames.current_module(c.importing_module), c.imported_library) for c in self.library_crossings]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "InstalledLibraries.name_separators",
+     "purpose": "Gives the regular expression matching the runs of hyphens, underscores and dots that separate words in a distribution name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A mixed run of '-', '_' and '.' is matched as one separator.",
+       "condition": "result.findall('a-_.b') == ['-_.']"
+      },
+      {
+       "text": "Letters, digits and spaces are not matched.",
+       "condition": "result.search('abc XYZ 019') is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "InstalledLibraries.canonical_distribution_name",
+     "purpose": "Normalizes a Python distribution (pip package) name so that different spellings of it compare equal.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every run of '-', '_' and '.' becomes a single '-', and the name is lower-cased.",
+       "condition": "result == re.sub(r'[-_.]+', '-', name).lower()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "InstalledLibraries.distributions_by_package",
+     "purpose": "Maps each importable top-level package in the running environment to the installed distributions (pip packages) that provide it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one entry for every top-level package that the installed metadata reports.",
+       "condition": "set(result) == set(importlib.metadata.packages_distributions())"
+      },
+      {
+       "text": "Each entry is the set of canonical names of the distributions providing that package.",
+       "condition": "all(result[package] == frozenset(map(InstalledLibraries.canonical_distribution_name, names)) for package, names in importlib.metadata.packages_distributions().items())"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "InstalledLibraries.requirements_by_distribution",
+     "purpose": "Maps each installed distribution to the names of its direct dependencies, leaving out optional extras.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one entry, under its canonical name, for every installed distribution.",
+       "condition": "set(result) == {InstalledLibraries.canonical_distribution_name(d.metadata['Name']) for d in importlib.metadata.distributions()}"
+      },
+      {
+       "text": "Each entry holds the canonical names of the direct requirements that are not marked as belonging to an extra.",
+       "condition": "result == {InstalledLibraries.canonical_distribution_name(d.metadata['Name']): frozenset(InstalledLibraries.canonical_distribution_name(REQUIREMENT_NAME.match(r).group()) for r in d.requires or () if not EXTRA_MARKER.search(r)) for d in importlib.metadata.distributions()}"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "InstalledLibraries.distributions_providing_package",
+     "purpose": "Tells which installed distributions (pip packages) provide a given top-level import name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the recorded providers of the package, or an empty set when no installed distribution provides it.",
+       "condition": "result == self.distributions_by_package.get(str(package), frozenset())"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "InstalledLibraries.resolve_required_distributions",
+     "purpose": "Computes the full transitive dependency closure of some distributions from what is installed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every given name is in the result in canonical form.",
+       "condition": "all(InstalledLibraries.canonical_distribution_name(n) in result for n in names)"
+      },
+      {
+       "text": "The result is closed under requirements: whatever a member directly requires, extras aside, is also a member.",
+       "condition": "all(self.requirements_by_distribution.get(n, frozenset()) <= result for n in result)"
+      },
+      {
+       "text": "Nothing else is included: each member was asked for or is required by another member.",
+       "condition": "iter(names) is names or all(n in {InstalledLibraries.canonical_distribution_name(x) for x in names} or any(n in self.requirements_by_distribution.get(m, ()) for m in result) for n in result)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PackageBoundaryChecker.namespace_root",
+     "purpose": "Gives the top-level namespace package, as a module, that every distribution's modules lie in.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is the module named after the package directory location.",
+       "condition": "result == PythonModule.from_dotted_name(PackageLocation.DIRECTORY.name)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PackageBoundaryChecker.violations",
+     "purpose": "Reports, with line numbers and messages, each import in one source file that breaks distribution boundaries or uses an unrequired third-party library.",
+     "needs": [
+      {
+       "text": "A file that lies in a distribution's part of the namespace package exists and can be read.",
+       "condition": "self.module_of_file(path) is None or path.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A file outside every distribution's part of the namespace package yields no violations.",
+       "condition": ""
+      },
+      {
+       "text": "One violation is yielded for each imported module belonging to a distribution that the file's distribution does not list, spanning the import statement's lines and naming both distributions.",
+       "condition": ""
+      },
+      {
+       "text": "One violation is also yielded for each import of a third-party package that neither the file's distribution nor a distribution it lists requires, directly or transitively.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "libcst.ParserSyntaxError: when the file is in a distribution and is not valid Python",
+      "FileNotFoundError: when the file is in a distribution's directory but does not exist"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PackageBoundaryChecker.package_crossings",
+     "purpose": "Scans the whole workspace and collects every forbidden cross-distribution import and every unrequired library import.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Both kinds of crossing are free of duplicates and sorted by importing module, then by imported module or library.",
+       "condition": "result.crossings == tuple(sorted(set(result.crossings))) and result.library_crossings == tuple(sorted(set(result.library_crossings)))"
+      },
+      {
+       "text": "Each distribution crossing imports from a distribution that is neither the importer's own nor one of its dependencies.",
+       "condition": "all(imported.distribution not in {importing.distribution, *importing.dependencies} for importing, imported in ((self.workspace.package_map.claiming(c.importing_module.dotted_name), self.workspace.package_map.claiming(c.imported_module.dotted_name)) for c in result.crossings))"
+      },
+      {
+       "text": "No library crossing is for the standard library or the namespace package itself.",
+       "condition": "all(str(c.imported_library) not in sys.stdlib_module_names and c.imported_library != self.namespace_root for c in result.library_crossings)"
+      }
+     ],
+     "raises": [
+      "libcst.ParserSyntaxError: when a source file of the workspace is not valid Python"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PackageBoundaryChecker.module_renames",
+     "purpose": "Asks git which Python modules of the workspace were moved or renamed between a base commit and HEAD.",
+     "needs": [
+      {
+       "text": "base_commit names a commit that exists in the git checkout.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Each renamed .py file that git detects, whose old and new paths both lie in a distribution, maps its old module to its new module; other renames are left out.",
+       "condition": ""
+      },
+      {
+       "text": "Every new module exists in the workspace as a package directory or a .py file, provided the working tree matches HEAD.",
+       "condition": "all(self.workspace.namespace_package.every(m.path) or self.workspace.namespace_package.every(m.path.with_suffix('.py')) for m in result.new_module_by_old_module.values())"
+      }
+     ],
+     "raises": [
+      "Exception: when the git command fails, for instance for an unknown base_commit; the type is whatever GitCommandRunner.run raises"
+     ],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "PackageBoundaryChecker.module_of_file",
+     "purpose": "Converts a source file path into the module it holds, relative to the namespace package, if the file belongs to one of the workspace's distributions.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when the resolved path is outside every distribution's part of the namespace package.",
+       "condition": "(result is None) == (not any(path.resolve().is_relative_to(d.resolve()) for d in self.workspace.namespace_package.directories))"
+      },
+      {
+       "text": "Otherwise the module is derived from the file's position below the first distribution directory that contains it.",
+       "condition": "result is None or result == EditablePythonSourceFile(path.resolve()).module_below(next(d.resolve() for d in self.workspace.namespace_package.directories if path.resolve().is_relative_to(d.resolve())), PythonModule.from_dotted_name(PackageLocation.DIRECTORY.name))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PackageBoundaryChecker.crossings",
+     "purpose": "Finds the imports in one source file that reach into a distribution which the file's own distribution does not list as a dependency.",
+     "needs": [
+      {
+       "text": "The file belongs to a module that some distribution claims.",
+       "condition": "self.module_of_file(path) is not None and self.workspace.package_map.claiming(self.module_of_file(path).dotted_name) is not None"
+      },
+      {
+       "text": "The file exists.",
+       "condition": "path.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Yields, with its statement, each imported package module claimed by a distribution other than the file's own and its listed dependencies.",
+       "condition": ""
+      },
+      {
+       "text": "Imports of modules that no distribution claims, and of anything outside the namespace package, are not yielded.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "AttributeError: when the file is outside every distribution",
+      "libcst.ParserSyntaxError: when the file is not valid Python",
+      "FileNotFoundError: when the file does not exist"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PackageBoundaryChecker.library_crossings",
+     "purpose": "Finds the imports of third-party libraries in one source file that its distribution does not require, directly or transitively.",
+     "needs": [
+      {
+       "text": "The file belongs to a module that some distribution claims.",
+       "condition": "self.module_of_file(path) is not None and self.workspace.package_map.claiming(self.module_of_file(path).dotted_name) is not None"
+      },
+      {
+       "text": "The file exists.",
+       "condition": "path.is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Yields each absolute import statement whose top-level package is provided by no distribution in the dependency closure of the libraries required for the file's distribution, including packages that are not installed.",
+       "condition": ""
+      },
+      {
+       "text": "Standard library imports, namespace package imports and relative from-imports are never yielded.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "AttributeError: when the file is outside every distribution",
+      "libcst.ParserSyntaxError: when the file is not valid Python",
+      "FileNotFoundError: when the file does not exist"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ImportCrossing.new_import_message",
+      "purpose": "Gives the error text telling a developer that a module has newly gained an import it is not allowed to have.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the module holding the import by its absolute name.",
+        "condition": "str(self.importing_module.absolute) in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BoundaryCrossing.new_import_message",
+      "purpose": "Gives the error text for a new import of a module belonging to a distribution that the importer's distribution does not list.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message starts by saying that the importing module newly imports the imported module, both by absolute name.",
+        "condition": "result.startswith(f'{self.importing_module.absolute} newly imports {self.imported_module.absolute} ')"
+       },
+       {
+        "text": "The message calls it a distribution boundary crossing and advises moving the code or the import.",
+        "condition": "result.endswith('across a distribution boundary; move the code or the import')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "LibraryCrossing.new_import_message",
+      "purpose": "Gives the error text for a new import of a third-party library that the importer's distribution does not require.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says that the importing module newly imports the named library.",
+        "condition": "result.startswith(f'{self.importing_module.absolute} newly imports the library {self.imported_library}, ')"
+       },
+       {
+        "text": "The message advises requiring the library in pyproject.toml or moving the import.",
+        "condition": "result.endswith(\"require it in the distribution's pyproject.toml or move the import\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ModuleRenames.current_module",
+      "purpose": "Translates a module's name from before a change into its name after the change, following moves and renames.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A moved module gives the module it was moved to.",
+        "condition": "module not in self.new_module_by_old_module or result == self.new_module_by_old_module[module]"
+       },
+       {
+        "text": "A module that did not move is returned as it is.",
+        "condition": "module in self.new_module_by_old_module or result == module"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PackageCrossings.all_crossings",
+      "purpose": "Lists every forbidden import of a checkout, both across distributions and into unrequired libraries, in one tuple.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The distribution crossings come first, followed by the library crossings, each in their stored order.",
+        "condition": "result == (*self.crossings, *self.library_crossings)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PackageCrossings.added_since",
+      "purpose": "Finds the forbidden imports that are new compared with a base checkout, ignoring those that already existed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds exactly the distribution and library crossings of this checkout that the base lacks, in this checkout's order.",
+        "condition": "result == tuple(c for c in (*self.crossings, *self.library_crossings) if c not in (*base.crossings, *base.library_crossings))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PackageCrossings.renamed",
+      "purpose": "Rewrites recorded crossings to use post-move module names, so that moved files can be compared with a base without looking like new violations.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each distribution crossing has both its importing and imported module translated through the renames, in the same order.",
+        "condition": "[(c.importing_module, c.imported_module) for c in result.crossings] == [(renames.current_module(c.importing_module), renames.current_module(c.imported_module)) for c in self.crossings]"
+       },
+       {
+        "text": "Each library crossing has its importing module translated and keeps the same library, in the same order.",
+        "condition": "[(c.importing_module, c.imported_library) for c in result.library_crossings] == [(renames.current_module(c.importing_module), c.imported_library) for c in self.library_crossings]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "InstalledLibraries.name_separators",
+      "purpose": "Gives the regular expression matching the runs of hyphens, underscores and dots that separate words in a distribution name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A mixed run of '-', '_' and '.' is matched as one separator.",
+        "condition": "result.findall('a-_.b') == ['-_.']"
+       },
+       {
+        "text": "Letters, digits and spaces are not matched.",
+        "condition": "result.search('abc XYZ 019') is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "InstalledLibraries.canonical_distribution_name",
+      "purpose": "Normalizes a Python distribution (pip package) name so that different spellings of it compare equal.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every run of '-', '_' and '.' becomes a single '-', and the name is lower-cased.",
+        "condition": "result == re.sub(r'[-_.]+', '-', name).lower()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "InstalledLibraries.distributions_by_package",
+      "purpose": "Maps each importable top-level package in the running environment to the installed distributions (pip packages) that provide it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one entry for every top-level package that the installed metadata reports.",
+        "condition": "set(result) == set(importlib.metadata.packages_distributions())"
+       },
+       {
+        "text": "Each entry is the set of canonical names of the distributions providing that package.",
+        "condition": "all(result[package] == frozenset(map(InstalledLibraries.canonical_distribution_name, names)) for package, names in importlib.metadata.packages_distributions().items())"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "InstalledLibraries.requirements_by_distribution",
+      "purpose": "Maps each installed distribution to the names of its direct dependencies, leaving out optional extras.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one entry, under its canonical name, for every installed distribution.",
+        "condition": "set(result) == {InstalledLibraries.canonical_distribution_name(d.metadata['Name']) for d in importlib.metadata.distributions()}"
+       },
+       {
+        "text": "Each entry holds the canonical names of the direct requirements that are not marked as belonging to an extra.",
+        "condition": "result == {InstalledLibraries.canonical_distribution_name(d.metadata['Name']): frozenset(InstalledLibraries.canonical_distribution_name(REQUIREMENT_NAME.match(r).group()) for r in d.requires or () if not EXTRA_MARKER.search(r)) for d in importlib.metadata.distributions()}"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "InstalledLibraries.distributions_providing_package",
+      "purpose": "Tells which installed distributions (pip packages) provide a given top-level import name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the recorded providers of the package, or an empty set when no installed distribution provides it.",
+        "condition": "result == self.distributions_by_package.get(str(package), frozenset())"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "InstalledLibraries.resolve_required_distributions",
+      "purpose": "Computes the full transitive dependency closure of some distributions from what is installed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every given name is in the result in canonical form.",
+        "condition": "all(InstalledLibraries.canonical_distribution_name(n) in result for n in names)"
+       },
+       {
+        "text": "The result is closed under requirements: whatever a member directly requires, extras aside, is also a member.",
+        "condition": "all(self.requirements_by_distribution.get(n, frozenset()) <= result for n in result)"
+       },
+       {
+        "text": "Nothing else is included: each member was asked for or is required by another member.",
+        "condition": "iter(names) is names or all(n in {InstalledLibraries.canonical_distribution_name(x) for x in names} or any(n in self.requirements_by_distribution.get(m, ()) for m in result) for n in result)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PackageBoundaryChecker.namespace_root",
+      "purpose": "Gives the top-level namespace package, as a module, that every distribution's modules lie in.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is the module named after the package directory location.",
+        "condition": "result == PythonModule.from_dotted_name(PackageLocation.DIRECTORY.name)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PackageBoundaryChecker.violations",
+      "purpose": "Reports, with line numbers and messages, each import in one source file that breaks distribution boundaries or uses an unrequired third-party library.",
+      "needs": [
+       {
+        "text": "A file that lies in a distribution's part of the namespace package exists and can be read.",
+        "condition": "self.module_of_file(path) is None or path.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A file outside every distribution's part of the namespace package yields no violations.",
+        "condition": ""
+       },
+       {
+        "text": "One violation is yielded for each imported module belonging to a distribution that the file's distribution does not list, spanning the import statement's lines and naming both distributions.",
+        "condition": ""
+       },
+       {
+        "text": "One violation is also yielded for each import of a third-party package that neither the file's distribution nor a distribution it lists requires, directly or transitively.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "libcst.ParserSyntaxError: when the file is in a distribution and is not valid Python",
+       "FileNotFoundError: when the file is in a distribution's directory but does not exist"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PackageBoundaryChecker.package_crossings",
+      "purpose": "Scans the whole workspace and collects every forbidden cross-distribution import and every unrequired library import.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Both kinds of crossing are free of duplicates and sorted by importing module, then by imported module or library.",
+        "condition": "result.crossings == tuple(sorted(set(result.crossings))) and result.library_crossings == tuple(sorted(set(result.library_crossings)))"
+       },
+       {
+        "text": "Each distribution crossing imports from a distribution that is neither the importer's own nor one of its dependencies.",
+        "condition": "all(imported.distribution not in {importing.distribution, *importing.dependencies} for importing, imported in ((self.workspace.package_map.claiming(c.importing_module.dotted_name), self.workspace.package_map.claiming(c.imported_module.dotted_name)) for c in result.crossings))"
+       },
+       {
+        "text": "No library crossing is for the standard library or the namespace package itself.",
+        "condition": "all(str(c.imported_library) not in sys.stdlib_module_names and c.imported_library != self.namespace_root for c in result.library_crossings)"
+       }
+      ],
+      "raises": [
+       "libcst.ParserSyntaxError: when a source file of the workspace is not valid Python"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PackageBoundaryChecker.module_renames",
+      "purpose": "Asks git which Python modules of the workspace were moved or renamed between a base commit and HEAD.",
+      "needs": [
+       {
+        "text": "base_commit names a commit that exists in the git checkout.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Each renamed .py file that git detects, whose old and new paths both lie in a distribution, maps its old module to its new module; other renames are left out.",
+        "condition": ""
+       },
+       {
+        "text": "Every new module exists in the workspace as a package directory or a .py file, provided the working tree matches HEAD.",
+        "condition": "all(self.workspace.namespace_package.every(m.path) or self.workspace.namespace_package.every(m.path.with_suffix('.py')) for m in result.new_module_by_old_module.values())"
+       }
+      ],
+      "raises": [
+       "Exception: when the git command fails, for instance for an unknown base_commit; the type is whatever GitCommandRunner.run raises"
+      ],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "PackageBoundaryChecker.module_of_file",
+      "purpose": "Converts a source file path into the module it holds, relative to the namespace package, if the file belongs to one of the workspace's distributions.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when the resolved path is outside every distribution's part of the namespace package.",
+        "condition": "(result is None) == (not any(path.resolve().is_relative_to(d.resolve()) for d in self.workspace.namespace_package.directories))"
+       },
+       {
+        "text": "Otherwise the module is derived from the file's position below the first distribution directory that contains it.",
+        "condition": "result is None or result == EditablePythonSourceFile(path.resolve()).module_below(next(d.resolve() for d in self.workspace.namespace_package.directories if path.resolve().is_relative_to(d.resolve())), PythonModule.from_dotted_name(PackageLocation.DIRECTORY.name))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PackageBoundaryChecker.crossings",
+      "purpose": "Finds the imports in one source file that reach into a distribution which the file's own distribution does not list as a dependency.",
+      "needs": [
+       {
+        "text": "The file belongs to a module that some distribution claims.",
+        "condition": "self.module_of_file(path) is not None and self.workspace.package_map.claiming(self.module_of_file(path).dotted_name) is not None"
+       },
+       {
+        "text": "The file exists.",
+        "condition": "path.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Yields, with its statement, each imported package module claimed by a distribution other than the file's own and its listed dependencies.",
+        "condition": ""
+       },
+       {
+        "text": "Imports of modules that no distribution claims, and of anything outside the namespace package, are not yielded.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "AttributeError: when the file is outside every distribution",
+       "libcst.ParserSyntaxError: when the file is not valid Python",
+       "FileNotFoundError: when the file does not exist"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PackageBoundaryChecker.library_crossings",
+      "purpose": "Finds the imports of third-party libraries in one source file that its distribution does not require, directly or transitively.",
+      "needs": [
+       {
+        "text": "The file belongs to a module that some distribution claims.",
+        "condition": "self.module_of_file(path) is not None and self.workspace.package_map.claiming(self.module_of_file(path).dotted_name) is not None"
+       },
+       {
+        "text": "The file exists.",
+        "condition": "path.is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Yields each absolute import statement whose top-level package is provided by no distribution in the dependency closure of the libraries required for the file's distribution, including packages that are not installed.",
+        "condition": ""
+       },
+       {
+        "text": "Standard library imports, namespace package imports and relative from-imports are never yielded.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "AttributeError: when the file is outside every distribution",
+       "libcst.ParserSyntaxError: when the file is not valid Python",
+       "FileNotFoundError: when the file does not exist"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 52.7
+}

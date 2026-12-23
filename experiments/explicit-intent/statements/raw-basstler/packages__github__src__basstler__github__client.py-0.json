@@ -1,0 +1,920 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 45135,
+  "duration_api_ms": 45078,
+  "total_cost_usd": 0.1078771,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7370,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7811,
+   "output_tokens_details": {
+    "thinking_tokens": 3162
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7370,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7811,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7370,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7370
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"GitHubReader.get\",\"purpose\":\"Fetches one GitHub REST API resource by its path and gives back the parsed response, raising if the call fails.\",\"needs\":[{\"text\":\"The path is relative to the API root, not a full URL (a query string may be included).\",\"condition\":\"not path.startswith(('http://', 'https://'))\"}],\"outcomes\":[{\"text\":\"The result is the parsed response of the resource at the given path.\",\"condition\":\"\"}],\"raises\":[\"GitHubRequestFailed: the API refuses the read\",\"GitHubUnreachableError: the call gets no answer\",\"GitHubCredentialUnavailableError: a token is needed and none is available\"],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubReader.get_pages\",\"purpose\":\"Fetches every page of a paginated GitHub listing and gives back the parsed pages separately, first page first.\",\"needs\":[{\"text\":\"The path is relative to the API root, not a full URL.\",\"condition\":\"not path.startswith(('http://', 'https://'))\"},{\"text\":\"The path has no page number in its query.\",\"condition\":\"'page' not in urllib.parse.parse_qs(urllib.parse.urlsplit(path).query)\"}],\"outcomes\":[{\"text\":\"The result holds one parsed response for each page of the listing, in page order.\",\"condition\":\"\"}],\"raises\":[\"GitHubRequestFailed: the API refuses a page\",\"GitHubUnreachableError: a page request gets no answer\",\"GitHubCredentialUnavailableError: a token is needed and none is available\"],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubReader.get_entries\",\"purpose\":\"Lists all items of a paginated GitHub listing as one flat list across all pages.\",\"needs\":[{\"text\":\"The path is that of a listing whose pages are JSON lists.\",\"condition\":\"\"},{\"text\":\"The path has no page number in its query.\",\"condition\":\"'page' not in urllib.parse.parse_qs(urllib.parse.urlsplit(path).query)\"}],\"outcomes\":[{\"text\":\"The result is the entries of every page joined into one list, first page first, without the page boundaries.\",\"condition\":\"\"}],\"raises\":[\"GitHubRequestFailed: the API refuses a page\",\"GitHubUnreachableError: a page request gets no answer\",\"GitHubCredentialUnavailableError: a token is needed and none is available\"],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubAttemptReader.attempt_get\",\"purpose\":\"Fetches a GitHub resource that may be missing or refused, returning the failure on the response instead of raising it.\",\"needs\":[{\"text\":\"The path is relative to the API root, not a full URL.\",\"condition\":\"not path.startswith(('http://', 'https://'))\"}],\"outcomes\":[{\"text\":\"A refusal or unanswered call is recorded in the result's failure, and such a result has no body.\",\"condition\":\"result.failure is None or result.body is None\"}],\"raises\":[\"GitHubCredentialUnavailableError: a token is needed and none is available\"],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubWrite.method\",\"purpose\":\"Tells which HTTP method a change to GitHub is sent with.\",\"needs\":[],\"outcomes\":[{\"text\":\"The method is a writing one (POST, PUT or PATCH), never GET.\",\"condition\":\"result in (HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubWrite.path\",\"purpose\":\"Gives the API path of the resource that a change to GitHub modifies.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a path below the API root, not a full URL.\",\"condition\":\"not result.startswith(('http://', 'https://'))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubWriter.attempt_send\",\"purpose\":\"Sends a change (create or update) to GitHub and returns any refusal or lost connection on the response instead of raising it.\",\"needs\":[],\"outcomes\":[{\"text\":\"A refusal or unanswered write is recorded in the result's failure, and such a result has no body.\",\"condition\":\"result.failure is None or result.body is None\"}],\"raises\":[\"GitHubCredentialUnavailableError: a token is needed and none is available\"],\"effects\":[\"uses the network\"]},{\"function\":\"GitHubWriter.send\",\"purpose\":\"Sends a change (create or update) to GitHub and gives back the parsed response, raising if the write fails.\",\"needs\":[],\"outcomes\":[{\"text\":\"The write was accepted, and the result is the parsed response body, or None when the response has no body.\",\"condition\":\"\"}],\"raises\":[\"GitHubRequestFailed: the API refuses the write\",\"GitHubUnreachableError: the write gets no answer\",\"GitHubCredentialUnavailableError: a token is needed and none is available\"],\"effects\":[\"uses the network\"]},{\"function\":\"ErrorResponsePassThrough.http_response\",\"purpose\":\"Stops urllib from raising on HTTP error statuses, so the caller receives 4xx and 5xx responses like any other.\",\"needs\":[],\"outcomes\":[{\"text\":\"The very response passed in is returned unchanged, whatever its status.\",\"condition\":\"result is response\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RetryPolicy.delays\",\"purpose\":\"Computes the exponential backoff schedule: how long to wait before each retry.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one delay per retry.\",\"condition\":\"len(result) == max(self.retries, 0)\"},{\"text\":\"The delay at position n (from zero) is the first delay multiplied by the delay factor to the power n.\",\"condition\":\"result == list(map(self.first_delay.__mul__, map(self.delay_factor.__pow__, range(self.retries))))\"}],\"raises\":[\"OverflowError: a delay grows beyond what a float or timedelta can hold\"],\"effects\":[]},{\"function\":\"GitHubResponse.is_server_error\",\"purpose\":\"Tells whether a GitHub call failed with a 5xx server error, which is worth retrying.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when the failure is a refused request with a status from 500 to 599; success and unanswered calls give False.\",\"condition\":\"result == (isinstance(self.failure, GitHubRequestFailed) and 500 <= self.failure.status < 600)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubResponse.is_not_found\",\"purpose\":\"Tells whether GitHub answered 404, meaning the resource does not exist or this credential may not see it.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when the failure is a refused request with status 404.\",\"condition\":\"result == (isinstance(self.failure, GitHubRequestFailed) and self.failure.status == 404)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"GitHubResponse.raise_if_failed\",\"purpose\":\"Unwraps a GitHub response into its body, raising the recorded error if the call failed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The call had succeeded.\",\"condition\":\"self.failure is None\"},{\"text\":\"The result is the response's own body.\",\"condition\":\"result is self.body\"}],\"raises\":[\"GitHubCallFailed: the response carries a failure (that failure object is raised)\"],\"effects\":[]},{\"function\":\"GitHubHttpClient.authorization_headers\",\"purpose\":\"Gives the HTTP headers that authenticate requests to GitHub, empty for an unauthenticated client.\",\"needs\":[],\"outcomes\":[{\"text\":\"An unauthenticated client gives no headers.\",\"condition\":\"not isinstance(self, UnauthenticatedGitHubRestClient) or result == {}\"},{\"text\":\"A token client gives an Authorization header carrying its credential's token as a Bearer token.\",\"condition\":\"not isinstance(self, GitHubRestClient) or result == {'Authorization': f'Bearer {self.found_credential.token}'}\"}],\"raises\":[\"GitHubCredentialUnavailableError: the client needs a token and has none\"],\"effects\":[\"runs a program\",\"changes its object\"]},{\"function\":\"GitHubHttpClient.credential_origin\",\"purpose\":\"Tells where the token a client authenticates with came from, such as the caller, an environment variable, the gh login or no token at all.\",\"needs\":[],\"outcomes\":[{\"text\":\"An unauthenticated client reports that there is no token.\",\"condition\":\"not isinstance(self, UnauthenticatedGitHubRestClient) or result == CredentialProvider.NO_TOKEN\"},{\"text\":\"A token client reports the origin of the credential it found.\",\"condition\":\"not isinstance(self, GitHubRestClient) or result == self.found_credential.origin\"}],\"raises\":[\"GitHubCredentialUnavailableError: the client needs a token and has none\"],\"effects\":[\"runs a program\",\"changes its object\"]},{\"function\":\"GitHubHttpClient.get\",\"purpose\":\"Reads one GitHub resource over HTTPS, retrying server errors, and returns the parsed JSON or raises.\",\"needs\":[{\"text\":\"The path is relative to the API root, not a full URL.\",\"condition\":\"not path.startswith(('http://', 'https://'))\"}],\"outcomes\":[{\"text\":\"The result is the parsed JSON body of the successful answer, or None when the body is empty.\",\"condition\":\"\"}],\"raises\":[\"GitHubRequestFailed: the API answers with a status of 300 or above, after any retries for 5xx\",\"GitHubUnreachableError: the call gets no answer\",\"GitHubCredentialUnavailableError: a token is needed and none is available\",\"json.JSONDecodeError: a successful answer's body is not JSON\"],\"effects\":[\"uses the network\",\"runs a program\",\"changes its object\"]},{\"function\":\"GitHubHttpClient.attempt_get\",\"purpose\":\"Reads a GitHub resource over HTTPS, retrying server errors, and returns the final answer with any failure on it instead of raising.\",\"needs\":[{\"text\":\"The path is relative to the API root, not a full URL.\",\"condition\":\"not path.startswith(('http://', 'https://'))\"}],\"outcomes\":[{\"text\":\"The waits recorded on the result are the retry policy's first delays, one for each time the read was asked again.\",\"condition\":\"list(result.waits) == self.retry_policy.delays()[:len(result.waits)]\"},{\"text\":\"A server error is returned only after every retry has been used.\",\"condition\":\"not result.is_server_error or len(result.waits) == len(self.retry_policy.delays())\"},{\"text\":\"A failed answer has no body.\",\"condition\":\"result.failure is None or result.body is None\"}],\"raises\":[\"GitHubCredentialUnavailableError: a token is needed and none is available\",\"json.JSONDecodeError: a successful answer's body is not JSON\"],\"effects\":[\"uses the network\",\"runs a program\",\"changes its object\"]},{\"function\":\"GitHubHttpClient.get_pages\",\"purpose\":\"Downloads all pages of a paginated GitHub listing by counting up the page parameter, returning one parsed response per page.\",\"needs\":[{\"text\":\"The path is relative to the API root, not a full URL.\",\"condition\":\"not path.startswith(('http://', 'https://'))\"},{\"text\":\"The path has no page number in its query.\",\"condition\":\"'page' not in urllib.parse.parse_qs(urllib.parse.urlsplit(path).query)\"}],\"outcomes\":[{\"text\":\"At least the first page is returned, even when the listing is empty.\",\"condition\":\"len(result) >= 1\"},{\"text\":\"Pages are in order from page one up to the first answer whose Link header names no next page.\",\"condition\":\"\"}],\"raises\":[\"GitHubRequestFailed: the API refuses a page\",\"GitHubUnreachableError: a page request gets no answer\",\"GitHubCredentialUnavailableError: a token is needed and none is available\",\"json.JSONDecodeError: a successful answer's body is not JSON\"],\"effects\":[\"uses the network\",\"runs a program\",\"changes its object\"]},{\"function\":\"GitHubHttpClient.attempt_send\",\"purpose\":\"Sends a change to GitHub over HTTPS exactly once and returns the answer with any failure on it instead of raising.\",\"needs\":[],\"outcomes\":[{\"text\":\"The write is never retried, so no waits are recorded, even after a server error.\",\"condition\":\"result.waits == ()\"},{\"text\":\"A failed answer has no body.\",\"condition\":\"result.failure is None or result.body is None\"}],\"raises\":[\"GitHubCredentialUnavailableError: a token is needed and none is available\",\"json.JSONDecodeError: a successful answer's body is not JSON\"],\"effects\":[\"uses the network\",\"runs a program\",\"changes its object\"]},{\"function\":\"GitHubRestClient.found_credential\",\"purpose\":\"Finds the GitHub token to use, from the one passed in, else an environment variable, else the gh command-line login, or None if there is none.\",\"needs\":[],\"outcomes\":[{\"text\":\"A token given to the client is used and marked as coming from the caller.\",\"condition\":\"not self.token or (result.token == self.token and result.origin == CredentialProvider.CALLER)\"},{\"text\":\"Without a given token, the first token variable that is set supplies the token and is its origin.\",\"condition\":\"bool(self.token) or GitHubCredentialVariable.first_set() is None or (result.origin == GitHubCredentialVariable.first_set() and result.token == result.origin.read())\"},{\"text\":\"With neither of those, the result is either None or the token from gh's login.\",\"condition\":\"bool(self.token) or GitHubCredentialVariable.first_set() is not None or result is None or result.origin == CredentialProvider.GH_LOGIN\"}],\"raises\":[\"OSError: the gh executable is found but cannot be run\"],\"effects\":[\"runs a program\",\"changes its object\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "GitHubReader.get",
+     "purpose": "Fetches one GitHub REST API resource by its path and gives back the parsed response, raising if the call fails.",
+     "needs": [
+      {
+       "text": "The path is relative to the API root, not a full URL (a query string may be included).",
+       "condition": "not path.startswith(('http://', 'https://'))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the parsed response of the resource at the given path.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitHubRequestFailed: the API refuses the read",
+      "GitHubUnreachableError: the call gets no answer",
+      "GitHubCredentialUnavailableError: a token is needed and none is available"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubReader.get_pages",
+     "purpose": "Fetches every page of a paginated GitHub listing and gives back the parsed pages separately, first page first.",
+     "needs": [
+      {
+       "text": "The path is relative to the API root, not a full URL.",
+       "condition": "not path.startswith(('http://', 'https://'))"
+      },
+      {
+       "text": "The path has no page number in its query.",
+       "condition": "'page' not in urllib.parse.parse_qs(urllib.parse.urlsplit(path).query)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result holds one parsed response for each page of the listing, in page order.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitHubRequestFailed: the API refuses a page",
+      "GitHubUnreachableError: a page request gets no answer",
+      "GitHubCredentialUnavailableError: a token is needed and none is available"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubReader.get_entries",
+     "purpose": "Lists all items of a paginated GitHub listing as one flat list across all pages.",
+     "needs": [
+      {
+       "text": "The path is that of a listing whose pages are JSON lists.",
+       "condition": ""
+      },
+      {
+       "text": "The path has no page number in its query.",
+       "condition": "'page' not in urllib.parse.parse_qs(urllib.parse.urlsplit(path).query)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the entries of every page joined into one list, first page first, without the page boundaries.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitHubRequestFailed: the API refuses a page",
+      "GitHubUnreachableError: a page request gets no answer",
+      "GitHubCredentialUnavailableError: a token is needed and none is available"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubAttemptReader.attempt_get",
+     "purpose": "Fetches a GitHub resource that may be missing or refused, returning the failure on the response instead of raising it.",
+     "needs": [
+      {
+       "text": "The path is relative to the API root, not a full URL.",
+       "condition": "not path.startswith(('http://', 'https://'))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A refusal or unanswered call is recorded in the result's failure, and such a result has no body.",
+       "condition": "result.failure is None or result.body is None"
+      }
+     ],
+     "raises": [
+      "GitHubCredentialUnavailableError: a token is needed and none is available"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubWrite.method",
+     "purpose": "Tells which HTTP method a change to GitHub is sent with.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The method is a writing one (POST, PUT or PATCH), never GET.",
+       "condition": "result in (HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubWrite.path",
+     "purpose": "Gives the API path of the resource that a change to GitHub modifies.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a path below the API root, not a full URL.",
+       "condition": "not result.startswith(('http://', 'https://'))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubWriter.attempt_send",
+     "purpose": "Sends a change (create or update) to GitHub and returns any refusal or lost connection on the response instead of raising it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A refusal or unanswered write is recorded in the result's failure, and such a result has no body.",
+       "condition": "result.failure is None or result.body is None"
+      }
+     ],
+     "raises": [
+      "GitHubCredentialUnavailableError: a token is needed and none is available"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "GitHubWriter.send",
+     "purpose": "Sends a change (create or update) to GitHub and gives back the parsed response, raising if the write fails.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The write was accepted, and the result is the parsed response body, or None when the response has no body.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitHubRequestFailed: the API refuses the write",
+      "GitHubUnreachableError: the write gets no answer",
+      "GitHubCredentialUnavailableError: a token is needed and none is available"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "ErrorResponsePassThrough.http_response",
+     "purpose": "Stops urllib from raising on HTTP error statuses, so the caller receives 4xx and 5xx responses like any other.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The very response passed in is returned unchanged, whatever its status.",
+       "condition": "result is response"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RetryPolicy.delays",
+     "purpose": "Computes the exponential backoff schedule: how long to wait before each retry.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one delay per retry.",
+       "condition": "len(result) == max(self.retries, 0)"
+      },
+      {
+       "text": "The delay at position n (from zero) is the first delay multiplied by the delay factor to the power n.",
+       "condition": "result == list(map(self.first_delay.__mul__, map(self.delay_factor.__pow__, range(self.retries))))"
+      }
+     ],
+     "raises": [
+      "OverflowError: a delay grows beyond what a float or timedelta can hold"
+     ],
+     "effects": []
+    },
+    {
+     "function": "GitHubResponse.is_server_error",
+     "purpose": "Tells whether a GitHub call failed with a 5xx server error, which is worth retrying.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when the failure is a refused request with a status from 500 to 599; success and unanswered calls give False.",
+       "condition": "result == (isinstance(self.failure, GitHubRequestFailed) and 500 <= self.failure.status < 600)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubResponse.is_not_found",
+     "purpose": "Tells whether GitHub answered 404, meaning the resource does not exist or this credential may not see it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when the failure is a refused request with status 404.",
+       "condition": "result == (isinstance(self.failure, GitHubRequestFailed) and self.failure.status == 404)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "GitHubResponse.raise_if_failed",
+     "purpose": "Unwraps a GitHub response into its body, raising the recorded error if the call failed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The call had succeeded.",
+       "condition": "self.failure is None"
+      },
+      {
+       "text": "The result is the response's own body.",
+       "condition": "result is self.body"
+      }
+     ],
+     "raises": [
+      "GitHubCallFailed: the response carries a failure (that failure object is raised)"
+     ],
+     "effects": []
+    },
+    {
+     "function": "GitHubHttpClient.authorization_headers",
+     "purpose": "Gives the HTTP headers that authenticate requests to GitHub, empty for an unauthenticated client.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An unauthenticated client gives no headers.",
+       "condition": "not isinstance(self, UnauthenticatedGitHubRestClient) or result == {}"
+      },
+      {
+       "text": "A token client gives an Authorization header carrying its credential's token as a Bearer token.",
+       "condition": "not isinstance(self, GitHubRestClient) or result == {'Authorization': f'Bearer {self.found_credential.token}'}"
+      }
+     ],
+     "raises": [
+      "GitHubCredentialUnavailableError: the client needs a token and has none"
+     ],
+     "effects": [
+      "runs a program",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "GitHubHttpClient.credential_origin",
+     "purpose": "Tells where the token a client authenticates with came from, such as the caller, an environment variable, the gh login or no token at all.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "An unauthenticated client reports that there is no token.",
+       "condition": "not isinstance(self, UnauthenticatedGitHubRestClient) or result == CredentialProvider.NO_TOKEN"
+      },
+      {
+       "text": "A token client reports the origin of the credential it found.",
+       "condition": "not isinstance(self, GitHubRestClient) or result == self.found_credential.origin"
+      }
+     ],
+     "raises": [
+      "GitHubCredentialUnavailableError: the client needs a token and has none"
+     ],
+     "effects": [
+      "runs a program",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "GitHubHttpClient.get",
+     "purpose": "Reads one GitHub resource over HTTPS, retrying server errors, and returns the parsed JSON or raises.",
+     "needs": [
+      {
+       "text": "The path is relative to the API root, not a full URL.",
+       "condition": "not path.startswith(('http://', 'https://'))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the parsed JSON body of the successful answer, or None when the body is empty.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitHubRequestFailed: the API answers with a status of 300 or above, after any retries for 5xx",
+      "GitHubUnreachableError: the call gets no answer",
+      "GitHubCredentialUnavailableError: a token is needed and none is available",
+      "json.JSONDecodeError: a successful answer's body is not JSON"
+     ],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "GitHubHttpClient.attempt_get",
+     "purpose": "Reads a GitHub resource over HTTPS, retrying server errors, and returns the final answer with any failure on it instead of raising.",
+     "needs": [
+      {
+       "text": "The path is relative to the API root, not a full URL.",
+       "condition": "not path.startswith(('http://', 'https://'))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The waits recorded on the result are the retry policy's first delays, one for each time the read was asked again.",
+       "condition": "list(result.waits) == self.retry_policy.delays()[:len(result.waits)]"
+      },
+      {
+       "text": "A server error is returned only after every retry has been used.",
+       "condition": "not result.is_server_error or len(result.waits) == len(self.retry_policy.delays())"
+      },
+      {
+       "text": "A failed answer has no body.",
+       "condition": "result.failure is None or result.body is None"
+      }
+     ],
+     "raises": [
+      "GitHubCredentialUnavailableError: a token is needed and none is available",
+      "json.JSONDecodeError: a successful answer's body is not JSON"
+     ],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "GitHubHttpClient.get_pages",
+     "purpose": "Downloads all pages of a paginated GitHub listing by counting up the page parameter, returning one parsed response per page.",
+     "needs": [
+      {
+       "text": "The path is relative to the API root, not a full URL.",
+       "condition": "not path.startswith(('http://', 'https://'))"
+      },
+      {
+       "text": "The path has no page number in its query.",
+       "condition": "'page' not in urllib.parse.parse_qs(urllib.parse.urlsplit(path).query)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "At least the first page is returned, even when the listing is empty.",
+       "condition": "len(result) >= 1"
+      },
+      {
+       "text": "Pages are in order from page one up to the first answer whose Link header names no next page.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitHubRequestFailed: the API refuses a page",
+      "GitHubUnreachableError: a page request gets no answer",
+      "GitHubCredentialUnavailableError: a token is needed and none is available",
+      "json.JSONDecodeError: a successful answer's body is not JSON"
+     ],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "GitHubHttpClient.attempt_send",
+     "purpose": "Sends a change to GitHub over HTTPS exactly once and returns the answer with any failure on it instead of raising.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The write is never retried, so no waits are recorded, even after a server error.",
+       "condition": "result.waits == ()"
+      },
+      {
+       "text": "A failed answer has no body.",
+       "condition": "result.failure is None or result.body is None"
+      }
+     ],
+     "raises": [
+      "GitHubCredentialUnavailableError: a token is needed and none is available",
+      "json.JSONDecodeError: a successful answer's body is not JSON"
+     ],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "GitHubRestClient.found_credential",
+     "purpose": "Finds the GitHub token to use, from the one passed in, else an environment variable, else the gh command-line login, or None if there is none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A token given to the client is used and marked as coming from the caller.",
+       "condition": "not self.token or (result.token == self.token and result.origin == CredentialProvider.CALLER)"
+      },
+      {
+       "text": "Without a given token, the first token variable that is set supplies the token and is its origin.",
+       "condition": "bool(self.token) or GitHubCredentialVariable.first_set() is None or (result.origin == GitHubCredentialVariable.first_set() and result.token == result.origin.read())"
+      },
+      {
+       "text": "With neither of those, the result is either None or the token from gh's login.",
+       "condition": "bool(self.token) or GitHubCredentialVariable.first_set() is not None or result is None or result.origin == CredentialProvider.GH_LOGIN"
+      }
+     ],
+     "raises": [
+      "OSError: the gh executable is found but cannot be run"
+     ],
+     "effects": [
+      "runs a program",
+      "changes its object"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "GitHubReader.get",
+      "purpose": "Fetches one GitHub REST API resource by its path and gives back the parsed response, raising if the call fails.",
+      "needs": [
+       {
+        "text": "The path is relative to the API root, not a full URL (a query string may be included).",
+        "condition": "not path.startswith(('http://', 'https://'))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the parsed response of the resource at the given path.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitHubRequestFailed: the API refuses the read",
+       "GitHubUnreachableError: the call gets no answer",
+       "GitHubCredentialUnavailableError: a token is needed and none is available"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubReader.get_pages",
+      "purpose": "Fetches every page of a paginated GitHub listing and gives back the parsed pages separately, first page first.",
+      "needs": [
+       {
+        "text": "The path is relative to the API root, not a full URL.",
+        "condition": "not path.startswith(('http://', 'https://'))"
+       },
+       {
+        "text": "The path has no page number in its query.",
+        "condition": "'page' not in urllib.parse.parse_qs(urllib.parse.urlsplit(path).query)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result holds one parsed response for each page of the listing, in page order.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitHubRequestFailed: the API refuses a page",
+       "GitHubUnreachableError: a page request gets no answer",
+       "GitHubCredentialUnavailableError: a token is needed and none is available"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubReader.get_entries",
+      "purpose": "Lists all items of a paginated GitHub listing as one flat list across all pages.",
+      "needs": [
+       {
+        "text": "The path is that of a listing whose pages are JSON lists.",
+        "condition": ""
+       },
+       {
+        "text": "The path has no page number in its query.",
+        "condition": "'page' not in urllib.parse.parse_qs(urllib.parse.urlsplit(path).query)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the entries of every page joined into one list, first page first, without the page boundaries.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitHubRequestFailed: the API refuses a page",
+       "GitHubUnreachableError: a page request gets no answer",
+       "GitHubCredentialUnavailableError: a token is needed and none is available"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubAttemptReader.attempt_get",
+      "purpose": "Fetches a GitHub resource that may be missing or refused, returning the failure on the response instead of raising it.",
+      "needs": [
+       {
+        "text": "The path is relative to the API root, not a full URL.",
+        "condition": "not path.startswith(('http://', 'https://'))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A refusal or unanswered call is recorded in the result's failure, and such a result has no body.",
+        "condition": "result.failure is None or result.body is None"
+       }
+      ],
+      "raises": [
+       "GitHubCredentialUnavailableError: a token is needed and none is available"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubWrite.method",
+      "purpose": "Tells which HTTP method a change to GitHub is sent with.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The method is a writing one (POST, PUT or PATCH), never GET.",
+        "condition": "result in (HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubWrite.path",
+      "purpose": "Gives the API path of the resource that a change to GitHub modifies.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a path below the API root, not a full URL.",
+        "condition": "not result.startswith(('http://', 'https://'))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubWriter.attempt_send",
+      "purpose": "Sends a change (create or update) to GitHub and returns any refusal or lost connection on the response instead of raising it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A refusal or unanswered write is recorded in the result's failure, and such a result has no body.",
+        "condition": "result.failure is None or result.body is None"
+       }
+      ],
+      "raises": [
+       "GitHubCredentialUnavailableError: a token is needed and none is available"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "GitHubWriter.send",
+      "purpose": "Sends a change (create or update) to GitHub and gives back the parsed response, raising if the write fails.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The write was accepted, and the result is the parsed response body, or None when the response has no body.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitHubRequestFailed: the API refuses the write",
+       "GitHubUnreachableError: the write gets no answer",
+       "GitHubCredentialUnavailableError: a token is needed and none is available"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "ErrorResponsePassThrough.http_response",
+      "purpose": "Stops urllib from raising on HTTP error statuses, so the caller receives 4xx and 5xx responses like any other.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The very response passed in is returned unchanged, whatever its status.",
+        "condition": "result is response"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RetryPolicy.delays",
+      "purpose": "Computes the exponential backoff schedule: how long to wait before each retry.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one delay per retry.",
+        "condition": "len(result) == max(self.retries, 0)"
+       },
+       {
+        "text": "The delay at position n (from zero) is the first delay multiplied by the delay factor to the power n.",
+        "condition": "result == list(map(self.first_delay.__mul__, map(self.delay_factor.__pow__, range(self.retries))))"
+       }
+      ],
+      "raises": [
+       "OverflowError: a delay grows beyond what a float or timedelta can hold"
+      ],
+      "effects": []
+     },
+     {
+      "function": "GitHubResponse.is_server_error",
+      "purpose": "Tells whether a GitHub call failed with a 5xx server error, which is worth retrying.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when the failure is a refused request with a status from 500 to 599; success and unanswered calls give False.",
+        "condition": "result == (isinstance(self.failure, GitHubRequestFailed) and 500 <= self.failure.status < 600)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubResponse.is_not_found",
+      "purpose": "Tells whether GitHub answered 404, meaning the resource does not exist or this credential may not see it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when the failure is a refused request with status 404.",
+        "condition": "result == (isinstance(self.failure, GitHubRequestFailed) and self.failure.status == 404)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "GitHubResponse.raise_if_failed",
+      "purpose": "Unwraps a GitHub response into its body, raising the recorded error if the call failed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The call had succeeded.",
+        "condition": "self.failure is None"
+       },
+       {
+        "text": "The result is the response's own body.",
+        "condition": "result is self.body"
+       }
+      ],
+      "raises": [
+       "GitHubCallFailed: the response carries a failure (that failure object is raised)"
+      ],
+      "effects": []
+     },
+     {
+      "function": "GitHubHttpClient.authorization_headers",
+      "purpose": "Gives the HTTP headers that authenticate requests to GitHub, empty for an unauthenticated client.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An unauthenticated client gives no headers.",
+        "condition": "not isinstance(self, UnauthenticatedGitHubRestClient) or result == {}"
+       },
+       {
+        "text": "A token client gives an Authorization header carrying its credential's token as a Bearer token.",
+        "condition": "not isinstance(self, GitHubRestClient) or result == {'Authorization': f'Bearer {self.found_credential.token}'}"
+       }
+      ],
+      "raises": [
+       "GitHubCredentialUnavailableError: the client needs a token and has none"
+      ],
+      "effects": [
+       "runs a program",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "GitHubHttpClient.credential_origin",
+      "purpose": "Tells where the token a client authenticates with came from, such as the caller, an environment variable, the gh login or no token at all.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "An unauthenticated client reports that there is no token.",
+        "condition": "not isinstance(self, UnauthenticatedGitHubRestClient) or result == CredentialProvider.NO_TOKEN"
+       },
+       {
+        "text": "A token client reports the origin of the credential it found.",
+        "condition": "not isinstance(self, GitHubRestClient) or result == self.found_credential.origin"
+       }
+      ],
+      "raises": [
+       "GitHubCredentialUnavailableError: the client needs a token and has none"
+      ],
+      "effects": [
+       "runs a program",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "GitHubHttpClient.get",
+      "purpose": "Reads one GitHub resource over HTTPS, retrying server errors, and returns the parsed JSON or raises.",
+      "needs": [
+       {
+        "text": "The path is relative to the API root, not a full URL.",
+        "condition": "not path.startswith(('http://', 'https://'))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the parsed JSON body of the successful answer, or None when the body is empty.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitHubRequestFailed: the API answers with a status of 300 or above, after any retries for 5xx",
+       "GitHubUnreachableError: the call gets no answer",
+       "GitHubCredentialUnavailableError: a token is needed and none is available",
+       "json.JSONDecodeError: a successful answer's body is not JSON"
+      ],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "GitHubHttpClient.attempt_get",
+      "purpose": "Reads a GitHub resource over HTTPS, retrying server errors, and returns the final answer with any failure on it instead of raising.",
+      "needs": [
+       {
+        "text": "The path is relative to the API root, not a full URL.",
+        "condition": "not path.startswith(('http://', 'https://'))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The waits recorded on the result are the retry policy's first delays, one for each time the read was asked again.",
+        "condition": "list(result.waits) == self.retry_policy.delays()[:len(result.waits)]"
+       },
+       {
+        "text": "A server error is returned only after every retry has been used.",
+        "condition": "not result.is_server_error or len(result.waits) == len(self.retry_policy.delays())"
+       },
+       {
+        "text": "A failed answer has no body.",
+        "condition": "result.failure is None or result.body is None"
+       }
+      ],
+      "raises": [
+       "GitHubCredentialUnavailableError: a token is needed and none is available",
+       "json.JSONDecodeError: a successful answer's body is not JSON"
+      ],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "GitHubHttpClient.get_pages",
+      "purpose": "Downloads all pages of a paginated GitHub listing by counting up the page parameter, returning one parsed response per page.",
+      "needs": [
+       {
+        "text": "The path is relative to the API root, not a full URL.",
+        "condition": "not path.startswith(('http://', 'https://'))"
+       },
+       {
+        "text": "The path has no page number in its query.",
+        "condition": "'page' not in urllib.parse.parse_qs(urllib.parse.urlsplit(path).query)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "At least the first page is returned, even when the listing is empty.",
+        "condition": "len(result) >= 1"
+       },
+       {
+        "text": "Pages are in order from page one up to the first answer whose Link header names no next page.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitHubRequestFailed: the API refuses a page",
+       "GitHubUnreachableError: a page request gets no answer",
+       "GitHubCredentialUnavailableError: a token is needed and none is available",
+       "json.JSONDecodeError: a successful answer's body is not JSON"
+      ],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "GitHubHttpClient.attempt_send",
+      "purpose": "Sends a change to GitHub over HTTPS exactly once and returns the answer with any failure on it instead of raising.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The write is never retried, so no waits are recorded, even after a server error.",
+        "condition": "result.waits == ()"
+       },
+       {
+        "text": "A failed answer has no body.",
+        "condition": "result.failure is None or result.body is None"
+       }
+      ],
+      "raises": [
+       "GitHubCredentialUnavailableError: a token is needed and none is available",
+       "json.JSONDecodeError: a successful answer's body is not JSON"
+      ],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "GitHubRestClient.found_credential",
+      "purpose": "Finds the GitHub token to use, from the one passed in, else an environment variable, else the gh command-line login, or None if there is none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A token given to the client is used and marked as coming from the caller.",
+        "condition": "not self.token or (result.token == self.token and result.origin == CredentialProvider.CALLER)"
+       },
+       {
+        "text": "Without a given token, the first token variable that is set supplies the token and is its origin.",
+        "condition": "bool(self.token) or GitHubCredentialVariable.first_set() is None or (result.origin == GitHubCredentialVariable.first_set() and result.token == result.origin.read())"
+       },
+       {
+        "text": "With neither of those, the result is either None or the token from gh's login.",
+        "condition": "bool(self.token) or GitHubCredentialVariable.first_set() is not None or result is None or result.origin == CredentialProvider.GH_LOGIN"
+       }
+      ],
+      "raises": [
+       "OSError: the gh executable is found but cannot be run"
+      ],
+      "effects": [
+       "runs a program",
+       "changes its object"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 45.7
+}

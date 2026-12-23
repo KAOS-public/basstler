@@ -1,0 +1,846 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 33778,
+  "duration_api_ms": 33714,
+  "total_cost_usd": 0.09802709999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 9555,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5952,
+   "output_tokens_details": {
+    "thinking_tokens": 2102
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9555,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5952,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 9555,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9555
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"MaintenancePass.full_report\",\"purpose\":\"Gives the path of the file where a whole maintenance pass writes its full report, next to the board file.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is in the same directory as the board file.\",\"condition\":\"result.parent == self.board.parent\"},{\"text\":\"The file name is that of the maintenance report location, not the board's own name.\",\"condition\":\"result.name == StackStateLocation.MAINTENANCE_REPORT.name\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MaintenancePass.fork\",\"purpose\":\"Gives a GitHub client for the configured fork repository, able to read and write it with this run's credential from the environment.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned repository is the one the configuration names as the fork, not the upstream, with access taken from the environment.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MaintenancePass.upstream\",\"purpose\":\"Gives a pull request reader for the configured upstream repository, using this run's credential from the environment.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned reader is for the repository the configuration names as the upstream, not the fork.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MaintenancePass.upstream_pull_requests\",\"purpose\":\"Fetches the upstream's open pull requests that were opened from the fork's branches, either directly through the GitHub API or through the fork's GitHub Action.\",\"needs\":[],\"outcomes\":[{\"text\":\"A project with no upstream gets an empty collection for the fork, and a warning is logged.\",\"condition\":\"self.configuration.has_upstream or result == UpstreamPullRequests(self.configuration.fork_repository, {})\"},{\"text\":\"With an upstream and the direct read route, the collection is built from the upstream API's open pull requests, keeping those from the fork.\",\"condition\":\"\"},{\"text\":\"With an upstream and any other read route, a fresh request is sent to the fork's Action and its answer is awaited for up to the action timeout.\",\"condition\":\"\"}],\"raises\":[\"ActionUnavailable: when the read goes through the fork's Action and it cannot answer\"],\"effects\":[\"uses the network\",\"runs a program\",\"writes output\"]},{\"function\":\"MaintenancePass.export_board\",\"purpose\":\"Fetches the fork's open pull requests, each with the upstream pull request reviewing it and the verdict on its head's checks, as a board export.\",\"needs\":[],\"outcomes\":[{\"text\":\"The export is built from the fork's currently open pull requests joined with the upstream pull requests reviewing them, and is not written to the board file.\",\"condition\":\"\"}],\"raises\":[\"ActionUnavailable: when the upstream is read through the fork's Action and it cannot answer\"],\"effects\":[\"uses the network\",\"runs a program\",\"writes output\"]},{\"function\":\"MaintenancePass.fresh_stack\",\"purpose\":\"Builds the current stack of dependent branches from the fork's open pull requests, fetched now rather than read from a saved board file.\",\"needs\":[],\"outcomes\":[{\"text\":\"The stack is derived from the pull requests of a board exported during this call, never from a file an earlier command left.\",\"condition\":\"\"}],\"raises\":[\"ActionUnavailable: when the upstream is read through the fork's Action and it cannot answer\"],\"effects\":[\"uses the network\",\"runs a program\",\"writes output\"]},{\"function\":\"MaintenanceCommand.run\",\"purpose\":\"Abstract method that each maintenance command implements to perform its work and return a process exit code.\",\"needs\":[{\"text\":\"The command is a concrete subclass that implements this method.\",\"condition\":\"type(self).run is not MaintenanceCommand.run\"}],\"outcomes\":[{\"text\":\"The returned exit code tells how the subclass's command went.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BoardCommand.description\",\"purpose\":\"Gives the --help text of the command that exports the fork's open pull requests with their upstream review and checks.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text describes exporting the fork's open pull requests with their upstream review and checks.\",\"condition\":\"'export' in result and 'open pull requests' in result and 'upstream review' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"BoardCommand.declare_arguments\",\"purpose\":\"Adds the --write flag, which saves the board to a file instead of printing it, to the board command's argument parser.\",\"needs\":[{\"text\":\"The parser does not already define --write.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The parser accepts --write.\",\"condition\":\"'--write' in parser._option_string_actions\"},{\"text\":\"The write option is off unless the flag is given.\",\"condition\":\"parser.get_default('write') is False\"}],\"raises\":[\"argparse.ArgumentError: when the parser already defines --write\"],\"effects\":[\"changes an argument\"]},{\"function\":\"BoardCommand.run\",\"purpose\":\"Exports the fork's open pull requests as a board, printing it as JSON or writing it to the board file when --write is given.\",\"needs\":[{\"text\":\"The parsed arguments carry the write flag.\",\"condition\":\"hasattr(arguments, 'write')\"}],\"outcomes\":[{\"text\":\"The command reports success.\",\"condition\":\"result == StackExitCode.SUCCESS\"},{\"text\":\"With --write, the board file exists afterwards.\",\"condition\":\"not arguments.write or maintenance.board.is_file()\"},{\"text\":\"Without --write, the export is logged as JSON and the board file is not written.\",\"condition\":\"\"}],\"raises\":[\"ActionUnavailable: when the upstream is read through the fork's Action and it cannot answer\"],\"effects\":[\"uses the network\",\"runs a program\",\"writes files\",\"writes output\"]},{\"function\":\"StackScopeArgument.declare_arguments\",\"purpose\":\"Adds the --stacked-on option, which limits a command's pass to one branch's stack, to an argument parser.\",\"needs\":[{\"text\":\"The parser does not already define --stacked-on.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The parser accepts --stacked-on.\",\"condition\":\"'--stacked-on' in parser._option_string_actions\"},{\"text\":\"No branch is selected unless the option is given.\",\"condition\":\"parser.get_default('stacked_on') is None\"}],\"raises\":[\"argparse.ArgumentError: when the parser already defines --stacked-on\"],\"effects\":[\"changes an argument\"]},{\"function\":\"PrepareCommand.description\",\"purpose\":\"Gives the --help text of the command that lists the reparents to make and the material for upstream summaries before a maintenance pass.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text mentions exporting the board, the reparents and the upstream summaries to write.\",\"condition\":\"'export the board' in result and 'reparents' in result and 'upstream summary' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PrepareCommand.run\",\"purpose\":\"Prints as JSON what a session must do before a maintenance pass: which pull request bases to retarget and the context for each upstream summary to write.\",\"needs\":[{\"text\":\"The parsed arguments carry the stacked_on option.\",\"condition\":\"hasattr(arguments, 'stacked_on')\"}],\"outcomes\":[{\"text\":\"The command reports success.\",\"condition\":\"result == StackExitCode.SUCCESS\"},{\"text\":\"A JSON document with 'reparents' and 'to_summarize' lists is logged, limited to the stacked_on branch's stack when one is given.\",\"condition\":\"\"}],\"raises\":[\"ActionUnavailable: when the upstream is read through the fork's Action and it cannot answer\"],\"effects\":[\"uses the network\",\"runs a program\",\"writes output\"]},{\"function\":\"FastForwardCommand.description\",\"purpose\":\"Gives the --help text of the command that moves the fork's base branch onto the upstream.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text describes moving the fork's base branch onto the upstream.\",\"condition\":\"'base branch' in result and 'upstream' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"FastForwardCommand.run\",\"purpose\":\"Updates the fork's base branch to match the upstream by fast-forward only, never forcing, and prints a summary.\",\"needs\":[],\"outcomes\":[{\"text\":\"The exit code is that of a maintenance report holding only the fast-forward's result, whose summary is printed.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\",\"runs a program\",\"writes output\"]},{\"function\":\"RestackCommand.description\",\"purpose\":\"Gives the --help text of the command that merges every moved parent branch into the branches stacked on it and publishes the result.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text describes integrating every moved parent and publishing the result.\",\"condition\":\"'moved parent' in result and 'publish' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RestackCommand.declare_arguments\",\"purpose\":\"Adds the --stacked-on option, which restacks only what is stacked on one branch, to the restack command's argument parser.\",\"needs\":[{\"text\":\"The parser does not already define --stacked-on.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The parser accepts --stacked-on.\",\"condition\":\"'--stacked-on' in parser._option_string_actions\"},{\"text\":\"Every branch is restacked by default, as no branch is preselected.\",\"condition\":\"parser.get_default('stacked_on') is None\"}],\"raises\":[\"argparse.ArgumentError: when the parser already defines --stacked-on\"],\"effects\":[\"changes an argument\"]},{\"function\":\"RestackCommand.run\",\"purpose\":\"Merges every moved parent branch into the pull request branches stacked on it, publishes the clean merges and prints a report.\",\"needs\":[{\"text\":\"The parsed arguments carry the stacked_on option.\",\"condition\":\"hasattr(arguments, 'stacked_on')\"}],\"outcomes\":[{\"text\":\"The stack is derived afresh and restacked, only from the stacked_on branch when one is given, and the exit code comes from the resulting report.\",\"condition\":\"\"},{\"text\":\"When nothing was restacked, a line saying there was nothing to carry is logged.\",\"condition\":\"\"}],\"raises\":[\"ActionUnavailable: when the upstream is read through the fork's Action and it cannot answer\"],\"effects\":[\"uses the network\",\"runs a program\",\"writes files\",\"writes output\"]},{\"function\":\"RestackCommand.nothing_to_restack\",\"purpose\":\"Gives the message saying a restack found no branch to carry changes into, worded for all branches or for one named branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"With no branch named, the message says no open pull request needs restacking.\",\"condition\":\"stacked_on is not None or result == 'no open pull request needs restacking'\"},{\"text\":\"With a branch named, the message names it and says there is nothing to carry.\",\"condition\":\"stacked_on is None or (stacked_on in result and 'nothing to carry' in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PushCommand.description\",\"purpose\":\"Gives the --help text of the command that pushes the checked-out branch to the fork unless the safety checks refuse it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text describes publishing the checked-out branch to the fork unless the move checks refuse it.\",\"condition\":\"'checked-out branch' in result and 'fork' in result and 'refuse' in result\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "MaintenancePass.full_report",
+     "purpose": "Gives the path of the file where a whole maintenance pass writes its full report, next to the board file.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is in the same directory as the board file.",
+       "condition": "result.parent == self.board.parent"
+      },
+      {
+       "text": "The file name is that of the maintenance report location, not the board's own name.",
+       "condition": "result.name == StackStateLocation.MAINTENANCE_REPORT.name"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MaintenancePass.fork",
+     "purpose": "Gives a GitHub client for the configured fork repository, able to read and write it with this run's credential from the environment.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned repository is the one the configuration names as the fork, not the upstream, with access taken from the environment.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MaintenancePass.upstream",
+     "purpose": "Gives a pull request reader for the configured upstream repository, using this run's credential from the environment.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned reader is for the repository the configuration names as the upstream, not the fork.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MaintenancePass.upstream_pull_requests",
+     "purpose": "Fetches the upstream's open pull requests that were opened from the fork's branches, either directly through the GitHub API or through the fork's GitHub Action.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A project with no upstream gets an empty collection for the fork, and a warning is logged.",
+       "condition": "self.configuration.has_upstream or result == UpstreamPullRequests(self.configuration.fork_repository, {})"
+      },
+      {
+       "text": "With an upstream and the direct read route, the collection is built from the upstream API's open pull requests, keeping those from the fork.",
+       "condition": ""
+      },
+      {
+       "text": "With an upstream and any other read route, a fresh request is sent to the fork's Action and its answer is awaited for up to the action timeout.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ActionUnavailable: when the read goes through the fork's Action and it cannot answer"
+     ],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "MaintenancePass.export_board",
+     "purpose": "Fetches the fork's open pull requests, each with the upstream pull request reviewing it and the verdict on its head's checks, as a board export.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The export is built from the fork's currently open pull requests joined with the upstream pull requests reviewing them, and is not written to the board file.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ActionUnavailable: when the upstream is read through the fork's Action and it cannot answer"
+     ],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "MaintenancePass.fresh_stack",
+     "purpose": "Builds the current stack of dependent branches from the fork's open pull requests, fetched now rather than read from a saved board file.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The stack is derived from the pull requests of a board exported during this call, never from a file an earlier command left.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ActionUnavailable: when the upstream is read through the fork's Action and it cannot answer"
+     ],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "MaintenanceCommand.run",
+     "purpose": "Abstract method that each maintenance command implements to perform its work and return a process exit code.",
+     "needs": [
+      {
+       "text": "The command is a concrete subclass that implements this method.",
+       "condition": "type(self).run is not MaintenanceCommand.run"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned exit code tells how the subclass's command went.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BoardCommand.description",
+     "purpose": "Gives the --help text of the command that exports the fork's open pull requests with their upstream review and checks.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text describes exporting the fork's open pull requests with their upstream review and checks.",
+       "condition": "'export' in result and 'open pull requests' in result and 'upstream review' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "BoardCommand.declare_arguments",
+     "purpose": "Adds the --write flag, which saves the board to a file instead of printing it, to the board command's argument parser.",
+     "needs": [
+      {
+       "text": "The parser does not already define --write.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The parser accepts --write.",
+       "condition": "'--write' in parser._option_string_actions"
+      },
+      {
+       "text": "The write option is off unless the flag is given.",
+       "condition": "parser.get_default('write') is False"
+      }
+     ],
+     "raises": [
+      "argparse.ArgumentError: when the parser already defines --write"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "BoardCommand.run",
+     "purpose": "Exports the fork's open pull requests as a board, printing it as JSON or writing it to the board file when --write is given.",
+     "needs": [
+      {
+       "text": "The parsed arguments carry the write flag.",
+       "condition": "hasattr(arguments, 'write')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The command reports success.",
+       "condition": "result == StackExitCode.SUCCESS"
+      },
+      {
+       "text": "With --write, the board file exists afterwards.",
+       "condition": "not arguments.write or maintenance.board.is_file()"
+      },
+      {
+       "text": "Without --write, the export is logged as JSON and the board file is not written.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ActionUnavailable: when the upstream is read through the fork's Action and it cannot answer"
+     ],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "writes files",
+      "writes output"
+     ]
+    },
+    {
+     "function": "StackScopeArgument.declare_arguments",
+     "purpose": "Adds the --stacked-on option, which limits a command's pass to one branch's stack, to an argument parser.",
+     "needs": [
+      {
+       "text": "The parser does not already define --stacked-on.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The parser accepts --stacked-on.",
+       "condition": "'--stacked-on' in parser._option_string_actions"
+      },
+      {
+       "text": "No branch is selected unless the option is given.",
+       "condition": "parser.get_default('stacked_on') is None"
+      }
+     ],
+     "raises": [
+      "argparse.ArgumentError: when the parser already defines --stacked-on"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "PrepareCommand.description",
+     "purpose": "Gives the --help text of the command that lists the reparents to make and the material for upstream summaries before a maintenance pass.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text mentions exporting the board, the reparents and the upstream summaries to write.",
+       "condition": "'export the board' in result and 'reparents' in result and 'upstream summary' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PrepareCommand.run",
+     "purpose": "Prints as JSON what a session must do before a maintenance pass: which pull request bases to retarget and the context for each upstream summary to write.",
+     "needs": [
+      {
+       "text": "The parsed arguments carry the stacked_on option.",
+       "condition": "hasattr(arguments, 'stacked_on')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The command reports success.",
+       "condition": "result == StackExitCode.SUCCESS"
+      },
+      {
+       "text": "A JSON document with 'reparents' and 'to_summarize' lists is logged, limited to the stacked_on branch's stack when one is given.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ActionUnavailable: when the upstream is read through the fork's Action and it cannot answer"
+     ],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "FastForwardCommand.description",
+     "purpose": "Gives the --help text of the command that moves the fork's base branch onto the upstream.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text describes moving the fork's base branch onto the upstream.",
+       "condition": "'base branch' in result and 'upstream' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "FastForwardCommand.run",
+     "purpose": "Updates the fork's base branch to match the upstream by fast-forward only, never forcing, and prints a summary.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The exit code is that of a maintenance report holding only the fast-forward's result, whose summary is printed.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "RestackCommand.description",
+     "purpose": "Gives the --help text of the command that merges every moved parent branch into the branches stacked on it and publishes the result.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text describes integrating every moved parent and publishing the result.",
+       "condition": "'moved parent' in result and 'publish' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RestackCommand.declare_arguments",
+     "purpose": "Adds the --stacked-on option, which restacks only what is stacked on one branch, to the restack command's argument parser.",
+     "needs": [
+      {
+       "text": "The parser does not already define --stacked-on.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The parser accepts --stacked-on.",
+       "condition": "'--stacked-on' in parser._option_string_actions"
+      },
+      {
+       "text": "Every branch is restacked by default, as no branch is preselected.",
+       "condition": "parser.get_default('stacked_on') is None"
+      }
+     ],
+     "raises": [
+      "argparse.ArgumentError: when the parser already defines --stacked-on"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "RestackCommand.run",
+     "purpose": "Merges every moved parent branch into the pull request branches stacked on it, publishes the clean merges and prints a report.",
+     "needs": [
+      {
+       "text": "The parsed arguments carry the stacked_on option.",
+       "condition": "hasattr(arguments, 'stacked_on')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The stack is derived afresh and restacked, only from the stacked_on branch when one is given, and the exit code comes from the resulting report.",
+       "condition": ""
+      },
+      {
+       "text": "When nothing was restacked, a line saying there was nothing to carry is logged.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ActionUnavailable: when the upstream is read through the fork's Action and it cannot answer"
+     ],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "writes files",
+      "writes output"
+     ]
+    },
+    {
+     "function": "RestackCommand.nothing_to_restack",
+     "purpose": "Gives the message saying a restack found no branch to carry changes into, worded for all branches or for one named branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "With no branch named, the message says no open pull request needs restacking.",
+       "condition": "stacked_on is not None or result == 'no open pull request needs restacking'"
+      },
+      {
+       "text": "With a branch named, the message names it and says there is nothing to carry.",
+       "condition": "stacked_on is None or (stacked_on in result and 'nothing to carry' in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PushCommand.description",
+     "purpose": "Gives the --help text of the command that pushes the checked-out branch to the fork unless the safety checks refuse it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text describes publishing the checked-out branch to the fork unless the move checks refuse it.",
+       "condition": "'checked-out branch' in result and 'fork' in result and 'refuse' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "MaintenancePass.full_report",
+      "purpose": "Gives the path of the file where a whole maintenance pass writes its full report, next to the board file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is in the same directory as the board file.",
+        "condition": "result.parent == self.board.parent"
+       },
+       {
+        "text": "The file name is that of the maintenance report location, not the board's own name.",
+        "condition": "result.name == StackStateLocation.MAINTENANCE_REPORT.name"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MaintenancePass.fork",
+      "purpose": "Gives a GitHub client for the configured fork repository, able to read and write it with this run's credential from the environment.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned repository is the one the configuration names as the fork, not the upstream, with access taken from the environment.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MaintenancePass.upstream",
+      "purpose": "Gives a pull request reader for the configured upstream repository, using this run's credential from the environment.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned reader is for the repository the configuration names as the upstream, not the fork.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MaintenancePass.upstream_pull_requests",
+      "purpose": "Fetches the upstream's open pull requests that were opened from the fork's branches, either directly through the GitHub API or through the fork's GitHub Action.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A project with no upstream gets an empty collection for the fork, and a warning is logged.",
+        "condition": "self.configuration.has_upstream or result == UpstreamPullRequests(self.configuration.fork_repository, {})"
+       },
+       {
+        "text": "With an upstream and the direct read route, the collection is built from the upstream API's open pull requests, keeping those from the fork.",
+        "condition": ""
+       },
+       {
+        "text": "With an upstream and any other read route, a fresh request is sent to the fork's Action and its answer is awaited for up to the action timeout.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ActionUnavailable: when the read goes through the fork's Action and it cannot answer"
+      ],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "MaintenancePass.export_board",
+      "purpose": "Fetches the fork's open pull requests, each with the upstream pull request reviewing it and the verdict on its head's checks, as a board export.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The export is built from the fork's currently open pull requests joined with the upstream pull requests reviewing them, and is not written to the board file.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ActionUnavailable: when the upstream is read through the fork's Action and it cannot answer"
+      ],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "MaintenancePass.fresh_stack",
+      "purpose": "Builds the current stack of dependent branches from the fork's open pull requests, fetched now rather than read from a saved board file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The stack is derived from the pull requests of a board exported during this call, never from a file an earlier command left.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ActionUnavailable: when the upstream is read through the fork's Action and it cannot answer"
+      ],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "MaintenanceCommand.run",
+      "purpose": "Abstract method that each maintenance command implements to perform its work and return a process exit code.",
+      "needs": [
+       {
+        "text": "The command is a concrete subclass that implements this method.",
+        "condition": "type(self).run is not MaintenanceCommand.run"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned exit code tells how the subclass's command went.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BoardCommand.description",
+      "purpose": "Gives the --help text of the command that exports the fork's open pull requests with their upstream review and checks.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text describes exporting the fork's open pull requests with their upstream review and checks.",
+        "condition": "'export' in result and 'open pull requests' in result and 'upstream review' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "BoardCommand.declare_arguments",
+      "purpose": "Adds the --write flag, which saves the board to a file instead of printing it, to the board command's argument parser.",
+      "needs": [
+       {
+        "text": "The parser does not already define --write.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The parser accepts --write.",
+        "condition": "'--write' in parser._option_string_actions"
+       },
+       {
+        "text": "The write option is off unless the flag is given.",
+        "condition": "parser.get_default('write') is False"
+       }
+      ],
+      "raises": [
+       "argparse.ArgumentError: when the parser already defines --write"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "BoardCommand.run",
+      "purpose": "Exports the fork's open pull requests as a board, printing it as JSON or writing it to the board file when --write is given.",
+      "needs": [
+       {
+        "text": "The parsed arguments carry the write flag.",
+        "condition": "hasattr(arguments, 'write')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The command reports success.",
+        "condition": "result == StackExitCode.SUCCESS"
+       },
+       {
+        "text": "With --write, the board file exists afterwards.",
+        "condition": "not arguments.write or maintenance.board.is_file()"
+       },
+       {
+        "text": "Without --write, the export is logged as JSON and the board file is not written.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ActionUnavailable: when the upstream is read through the fork's Action and it cannot answer"
+      ],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "writes files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "StackScopeArgument.declare_arguments",
+      "purpose": "Adds the --stacked-on option, which limits a command's pass to one branch's stack, to an argument parser.",
+      "needs": [
+       {
+        "text": "The parser does not already define --stacked-on.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The parser accepts --stacked-on.",
+        "condition": "'--stacked-on' in parser._option_string_actions"
+       },
+       {
+        "text": "No branch is selected unless the option is given.",
+        "condition": "parser.get_default('stacked_on') is None"
+       }
+      ],
+      "raises": [
+       "argparse.ArgumentError: when the parser already defines --stacked-on"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "PrepareCommand.description",
+      "purpose": "Gives the --help text of the command that lists the reparents to make and the material for upstream summaries before a maintenance pass.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text mentions exporting the board, the reparents and the upstream summaries to write.",
+        "condition": "'export the board' in result and 'reparents' in result and 'upstream summary' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PrepareCommand.run",
+      "purpose": "Prints as JSON what a session must do before a maintenance pass: which pull request bases to retarget and the context for each upstream summary to write.",
+      "needs": [
+       {
+        "text": "The parsed arguments carry the stacked_on option.",
+        "condition": "hasattr(arguments, 'stacked_on')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The command reports success.",
+        "condition": "result == StackExitCode.SUCCESS"
+       },
+       {
+        "text": "A JSON document with 'reparents' and 'to_summarize' lists is logged, limited to the stacked_on branch's stack when one is given.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ActionUnavailable: when the upstream is read through the fork's Action and it cannot answer"
+      ],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "FastForwardCommand.description",
+      "purpose": "Gives the --help text of the command that moves the fork's base branch onto the upstream.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text describes moving the fork's base branch onto the upstream.",
+        "condition": "'base branch' in result and 'upstream' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "FastForwardCommand.run",
+      "purpose": "Updates the fork's base branch to match the upstream by fast-forward only, never forcing, and prints a summary.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The exit code is that of a maintenance report holding only the fast-forward's result, whose summary is printed.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "RestackCommand.description",
+      "purpose": "Gives the --help text of the command that merges every moved parent branch into the branches stacked on it and publishes the result.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text describes integrating every moved parent and publishing the result.",
+        "condition": "'moved parent' in result and 'publish' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RestackCommand.declare_arguments",
+      "purpose": "Adds the --stacked-on option, which restacks only what is stacked on one branch, to the restack command's argument parser.",
+      "needs": [
+       {
+        "text": "The parser does not already define --stacked-on.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The parser accepts --stacked-on.",
+        "condition": "'--stacked-on' in parser._option_string_actions"
+       },
+       {
+        "text": "Every branch is restacked by default, as no branch is preselected.",
+        "condition": "parser.get_default('stacked_on') is None"
+       }
+      ],
+      "raises": [
+       "argparse.ArgumentError: when the parser already defines --stacked-on"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "RestackCommand.run",
+      "purpose": "Merges every moved parent branch into the pull request branches stacked on it, publishes the clean merges and prints a report.",
+      "needs": [
+       {
+        "text": "The parsed arguments carry the stacked_on option.",
+        "condition": "hasattr(arguments, 'stacked_on')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The stack is derived afresh and restacked, only from the stacked_on branch when one is given, and the exit code comes from the resulting report.",
+        "condition": ""
+       },
+       {
+        "text": "When nothing was restacked, a line saying there was nothing to carry is logged.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ActionUnavailable: when the upstream is read through the fork's Action and it cannot answer"
+      ],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "writes files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "RestackCommand.nothing_to_restack",
+      "purpose": "Gives the message saying a restack found no branch to carry changes into, worded for all branches or for one named branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "With no branch named, the message says no open pull request needs restacking.",
+        "condition": "stacked_on is not None or result == 'no open pull request needs restacking'"
+       },
+       {
+        "text": "With a branch named, the message names it and says there is nothing to carry.",
+        "condition": "stacked_on is None or (stacked_on in result and 'nothing to carry' in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PushCommand.description",
+      "purpose": "Gives the --help text of the command that pushes the checked-out branch to the fork unless the safety checks refuse it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text describes publishing the checked-out branch to the fork unless the move checks refuse it.",
+        "condition": "'checked-out branch' in result and 'fork' in result and 'refuse' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 34.3
+}

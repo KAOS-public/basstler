@@ -1,0 +1,1288 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 3,
+  "duration_ms": 58301,
+  "duration_api_ms": 58241,
+  "total_cost_usd": 0.1716436,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 15279,
+   "cache_read_input_tokens": 13996,
+   "output_tokens": 10912,
+   "output_tokens_details": {
+    "thinking_tokens": 2580
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 15279,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4261,
+     "cache_read_input_tokens": 11165,
+     "cache_creation_input_tokens": 6945,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6945
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SiteAddress.hub_url\",\"purpose\":\"Gives the home page address of the plan site, ending in a slash, which every page links back to.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the site address with any trailing slashes replaced by exactly one.\",\"condition\":\"result == self.site_url.rstrip('/') + '/'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SiteAddress.repository_url\",\"purpose\":\"Builds the web address of one repository's index of plans on the plan site.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the hub address followed by the repository (owner/repo) and a slash.\",\"condition\":\"result == f\\\"{self.hub_url}{repository}/\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SiteAddress.plan_url\",\"purpose\":\"Builds the web address of one plan's page on the plan site.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's index address followed by the plan's directory name and a slash.\",\"condition\":\"result == f\\\"{self.repository_url(repository)}{plan_identifier}/\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SiteAddress.item_url\",\"purpose\":\"Builds a link straight to one item's card on a plan's page.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the plan page's address followed by '#' and the item's anchor.\",\"condition\":\"result == f\\\"{self.plan_url(repository, plan_identifier)}#{Item.anchor_of(item_identifier)}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanHub.file_header\",\"purpose\":\"Gives the explanatory comment that every written plan hub file starts with.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every line of the result is a YAML comment and the result ends with a newline, so it can be put before the file's content without changing what it parses to.\",\"condition\":\"result.endswith('\\\\n') and all(line.startswith('#') for line in result.splitlines())\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanHub.from_mapping\",\"purpose\":\"Turns an already parsed hub file dictionary into a plan hub object, filling in defaults for missing entries.\",\"needs\":[{\"text\":\"The data has a registry entry, which may be None.\",\"condition\":\"HubFileKey.REGISTRY in data\"}],\"outcomes\":[{\"text\":\"The hub's registry and site address are those in the data, with no site address when the data has none.\",\"condition\":\"result.registry == data[HubFileKey.REGISTRY] and result.site_url == data.get(HubFileKey.SITE_URL)\"},{\"text\":\"The repositories are a new list copied from the data, empty when the data lists none.\",\"condition\":\"result.repositories == list(data.get(HubFileKey.REPOSITORIES) or []) and result.repositories is not data.get(HubFileKey.REPOSITORIES)\"},{\"text\":\"The notes branch is the one in the data, or the default personal notes branch when it is missing or empty.\",\"condition\":\"result.notes_branch == (data.get(HubFileKey.NOTES_BRANCH) or PersonalNotesSetting.BRANCH.default)\"}],\"raises\":[\"KeyError: when the data has no registry entry\"],\"effects\":[]},{\"function\":\"PlanHub.from_yaml\",\"purpose\":\"Parses the text of a plan hub YAML file into a plan hub object, or nothing when there is no content.\",\"needs\":[{\"text\":\"Text that parses to something non-empty is a mapping with a registry entry.\",\"condition\":\"not text or not yaml.safe_load(text) or HubFileKey.REGISTRY in yaml.safe_load(text)\"}],\"outcomes\":[{\"text\":\"The result is None exactly when the text is absent, empty or parses to nothing.\",\"condition\":\"(result is None) == (not text or not yaml.safe_load(text))\"},{\"text\":\"Otherwise the hub is the one described by the parsed YAML mapping.\",\"condition\":\"result is None or result == cls.from_mapping(yaml.safe_load(text))\"}],\"raises\":[\"yaml.YAMLError: when the text is not valid YAML\",\"KeyError: when the mapping has no registry entry\"],\"effects\":[]},{\"function\":\"PlanHub.load\",\"purpose\":\"Reads a plan hub file from a local path, giving nothing when the file is missing or empty.\",\"needs\":[],\"outcomes\":[{\"text\":\"A path that is not a file gives None.\",\"condition\":\"path.is_file() or result is None\"},{\"text\":\"An existing file gives the hub parsed from its content.\",\"condition\":\"not path.is_file() or result == cls.from_yaml(TextFile(path).read())\"}],\"raises\":[\"yaml.YAMLError: when the file is not valid YAML\",\"KeyError: when the file's mapping has no registry entry\"],\"effects\":[\"reads files\"]},{\"function\":\"PlanHub.from_registry\",\"purpose\":\"Downloads the complete plan hub file, listing every repository, from the registry repository's notes branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the hub parsed from the hub file on the registry's default personal notes branch, fetched into a temporary directory that is removed afterwards.\",\"condition\":\"\"},{\"text\":\"The result is None when the branch has no hub file or the file is empty.\",\"condition\":\"\"}],\"raises\":[\"RegistryUnreadableError: when the registry's notes branch cannot be fetched\",\"yaml.YAMLError: when the hub file is not valid YAML\",\"KeyError: when the hub file has no registry entry\"],\"effects\":[\"uses the network\",\"runs a program\",\"reads files\",\"writes files\",\"writes output\"]},{\"function\":\"PlanHub.to_text\",\"purpose\":\"Serialises the plan hub to the YAML text that is saved as the hub file.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text opens with the hub file's header comment.\",\"condition\":\"result.startswith(self.file_header)\"},{\"text\":\"The YAML holds the hub's site address, registry, notes branch and repositories.\",\"condition\":\"yaml.safe_load(result) == {'site_url': self.site_url, 'registry': self.registry, 'notes_branch': self.notes_branch, 'repositories': self.repositories}\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanHub.published_repositories\",\"purpose\":\"Lists all the repositories whose plans the site publishes, starting from one repository's notes and following them to the registry.\",\"needs\":[{\"text\":\"The repository's own hub file, if it has one, names a registry.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The given notes repository comes first in the list.\",\"condition\":\"result[0] == notes_repository\"},{\"text\":\"No repository appears twice.\",\"condition\":\"len(result) == len(set(result))\"},{\"text\":\"The rest are those listed in the registry's hub file, or in the own copy when the registry has none; with no own hub file the list holds only the notes repository.\",\"condition\":\"\"}],\"raises\":[\"RegistryUnreadableError: when the registry's notes branch cannot be fetched\",\"yaml.YAMLError: when a hub file is not valid YAML\",\"KeyError: when a hub file has no registry entry\"],\"effects\":[\"uses the network\",\"runs a program\",\"reads files\",\"writes files\",\"writes output\"]},{\"function\":\"PlanHub.register\",\"purpose\":\"Adds a repository to the hub's list unless it is already there, and says whether it was added.\",\"needs\":[],\"outcomes\":[{\"text\":\"The repository is in the hub's list afterwards.\",\"condition\":\"repository in self.repositories\"},{\"text\":\"When it was newly added, it is last in the list and appears once.\",\"condition\":\"not result or (self.repositories[-1] == repository and self.repositories.count(repository) == 1)\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"NotesBranch.remote\",\"purpose\":\"Gives the git remote name a scratch repository uses for the repository whose notes it fetches.\",\"needs\":[],\"outcomes\":[{\"text\":\"The remote name is origin.\",\"condition\":\"result == 'origin'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NotesBranch.tip\",\"purpose\":\"Gives the git ref from which the fetched notes branch is read.\",\"needs\":[],\"outcomes\":[{\"text\":\"The ref is FETCH_HEAD.\",\"condition\":\"result == 'FETCH_HEAD'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NotesBranch.prefetch_batch_size\",\"purpose\":\"Gives the maximum number of file contents downloaded in one git fetch request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The batch size is 200.\",\"condition\":\"result == 200\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NotesBranch.fetch\",\"purpose\":\"Fetches a repository's notes branch, with its history but without old file contents, into a scratch git repository for reading.\",\"needs\":[{\"text\":\"The scratch directory is empty or does not exist yet, and is used only for this fetch.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The scratch directory has been made into a git repository.\",\"condition\":\"(scratch / '.git').is_dir()\"},{\"text\":\"A successful fetch gives a notes branch for that repository, run from the scratch directory.\",\"condition\":\"result is None or (result.repository == repository and result.git.working_directory == scratch)\"},{\"text\":\"A branch that cannot be fetched gives None and logs a warning instead of raising.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\",\"writes output\"]},{\"function\":\"NotesBranch.read\",\"purpose\":\"Returns the content of one file on the fetched notes branch without checking it out.\",\"needs\":[{\"text\":\"The path is relative to the branch's root.\",\"condition\":\"not path.is_absolute()\"}],\"outcomes\":[{\"text\":\"The result is the file's content at the fetched tip, or None when the branch has no such file.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"uses the network\",\"reads files\",\"writes files\"]},{\"function\":\"NotesBranch.history_of\",\"purpose\":\"Finds when a plan was created and when it was last changed, from the notes branch's commit history.\",\"needs\":[{\"text\":\"Commit times on the branch do not go backwards from older to newer commits.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The creation time is not later than the last change time.\",\"condition\":\"result is None or result.created_at <= result.modified_at\"},{\"text\":\"Both times carry a time zone offset.\",\"condition\":\"result is None or (result.created_at.tzinfo is not None and result.modified_at.tzinfo is not None)\"},{\"text\":\"The result is None when no commit ever touched that plan's directory; otherwise the times are the commit times of the oldest and newest such commits.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"reads files\"]},{\"function\":\"NotesBranch.check_out_plans\",\"purpose\":\"Writes all the plans on the fetched notes branch to disk as ordinary files and returns their directory.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the plans directory inside the scratch repository.\",\"condition\":\"result == self.git.working_directory / ProjectLocation.PLANS\"},{\"text\":\"The directory exists, even when the branch has no plans.\",\"condition\":\"result.is_dir()\"}],\"raises\":[\"PlansCheckoutFailedError: when the plans cannot be checked out\"],\"effects\":[\"runs a program\",\"uses the network\",\"reads files\",\"writes files\"]},{\"function\":\"NotesBranch.prefetch\",\"purpose\":\"Downloads in batches the file contents that a filtered fetch left out, so a later checkout does not request them one by one.\",\"needs\":[{\"text\":\"Each entry is a full git object id.\",\"condition\":\"all(len(c) in (40, 64) and set(c) <= set('0123456789abcdef') for c in contents)\"}],\"outcomes\":[{\"text\":\"The contents are requested from the remote in batches without moving the fetched branch's tip; a failed batch is ignored and left for checkout to download.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SiteAddress.hub_url",
+     "purpose": "Gives the home page address of the plan site, ending in a slash, which every page links back to.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the site address with any trailing slashes replaced by exactly one.",
+       "condition": "result == self.site_url.rstrip('/') + '/'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SiteAddress.repository_url",
+     "purpose": "Builds the web address of one repository's index of plans on the plan site.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the hub address followed by the repository (owner/repo) and a slash.",
+       "condition": "result == f\"{self.hub_url}{repository}/\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SiteAddress.plan_url",
+     "purpose": "Builds the web address of one plan's page on the plan site.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's index address followed by the plan's directory name and a slash.",
+       "condition": "result == f\"{self.repository_url(repository)}{plan_identifier}/\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SiteAddress.item_url",
+     "purpose": "Builds a link straight to one item's card on a plan's page.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the plan page's address followed by '#' and the item's anchor.",
+       "condition": "result == f\"{self.plan_url(repository, plan_identifier)}#{Item.anchor_of(item_identifier)}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanHub.file_header",
+     "purpose": "Gives the explanatory comment that every written plan hub file starts with.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every line of the result is a YAML comment and the result ends with a newline, so it can be put before the file's content without changing what it parses to.",
+       "condition": "result.endswith('\\n') and all(line.startswith('#') for line in result.splitlines())"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanHub.from_mapping",
+     "purpose": "Turns an already parsed hub file dictionary into a plan hub object, filling in defaults for missing entries.",
+     "needs": [
+      {
+       "text": "The data has a registry entry, which may be None.",
+       "condition": "HubFileKey.REGISTRY in data"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The hub's registry and site address are those in the data, with no site address when the data has none.",
+       "condition": "result.registry == data[HubFileKey.REGISTRY] and result.site_url == data.get(HubFileKey.SITE_URL)"
+      },
+      {
+       "text": "The repositories are a new list copied from the data, empty when the data lists none.",
+       "condition": "result.repositories == list(data.get(HubFileKey.REPOSITORIES) or []) and result.repositories is not data.get(HubFileKey.REPOSITORIES)"
+      },
+      {
+       "text": "The notes branch is the one in the data, or the default personal notes branch when it is missing or empty.",
+       "condition": "result.notes_branch == (data.get(HubFileKey.NOTES_BRANCH) or PersonalNotesSetting.BRANCH.default)"
+      }
+     ],
+     "raises": [
+      "KeyError: when the data has no registry entry"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanHub.from_yaml",
+     "purpose": "Parses the text of a plan hub YAML file into a plan hub object, or nothing when there is no content.",
+     "needs": [
+      {
+       "text": "Text that parses to something non-empty is a mapping with a registry entry.",
+       "condition": "not text or not yaml.safe_load(text) or HubFileKey.REGISTRY in yaml.safe_load(text)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when the text is absent, empty or parses to nothing.",
+       "condition": "(result is None) == (not text or not yaml.safe_load(text))"
+      },
+      {
+       "text": "Otherwise the hub is the one described by the parsed YAML mapping.",
+       "condition": "result is None or result == cls.from_mapping(yaml.safe_load(text))"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when the text is not valid YAML",
+      "KeyError: when the mapping has no registry entry"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanHub.load",
+     "purpose": "Reads a plan hub file from a local path, giving nothing when the file is missing or empty.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A path that is not a file gives None.",
+       "condition": "path.is_file() or result is None"
+      },
+      {
+       "text": "An existing file gives the hub parsed from its content.",
+       "condition": "not path.is_file() or result == cls.from_yaml(TextFile(path).read())"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when the file is not valid YAML",
+      "KeyError: when the file's mapping has no registry entry"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanHub.from_registry",
+     "purpose": "Downloads the complete plan hub file, listing every repository, from the registry repository's notes branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the hub parsed from the hub file on the registry's default personal notes branch, fetched into a temporary directory that is removed afterwards.",
+       "condition": ""
+      },
+      {
+       "text": "The result is None when the branch has no hub file or the file is empty.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "RegistryUnreadableError: when the registry's notes branch cannot be fetched",
+      "yaml.YAMLError: when the hub file is not valid YAML",
+      "KeyError: when the hub file has no registry entry"
+     ],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "reads files",
+      "writes files",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PlanHub.to_text",
+     "purpose": "Serialises the plan hub to the YAML text that is saved as the hub file.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text opens with the hub file's header comment.",
+       "condition": "result.startswith(self.file_header)"
+      },
+      {
+       "text": "The YAML holds the hub's site address, registry, notes branch and repositories.",
+       "condition": "yaml.safe_load(result) == {'site_url': self.site_url, 'registry': self.registry, 'notes_branch': self.notes_branch, 'repositories': self.repositories}"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanHub.published_repositories",
+     "purpose": "Lists all the repositories whose plans the site publishes, starting from one repository's notes and following them to the registry.",
+     "needs": [
+      {
+       "text": "The repository's own hub file, if it has one, names a registry.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The given notes repository comes first in the list.",
+       "condition": "result[0] == notes_repository"
+      },
+      {
+       "text": "No repository appears twice.",
+       "condition": "len(result) == len(set(result))"
+      },
+      {
+       "text": "The rest are those listed in the registry's hub file, or in the own copy when the registry has none; with no own hub file the list holds only the notes repository.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "RegistryUnreadableError: when the registry's notes branch cannot be fetched",
+      "yaml.YAMLError: when a hub file is not valid YAML",
+      "KeyError: when a hub file has no registry entry"
+     ],
+     "effects": [
+      "uses the network",
+      "runs a program",
+      "reads files",
+      "writes files",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PlanHub.register",
+     "purpose": "Adds a repository to the hub's list unless it is already there, and says whether it was added.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The repository is in the hub's list afterwards.",
+       "condition": "repository in self.repositories"
+      },
+      {
+       "text": "When it was newly added, it is last in the list and appears once.",
+       "condition": "not result or (self.repositories[-1] == repository and self.repositories.count(repository) == 1)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "NotesBranch.remote",
+     "purpose": "Gives the git remote name a scratch repository uses for the repository whose notes it fetches.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The remote name is origin.",
+       "condition": "result == 'origin'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NotesBranch.tip",
+     "purpose": "Gives the git ref from which the fetched notes branch is read.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The ref is FETCH_HEAD.",
+       "condition": "result == 'FETCH_HEAD'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NotesBranch.prefetch_batch_size",
+     "purpose": "Gives the maximum number of file contents downloaded in one git fetch request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The batch size is 200.",
+       "condition": "result == 200"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NotesBranch.fetch",
+     "purpose": "Fetches a repository's notes branch, with its history but without old file contents, into a scratch git repository for reading.",
+     "needs": [
+      {
+       "text": "The scratch directory is empty or does not exist yet, and is used only for this fetch.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The scratch directory has been made into a git repository.",
+       "condition": "(scratch / '.git').is_dir()"
+      },
+      {
+       "text": "A successful fetch gives a notes branch for that repository, run from the scratch directory.",
+       "condition": "result is None or (result.repository == repository and result.git.working_directory == scratch)"
+      },
+      {
+       "text": "A branch that cannot be fetched gives None and logs a warning instead of raising.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files",
+      "writes output"
+     ]
+    },
+    {
+     "function": "NotesBranch.read",
+     "purpose": "Returns the content of one file on the fetched notes branch without checking it out.",
+     "needs": [
+      {
+       "text": "The path is relative to the branch's root.",
+       "condition": "not path.is_absolute()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the file's content at the fetched tip, or None when the branch has no such file.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "NotesBranch.history_of",
+     "purpose": "Finds when a plan was created and when it was last changed, from the notes branch's commit history.",
+     "needs": [
+      {
+       "text": "Commit times on the branch do not go backwards from older to newer commits.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The creation time is not later than the last change time.",
+       "condition": "result is None or result.created_at <= result.modified_at"
+      },
+      {
+       "text": "Both times carry a time zone offset.",
+       "condition": "result is None or (result.created_at.tzinfo is not None and result.modified_at.tzinfo is not None)"
+      },
+      {
+       "text": "The result is None when no commit ever touched that plan's directory; otherwise the times are the commit times of the oldest and newest such commits.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "reads files"
+     ]
+    },
+    {
+     "function": "NotesBranch.check_out_plans",
+     "purpose": "Writes all the plans on the fetched notes branch to disk as ordinary files and returns their directory.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the plans directory inside the scratch repository.",
+       "condition": "result == self.git.working_directory / ProjectLocation.PLANS"
+      },
+      {
+       "text": "The directory exists, even when the branch has no plans.",
+       "condition": "result.is_dir()"
+      }
+     ],
+     "raises": [
+      "PlansCheckoutFailedError: when the plans cannot be checked out"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "NotesBranch.prefetch",
+     "purpose": "Downloads in batches the file contents that a filtered fetch left out, so a later checkout does not request them one by one.",
+     "needs": [
+      {
+       "text": "Each entry is a full git object id.",
+       "condition": "all(len(c) in (40, 64) and set(c) <= set('0123456789abcdef') for c in contents)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The contents are requested from the remote in batches without moving the fetched branch's tip; a failed batch is ignored and left for checkout to download.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SiteAddress.hub_url",
+      "purpose": "Gives the home page address of the plan site, ending in a slash, which every page links back to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the site address with any trailing slashes replaced by exactly one.",
+        "condition": "result == self.site_url.rstrip('/') + '/'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SiteAddress.repository_url",
+      "purpose": "Builds the web address of one repository's index of plans on the plan site.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the hub address followed by the repository (owner/repo) and a slash.",
+        "condition": "result == f\"{self.hub_url}{repository}/\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SiteAddress.plan_url",
+      "purpose": "Builds the web address of one plan's page on the plan site.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's index address followed by the plan's directory name and a slash.",
+        "condition": "result == f\"{self.repository_url(repository)}{plan_identifier}/\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SiteAddress.item_url",
+      "purpose": "Builds a link straight to one item's card on a plan's page.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the plan page's address followed by '#' and the item's anchor.",
+        "condition": "result == f\"{self.plan_url(repository, plan_identifier)}#{Item.anchor_of(item_identifier)}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanHub.file_header",
+      "purpose": "Gives the explanatory comment that every written plan hub file starts with.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every line of the result is a YAML comment and the result ends with a newline, so it can be put before the file's content without changing what it parses to.",
+        "condition": "result.endswith('\\n') and all(line.startswith('#') for line in result.splitlines())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanHub.from_mapping",
+      "purpose": "Turns an already parsed hub file dictionary into a plan hub object, filling in defaults for missing entries.",
+      "needs": [
+       {
+        "text": "The data has a registry entry, which may be None.",
+        "condition": "HubFileKey.REGISTRY in data"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The hub's registry and site address are those in the data, with no site address when the data has none.",
+        "condition": "result.registry == data[HubFileKey.REGISTRY] and result.site_url == data.get(HubFileKey.SITE_URL)"
+       },
+       {
+        "text": "The repositories are a new list copied from the data, empty when the data lists none.",
+        "condition": "result.repositories == list(data.get(HubFileKey.REPOSITORIES) or []) and result.repositories is not data.get(HubFileKey.REPOSITORIES)"
+       },
+       {
+        "text": "The notes branch is the one in the data, or the default personal notes branch when it is missing or empty.",
+        "condition": "result.notes_branch == (data.get(HubFileKey.NOTES_BRANCH) or PersonalNotesSetting.BRANCH.default)"
+       }
+      ],
+      "raises": [
+       "KeyError: when the data has no registry entry"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanHub.from_yaml",
+      "purpose": "Parses the text of a plan hub YAML file into a plan hub object, or nothing when there is no content.",
+      "needs": [
+       {
+        "text": "Text that parses to something non-empty is a mapping with a registry entry.",
+        "condition": "not text or not yaml.safe_load(text) or HubFileKey.REGISTRY in yaml.safe_load(text)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when the text is absent, empty or parses to nothing.",
+        "condition": "(result is None) == (not text or not yaml.safe_load(text))"
+       },
+       {
+        "text": "Otherwise the hub is the one described by the parsed YAML mapping.",
+        "condition": "result is None or result == cls.from_mapping(yaml.safe_load(text))"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when the text is not valid YAML",
+       "KeyError: when the mapping has no registry entry"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanHub.load",
+      "purpose": "Reads a plan hub file from a local path, giving nothing when the file is missing or empty.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A path that is not a file gives None.",
+        "condition": "path.is_file() or result is None"
+       },
+       {
+        "text": "An existing file gives the hub parsed from its content.",
+        "condition": "not path.is_file() or result == cls.from_yaml(TextFile(path).read())"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when the file is not valid YAML",
+       "KeyError: when the file's mapping has no registry entry"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanHub.from_registry",
+      "purpose": "Downloads the complete plan hub file, listing every repository, from the registry repository's notes branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the hub parsed from the hub file on the registry's default personal notes branch, fetched into a temporary directory that is removed afterwards.",
+        "condition": ""
+       },
+       {
+        "text": "The result is None when the branch has no hub file or the file is empty.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "RegistryUnreadableError: when the registry's notes branch cannot be fetched",
+       "yaml.YAMLError: when the hub file is not valid YAML",
+       "KeyError: when the hub file has no registry entry"
+      ],
+      "effects": [
+       "uses network",
+       "runs a program",
+       "reads files",
+       "writes files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PlanHub.to_text",
+      "purpose": "Serialises the plan hub to the YAML text that is saved as the hub file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text opens with the hub file's header comment.",
+        "condition": "result.startswith(self.file_header)"
+       },
+       {
+        "text": "The YAML holds the hub's site address, registry, notes branch and repositories.",
+        "condition": "yaml.safe_load(result) == {'site_url': self.site_url, 'registry': self.registry, 'notes_branch': self.notes_branch, 'repositories': self.repositories}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanHub.published_repositories",
+      "purpose": "Lists all the repositories whose plans the site publishes, starting from one repository's notes and following them to the registry.",
+      "needs": [
+       {
+        "text": "The repository's own hub file, if it has one, names a registry.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The given notes repository comes first in the list.",
+        "condition": "result[0] == notes_repository"
+       },
+       {
+        "text": "No repository appears twice.",
+        "condition": "len(result) == len(set(result))"
+       },
+       {
+        "text": "The rest are those listed in the registry's hub file, or in the own copy when the registry has none; with no own hub file the list holds only the notes repository.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "RegistryUnreadableError: when the registry's notes branch cannot be fetched",
+       "yaml.YAMLError: when a hub file is not valid YAML",
+       "KeyError: when a hub file has no registry entry"
+      ],
+      "effects": [
+       "uses network",
+       "runs a program",
+       "reads files",
+       "writes files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PlanHub.register",
+      "purpose": "Adds a repository to the hub's list unless it is already there, and says whether it was added.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The repository is in the hub's list afterwards.",
+        "condition": "repository in self.repositories"
+       },
+       {
+        "text": "When it was newly added, it is last in the list and appears once.",
+        "condition": "not result or (self.repositories[-1] == repository and self.repositories.count(repository) == 1)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "NotesBranch.remote",
+      "purpose": "Gives the git remote name a scratch repository uses for the repository whose notes it fetches.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The remote name is origin.",
+        "condition": "result == 'origin'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NotesBranch.tip",
+      "purpose": "Gives the git ref from which the fetched notes branch is read.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The ref is FETCH_HEAD.",
+        "condition": "result == 'FETCH_HEAD'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NotesBranch.prefetch_batch_size",
+      "purpose": "Gives the maximum number of file contents downloaded in one git fetch request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The batch size is 200.",
+        "condition": "result == 200"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NotesBranch.fetch",
+      "purpose": "Fetches a repository's notes branch, with its history but without old file contents, into a scratch git repository for reading.",
+      "needs": [
+       {
+        "text": "The scratch directory is empty or does not exist yet, and is used only for this fetch.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The scratch directory has been made into a git repository.",
+        "condition": "(scratch / '.git').is_dir()"
+       },
+       {
+        "text": "A successful fetch gives a notes branch for that repository, run from the scratch directory.",
+        "condition": "result is None or (result.repository == repository and result.git.working_directory == scratch)"
+       },
+       {
+        "text": "A branch that cannot be fetched gives None and logs a warning instead of raising.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "NotesBranch.read",
+      "purpose": "Returns the content of one file on the fetched notes branch without checking it out.",
+      "needs": [
+       {
+        "text": "The path is relative to the branch's root.",
+        "condition": "not path.is_absolute()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the file's content at the fetched tip, or None when the branch has no such file.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "NotesBranch.history_of",
+      "purpose": "Finds when a plan was created and when it was last changed, from the notes branch's commit history.",
+      "needs": [
+       {
+        "text": "Commit times on the branch do not go backwards from older to newer commits.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The creation time is not later than the last change time.",
+        "condition": "result is None or result.created_at <= result.modified_at"
+       },
+       {
+        "text": "Both times carry a time zone offset.",
+        "condition": "result is None or (result.created_at.tzinfo is not None and result.modified_at.tzinfo is not None)"
+       },
+       {
+        "text": "The result is None when no commit ever touched that plan's directory; otherwise the times are the commit times of the oldest and newest such commits.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "NotesBranch.check_out_plans",
+      "purpose": "Writes all the plans on the fetched notes branch to disk as ordinary files and returns their directory.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the plans directory inside the scratch repository.",
+        "condition": "result == self.git.working_directory / ProjectLocation.PLANS"
+       },
+       {
+        "text": "The directory exists, even when the branch has no plans.",
+        "condition": "result.is_dir()"
+       }
+      ],
+      "raises": [
+       "PlansCheckoutFailedError: when the plans cannot be checked out"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "NotesBranch.prefetch",
+      "purpose": "Downloads in batches the file contents that a filtered fetch left out, so a later checkout does not request them one by one.",
+      "needs": [
+       {
+        "text": "Each entry is a full git object id.",
+        "condition": "all(len(c) in (40, 64) and set(c) <= set('0123456789abcdef') for c in contents)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The contents are requested from the remote in batches without moving the fetched branch's tip; a failed batch is ignored and left for checkout to download.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SiteAddress.hub_url",
+      "purpose": "Gives the home page address of the plan site, ending in a slash, which every page links back to.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the site address with any trailing slashes replaced by exactly one.",
+        "condition": "result == self.site_url.rstrip('/') + '/'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SiteAddress.repository_url",
+      "purpose": "Builds the web address of one repository's index of plans on the plan site.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the hub address followed by the repository (owner/repo) and a slash.",
+        "condition": "result == f\"{self.hub_url}{repository}/\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SiteAddress.plan_url",
+      "purpose": "Builds the web address of one plan's page on the plan site.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's index address followed by the plan's directory name and a slash.",
+        "condition": "result == f\"{self.repository_url(repository)}{plan_identifier}/\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SiteAddress.item_url",
+      "purpose": "Builds a link straight to one item's card on a plan's page.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the plan page's address followed by '#' and the item's anchor.",
+        "condition": "result == f\"{self.plan_url(repository, plan_identifier)}#{Item.anchor_of(item_identifier)}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanHub.file_header",
+      "purpose": "Gives the explanatory comment that every written plan hub file starts with.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every line of the result is a YAML comment and the result ends with a newline, so it can be put before the file's content without changing what it parses to.",
+        "condition": "result.endswith('\\n') and all(line.startswith('#') for line in result.splitlines())"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanHub.from_mapping",
+      "purpose": "Turns an already parsed hub file dictionary into a plan hub object, filling in defaults for missing entries.",
+      "needs": [
+       {
+        "text": "The data has a registry entry, which may be None.",
+        "condition": "HubFileKey.REGISTRY in data"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The hub's registry and site address are those in the data, with no site address when the data has none.",
+        "condition": "result.registry == data[HubFileKey.REGISTRY] and result.site_url == data.get(HubFileKey.SITE_URL)"
+       },
+       {
+        "text": "The repositories are a new list copied from the data, empty when the data lists none.",
+        "condition": "result.repositories == list(data.get(HubFileKey.REPOSITORIES) or []) and result.repositories is not data.get(HubFileKey.REPOSITORIES)"
+       },
+       {
+        "text": "The notes branch is the one in the data, or the default personal notes branch when it is missing or empty.",
+        "condition": "result.notes_branch == (data.get(HubFileKey.NOTES_BRANCH) or PersonalNotesSetting.BRANCH.default)"
+       }
+      ],
+      "raises": [
+       "KeyError: when the data has no registry entry"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanHub.from_yaml",
+      "purpose": "Parses the text of a plan hub YAML file into a plan hub object, or nothing when there is no content.",
+      "needs": [
+       {
+        "text": "Text that parses to something non-empty is a mapping with a registry entry.",
+        "condition": "not text or not yaml.safe_load(text) or HubFileKey.REGISTRY in yaml.safe_load(text)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when the text is absent, empty or parses to nothing.",
+        "condition": "(result is None) == (not text or not yaml.safe_load(text))"
+       },
+       {
+        "text": "Otherwise the hub is the one described by the parsed YAML mapping.",
+        "condition": "result is None or result == cls.from_mapping(yaml.safe_load(text))"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when the text is not valid YAML",
+       "KeyError: when the mapping has no registry entry"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanHub.load",
+      "purpose": "Reads a plan hub file from a local path, giving nothing when the file is missing or empty.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A path that is not a file gives None.",
+        "condition": "path.is_file() or result is None"
+       },
+       {
+        "text": "An existing file gives the hub parsed from its content.",
+        "condition": "not path.is_file() or result == cls.from_yaml(TextFile(path).read())"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when the file is not valid YAML",
+       "KeyError: when the file's mapping has no registry entry"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanHub.from_registry",
+      "purpose": "Downloads the complete plan hub file, listing every repository, from the registry repository's notes branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the hub parsed from the hub file on the registry's default personal notes branch, fetched into a temporary directory that is removed afterwards.",
+        "condition": ""
+       },
+       {
+        "text": "The result is None when the branch has no hub file or the file is empty.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "RegistryUnreadableError: when the registry's notes branch cannot be fetched",
+       "yaml.YAMLError: when the hub file is not valid YAML",
+       "KeyError: when the hub file has no registry entry"
+      ],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "reads files",
+       "writes files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PlanHub.to_text",
+      "purpose": "Serialises the plan hub to the YAML text that is saved as the hub file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text opens with the hub file's header comment.",
+        "condition": "result.startswith(self.file_header)"
+       },
+       {
+        "text": "The YAML holds the hub's site address, registry, notes branch and repositories.",
+        "condition": "yaml.safe_load(result) == {'site_url': self.site_url, 'registry': self.registry, 'notes_branch': self.notes_branch, 'repositories': self.repositories}"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanHub.published_repositories",
+      "purpose": "Lists all the repositories whose plans the site publishes, starting from one repository's notes and following them to the registry.",
+      "needs": [
+       {
+        "text": "The repository's own hub file, if it has one, names a registry.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The given notes repository comes first in the list.",
+        "condition": "result[0] == notes_repository"
+       },
+       {
+        "text": "No repository appears twice.",
+        "condition": "len(result) == len(set(result))"
+       },
+       {
+        "text": "The rest are those listed in the registry's hub file, or in the own copy when the registry has none; with no own hub file the list holds only the notes repository.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "RegistryUnreadableError: when the registry's notes branch cannot be fetched",
+       "yaml.YAMLError: when a hub file is not valid YAML",
+       "KeyError: when a hub file has no registry entry"
+      ],
+      "effects": [
+       "uses the network",
+       "runs a program",
+       "reads files",
+       "writes files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PlanHub.register",
+      "purpose": "Adds a repository to the hub's list unless it is already there, and says whether it was added.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The repository is in the hub's list afterwards.",
+        "condition": "repository in self.repositories"
+       },
+       {
+        "text": "When it was newly added, it is last in the list and appears once.",
+        "condition": "not result or (self.repositories[-1] == repository and self.repositories.count(repository) == 1)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "NotesBranch.remote",
+      "purpose": "Gives the git remote name a scratch repository uses for the repository whose notes it fetches.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The remote name is origin.",
+        "condition": "result == 'origin'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NotesBranch.tip",
+      "purpose": "Gives the git ref from which the fetched notes branch is read.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The ref is FETCH_HEAD.",
+        "condition": "result == 'FETCH_HEAD'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NotesBranch.prefetch_batch_size",
+      "purpose": "Gives the maximum number of file contents downloaded in one git fetch request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The batch size is 200.",
+        "condition": "result == 200"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NotesBranch.fetch",
+      "purpose": "Fetches a repository's notes branch, with its history but without old file contents, into a scratch git repository for reading.",
+      "needs": [
+       {
+        "text": "The scratch directory is empty or does not exist yet, and is used only for this fetch.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The scratch directory has been made into a git repository.",
+        "condition": "(scratch / '.git').is_dir()"
+       },
+       {
+        "text": "A successful fetch gives a notes branch for that repository, run from the scratch directory.",
+        "condition": "result is None or (result.repository == repository and result.git.working_directory == scratch)"
+       },
+       {
+        "text": "A branch that cannot be fetched gives None and logs a warning instead of raising.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files",
+       "writes output"
+      ]
+     },
+     {
+      "function": "NotesBranch.read",
+      "purpose": "Returns the content of one file on the fetched notes branch without checking it out.",
+      "needs": [
+       {
+        "text": "The path is relative to the branch's root.",
+        "condition": "not path.is_absolute()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the file's content at the fetched tip, or None when the branch has no such file.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "NotesBranch.history_of",
+      "purpose": "Finds when a plan was created and when it was last changed, from the notes branch's commit history.",
+      "needs": [
+       {
+        "text": "Commit times on the branch do not go backwards from older to newer commits.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The creation time is not later than the last change time.",
+        "condition": "result is None or result.created_at <= result.modified_at"
+       },
+       {
+        "text": "Both times carry a time zone offset.",
+        "condition": "result is None or (result.created_at.tzinfo is not None and result.modified_at.tzinfo is not None)"
+       },
+       {
+        "text": "The result is None when no commit ever touched that plan's directory; otherwise the times are the commit times of the oldest and newest such commits.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "reads files"
+      ]
+     },
+     {
+      "function": "NotesBranch.check_out_plans",
+      "purpose": "Writes all the plans on the fetched notes branch to disk as ordinary files and returns their directory.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the plans directory inside the scratch repository.",
+        "condition": "result == self.git.working_directory / ProjectLocation.PLANS"
+       },
+       {
+        "text": "The directory exists, even when the branch has no plans.",
+        "condition": "result.is_dir()"
+       }
+      ],
+      "raises": [
+       "PlansCheckoutFailedError: when the plans cannot be checked out"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "NotesBranch.prefetch",
+      "purpose": "Downloads in batches the file contents that a filtered fetch left out, so a later checkout does not request them one by one.",
+      "needs": [
+       {
+        "text": "Each entry is a full git object id.",
+        "condition": "all(len(c) in (40, 64) and set(c) <= set('0123456789abcdef') for c in contents)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The contents are requested from the remote in batches without moving the fetched branch's tip; a failed batch is ignored and left for checkout to download.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 58.8
+}

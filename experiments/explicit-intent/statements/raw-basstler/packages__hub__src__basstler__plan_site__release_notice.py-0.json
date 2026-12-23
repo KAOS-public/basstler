@@ -1,0 +1,172 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 9084,
+  "duration_api_ms": 9045,
+  "total_cost_usd": 0.023013099999999998,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2374,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1323,
+   "output_tokens_details": {
+    "thinking_tokens": 645
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2374,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1323,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2374,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2374
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ReleaseNotice.newer_release\",\"purpose\":\"Tells you which newer published release is available to upgrade to from the one serving the local site, or None if there is no known newer one, based on the last check.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is None exactly when the site is served by a build that is no release, no published release has been read yet, or the newest one read is not newer than the serving one.\",\"condition\":\"(result is None) == (self.served_release is None or self.newest_published is None or self.newest_published <= self.served_release)\"},{\"text\":\"Any release returned is the newest published one last read, and it is newer than the release serving the site.\",\"condition\":\"result is None or (result == self.newest_published and not result <= self.served_release)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ReleaseNotice.check\",\"purpose\":\"Fetches the latest published release once and remembers it, so you can later tell whether an update is available, keeping the previously remembered one if the releases cannot be reached.\",\"needs\":[],\"outcomes\":[{\"text\":\"newest_published holds the latest published release if it could be read, and otherwise keeps the value it had before the call.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\",\"changes its object\"]},{\"function\":\"ReleaseNotice.keep_checking\",\"purpose\":\"Runs an endless loop that periodically checks for a newly published release, waiting check_every between checks, for as long as the process runs.\",\"needs\":[{\"text\":\"The waiting time between checks is not negative.\",\"condition\":\"self.check_every.total_seconds() >= 0\"}],\"outcomes\":[{\"text\":\"It never returns normally: it repeatedly updates newest_published and then sleeps for check_every until the process ends or an error is raised.\",\"condition\":\"\"}],\"raises\":[\"ValueError: when check_every is negative, raised by the sleep after the first check\"],\"effects\":[\"uses the network\",\"changes its object\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ReleaseNotice.newer_release",
+     "purpose": "Tells you which newer published release is available to upgrade to from the one serving the local site, or None if there is no known newer one, based on the last check.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is None exactly when the site is served by a build that is no release, no published release has been read yet, or the newest one read is not newer than the serving one.",
+       "condition": "(result is None) == (self.served_release is None or self.newest_published is None or self.newest_published <= self.served_release)"
+      },
+      {
+       "text": "Any release returned is the newest published one last read, and it is newer than the release serving the site.",
+       "condition": "result is None or (result == self.newest_published and not result <= self.served_release)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ReleaseNotice.check",
+     "purpose": "Fetches the latest published release once and remembers it, so you can later tell whether an update is available, keeping the previously remembered one if the releases cannot be reached.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "newest_published holds the latest published release if it could be read, and otherwise keeps the value it had before the call.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "ReleaseNotice.keep_checking",
+     "purpose": "Runs an endless loop that periodically checks for a newly published release, waiting check_every between checks, for as long as the process runs.",
+     "needs": [
+      {
+       "text": "The waiting time between checks is not negative.",
+       "condition": "self.check_every.total_seconds() >= 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "It never returns normally: it repeatedly updates newest_published and then sleeps for check_every until the process ends or an error is raised.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ValueError: when check_every is negative, raised by the sleep after the first check"
+     ],
+     "effects": [
+      "uses the network",
+      "changes its object"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ReleaseNotice.newer_release",
+      "purpose": "Tells you which newer published release is available to upgrade to from the one serving the local site, or None if there is no known newer one, based on the last check.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is None exactly when the site is served by a build that is no release, no published release has been read yet, or the newest one read is not newer than the serving one.",
+        "condition": "(result is None) == (self.served_release is None or self.newest_published is None or self.newest_published <= self.served_release)"
+       },
+       {
+        "text": "Any release returned is the newest published one last read, and it is newer than the release serving the site.",
+        "condition": "result is None or (result == self.newest_published and not result <= self.served_release)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ReleaseNotice.check",
+      "purpose": "Fetches the latest published release once and remembers it, so you can later tell whether an update is available, keeping the previously remembered one if the releases cannot be reached.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "newest_published holds the latest published release if it could be read, and otherwise keeps the value it had before the call.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "ReleaseNotice.keep_checking",
+      "purpose": "Runs an endless loop that periodically checks for a newly published release, waiting check_every between checks, for as long as the process runs.",
+      "needs": [
+       {
+        "text": "The waiting time between checks is not negative.",
+        "condition": "self.check_every.total_seconds() >= 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "It never returns normally: it repeatedly updates newest_published and then sleeps for check_every until the process ends or an error is raised.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ValueError: when check_every is negative, raised by the sleep after the first check"
+      ],
+      "effects": [
+       "uses the network",
+       "changes its object"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 9.7
+}

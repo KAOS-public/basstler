@@ -1,0 +1,742 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 37310,
+  "duration_api_ms": 37258,
+  "total_cost_usd": 0.1104031,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 10974,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6622,
+   "output_tokens_details": {
+    "thinking_tokens": 2581
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 10974,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6622,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 10974,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 10974
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PlanItemSkill.setting_key\",\"purpose\":\"Gives the settings-file key under which a plan-item skill's execution mode is stored.\",\"needs\":[],\"outcomes\":[{\"text\":\"The key is the skill's value followed by '_mode'.\",\"condition\":\"result == f\\\"{self.value}_mode\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ModeSetting.parse\",\"purpose\":\"Validates a raw setting or command-line value and converts it to an execution mode (ask, auto or plan).\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the execution mode whose value equals the setting's value.\",\"condition\":\"isinstance(result, ExecutionMode) and result.value == self.value\"}],\"raises\":[\"UnknownModeError: when the value names no execution mode\"],\"effects\":[]},{\"function\":\"SettingsFile.read\",\"purpose\":\"Loads a TOML plan-item modes file into a dictionary, refusing one that will not parse.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the TOML parse of the text of the file at this object's path, with its values not yet validated as modes.\",\"condition\":\"result == tomllib.loads(TextFile(self.path).read())\"}],\"raises\":[\"MalformedModeSettingsError: when the file is not valid TOML\"],\"effects\":[\"reads files\"]},{\"function\":\"UnknownModeError.exit_code\",\"purpose\":\"Gives the process exit status used when a command is refused because of an unknown execution mode.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is UNKNOWN_MODE.\",\"condition\":\"result == PlanItemModeExitCode.UNKNOWN_MODE\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnknownModeError.error_message\",\"purpose\":\"Builds the message saying which setting or option held a value that is not an execution mode.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message starts with the setting's key and includes the repr of the rejected value.\",\"condition\":\"result.startswith(f\\\"{self.setting.key}: \\\") and repr(self.setting.value) in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnknownModeError.suggest_correction\",\"purpose\":\"Tells the user which execution mode values are accepted.\",\"needs\":[],\"outcomes\":[{\"text\":\"The suggestion ends with the comma-separated list of every execution mode.\",\"condition\":\"result.endswith(f\\\"{', '.join(ExecutionMode)}.\\\")\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MalformedModeSettingsError.exit_code\",\"purpose\":\"Gives the process exit status used when a modes settings file cannot be read.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is MALFORMED_MODE_SETTINGS.\",\"condition\":\"result == PlanItemModeExitCode.MALFORMED_MODE_SETTINGS\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MalformedModeSettingsError.error_message\",\"purpose\":\"Builds the message naming the settings file that could not be read and why.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message starts with the file's user-facing origin and ends with the failure detail.\",\"condition\":\"result.startswith(f\\\"{self.file.origin} \\\") and result.endswith(self.detail)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MalformedModeSettingsError.suggest_correction\",\"purpose\":\"Tells the user to fix or delete a broken modes file so that the committed defaults apply.\",\"needs\":[],\"outcomes\":[{\"text\":\"The suggestion names the committed defaults file to fall back to.\",\"condition\":\"f\\\"{PlanPackageLocation.PLAN_ITEM_MODE_DEFAULTS}\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SettingsWriteRefusedError.exit_code\",\"purpose\":\"Gives the process exit status used when pushing the personal modes file to the notes branch fails.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is SETTINGS_WRITE_REFUSED.\",\"condition\":\"result == PlanItemModeExitCode.SETTINGS_WRITE_REFUSED\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SettingsWriteRefusedError.error_message\",\"purpose\":\"Builds the message saying the personal modes file was not written, with what the notes writer reported.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message starts with the personal modes file's location and ends with the writer's detail.\",\"condition\":\"result.startswith(f\\\"{PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES} \\\") and result.endswith(self.detail)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"SettingsWriteRefusedError.suggest_correction\",\"purpose\":\"Tells the user how to repair the personal-notes branch setup after a refused write.\",\"needs\":[],\"outcomes\":[{\"text\":\"The suggestion says to run /setup-personal-notes.\",\"condition\":\"\\\"/setup-personal-notes\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"committed_defaults\",\"purpose\":\"Loads the shipped default execution mode for every plan-item skill, ignoring personal overrides.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is exactly one entry for each skill's setting key.\",\"condition\":\"set(result) == {skill.setting_key for skill in PlanItemSkill}\"},{\"text\":\"Each entry is the execution mode written for that key in the committed defaults file.\",\"condition\":\"all(isinstance(mode, ExecutionMode) for mode in result.values()) and result == {skill.setting_key: tomllib.loads(TextFile(PlanPackageLocation.PLAN_ITEM_MODE_DEFAULTS.value).read())[skill.setting_key] for skill in PlanItemSkill}\"}],\"raises\":[\"MalformedModeSettingsError: when the defaults file is not valid TOML or lacks a skill's key\",\"UnknownModeError: when a default is not an execution mode\"],\"effects\":[\"reads files\"]},{\"function\":\"personal_settings\",\"purpose\":\"Reads the user's personal plan-item mode overrides from the fetched personal-notes git branch.\",\"needs\":[{\"text\":\"The project root is an existing directory.\",\"condition\":\"project_root.is_dir()\"}],\"outcomes\":[{\"text\":\"The result is the parsed personal modes file from the notes branch, with values not yet validated.\",\"condition\":\"\"},{\"text\":\"The result is empty when the notes branch cannot be fetched or has no modes file.\",\"condition\":\"\"}],\"raises\":[\"MalformedModeSettingsError: when the personal file exists but is not valid TOML\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"fetch_notes_branch\",\"purpose\":\"Fetches the personal-notes git branch using the shell configuration's own fetch function and reports whether it was reachable.\",\"needs\":[{\"text\":\"The project root is an existing directory.\",\"condition\":\"project_root.is_dir()\"}],\"outcomes\":[{\"text\":\"The result is true exactly when the shell fetch function exits with status zero.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"Report.exit_code\",\"purpose\":\"Gives the process exit status that a command's printed report ends with (abstract, defined by each report).\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is one of this tool's exit codes.\",\"condition\":\"isinstance(result, PlanItemModeExitCode)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Report.to_json\",\"purpose\":\"Turns a command's report into the dictionary that is printed as JSON (abstract, defined by each report).\",\"needs\":[],\"outcomes\":[{\"text\":\"The dictionary's first key is the status.\",\"condition\":\"next(iter(result)) == ReportKey.STATUS\"},{\"text\":\"The dictionary carries the report's exit status.\",\"condition\":\"result[ReportKey.EXIT_CODE] == self.exit_code\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ModeResolution.to_json\",\"purpose\":\"Turns a resolved mode into a JSON-ready dictionary saying which mode applies, what decided it and where to change it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The report is led by the status 'resolved' and carries the exit status.\",\"condition\":\"next(iter(result)) == ReportKey.STATUS and result[ReportKey.STATUS] == ReportStatus.RESOLVED and result[ReportKey.EXIT_CODE] == int(self.exit_code)\"},{\"text\":\"It states this resolution's skill, mode, source and the skill's setting key.\",\"condition\":\"result[ReportKey.SKILL] == str(self.skill) and result[ReportKey.MODE] == str(self.mode) and result[ReportKey.SOURCE] == str(self.source) and result[ReportKey.SETTING_KEY] == self.skill.setting_key\"},{\"text\":\"It names the personal settings file where the mode can be overridden.\",\"condition\":\"result[ReportKey.PERSONAL_SETTING_PATH] == str(PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"resolve_mode\",\"purpose\":\"Determines whether a plan-item skill should ask, plan or proceed automatically, using the command-line request first, then the personal setting, then the committed default.\",\"needs\":[{\"text\":\"When no mode is requested, the project root is an existing directory.\",\"condition\":\"requested is not None or project_root.is_dir()\"}],\"outcomes\":[{\"text\":\"A requested mode wins and is reported as coming from the invocation argument.\",\"condition\":\"requested is None or (result.mode == requested and result.source == ModeSource.INVOCATION_ARGUMENT)\"},{\"text\":\"Without a request, the mode comes from the personal setting or the committed default.\",\"condition\":\"requested is not None or result.source in (ModeSource.PERSONAL_SETTING, ModeSource.COMMITTED_DEFAULT)\"},{\"text\":\"The resolution is for the given skill, and a committed-default source means the mode is that skill's shipped default.\",\"condition\":\"result.skill == skill and (result.source != ModeSource.COMMITTED_DEFAULT or result.mode == committed_defaults()[skill.setting_key])\"}],\"raises\":[\"UnknownModeError: when the requested or configured mode is not an execution mode\",\"MalformedModeSettingsError: when a settings file that has to be read is malformed\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"SettingsWriteReport.to_json\",\"purpose\":\"Turns the outcome of pinning modes into a JSON-ready dictionary saying which skills were set, to what and in which file.\",\"needs\":[],\"outcomes\":[{\"text\":\"The report is led by the status 'set' and carries the exit status.\",\"condition\":\"next(iter(result)) == ReportKey.STATUS and result[ReportKey.STATUS] == ReportStatus.SET and result[ReportKey.EXIT_CODE] == int(self.exit_code)\"},{\"text\":\"It lists the pinned skills in order together with the mode they were pinned to.\",\"condition\":\"result[ReportKey.SKILLS] == [str(skill) for skill in self.skills] and result[ReportKey.MODE] == str(self.mode)\"},{\"text\":\"It names the personal settings file that holds the pinned modes.\",\"condition\":\"result[ReportKey.PERSONAL_SETTING_PATH] == str(PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PlanItemSkill.setting_key",
+     "purpose": "Gives the settings-file key under which a plan-item skill's execution mode is stored.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The key is the skill's value followed by '_mode'.",
+       "condition": "result == f\"{self.value}_mode\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ModeSetting.parse",
+     "purpose": "Validates a raw setting or command-line value and converts it to an execution mode (ask, auto or plan).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the execution mode whose value equals the setting's value.",
+       "condition": "isinstance(result, ExecutionMode) and result.value == self.value"
+      }
+     ],
+     "raises": [
+      "UnknownModeError: when the value names no execution mode"
+     ],
+     "effects": []
+    },
+    {
+     "function": "SettingsFile.read",
+     "purpose": "Loads a TOML plan-item modes file into a dictionary, refusing one that will not parse.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the TOML parse of the text of the file at this object's path, with its values not yet validated as modes.",
+       "condition": "result == tomllib.loads(TextFile(self.path).read())"
+      }
+     ],
+     "raises": [
+      "MalformedModeSettingsError: when the file is not valid TOML"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "UnknownModeError.exit_code",
+     "purpose": "Gives the process exit status used when a command is refused because of an unknown execution mode.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is UNKNOWN_MODE.",
+       "condition": "result == PlanItemModeExitCode.UNKNOWN_MODE"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnknownModeError.error_message",
+     "purpose": "Builds the message saying which setting or option held a value that is not an execution mode.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message starts with the setting's key and includes the repr of the rejected value.",
+       "condition": "result.startswith(f\"{self.setting.key}: \") and repr(self.setting.value) in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnknownModeError.suggest_correction",
+     "purpose": "Tells the user which execution mode values are accepted.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The suggestion ends with the comma-separated list of every execution mode.",
+       "condition": "result.endswith(f\"{', '.join(ExecutionMode)}.\")"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MalformedModeSettingsError.exit_code",
+     "purpose": "Gives the process exit status used when a modes settings file cannot be read.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is MALFORMED_MODE_SETTINGS.",
+       "condition": "result == PlanItemModeExitCode.MALFORMED_MODE_SETTINGS"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MalformedModeSettingsError.error_message",
+     "purpose": "Builds the message naming the settings file that could not be read and why.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message starts with the file's user-facing origin and ends with the failure detail.",
+       "condition": "result.startswith(f\"{self.file.origin} \") and result.endswith(self.detail)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MalformedModeSettingsError.suggest_correction",
+     "purpose": "Tells the user to fix or delete a broken modes file so that the committed defaults apply.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The suggestion names the committed defaults file to fall back to.",
+       "condition": "f\"{PlanPackageLocation.PLAN_ITEM_MODE_DEFAULTS}\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SettingsWriteRefusedError.exit_code",
+     "purpose": "Gives the process exit status used when pushing the personal modes file to the notes branch fails.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is SETTINGS_WRITE_REFUSED.",
+       "condition": "result == PlanItemModeExitCode.SETTINGS_WRITE_REFUSED"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SettingsWriteRefusedError.error_message",
+     "purpose": "Builds the message saying the personal modes file was not written, with what the notes writer reported.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message starts with the personal modes file's location and ends with the writer's detail.",
+       "condition": "result.startswith(f\"{PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES} \") and result.endswith(self.detail)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "SettingsWriteRefusedError.suggest_correction",
+     "purpose": "Tells the user how to repair the personal-notes branch setup after a refused write.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The suggestion says to run /setup-personal-notes.",
+       "condition": "\"/setup-personal-notes\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "committed_defaults",
+     "purpose": "Loads the shipped default execution mode for every plan-item skill, ignoring personal overrides.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is exactly one entry for each skill's setting key.",
+       "condition": "set(result) == {skill.setting_key for skill in PlanItemSkill}"
+      },
+      {
+       "text": "Each entry is the execution mode written for that key in the committed defaults file.",
+       "condition": "all(isinstance(mode, ExecutionMode) for mode in result.values()) and result == {skill.setting_key: tomllib.loads(TextFile(PlanPackageLocation.PLAN_ITEM_MODE_DEFAULTS.value).read())[skill.setting_key] for skill in PlanItemSkill}"
+      }
+     ],
+     "raises": [
+      "MalformedModeSettingsError: when the defaults file is not valid TOML or lacks a skill's key",
+      "UnknownModeError: when a default is not an execution mode"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "personal_settings",
+     "purpose": "Reads the user's personal plan-item mode overrides from the fetched personal-notes git branch.",
+     "needs": [
+      {
+       "text": "The project root is an existing directory.",
+       "condition": "project_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the parsed personal modes file from the notes branch, with values not yet validated.",
+       "condition": ""
+      },
+      {
+       "text": "The result is empty when the notes branch cannot be fetched or has no modes file.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "MalformedModeSettingsError: when the personal file exists but is not valid TOML"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "fetch_notes_branch",
+     "purpose": "Fetches the personal-notes git branch using the shell configuration's own fetch function and reports whether it was reachable.",
+     "needs": [
+      {
+       "text": "The project root is an existing directory.",
+       "condition": "project_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when the shell fetch function exits with status zero.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "Report.exit_code",
+     "purpose": "Gives the process exit status that a command's printed report ends with (abstract, defined by each report).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is one of this tool's exit codes.",
+       "condition": "isinstance(result, PlanItemModeExitCode)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Report.to_json",
+     "purpose": "Turns a command's report into the dictionary that is printed as JSON (abstract, defined by each report).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The dictionary's first key is the status.",
+       "condition": "next(iter(result)) == ReportKey.STATUS"
+      },
+      {
+       "text": "The dictionary carries the report's exit status.",
+       "condition": "result[ReportKey.EXIT_CODE] == self.exit_code"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ModeResolution.to_json",
+     "purpose": "Turns a resolved mode into a JSON-ready dictionary saying which mode applies, what decided it and where to change it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The report is led by the status 'resolved' and carries the exit status.",
+       "condition": "next(iter(result)) == ReportKey.STATUS and result[ReportKey.STATUS] == ReportStatus.RESOLVED and result[ReportKey.EXIT_CODE] == int(self.exit_code)"
+      },
+      {
+       "text": "It states this resolution's skill, mode, source and the skill's setting key.",
+       "condition": "result[ReportKey.SKILL] == str(self.skill) and result[ReportKey.MODE] == str(self.mode) and result[ReportKey.SOURCE] == str(self.source) and result[ReportKey.SETTING_KEY] == self.skill.setting_key"
+      },
+      {
+       "text": "It names the personal settings file where the mode can be overridden.",
+       "condition": "result[ReportKey.PERSONAL_SETTING_PATH] == str(PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "resolve_mode",
+     "purpose": "Determines whether a plan-item skill should ask, plan or proceed automatically, using the command-line request first, then the personal setting, then the committed default.",
+     "needs": [
+      {
+       "text": "When no mode is requested, the project root is an existing directory.",
+       "condition": "requested is not None or project_root.is_dir()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A requested mode wins and is reported as coming from the invocation argument.",
+       "condition": "requested is None or (result.mode == requested and result.source == ModeSource.INVOCATION_ARGUMENT)"
+      },
+      {
+       "text": "Without a request, the mode comes from the personal setting or the committed default.",
+       "condition": "requested is not None or result.source in (ModeSource.PERSONAL_SETTING, ModeSource.COMMITTED_DEFAULT)"
+      },
+      {
+       "text": "The resolution is for the given skill, and a committed-default source means the mode is that skill's shipped default.",
+       "condition": "result.skill == skill and (result.source != ModeSource.COMMITTED_DEFAULT or result.mode == committed_defaults()[skill.setting_key])"
+      }
+     ],
+     "raises": [
+      "UnknownModeError: when the requested or configured mode is not an execution mode",
+      "MalformedModeSettingsError: when a settings file that has to be read is malformed"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "SettingsWriteReport.to_json",
+     "purpose": "Turns the outcome of pinning modes into a JSON-ready dictionary saying which skills were set, to what and in which file.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The report is led by the status 'set' and carries the exit status.",
+       "condition": "next(iter(result)) == ReportKey.STATUS and result[ReportKey.STATUS] == ReportStatus.SET and result[ReportKey.EXIT_CODE] == int(self.exit_code)"
+      },
+      {
+       "text": "It lists the pinned skills in order together with the mode they were pinned to.",
+       "condition": "result[ReportKey.SKILLS] == [str(skill) for skill in self.skills] and result[ReportKey.MODE] == str(self.mode)"
+      },
+      {
+       "text": "It names the personal settings file that holds the pinned modes.",
+       "condition": "result[ReportKey.PERSONAL_SETTING_PATH] == str(PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PlanItemSkill.setting_key",
+      "purpose": "Gives the settings-file key under which a plan-item skill's execution mode is stored.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The key is the skill's value followed by '_mode'.",
+        "condition": "result == f\"{self.value}_mode\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ModeSetting.parse",
+      "purpose": "Validates a raw setting or command-line value and converts it to an execution mode (ask, auto or plan).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the execution mode whose value equals the setting's value.",
+        "condition": "isinstance(result, ExecutionMode) and result.value == self.value"
+       }
+      ],
+      "raises": [
+       "UnknownModeError: when the value names no execution mode"
+      ],
+      "effects": []
+     },
+     {
+      "function": "SettingsFile.read",
+      "purpose": "Loads a TOML plan-item modes file into a dictionary, refusing one that will not parse.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the TOML parse of the text of the file at this object's path, with its values not yet validated as modes.",
+        "condition": "result == tomllib.loads(TextFile(self.path).read())"
+       }
+      ],
+      "raises": [
+       "MalformedModeSettingsError: when the file is not valid TOML"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "UnknownModeError.exit_code",
+      "purpose": "Gives the process exit status used when a command is refused because of an unknown execution mode.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is UNKNOWN_MODE.",
+        "condition": "result == PlanItemModeExitCode.UNKNOWN_MODE"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnknownModeError.error_message",
+      "purpose": "Builds the message saying which setting or option held a value that is not an execution mode.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message starts with the setting's key and includes the repr of the rejected value.",
+        "condition": "result.startswith(f\"{self.setting.key}: \") and repr(self.setting.value) in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnknownModeError.suggest_correction",
+      "purpose": "Tells the user which execution mode values are accepted.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The suggestion ends with the comma-separated list of every execution mode.",
+        "condition": "result.endswith(f\"{', '.join(ExecutionMode)}.\")"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MalformedModeSettingsError.exit_code",
+      "purpose": "Gives the process exit status used when a modes settings file cannot be read.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is MALFORMED_MODE_SETTINGS.",
+        "condition": "result == PlanItemModeExitCode.MALFORMED_MODE_SETTINGS"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MalformedModeSettingsError.error_message",
+      "purpose": "Builds the message naming the settings file that could not be read and why.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message starts with the file's user-facing origin and ends with the failure detail.",
+        "condition": "result.startswith(f\"{self.file.origin} \") and result.endswith(self.detail)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MalformedModeSettingsError.suggest_correction",
+      "purpose": "Tells the user to fix or delete a broken modes file so that the committed defaults apply.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The suggestion names the committed defaults file to fall back to.",
+        "condition": "f\"{PlanPackageLocation.PLAN_ITEM_MODE_DEFAULTS}\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SettingsWriteRefusedError.exit_code",
+      "purpose": "Gives the process exit status used when pushing the personal modes file to the notes branch fails.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is SETTINGS_WRITE_REFUSED.",
+        "condition": "result == PlanItemModeExitCode.SETTINGS_WRITE_REFUSED"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SettingsWriteRefusedError.error_message",
+      "purpose": "Builds the message saying the personal modes file was not written, with what the notes writer reported.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message starts with the personal modes file's location and ends with the writer's detail.",
+        "condition": "result.startswith(f\"{PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES} \") and result.endswith(self.detail)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "SettingsWriteRefusedError.suggest_correction",
+      "purpose": "Tells the user how to repair the personal-notes branch setup after a refused write.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The suggestion says to run /setup-personal-notes.",
+        "condition": "\"/setup-personal-notes\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "committed_defaults",
+      "purpose": "Loads the shipped default execution mode for every plan-item skill, ignoring personal overrides.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is exactly one entry for each skill's setting key.",
+        "condition": "set(result) == {skill.setting_key for skill in PlanItemSkill}"
+       },
+       {
+        "text": "Each entry is the execution mode written for that key in the committed defaults file.",
+        "condition": "all(isinstance(mode, ExecutionMode) for mode in result.values()) and result == {skill.setting_key: tomllib.loads(TextFile(PlanPackageLocation.PLAN_ITEM_MODE_DEFAULTS.value).read())[skill.setting_key] for skill in PlanItemSkill}"
+       }
+      ],
+      "raises": [
+       "MalformedModeSettingsError: when the defaults file is not valid TOML or lacks a skill's key",
+       "UnknownModeError: when a default is not an execution mode"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "personal_settings",
+      "purpose": "Reads the user's personal plan-item mode overrides from the fetched personal-notes git branch.",
+      "needs": [
+       {
+        "text": "The project root is an existing directory.",
+        "condition": "project_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the parsed personal modes file from the notes branch, with values not yet validated.",
+        "condition": ""
+       },
+       {
+        "text": "The result is empty when the notes branch cannot be fetched or has no modes file.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "MalformedModeSettingsError: when the personal file exists but is not valid TOML"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "fetch_notes_branch",
+      "purpose": "Fetches the personal-notes git branch using the shell configuration's own fetch function and reports whether it was reachable.",
+      "needs": [
+       {
+        "text": "The project root is an existing directory.",
+        "condition": "project_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when the shell fetch function exits with status zero.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "Report.exit_code",
+      "purpose": "Gives the process exit status that a command's printed report ends with (abstract, defined by each report).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is one of this tool's exit codes.",
+        "condition": "isinstance(result, PlanItemModeExitCode)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Report.to_json",
+      "purpose": "Turns a command's report into the dictionary that is printed as JSON (abstract, defined by each report).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The dictionary's first key is the status.",
+        "condition": "next(iter(result)) == ReportKey.STATUS"
+       },
+       {
+        "text": "The dictionary carries the report's exit status.",
+        "condition": "result[ReportKey.EXIT_CODE] == self.exit_code"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ModeResolution.to_json",
+      "purpose": "Turns a resolved mode into a JSON-ready dictionary saying which mode applies, what decided it and where to change it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The report is led by the status 'resolved' and carries the exit status.",
+        "condition": "next(iter(result)) == ReportKey.STATUS and result[ReportKey.STATUS] == ReportStatus.RESOLVED and result[ReportKey.EXIT_CODE] == int(self.exit_code)"
+       },
+       {
+        "text": "It states this resolution's skill, mode, source and the skill's setting key.",
+        "condition": "result[ReportKey.SKILL] == str(self.skill) and result[ReportKey.MODE] == str(self.mode) and result[ReportKey.SOURCE] == str(self.source) and result[ReportKey.SETTING_KEY] == self.skill.setting_key"
+       },
+       {
+        "text": "It names the personal settings file where the mode can be overridden.",
+        "condition": "result[ReportKey.PERSONAL_SETTING_PATH] == str(PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "resolve_mode",
+      "purpose": "Determines whether a plan-item skill should ask, plan or proceed automatically, using the command-line request first, then the personal setting, then the committed default.",
+      "needs": [
+       {
+        "text": "When no mode is requested, the project root is an existing directory.",
+        "condition": "requested is not None or project_root.is_dir()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A requested mode wins and is reported as coming from the invocation argument.",
+        "condition": "requested is None or (result.mode == requested and result.source == ModeSource.INVOCATION_ARGUMENT)"
+       },
+       {
+        "text": "Without a request, the mode comes from the personal setting or the committed default.",
+        "condition": "requested is not None or result.source in (ModeSource.PERSONAL_SETTING, ModeSource.COMMITTED_DEFAULT)"
+       },
+       {
+        "text": "The resolution is for the given skill, and a committed-default source means the mode is that skill's shipped default.",
+        "condition": "result.skill == skill and (result.source != ModeSource.COMMITTED_DEFAULT or result.mode == committed_defaults()[skill.setting_key])"
+       }
+      ],
+      "raises": [
+       "UnknownModeError: when the requested or configured mode is not an execution mode",
+       "MalformedModeSettingsError: when a settings file that has to be read is malformed"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "SettingsWriteReport.to_json",
+      "purpose": "Turns the outcome of pinning modes into a JSON-ready dictionary saying which skills were set, to what and in which file.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The report is led by the status 'set' and carries the exit status.",
+        "condition": "next(iter(result)) == ReportKey.STATUS and result[ReportKey.STATUS] == ReportStatus.SET and result[ReportKey.EXIT_CODE] == int(self.exit_code)"
+       },
+       {
+        "text": "It lists the pinned skills in order together with the mode they were pinned to.",
+        "condition": "result[ReportKey.SKILLS] == [str(skill) for skill in self.skills] and result[ReportKey.MODE] == str(self.mode)"
+       },
+       {
+        "text": "It names the personal settings file that holds the pinned modes.",
+        "condition": "result[ReportKey.PERSONAL_SETTING_PATH] == str(PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 37.9
+}

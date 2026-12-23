@@ -1,0 +1,86 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 2955,
+  "duration_api_ms": 2909,
+  "total_cost_usd": 0.0134331,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2404,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 353,
+   "output_tokens_details": {
+    "thinking_tokens": 158
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2404,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 353,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2404,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2404
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PlanHandoverCommand.group\",\"purpose\":\"Gives the command group name, as typed after `basstler`, under which the commands for handing plans over to another person (export, offer, delete branches, remove, import) are found.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the fixed group name \\\"plan-handover\\\".\",\"condition\":\"result == 'plan-handover'\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PlanHandoverCommand.group",
+     "purpose": "Gives the command group name, as typed after `basstler`, under which the commands for handing plans over to another person (export, offer, delete branches, remove, import) are found.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the fixed group name \"plan-handover\".",
+       "condition": "result == 'plan-handover'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PlanHandoverCommand.group",
+      "purpose": "Gives the command group name, as typed after `basstler`, under which the commands for handing plans over to another person (export, offer, delete branches, remove, import) are found.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the fixed group name \"plan-handover\".",
+        "condition": "result == 'plan-handover'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.5
+}

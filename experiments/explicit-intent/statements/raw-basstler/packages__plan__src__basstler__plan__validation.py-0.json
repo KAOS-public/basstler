@@ -1,0 +1,872 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 54349,
+  "duration_api_ms": 54253,
+  "total_cost_usd": 0.1315951,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 9152,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 9470,
+   "output_tokens_details": {
+    "thinking_tokens": 3424
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9152,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 9470,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 9152,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 9152
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"DependencyGraph.reachable_from\",\"purpose\":\"Builds the dependency graph of everything a plan's items depend on, directly or transitively, following references into other plans when a plan directory is given.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned graph belongs to the given plan and resolves cross-plan references against the given plan directory.\",\"condition\":\"result.plan_id == plan_id and result.plan_directory is plan_directory\"},{\"text\":\"Every given item is a walked node with an edge to each of the references it depends on.\",\"condition\":\"all(identifier in result.walked_keys and all(result.graph.has_edge(result.node_indices_by_key[identifier], result.node_indices_by_key[result.key_of(reference, None)]) for reference in references) for identifier, references in references_by_identifier.items())\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"DependencyGraph.find_cycle\",\"purpose\":\"Finds one circular dependency in the graph and gives the chain of item keys that forms the loop, or None when there is no cycle.\",\"needs\":[],\"outcomes\":[{\"text\":\"None is returned exactly when the graph is acyclic.\",\"condition\":\"(result is None) == rustworkx.is_directed_acyclic_graph(self.graph)\"},{\"text\":\"A returned chain starts and ends with the same key, and each key has a dependency edge to the next one.\",\"condition\":\"result is None or (len(result) >= 2 and result[0] == result[-1] and all(pair in {(self.graph[source], self.graph[target]) for source, target in self.graph.edge_list()} for pair in zip(result, result[1:])))\"},{\"text\":\"A returned chain starts at whichever of its nodes was added to the graph first.\",\"condition\":\"result is None or self.node_indices_by_key[result[0]] == min(self.node_indices_by_key[key] for key in result)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DependencyGraph.add_node\",\"purpose\":\"Adds one item and its dependencies to the dependency graph, then recursively walks any of those dependencies that live in other plans, skipping an item already walked.\",\"needs\":[],\"outcomes\":[{\"text\":\"The node is in the graph and marked as walked.\",\"condition\":\"node_key in self.walked_keys and node_key in self.node_indices_by_key and self.graph[self.node_indices_by_key[node_key]] == node_key\"},{\"text\":\"On the first walk of this node, it gets an edge to the key of every given reference; a repeat call for a walked node records nothing.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"changes its object\",\"reads files\"]},{\"function\":\"DependencyGraph.index_of\",\"purpose\":\"Gets the graph index of the node with a given key, creating the node first if it does not exist yet.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned index is the one recorded for the key, and the graph holds that key at that index.\",\"condition\":\"result == self.node_indices_by_key[node_key] and self.graph[result] == node_key\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"DependencyGraph.key_of\",\"purpose\":\"Turns a dependency reference into its graph key: a bare item id for the validated plan's own items, or plan-id/item-id for another plan's item.\",\"needs\":[],\"outcomes\":[{\"text\":\"If the referenced plan (the reference's own, else the holding plan) is absent or is the validated plan, the key is the bare item id.\",\"condition\":\"(reference.plan_id or holding_plan_id) not in (None, self.plan_id) or result == reference.item_identifier\"},{\"text\":\"Otherwise the key is the full reference text naming that other plan and the item.\",\"condition\":\"(reference.plan_id or holding_plan_id) in (None, self.plan_id) or result == DependencyReference(item_identifier=reference.item_identifier, plan_id=reference.plan_id or holding_plan_id).text\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanValidator.validate\",\"purpose\":\"Checks a loaded plan.yaml against all the schema rules and raises a single error listing every violation if it is invalid.\",\"needs\":[],\"outcomes\":[{\"text\":\"Returning normally means the manifest has no validation problems.\",\"condition\":\"not self.problems\"}],\"raises\":[\"PlanValidationError: when the manifest violates any rule, carrying every problem found\"],\"effects\":[\"reads files\"]},{\"function\":\"PlanValidator.problems\",\"purpose\":\"Lists every schema rule a loaded plan.yaml violates, without raising a validation error, giving an empty list for a valid plan.\",\"needs\":[],\"outcomes\":[{\"text\":\"A manifest that is not a mapping yields only the invalid-root problem.\",\"condition\":\"isinstance(self.manifest, dict) or (len(result) == 1 and isinstance(result[0], InvalidManifestRoot))\"},{\"text\":\"For a mapping, the result includes the schema version, landed count, duplicate id, dependency cycle and wave problems found by the individual checks.\",\"condition\":\"not isinstance(self.manifest, dict) or {type(p) for p in [*self.schema_version_problems(), *self.landed_item_count_problems(), *self.duplicate_identifier_problems(), *self.cycle_problems(), *self.wave_problems()]} <= {type(p) for p in result}\"}],\"raises\":[\"KeyError: when a declared track or wave has no id\",\"AttributeError: when an item, track or wave is not a mapping\"],\"effects\":[\"reads files\"]},{\"function\":\"PlanValidator.plan_id\",\"purpose\":\"Gives the id of the plan being validated, as written in its manifest.\",\"needs\":[{\"text\":\"The manifest is a mapping.\",\"condition\":\"isinstance(self.manifest, dict)\"}],\"outcomes\":[{\"text\":\"The result is the manifest's id entry, or None if it has none.\",\"condition\":\"result == self.manifest.get(ManifestKey.IDENTIFIER.key)\"}],\"raises\":[\"AttributeError: when the manifest is not a mapping\"],\"effects\":[]},{\"function\":\"PlanValidator.items\",\"purpose\":\"Gives the plan's work items exactly as loaded from the manifest.\",\"needs\":[{\"text\":\"The manifest is a mapping.\",\"condition\":\"isinstance(self.manifest, dict)\"}],\"outcomes\":[{\"text\":\"The result is the manifest's items entry, or an empty list if it has none.\",\"condition\":\"result == self.manifest.get(ManifestKey.ITEMS.key, [])\"}],\"raises\":[\"AttributeError: when the manifest is not a mapping\"],\"effects\":[]},{\"function\":\"PlanValidator.item_identifiers\",\"purpose\":\"Lists the effective id (id, else branch name) of every item in the plan, in manifest order and keeping duplicates.\",\"needs\":[{\"text\":\"The manifest is a mapping and each of its items is a mapping.\",\"condition\":\"isinstance(self.manifest, dict) and all(isinstance(item, dict) for item in self.items)\"}],\"outcomes\":[{\"text\":\"There is one effective id per item, in the items' order (cached after the first access).\",\"condition\":\"result == [self.identifier_of(item) for item in self.items]\"}],\"raises\":[\"AttributeError: when the manifest or an item is not a mapping\"],\"effects\":[]},{\"function\":\"PlanValidator.track_identifiers\",\"purpose\":\"Gives the set of ids of all tracks the plan declares.\",\"needs\":[{\"text\":\"The manifest is a mapping and every declared track is a mapping with an id.\",\"condition\":\"isinstance(self.manifest, dict) and all(isinstance(track, dict) and ManifestKey.IDENTIFIER.key in track for track in self.manifest.get(ManifestKey.TRACKS.key, []))\"}],\"outcomes\":[{\"text\":\"The set holds exactly the ids of the manifest's tracks (cached after the first access).\",\"condition\":\"result == {track[ManifestKey.IDENTIFIER.key] for track in self.manifest.get(ManifestKey.TRACKS.key, [])}\"}],\"raises\":[\"KeyError: when a track has no id\"],\"effects\":[]},{\"function\":\"PlanValidator.wave_identifiers\",\"purpose\":\"Gives the set of ids of all waves the plan declares.\",\"needs\":[{\"text\":\"The manifest is a mapping and every declared wave is a mapping with an id.\",\"condition\":\"isinstance(self.manifest, dict) and all(isinstance(wave, dict) and ManifestKey.IDENTIFIER.key in wave for wave in self.manifest.get(ManifestKey.WAVES.key, []))\"}],\"outcomes\":[{\"text\":\"The set holds exactly the ids of the manifest's waves (cached after the first access).\",\"condition\":\"result == {wave[ManifestKey.IDENTIFIER.key] for wave in self.manifest.get(ManifestKey.WAVES.key, [])}\"}],\"raises\":[\"KeyError: when a wave has no id\"],\"effects\":[]},{\"function\":\"PlanValidator.identifier_of\",\"purpose\":\"Gives the name by which a plan item is referred to: its id, or its branch name when it has no id.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the item's non-empty id, otherwise its branch (None if it has neither).\",\"condition\":\"result == (item.get(ManifestKey.IDENTIFIER.key) or item.get(ManifestKey.BRANCH.key))\"}],\"raises\":[\"AttributeError: when the item is not a mapping\"],\"effects\":[]},{\"function\":\"PlanValidator.schema_version_problems\",\"purpose\":\"Checks whether the plan's schema_version is the supported one and reports a problem if not.\",\"needs\":[{\"text\":\"The manifest is a mapping.\",\"condition\":\"isinstance(self.manifest, dict)\"}],\"outcomes\":[{\"text\":\"The list is empty exactly when schema_version equals the supported version.\",\"condition\":\"(result == []) == (self.manifest.get(ManifestKey.SCHEMA_VERSION.key) == InvalidSchemaVersion.supported_version)\"},{\"text\":\"Otherwise it holds a single invalid-schema-version problem.\",\"condition\":\"not result or (len(result) == 1 and isinstance(result[0], InvalidSchemaVersion))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanValidator.landed_item_count_problems\",\"purpose\":\"Checks that the plan's landed_item_count, if present, is a non-negative whole number and reports a problem if not.\",\"needs\":[{\"text\":\"The manifest is a mapping.\",\"condition\":\"isinstance(self.manifest, dict)\"}],\"outcomes\":[{\"text\":\"The list is empty exactly when the count (0 if absent) is a non-negative integer that is not a boolean.\",\"condition\":\"(result == []) == (isinstance(self.manifest.get(ManifestKey.LANDED_ITEM_COUNT.key, 0), int) and not isinstance(self.manifest.get(ManifestKey.LANDED_ITEM_COUNT.key, 0), bool) and self.manifest.get(ManifestKey.LANDED_ITEM_COUNT.key, 0) >= 0)\"},{\"text\":\"Otherwise it holds a single invalid-count problem.\",\"condition\":\"not result or (len(result) == 1 and isinstance(result[0], InvalidLandedItemCount))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanValidator.duplicate_identifier_problems\",\"purpose\":\"Detects plan items that share the same effective id and reports them together as one problem.\",\"needs\":[{\"text\":\"The manifest is a mapping and each of its items is a mapping.\",\"condition\":\"isinstance(self.manifest, dict) and all(isinstance(item, dict) for item in self.items)\"}],\"outcomes\":[{\"text\":\"The list is empty exactly when all effective item ids are distinct.\",\"condition\":\"(result == []) == (len({self.identifier_of(item) for item in self.items}) == len(self.items))\"},{\"text\":\"Any duplicates are reported in a single duplicate-id problem.\",\"condition\":\"not result or (len(result) == 1 and isinstance(result[0], DuplicateItemId))\"}],\"raises\":[\"TypeError: when duplicated ids cannot be hashed or sorted together\"],\"effects\":[]},{\"function\":\"PlanValidator.shared_branch_problems\",\"purpose\":\"Detects git branches claimed by more than one item, within this plan or across other available plans.\",\"needs\":[{\"text\":\"The manifest is a mapping and each of its items is a mapping.\",\"condition\":\"isinstance(self.manifest, dict) and all(isinstance(item, dict) for item in self.items)\"}],\"outcomes\":[{\"text\":\"There is one problem per branch named by this plan whose claims, counting this plan's items and other plans' items, exceed one.\",\"condition\":\"len(result) == sum(1 for branch, count in Counter(item.get(ManifestKey.BRANCH.key) for item in self.items if isinstance(item.get(ManifestKey.BRANCH.key), str) and item.get(ManifestKey.BRANCH.key)).items() if count + sum(1 for reference in (self.plan_directory.references_by_branch if self.plan_directory else {}).get(branch, []) if reference.plan_id != self.plan_id) > 1)\"},{\"text\":\"Every reported problem is a shared-branch problem.\",\"condition\":\"all(isinstance(problem, SharedBranch) for problem in result)\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"PlanValidator.removed_item_problems\",\"purpose\":\"Finds items that a save would delete even though another plan still depends on them.\",\"needs\":[{\"text\":\"The manifest is a mapping and each of its items is a mapping.\",\"condition\":\"isinstance(self.manifest, dict) and all(isinstance(item, dict) for item in self.items)\"}],\"outcomes\":[{\"text\":\"Nothing is reported when no save is being checked or there is no plan directory.\",\"condition\":\"(self.saved_item_identifiers is not None and self.plan_directory is not None) or result == []\"},{\"text\":\"During a checked save, there is one problem per saved item that is now missing and is still named by another plan's item.\",\"condition\":\"self.saved_item_identifiers is None or self.plan_directory is None or len(result) == sum(1 for identifier in self.saved_item_identifiers - {self.identifier_of(item) for item in self.items} if self.plan_directory.items_naming(DependencyReference(identifier, self.plan_id).text))\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"PlanValidator.is_new_item\",\"purpose\":\"Tells whether an item is being newly added by the save under check, meaning the saved plan does not have it yet.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when a save is being checked and the id is not among the saved ids.\",\"condition\":\"result == (self.saved_item_identifiers is not None and item_identifier not in self.saved_item_identifiers)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanValidator.item_problems\",\"purpose\":\"Checks a single plan item (track, status, recommended model, dependencies, external dependencies and blockers) and lists everything wrong with it.\",\"needs\":[{\"text\":\"The manifest is a mapping and every declared track has an id.\",\"condition\":\"isinstance(self.manifest, dict) and all(isinstance(track, dict) and ManifestKey.IDENTIFIER.key in track for track in self.manifest.get(ManifestKey.TRACKS.key, []))\"}],\"outcomes\":[{\"text\":\"An unknown-track problem is reported exactly when the item's track is not declared, and an unknown-status problem exactly when its status is not an accepted spelling.\",\"condition\":\"any(isinstance(p, UnknownTrack) for p in result) == (item.get(ManifestKey.TRACK.key) not in {track[ManifestKey.IDENTIFIER.key] for track in self.manifest.get(ManifestKey.TRACKS.key, [])}) and any(isinstance(p, UnknownStatus) for p in result) == (item.get(ManifestKey.STATUS.key) not in ItemStatus.accepted_spellings())\"},{\"text\":\"A missing recommended model is reported exactly for a new item that has none, and an unknown one exactly when a given model is not a known alias.\",\"condition\":\"any(isinstance(p, MissingRecommendedModel) for p in result) == (item.get(ManifestKey.RECOMMENDED_MODEL.key) is None and self.is_new_item(self.identifier_of(item))) and any(isinstance(p, UnknownRecommendedModel) for p in result) == (item.get(ManifestKey.RECOMMENDED_MODEL.key) is not None and item.get(ManifestKey.RECOMMENDED_MODEL.key) not in list(ModelAlias))\"},{\"text\":\"A depends_on or blockers value that is present but not a list is reported as invalid.\",\"condition\":\"any(isinstance(p, InvalidDependsOn) for p in result) == (item.get(ManifestKey.DEPENDS_ON.key) is not None and not isinstance(item.get(ManifestKey.DEPENDS_ON.key), list)) and any(isinstance(p, InvalidBlockers) for p in result) == (item.get(ManifestKey.BLOCKERS.key) is not None and not isinstance(item.get(ManifestKey.BLOCKERS.key), list))\"}],\"raises\":[\"KeyError: when a declared track has no id\",\"AttributeError: when the item is not a mapping\"],\"effects\":[\"reads files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "DependencyGraph.reachable_from",
+     "purpose": "Builds the dependency graph of everything a plan's items depend on, directly or transitively, following references into other plans when a plan directory is given.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned graph belongs to the given plan and resolves cross-plan references against the given plan directory.",
+       "condition": "result.plan_id == plan_id and result.plan_directory is plan_directory"
+      },
+      {
+       "text": "Every given item is a walked node with an edge to each of the references it depends on.",
+       "condition": "all(identifier in result.walked_keys and all(result.graph.has_edge(result.node_indices_by_key[identifier], result.node_indices_by_key[result.key_of(reference, None)]) for reference in references) for identifier, references in references_by_identifier.items())"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "DependencyGraph.find_cycle",
+     "purpose": "Finds one circular dependency in the graph and gives the chain of item keys that forms the loop, or None when there is no cycle.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "None is returned exactly when the graph is acyclic.",
+       "condition": "(result is None) == rustworkx.is_directed_acyclic_graph(self.graph)"
+      },
+      {
+       "text": "A returned chain starts and ends with the same key, and each key has a dependency edge to the next one.",
+       "condition": "result is None or (len(result) >= 2 and result[0] == result[-1] and all(pair in {(self.graph[source], self.graph[target]) for source, target in self.graph.edge_list()} for pair in zip(result, result[1:])))"
+      },
+      {
+       "text": "A returned chain starts at whichever of its nodes was added to the graph first.",
+       "condition": "result is None or self.node_indices_by_key[result[0]] == min(self.node_indices_by_key[key] for key in result)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DependencyGraph.add_node",
+     "purpose": "Adds one item and its dependencies to the dependency graph, then recursively walks any of those dependencies that live in other plans, skipping an item already walked.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The node is in the graph and marked as walked.",
+       "condition": "node_key in self.walked_keys and node_key in self.node_indices_by_key and self.graph[self.node_indices_by_key[node_key]] == node_key"
+      },
+      {
+       "text": "On the first walk of this node, it gets an edge to the key of every given reference; a repeat call for a walked node records nothing.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object",
+      "reads files"
+     ]
+    },
+    {
+     "function": "DependencyGraph.index_of",
+     "purpose": "Gets the graph index of the node with a given key, creating the node first if it does not exist yet.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned index is the one recorded for the key, and the graph holds that key at that index.",
+       "condition": "result == self.node_indices_by_key[node_key] and self.graph[result] == node_key"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "DependencyGraph.key_of",
+     "purpose": "Turns a dependency reference into its graph key: a bare item id for the validated plan's own items, or plan-id/item-id for another plan's item.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "If the referenced plan (the reference's own, else the holding plan) is absent or is the validated plan, the key is the bare item id.",
+       "condition": "(reference.plan_id or holding_plan_id) not in (None, self.plan_id) or result == reference.item_identifier"
+      },
+      {
+       "text": "Otherwise the key is the full reference text naming that other plan and the item.",
+       "condition": "(reference.plan_id or holding_plan_id) in (None, self.plan_id) or result == DependencyReference(item_identifier=reference.item_identifier, plan_id=reference.plan_id or holding_plan_id).text"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanValidator.validate",
+     "purpose": "Checks a loaded plan.yaml against all the schema rules and raises a single error listing every violation if it is invalid.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Returning normally means the manifest has no validation problems.",
+       "condition": "not self.problems"
+      }
+     ],
+     "raises": [
+      "PlanValidationError: when the manifest violates any rule, carrying every problem found"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanValidator.problems",
+     "purpose": "Lists every schema rule a loaded plan.yaml violates, without raising a validation error, giving an empty list for a valid plan.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A manifest that is not a mapping yields only the invalid-root problem.",
+       "condition": "isinstance(self.manifest, dict) or (len(result) == 1 and isinstance(result[0], InvalidManifestRoot))"
+      },
+      {
+       "text": "For a mapping, the result includes the schema version, landed count, duplicate id, dependency cycle and wave problems found by the individual checks.",
+       "condition": "not isinstance(self.manifest, dict) or {type(p) for p in [*self.schema_version_problems(), *self.landed_item_count_problems(), *self.duplicate_identifier_problems(), *self.cycle_problems(), *self.wave_problems()]} <= {type(p) for p in result}"
+      }
+     ],
+     "raises": [
+      "KeyError: when a declared track or wave has no id",
+      "AttributeError: when an item, track or wave is not a mapping"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanValidator.plan_id",
+     "purpose": "Gives the id of the plan being validated, as written in its manifest.",
+     "needs": [
+      {
+       "text": "The manifest is a mapping.",
+       "condition": "isinstance(self.manifest, dict)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the manifest's id entry, or None if it has none.",
+       "condition": "result == self.manifest.get(ManifestKey.IDENTIFIER.key)"
+      }
+     ],
+     "raises": [
+      "AttributeError: when the manifest is not a mapping"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanValidator.items",
+     "purpose": "Gives the plan's work items exactly as loaded from the manifest.",
+     "needs": [
+      {
+       "text": "The manifest is a mapping.",
+       "condition": "isinstance(self.manifest, dict)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the manifest's items entry, or an empty list if it has none.",
+       "condition": "result == self.manifest.get(ManifestKey.ITEMS.key, [])"
+      }
+     ],
+     "raises": [
+      "AttributeError: when the manifest is not a mapping"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanValidator.item_identifiers",
+     "purpose": "Lists the effective id (id, else branch name) of every item in the plan, in manifest order and keeping duplicates.",
+     "needs": [
+      {
+       "text": "The manifest is a mapping and each of its items is a mapping.",
+       "condition": "isinstance(self.manifest, dict) and all(isinstance(item, dict) for item in self.items)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is one effective id per item, in the items' order (cached after the first access).",
+       "condition": "result == [self.identifier_of(item) for item in self.items]"
+      }
+     ],
+     "raises": [
+      "AttributeError: when the manifest or an item is not a mapping"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanValidator.track_identifiers",
+     "purpose": "Gives the set of ids of all tracks the plan declares.",
+     "needs": [
+      {
+       "text": "The manifest is a mapping and every declared track is a mapping with an id.",
+       "condition": "isinstance(self.manifest, dict) and all(isinstance(track, dict) and ManifestKey.IDENTIFIER.key in track for track in self.manifest.get(ManifestKey.TRACKS.key, []))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The set holds exactly the ids of the manifest's tracks (cached after the first access).",
+       "condition": "result == {track[ManifestKey.IDENTIFIER.key] for track in self.manifest.get(ManifestKey.TRACKS.key, [])}"
+      }
+     ],
+     "raises": [
+      "KeyError: when a track has no id"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanValidator.wave_identifiers",
+     "purpose": "Gives the set of ids of all waves the plan declares.",
+     "needs": [
+      {
+       "text": "The manifest is a mapping and every declared wave is a mapping with an id.",
+       "condition": "isinstance(self.manifest, dict) and all(isinstance(wave, dict) and ManifestKey.IDENTIFIER.key in wave for wave in self.manifest.get(ManifestKey.WAVES.key, []))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The set holds exactly the ids of the manifest's waves (cached after the first access).",
+       "condition": "result == {wave[ManifestKey.IDENTIFIER.key] for wave in self.manifest.get(ManifestKey.WAVES.key, [])}"
+      }
+     ],
+     "raises": [
+      "KeyError: when a wave has no id"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanValidator.identifier_of",
+     "purpose": "Gives the name by which a plan item is referred to: its id, or its branch name when it has no id.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the item's non-empty id, otherwise its branch (None if it has neither).",
+       "condition": "result == (item.get(ManifestKey.IDENTIFIER.key) or item.get(ManifestKey.BRANCH.key))"
+      }
+     ],
+     "raises": [
+      "AttributeError: when the item is not a mapping"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanValidator.schema_version_problems",
+     "purpose": "Checks whether the plan's schema_version is the supported one and reports a problem if not.",
+     "needs": [
+      {
+       "text": "The manifest is a mapping.",
+       "condition": "isinstance(self.manifest, dict)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The list is empty exactly when schema_version equals the supported version.",
+       "condition": "(result == []) == (self.manifest.get(ManifestKey.SCHEMA_VERSION.key) == InvalidSchemaVersion.supported_version)"
+      },
+      {
+       "text": "Otherwise it holds a single invalid-schema-version problem.",
+       "condition": "not result or (len(result) == 1 and isinstance(result[0], InvalidSchemaVersion))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanValidator.landed_item_count_problems",
+     "purpose": "Checks that the plan's landed_item_count, if present, is a non-negative whole number and reports a problem if not.",
+     "needs": [
+      {
+       "text": "The manifest is a mapping.",
+       "condition": "isinstance(self.manifest, dict)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The list is empty exactly when the count (0 if absent) is a non-negative integer that is not a boolean.",
+       "condition": "(result == []) == (isinstance(self.manifest.get(ManifestKey.LANDED_ITEM_COUNT.key, 0), int) and not isinstance(self.manifest.get(ManifestKey.LANDED_ITEM_COUNT.key, 0), bool) and self.manifest.get(ManifestKey.LANDED_ITEM_COUNT.key, 0) >= 0)"
+      },
+      {
+       "text": "Otherwise it holds a single invalid-count problem.",
+       "condition": "not result or (len(result) == 1 and isinstance(result[0], InvalidLandedItemCount))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanValidator.duplicate_identifier_problems",
+     "purpose": "Detects plan items that share the same effective id and reports them together as one problem.",
+     "needs": [
+      {
+       "text": "The manifest is a mapping and each of its items is a mapping.",
+       "condition": "isinstance(self.manifest, dict) and all(isinstance(item, dict) for item in self.items)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The list is empty exactly when all effective item ids are distinct.",
+       "condition": "(result == []) == (len({self.identifier_of(item) for item in self.items}) == len(self.items))"
+      },
+      {
+       "text": "Any duplicates are reported in a single duplicate-id problem.",
+       "condition": "not result or (len(result) == 1 and isinstance(result[0], DuplicateItemId))"
+      }
+     ],
+     "raises": [
+      "TypeError: when duplicated ids cannot be hashed or sorted together"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PlanValidator.shared_branch_problems",
+     "purpose": "Detects git branches claimed by more than one item, within this plan or across other available plans.",
+     "needs": [
+      {
+       "text": "The manifest is a mapping and each of its items is a mapping.",
+       "condition": "isinstance(self.manifest, dict) and all(isinstance(item, dict) for item in self.items)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "There is one problem per branch named by this plan whose claims, counting this plan's items and other plans' items, exceed one.",
+       "condition": "len(result) == sum(1 for branch, count in Counter(item.get(ManifestKey.BRANCH.key) for item in self.items if isinstance(item.get(ManifestKey.BRANCH.key), str) and item.get(ManifestKey.BRANCH.key)).items() if count + sum(1 for reference in (self.plan_directory.references_by_branch if self.plan_directory else {}).get(branch, []) if reference.plan_id != self.plan_id) > 1)"
+      },
+      {
+       "text": "Every reported problem is a shared-branch problem.",
+       "condition": "all(isinstance(problem, SharedBranch) for problem in result)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanValidator.removed_item_problems",
+     "purpose": "Finds items that a save would delete even though another plan still depends on them.",
+     "needs": [
+      {
+       "text": "The manifest is a mapping and each of its items is a mapping.",
+       "condition": "isinstance(self.manifest, dict) and all(isinstance(item, dict) for item in self.items)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Nothing is reported when no save is being checked or there is no plan directory.",
+       "condition": "(self.saved_item_identifiers is not None and self.plan_directory is not None) or result == []"
+      },
+      {
+       "text": "During a checked save, there is one problem per saved item that is now missing and is still named by another plan's item.",
+       "condition": "self.saved_item_identifiers is None or self.plan_directory is None or len(result) == sum(1 for identifier in self.saved_item_identifiers - {self.identifier_of(item) for item in self.items} if self.plan_directory.items_naming(DependencyReference(identifier, self.plan_id).text))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanValidator.is_new_item",
+     "purpose": "Tells whether an item is being newly added by the save under check, meaning the saved plan does not have it yet.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when a save is being checked and the id is not among the saved ids.",
+       "condition": "result == (self.saved_item_identifiers is not None and item_identifier not in self.saved_item_identifiers)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanValidator.item_problems",
+     "purpose": "Checks a single plan item (track, status, recommended model, dependencies, external dependencies and blockers) and lists everything wrong with it.",
+     "needs": [
+      {
+       "text": "The manifest is a mapping and every declared track has an id.",
+       "condition": "isinstance(self.manifest, dict) and all(isinstance(track, dict) and ManifestKey.IDENTIFIER.key in track for track in self.manifest.get(ManifestKey.TRACKS.key, []))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "An unknown-track problem is reported exactly when the item's track is not declared, and an unknown-status problem exactly when its status is not an accepted spelling.",
+       "condition": "any(isinstance(p, UnknownTrack) for p in result) == (item.get(ManifestKey.TRACK.key) not in {track[ManifestKey.IDENTIFIER.key] for track in self.manifest.get(ManifestKey.TRACKS.key, [])}) and any(isinstance(p, UnknownStatus) for p in result) == (item.get(ManifestKey.STATUS.key) not in ItemStatus.accepted_spellings())"
+      },
+      {
+       "text": "A missing recommended model is reported exactly for a new item that has none, and an unknown one exactly when a given model is not a known alias.",
+       "condition": "any(isinstance(p, MissingRecommendedModel) for p in result) == (item.get(ManifestKey.RECOMMENDED_MODEL.key) is None and self.is_new_item(self.identifier_of(item))) and any(isinstance(p, UnknownRecommendedModel) for p in result) == (item.get(ManifestKey.RECOMMENDED_MODEL.key) is not None and item.get(ManifestKey.RECOMMENDED_MODEL.key) not in list(ModelAlias))"
+      },
+      {
+       "text": "A depends_on or blockers value that is present but not a list is reported as invalid.",
+       "condition": "any(isinstance(p, InvalidDependsOn) for p in result) == (item.get(ManifestKey.DEPENDS_ON.key) is not None and not isinstance(item.get(ManifestKey.DEPENDS_ON.key), list)) and any(isinstance(p, InvalidBlockers) for p in result) == (item.get(ManifestKey.BLOCKERS.key) is not None and not isinstance(item.get(ManifestKey.BLOCKERS.key), list))"
+      }
+     ],
+     "raises": [
+      "KeyError: when a declared track has no id",
+      "AttributeError: when the item is not a mapping"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "DependencyGraph.reachable_from",
+      "purpose": "Builds the dependency graph of everything a plan's items depend on, directly or transitively, following references into other plans when a plan directory is given.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned graph belongs to the given plan and resolves cross-plan references against the given plan directory.",
+        "condition": "result.plan_id == plan_id and result.plan_directory is plan_directory"
+       },
+       {
+        "text": "Every given item is a walked node with an edge to each of the references it depends on.",
+        "condition": "all(identifier in result.walked_keys and all(result.graph.has_edge(result.node_indices_by_key[identifier], result.node_indices_by_key[result.key_of(reference, None)]) for reference in references) for identifier, references in references_by_identifier.items())"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "DependencyGraph.find_cycle",
+      "purpose": "Finds one circular dependency in the graph and gives the chain of item keys that forms the loop, or None when there is no cycle.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "None is returned exactly when the graph is acyclic.",
+        "condition": "(result is None) == rustworkx.is_directed_acyclic_graph(self.graph)"
+       },
+       {
+        "text": "A returned chain starts and ends with the same key, and each key has a dependency edge to the next one.",
+        "condition": "result is None or (len(result) >= 2 and result[0] == result[-1] and all(pair in {(self.graph[source], self.graph[target]) for source, target in self.graph.edge_list()} for pair in zip(result, result[1:])))"
+       },
+       {
+        "text": "A returned chain starts at whichever of its nodes was added to the graph first.",
+        "condition": "result is None or self.node_indices_by_key[result[0]] == min(self.node_indices_by_key[key] for key in result)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DependencyGraph.add_node",
+      "purpose": "Adds one item and its dependencies to the dependency graph, then recursively walks any of those dependencies that live in other plans, skipping an item already walked.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The node is in the graph and marked as walked.",
+        "condition": "node_key in self.walked_keys and node_key in self.node_indices_by_key and self.graph[self.node_indices_by_key[node_key]] == node_key"
+       },
+       {
+        "text": "On the first walk of this node, it gets an edge to the key of every given reference; a repeat call for a walked node records nothing.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object",
+       "reads files"
+      ]
+     },
+     {
+      "function": "DependencyGraph.index_of",
+      "purpose": "Gets the graph index of the node with a given key, creating the node first if it does not exist yet.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned index is the one recorded for the key, and the graph holds that key at that index.",
+        "condition": "result == self.node_indices_by_key[node_key] and self.graph[result] == node_key"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "DependencyGraph.key_of",
+      "purpose": "Turns a dependency reference into its graph key: a bare item id for the validated plan's own items, or plan-id/item-id for another plan's item.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "If the referenced plan (the reference's own, else the holding plan) is absent or is the validated plan, the key is the bare item id.",
+        "condition": "(reference.plan_id or holding_plan_id) not in (None, self.plan_id) or result == reference.item_identifier"
+       },
+       {
+        "text": "Otherwise the key is the full reference text naming that other plan and the item.",
+        "condition": "(reference.plan_id or holding_plan_id) in (None, self.plan_id) or result == DependencyReference(item_identifier=reference.item_identifier, plan_id=reference.plan_id or holding_plan_id).text"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanValidator.validate",
+      "purpose": "Checks a loaded plan.yaml against all the schema rules and raises a single error listing every violation if it is invalid.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Returning normally means the manifest has no validation problems.",
+        "condition": "not self.problems"
+       }
+      ],
+      "raises": [
+       "PlanValidationError: when the manifest violates any rule, carrying every problem found"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanValidator.problems",
+      "purpose": "Lists every schema rule a loaded plan.yaml violates, without raising a validation error, giving an empty list for a valid plan.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A manifest that is not a mapping yields only the invalid-root problem.",
+        "condition": "isinstance(self.manifest, dict) or (len(result) == 1 and isinstance(result[0], InvalidManifestRoot))"
+       },
+       {
+        "text": "For a mapping, the result includes the schema version, landed count, duplicate id, dependency cycle and wave problems found by the individual checks.",
+        "condition": "not isinstance(self.manifest, dict) or {type(p) for p in [*self.schema_version_problems(), *self.landed_item_count_problems(), *self.duplicate_identifier_problems(), *self.cycle_problems(), *self.wave_problems()]} <= {type(p) for p in result}"
+       }
+      ],
+      "raises": [
+       "KeyError: when a declared track or wave has no id",
+       "AttributeError: when an item, track or wave is not a mapping"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanValidator.plan_id",
+      "purpose": "Gives the id of the plan being validated, as written in its manifest.",
+      "needs": [
+       {
+        "text": "The manifest is a mapping.",
+        "condition": "isinstance(self.manifest, dict)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the manifest's id entry, or None if it has none.",
+        "condition": "result == self.manifest.get(ManifestKey.IDENTIFIER.key)"
+       }
+      ],
+      "raises": [
+       "AttributeError: when the manifest is not a mapping"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanValidator.items",
+      "purpose": "Gives the plan's work items exactly as loaded from the manifest.",
+      "needs": [
+       {
+        "text": "The manifest is a mapping.",
+        "condition": "isinstance(self.manifest, dict)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the manifest's items entry, or an empty list if it has none.",
+        "condition": "result == self.manifest.get(ManifestKey.ITEMS.key, [])"
+       }
+      ],
+      "raises": [
+       "AttributeError: when the manifest is not a mapping"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanValidator.item_identifiers",
+      "purpose": "Lists the effective id (id, else branch name) of every item in the plan, in manifest order and keeping duplicates.",
+      "needs": [
+       {
+        "text": "The manifest is a mapping and each of its items is a mapping.",
+        "condition": "isinstance(self.manifest, dict) and all(isinstance(item, dict) for item in self.items)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is one effective id per item, in the items' order (cached after the first access).",
+        "condition": "result == [self.identifier_of(item) for item in self.items]"
+       }
+      ],
+      "raises": [
+       "AttributeError: when the manifest or an item is not a mapping"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanValidator.track_identifiers",
+      "purpose": "Gives the set of ids of all tracks the plan declares.",
+      "needs": [
+       {
+        "text": "The manifest is a mapping and every declared track is a mapping with an id.",
+        "condition": "isinstance(self.manifest, dict) and all(isinstance(track, dict) and ManifestKey.IDENTIFIER.key in track for track in self.manifest.get(ManifestKey.TRACKS.key, []))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The set holds exactly the ids of the manifest's tracks (cached after the first access).",
+        "condition": "result == {track[ManifestKey.IDENTIFIER.key] for track in self.manifest.get(ManifestKey.TRACKS.key, [])}"
+       }
+      ],
+      "raises": [
+       "KeyError: when a track has no id"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanValidator.wave_identifiers",
+      "purpose": "Gives the set of ids of all waves the plan declares.",
+      "needs": [
+       {
+        "text": "The manifest is a mapping and every declared wave is a mapping with an id.",
+        "condition": "isinstance(self.manifest, dict) and all(isinstance(wave, dict) and ManifestKey.IDENTIFIER.key in wave for wave in self.manifest.get(ManifestKey.WAVES.key, []))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The set holds exactly the ids of the manifest's waves (cached after the first access).",
+        "condition": "result == {wave[ManifestKey.IDENTIFIER.key] for wave in self.manifest.get(ManifestKey.WAVES.key, [])}"
+       }
+      ],
+      "raises": [
+       "KeyError: when a wave has no id"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanValidator.identifier_of",
+      "purpose": "Gives the name by which a plan item is referred to: its id, or its branch name when it has no id.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the item's non-empty id, otherwise its branch (None if it has neither).",
+        "condition": "result == (item.get(ManifestKey.IDENTIFIER.key) or item.get(ManifestKey.BRANCH.key))"
+       }
+      ],
+      "raises": [
+       "AttributeError: when the item is not a mapping"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanValidator.schema_version_problems",
+      "purpose": "Checks whether the plan's schema_version is the supported one and reports a problem if not.",
+      "needs": [
+       {
+        "text": "The manifest is a mapping.",
+        "condition": "isinstance(self.manifest, dict)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The list is empty exactly when schema_version equals the supported version.",
+        "condition": "(result == []) == (self.manifest.get(ManifestKey.SCHEMA_VERSION.key) == InvalidSchemaVersion.supported_version)"
+       },
+       {
+        "text": "Otherwise it holds a single invalid-schema-version problem.",
+        "condition": "not result or (len(result) == 1 and isinstance(result[0], InvalidSchemaVersion))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanValidator.landed_item_count_problems",
+      "purpose": "Checks that the plan's landed_item_count, if present, is a non-negative whole number and reports a problem if not.",
+      "needs": [
+       {
+        "text": "The manifest is a mapping.",
+        "condition": "isinstance(self.manifest, dict)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The list is empty exactly when the count (0 if absent) is a non-negative integer that is not a boolean.",
+        "condition": "(result == []) == (isinstance(self.manifest.get(ManifestKey.LANDED_ITEM_COUNT.key, 0), int) and not isinstance(self.manifest.get(ManifestKey.LANDED_ITEM_COUNT.key, 0), bool) and self.manifest.get(ManifestKey.LANDED_ITEM_COUNT.key, 0) >= 0)"
+       },
+       {
+        "text": "Otherwise it holds a single invalid-count problem.",
+        "condition": "not result or (len(result) == 1 and isinstance(result[0], InvalidLandedItemCount))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanValidator.duplicate_identifier_problems",
+      "purpose": "Detects plan items that share the same effective id and reports them together as one problem.",
+      "needs": [
+       {
+        "text": "The manifest is a mapping and each of its items is a mapping.",
+        "condition": "isinstance(self.manifest, dict) and all(isinstance(item, dict) for item in self.items)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The list is empty exactly when all effective item ids are distinct.",
+        "condition": "(result == []) == (len({self.identifier_of(item) for item in self.items}) == len(self.items))"
+       },
+       {
+        "text": "Any duplicates are reported in a single duplicate-id problem.",
+        "condition": "not result or (len(result) == 1 and isinstance(result[0], DuplicateItemId))"
+       }
+      ],
+      "raises": [
+       "TypeError: when duplicated ids cannot be hashed or sorted together"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PlanValidator.shared_branch_problems",
+      "purpose": "Detects git branches claimed by more than one item, within this plan or across other available plans.",
+      "needs": [
+       {
+        "text": "The manifest is a mapping and each of its items is a mapping.",
+        "condition": "isinstance(self.manifest, dict) and all(isinstance(item, dict) for item in self.items)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "There is one problem per branch named by this plan whose claims, counting this plan's items and other plans' items, exceed one.",
+        "condition": "len(result) == sum(1 for branch, count in Counter(item.get(ManifestKey.BRANCH.key) for item in self.items if isinstance(item.get(ManifestKey.BRANCH.key), str) and item.get(ManifestKey.BRANCH.key)).items() if count + sum(1 for reference in (self.plan_directory.references_by_branch if self.plan_directory else {}).get(branch, []) if reference.plan_id != self.plan_id) > 1)"
+       },
+       {
+        "text": "Every reported problem is a shared-branch problem.",
+        "condition": "all(isinstance(problem, SharedBranch) for problem in result)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanValidator.removed_item_problems",
+      "purpose": "Finds items that a save would delete even though another plan still depends on them.",
+      "needs": [
+       {
+        "text": "The manifest is a mapping and each of its items is a mapping.",
+        "condition": "isinstance(self.manifest, dict) and all(isinstance(item, dict) for item in self.items)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Nothing is reported when no save is being checked or there is no plan directory.",
+        "condition": "(self.saved_item_identifiers is not None and self.plan_directory is not None) or result == []"
+       },
+       {
+        "text": "During a checked save, there is one problem per saved item that is now missing and is still named by another plan's item.",
+        "condition": "self.saved_item_identifiers is None or self.plan_directory is None or len(result) == sum(1 for identifier in self.saved_item_identifiers - {self.identifier_of(item) for item in self.items} if self.plan_directory.items_naming(DependencyReference(identifier, self.plan_id).text))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanValidator.is_new_item",
+      "purpose": "Tells whether an item is being newly added by the save under check, meaning the saved plan does not have it yet.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when a save is being checked and the id is not among the saved ids.",
+        "condition": "result == (self.saved_item_identifiers is not None and item_identifier not in self.saved_item_identifiers)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanValidator.item_problems",
+      "purpose": "Checks a single plan item (track, status, recommended model, dependencies, external dependencies and blockers) and lists everything wrong with it.",
+      "needs": [
+       {
+        "text": "The manifest is a mapping and every declared track has an id.",
+        "condition": "isinstance(self.manifest, dict) and all(isinstance(track, dict) and ManifestKey.IDENTIFIER.key in track for track in self.manifest.get(ManifestKey.TRACKS.key, []))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "An unknown-track problem is reported exactly when the item's track is not declared, and an unknown-status problem exactly when its status is not an accepted spelling.",
+        "condition": "any(isinstance(p, UnknownTrack) for p in result) == (item.get(ManifestKey.TRACK.key) not in {track[ManifestKey.IDENTIFIER.key] for track in self.manifest.get(ManifestKey.TRACKS.key, [])}) and any(isinstance(p, UnknownStatus) for p in result) == (item.get(ManifestKey.STATUS.key) not in ItemStatus.accepted_spellings())"
+       },
+       {
+        "text": "A missing recommended model is reported exactly for a new item that has none, and an unknown one exactly when a given model is not a known alias.",
+        "condition": "any(isinstance(p, MissingRecommendedModel) for p in result) == (item.get(ManifestKey.RECOMMENDED_MODEL.key) is None and self.is_new_item(self.identifier_of(item))) and any(isinstance(p, UnknownRecommendedModel) for p in result) == (item.get(ManifestKey.RECOMMENDED_MODEL.key) is not None and item.get(ManifestKey.RECOMMENDED_MODEL.key) not in list(ModelAlias))"
+       },
+       {
+        "text": "A depends_on or blockers value that is present but not a list is reported as invalid.",
+        "condition": "any(isinstance(p, InvalidDependsOn) for p in result) == (item.get(ManifestKey.DEPENDS_ON.key) is not None and not isinstance(item.get(ManifestKey.DEPENDS_ON.key), list)) and any(isinstance(p, InvalidBlockers) for p in result) == (item.get(ManifestKey.BLOCKERS.key) is not None and not isinstance(item.get(ManifestKey.BLOCKERS.key), list))"
+       }
+      ],
+      "raises": [
+       "KeyError: when a declared track has no id",
+       "AttributeError: when the item is not a mapping"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 55.0
+}

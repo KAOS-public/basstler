@@ -1,0 +1,248 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15597,
+  "duration_api_ms": 15556,
+  "total_cost_usd": 0.042359100000000004,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3898,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2648,
+   "output_tokens_details": {
+    "thinking_tokens": 1070
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3898,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2648,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3898,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3898
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"TextStateParams.font_size_matrix\",\"purpose\":\"Builds the 6-element PDF matrix that scales text by the font size and horizontal scaling and shifts it vertically by the text rise.\",\"needs\":[],\"outcomes\":[{\"text\":\"The horizontal scale is the font size times Tz/100, the vertical scale is the font size, the vertical offset is the text rise Ts, and all other entries are zero.\",\"condition\":\"result == [self.font_size * (self.Tz / 100.0), 0.0, 0.0, self.font_size, 0.0, self.Ts]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TextStateParams.displaced_transform\",\"purpose\":\"Gives the transformation matrix for the position immediately after this text has been drawn, that is, where following text would start.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the displacement matrix for the object's own text multiplied by its transform.\",\"condition\":\"result == mult(self.displacement_matrix(), self.transform)\"},{\"text\":\"The scale and rotation entries are the same as in the transform; only the translation moves.\",\"condition\":\"result[:4] == list(self.transform[:4])\"},{\"text\":\"The translation is the transform's translation moved along its first axis by the horizontal width of the text.\",\"condition\":\"math.isclose(result[4], self.transform[4] + self.word_tx(self.txt) * self.transform[0], abs_tol=1e-6) and math.isclose(result[5], self.transform[5] + self.word_tx(self.txt) * self.transform[1], abs_tol=1e-6)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TextStateParams.render_transform\",\"purpose\":\"Gives the effective matrix used to draw the text, combining font size, horizontal scaling and text rise with the current transform.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the font size matrix multiplied by the transform.\",\"condition\":\"result == mult(self.font_size_matrix(), self.transform)\"},{\"text\":\"The translation is the transform's translation shifted by the text rise along its second axis.\",\"condition\":\"math.isclose(result[4], self.transform[4] + self.Ts * self.transform[2], abs_tol=1e-6) and math.isclose(result[5], self.transform[5] + self.Ts * self.transform[3], abs_tol=1e-6)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TextStateParams.displacement_matrix\",\"purpose\":\"Builds the translation matrix that advances the text position horizontally past a given string, or past this object's own text, optionally adjusted by a TD/TJ offset.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a pure horizontal translation by the width of the given word, or of the object's text when no word is given, after applying the offset.\",\"condition\":\"result == [1.0, 0.0, 0.0, 1.0, self.word_tx(word if word is not None else self.txt, td_offset), 0.0]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TextStateParams.word_tx\",\"purpose\":\"Computes how far horizontally a string advances the text position, using the font's glyph widths, font size, character and word spacing, horizontal scaling and an optional TD/TJ offset.\",\"needs\":[],\"outcomes\":[{\"text\":\"The glyph widths (the font's space width for spaces) minus the offset are scaled by font size/1000, then Tc is added once for the whole string and Tw once per space, and the total is scaled by Tz/100.\",\"condition\":\"math.isclose(result, (self.font_size * ((sum(map(self.font.text_width, word.replace(' ', ''))) + word.count(' ') * self.font.space_width - td_offset) / 1000.0) + self.Tc + word.count(' ') * self.Tw) * (self.Tz / 100.0), rel_tol=1e-9, abs_tol=1e-9)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TextStateParams.to_dict\",\"purpose\":\"Converts a text state object into a plain dictionary without its font, for JSON serialization.\",\"needs\":[],\"outcomes\":[{\"text\":\"The keys are all the dataclass field names of the instance except 'font'.\",\"condition\":\"set(result) == set(inst.__dataclass_fields__) - {'font'}\"},{\"text\":\"Each value is the instance's attribute of the same name, not a copy.\",\"condition\":\"list(map(id, result.values())) == list(map(id, map(getattr, [inst] * len(result), result)))\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "TextStateParams.font_size_matrix",
+     "purpose": "Builds the 6-element PDF matrix that scales text by the font size and horizontal scaling and shifts it vertically by the text rise.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The horizontal scale is the font size times Tz/100, the vertical scale is the font size, the vertical offset is the text rise Ts, and all other entries are zero.",
+       "condition": "result == [self.font_size * (self.Tz / 100.0), 0.0, 0.0, self.font_size, 0.0, self.Ts]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TextStateParams.displaced_transform",
+     "purpose": "Gives the transformation matrix for the position immediately after this text has been drawn, that is, where following text would start.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the displacement matrix for the object's own text multiplied by its transform.",
+       "condition": "result == mult(self.displacement_matrix(), self.transform)"
+      },
+      {
+       "text": "The scale and rotation entries are the same as in the transform; only the translation moves.",
+       "condition": "result[:4] == list(self.transform[:4])"
+      },
+      {
+       "text": "The translation is the transform's translation moved along its first axis by the horizontal width of the text.",
+       "condition": "math.isclose(result[4], self.transform[4] + self.word_tx(self.txt) * self.transform[0], abs_tol=1e-6) and math.isclose(result[5], self.transform[5] + self.word_tx(self.txt) * self.transform[1], abs_tol=1e-6)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TextStateParams.render_transform",
+     "purpose": "Gives the effective matrix used to draw the text, combining font size, horizontal scaling and text rise with the current transform.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the font size matrix multiplied by the transform.",
+       "condition": "result == mult(self.font_size_matrix(), self.transform)"
+      },
+      {
+       "text": "The translation is the transform's translation shifted by the text rise along its second axis.",
+       "condition": "math.isclose(result[4], self.transform[4] + self.Ts * self.transform[2], abs_tol=1e-6) and math.isclose(result[5], self.transform[5] + self.Ts * self.transform[3], abs_tol=1e-6)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TextStateParams.displacement_matrix",
+     "purpose": "Builds the translation matrix that advances the text position horizontally past a given string, or past this object's own text, optionally adjusted by a TD/TJ offset.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a pure horizontal translation by the width of the given word, or of the object's text when no word is given, after applying the offset.",
+       "condition": "result == [1.0, 0.0, 0.0, 1.0, self.word_tx(word if word is not None else self.txt, td_offset), 0.0]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TextStateParams.word_tx",
+     "purpose": "Computes how far horizontally a string advances the text position, using the font's glyph widths, font size, character and word spacing, horizontal scaling and an optional TD/TJ offset.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The glyph widths (the font's space width for spaces) minus the offset are scaled by font size/1000, then Tc is added once for the whole string and Tw once per space, and the total is scaled by Tz/100.",
+       "condition": "math.isclose(result, (self.font_size * ((sum(map(self.font.text_width, word.replace(' ', ''))) + word.count(' ') * self.font.space_width - td_offset) / 1000.0) + self.Tc + word.count(' ') * self.Tw) * (self.Tz / 100.0), rel_tol=1e-9, abs_tol=1e-9)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TextStateParams.to_dict",
+     "purpose": "Converts a text state object into a plain dictionary without its font, for JSON serialization.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The keys are all the dataclass field names of the instance except 'font'.",
+       "condition": "set(result) == set(inst.__dataclass_fields__) - {'font'}"
+      },
+      {
+       "text": "Each value is the instance's attribute of the same name, not a copy.",
+       "condition": "list(map(id, result.values())) == list(map(id, map(getattr, [inst] * len(result), result)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "TextStateParams.font_size_matrix",
+      "purpose": "Builds the 6-element PDF matrix that scales text by the font size and horizontal scaling and shifts it vertically by the text rise.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The horizontal scale is the font size times Tz/100, the vertical scale is the font size, the vertical offset is the text rise Ts, and all other entries are zero.",
+        "condition": "result == [self.font_size * (self.Tz / 100.0), 0.0, 0.0, self.font_size, 0.0, self.Ts]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TextStateParams.displaced_transform",
+      "purpose": "Gives the transformation matrix for the position immediately after this text has been drawn, that is, where following text would start.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the displacement matrix for the object's own text multiplied by its transform.",
+        "condition": "result == mult(self.displacement_matrix(), self.transform)"
+       },
+       {
+        "text": "The scale and rotation entries are the same as in the transform; only the translation moves.",
+        "condition": "result[:4] == list(self.transform[:4])"
+       },
+       {
+        "text": "The translation is the transform's translation moved along its first axis by the horizontal width of the text.",
+        "condition": "math.isclose(result[4], self.transform[4] + self.word_tx(self.txt) * self.transform[0], abs_tol=1e-6) and math.isclose(result[5], self.transform[5] + self.word_tx(self.txt) * self.transform[1], abs_tol=1e-6)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TextStateParams.render_transform",
+      "purpose": "Gives the effective matrix used to draw the text, combining font size, horizontal scaling and text rise with the current transform.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the font size matrix multiplied by the transform.",
+        "condition": "result == mult(self.font_size_matrix(), self.transform)"
+       },
+       {
+        "text": "The translation is the transform's translation shifted by the text rise along its second axis.",
+        "condition": "math.isclose(result[4], self.transform[4] + self.Ts * self.transform[2], abs_tol=1e-6) and math.isclose(result[5], self.transform[5] + self.Ts * self.transform[3], abs_tol=1e-6)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TextStateParams.displacement_matrix",
+      "purpose": "Builds the translation matrix that advances the text position horizontally past a given string, or past this object's own text, optionally adjusted by a TD/TJ offset.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a pure horizontal translation by the width of the given word, or of the object's text when no word is given, after applying the offset.",
+        "condition": "result == [1.0, 0.0, 0.0, 1.0, self.word_tx(word if word is not None else self.txt, td_offset), 0.0]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TextStateParams.word_tx",
+      "purpose": "Computes how far horizontally a string advances the text position, using the font's glyph widths, font size, character and word spacing, horizontal scaling and an optional TD/TJ offset.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The glyph widths (the font's space width for spaces) minus the offset are scaled by font size/1000, then Tc is added once for the whole string and Tw once per space, and the total is scaled by Tz/100.",
+        "condition": "math.isclose(result, (self.font_size * ((sum(map(self.font.text_width, word.replace(' ', ''))) + word.count(' ') * self.font.space_width - td_offset) / 1000.0) + self.Tc + word.count(' ') * self.Tw) * (self.Tz / 100.0), rel_tol=1e-9, abs_tol=1e-9)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TextStateParams.to_dict",
+      "purpose": "Converts a text state object into a plain dictionary without its font, for JSON serialization.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The keys are all the dataclass field names of the instance except 'font'.",
+        "condition": "set(result) == set(inst.__dataclass_fields__) - {'font'}"
+       },
+       {
+        "text": "Each value is the instance's attribute of the same name, not a copy.",
+        "condition": "list(map(id, result.values())) == list(map(id, map(getattr, [inst] * len(result), result)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 16.2
+}

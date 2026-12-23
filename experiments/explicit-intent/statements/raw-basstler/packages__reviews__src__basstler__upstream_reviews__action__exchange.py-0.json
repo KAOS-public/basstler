@@ -1,0 +1,196 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 10172,
+  "duration_api_ms": 10120,
+  "total_cost_usd": 0.0260491,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2583,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1543,
+   "output_tokens_details": {
+    "thinking_tokens": 710
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2583,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1543,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2583,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2583
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ActionRequest.kind\",\"purpose\":\"Tells which read of the fork's GitHub Action a request class asks for (a pull request report or the open pull requests), which the run uses to dispatch it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is one of the declared kinds of read that the Action answers.\",\"condition\":\"isinstance(result, ActionRequestKind)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionRequest.to_json\",\"purpose\":\"Gives the fields specific to one Action request as a JSON-style dictionary, without the kind marker added when it is sent.\",\"needs\":[],\"outcomes\":[{\"text\":\"The dictionary holds only the request's own fields, not the key naming its kind.\",\"condition\":\"ActionRequestKey.KIND not in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionRequest.as_sent\",\"purpose\":\"Builds the dictionary payload of a request as pushed to the Action branch, combining its own fields with its kind so the run knows what to answer.\",\"needs\":[],\"outcomes\":[{\"text\":\"The payload names the request's kind under the kind key.\",\"condition\":\"result[ActionRequestKey.KIND] == self.kind\"},{\"text\":\"Apart from the kind key, the payload is exactly the request's own fields.\",\"condition\":\"{key: value for key, value in result.items() if key != ActionRequestKey.KIND} == self.to_json()\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionRequest.kind_of\",\"purpose\":\"Reads which kind of read a pushed request dictionary asks for, so it can be dispatched.\",\"needs\":[{\"text\":\"The data has the key naming the request's kind.\",\"condition\":\"ActionRequestKey.KIND in data\"},{\"text\":\"The value under the kind key is one of the known kinds of read.\",\"condition\":\"data[ActionRequestKey.KIND] in [member.value for member in ActionRequestKind]\"}],\"outcomes\":[{\"text\":\"The result is the kind enum member whose value is the one stored under the kind key of the data.\",\"condition\":\"isinstance(result, ActionRequestKind) and result.value == data[ActionRequestKey.KIND]\"}],\"raises\":[\"KeyError: when the data has no kind key\",\"ValueError: when the value under the kind key is not a known kind\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ActionRequest.kind",
+     "purpose": "Tells which read of the fork's GitHub Action a request class asks for (a pull request report or the open pull requests), which the run uses to dispatch it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is one of the declared kinds of read that the Action answers.",
+       "condition": "isinstance(result, ActionRequestKind)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionRequest.to_json",
+     "purpose": "Gives the fields specific to one Action request as a JSON-style dictionary, without the kind marker added when it is sent.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The dictionary holds only the request's own fields, not the key naming its kind.",
+       "condition": "ActionRequestKey.KIND not in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionRequest.as_sent",
+     "purpose": "Builds the dictionary payload of a request as pushed to the Action branch, combining its own fields with its kind so the run knows what to answer.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The payload names the request's kind under the kind key.",
+       "condition": "result[ActionRequestKey.KIND] == self.kind"
+      },
+      {
+       "text": "Apart from the kind key, the payload is exactly the request's own fields.",
+       "condition": "{key: value for key, value in result.items() if key != ActionRequestKey.KIND} == self.to_json()"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionRequest.kind_of",
+     "purpose": "Reads which kind of read a pushed request dictionary asks for, so it can be dispatched.",
+     "needs": [
+      {
+       "text": "The data has the key naming the request's kind.",
+       "condition": "ActionRequestKey.KIND in data"
+      },
+      {
+       "text": "The value under the kind key is one of the known kinds of read.",
+       "condition": "data[ActionRequestKey.KIND] in [member.value for member in ActionRequestKind]"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the kind enum member whose value is the one stored under the kind key of the data.",
+       "condition": "isinstance(result, ActionRequestKind) and result.value == data[ActionRequestKey.KIND]"
+      }
+     ],
+     "raises": [
+      "KeyError: when the data has no kind key",
+      "ValueError: when the value under the kind key is not a known kind"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ActionRequest.kind",
+      "purpose": "Tells which read of the fork's GitHub Action a request class asks for (a pull request report or the open pull requests), which the run uses to dispatch it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is one of the declared kinds of read that the Action answers.",
+        "condition": "isinstance(result, ActionRequestKind)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionRequest.to_json",
+      "purpose": "Gives the fields specific to one Action request as a JSON-style dictionary, without the kind marker added when it is sent.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The dictionary holds only the request's own fields, not the key naming its kind.",
+        "condition": "ActionRequestKey.KIND not in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionRequest.as_sent",
+      "purpose": "Builds the dictionary payload of a request as pushed to the Action branch, combining its own fields with its kind so the run knows what to answer.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The payload names the request's kind under the kind key.",
+        "condition": "result[ActionRequestKey.KIND] == self.kind"
+       },
+       {
+        "text": "Apart from the kind key, the payload is exactly the request's own fields.",
+        "condition": "{key: value for key, value in result.items() if key != ActionRequestKey.KIND} == self.to_json()"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionRequest.kind_of",
+      "purpose": "Reads which kind of read a pushed request dictionary asks for, so it can be dispatched.",
+      "needs": [
+       {
+        "text": "The data has the key naming the request's kind.",
+        "condition": "ActionRequestKey.KIND in data"
+       },
+       {
+        "text": "The value under the kind key is one of the known kinds of read.",
+        "condition": "data[ActionRequestKey.KIND] in [member.value for member in ActionRequestKind]"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the kind enum member whose value is the one stored under the kind key of the data.",
+        "condition": "isinstance(result, ActionRequestKind) and result.value == data[ActionRequestKey.KIND]"
+       }
+      ],
+      "raises": [
+       "KeyError: when the data has no kind key",
+       "ValueError: when the value under the kind key is not a known kind"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 10.8
+}

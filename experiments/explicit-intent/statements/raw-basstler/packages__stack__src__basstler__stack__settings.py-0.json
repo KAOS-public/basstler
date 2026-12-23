@@ -1,0 +1,634 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 39239,
+  "duration_api_ms": 39193,
+  "total_cost_usd": 0.1025491,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7973,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7037,
+   "output_tokens_details": {
+    "thinking_tokens": 3115
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7973,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7037,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7973,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7973
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"LayeredStackSettings.values\",\"purpose\":\"Get the effective stack settings (labels, base branch, remote names) for this checkout: the shipped defaults and project settings, overridden by any personal settings on the personal-notes branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every setting from the defaults file and the committed project configuration is present; personal overrides can change values or add keys but never remove one.\",\"condition\":\"set(CommittedStackConfiguration(self.defaults).values()) <= set(result)\"},{\"text\":\"Where the personal-notes branch has a personal stack configuration file, its values replace the committed and default ones. If the fetch fails or the file is absent, nothing is overridden.\",\"condition\":\"\"}],\"raises\":[\"tomllib.TOMLDecodeError: when the personal override file is not valid TOML\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"RemoteResolution.upstream_name\",\"purpose\":\"Get the name to use for the upstream remote and its tracking references, even when the checkout has no upstream remote.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is the upstream remote's name if there is such a remote, and otherwise the preferred upstream name.\",\"condition\":\"result == (self.upstream.name if self.upstream is not None else self.preferred_upstream_name)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RemoteResolution.upstream_location\",\"purpose\":\"Get what to pass to git fetch to read from the upstream repository: a remote name or a clone URL.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is the upstream remote's name if there is such a remote, and otherwise the upstream repository's clone URL.\",\"condition\":\"result == (self.upstream.name if self.upstream is not None else self.upstream_repository.clone_url)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"RemoteResolution.resolve\",\"purpose\":\"Work out from a mapping of git remote names to URLs which remote is the fork and which is the upstream, going by the repository each URL names rather than the remote's name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The fork is one of the given remotes, and its URL names a repository that is neither the upstream nor the separate notes repository.\",\"condition\":\"result.fork.name in remote_urls and result.fork.repository == Repository.from_remote_url(remote_urls[result.fork.name]) and result.fork.repository not in (upstream_repository, notes_repository)\"},{\"text\":\"When a fork repository is named, the chosen fork remote points at it; otherwise the fork is the only qualifying remote.\",\"condition\":\"result.fork.repository == fork_repository if fork_repository else sum(1 for url in remote_urls.values() if Repository.names_a_repository(url) and Repository.from_remote_url(url) not in (upstream_repository, notes_repository)) == 1\"},{\"text\":\"The upstream is a given remote pointing at the upstream repository, or None when no remote points at it.\",\"condition\":\"(result.upstream.name in remote_urls and result.upstream.repository == upstream_repository) if result.upstream is not None else all(Repository.from_remote_url(url) != upstream_repository for url in remote_urls.values() if Repository.names_a_repository(url))\"}],\"raises\":[\"ForkRemoteNotFoundError: when no remote qualifies as the fork, or none points at the named fork repository\",\"AmbiguousForkRemoteError: when several remotes qualify and no fork repository is named\"],\"effects\":[]},{\"function\":\"RemoteResolution.of_checkout\",\"purpose\":\"Find the fork and upstream remotes of the current git checkout, using its configured settings and any repositories the caller already knows.\",\"needs\":[{\"text\":\"The current directory is in a git checkout that has a remote pointing at the fork.\",\"condition\":\"\"},{\"text\":\"The upstream repository is passed in or named by the stack settings.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"A fork repository or upstream repository passed by the caller takes precedence over configuration.\",\"condition\":\"(fork_repository is None or result.fork.repository == fork_repository) and (upstream_repository is None or result.upstream_repository == upstream_repository)\"},{\"text\":\"The fork remote is never the upstream repository, and any upstream remote found points at the upstream repository.\",\"condition\":\"result.fork.repository != result.upstream_repository and (result.upstream is None or result.upstream.repository == result.upstream_repository)\"},{\"text\":\"Without a fork repository argument, the configured fork repository is used if set; otherwise the single remote that is neither the upstream nor a separate notes repository is the fork.\",\"condition\":\"\"}],\"raises\":[\"ForkRemoteNotFoundError: when no remote points at a fork\",\"AmbiguousForkRemoteError: when several remotes could be the fork and nothing names which\",\"tomllib.TOMLDecodeError: when the personal override file is not valid TOML\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"Configuration.load\",\"purpose\":\"Load the full stack configuration of the current checkout: PR labels, fork and upstream repositories and remotes, and the base branch, for forked and non-forked projects alike.\",\"needs\":[{\"text\":\"The current directory is in a git checkout with the remotes the settings call for.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"An upstream repository passed by the caller is used, and so is a passed fork repository when there is an upstream. With no upstream, the fork repository argument is ignored.\",\"condition\":\"(upstream_repository is None or result.upstream_repository == upstream_repository) and (fork_repository is None or result.upstream_repository is None or result.fork_repository == fork_repository)\"},{\"text\":\"For a project with no upstream, the upstream remote name and location are both the fork remote.\",\"condition\":\"result.upstream_repository is not None or result.upstream_remote == result.fork_remote == result.upstream_location\"},{\"text\":\"For a project with an upstream, the fork repository differs from the upstream repository.\",\"condition\":\"result.upstream_repository is None or result.fork_repository != result.upstream_repository\"}],\"raises\":[\"ForkRemoteNotFoundError: when there is an upstream and no remote points at a fork\",\"AmbiguousForkRemoteError: when there is an upstream and several remotes could be the fork\",\"OwnRemoteNotFoundError: when there is no upstream and the configured fork remote does not exist\",\"tomllib.TOMLDecodeError: when the personal override file is not valid TOML\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"Configuration.following_own_remote\",\"purpose\":\"Build the stack configuration for a project that is not a fork, where its own remote serves as both fork and upstream.\",\"needs\":[{\"text\":\"The settings contain the fork remote name, the three label names and the base branch.\",\"condition\":\"all(key in values for key in (StackSetting.FORK_REMOTE, StackSetting.IN_REVIEW_LABEL, StackSetting.REBASE_LABEL, StackSetting.NEEDS_RESOLUTION_LABEL, StackSetting.UPSTREAM_BASE))\"},{\"text\":\"The checkout has a remote with the configured fork remote name.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The configured fork remote is used as fork remote, upstream remote name and upstream fetch location.\",\"condition\":\"result.fork_remote == result.upstream_remote == result.upstream_location == values[StackSetting.FORK_REMOTE]\"},{\"text\":\"There is no upstream repository.\",\"condition\":\"result.upstream_repository is None\"},{\"text\":\"The labels and base branch are taken from the given settings.\",\"condition\":\"(result.in_review_label, result.rebase_label, result.needs_resolution_label, result.upstream_base) == (values[StackSetting.IN_REVIEW_LABEL], values[StackSetting.REBASE_LABEL], values[StackSetting.NEEDS_RESOLUTION_LABEL], values[StackSetting.UPSTREAM_BASE])\"}],\"raises\":[\"OwnRemoteNotFoundError: when the clone has no remote of the configured name\"],\"effects\":[\"runs a program\"]},{\"function\":\"Configuration.has_upstream\",\"purpose\":\"Tell whether the project is a fork whose branches get promoted to an upstream repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when an upstream repository is configured.\",\"condition\":\"result == (self.upstream_repository is not None)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Configuration.location_of\",\"purpose\":\"Find which remote name or URL to fetch a branch from to get its current state, reading the base branch from the upstream because the fork's copy can lag.\",\"needs\":[],\"outcomes\":[{\"text\":\"For the upstream base branch of a project that names an upstream, the result is the upstream's remote name, or its URL when there is no such remote.\",\"condition\":\"\"},{\"text\":\"For any other branch, or when no upstream is named, the given fork location is returned unchanged.\",\"condition\":\"\"}],\"raises\":[\"ForkRemoteNotFoundError: when an upstream is named and no remote points at a fork\",\"AmbiguousForkRemoteError: when an upstream is named and several remotes could be the fork\",\"tomllib.TOMLDecodeError: when the personal override file is not valid TOML\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"Configuration.upstream_base_reference\",\"purpose\":\"Get the git reference of the upstream's base branch, as remote/branch, for comparing or rebasing against.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is the upstream remote name and the base branch joined by a slash.\",\"condition\":\"result == f'{self.upstream_remote}/{self.upstream_base}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Configuration.reference_on_fork\",\"purpose\":\"Get the git reference of a branch on the fork remote, as remote/branch.\",\"needs\":[],\"outcomes\":[{\"text\":\"It is the fork remote name and the branch name joined by a slash.\",\"condition\":\"result == f'{self.fork_remote}/{name}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"Configuration.print_settings\",\"purpose\":\"Print the resolved configuration as tab-separated name and value lines that scripts can read.\",\"needs\":[],\"outcomes\":[{\"text\":\"One line of field name, tab and value is logged for each configuration field that is not None; unset fields are omitted.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"writes output\"]},{\"function\":\"PrintedConfiguration.read\",\"purpose\":\"Parse the tab-separated output of the printed configuration back into a dictionary of setting names to values.\",\"needs\":[{\"text\":\"Every line of the output holds exactly one tab separator.\",\"condition\":\"all(line.count(cls.FIELD_SEPARATOR) == 1 for line in output.splitlines())\"}],\"outcomes\":[{\"text\":\"The keys are exactly the names before the tab on the output's lines.\",\"condition\":\"set(result) == {line.split(cls.FIELD_SEPARATOR)[0] for line in output.splitlines()}\"},{\"text\":\"Each name and value pair appears as a line of the output.\",\"condition\":\"all(f'{name}{cls.FIELD_SEPARATOR}{value}' in output.splitlines() for name, value in result.items())\"}],\"raises\":[\"ValueError: when a line does not contain exactly one tab\"],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "LayeredStackSettings.values",
+     "purpose": "Get the effective stack settings (labels, base branch, remote names) for this checkout: the shipped defaults and project settings, overridden by any personal settings on the personal-notes branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every setting from the defaults file and the committed project configuration is present; personal overrides can change values or add keys but never remove one.",
+       "condition": "set(CommittedStackConfiguration(self.defaults).values()) <= set(result)"
+      },
+      {
+       "text": "Where the personal-notes branch has a personal stack configuration file, its values replace the committed and default ones. If the fetch fails or the file is absent, nothing is overridden.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "tomllib.TOMLDecodeError: when the personal override file is not valid TOML"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "RemoteResolution.upstream_name",
+     "purpose": "Get the name to use for the upstream remote and its tracking references, even when the checkout has no upstream remote.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is the upstream remote's name if there is such a remote, and otherwise the preferred upstream name.",
+       "condition": "result == (self.upstream.name if self.upstream is not None else self.preferred_upstream_name)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RemoteResolution.upstream_location",
+     "purpose": "Get what to pass to git fetch to read from the upstream repository: a remote name or a clone URL.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is the upstream remote's name if there is such a remote, and otherwise the upstream repository's clone URL.",
+       "condition": "result == (self.upstream.name if self.upstream is not None else self.upstream_repository.clone_url)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "RemoteResolution.resolve",
+     "purpose": "Work out from a mapping of git remote names to URLs which remote is the fork and which is the upstream, going by the repository each URL names rather than the remote's name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The fork is one of the given remotes, and its URL names a repository that is neither the upstream nor the separate notes repository.",
+       "condition": "result.fork.name in remote_urls and result.fork.repository == Repository.from_remote_url(remote_urls[result.fork.name]) and result.fork.repository not in (upstream_repository, notes_repository)"
+      },
+      {
+       "text": "When a fork repository is named, the chosen fork remote points at it; otherwise the fork is the only qualifying remote.",
+       "condition": "result.fork.repository == fork_repository if fork_repository else sum(1 for url in remote_urls.values() if Repository.names_a_repository(url) and Repository.from_remote_url(url) not in (upstream_repository, notes_repository)) == 1"
+      },
+      {
+       "text": "The upstream is a given remote pointing at the upstream repository, or None when no remote points at it.",
+       "condition": "(result.upstream.name in remote_urls and result.upstream.repository == upstream_repository) if result.upstream is not None else all(Repository.from_remote_url(url) != upstream_repository for url in remote_urls.values() if Repository.names_a_repository(url))"
+      }
+     ],
+     "raises": [
+      "ForkRemoteNotFoundError: when no remote qualifies as the fork, or none points at the named fork repository",
+      "AmbiguousForkRemoteError: when several remotes qualify and no fork repository is named"
+     ],
+     "effects": []
+    },
+    {
+     "function": "RemoteResolution.of_checkout",
+     "purpose": "Find the fork and upstream remotes of the current git checkout, using its configured settings and any repositories the caller already knows.",
+     "needs": [
+      {
+       "text": "The current directory is in a git checkout that has a remote pointing at the fork.",
+       "condition": ""
+      },
+      {
+       "text": "The upstream repository is passed in or named by the stack settings.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A fork repository or upstream repository passed by the caller takes precedence over configuration.",
+       "condition": "(fork_repository is None or result.fork.repository == fork_repository) and (upstream_repository is None or result.upstream_repository == upstream_repository)"
+      },
+      {
+       "text": "The fork remote is never the upstream repository, and any upstream remote found points at the upstream repository.",
+       "condition": "result.fork.repository != result.upstream_repository and (result.upstream is None or result.upstream.repository == result.upstream_repository)"
+      },
+      {
+       "text": "Without a fork repository argument, the configured fork repository is used if set; otherwise the single remote that is neither the upstream nor a separate notes repository is the fork.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ForkRemoteNotFoundError: when no remote points at a fork",
+      "AmbiguousForkRemoteError: when several remotes could be the fork and nothing names which",
+      "tomllib.TOMLDecodeError: when the personal override file is not valid TOML"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "Configuration.load",
+     "purpose": "Load the full stack configuration of the current checkout: PR labels, fork and upstream repositories and remotes, and the base branch, for forked and non-forked projects alike.",
+     "needs": [
+      {
+       "text": "The current directory is in a git checkout with the remotes the settings call for.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "An upstream repository passed by the caller is used, and so is a passed fork repository when there is an upstream. With no upstream, the fork repository argument is ignored.",
+       "condition": "(upstream_repository is None or result.upstream_repository == upstream_repository) and (fork_repository is None or result.upstream_repository is None or result.fork_repository == fork_repository)"
+      },
+      {
+       "text": "For a project with no upstream, the upstream remote name and location are both the fork remote.",
+       "condition": "result.upstream_repository is not None or result.upstream_remote == result.fork_remote == result.upstream_location"
+      },
+      {
+       "text": "For a project with an upstream, the fork repository differs from the upstream repository.",
+       "condition": "result.upstream_repository is None or result.fork_repository != result.upstream_repository"
+      }
+     ],
+     "raises": [
+      "ForkRemoteNotFoundError: when there is an upstream and no remote points at a fork",
+      "AmbiguousForkRemoteError: when there is an upstream and several remotes could be the fork",
+      "OwnRemoteNotFoundError: when there is no upstream and the configured fork remote does not exist",
+      "tomllib.TOMLDecodeError: when the personal override file is not valid TOML"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "Configuration.following_own_remote",
+     "purpose": "Build the stack configuration for a project that is not a fork, where its own remote serves as both fork and upstream.",
+     "needs": [
+      {
+       "text": "The settings contain the fork remote name, the three label names and the base branch.",
+       "condition": "all(key in values for key in (StackSetting.FORK_REMOTE, StackSetting.IN_REVIEW_LABEL, StackSetting.REBASE_LABEL, StackSetting.NEEDS_RESOLUTION_LABEL, StackSetting.UPSTREAM_BASE))"
+      },
+      {
+       "text": "The checkout has a remote with the configured fork remote name.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The configured fork remote is used as fork remote, upstream remote name and upstream fetch location.",
+       "condition": "result.fork_remote == result.upstream_remote == result.upstream_location == values[StackSetting.FORK_REMOTE]"
+      },
+      {
+       "text": "There is no upstream repository.",
+       "condition": "result.upstream_repository is None"
+      },
+      {
+       "text": "The labels and base branch are taken from the given settings.",
+       "condition": "(result.in_review_label, result.rebase_label, result.needs_resolution_label, result.upstream_base) == (values[StackSetting.IN_REVIEW_LABEL], values[StackSetting.REBASE_LABEL], values[StackSetting.NEEDS_RESOLUTION_LABEL], values[StackSetting.UPSTREAM_BASE])"
+      }
+     ],
+     "raises": [
+      "OwnRemoteNotFoundError: when the clone has no remote of the configured name"
+     ],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "Configuration.has_upstream",
+     "purpose": "Tell whether the project is a fork whose branches get promoted to an upstream repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when an upstream repository is configured.",
+       "condition": "result == (self.upstream_repository is not None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Configuration.location_of",
+     "purpose": "Find which remote name or URL to fetch a branch from to get its current state, reading the base branch from the upstream because the fork's copy can lag.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "For the upstream base branch of a project that names an upstream, the result is the upstream's remote name, or its URL when there is no such remote.",
+       "condition": ""
+      },
+      {
+       "text": "For any other branch, or when no upstream is named, the given fork location is returned unchanged.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ForkRemoteNotFoundError: when an upstream is named and no remote points at a fork",
+      "AmbiguousForkRemoteError: when an upstream is named and several remotes could be the fork",
+      "tomllib.TOMLDecodeError: when the personal override file is not valid TOML"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "Configuration.upstream_base_reference",
+     "purpose": "Get the git reference of the upstream's base branch, as remote/branch, for comparing or rebasing against.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is the upstream remote name and the base branch joined by a slash.",
+       "condition": "result == f'{self.upstream_remote}/{self.upstream_base}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Configuration.reference_on_fork",
+     "purpose": "Get the git reference of a branch on the fork remote, as remote/branch.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "It is the fork remote name and the branch name joined by a slash.",
+       "condition": "result == f'{self.fork_remote}/{name}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "Configuration.print_settings",
+     "purpose": "Print the resolved configuration as tab-separated name and value lines that scripts can read.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "One line of field name, tab and value is logged for each configuration field that is not None; unset fields are omitted.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "PrintedConfiguration.read",
+     "purpose": "Parse the tab-separated output of the printed configuration back into a dictionary of setting names to values.",
+     "needs": [
+      {
+       "text": "Every line of the output holds exactly one tab separator.",
+       "condition": "all(line.count(cls.FIELD_SEPARATOR) == 1 for line in output.splitlines())"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The keys are exactly the names before the tab on the output's lines.",
+       "condition": "set(result) == {line.split(cls.FIELD_SEPARATOR)[0] for line in output.splitlines()}"
+      },
+      {
+       "text": "Each name and value pair appears as a line of the output.",
+       "condition": "all(f'{name}{cls.FIELD_SEPARATOR}{value}' in output.splitlines() for name, value in result.items())"
+      }
+     ],
+     "raises": [
+      "ValueError: when a line does not contain exactly one tab"
+     ],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "LayeredStackSettings.values",
+      "purpose": "Get the effective stack settings (labels, base branch, remote names) for this checkout: the shipped defaults and project settings, overridden by any personal settings on the personal-notes branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every setting from the defaults file and the committed project configuration is present; personal overrides can change values or add keys but never remove one.",
+        "condition": "set(CommittedStackConfiguration(self.defaults).values()) <= set(result)"
+       },
+       {
+        "text": "Where the personal-notes branch has a personal stack configuration file, its values replace the committed and default ones. If the fetch fails or the file is absent, nothing is overridden.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "tomllib.TOMLDecodeError: when the personal override file is not valid TOML"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "RemoteResolution.upstream_name",
+      "purpose": "Get the name to use for the upstream remote and its tracking references, even when the checkout has no upstream remote.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is the upstream remote's name if there is such a remote, and otherwise the preferred upstream name.",
+        "condition": "result == (self.upstream.name if self.upstream is not None else self.preferred_upstream_name)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RemoteResolution.upstream_location",
+      "purpose": "Get what to pass to git fetch to read from the upstream repository: a remote name or a clone URL.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is the upstream remote's name if there is such a remote, and otherwise the upstream repository's clone URL.",
+        "condition": "result == (self.upstream.name if self.upstream is not None else self.upstream_repository.clone_url)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "RemoteResolution.resolve",
+      "purpose": "Work out from a mapping of git remote names to URLs which remote is the fork and which is the upstream, going by the repository each URL names rather than the remote's name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The fork is one of the given remotes, and its URL names a repository that is neither the upstream nor the separate notes repository.",
+        "condition": "result.fork.name in remote_urls and result.fork.repository == Repository.from_remote_url(remote_urls[result.fork.name]) and result.fork.repository not in (upstream_repository, notes_repository)"
+       },
+       {
+        "text": "When a fork repository is named, the chosen fork remote points at it; otherwise the fork is the only qualifying remote.",
+        "condition": "result.fork.repository == fork_repository if fork_repository else sum(1 for url in remote_urls.values() if Repository.names_a_repository(url) and Repository.from_remote_url(url) not in (upstream_repository, notes_repository)) == 1"
+       },
+       {
+        "text": "The upstream is a given remote pointing at the upstream repository, or None when no remote points at it.",
+        "condition": "(result.upstream.name in remote_urls and result.upstream.repository == upstream_repository) if result.upstream is not None else all(Repository.from_remote_url(url) != upstream_repository for url in remote_urls.values() if Repository.names_a_repository(url))"
+       }
+      ],
+      "raises": [
+       "ForkRemoteNotFoundError: when no remote qualifies as the fork, or none points at the named fork repository",
+       "AmbiguousForkRemoteError: when several remotes qualify and no fork repository is named"
+      ],
+      "effects": []
+     },
+     {
+      "function": "RemoteResolution.of_checkout",
+      "purpose": "Find the fork and upstream remotes of the current git checkout, using its configured settings and any repositories the caller already knows.",
+      "needs": [
+       {
+        "text": "The current directory is in a git checkout that has a remote pointing at the fork.",
+        "condition": ""
+       },
+       {
+        "text": "The upstream repository is passed in or named by the stack settings.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A fork repository or upstream repository passed by the caller takes precedence over configuration.",
+        "condition": "(fork_repository is None or result.fork.repository == fork_repository) and (upstream_repository is None or result.upstream_repository == upstream_repository)"
+       },
+       {
+        "text": "The fork remote is never the upstream repository, and any upstream remote found points at the upstream repository.",
+        "condition": "result.fork.repository != result.upstream_repository and (result.upstream is None or result.upstream.repository == result.upstream_repository)"
+       },
+       {
+        "text": "Without a fork repository argument, the configured fork repository is used if set; otherwise the single remote that is neither the upstream nor a separate notes repository is the fork.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ForkRemoteNotFoundError: when no remote points at a fork",
+       "AmbiguousForkRemoteError: when several remotes could be the fork and nothing names which",
+       "tomllib.TOMLDecodeError: when the personal override file is not valid TOML"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "Configuration.load",
+      "purpose": "Load the full stack configuration of the current checkout: PR labels, fork and upstream repositories and remotes, and the base branch, for forked and non-forked projects alike.",
+      "needs": [
+       {
+        "text": "The current directory is in a git checkout with the remotes the settings call for.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "An upstream repository passed by the caller is used, and so is a passed fork repository when there is an upstream. With no upstream, the fork repository argument is ignored.",
+        "condition": "(upstream_repository is None or result.upstream_repository == upstream_repository) and (fork_repository is None or result.upstream_repository is None or result.fork_repository == fork_repository)"
+       },
+       {
+        "text": "For a project with no upstream, the upstream remote name and location are both the fork remote.",
+        "condition": "result.upstream_repository is not None or result.upstream_remote == result.fork_remote == result.upstream_location"
+       },
+       {
+        "text": "For a project with an upstream, the fork repository differs from the upstream repository.",
+        "condition": "result.upstream_repository is None or result.fork_repository != result.upstream_repository"
+       }
+      ],
+      "raises": [
+       "ForkRemoteNotFoundError: when there is an upstream and no remote points at a fork",
+       "AmbiguousForkRemoteError: when there is an upstream and several remotes could be the fork",
+       "OwnRemoteNotFoundError: when there is no upstream and the configured fork remote does not exist",
+       "tomllib.TOMLDecodeError: when the personal override file is not valid TOML"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "Configuration.following_own_remote",
+      "purpose": "Build the stack configuration for a project that is not a fork, where its own remote serves as both fork and upstream.",
+      "needs": [
+       {
+        "text": "The settings contain the fork remote name, the three label names and the base branch.",
+        "condition": "all(key in values for key in (StackSetting.FORK_REMOTE, StackSetting.IN_REVIEW_LABEL, StackSetting.REBASE_LABEL, StackSetting.NEEDS_RESOLUTION_LABEL, StackSetting.UPSTREAM_BASE))"
+       },
+       {
+        "text": "The checkout has a remote with the configured fork remote name.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The configured fork remote is used as fork remote, upstream remote name and upstream fetch location.",
+        "condition": "result.fork_remote == result.upstream_remote == result.upstream_location == values[StackSetting.FORK_REMOTE]"
+       },
+       {
+        "text": "There is no upstream repository.",
+        "condition": "result.upstream_repository is None"
+       },
+       {
+        "text": "The labels and base branch are taken from the given settings.",
+        "condition": "(result.in_review_label, result.rebase_label, result.needs_resolution_label, result.upstream_base) == (values[StackSetting.IN_REVIEW_LABEL], values[StackSetting.REBASE_LABEL], values[StackSetting.NEEDS_RESOLUTION_LABEL], values[StackSetting.UPSTREAM_BASE])"
+       }
+      ],
+      "raises": [
+       "OwnRemoteNotFoundError: when the clone has no remote of the configured name"
+      ],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "Configuration.has_upstream",
+      "purpose": "Tell whether the project is a fork whose branches get promoted to an upstream repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when an upstream repository is configured.",
+        "condition": "result == (self.upstream_repository is not None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Configuration.location_of",
+      "purpose": "Find which remote name or URL to fetch a branch from to get its current state, reading the base branch from the upstream because the fork's copy can lag.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "For the upstream base branch of a project that names an upstream, the result is the upstream's remote name, or its URL when there is no such remote.",
+        "condition": ""
+       },
+       {
+        "text": "For any other branch, or when no upstream is named, the given fork location is returned unchanged.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ForkRemoteNotFoundError: when an upstream is named and no remote points at a fork",
+       "AmbiguousForkRemoteError: when an upstream is named and several remotes could be the fork",
+       "tomllib.TOMLDecodeError: when the personal override file is not valid TOML"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "Configuration.upstream_base_reference",
+      "purpose": "Get the git reference of the upstream's base branch, as remote/branch, for comparing or rebasing against.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is the upstream remote name and the base branch joined by a slash.",
+        "condition": "result == f'{self.upstream_remote}/{self.upstream_base}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Configuration.reference_on_fork",
+      "purpose": "Get the git reference of a branch on the fork remote, as remote/branch.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "It is the fork remote name and the branch name joined by a slash.",
+        "condition": "result == f'{self.fork_remote}/{name}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "Configuration.print_settings",
+      "purpose": "Print the resolved configuration as tab-separated name and value lines that scripts can read.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "One line of field name, tab and value is logged for each configuration field that is not None; unset fields are omitted.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "PrintedConfiguration.read",
+      "purpose": "Parse the tab-separated output of the printed configuration back into a dictionary of setting names to values.",
+      "needs": [
+       {
+        "text": "Every line of the output holds exactly one tab separator.",
+        "condition": "all(line.count(cls.FIELD_SEPARATOR) == 1 for line in output.splitlines())"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The keys are exactly the names before the tab on the output's lines.",
+        "condition": "set(result) == {line.split(cls.FIELD_SEPARATOR)[0] for line in output.splitlines()}"
+       },
+       {
+        "text": "Each name and value pair appears as a line of the output.",
+        "condition": "all(f'{name}{cls.FIELD_SEPARATOR}{value}' in output.splitlines() for name, value in result.items())"
+       }
+      ],
+      "raises": [
+       "ValueError: when a line does not contain exactly one tab"
+      ],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 39.7
+}

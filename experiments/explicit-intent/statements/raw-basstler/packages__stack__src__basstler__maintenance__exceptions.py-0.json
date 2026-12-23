@@ -1,0 +1,120 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3857,
+  "duration_api_ms": 3815,
+  "total_cost_usd": 0.0144871,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2070,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 592,
+   "output_tokens_details": {
+    "thinking_tokens": 172
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2070,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 592,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2070,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2070
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"MarkdownLinkTargetError.error_message\",\"purpose\":\"Gives a readable error message saying which markdown link was refused because its target is neither a web URL nor an anchor.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the link's text in single quotes and shows the refused target in its repr form.\",\"condition\":\"f\\\"the link '{self.label}'\\\" in result and f\\\"would point at {self.target!r}\\\" in result\"},{\"text\":\"The message says the target is neither a web URL nor an anchor.\",\"condition\":\"result.endswith('which is neither a web URL nor an anchor')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkdownLinkTargetError.suggest_correction\",\"purpose\":\"Gives advice on how to fix a refused markdown link target: build it from structured data instead of free text.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the same fixed advice whatever the link's text and target: build the target from structured data rather than from free text.\",\"condition\":\"result == 'Build the target from structured data rather than from free text.'\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "MarkdownLinkTargetError.error_message",
+     "purpose": "Gives a readable error message saying which markdown link was refused because its target is neither a web URL nor an anchor.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the link's text in single quotes and shows the refused target in its repr form.",
+       "condition": "f\"the link '{self.label}'\" in result and f\"would point at {self.target!r}\" in result"
+      },
+      {
+       "text": "The message says the target is neither a web URL nor an anchor.",
+       "condition": "result.endswith('which is neither a web URL nor an anchor')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkdownLinkTargetError.suggest_correction",
+     "purpose": "Gives advice on how to fix a refused markdown link target: build it from structured data instead of free text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the same fixed advice whatever the link's text and target: build the target from structured data rather than from free text.",
+       "condition": "result == 'Build the target from structured data rather than from free text.'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "MarkdownLinkTargetError.error_message",
+      "purpose": "Gives a readable error message saying which markdown link was refused because its target is neither a web URL nor an anchor.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the link's text in single quotes and shows the refused target in its repr form.",
+        "condition": "f\"the link '{self.label}'\" in result and f\"would point at {self.target!r}\" in result"
+       },
+       {
+        "text": "The message says the target is neither a web URL nor an anchor.",
+        "condition": "result.endswith('which is neither a web URL nor an anchor')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkdownLinkTargetError.suggest_correction",
+      "purpose": "Gives advice on how to fix a refused markdown link target: build it from structured data instead of free text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the same fixed advice whatever the link's text and target: build the target from structured data rather than from free text.",
+        "condition": "result == 'Build the target from structured data rather than from free text.'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 4.5
+}

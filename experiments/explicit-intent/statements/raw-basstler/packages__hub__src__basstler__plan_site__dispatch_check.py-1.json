@@ -1,0 +1,160 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 9213,
+  "duration_api_ms": 9156,
+  "total_cost_usd": 0.0488251,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8687,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1379,
+   "output_tokens_details": {
+    "thinking_tokens": 769
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8687,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1379,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 8687,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8687
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"DispatchCheck.rows\",\"purpose\":\"Gives all the report lines of the plan site dispatch check in print order: the verdict on the clone's own repository first, then one informational line for each other published repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The first row is the judged result for the clone's own repository, as given by result().\",\"condition\":\"result[0] == self.result()\"},{\"text\":\"The remaining rows are the results for the other published repositories, in the order of their readings, as given by other_results().\",\"condition\":\"result[1:] == self.other_results()\"},{\"text\":\"There is one row for the own repository plus one for each other repository's reading.\",\"condition\":\"len(result) == 1 + len(self.other_repositories_dispatch_readings)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"report_dispatch\",\"purpose\":\"Command that checks on GitHub whether this clone's repository stores the token and starts the plan site's build, and prints one status row for it and one for each other published repository.\",\"needs\":[{\"text\":\"The personal notes remote of the project (the directory named by the Claude Code project variable, or else the current directory) must be a GitHub repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"It returns 0 once the rows are printed, whatever status they report, so a repository that needs setup does not make the command fail.\",\"condition\":\"result == 0\"},{\"text\":\"It has printed the own repository's judged row first, followed by an informational row for each other repository the plan hub publishes.\",\"condition\":\"\"}],\"raises\":[\"NotesRepositoryUnresolvedError: when the notes remote does not resolve to a GitHub repository\"],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "DispatchCheck.rows",
+     "purpose": "Gives all the report lines of the plan site dispatch check in print order: the verdict on the clone's own repository first, then one informational line for each other published repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The first row is the judged result for the clone's own repository, as given by result().",
+       "condition": "result[0] == self.result()"
+      },
+      {
+       "text": "The remaining rows are the results for the other published repositories, in the order of their readings, as given by other_results().",
+       "condition": "result[1:] == self.other_results()"
+      },
+      {
+       "text": "There is one row for the own repository plus one for each other repository's reading.",
+       "condition": "len(result) == 1 + len(self.other_repositories_dispatch_readings)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "report_dispatch",
+     "purpose": "Command that checks on GitHub whether this clone's repository stores the token and starts the plan site's build, and prints one status row for it and one for each other published repository.",
+     "needs": [
+      {
+       "text": "The personal notes remote of the project (the directory named by the Claude Code project variable, or else the current directory) must be a GitHub repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "It returns 0 once the rows are printed, whatever status they report, so a repository that needs setup does not make the command fail.",
+       "condition": "result == 0"
+      },
+      {
+       "text": "It has printed the own repository's judged row first, followed by an informational row for each other repository the plan hub publishes.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "NotesRepositoryUnresolvedError: when the notes remote does not resolve to a GitHub repository"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "DispatchCheck.rows",
+      "purpose": "Gives all the report lines of the plan site dispatch check in print order: the verdict on the clone's own repository first, then one informational line for each other published repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The first row is the judged result for the clone's own repository, as given by result().",
+        "condition": "result[0] == self.result()"
+       },
+       {
+        "text": "The remaining rows are the results for the other published repositories, in the order of their readings, as given by other_results().",
+        "condition": "result[1:] == self.other_results()"
+       },
+       {
+        "text": "There is one row for the own repository plus one for each other repository's reading.",
+        "condition": "len(result) == 1 + len(self.other_repositories_dispatch_readings)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "report_dispatch",
+      "purpose": "Command that checks on GitHub whether this clone's repository stores the token and starts the plan site's build, and prints one status row for it and one for each other published repository.",
+      "needs": [
+       {
+        "text": "The personal notes remote of the project (the directory named by the Claude Code project variable, or else the current directory) must be a GitHub repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "It returns 0 once the rows are printed, whatever status they report, so a repository that needs setup does not make the command fail.",
+        "condition": "result == 0"
+       },
+       {
+        "text": "It has printed the own repository's judged row first, followed by an informational row for each other repository the plan hub publishes.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "NotesRepositoryUnresolvedError: when the notes remote does not resolve to a GitHub repository"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 9.7
+}

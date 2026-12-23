@@ -1,0 +1,204 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 15063,
+  "duration_api_ms": 15015,
+  "total_cost_usd": 0.041203100000000006,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4054,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2470,
+   "output_tokens_details": {
+    "thinking_tokens": 1240
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4054,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2470,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4054,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4054
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"UpstreamPullRequestReport.render\",\"purpose\":\"Produces a markdown summary of an upstream GitHub pull request, covering its checks, the logs of failed checks that were supplied, its reviews and its review comment threads.\",\"needs\":[],\"outcomes\":[{\"text\":\"The report opens with the pull request's number and title, followed by its URL.\",\"condition\":\"result.startswith(f\\\"# Upstream pull request: #{self.snapshot.reference.number} {self.snapshot.title}\\\\n\\\\n{self.snapshot.reference.url}\\\\n\\\")\"},{\"text\":\"The report has a checks section, a reviews section and a review-threads section, the last headed according to the unresolved and shown threads.\",\"condition\":\"ReportText.CHECKS_HEADING in result and ReportText.REVIEWS_HEADING in result and self.heading(len(self.shown_threads)) in result\"},{\"text\":\"Every supplied failure log is quoted under its check's name, inside the failure-log section.\",\"condition\":\"(not self.failure_logs or ReportText.FAILURE_LOGS_HEADING in result) and all(f\\\"### {failure.check_name}\\\" in result and all(line in result for line in failure.lines) for failure in self.failure_logs)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamPullRequestReport.heading\",\"purpose\":\"Gives the markdown section heading for the list of review threads, stating how many are unresolved and, when resolved ones are included, how many are listed.\",\"needs\":[],\"outcomes\":[{\"text\":\"With no unresolved threads, the heading says there are none, whatever the shown count and whether resolved threads are included.\",\"condition\":\"bool(self.snapshot.unresolved_threads) or result == ReportText.NO_UNRESOLVED_HEADING\"},{\"text\":\"With unresolved threads and resolved ones included, the heading gives the shown count as the total and also the unresolved count.\",\"condition\":\"not (self.snapshot.unresolved_threads and self.include_resolved) or result == f\\\"## {shown_count} review threads, {len(self.snapshot.unresolved_threads)} unresolved\\\"\"},{\"text\":\"With unresolved threads and resolved ones excluded, the heading gives only the unresolved count and ignores the shown count.\",\"condition\":\"not (self.snapshot.unresolved_threads and not self.include_resolved) or result == f\\\"## {len(self.snapshot.unresolved_threads)} unresolved review threads\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamPullRequestReport.shown_threads\",\"purpose\":\"Returns the pull request review threads the report should list: either all of them or only the unresolved ones.\",\"needs\":[],\"outcomes\":[{\"text\":\"When resolved threads are included, all of the snapshot's threads are returned.\",\"condition\":\"not self.include_resolved or result == self.snapshot.threads\"},{\"text\":\"Otherwise only the snapshot's unresolved threads are returned.\",\"condition\":\"self.include_resolved or result == self.snapshot.unresolved_threads\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UpstreamPullRequestReport.silent_review_count\",\"purpose\":\"Counts the pull request reviews that have neither a written body nor a verdict.\",\"needs\":[],\"outcomes\":[{\"text\":\"The count is the number of reviews in the snapshot that say nothing.\",\"condition\":\"result == len([review for review in self.snapshot.reviews if not review.says_something])\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "UpstreamPullRequestReport.render",
+     "purpose": "Produces a markdown summary of an upstream GitHub pull request, covering its checks, the logs of failed checks that were supplied, its reviews and its review comment threads.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The report opens with the pull request's number and title, followed by its URL.",
+       "condition": "result.startswith(f\"# Upstream pull request: #{self.snapshot.reference.number} {self.snapshot.title}\\n\\n{self.snapshot.reference.url}\\n\")"
+      },
+      {
+       "text": "The report has a checks section, a reviews section and a review-threads section, the last headed according to the unresolved and shown threads.",
+       "condition": "ReportText.CHECKS_HEADING in result and ReportText.REVIEWS_HEADING in result and self.heading(len(self.shown_threads)) in result"
+      },
+      {
+       "text": "Every supplied failure log is quoted under its check's name, inside the failure-log section.",
+       "condition": "(not self.failure_logs or ReportText.FAILURE_LOGS_HEADING in result) and all(f\"### {failure.check_name}\" in result and all(line in result for line in failure.lines) for failure in self.failure_logs)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamPullRequestReport.heading",
+     "purpose": "Gives the markdown section heading for the list of review threads, stating how many are unresolved and, when resolved ones are included, how many are listed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "With no unresolved threads, the heading says there are none, whatever the shown count and whether resolved threads are included.",
+       "condition": "bool(self.snapshot.unresolved_threads) or result == ReportText.NO_UNRESOLVED_HEADING"
+      },
+      {
+       "text": "With unresolved threads and resolved ones included, the heading gives the shown count as the total and also the unresolved count.",
+       "condition": "not (self.snapshot.unresolved_threads and self.include_resolved) or result == f\"## {shown_count} review threads, {len(self.snapshot.unresolved_threads)} unresolved\""
+      },
+      {
+       "text": "With unresolved threads and resolved ones excluded, the heading gives only the unresolved count and ignores the shown count.",
+       "condition": "not (self.snapshot.unresolved_threads and not self.include_resolved) or result == f\"## {len(self.snapshot.unresolved_threads)} unresolved review threads\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamPullRequestReport.shown_threads",
+     "purpose": "Returns the pull request review threads the report should list: either all of them or only the unresolved ones.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When resolved threads are included, all of the snapshot's threads are returned.",
+       "condition": "not self.include_resolved or result == self.snapshot.threads"
+      },
+      {
+       "text": "Otherwise only the snapshot's unresolved threads are returned.",
+       "condition": "self.include_resolved or result == self.snapshot.unresolved_threads"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UpstreamPullRequestReport.silent_review_count",
+     "purpose": "Counts the pull request reviews that have neither a written body nor a verdict.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The count is the number of reviews in the snapshot that say nothing.",
+       "condition": "result == len([review for review in self.snapshot.reviews if not review.says_something])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "UpstreamPullRequestReport.render",
+      "purpose": "Produces a markdown summary of an upstream GitHub pull request, covering its checks, the logs of failed checks that were supplied, its reviews and its review comment threads.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The report opens with the pull request's number and title, followed by its URL.",
+        "condition": "result.startswith(f\"# Upstream pull request: #{self.snapshot.reference.number} {self.snapshot.title}\\n\\n{self.snapshot.reference.url}\\n\")"
+       },
+       {
+        "text": "The report has a checks section, a reviews section and a review-threads section, the last headed according to the unresolved and shown threads.",
+        "condition": "ReportText.CHECKS_HEADING in result and ReportText.REVIEWS_HEADING in result and self.heading(len(self.shown_threads)) in result"
+       },
+       {
+        "text": "Every supplied failure log is quoted under its check's name, inside the failure-log section.",
+        "condition": "(not self.failure_logs or ReportText.FAILURE_LOGS_HEADING in result) and all(f\"### {failure.check_name}\" in result and all(line in result for line in failure.lines) for failure in self.failure_logs)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamPullRequestReport.heading",
+      "purpose": "Gives the markdown section heading for the list of review threads, stating how many are unresolved and, when resolved ones are included, how many are listed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "With no unresolved threads, the heading says there are none, whatever the shown count and whether resolved threads are included.",
+        "condition": "bool(self.snapshot.unresolved_threads) or result == ReportText.NO_UNRESOLVED_HEADING"
+       },
+       {
+        "text": "With unresolved threads and resolved ones included, the heading gives the shown count as the total and also the unresolved count.",
+        "condition": "not (self.snapshot.unresolved_threads and self.include_resolved) or result == f\"## {shown_count} review threads, {len(self.snapshot.unresolved_threads)} unresolved\""
+       },
+       {
+        "text": "With unresolved threads and resolved ones excluded, the heading gives only the unresolved count and ignores the shown count.",
+        "condition": "not (self.snapshot.unresolved_threads and not self.include_resolved) or result == f\"## {len(self.snapshot.unresolved_threads)} unresolved review threads\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamPullRequestReport.shown_threads",
+      "purpose": "Returns the pull request review threads the report should list: either all of them or only the unresolved ones.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When resolved threads are included, all of the snapshot's threads are returned.",
+        "condition": "not self.include_resolved or result == self.snapshot.threads"
+       },
+       {
+        "text": "Otherwise only the snapshot's unresolved threads are returned.",
+        "condition": "self.include_resolved or result == self.snapshot.unresolved_threads"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UpstreamPullRequestReport.silent_review_count",
+      "purpose": "Counts the pull request reviews that have neither a written body nor a verdict.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The count is the number of reviews in the snapshot that say nothing.",
+        "condition": "result == len([review for review in self.snapshot.reviews if not review.says_something])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 15.6
+}

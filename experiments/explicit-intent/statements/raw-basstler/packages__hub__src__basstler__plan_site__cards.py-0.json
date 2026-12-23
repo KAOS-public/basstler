@@ -1,0 +1,628 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 33231,
+  "duration_api_ms": 33187,
+  "total_cost_usd": 0.0852711,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7071,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5670,
+   "output_tokens_details": {
+    "thinking_tokens": 2151
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7071,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5670,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7071,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7071
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"DependencyChip.tooltip_separator\",\"purpose\":\"Gives the text placed between the title, plan and state in the hover title of a dependency chip that points to another plan.\",\"needs\":[],\"outcomes\":[{\"text\":\"The separator is a middle dot with a space on each side.\",\"condition\":\"result == ' \u00b7 '\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DependencyChip.of\",\"purpose\":\"Builds the 'needs' chip (hover title, card link, blocking draft pull request) shown on an item's card for any dependency, whether or not it resolves.\",\"needs\":[],\"outcomes\":[{\"text\":\"The chip stands for the given dependency.\",\"condition\":\"result.dependency is dependency\"},{\"text\":\"For an unresolved dependency, the hover title is the raw entry text and there is no card link or draft pull request.\",\"condition\":\"not isinstance(dependency, UnresolvedDependency) or (result.tooltip == dependency.reference.text and result.card_url is None and result.draft_pull_request is None)\"},{\"text\":\"For a resolved dependency, the hover title begins with the dependency item's title and the draft pull request is the dependency's own.\",\"condition\":\"isinstance(dependency, UnresolvedDependency) or (result.tooltip.startswith(dependency.item.title) and result.draft_pull_request == dependency.draft_pull_request)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DependencyChip.unresolved\",\"purpose\":\"Builds the chip for a depends_on entry that matches no item, showing the entry as written.\",\"needs\":[],\"outcomes\":[{\"text\":\"The chip stands for the given dependency and its hover title is the raw entry text.\",\"condition\":\"result.dependency is dependency and result.tooltip == dependency.reference.text\"},{\"text\":\"The chip has no card link and no draft pull request.\",\"condition\":\"result.card_url is None and result.draft_pull_request is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DependencyChip.of_dependency\",\"purpose\":\"Builds the chip for a dependency that resolved to an item, linking to that item's card on this page or on another plan's page.\",\"needs\":[{\"text\":\"The dependency is resolved.\",\"condition\":\"not isinstance(dependency, UnresolvedDependency)\"}],\"outcomes\":[{\"text\":\"For a dependency in the same plan, the hover title is the item's title and the link is an anchor on this page.\",\"condition\":\"dependency.is_in_another_plan or (result.tooltip == dependency.item.title and result.card_url == f'#{dependency.item.anchor}')\"},{\"text\":\"For a dependency in another plan, the hover title joins the item's title, the plan's title and the item's live state.\",\"condition\":\"not dependency.is_in_another_plan or result.tooltip == DependencyChip.tooltip_separator.join([dependency.item.title, dependency.plan.title, dependency.item.live_state.display_label])\"},{\"text\":\"For a dependency in another plan, the link ends at the item's anchor on that plan's page, and is absent when no page locator is given.\",\"condition\":\"not dependency.is_in_another_plan or (result.card_url is None if locate_plan_page is None else result.card_url.endswith(f'#{dependency.item.anchor}'))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ItemAction.skill_command_name\",\"purpose\":\"Names the /plan-item- slash command that a kind of item action button invokes, as defined by each subclass.\",\"needs\":[],\"outcomes\":[{\"text\":\"The name is a /plan-item- skill command.\",\"condition\":\"result.startswith('/plan-item-')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ItemAction.command\",\"purpose\":\"Gives the full slash command, with plan and item, that is copied to the clipboard when an item's action button is clicked.\",\"needs\":[],\"outcomes\":[{\"text\":\"The command is the skill name, plan id and item identifier separated by spaces.\",\"condition\":\"result == f'{self.skill_command_name} {self.plan_id} {self.item_identifier}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StartNowAction.skill_command_name\",\"purpose\":\"Names the slash command that starts work on a not-started plan item.\",\"needs\":[],\"outcomes\":[{\"text\":\"The command is /plan-item-kickoff.\",\"condition\":\"result == '/plan-item-kickoff'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ResolveAction.skill_command_name\",\"purpose\":\"Names the slash command that resolves or resumes a blocked, in-progress or deferred plan item.\",\"needs\":[],\"outcomes\":[{\"text\":\"The command is /plan-item-resolve.\",\"condition\":\"result == '/plan-item-resolve'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionButton.url\",\"purpose\":\"Gives the link the Contribute button opens to create the upstream pull request, only if nothing blocks promotion.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is no link while any blocker exists.\",\"condition\":\"not self.blockers or result is None\"},{\"text\":\"With no blockers, the link is the prefilled form address.\",\"condition\":\"bool(self.blockers) or result == self.form_url\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionButton.is_draft\",\"purpose\":\"Tells whether the item's pull request was still a draft when the page was built.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when the draft blocker is among the blockers.\",\"condition\":\"result == (PromotionBlocker.DRAFT in self.blockers)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionButton.checks_failed\",\"purpose\":\"Tells whether failed checks block promotion, so the card should offer to override them.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when the failed-checks blocker is among the blockers.\",\"condition\":\"result == (PromotionBlocker.CHECKS_FAILED in self.blockers)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionButton.other_blockers\",\"purpose\":\"Lists the reasons other than being a draft that block promoting the pull request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The list holds the text of every blocker except the draft one, in their original order.\",\"condition\":\"result == [blocker.value for blocker in self.blockers if blocker is not PromotionBlocker.DRAFT]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionButton.label\",\"purpose\":\"Gives the text of the button that opens a pull request on the upstream repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text is 'Contribute'.\",\"condition\":\"result == 'Contribute'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionButton.checks_override_label\",\"purpose\":\"Gives the text of the checkbox that lets a user bypass failed checks when promoting a pull request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text is 'Ignore failed checks (bypass rules)'.\",\"condition\":\"result == 'Ignore failed checks (bypass rules)'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionButton.enabled_title\",\"purpose\":\"Gives the hover title of the Contribute button for when nothing blocks it, naming the upstream repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The title says it opens a pull request on the upstream repository.\",\"condition\":\"result == f'Open a pull request on {self.upstream_repository}'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PromotionButton.reason\",\"purpose\":\"Explains in one string why the Contribute button is disabled.\",\"needs\":[],\"outcomes\":[{\"text\":\"The text of every blocker is joined with semicolons.\",\"condition\":\"result == '; '.join(blocker.value for blocker in self.blockers)\"},{\"text\":\"The explanation is empty when nothing blocks promotion.\",\"condition\":\"bool(self.blockers) or result == ''\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TrackSection.empty_state_message\",\"purpose\":\"Gives the placeholder text to show for a track that has no items yet.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message is the track's description, or 'No tracked items.' when it has none.\",\"condition\":\"result == (self.track.description or 'No tracked items.')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TrackSection.of_track\",\"purpose\":\"Builds a track's page section with its items sorted so that dependent items follow, depth-first, the same-track item they depend on.\",\"needs\":[{\"text\":\"Item identifiers in the track are unique.\",\"condition\":\"len({item.identifier for item in track_items}) == len(track_items)\"},{\"text\":\"Following each item's first same-track dependency never loops, as items in a loop would be left out.\",\"condition\":\"(lambda parents: (lambda walk: all(walk(walk, key, frozenset()) for key in parents))(lambda walk, key, seen: key is None or (key not in seen and walk(walk, parents[key], seen | {key}))))((lambda items, ids: {item.identifier: next((entry for entry in item.depends_on if entry in ids), None) for item in items})(track_items, {item.identifier for item in track_items}))\"}],\"outcomes\":[{\"text\":\"The section is for the given track and holds each of its items exactly once.\",\"condition\":\"result.track is track and sorted(map(id, result.items)) == sorted(map(id, track_items))\"},{\"text\":\"Each item comes after the first same-track item it depends on.\",\"condition\":\"(lambda items, ids: all(next((entry for entry in item.depends_on if entry in ids), None) in {None} | {earlier.identifier for earlier in items[:index]} for index, item in enumerate(items)))(result.items, {item.identifier for item in track_items})\"},{\"text\":\"Items with no same-track dependency keep their manifest order.\",\"condition\":\"(lambda ordered, original, ids: [item.identifier for item in ordered if not any(entry in ids for entry in item.depends_on)] == [item.identifier for item in original if not any(entry in ids for entry in item.depends_on)])(result.items, track_items, {item.identifier for item in track_items})\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "DependencyChip.tooltip_separator",
+     "purpose": "Gives the text placed between the title, plan and state in the hover title of a dependency chip that points to another plan.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The separator is a middle dot with a space on each side.",
+       "condition": "result == ' \u00b7 '"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DependencyChip.of",
+     "purpose": "Builds the 'needs' chip (hover title, card link, blocking draft pull request) shown on an item's card for any dependency, whether or not it resolves.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The chip stands for the given dependency.",
+       "condition": "result.dependency is dependency"
+      },
+      {
+       "text": "For an unresolved dependency, the hover title is the raw entry text and there is no card link or draft pull request.",
+       "condition": "not isinstance(dependency, UnresolvedDependency) or (result.tooltip == dependency.reference.text and result.card_url is None and result.draft_pull_request is None)"
+      },
+      {
+       "text": "For a resolved dependency, the hover title begins with the dependency item's title and the draft pull request is the dependency's own.",
+       "condition": "isinstance(dependency, UnresolvedDependency) or (result.tooltip.startswith(dependency.item.title) and result.draft_pull_request == dependency.draft_pull_request)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DependencyChip.unresolved",
+     "purpose": "Builds the chip for a depends_on entry that matches no item, showing the entry as written.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The chip stands for the given dependency and its hover title is the raw entry text.",
+       "condition": "result.dependency is dependency and result.tooltip == dependency.reference.text"
+      },
+      {
+       "text": "The chip has no card link and no draft pull request.",
+       "condition": "result.card_url is None and result.draft_pull_request is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DependencyChip.of_dependency",
+     "purpose": "Builds the chip for a dependency that resolved to an item, linking to that item's card on this page or on another plan's page.",
+     "needs": [
+      {
+       "text": "The dependency is resolved.",
+       "condition": "not isinstance(dependency, UnresolvedDependency)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "For a dependency in the same plan, the hover title is the item's title and the link is an anchor on this page.",
+       "condition": "dependency.is_in_another_plan or (result.tooltip == dependency.item.title and result.card_url == f'#{dependency.item.anchor}')"
+      },
+      {
+       "text": "For a dependency in another plan, the hover title joins the item's title, the plan's title and the item's live state.",
+       "condition": "not dependency.is_in_another_plan or result.tooltip == DependencyChip.tooltip_separator.join([dependency.item.title, dependency.plan.title, dependency.item.live_state.display_label])"
+      },
+      {
+       "text": "For a dependency in another plan, the link ends at the item's anchor on that plan's page, and is absent when no page locator is given.",
+       "condition": "not dependency.is_in_another_plan or (result.card_url is None if locate_plan_page is None else result.card_url.endswith(f'#{dependency.item.anchor}'))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ItemAction.skill_command_name",
+     "purpose": "Names the /plan-item- slash command that a kind of item action button invokes, as defined by each subclass.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The name is a /plan-item- skill command.",
+       "condition": "result.startswith('/plan-item-')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ItemAction.command",
+     "purpose": "Gives the full slash command, with plan and item, that is copied to the clipboard when an item's action button is clicked.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The command is the skill name, plan id and item identifier separated by spaces.",
+       "condition": "result == f'{self.skill_command_name} {self.plan_id} {self.item_identifier}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StartNowAction.skill_command_name",
+     "purpose": "Names the slash command that starts work on a not-started plan item.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The command is /plan-item-kickoff.",
+       "condition": "result == '/plan-item-kickoff'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ResolveAction.skill_command_name",
+     "purpose": "Names the slash command that resolves or resumes a blocked, in-progress or deferred plan item.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The command is /plan-item-resolve.",
+       "condition": "result == '/plan-item-resolve'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionButton.url",
+     "purpose": "Gives the link the Contribute button opens to create the upstream pull request, only if nothing blocks promotion.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is no link while any blocker exists.",
+       "condition": "not self.blockers or result is None"
+      },
+      {
+       "text": "With no blockers, the link is the prefilled form address.",
+       "condition": "bool(self.blockers) or result == self.form_url"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionButton.is_draft",
+     "purpose": "Tells whether the item's pull request was still a draft when the page was built.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when the draft blocker is among the blockers.",
+       "condition": "result == (PromotionBlocker.DRAFT in self.blockers)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionButton.checks_failed",
+     "purpose": "Tells whether failed checks block promotion, so the card should offer to override them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when the failed-checks blocker is among the blockers.",
+       "condition": "result == (PromotionBlocker.CHECKS_FAILED in self.blockers)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionButton.other_blockers",
+     "purpose": "Lists the reasons other than being a draft that block promoting the pull request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The list holds the text of every blocker except the draft one, in their original order.",
+       "condition": "result == [blocker.value for blocker in self.blockers if blocker is not PromotionBlocker.DRAFT]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionButton.label",
+     "purpose": "Gives the text of the button that opens a pull request on the upstream repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text is 'Contribute'.",
+       "condition": "result == 'Contribute'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionButton.checks_override_label",
+     "purpose": "Gives the text of the checkbox that lets a user bypass failed checks when promoting a pull request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text is 'Ignore failed checks (bypass rules)'.",
+       "condition": "result == 'Ignore failed checks (bypass rules)'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionButton.enabled_title",
+     "purpose": "Gives the hover title of the Contribute button for when nothing blocks it, naming the upstream repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The title says it opens a pull request on the upstream repository.",
+       "condition": "result == f'Open a pull request on {self.upstream_repository}'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PromotionButton.reason",
+     "purpose": "Explains in one string why the Contribute button is disabled.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The text of every blocker is joined with semicolons.",
+       "condition": "result == '; '.join(blocker.value for blocker in self.blockers)"
+      },
+      {
+       "text": "The explanation is empty when nothing blocks promotion.",
+       "condition": "bool(self.blockers) or result == ''"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TrackSection.empty_state_message",
+     "purpose": "Gives the placeholder text to show for a track that has no items yet.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message is the track's description, or 'No tracked items.' when it has none.",
+       "condition": "result == (self.track.description or 'No tracked items.')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TrackSection.of_track",
+     "purpose": "Builds a track's page section with its items sorted so that dependent items follow, depth-first, the same-track item they depend on.",
+     "needs": [
+      {
+       "text": "Item identifiers in the track are unique.",
+       "condition": "len({item.identifier for item in track_items}) == len(track_items)"
+      },
+      {
+       "text": "Following each item's first same-track dependency never loops, as items in a loop would be left out.",
+       "condition": "(lambda parents: (lambda walk: all(walk(walk, key, frozenset()) for key in parents))(lambda walk, key, seen: key is None or (key not in seen and walk(walk, parents[key], seen | {key}))))((lambda items, ids: {item.identifier: next((entry for entry in item.depends_on if entry in ids), None) for item in items})(track_items, {item.identifier for item in track_items}))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The section is for the given track and holds each of its items exactly once.",
+       "condition": "result.track is track and sorted(map(id, result.items)) == sorted(map(id, track_items))"
+      },
+      {
+       "text": "Each item comes after the first same-track item it depends on.",
+       "condition": "(lambda items, ids: all(next((entry for entry in item.depends_on if entry in ids), None) in {None} | {earlier.identifier for earlier in items[:index]} for index, item in enumerate(items)))(result.items, {item.identifier for item in track_items})"
+      },
+      {
+       "text": "Items with no same-track dependency keep their manifest order.",
+       "condition": "(lambda ordered, original, ids: [item.identifier for item in ordered if not any(entry in ids for entry in item.depends_on)] == [item.identifier for item in original if not any(entry in ids for entry in item.depends_on)])(result.items, track_items, {item.identifier for item in track_items})"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "DependencyChip.tooltip_separator",
+      "purpose": "Gives the text placed between the title, plan and state in the hover title of a dependency chip that points to another plan.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The separator is a middle dot with a space on each side.",
+        "condition": "result == ' \u00b7 '"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DependencyChip.of",
+      "purpose": "Builds the 'needs' chip (hover title, card link, blocking draft pull request) shown on an item's card for any dependency, whether or not it resolves.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The chip stands for the given dependency.",
+        "condition": "result.dependency is dependency"
+       },
+       {
+        "text": "For an unresolved dependency, the hover title is the raw entry text and there is no card link or draft pull request.",
+        "condition": "not isinstance(dependency, UnresolvedDependency) or (result.tooltip == dependency.reference.text and result.card_url is None and result.draft_pull_request is None)"
+       },
+       {
+        "text": "For a resolved dependency, the hover title begins with the dependency item's title and the draft pull request is the dependency's own.",
+        "condition": "isinstance(dependency, UnresolvedDependency) or (result.tooltip.startswith(dependency.item.title) and result.draft_pull_request == dependency.draft_pull_request)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DependencyChip.unresolved",
+      "purpose": "Builds the chip for a depends_on entry that matches no item, showing the entry as written.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The chip stands for the given dependency and its hover title is the raw entry text.",
+        "condition": "result.dependency is dependency and result.tooltip == dependency.reference.text"
+       },
+       {
+        "text": "The chip has no card link and no draft pull request.",
+        "condition": "result.card_url is None and result.draft_pull_request is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DependencyChip.of_dependency",
+      "purpose": "Builds the chip for a dependency that resolved to an item, linking to that item's card on this page or on another plan's page.",
+      "needs": [
+       {
+        "text": "The dependency is resolved.",
+        "condition": "not isinstance(dependency, UnresolvedDependency)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "For a dependency in the same plan, the hover title is the item's title and the link is an anchor on this page.",
+        "condition": "dependency.is_in_another_plan or (result.tooltip == dependency.item.title and result.card_url == f'#{dependency.item.anchor}')"
+       },
+       {
+        "text": "For a dependency in another plan, the hover title joins the item's title, the plan's title and the item's live state.",
+        "condition": "not dependency.is_in_another_plan or result.tooltip == DependencyChip.tooltip_separator.join([dependency.item.title, dependency.plan.title, dependency.item.live_state.display_label])"
+       },
+       {
+        "text": "For a dependency in another plan, the link ends at the item's anchor on that plan's page, and is absent when no page locator is given.",
+        "condition": "not dependency.is_in_another_plan or (result.card_url is None if locate_plan_page is None else result.card_url.endswith(f'#{dependency.item.anchor}'))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ItemAction.skill_command_name",
+      "purpose": "Names the /plan-item- slash command that a kind of item action button invokes, as defined by each subclass.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The name is a /plan-item- skill command.",
+        "condition": "result.startswith('/plan-item-')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ItemAction.command",
+      "purpose": "Gives the full slash command, with plan and item, that is copied to the clipboard when an item's action button is clicked.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The command is the skill name, plan id and item identifier separated by spaces.",
+        "condition": "result == f'{self.skill_command_name} {self.plan_id} {self.item_identifier}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StartNowAction.skill_command_name",
+      "purpose": "Names the slash command that starts work on a not-started plan item.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The command is /plan-item-kickoff.",
+        "condition": "result == '/plan-item-kickoff'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ResolveAction.skill_command_name",
+      "purpose": "Names the slash command that resolves or resumes a blocked, in-progress or deferred plan item.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The command is /plan-item-resolve.",
+        "condition": "result == '/plan-item-resolve'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionButton.url",
+      "purpose": "Gives the link the Contribute button opens to create the upstream pull request, only if nothing blocks promotion.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is no link while any blocker exists.",
+        "condition": "not self.blockers or result is None"
+       },
+       {
+        "text": "With no blockers, the link is the prefilled form address.",
+        "condition": "bool(self.blockers) or result == self.form_url"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionButton.is_draft",
+      "purpose": "Tells whether the item's pull request was still a draft when the page was built.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when the draft blocker is among the blockers.",
+        "condition": "result == (PromotionBlocker.DRAFT in self.blockers)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionButton.checks_failed",
+      "purpose": "Tells whether failed checks block promotion, so the card should offer to override them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when the failed-checks blocker is among the blockers.",
+        "condition": "result == (PromotionBlocker.CHECKS_FAILED in self.blockers)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionButton.other_blockers",
+      "purpose": "Lists the reasons other than being a draft that block promoting the pull request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The list holds the text of every blocker except the draft one, in their original order.",
+        "condition": "result == [blocker.value for blocker in self.blockers if blocker is not PromotionBlocker.DRAFT]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionButton.label",
+      "purpose": "Gives the text of the button that opens a pull request on the upstream repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text is 'Contribute'.",
+        "condition": "result == 'Contribute'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionButton.checks_override_label",
+      "purpose": "Gives the text of the checkbox that lets a user bypass failed checks when promoting a pull request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text is 'Ignore failed checks (bypass rules)'.",
+        "condition": "result == 'Ignore failed checks (bypass rules)'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionButton.enabled_title",
+      "purpose": "Gives the hover title of the Contribute button for when nothing blocks it, naming the upstream repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The title says it opens a pull request on the upstream repository.",
+        "condition": "result == f'Open a pull request on {self.upstream_repository}'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PromotionButton.reason",
+      "purpose": "Explains in one string why the Contribute button is disabled.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The text of every blocker is joined with semicolons.",
+        "condition": "result == '; '.join(blocker.value for blocker in self.blockers)"
+       },
+       {
+        "text": "The explanation is empty when nothing blocks promotion.",
+        "condition": "bool(self.blockers) or result == ''"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TrackSection.empty_state_message",
+      "purpose": "Gives the placeholder text to show for a track that has no items yet.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message is the track's description, or 'No tracked items.' when it has none.",
+        "condition": "result == (self.track.description or 'No tracked items.')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TrackSection.of_track",
+      "purpose": "Builds a track's page section with its items sorted so that dependent items follow, depth-first, the same-track item they depend on.",
+      "needs": [
+       {
+        "text": "Item identifiers in the track are unique.",
+        "condition": "len({item.identifier for item in track_items}) == len(track_items)"
+       },
+       {
+        "text": "Following each item's first same-track dependency never loops, as items in a loop would be left out.",
+        "condition": "(lambda parents: (lambda walk: all(walk(walk, key, frozenset()) for key in parents))(lambda walk, key, seen: key is None or (key not in seen and walk(walk, parents[key], seen | {key}))))((lambda items, ids: {item.identifier: next((entry for entry in item.depends_on if entry in ids), None) for item in items})(track_items, {item.identifier for item in track_items}))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The section is for the given track and holds each of its items exactly once.",
+        "condition": "result.track is track and sorted(map(id, result.items)) == sorted(map(id, track_items))"
+       },
+       {
+        "text": "Each item comes after the first same-track item it depends on.",
+        "condition": "(lambda items, ids: all(next((entry for entry in item.depends_on if entry in ids), None) in {None} | {earlier.identifier for earlier in items[:index]} for index, item in enumerate(items)))(result.items, {item.identifier for item in track_items})"
+       },
+       {
+        "text": "Items with no same-track dependency keep their manifest order.",
+        "condition": "(lambda ordered, original, ids: [item.identifier for item in ordered if not any(entry in ids for entry in item.depends_on)] == [item.identifier for item in original if not any(entry in ids for entry in item.depends_on)])(result.items, track_items, {item.identifier for item in track_items})"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 33.8
+}

@@ -1,0 +1,121 @@
+[
+ {
+  "key": "basstler-7",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/plan/src/basstler/plan/item_live_state.py::MergeProbeConflicts.probes",
+  "goal": "Before we trust results computed in a local clone, we need to know whether that clone really is a clone of the GitHub project we are asking about. The function gets the clone's directory, the short name under which the clone knows its GitHub counterpart (such as \"origin\", but it can be any other name), and the expected GitHub project. It returns True only when that name points at the expected project, and False when it points at a different one. The answer must rest on the address as written in the clone's own settings, so a machine whose git substitutes another address through `insteadOf` (a mirror or a proxy, say) still gets the same answer.",
+  "signature": "def checkout_belongs_to(project_root: Path, upstream: str, expected: Repository) -> bool:",
+  "imports": "from pathlib import Path\n\nfrom basstler.github.repository import Repository",
+  "reused": [
+   "packages/github/src/basstler/github/repository.py::Repository.from_configured_remote"
+  ],
+  "solution": "    return (\n        Repository.from_configured_remote(\n            git=GitCommandRunner(working_directory=project_root),\n            remote=upstream,\n        )\n        == expected\n    )"
+ },
+ {
+  "key": "basstler-39",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/plan/src/basstler/plan/item_live_state.py::ItemLiveContext.unreadable",
+  "goal": "Before a section of a plan is checked against a repository, we need to know whether our GitHub credentials let us see that repository at all, so the section can be shown as unchecked with an explanation instead of looking empty. Given the source the plan's pull requests come from and one repository, return the error message GitHub's denial carries, or `None` when the repository is accessible or the source has no evidence of a problem. Checking several sections that use the same repository must not send a new request to GitHub each time. Any problem other than denied access, such as a network or server error, must reach the caller as an exception and not be returned as a reason.",
+  "signature": "def section_skip_reason(source: PullRequestSource, repository: Repository) -> str | None:",
+  "imports": "from basstler.github.pull_request_source import PullRequestSource, Repository",
+  "reused": [
+   "packages/github/src/basstler/github/pull_request_source.py::PullRequestSource.read_failure_of"
+  ],
+  "solution": "    failure = source.read_failure_of(repository=repository)\n    if failure is None:\n        return None\n    return failure.error_message()"
+ },
+ {
+  "key": "basstler-37",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/hub/src/basstler/plan_site/local_commands.py::ServiceMove.carry_out",
+  "goal": "Before the plan site's background unit is reinstalled and restarted, we need to know whether some unrelated process would stop it from binding its local network port. Given the unit, whose command line says how the site is served, return the port number that command line asks for if something other than the unit itself is occupying it on this machine, and `None` otherwise. A free port gives `None`, and so does one occupied only by the unit's own running process, since the restart will release it. If the unit is stopped, or is running on a different port, whatever occupies the requested port counts as unrelated; if the unit is running but its definition on disk cannot be read, assume the occupant is the unit itself.",
+  "signature": "def find_foreign_listener(unit: SystemdUserService) -> int | None:",
+  "imports": "from basstler.plan_site.user_service import SystemdUserService",
+  "reused": [
+   "packages/hub/src/basstler/plan_site/local_commands.py::ServeSettings.from_service_command",
+   "packages/hub/src/basstler/plan_site/local_server.py::LocalSiteServer.port_is_taken",
+   "packages/hub/src/basstler/plan_site/local_commands.py::ServeSettings.served_by"
+  ],
+  "solution": "    settings = ServeSettings.from_service_command(command=unit.command)\n    if LocalSiteServer.port_is_taken(port=settings.port) and not settings.served_by(\n        service=unit\n    ):\n        return settings.port\n    return None"
+ },
+ {
+  "key": "basstler-35",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/hub/src/basstler/plan_site/__main__.py::HubSite.prepare_repository",
+  "goal": "Before the site build fetches anything for a repository, decide whether the site is allowed to show that repository's plans under the given publication rules. If it is not allowed, return the entry the hub page shows in place of a link: it carries the repository's `owner/repo` name and the explanation of why it is missing, and has no plans and nothing to open. If the repository may be shown, return `None` so the build can carry on. The answer must follow whichever rules were passed in, so a build that allows private repositories never withholds one.",
+  "signature": "def card_if_withheld(repository: Repository, publication_scope: PublicationScope) -> RepositorySummary | None:",
+  "imports": "from basstler.plan_site.hub_page import RepositorySummary\nfrom basstler.plan_site.publication_scope import PublicationScope, Repository",
+  "reused": [
+   "packages/hub/src/basstler/plan_site/publication_scope.py::PublicationScope.exclusion_of",
+   "packages/hub/src/basstler/plan_site/hub_page.py::RepositorySummary.left_out"
+  ],
+  "solution": "    reason = publication_scope.exclusion_of(repository=repository)\n    if reason is None:\n        return None\n    return RepositorySummary.left_out(name=str(repository), reason=reason)"
+ },
+ {
+  "key": "basstler-44",
+  "project": "basstler",
+  "new": false,
+  "from": "packages/hub/src/basstler/plan_site/live_state_display.py::LiveStateDisplay.status_chips",
+  "goal": "When an item's status changes while someone has the plan site open, the page has to restyle that item's card without being rebuilt. Write a function that takes no input and gives, for every possible item status, the single class name to put on the card's HTML element. A card restyled this way must look exactly like a card that was built with that status in the first place, so the site's stylesheet has to apply to both in the same way. Every status must be present in the result, including those that no item currently has.",
+  "signature": "def card_styling_by_state() -> dict[ItemStatus, str]:",
+  "imports": "from basstler.plan.structure import ItemStatus",
+  "reused": [
+   "packages/plan/src/basstler/plan/structure.py::Item.status_css_class"
+  ],
+  "solution": "return {status: Item.status_css_class(status=status) for status in ItemStatus}"
+ },
+ {
+  "key": "pypdf-25",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_encryption.py::AlgV5.compute_permissions_value",
+  "goal": "When writing a PDF protected with a 256-bit key, produce the 16-byte Perms value that lets a reader detect whether the permission flags were tampered with. The function gets the 32-byte file key, the permission flags as an unsigned 32-bit integer, and whether the metadata is protected too. The plaintext is exactly 16 bytes: the flags in little-endian order, four 0xFF bytes, `T` or `F` for the metadata setting, the letters `adb`, and four fresh random bytes. The result must be that one block enciphered with AES under the file key, with no chaining, no padding and no IV prepended, so it is exactly 16 bytes long and deciphering it gives back the same plaintext.",
+  "signature": "def build_perms_entry(file_key: bytes, permissions: int, metadata_is_protected: bool) -> bytes:",
+  "imports": "",
+  "reused": [
+   "pypdf/_crypt_providers/_cryptography.py::aes_ecb_encrypt"
+  ],
+  "solution": "    import secrets\n    import struct\n\n    from pypdf._crypt_providers import aes_ecb_encrypt\n\n    flag = b\"T\" if metadata_is_protected else b\"F\"\n    block = struct.pack(\"<I\", permissions) + b\"\\xff\\xff\\xff\\xff\" + flag + b\"adb\" + secrets.token_bytes(4)\n    return aes_ecb_encrypt(file_key, block)"
+ },
+ {
+  "key": "pypdf-0",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/_encryption.py::AlgV4.compute_owner_password_value",
+  "goal": "When writing a password-protected PDF, we need the bytes stored in the /O entry of the encryption dictionary. The function gets the key already derived from the owner password, the user password already padded to 32 bytes, and the revision of the standard security handler. For revision 2 the result is the padded password put through the RC4 cipher once with that key; for revision 3 and above, the output goes through RC4 another 19 times, where pass i (1 to 19, ascending) uses the original key with every byte XORed with i. Each pass must start with a fresh cipher state, and the result must have the same length as the padded password.",
+  "signature": "def build_owner_entry(owner_key: bytes, padded_password: bytes, revision: int) -> bytes:",
+  "imports": "",
+  "reused": [
+   "pypdf/_crypt_providers/_cryptography.py::rc4_encrypt"
+  ],
+  "solution": "    value = rc4_encrypt(owner_key, padded_password)\n    if revision >= 3:\n        for i in range(1, 20):\n            key = bytes(b ^ i for b in owner_key)\n            value = rc4_encrypt(key, value)\n    return value"
+ },
+ {
+  "key": "pypdf-12",
+  "project": "pypdf",
+  "new": false,
+  "from": "pypdf/generic/_appearance_stream.py::BaseStreamAppearance._add_matrix",
+  "goal": "When the appearance of a form field or annotation is drawn at an angle, part of its box can end up left of or below (0, 0) and must be moved back. Given the width and height of a box whose lower-left corner sits at (0, 0), and an angle in degrees by which the box is turned counterclockwise around that corner, return the (x, y) shift that brings the leftmost and lowest points of the turned box back to 0. Both values are never negative, and a value is 0 when no corner falls below 0 on that axis, so an angle of 0 gives (0, 0), while a 100 by 20 box turned by 90 gives (20, 0) and turned by 180 gives (100, 20). Any angle must work, including negative ones and ones that are not multiples of 90; tiny floating-point differences are acceptable.",
+  "signature": "def origin_shift_for_turned_box(width: float, height: float, degrees: float) -> tuple[float, float]:",
+  "imports": "",
+  "reused": [
+   "pypdf/_page.py::Transformation.rotate",
+   "pypdf/_page.py::Transformation.apply_on"
+  ],
+  "solution": "    from pypdf import Transformation\n\n    matrix = Transformation().rotate(degrees)\n    corners = [\n        matrix.apply_on((width, 0.0)),\n        matrix.apply_on((0.0, height)),\n        matrix.apply_on((width, height)),\n    ]\n    x_shift = max(0.0, *(-corner[0] for corner in corners))\n    y_shift = max(0.0, *(-corner[1] for corner in corners))\n    return x_shift, y_shift"
+ },
+ {
+  "key": "pypdf-34",
+  "project": "pypdf",
+  "new": true,
+  "from": "pypdf/_cmap.py::_glyph_name_to_unicode",
+  "goal": "Translate a single glyph name from a PDF font encoding, given with its leading slash (such as \"/A\", \"/eacute\", \"/uni20AC\" or \"/u1F600\"), into the Unicode text it stands for. Names in the Adobe glyph list give the text listed there, and this takes priority even when the name happens to begin with \"/u\" or \"/uni\" (for example \"/union\" or \"/u\"). Any other name made of \"/uni\" or \"/u\" followed by a hexadecimal code point gives the character at that code point. The result is None for every remaining name, including those whose suffix is empty, is not hexadecimal or lies beyond the Unicode range; such names must not raise an exception.",
+  "signature": "def glyph_name_to_unicode(glyph_name: str) -> Optional[str]:",
+  "imports": "from typing import Optional",
+  "reused": [],
+  "solution": "    from pypdf._codecs import adobe_glyphs\n\n    if glyph_name in adobe_glyphs:\n        return adobe_glyphs[glyph_name]\n    if glyph_name.startswith(\"/uni\"):\n        code_point = glyph_name[4:]\n    elif glyph_name.startswith(\"/u\"):\n        code_point = glyph_name[2:]\n    else:\n        return None\n    try:\n        return chr(int(code_point, 16))\n    except (ValueError, OverflowError):\n        return None"
+ }
+]

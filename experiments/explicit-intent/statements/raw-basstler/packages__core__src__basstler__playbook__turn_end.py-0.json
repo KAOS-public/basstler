@@ -1,0 +1,308 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 20550,
+  "duration_api_ms": 20497,
+  "total_cost_usd": 0.048811099999999996,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4056,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 3230,
+   "output_tokens_details": {
+    "thinking_tokens": 1625
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4056,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 3230,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4056,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4056
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"EndingTurn.awaits_subagent\",\"purpose\":\"Tells whether a session whose turn is ending is still waiting for a background agent (subagent) to finish, as opposed to having no background work or only other kinds of background task.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when at least one of the turn's background tasks is of the subagent kind; tasks of other kinds do not count.\",\"condition\":\"result == (BackgroundTaskKind.SUBAGENT in [task.kind for task in self.background_tasks])\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TurnEndStep.phase\",\"purpose\":\"Says at which stage of a turn's end a playbook step runs: while the work may still be changed, or afterwards when acting on the pushed work.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is one of the turn-end phases, which determines whether the step runs before or after other steps regardless of its playbook position.\",\"condition\":\"isinstance(result, TurnEndPhase)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TurnEndStep.run\",\"purpose\":\"Performs one playbook step's work when a turn ends and answers whether the turn should continue, end with later steps postponed, or go on to the next step.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a continued turn (keep going with a next instruction), a LaterStepsHeld (end the turn without running later steps), or None (go on to the later steps).\",\"condition\":\"result is None or isinstance(result, (ContinuedTurn, LaterStepsHeld))\"}],\"raises\":[],\"effects\":[\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"TurnEnd.ordered_steps\",\"purpose\":\"Lists a playbook's turn-end steps in the order they will run: by phase, keeping playbook order within the same phase.\",\"needs\":[],\"outcomes\":[{\"text\":\"The steps are in non-decreasing phase order, so steps that change the work come before steps that act on the pushed work.\",\"condition\":\"[step.phase for step in result] == sorted(step.phase for step in result)\"},{\"text\":\"Within each phase the result holds exactly the playbook's turn-end steps of that phase, in playbook order.\",\"condition\":\"all([step for step in result if step.phase == phase] == [step for step in self.playbook.components_of(TurnEndStep) if step.phase == phase] for phase in TurnEndPhase)\"},{\"text\":\"The result has as many steps as the playbook has turn-end steps, leaving out its other components.\",\"condition\":\"len(result) == len(list(self.playbook.components_of(TurnEndStep)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"TurnEnd.run\",\"purpose\":\"Runs a playbook's turn-end steps in phase order and returns the instruction that keeps Claude working, if any step asks for the turn to continue.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is either a continued turn or None when the turn ends; a LaterStepsHeld answer from a step is never passed on and becomes None.\",\"condition\":\"result is None or isinstance(result, ContinuedTurn)\"},{\"text\":\"Steps run one at a time until the first that returns a continued turn (which is returned) or LaterStepsHeld (giving None); the steps after it are not run.\",\"condition\":\"\"},{\"text\":\"A playbook with no turn-end steps lets the turn end.\",\"condition\":\"bool(self.ordered_steps) or result is None\"}],\"raises\":[],\"effects\":[\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"end_turn\",\"purpose\":\"Serves as the Claude Code Stop hook command: reads the hook input from standard input, runs the project's playbook turn-end steps and prints a block decision when the turn should continue.\",\"needs\":[{\"text\":\"Standard input holds the Stop hook input as JSON, including the transcript_path field.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The exit code is success, whether the turn is blocked or allowed to end.\",\"condition\":\"result == StackExitCode.SUCCESS\"},{\"text\":\"When a step keeps the turn going, its decision and reason are written to standard output as JSON; otherwise nothing is written by this command.\",\"condition\":\"\"},{\"text\":\"The playbook is read from the project directory named by Claude Code's environment variable, or from the current directory when that variable is unset.\",\"condition\":\"\"}],\"raises\":[\"json.JSONDecodeError: when standard input is not valid JSON\",\"pydantic.ValidationError: when the JSON does not match the Stop hook input, such as when transcript_path is missing\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "EndingTurn.awaits_subagent",
+     "purpose": "Tells whether a session whose turn is ending is still waiting for a background agent (subagent) to finish, as opposed to having no background work or only other kinds of background task.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when at least one of the turn's background tasks is of the subagent kind; tasks of other kinds do not count.",
+       "condition": "result == (BackgroundTaskKind.SUBAGENT in [task.kind for task in self.background_tasks])"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TurnEndStep.phase",
+     "purpose": "Says at which stage of a turn's end a playbook step runs: while the work may still be changed, or afterwards when acting on the pushed work.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is one of the turn-end phases, which determines whether the step runs before or after other steps regardless of its playbook position.",
+       "condition": "isinstance(result, TurnEndPhase)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TurnEndStep.run",
+     "purpose": "Performs one playbook step's work when a turn ends and answers whether the turn should continue, end with later steps postponed, or go on to the next step.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a continued turn (keep going with a next instruction), a LaterStepsHeld (end the turn without running later steps), or None (go on to the later steps).",
+       "condition": "result is None or isinstance(result, (ContinuedTurn, LaterStepsHeld))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "TurnEnd.ordered_steps",
+     "purpose": "Lists a playbook's turn-end steps in the order they will run: by phase, keeping playbook order within the same phase.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The steps are in non-decreasing phase order, so steps that change the work come before steps that act on the pushed work.",
+       "condition": "[step.phase for step in result] == sorted(step.phase for step in result)"
+      },
+      {
+       "text": "Within each phase the result holds exactly the playbook's turn-end steps of that phase, in playbook order.",
+       "condition": "all([step for step in result if step.phase == phase] == [step for step in self.playbook.components_of(TurnEndStep) if step.phase == phase] for phase in TurnEndPhase)"
+      },
+      {
+       "text": "The result has as many steps as the playbook has turn-end steps, leaving out its other components.",
+       "condition": "len(result) == len(list(self.playbook.components_of(TurnEndStep)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "TurnEnd.run",
+     "purpose": "Runs a playbook's turn-end steps in phase order and returns the instruction that keeps Claude working, if any step asks for the turn to continue.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is either a continued turn or None when the turn ends; a LaterStepsHeld answer from a step is never passed on and becomes None.",
+       "condition": "result is None or isinstance(result, ContinuedTurn)"
+      },
+      {
+       "text": "Steps run one at a time until the first that returns a continued turn (which is returned) or LaterStepsHeld (giving None); the steps after it are not run.",
+       "condition": ""
+      },
+      {
+       "text": "A playbook with no turn-end steps lets the turn end.",
+       "condition": "bool(self.ordered_steps) or result is None"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "end_turn",
+     "purpose": "Serves as the Claude Code Stop hook command: reads the hook input from standard input, runs the project's playbook turn-end steps and prints a block decision when the turn should continue.",
+     "needs": [
+      {
+       "text": "Standard input holds the Stop hook input as JSON, including the transcript_path field.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The exit code is success, whether the turn is blocked or allowed to end.",
+       "condition": "result == StackExitCode.SUCCESS"
+      },
+      {
+       "text": "When a step keeps the turn going, its decision and reason are written to standard output as JSON; otherwise nothing is written by this command.",
+       "condition": ""
+      },
+      {
+       "text": "The playbook is read from the project directory named by Claude Code's environment variable, or from the current directory when that variable is unset.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "json.JSONDecodeError: when standard input is not valid JSON",
+      "pydantic.ValidationError: when the JSON does not match the Stop hook input, such as when transcript_path is missing"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "EndingTurn.awaits_subagent",
+      "purpose": "Tells whether a session whose turn is ending is still waiting for a background agent (subagent) to finish, as opposed to having no background work or only other kinds of background task.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when at least one of the turn's background tasks is of the subagent kind; tasks of other kinds do not count.",
+        "condition": "result == (BackgroundTaskKind.SUBAGENT in [task.kind for task in self.background_tasks])"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TurnEndStep.phase",
+      "purpose": "Says at which stage of a turn's end a playbook step runs: while the work may still be changed, or afterwards when acting on the pushed work.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is one of the turn-end phases, which determines whether the step runs before or after other steps regardless of its playbook position.",
+        "condition": "isinstance(result, TurnEndPhase)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TurnEndStep.run",
+      "purpose": "Performs one playbook step's work when a turn ends and answers whether the turn should continue, end with later steps postponed, or go on to the next step.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a continued turn (keep going with a next instruction), a LaterStepsHeld (end the turn without running later steps), or None (go on to the later steps).",
+        "condition": "result is None or isinstance(result, (ContinuedTurn, LaterStepsHeld))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "TurnEnd.ordered_steps",
+      "purpose": "Lists a playbook's turn-end steps in the order they will run: by phase, keeping playbook order within the same phase.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The steps are in non-decreasing phase order, so steps that change the work come before steps that act on the pushed work.",
+        "condition": "[step.phase for step in result] == sorted(step.phase for step in result)"
+       },
+       {
+        "text": "Within each phase the result holds exactly the playbook's turn-end steps of that phase, in playbook order.",
+        "condition": "all([step for step in result if step.phase == phase] == [step for step in self.playbook.components_of(TurnEndStep) if step.phase == phase] for phase in TurnEndPhase)"
+       },
+       {
+        "text": "The result has as many steps as the playbook has turn-end steps, leaving out its other components.",
+        "condition": "len(result) == len(list(self.playbook.components_of(TurnEndStep)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "TurnEnd.run",
+      "purpose": "Runs a playbook's turn-end steps in phase order and returns the instruction that keeps Claude working, if any step asks for the turn to continue.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is either a continued turn or None when the turn ends; a LaterStepsHeld answer from a step is never passed on and becomes None.",
+        "condition": "result is None or isinstance(result, ContinuedTurn)"
+       },
+       {
+        "text": "Steps run one at a time until the first that returns a continued turn (which is returned) or LaterStepsHeld (giving None); the steps after it are not run.",
+        "condition": ""
+       },
+       {
+        "text": "A playbook with no turn-end steps lets the turn end.",
+        "condition": "bool(self.ordered_steps) or result is None"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "end_turn",
+      "purpose": "Serves as the Claude Code Stop hook command: reads the hook input from standard input, runs the project's playbook turn-end steps and prints a block decision when the turn should continue.",
+      "needs": [
+       {
+        "text": "Standard input holds the Stop hook input as JSON, including the transcript_path field.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The exit code is success, whether the turn is blocked or allowed to end.",
+        "condition": "result == StackExitCode.SUCCESS"
+       },
+       {
+        "text": "When a step keeps the turn going, its decision and reason are written to standard output as JSON; otherwise nothing is written by this command.",
+        "condition": ""
+       },
+       {
+        "text": "The playbook is read from the project directory named by Claude Code's environment variable, or from the current directory when that variable is unset.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "json.JSONDecodeError: when standard input is not valid JSON",
+       "pydantic.ValidationError: when the JSON does not match the Stop hook input, such as when transcript_path is missing"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 21.0
+}

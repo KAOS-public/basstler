@@ -1,0 +1,310 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 11274,
+  "duration_api_ms": 11219,
+  "total_cost_usd": 0.031065100000000005,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 3257,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1775,
+   "output_tokens_details": {
+    "thinking_tokens": 596
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 3257,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1775,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 3257,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3257
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SessionPullRequest.stamp\",\"purpose\":\"Gives the path of the file that records which pull request head commit had its mechanical files last marked as viewed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The path is the repository state path that the session's git checkout assigns to the viewed-marking stamp.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"SessionPullRequest.unmarked\",\"purpose\":\"Finds the open pull request of the checked-out branch whose current head commit still needs its files marked as viewed.\",\"needs\":[],\"outcomes\":[{\"text\":\"A returned pull request has a head that differs from the head recorded at the last marking, or nothing has been recorded yet.\",\"condition\":\"\"},{\"text\":\"None is returned when no branch is checked out, the branch has no open pull request, or the first listed one is already marked at its current head.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\",\"uses the network\"]},{\"function\":\"SessionPullRequest.marked_head\",\"purpose\":\"Reads back the pull request head at which the files were last marked as viewed, if they ever were.\",\"needs\":[{\"text\":\"The stamp file, if it exists, holds UTF-8 JSON describing a pull request at a head.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"None is returned exactly when the stamp file does not exist.\",\"condition\":\"\"},{\"text\":\"Otherwise the result is the pull request head parsed from the JSON in the stamp file.\",\"condition\":\"\"}],\"raises\":[\"json.JSONDecodeError: when the stamp file exists but does not contain valid JSON\"],\"effects\":[\"reads files\",\"runs a program\"]},{\"function\":\"SessionPullRequest.record_marked\",\"purpose\":\"Remembers that a pull request's files have been marked as viewed at its current head, so they are not marked again for that commit.\",\"needs\":[],\"outcomes\":[{\"text\":\"The stamp file exists afterwards, with any missing parent directories created.\",\"condition\":\"\"},{\"text\":\"The stamp file holds, as JSON, the head of the given pull request, replacing any earlier record.\",\"condition\":\"\"}],\"raises\":[\"OSError: when the stamp file or its directory cannot be written\"],\"effects\":[\"writes files\",\"runs a program\"]},{\"function\":\"MarkViewedStep.phase\",\"purpose\":\"Tells at which phase of a turn's end the mark-as-viewed step runs, namely when acting on pushed work.\",\"needs\":[],\"outcomes\":[{\"text\":\"The phase is the one for acting on pushed work.\",\"condition\":\"result == TurnEndPhase.ACT_ON_PUSHED_WORK\"}],\"raises\":[],\"effects\":[]},{\"function\":\"MarkViewedStep.run\",\"purpose\":\"At the end of a turn, marks the mechanical files of the checked-out branch's open pull request as viewed, once per head commit.\",\"needs\":[{\"text\":\"The project root is a git checkout from whose remote the GitHub repository can be determined.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is always None, so the step neither continues the turn nor holds later steps.\",\"condition\":\"result is None\"},{\"text\":\"If the branch's open pull request was not yet marked at its current head, its files are marked viewed and that head is then recorded; otherwise nothing is marked.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SessionPullRequest.stamp",
+     "purpose": "Gives the path of the file that records which pull request head commit had its mechanical files last marked as viewed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The path is the repository state path that the session's git checkout assigns to the viewed-marking stamp.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "SessionPullRequest.unmarked",
+     "purpose": "Finds the open pull request of the checked-out branch whose current head commit still needs its files marked as viewed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A returned pull request has a head that differs from the head recorded at the last marking, or nothing has been recorded yet.",
+       "condition": ""
+      },
+      {
+       "text": "None is returned when no branch is checked out, the branch has no open pull request, or the first listed one is already marked at its current head.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "SessionPullRequest.marked_head",
+     "purpose": "Reads back the pull request head at which the files were last marked as viewed, if they ever were.",
+     "needs": [
+      {
+       "text": "The stamp file, if it exists, holds UTF-8 JSON describing a pull request at a head.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "None is returned exactly when the stamp file does not exist.",
+       "condition": ""
+      },
+      {
+       "text": "Otherwise the result is the pull request head parsed from the JSON in the stamp file.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "json.JSONDecodeError: when the stamp file exists but does not contain valid JSON"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "SessionPullRequest.record_marked",
+     "purpose": "Remembers that a pull request's files have been marked as viewed at its current head, so they are not marked again for that commit.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The stamp file exists afterwards, with any missing parent directories created.",
+       "condition": ""
+      },
+      {
+       "text": "The stamp file holds, as JSON, the head of the given pull request, replacing any earlier record.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "OSError: when the stamp file or its directory cannot be written"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "MarkViewedStep.phase",
+     "purpose": "Tells at which phase of a turn's end the mark-as-viewed step runs, namely when acting on pushed work.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The phase is the one for acting on pushed work.",
+       "condition": "result == TurnEndPhase.ACT_ON_PUSHED_WORK"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "MarkViewedStep.run",
+     "purpose": "At the end of a turn, marks the mechanical files of the checked-out branch's open pull request as viewed, once per head commit.",
+     "needs": [
+      {
+       "text": "The project root is a git checkout from whose remote the GitHub repository can be determined.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is always None, so the step neither continues the turn nor holds later steps.",
+       "condition": "result is None"
+      },
+      {
+       "text": "If the branch's open pull request was not yet marked at its current head, its files are marked viewed and that head is then recorded; otherwise nothing is marked.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SessionPullRequest.stamp",
+      "purpose": "Gives the path of the file that records which pull request head commit had its mechanical files last marked as viewed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The path is the repository state path that the session's git checkout assigns to the viewed-marking stamp.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "SessionPullRequest.unmarked",
+      "purpose": "Finds the open pull request of the checked-out branch whose current head commit still needs its files marked as viewed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A returned pull request has a head that differs from the head recorded at the last marking, or nothing has been recorded yet.",
+        "condition": ""
+       },
+       {
+        "text": "None is returned when no branch is checked out, the branch has no open pull request, or the first listed one is already marked at its current head.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "SessionPullRequest.marked_head",
+      "purpose": "Reads back the pull request head at which the files were last marked as viewed, if they ever were.",
+      "needs": [
+       {
+        "text": "The stamp file, if it exists, holds UTF-8 JSON describing a pull request at a head.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "None is returned exactly when the stamp file does not exist.",
+        "condition": ""
+       },
+       {
+        "text": "Otherwise the result is the pull request head parsed from the JSON in the stamp file.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "json.JSONDecodeError: when the stamp file exists but does not contain valid JSON"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "SessionPullRequest.record_marked",
+      "purpose": "Remembers that a pull request's files have been marked as viewed at its current head, so they are not marked again for that commit.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The stamp file exists afterwards, with any missing parent directories created.",
+        "condition": ""
+       },
+       {
+        "text": "The stamp file holds, as JSON, the head of the given pull request, replacing any earlier record.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "OSError: when the stamp file or its directory cannot be written"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "MarkViewedStep.phase",
+      "purpose": "Tells at which phase of a turn's end the mark-as-viewed step runs, namely when acting on pushed work.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The phase is the one for acting on pushed work.",
+        "condition": "result == TurnEndPhase.ACT_ON_PUSHED_WORK"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "MarkViewedStep.run",
+      "purpose": "At the end of a turn, marks the mechanical files of the checked-out branch's open pull request as viewed, once per head commit.",
+      "needs": [
+       {
+        "text": "The project root is a git checkout from whose remote the GitHub repository can be determined.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is always None, so the step neither continues the turn nor holds later steps.",
+        "condition": "result is None"
+       },
+       {
+        "text": "If the branch's open pull request was not yet marked at its current head, its files are marked viewed and that head is then recorded; otherwise nothing is marked.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 11.8
+}

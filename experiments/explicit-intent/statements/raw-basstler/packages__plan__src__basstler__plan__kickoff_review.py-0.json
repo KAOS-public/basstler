@@ -1,0 +1,828 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 34159,
+  "duration_api_ms": 34112,
+  "total_cost_usd": 0.0819471,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5615,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5920,
+   "output_tokens_details": {
+    "thinking_tokens": 2419
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5615,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5920,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5615,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5615
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"OwedReview.base_reference\",\"purpose\":\"Gives the remote-tracking ref name (remote/branch) of the base branch a kicked-off branch's pull request targets.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the remote name, a slash, then the base branch name.\",\"condition\":\"result == f\\\"{self.remote}/{self.base_branch}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OwedReview.review_invocation\",\"purpose\":\"Gives the code review command to run on the pull request of a branch that owes a review.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a code review invocation for this review's pull request number.\",\"condition\":\"result == CodeReviewInvocation(self.pull_request_number)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OwedReview.review_request\",\"purpose\":\"Gives the prompt telling Claude to run the closing code review of a pushed kickoff, then commit, push and report its fixes.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the branch and the review skill to run.\",\"condition\":\"self.branch in result and self.review_invocation.skill.skill_name in result\"},{\"text\":\"The message gives the review's arguments and command line for this pull request.\",\"condition\":\"self.review_invocation.argument_text in result and self.review_invocation.command_line in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OwedReview.fixes_push_request\",\"purpose\":\"Gives the prompt telling Claude to commit and push the fixes of a finished code review that are still unpushed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the branch and asks for its fixes to be committed, pushed and noted in the PR-progress note.\",\"condition\":\"self.branch in result and \\\"push them\\\" in result and \\\"PR-progress note\\\" in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"OwedReviewLedger.path_for\",\"purpose\":\"Finds the file in the repository's shared state where a branch's owed code review is recorded.\",\"needs\":[{\"text\":\"The ledger's checkout belongs to a git repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The path ends with the branch name, including any slashes in it, followed by .json.\",\"condition\":\"result.as_posix().endswith(f\\\"/{branch}.json\\\")\"},{\"text\":\"The path lies in the repository's owed-reviews state directory, which all its worktrees share; the file need not exist.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"OwedReviewLedger.owe\",\"purpose\":\"Saves that a branch owes a code review, or updates the stage of the one already recorded.\",\"needs\":[{\"text\":\"The ledger's checkout belongs to a git repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The file for review.branch holds this review as JSON, replacing any earlier record, with missing directories created.\",\"condition\":\"\"}],\"raises\":[\"OSError: when the ledger directory or file cannot be created or written\"],\"effects\":[\"writes files\",\"runs a program\"]},{\"function\":\"OwedReviewLedger.owed_by\",\"purpose\":\"Looks up the code review a given branch still owes.\",\"needs\":[{\"text\":\"The ledger's checkout belongs to a git repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"A returned review is the one recorded for the given branch.\",\"condition\":\"result is None or result.branch == branch\"},{\"text\":\"The result is None when the branch has no record file.\",\"condition\":\"\"}],\"raises\":[\"json.JSONDecodeError: when the branch's record file is not valid JSON\",\"OSError: when the record file cannot be read\"],\"effects\":[\"reads files\",\"runs a program\"]},{\"function\":\"OwedReviewLedger.settle\",\"purpose\":\"Clears a branch's owed code review once it is done, so it is no longer asked for.\",\"needs\":[{\"text\":\"The ledger's checkout belongs to a git repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The branch has no record file afterwards, whether or not it had one before.\",\"condition\":\"\"}],\"raises\":[\"OSError: when the record file exists but cannot be removed\"],\"effects\":[\"writes files\",\"runs a program\"]},{\"function\":\"KickoffEnd.answer\",\"purpose\":\"Decides at the end of a turn whether to ask Claude to run the owed code review or push its fixes, hold later turn-end steps, or let the turn end.\",\"needs\":[{\"text\":\"The checkout is a git repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"It returns a continued turn with the review request when the work is ready and still owed, or was handed out but the transcript shows no run, and records the stage as requested.\",\"condition\":\"\"},{\"text\":\"After the review was requested or run, it holds later steps while a subagent is awaited; once the work is published it settles the review and returns None; otherwise it asks once for the fixes to be pushed and then only holds.\",\"condition\":\"\"},{\"text\":\"It returns None when the checked-out branch owes no review or an owed review's work is not yet ready.\",\"condition\":\"\"}],\"raises\":[\"json.JSONDecodeError: when the branch's review record is not valid JSON\",\"OSError: when the review record cannot be read, written or removed\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\"]},{\"function\":\"KickoffEnd.hand_out\",\"purpose\":\"Gives the session the review request for the checked-out branch as soon as its work is pushed, at most once.\",\"needs\":[{\"text\":\"The checkout is a git repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"A returned string is the request to run the kickoff's code review.\",\"condition\":\"result is None or (result.startswith(\\\"The kickoff of \\\") and \\\"code review\\\" in result)\"},{\"text\":\"When a request is returned, the review has been recorded as handed out.\",\"condition\":\"\"},{\"text\":\"The result is None when no review is owed at the first stage, or the work is not pushed with changes beyond its base.\",\"condition\":\"\"}],\"raises\":[\"json.JSONDecodeError: when the branch's review record is not valid JSON\",\"OSError: when the review record cannot be read or written\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\"]},{\"function\":\"KickoffEnd.is_ready_for_review\",\"purpose\":\"Tells whether a branch's work can be code reviewed: all committed and pushed, and different from its base.\",\"needs\":[{\"text\":\"The given review is the one owed by the checked-out branch.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is true only if tracked changes are committed and pushed and the branch changes files beyond its published base.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"KickoffEnd.owed_review\",\"purpose\":\"Looks up the code review owed by whichever branch is currently checked out.\",\"needs\":[{\"text\":\"The checkout is a git repository.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"A returned review is the one recorded for the checked-out branch.\",\"condition\":\"\"},{\"text\":\"The result is None when no branch is checked out or the branch owes no review.\",\"condition\":\"\"}],\"raises\":[\"json.JSONDecodeError: when the branch's review record is not valid JSON\",\"OSError: when the review record cannot be read\"],\"effects\":[\"reads files\",\"runs a program\"]},{\"function\":\"KickoffEnd.is_published\",\"purpose\":\"Checks whether the checkout has no uncommitted changes to tracked files and no unpushed commits.\",\"needs\":[{\"text\":\"The checkout is a git repository with at least one commit.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is true only if no tracked file is modified or staged and HEAD equals the upstream commit; untracked files are ignored.\",\"condition\":\"\"},{\"text\":\"The result is false when the branch has no upstream.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"KickoffEnd.differs_from_base\",\"purpose\":\"Checks whether the current branch changes any files compared with the published base branch of its pull request.\",\"needs\":[{\"text\":\"The checkout is on the branch of the given review, since the comparison uses HEAD.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result is true when files differ between HEAD and its merge base with the remote base branch.\",\"condition\":\"\"},{\"text\":\"The result is false when the checkout has no copy of the remote base branch.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"runs a program\"]},{\"function\":\"KickoffReviewStep.phase\",\"purpose\":\"Says in which turn-end phase the kickoff code review step runs.\",\"needs\":[],\"outcomes\":[{\"text\":\"The step belongs to the phase that changes the work.\",\"condition\":\"result is TurnEndPhase.CHANGE_THE_WORK\"}],\"raises\":[],\"effects\":[]},{\"function\":\"KickoffReviewStep.run\",\"purpose\":\"Runs the turn-end step that requests a project's closing code review and holds later steps until its fixes are pushed.\",\"needs\":[{\"text\":\"The project root is inside a git checkout.\",\"condition\":\"any((p / \\\".git\\\").exists() for p in [project_root.resolve(), *project_root.resolve().parents])\"}],\"outcomes\":[{\"text\":\"The result is what KickoffEnd.answer decides for the checkout at project_root and this turn: a request to continue, a hold on later steps, or None.\",\"condition\":\"\"}],\"raises\":[\"json.JSONDecodeError: when the branch's review record is not valid JSON\",\"OSError: when the review record cannot be read, written or removed\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\"]},{\"function\":\"request_review\",\"purpose\":\"Command that prints the code review owed for the current branch right after its kickoff work is pushed, or says there is none to hand out.\",\"needs\":[{\"text\":\"The current directory is inside a git checkout.\",\"condition\":\"any((p / \\\".git\\\").exists() for p in [Path.cwd(), *Path.cwd().parents])\"}],\"outcomes\":[{\"text\":\"It returns the success exit code whether or not a review was handed out.\",\"condition\":\"result == StackExitCode.SUCCESS\"},{\"text\":\"A review that was handed out is printed and recorded as handed out.\",\"condition\":\"\"}],\"raises\":[\"json.JSONDecodeError: when the branch's review record is not valid JSON\",\"OSError: when the review record cannot be read or written\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "OwedReview.base_reference",
+     "purpose": "Gives the remote-tracking ref name (remote/branch) of the base branch a kicked-off branch's pull request targets.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the remote name, a slash, then the base branch name.",
+       "condition": "result == f\"{self.remote}/{self.base_branch}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OwedReview.review_invocation",
+     "purpose": "Gives the code review command to run on the pull request of a branch that owes a review.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a code review invocation for this review's pull request number.",
+       "condition": "result == CodeReviewInvocation(self.pull_request_number)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OwedReview.review_request",
+     "purpose": "Gives the prompt telling Claude to run the closing code review of a pushed kickoff, then commit, push and report its fixes.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the branch and the review skill to run.",
+       "condition": "self.branch in result and self.review_invocation.skill.skill_name in result"
+      },
+      {
+       "text": "The message gives the review's arguments and command line for this pull request.",
+       "condition": "self.review_invocation.argument_text in result and self.review_invocation.command_line in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OwedReview.fixes_push_request",
+     "purpose": "Gives the prompt telling Claude to commit and push the fixes of a finished code review that are still unpushed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the branch and asks for its fixes to be committed, pushed and noted in the PR-progress note.",
+       "condition": "self.branch in result and \"push them\" in result and \"PR-progress note\" in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "OwedReviewLedger.path_for",
+     "purpose": "Finds the file in the repository's shared state where a branch's owed code review is recorded.",
+     "needs": [
+      {
+       "text": "The ledger's checkout belongs to a git repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The path ends with the branch name, including any slashes in it, followed by .json.",
+       "condition": "result.as_posix().endswith(f\"/{branch}.json\")"
+      },
+      {
+       "text": "The path lies in the repository's owed-reviews state directory, which all its worktrees share; the file need not exist.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "OwedReviewLedger.owe",
+     "purpose": "Saves that a branch owes a code review, or updates the stage of the one already recorded.",
+     "needs": [
+      {
+       "text": "The ledger's checkout belongs to a git repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The file for review.branch holds this review as JSON, replacing any earlier record, with missing directories created.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "OSError: when the ledger directory or file cannot be created or written"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "OwedReviewLedger.owed_by",
+     "purpose": "Looks up the code review a given branch still owes.",
+     "needs": [
+      {
+       "text": "The ledger's checkout belongs to a git repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A returned review is the one recorded for the given branch.",
+       "condition": "result is None or result.branch == branch"
+      },
+      {
+       "text": "The result is None when the branch has no record file.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "json.JSONDecodeError: when the branch's record file is not valid JSON",
+      "OSError: when the record file cannot be read"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "OwedReviewLedger.settle",
+     "purpose": "Clears a branch's owed code review once it is done, so it is no longer asked for.",
+     "needs": [
+      {
+       "text": "The ledger's checkout belongs to a git repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The branch has no record file afterwards, whether or not it had one before.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "OSError: when the record file exists but cannot be removed"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "KickoffEnd.answer",
+     "purpose": "Decides at the end of a turn whether to ask Claude to run the owed code review or push its fixes, hold later turn-end steps, or let the turn end.",
+     "needs": [
+      {
+       "text": "The checkout is a git repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "It returns a continued turn with the review request when the work is ready and still owed, or was handed out but the transcript shows no run, and records the stage as requested.",
+       "condition": ""
+      },
+      {
+       "text": "After the review was requested or run, it holds later steps while a subagent is awaited; once the work is published it settles the review and returns None; otherwise it asks once for the fixes to be pushed and then only holds.",
+       "condition": ""
+      },
+      {
+       "text": "It returns None when the checked-out branch owes no review or an owed review's work is not yet ready.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "json.JSONDecodeError: when the branch's review record is not valid JSON",
+      "OSError: when the review record cannot be read, written or removed"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "KickoffEnd.hand_out",
+     "purpose": "Gives the session the review request for the checked-out branch as soon as its work is pushed, at most once.",
+     "needs": [
+      {
+       "text": "The checkout is a git repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A returned string is the request to run the kickoff's code review.",
+       "condition": "result is None or (result.startswith(\"The kickoff of \") and \"code review\" in result)"
+      },
+      {
+       "text": "When a request is returned, the review has been recorded as handed out.",
+       "condition": ""
+      },
+      {
+       "text": "The result is None when no review is owed at the first stage, or the work is not pushed with changes beyond its base.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "json.JSONDecodeError: when the branch's review record is not valid JSON",
+      "OSError: when the review record cannot be read or written"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "KickoffEnd.is_ready_for_review",
+     "purpose": "Tells whether a branch's work can be code reviewed: all committed and pushed, and different from its base.",
+     "needs": [
+      {
+       "text": "The given review is the one owed by the checked-out branch.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is true only if tracked changes are committed and pushed and the branch changes files beyond its published base.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "KickoffEnd.owed_review",
+     "purpose": "Looks up the code review owed by whichever branch is currently checked out.",
+     "needs": [
+      {
+       "text": "The checkout is a git repository.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A returned review is the one recorded for the checked-out branch.",
+       "condition": ""
+      },
+      {
+       "text": "The result is None when no branch is checked out or the branch owes no review.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "json.JSONDecodeError: when the branch's review record is not valid JSON",
+      "OSError: when the review record cannot be read"
+     ],
+     "effects": [
+      "reads files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "KickoffEnd.is_published",
+     "purpose": "Checks whether the checkout has no uncommitted changes to tracked files and no unpushed commits.",
+     "needs": [
+      {
+       "text": "The checkout is a git repository with at least one commit.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is true only if no tracked file is modified or staged and HEAD equals the upstream commit; untracked files are ignored.",
+       "condition": ""
+      },
+      {
+       "text": "The result is false when the branch has no upstream.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "KickoffEnd.differs_from_base",
+     "purpose": "Checks whether the current branch changes any files compared with the published base branch of its pull request.",
+     "needs": [
+      {
+       "text": "The checkout is on the branch of the given review, since the comparison uses HEAD.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is true when files differ between HEAD and its merge base with the remote base branch.",
+       "condition": ""
+      },
+      {
+       "text": "The result is false when the checkout has no copy of the remote base branch.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "runs a program"
+     ]
+    },
+    {
+     "function": "KickoffReviewStep.phase",
+     "purpose": "Says in which turn-end phase the kickoff code review step runs.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The step belongs to the phase that changes the work.",
+       "condition": "result is TurnEndPhase.CHANGE_THE_WORK"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "KickoffReviewStep.run",
+     "purpose": "Runs the turn-end step that requests a project's closing code review and holds later steps until its fixes are pushed.",
+     "needs": [
+      {
+       "text": "The project root is inside a git checkout.",
+       "condition": "any((p / \".git\").exists() for p in [project_root.resolve(), *project_root.resolve().parents])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is what KickoffEnd.answer decides for the checkout at project_root and this turn: a request to continue, a hold on later steps, or None.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "json.JSONDecodeError: when the branch's review record is not valid JSON",
+      "OSError: when the review record cannot be read, written or removed"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "request_review",
+     "purpose": "Command that prints the code review owed for the current branch right after its kickoff work is pushed, or says there is none to hand out.",
+     "needs": [
+      {
+       "text": "The current directory is inside a git checkout.",
+       "condition": "any((p / \".git\").exists() for p in [Path.cwd(), *Path.cwd().parents])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "It returns the success exit code whether or not a review was handed out.",
+       "condition": "result == StackExitCode.SUCCESS"
+      },
+      {
+       "text": "A review that was handed out is printed and recorded as handed out.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "json.JSONDecodeError: when the branch's review record is not valid JSON",
+      "OSError: when the review record cannot be read or written"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "OwedReview.base_reference",
+      "purpose": "Gives the remote-tracking ref name (remote/branch) of the base branch a kicked-off branch's pull request targets.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the remote name, a slash, then the base branch name.",
+        "condition": "result == f\"{self.remote}/{self.base_branch}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OwedReview.review_invocation",
+      "purpose": "Gives the code review command to run on the pull request of a branch that owes a review.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a code review invocation for this review's pull request number.",
+        "condition": "result == CodeReviewInvocation(self.pull_request_number)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OwedReview.review_request",
+      "purpose": "Gives the prompt telling Claude to run the closing code review of a pushed kickoff, then commit, push and report its fixes.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the branch and the review skill to run.",
+        "condition": "self.branch in result and self.review_invocation.skill.skill_name in result"
+       },
+       {
+        "text": "The message gives the review's arguments and command line for this pull request.",
+        "condition": "self.review_invocation.argument_text in result and self.review_invocation.command_line in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OwedReview.fixes_push_request",
+      "purpose": "Gives the prompt telling Claude to commit and push the fixes of a finished code review that are still unpushed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the branch and asks for its fixes to be committed, pushed and noted in the PR-progress note.",
+        "condition": "self.branch in result and \"push them\" in result and \"PR-progress note\" in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "OwedReviewLedger.path_for",
+      "purpose": "Finds the file in the repository's shared state where a branch's owed code review is recorded.",
+      "needs": [
+       {
+        "text": "The ledger's checkout belongs to a git repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The path ends with the branch name, including any slashes in it, followed by .json.",
+        "condition": "result.as_posix().endswith(f\"/{branch}.json\")"
+       },
+       {
+        "text": "The path lies in the repository's owed-reviews state directory, which all its worktrees share; the file need not exist.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "OwedReviewLedger.owe",
+      "purpose": "Saves that a branch owes a code review, or updates the stage of the one already recorded.",
+      "needs": [
+       {
+        "text": "The ledger's checkout belongs to a git repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The file for review.branch holds this review as JSON, replacing any earlier record, with missing directories created.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "OSError: when the ledger directory or file cannot be created or written"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "OwedReviewLedger.owed_by",
+      "purpose": "Looks up the code review a given branch still owes.",
+      "needs": [
+       {
+        "text": "The ledger's checkout belongs to a git repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A returned review is the one recorded for the given branch.",
+        "condition": "result is None or result.branch == branch"
+       },
+       {
+        "text": "The result is None when the branch has no record file.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "json.JSONDecodeError: when the branch's record file is not valid JSON",
+       "OSError: when the record file cannot be read"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "OwedReviewLedger.settle",
+      "purpose": "Clears a branch's owed code review once it is done, so it is no longer asked for.",
+      "needs": [
+       {
+        "text": "The ledger's checkout belongs to a git repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The branch has no record file afterwards, whether or not it had one before.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "OSError: when the record file exists but cannot be removed"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "KickoffEnd.answer",
+      "purpose": "Decides at the end of a turn whether to ask Claude to run the owed code review or push its fixes, hold later turn-end steps, or let the turn end.",
+      "needs": [
+       {
+        "text": "The checkout is a git repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "It returns a continued turn with the review request when the work is ready and still owed, or was handed out but the transcript shows no run, and records the stage as requested.",
+        "condition": ""
+       },
+       {
+        "text": "After the review was requested or run, it holds later steps while a subagent is awaited; once the work is published it settles the review and returns None; otherwise it asks once for the fixes to be pushed and then only holds.",
+        "condition": ""
+       },
+       {
+        "text": "It returns None when the checked-out branch owes no review or an owed review's work is not yet ready.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "json.JSONDecodeError: when the branch's review record is not valid JSON",
+       "OSError: when the review record cannot be read, written or removed"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "KickoffEnd.hand_out",
+      "purpose": "Gives the session the review request for the checked-out branch as soon as its work is pushed, at most once.",
+      "needs": [
+       {
+        "text": "The checkout is a git repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A returned string is the request to run the kickoff's code review.",
+        "condition": "result is None or (result.startswith(\"The kickoff of \") and \"code review\" in result)"
+       },
+       {
+        "text": "When a request is returned, the review has been recorded as handed out.",
+        "condition": ""
+       },
+       {
+        "text": "The result is None when no review is owed at the first stage, or the work is not pushed with changes beyond its base.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "json.JSONDecodeError: when the branch's review record is not valid JSON",
+       "OSError: when the review record cannot be read or written"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "KickoffEnd.is_ready_for_review",
+      "purpose": "Tells whether a branch's work can be code reviewed: all committed and pushed, and different from its base.",
+      "needs": [
+       {
+        "text": "The given review is the one owed by the checked-out branch.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is true only if tracked changes are committed and pushed and the branch changes files beyond its published base.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "KickoffEnd.owed_review",
+      "purpose": "Looks up the code review owed by whichever branch is currently checked out.",
+      "needs": [
+       {
+        "text": "The checkout is a git repository.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A returned review is the one recorded for the checked-out branch.",
+        "condition": ""
+       },
+       {
+        "text": "The result is None when no branch is checked out or the branch owes no review.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "json.JSONDecodeError: when the branch's review record is not valid JSON",
+       "OSError: when the review record cannot be read"
+      ],
+      "effects": [
+       "reads files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "KickoffEnd.is_published",
+      "purpose": "Checks whether the checkout has no uncommitted changes to tracked files and no unpushed commits.",
+      "needs": [
+       {
+        "text": "The checkout is a git repository with at least one commit.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is true only if no tracked file is modified or staged and HEAD equals the upstream commit; untracked files are ignored.",
+        "condition": ""
+       },
+       {
+        "text": "The result is false when the branch has no upstream.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "KickoffEnd.differs_from_base",
+      "purpose": "Checks whether the current branch changes any files compared with the published base branch of its pull request.",
+      "needs": [
+       {
+        "text": "The checkout is on the branch of the given review, since the comparison uses HEAD.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is true when files differ between HEAD and its merge base with the remote base branch.",
+        "condition": ""
+       },
+       {
+        "text": "The result is false when the checkout has no copy of the remote base branch.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "runs a program"
+      ]
+     },
+     {
+      "function": "KickoffReviewStep.phase",
+      "purpose": "Says in which turn-end phase the kickoff code review step runs.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The step belongs to the phase that changes the work.",
+        "condition": "result is TurnEndPhase.CHANGE_THE_WORK"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "KickoffReviewStep.run",
+      "purpose": "Runs the turn-end step that requests a project's closing code review and holds later steps until its fixes are pushed.",
+      "needs": [
+       {
+        "text": "The project root is inside a git checkout.",
+        "condition": "any((p / \".git\").exists() for p in [project_root.resolve(), *project_root.resolve().parents])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is what KickoffEnd.answer decides for the checkout at project_root and this turn: a request to continue, a hold on later steps, or None.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "json.JSONDecodeError: when the branch's review record is not valid JSON",
+       "OSError: when the review record cannot be read, written or removed"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "request_review",
+      "purpose": "Command that prints the code review owed for the current branch right after its kickoff work is pushed, or says there is none to hand out.",
+      "needs": [
+       {
+        "text": "The current directory is inside a git checkout.",
+        "condition": "any((p / \".git\").exists() for p in [Path.cwd(), *Path.cwd().parents])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "It returns the success exit code whether or not a review was handed out.",
+        "condition": "result == StackExitCode.SUCCESS"
+       },
+       {
+        "text": "A review that was handed out is printed and recorded as handed out.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "json.JSONDecodeError: when the branch's review record is not valid JSON",
+       "OSError: when the review record cannot be read or written"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 34.7
+}

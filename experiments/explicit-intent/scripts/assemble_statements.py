@@ -24,6 +24,8 @@ statements, missing, seen = [], [], set()
 for one in definitions:
     if one["kind"] not in ("function", "method") or one["name"].startswith("_") or "/tests/" in one["file"] or not one["file"].startswith(prefix):
         continue
+    if any(d["text"].split(".")[-1] in ("overload", "setter", "deleter") for d in one["decorators"]):
+        continue
     name = one["qualified_name"].removeprefix(one["module"] + ".")
     key = one["file"], name
     if key in seen:

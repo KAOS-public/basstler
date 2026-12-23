@@ -1,0 +1,164 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 5414,
+  "duration_api_ms": 5374,
+  "total_cost_usd": 0.0183251,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2452,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 823,
+   "output_tokens_details": {
+    "thinking_tokens": 216
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2452,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 823,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2452,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2452
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"NewPullRequest.method\",\"purpose\":\"Gives the HTTP verb (POST) used to open a new pull request on GitHub.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the POST method, so sending the request creates a pull request instead of editing one.\",\"condition\":\"result is HttpMethod.POST\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NewPullRequest.path\",\"purpose\":\"Gives the GitHub API endpoint path to send a new pull request to, on the repository of the branch it would merge into.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the pull requests path of the base branch's repository, not of the head branch's repository.\",\"condition\":\"result == self.base.repository.pull_requests_path\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestDescription.method\",\"purpose\":\"Gives the HTTP verb (PATCH) used to change the description of an existing GitHub pull request.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the PATCH method, so sending the request updates an existing pull request and leaves unsent fields unchanged.\",\"condition\":\"result is HttpMethod.PATCH\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestDescription.path\",\"purpose\":\"Gives the GitHub API endpoint path of the existing pull request whose description is to be replaced.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the repository's path for the single pull request with this number, using the pull request endpoint and not the issue endpoint.\",\"condition\":\"result == self.repository.pull_request_path(self.number)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "NewPullRequest.method",
+     "purpose": "Gives the HTTP verb (POST) used to open a new pull request on GitHub.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the POST method, so sending the request creates a pull request instead of editing one.",
+       "condition": "result is HttpMethod.POST"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NewPullRequest.path",
+     "purpose": "Gives the GitHub API endpoint path to send a new pull request to, on the repository of the branch it would merge into.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the pull requests path of the base branch's repository, not of the head branch's repository.",
+       "condition": "result == self.base.repository.pull_requests_path"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestDescription.method",
+     "purpose": "Gives the HTTP verb (PATCH) used to change the description of an existing GitHub pull request.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the PATCH method, so sending the request updates an existing pull request and leaves unsent fields unchanged.",
+       "condition": "result is HttpMethod.PATCH"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestDescription.path",
+     "purpose": "Gives the GitHub API endpoint path of the existing pull request whose description is to be replaced.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the repository's path for the single pull request with this number, using the pull request endpoint and not the issue endpoint.",
+       "condition": "result == self.repository.pull_request_path(self.number)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "NewPullRequest.method",
+      "purpose": "Gives the HTTP verb (POST) used to open a new pull request on GitHub.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the POST method, so sending the request creates a pull request instead of editing one.",
+        "condition": "result is HttpMethod.POST"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NewPullRequest.path",
+      "purpose": "Gives the GitHub API endpoint path to send a new pull request to, on the repository of the branch it would merge into.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the pull requests path of the base branch's repository, not of the head branch's repository.",
+        "condition": "result == self.base.repository.pull_requests_path"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestDescription.method",
+      "purpose": "Gives the HTTP verb (PATCH) used to change the description of an existing GitHub pull request.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the PATCH method, so sending the request updates an existing pull request and leaves unsent fields unchanged.",
+        "condition": "result is HttpMethod.PATCH"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestDescription.path",
+      "purpose": "Gives the GitHub API endpoint path of the existing pull request whose description is to be replaced.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the repository's path for the single pull request with this number, using the pull request endpoint and not the issue endpoint.",
+        "condition": "result == self.repository.pull_request_path(self.number)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 5.8
+}

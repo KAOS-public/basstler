@@ -1,0 +1,158 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 9852,
+  "duration_api_ms": 9816,
+  "total_cost_usd": 0.025471099999999997,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2581,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1486,
+   "output_tokens_details": {
+    "thinking_tokens": 849
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2581,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1486,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2581,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2581
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"RepositoryVisibility.read_from\",\"purpose\":\"Find out whether a GitHub repository is public or private, or that this could not be determined.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is PRIVATE if the repository details read through `github` mark it private, and PUBLIC if they do not.\",\"condition\":\"\"},{\"text\":\"The result is UNREADABLE, with no error raised for it, when the read through `github` yields no repository details, such as when GitHub refuses or cannot be reached.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"uses the network\"]},{\"function\":\"ReaderWithoutCredential.attempt_get\",\"purpose\":\"Answer any GitHub GET request with an 'unreachable, no token available' failure without contacting GitHub.\",\"needs\":[],\"outcomes\":[{\"text\":\"The response carries a GitHubUnreachableError as its failure, whatever path is asked for. The error is returned, not raised.\",\"condition\":\"isinstance(result.failure, GitHubUnreachableError)\"},{\"text\":\"The failure is built for a GET of the given path, with the reason that no GitHub token is available.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ReaderWithoutCredential.client_from_environment_or_this\",\"purpose\":\"Get a GitHub reader that uses the environment's token if there is one, and otherwise a stand-in that reports every read as unreachable.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is either a GitHubRestClient that found a credential, or an instance of this stand-in class when no credential was found.\",\"condition\":\"isinstance(result, cls) or (isinstance(result, GitHubRestClient) and result.found_credential is not None)\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "RepositoryVisibility.read_from",
+     "purpose": "Find out whether a GitHub repository is public or private, or that this could not be determined.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is PRIVATE if the repository details read through `github` mark it private, and PUBLIC if they do not.",
+       "condition": ""
+      },
+      {
+       "text": "The result is UNREADABLE, with no error raised for it, when the read through `github` yields no repository details, such as when GitHub refuses or cannot be reached.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "ReaderWithoutCredential.attempt_get",
+     "purpose": "Answer any GitHub GET request with an 'unreachable, no token available' failure without contacting GitHub.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The response carries a GitHubUnreachableError as its failure, whatever path is asked for. The error is returned, not raised.",
+       "condition": "isinstance(result.failure, GitHubUnreachableError)"
+      },
+      {
+       "text": "The failure is built for a GET of the given path, with the reason that no GitHub token is available.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ReaderWithoutCredential.client_from_environment_or_this",
+     "purpose": "Get a GitHub reader that uses the environment's token if there is one, and otherwise a stand-in that reports every read as unreachable.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is either a GitHubRestClient that found a credential, or an instance of this stand-in class when no credential was found.",
+       "condition": "isinstance(result, cls) or (isinstance(result, GitHubRestClient) and result.found_credential is not None)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "RepositoryVisibility.read_from",
+      "purpose": "Find out whether a GitHub repository is public or private, or that this could not be determined.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is PRIVATE if the repository details read through `github` mark it private, and PUBLIC if they do not.",
+        "condition": ""
+       },
+       {
+        "text": "The result is UNREADABLE, with no error raised for it, when the read through `github` yields no repository details, such as when GitHub refuses or cannot be reached.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "ReaderWithoutCredential.attempt_get",
+      "purpose": "Answer any GitHub GET request with an 'unreachable, no token available' failure without contacting GitHub.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The response carries a GitHubUnreachableError as its failure, whatever path is asked for. The error is returned, not raised.",
+        "condition": "isinstance(result.failure, GitHubUnreachableError)"
+       },
+       {
+        "text": "The failure is built for a GET of the given path, with the reason that no GitHub token is available.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ReaderWithoutCredential.client_from_environment_or_this",
+      "purpose": "Get a GitHub reader that uses the environment's token if there is one, and otherwise a stand-in that reports every read as unreachable.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is either a GitHubRestClient that found a credential, or an instance of this stand-in class when no credential was found.",
+        "condition": "isinstance(result, cls) or (isinstance(result, GitHubRestClient) and result.found_credential is not None)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 10.3
+}

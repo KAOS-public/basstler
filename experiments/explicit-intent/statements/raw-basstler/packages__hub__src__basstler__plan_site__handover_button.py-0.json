@@ -1,0 +1,86 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 3215,
+  "duration_api_ms": 3168,
+  "total_cost_usd": 0.0128751,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2097,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 420,
+   "output_tokens_details": {
+    "thinking_tokens": 183
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2097,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 420,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2097,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2097
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"HandoverButton.command\",\"purpose\":\"Gives the text of the shell command that offers a plan, together with the plans it depends on, to another person, without the options that name the receiver.\",\"needs\":[],\"outcomes\":[{\"text\":\"The command is the offer invocation followed by every plan identifier, in their stored order (the plan first, then its dependencies), separated by single spaces.\",\"condition\":\"result == ' '.join((PlanHandoverCommand.OFFER.invocation, *self.plan_identifiers))\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "HandoverButton.command",
+     "purpose": "Gives the text of the shell command that offers a plan, together with the plans it depends on, to another person, without the options that name the receiver.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The command is the offer invocation followed by every plan identifier, in their stored order (the plan first, then its dependencies), separated by single spaces.",
+       "condition": "result == ' '.join((PlanHandoverCommand.OFFER.invocation, *self.plan_identifiers))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "HandoverButton.command",
+      "purpose": "Gives the text of the shell command that offers a plan, together with the plans it depends on, to another person, without the options that name the receiver.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The command is the offer invocation followed by every plan identifier, in their stored order (the plan first, then its dependencies), separated by single spaces.",
+        "condition": "result == ' '.join((PlanHandoverCommand.OFFER.invocation, *self.plan_identifiers))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 3.8
+}

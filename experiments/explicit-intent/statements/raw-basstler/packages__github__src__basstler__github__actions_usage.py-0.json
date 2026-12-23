@@ -1,0 +1,390 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 28101,
+  "duration_api_ms": 28048,
+  "total_cost_usd": 0.0675071,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5150,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4662,
+   "output_tokens_details": {
+    "thinking_tokens": 2097
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5150,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4662,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 5150,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5150
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"UsageLevel.severity\",\"purpose\":\"Gives a usage level's numeric rank, so levels can be compared or the worst one picked, from within budget (lowest) to over ceiling (highest).\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the level's zero-based position in the declaration order of UsageLevel, so a more serious level has a larger number.\",\"condition\":\"list(type(self))[result] is self\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WorkflowUsage.level\",\"purpose\":\"Tells whether a GitHub Actions workflow is within budget, approaching its daily ceiling or over it, judged by the worse of its run count and job count.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is over ceiling exactly when the runs or the jobs have a ceiling and have reached or passed both it and its warning fraction.\",\"condition\":\"(result == UsageLevel.OVER_CEILING) == any(c is not None and n >= c and n >= c * self.warning_fraction for n, c in ((self.runs, self.limits.runs_per_day), (self.jobs, self.limits.jobs_per_day)))\"},{\"text\":\"The result is within budget exactly when each count either has no ceiling or is below the warning fraction of its ceiling.\",\"condition\":\"(result == UsageLevel.WITHIN_BUDGET) == all(c is None or n < c * self.warning_fraction for n, c in ((self.runs, self.limits.runs_per_day), (self.jobs, self.limits.jobs_per_day)))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WorkflowUsage.summary\",\"purpose\":\"Describes one workflow's runs and jobs in the last 24 hours against its daily ceilings, with its budget level, as a line of human-readable text.\",\"needs\":[],\"outcomes\":[{\"text\":\"The line starts with the workflow file name followed by its usage level, and ends by naming the 24-hour period.\",\"condition\":\"result.startswith(f'{self.workflow}: {self.level}: ') and result.endswith(' in the last 24 hours')\"},{\"text\":\"Each count is shown as 'N of CEILING runs' or 'N of CEILING jobs' when it has a ceiling, and as 'N runs' or 'N jobs' when it has none.\",\"condition\":\"(f'{self.runs} runs and ' if self.limits.runs_per_day is None else f'{self.runs} of {self.limits.runs_per_day} runs and ') in result and (f'{self.jobs} jobs in ' if self.limits.jobs_per_day is None else f'{self.jobs} of {self.limits.jobs_per_day} jobs in ') in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"WorkflowUsage.annotation\",\"purpose\":\"Formats a workflow's usage line for a GitHub Actions log, marked as a warning annotation when the workflow is near or over its daily ceiling.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the summary line, prefixed with the ::warning:: workflow command only when the level is not within budget. Nothing is printed.\",\"condition\":\"result == (self.summary() if self.level == UsageLevel.WITHIN_BUDGET else f'{WorkflowCommand.WARNING}{self.summary()}')\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UsageReport.measure\",\"purpose\":\"Fetches from GitHub how many Actions runs and jobs each workflow of a repository had in the last 24 hours, paired with that workflow's budget limits.\",\"needs\":[],\"outcomes\":[{\"text\":\"The report has one entry per workflow file name, and each entry counts at least one run.\",\"condition\":\"len({u.workflow for u in result.usages}) == len(result.usages) and all(u.runs >= 1 for u in result.usages)\"},{\"text\":\"Each entry carries the limits that the given budget sets for its workflow.\",\"condition\":\"all(u.limits == budget.limits_of(u.workflow) for u in result.usages)\"},{\"text\":\"The counts cover the runs created from 24 hours before now onwards, with no upper bound sent to GitHub, and each run adds its total job count to its workflow.\",\"condition\":\"\"}],\"raises\":[\"KeyError: when a GitHub response lacks workflow_runs, path, id or total_count\",\"Exception: when the client fails to read the runs or jobs from GitHub\"],\"effects\":[\"uses the network\"]},{\"function\":\"UsageReport.flagged\",\"purpose\":\"Lists only the workflows that are approaching or over a daily Actions ceiling.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result holds exactly the usages whose level is not within budget, in the report's order.\",\"condition\":\"result == tuple(u for u in self.usages if u.level != UsageLevel.WITHIN_BUDGET)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UsageReport.is_over_budget\",\"purpose\":\"Answers whether any workflow has exceeded (reached or passed) a daily Actions ceiling.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is true exactly when at least one workflow's level is over ceiling; merely approaching a ceiling does not count, and an empty report gives false.\",\"condition\":\"result == any(u.level == UsageLevel.OVER_CEILING for u in self.usages)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UsageReport.markdown\",\"purpose\":\"Renders the Actions usage report as a Markdown table of workflow, runs, jobs and budget level, suitable for a GitHub job summary.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result begins with the header row for Workflow, Runs, Jobs and Level, followed by the separator row.\",\"condition\":\"result.startswith('| Workflow | Runs | Jobs | Level |\\\\n| --- | --- | --- | --- |\\\\n')\"},{\"text\":\"Every workflow in the report has a row with its name, run count, job count and level.\",\"condition\":\"all(f'\\\\n| {u.workflow} | {u.runs} | {u.jobs} | {u.level} |\\\\n' in result for u in self.usages)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"main\",\"purpose\":\"Command-line monitor that prints a repository's last 24 hours of GitHub Actions usage against its daily budget, optionally adding workflow warnings, a job summary and an over_budget step output.\",\"needs\":[{\"text\":\"The command line gives the repository with the --repository option.\",\"condition\":\"any('--repository'.startswith(a.split('=')[0]) and a.startswith('--r') for a in sys.argv[1:])\"}],\"outcomes\":[{\"text\":\"If the budget has no daily ceilings, it returns without measuring, printing or writing a report.\",\"condition\":\"\"},{\"text\":\"Otherwise it prints one line per workflow that ran, or only per flagged workflow with --flagged-only; with --github-actions the flagged lines are warning annotations.\",\"condition\":\"\"},{\"text\":\"With --github-actions and daily ceilings set, it appends the full Markdown table to the step summary file and over_budget=true or false to the output file, each only if that path is set.\",\"condition\":\"\"}],\"raises\":[\"SystemExit: when the arguments are missing or invalid, or help is requested\",\"OSError: when the step summary or output file cannot be written\",\"KeyError: when a GitHub response lacks an expected field\",\"Exception: when the budget cannot be loaded or GitHub cannot be read\"],\"effects\":[\"reads files\",\"writes files\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "UsageLevel.severity",
+     "purpose": "Gives a usage level's numeric rank, so levels can be compared or the worst one picked, from within budget (lowest) to over ceiling (highest).",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the level's zero-based position in the declaration order of UsageLevel, so a more serious level has a larger number.",
+       "condition": "list(type(self))[result] is self"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WorkflowUsage.level",
+     "purpose": "Tells whether a GitHub Actions workflow is within budget, approaching its daily ceiling or over it, judged by the worse of its run count and job count.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is over ceiling exactly when the runs or the jobs have a ceiling and have reached or passed both it and its warning fraction.",
+       "condition": "(result == UsageLevel.OVER_CEILING) == any(c is not None and n >= c and n >= c * self.warning_fraction for n, c in ((self.runs, self.limits.runs_per_day), (self.jobs, self.limits.jobs_per_day)))"
+      },
+      {
+       "text": "The result is within budget exactly when each count either has no ceiling or is below the warning fraction of its ceiling.",
+       "condition": "(result == UsageLevel.WITHIN_BUDGET) == all(c is None or n < c * self.warning_fraction for n, c in ((self.runs, self.limits.runs_per_day), (self.jobs, self.limits.jobs_per_day)))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WorkflowUsage.summary",
+     "purpose": "Describes one workflow's runs and jobs in the last 24 hours against its daily ceilings, with its budget level, as a line of human-readable text.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The line starts with the workflow file name followed by its usage level, and ends by naming the 24-hour period.",
+       "condition": "result.startswith(f'{self.workflow}: {self.level}: ') and result.endswith(' in the last 24 hours')"
+      },
+      {
+       "text": "Each count is shown as 'N of CEILING runs' or 'N of CEILING jobs' when it has a ceiling, and as 'N runs' or 'N jobs' when it has none.",
+       "condition": "(f'{self.runs} runs and ' if self.limits.runs_per_day is None else f'{self.runs} of {self.limits.runs_per_day} runs and ') in result and (f'{self.jobs} jobs in ' if self.limits.jobs_per_day is None else f'{self.jobs} of {self.limits.jobs_per_day} jobs in ') in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "WorkflowUsage.annotation",
+     "purpose": "Formats a workflow's usage line for a GitHub Actions log, marked as a warning annotation when the workflow is near or over its daily ceiling.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the summary line, prefixed with the ::warning:: workflow command only when the level is not within budget. Nothing is printed.",
+       "condition": "result == (self.summary() if self.level == UsageLevel.WITHIN_BUDGET else f'{WorkflowCommand.WARNING}{self.summary()}')"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UsageReport.measure",
+     "purpose": "Fetches from GitHub how many Actions runs and jobs each workflow of a repository had in the last 24 hours, paired with that workflow's budget limits.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The report has one entry per workflow file name, and each entry counts at least one run.",
+       "condition": "len({u.workflow for u in result.usages}) == len(result.usages) and all(u.runs >= 1 for u in result.usages)"
+      },
+      {
+       "text": "Each entry carries the limits that the given budget sets for its workflow.",
+       "condition": "all(u.limits == budget.limits_of(u.workflow) for u in result.usages)"
+      },
+      {
+       "text": "The counts cover the runs created from 24 hours before now onwards, with no upper bound sent to GitHub, and each run adds its total job count to its workflow.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "KeyError: when a GitHub response lacks workflow_runs, path, id or total_count",
+      "Exception: when the client fails to read the runs or jobs from GitHub"
+     ],
+     "effects": [
+      "uses the network"
+     ]
+    },
+    {
+     "function": "UsageReport.flagged",
+     "purpose": "Lists only the workflows that are approaching or over a daily Actions ceiling.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result holds exactly the usages whose level is not within budget, in the report's order.",
+       "condition": "result == tuple(u for u in self.usages if u.level != UsageLevel.WITHIN_BUDGET)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UsageReport.is_over_budget",
+     "purpose": "Answers whether any workflow has exceeded (reached or passed) a daily Actions ceiling.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is true exactly when at least one workflow's level is over ceiling; merely approaching a ceiling does not count, and an empty report gives false.",
+       "condition": "result == any(u.level == UsageLevel.OVER_CEILING for u in self.usages)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UsageReport.markdown",
+     "purpose": "Renders the Actions usage report as a Markdown table of workflow, runs, jobs and budget level, suitable for a GitHub job summary.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result begins with the header row for Workflow, Runs, Jobs and Level, followed by the separator row.",
+       "condition": "result.startswith('| Workflow | Runs | Jobs | Level |\\n| --- | --- | --- | --- |\\n')"
+      },
+      {
+       "text": "Every workflow in the report has a row with its name, run count, job count and level.",
+       "condition": "all(f'\\n| {u.workflow} | {u.runs} | {u.jobs} | {u.level} |\\n' in result for u in self.usages)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "main",
+     "purpose": "Command-line monitor that prints a repository's last 24 hours of GitHub Actions usage against its daily budget, optionally adding workflow warnings, a job summary and an over_budget step output.",
+     "needs": [
+      {
+       "text": "The command line gives the repository with the --repository option.",
+       "condition": "any('--repository'.startswith(a.split('=')[0]) and a.startswith('--r') for a in sys.argv[1:])"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "If the budget has no daily ceilings, it returns without measuring, printing or writing a report.",
+       "condition": ""
+      },
+      {
+       "text": "Otherwise it prints one line per workflow that ran, or only per flagged workflow with --flagged-only; with --github-actions the flagged lines are warning annotations.",
+       "condition": ""
+      },
+      {
+       "text": "With --github-actions and daily ceilings set, it appends the full Markdown table to the step summary file and over_budget=true or false to the output file, each only if that path is set.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SystemExit: when the arguments are missing or invalid, or help is requested",
+      "OSError: when the step summary or output file cannot be written",
+      "KeyError: when a GitHub response lacks an expected field",
+      "Exception: when the budget cannot be loaded or GitHub cannot be read"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "UsageLevel.severity",
+      "purpose": "Gives a usage level's numeric rank, so levels can be compared or the worst one picked, from within budget (lowest) to over ceiling (highest).",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the level's zero-based position in the declaration order of UsageLevel, so a more serious level has a larger number.",
+        "condition": "list(type(self))[result] is self"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WorkflowUsage.level",
+      "purpose": "Tells whether a GitHub Actions workflow is within budget, approaching its daily ceiling or over it, judged by the worse of its run count and job count.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is over ceiling exactly when the runs or the jobs have a ceiling and have reached or passed both it and its warning fraction.",
+        "condition": "(result == UsageLevel.OVER_CEILING) == any(c is not None and n >= c and n >= c * self.warning_fraction for n, c in ((self.runs, self.limits.runs_per_day), (self.jobs, self.limits.jobs_per_day)))"
+       },
+       {
+        "text": "The result is within budget exactly when each count either has no ceiling or is below the warning fraction of its ceiling.",
+        "condition": "(result == UsageLevel.WITHIN_BUDGET) == all(c is None or n < c * self.warning_fraction for n, c in ((self.runs, self.limits.runs_per_day), (self.jobs, self.limits.jobs_per_day)))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WorkflowUsage.summary",
+      "purpose": "Describes one workflow's runs and jobs in the last 24 hours against its daily ceilings, with its budget level, as a line of human-readable text.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The line starts with the workflow file name followed by its usage level, and ends by naming the 24-hour period.",
+        "condition": "result.startswith(f'{self.workflow}: {self.level}: ') and result.endswith(' in the last 24 hours')"
+       },
+       {
+        "text": "Each count is shown as 'N of CEILING runs' or 'N of CEILING jobs' when it has a ceiling, and as 'N runs' or 'N jobs' when it has none.",
+        "condition": "(f'{self.runs} runs and ' if self.limits.runs_per_day is None else f'{self.runs} of {self.limits.runs_per_day} runs and ') in result and (f'{self.jobs} jobs in ' if self.limits.jobs_per_day is None else f'{self.jobs} of {self.limits.jobs_per_day} jobs in ') in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "WorkflowUsage.annotation",
+      "purpose": "Formats a workflow's usage line for a GitHub Actions log, marked as a warning annotation when the workflow is near or over its daily ceiling.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the summary line, prefixed with the ::warning:: workflow command only when the level is not within budget. Nothing is printed.",
+        "condition": "result == (self.summary() if self.level == UsageLevel.WITHIN_BUDGET else f'{WorkflowCommand.WARNING}{self.summary()}')"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UsageReport.measure",
+      "purpose": "Fetches from GitHub how many Actions runs and jobs each workflow of a repository had in the last 24 hours, paired with that workflow's budget limits.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The report has one entry per workflow file name, and each entry counts at least one run.",
+        "condition": "len({u.workflow for u in result.usages}) == len(result.usages) and all(u.runs >= 1 for u in result.usages)"
+       },
+       {
+        "text": "Each entry carries the limits that the given budget sets for its workflow.",
+        "condition": "all(u.limits == budget.limits_of(u.workflow) for u in result.usages)"
+       },
+       {
+        "text": "The counts cover the runs created from 24 hours before now onwards, with no upper bound sent to GitHub, and each run adds its total job count to its workflow.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "KeyError: when a GitHub response lacks workflow_runs, path, id or total_count",
+       "Exception: when the client fails to read the runs or jobs from GitHub"
+      ],
+      "effects": [
+       "uses the network"
+      ]
+     },
+     {
+      "function": "UsageReport.flagged",
+      "purpose": "Lists only the workflows that are approaching or over a daily Actions ceiling.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result holds exactly the usages whose level is not within budget, in the report's order.",
+        "condition": "result == tuple(u for u in self.usages if u.level != UsageLevel.WITHIN_BUDGET)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UsageReport.is_over_budget",
+      "purpose": "Answers whether any workflow has exceeded (reached or passed) a daily Actions ceiling.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is true exactly when at least one workflow's level is over ceiling; merely approaching a ceiling does not count, and an empty report gives false.",
+        "condition": "result == any(u.level == UsageLevel.OVER_CEILING for u in self.usages)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UsageReport.markdown",
+      "purpose": "Renders the Actions usage report as a Markdown table of workflow, runs, jobs and budget level, suitable for a GitHub job summary.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result begins with the header row for Workflow, Runs, Jobs and Level, followed by the separator row.",
+        "condition": "result.startswith('| Workflow | Runs | Jobs | Level |\\n| --- | --- | --- | --- |\\n')"
+       },
+       {
+        "text": "Every workflow in the report has a row with its name, run count, job count and level.",
+        "condition": "all(f'\\n| {u.workflow} | {u.runs} | {u.jobs} | {u.level} |\\n' in result for u in self.usages)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "main",
+      "purpose": "Command-line monitor that prints a repository's last 24 hours of GitHub Actions usage against its daily budget, optionally adding workflow warnings, a job summary and an over_budget step output.",
+      "needs": [
+       {
+        "text": "The command line gives the repository with the --repository option.",
+        "condition": "any('--repository'.startswith(a.split('=')[0]) and a.startswith('--r') for a in sys.argv[1:])"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "If the budget has no daily ceilings, it returns without measuring, printing or writing a report.",
+        "condition": ""
+       },
+       {
+        "text": "Otherwise it prints one line per workflow that ran, or only per flagged workflow with --flagged-only; with --github-actions the flagged lines are warning annotations.",
+        "condition": ""
+       },
+       {
+        "text": "With --github-actions and daily ceilings set, it appends the full Markdown table to the step summary file and over_budget=true or false to the output file, each only if that path is set.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SystemExit: when the arguments are missing or invalid, or help is requested",
+       "OSError: when the step summary or output file cannot be written",
+       "KeyError: when a GitHub response lacks an expected field",
+       "Exception: when the budget cannot be loaded or GitHub cannot be read"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 28.6
+}

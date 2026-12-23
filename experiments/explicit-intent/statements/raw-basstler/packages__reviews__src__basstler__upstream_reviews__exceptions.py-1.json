@@ -1,0 +1,164 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 5187,
+  "duration_api_ms": 5153,
+  "total_cost_usd": 0.0263971,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4465,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 825,
+   "output_tokens_details": {
+    "thinking_tokens": 176
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4465,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 825,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4465,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4465
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ActionRunFailed.error_message\",\"purpose\":\"Gives a readable message saying the fork's GitHub Action could not read the upstream repository, including the error the run reported.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message is a fixed statement that the Action could not read the upstream, followed by the run's reported error.\",\"condition\":\"result == f\\\"the Action could not read the upstream: {self.error}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionRunFailed.suggest_correction\",\"purpose\":\"Tells a caller that no fix is suggested when the Action run itself reported a failure to read the upstream.\",\"needs\":[],\"outcomes\":[{\"text\":\"The suggestion is always the empty string, whatever error the run reported.\",\"condition\":\"result == \\\"\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionResponseMissing.error_message\",\"purpose\":\"Gives a readable message saying the Action's recording lacks the response for a requested query because the run used a different basstler release.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the missing query digest and attributes the gap to a basstler release mismatch.\",\"condition\":\"result == f\\\"the Action's recording holds no response for query {self.query} - its basstler release differs from this one\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ActionResponseMissing.suggest_correction\",\"purpose\":\"Gives the advice for fixing a basstler release mismatch with the fork's Action: re-run the Action's install command.\",\"needs\":[],\"outcomes\":[{\"text\":\"The suggestion is 'Re-run ' followed by the Action branch's install command, independent of the missing query.\",\"condition\":\"result == f\\\"Re-run {ActionBranch.install_command}\\\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ActionRunFailed.error_message",
+     "purpose": "Gives a readable message saying the fork's GitHub Action could not read the upstream repository, including the error the run reported.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message is a fixed statement that the Action could not read the upstream, followed by the run's reported error.",
+       "condition": "result == f\"the Action could not read the upstream: {self.error}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionRunFailed.suggest_correction",
+     "purpose": "Tells a caller that no fix is suggested when the Action run itself reported a failure to read the upstream.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The suggestion is always the empty string, whatever error the run reported.",
+       "condition": "result == \"\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionResponseMissing.error_message",
+     "purpose": "Gives a readable message saying the Action's recording lacks the response for a requested query because the run used a different basstler release.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the missing query digest and attributes the gap to a basstler release mismatch.",
+       "condition": "result == f\"the Action's recording holds no response for query {self.query} - its basstler release differs from this one\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ActionResponseMissing.suggest_correction",
+     "purpose": "Gives the advice for fixing a basstler release mismatch with the fork's Action: re-run the Action's install command.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The suggestion is 'Re-run ' followed by the Action branch's install command, independent of the missing query.",
+       "condition": "result == f\"Re-run {ActionBranch.install_command}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ActionRunFailed.error_message",
+      "purpose": "Gives a readable message saying the fork's GitHub Action could not read the upstream repository, including the error the run reported.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message is a fixed statement that the Action could not read the upstream, followed by the run's reported error.",
+        "condition": "result == f\"the Action could not read the upstream: {self.error}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionRunFailed.suggest_correction",
+      "purpose": "Tells a caller that no fix is suggested when the Action run itself reported a failure to read the upstream.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The suggestion is always the empty string, whatever error the run reported.",
+        "condition": "result == \"\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionResponseMissing.error_message",
+      "purpose": "Gives a readable message saying the Action's recording lacks the response for a requested query because the run used a different basstler release.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the missing query digest and attributes the gap to a basstler release mismatch.",
+        "condition": "result == f\"the Action's recording holds no response for query {self.query} - its basstler release differs from this one\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ActionResponseMissing.suggest_correction",
+      "purpose": "Gives the advice for fixing a basstler release mismatch with the fork's Action: re-run the Action's install command.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The suggestion is 'Re-run ' followed by the Action branch's install command, independent of the missing query.",
+        "condition": "result == f\"Re-run {ActionBranch.install_command}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 5.8
+}

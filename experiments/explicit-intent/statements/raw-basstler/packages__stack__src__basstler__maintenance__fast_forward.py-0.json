@@ -1,0 +1,248 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 16662,
+  "duration_api_ms": 16628,
+  "total_cost_usd": 0.0463251,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4592,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 2767,
+   "output_tokens_details": {
+    "thinking_tokens": 1277
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4592,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2767,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 4592,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4592
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"ForkBaseFastForward.fork_reference\",\"purpose\":\"Gives the name of the remote-tracking ref for the fork's copy of the base branch, in remote/branch form.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the fork remote's name and the base branch's name joined by a slash.\",\"condition\":\"result == f\\\"{self.fork_remote}/{self.base_branch}\\\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ForkBaseFastForward.onto\",\"purpose\":\"Updates a fork's base branch to the commit of an already-fetched upstream ref by a fast-forward push, never forcing, and reports whether it was pushed, already current or refused.\",\"needs\":[{\"text\":\"The upstream ref has already been fetched, so it names a commit in the local repository.\",\"condition\":\"\"},{\"text\":\"The fork remote is configured in the local repository and can be fetched from.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"When the outcome is pushed or already current, the reported commit is the one the upstream ref names.\",\"condition\":\"\"},{\"text\":\"An explanation is given exactly when the move was refused: the fork has commits the upstream ref lacks, pushing could widen visibility, or the fork rejected the push.\",\"condition\":\"(result.explanation is None) == (result.outcome in (FastForwardOutcome.PUSHED, FastForwardOutcome.ALREADY_CURRENT))\"},{\"text\":\"The report names the given upstream ref and this object's fork tracking ref, and a rejected push is reported as an outcome only when rejected pushes are set to be reported rather than raised.\",\"condition\":\"result.upstream_reference == upstream_reference and result.fork_reference == f\\\"{self.fork_remote}/{self.base_branch}\\\" and (result.outcome is not FastForwardOutcome.PUSH_REFUSED or self.refused_push is RefusedPushHandling.REPORTED)\"}],\"raises\":[\"GitCommandFailed: when the fork rejects the push and refused_push is RefusedPushHandling.RAISED\"],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]},{\"function\":\"ForkBaseFastForward.report\",\"purpose\":\"Builds a fast-forward result record from an outcome, upstream ref, commit and optional explanation, filling in this object's fork ref.\",\"needs\":[],\"outcomes\":[{\"text\":\"The report holds the given outcome, upstream ref, commit and explanation, with the fork ref set to the fork remote and base branch joined by a slash.\",\"condition\":\"result == FastForwardReport(outcome, upstream_reference, f\\\"{self.fork_remote}/{self.base_branch}\\\", commit, explanation)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"fast_forward\",\"purpose\":\"Syncs a fork's base branch with the upstream: fetches the upstream base and fast-forwards the fork's copy to its tip, which makes GitHub mark landed pull requests based on that branch as merged.\",\"needs\":[{\"text\":\"The runner works in a repository where the configured upstream and fork remotes can be used to fetch the base branch.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The report compares the upstream remote's base branch with the fork remote's branch of the same name, both taken from the configuration.\",\"condition\":\"result.upstream_reference == f\\\"{configuration.upstream_remote}/{configuration.upstream_base}\\\" and result.fork_reference == f\\\"{configuration.fork_remote}/{configuration.upstream_base}\\\"\"},{\"text\":\"A rejected push is never returned as an outcome, because it is raised as an error instead.\",\"condition\":\"result.outcome is not FastForwardOutcome.PUSH_REFUSED\"},{\"text\":\"An explanation is given exactly when the fork was left unmoved by a refusal, either because it has commits the upstream lacks or because pushing could widen visibility.\",\"condition\":\"(result.explanation is not None) == (result.outcome in (FastForwardOutcome.REFUSED_NOT_FAST_FORWARD, FastForwardOutcome.REFUSED_WIDER_VISIBILITY))\"}],\"raises\":[\"GitCommandFailed: when fetching the upstream base fails or the fork rejects the push\"],\"effects\":[\"runs a program\",\"uses the network\",\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "ForkBaseFastForward.fork_reference",
+     "purpose": "Gives the name of the remote-tracking ref for the fork's copy of the base branch, in remote/branch form.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the fork remote's name and the base branch's name joined by a slash.",
+       "condition": "result == f\"{self.fork_remote}/{self.base_branch}\""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ForkBaseFastForward.onto",
+     "purpose": "Updates a fork's base branch to the commit of an already-fetched upstream ref by a fast-forward push, never forcing, and reports whether it was pushed, already current or refused.",
+     "needs": [
+      {
+       "text": "The upstream ref has already been fetched, so it names a commit in the local repository.",
+       "condition": ""
+      },
+      {
+       "text": "The fork remote is configured in the local repository and can be fetched from.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "When the outcome is pushed or already current, the reported commit is the one the upstream ref names.",
+       "condition": ""
+      },
+      {
+       "text": "An explanation is given exactly when the move was refused: the fork has commits the upstream ref lacks, pushing could widen visibility, or the fork rejected the push.",
+       "condition": "(result.explanation is None) == (result.outcome in (FastForwardOutcome.PUSHED, FastForwardOutcome.ALREADY_CURRENT))"
+      },
+      {
+       "text": "The report names the given upstream ref and this object's fork tracking ref, and a rejected push is reported as an outcome only when rejected pushes are set to be reported rather than raised.",
+       "condition": "result.upstream_reference == upstream_reference and result.fork_reference == f\"{self.fork_remote}/{self.base_branch}\" and (result.outcome is not FastForwardOutcome.PUSH_REFUSED or self.refused_push is RefusedPushHandling.REPORTED)"
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when the fork rejects the push and refused_push is RefusedPushHandling.RAISED"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    },
+    {
+     "function": "ForkBaseFastForward.report",
+     "purpose": "Builds a fast-forward result record from an outcome, upstream ref, commit and optional explanation, filling in this object's fork ref.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The report holds the given outcome, upstream ref, commit and explanation, with the fork ref set to the fork remote and base branch joined by a slash.",
+       "condition": "result == FastForwardReport(outcome, upstream_reference, f\"{self.fork_remote}/{self.base_branch}\", commit, explanation)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "fast_forward",
+     "purpose": "Syncs a fork's base branch with the upstream: fetches the upstream base and fast-forwards the fork's copy to its tip, which makes GitHub mark landed pull requests based on that branch as merged.",
+     "needs": [
+      {
+       "text": "The runner works in a repository where the configured upstream and fork remotes can be used to fetch the base branch.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The report compares the upstream remote's base branch with the fork remote's branch of the same name, both taken from the configuration.",
+       "condition": "result.upstream_reference == f\"{configuration.upstream_remote}/{configuration.upstream_base}\" and result.fork_reference == f\"{configuration.fork_remote}/{configuration.upstream_base}\""
+      },
+      {
+       "text": "A rejected push is never returned as an outcome, because it is raised as an error instead.",
+       "condition": "result.outcome is not FastForwardOutcome.PUSH_REFUSED"
+      },
+      {
+       "text": "An explanation is given exactly when the fork was left unmoved by a refusal, either because it has commits the upstream lacks or because pushing could widen visibility.",
+       "condition": "(result.explanation is not None) == (result.outcome in (FastForwardOutcome.REFUSED_NOT_FAST_FORWARD, FastForwardOutcome.REFUSED_WIDER_VISIBILITY))"
+      }
+     ],
+     "raises": [
+      "GitCommandFailed: when fetching the upstream base fails or the fork rejects the push"
+     ],
+     "effects": [
+      "runs a program",
+      "uses the network",
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "ForkBaseFastForward.fork_reference",
+      "purpose": "Gives the name of the remote-tracking ref for the fork's copy of the base branch, in remote/branch form.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the fork remote's name and the base branch's name joined by a slash.",
+        "condition": "result == f\"{self.fork_remote}/{self.base_branch}\""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ForkBaseFastForward.onto",
+      "purpose": "Updates a fork's base branch to the commit of an already-fetched upstream ref by a fast-forward push, never forcing, and reports whether it was pushed, already current or refused.",
+      "needs": [
+       {
+        "text": "The upstream ref has already been fetched, so it names a commit in the local repository.",
+        "condition": ""
+       },
+       {
+        "text": "The fork remote is configured in the local repository and can be fetched from.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "When the outcome is pushed or already current, the reported commit is the one the upstream ref names.",
+        "condition": ""
+       },
+       {
+        "text": "An explanation is given exactly when the move was refused: the fork has commits the upstream ref lacks, pushing could widen visibility, or the fork rejected the push.",
+        "condition": "(result.explanation is None) == (result.outcome in (FastForwardOutcome.PUSHED, FastForwardOutcome.ALREADY_CURRENT))"
+       },
+       {
+        "text": "The report names the given upstream ref and this object's fork tracking ref, and a rejected push is reported as an outcome only when rejected pushes are set to be reported rather than raised.",
+        "condition": "result.upstream_reference == upstream_reference and result.fork_reference == f\"{self.fork_remote}/{self.base_branch}\" and (result.outcome is not FastForwardOutcome.PUSH_REFUSED or self.refused_push is RefusedPushHandling.REPORTED)"
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when the fork rejects the push and refused_push is RefusedPushHandling.RAISED"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     },
+     {
+      "function": "ForkBaseFastForward.report",
+      "purpose": "Builds a fast-forward result record from an outcome, upstream ref, commit and optional explanation, filling in this object's fork ref.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The report holds the given outcome, upstream ref, commit and explanation, with the fork ref set to the fork remote and base branch joined by a slash.",
+        "condition": "result == FastForwardReport(outcome, upstream_reference, f\"{self.fork_remote}/{self.base_branch}\", commit, explanation)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "fast_forward",
+      "purpose": "Syncs a fork's base branch with the upstream: fetches the upstream base and fast-forwards the fork's copy to its tip, which makes GitHub mark landed pull requests based on that branch as merged.",
+      "needs": [
+       {
+        "text": "The runner works in a repository where the configured upstream and fork remotes can be used to fetch the base branch.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The report compares the upstream remote's base branch with the fork remote's branch of the same name, both taken from the configuration.",
+        "condition": "result.upstream_reference == f\"{configuration.upstream_remote}/{configuration.upstream_base}\" and result.fork_reference == f\"{configuration.fork_remote}/{configuration.upstream_base}\""
+       },
+       {
+        "text": "A rejected push is never returned as an outcome, because it is raised as an error instead.",
+        "condition": "result.outcome is not FastForwardOutcome.PUSH_REFUSED"
+       },
+       {
+        "text": "An explanation is given exactly when the fork was left unmoved by a refusal, either because it has commits the upstream lacks or because pushing could widen visibility.",
+        "condition": "(result.explanation is not None) == (result.outcome in (FastForwardOutcome.REFUSED_NOT_FAST_FORWARD, FastForwardOutcome.REFUSED_WIDER_VISIBILITY))"
+       }
+      ],
+      "raises": [
+       "GitCommandFailed: when fetching the upstream base fails or the fork rejects the push"
+      ],
+      "effects": [
+       "runs a program",
+       "uses the network",
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 17.1
+}

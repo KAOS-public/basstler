@@ -1,0 +1,107 @@
+{
+ "finding": {
+  "added": "packages/plan/src/basstler/plan/model.py::ReferenceSource.manifest_entry",
+  "existing": "packages/core/src/basstler/playbook/plugin.py::HookRegistrations.to_json",
+  "rating": "nearly",
+  "reason": "Both write a validated model as a JSON object under its aliases, leaving out unset (None) fields. The existing override does it with `exclude_none=True`, but only on HookRegistrations. Moving that option into ValidatedJSONModel would let both use it. This assumes ReferenceSource is a ValidatedJSONModel, as its from_json/to_json use suggests. It is a weak match, since the added method is only a three-line filter.",
+  "question": "Is there already a way to write a validated model out as JSON without the fields that are unset?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 13280,
+  "duration_api_ms": 13171,
+  "total_cost_usd": 0.09968479999999999,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 8826,
+   "cache_read_input_tokens": 20564,
+   "output_tokens": 1247,
+   "output_tokens_details": {
+    "thinking_tokens": 184
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8826,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 633,
+     "cache_read_input_tokens": 9628,
+     "cache_creation_input_tokens": 3760,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3760
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":false,\"reason\":\"HookRegistrations.to_json (packages/core/src/basstler/playbook/plugin.py:259) is an override on one concrete model, the Claude Code plugin's hooks file. Its whole body is a single pydantic dump_python call with exclude_none=True. ReferenceSource is an unrelated model in the plan package, so it cannot call that method.\\n\\nSharing would mean adding new behaviour to the common base, ValidatedJSONModel.to_json (json_model.py:109), which deliberately writes every field, including None. Changing that default would alter the output of other models. Adding an option or a new method there would be a new abstraction, not reuse of the existing function.\\n\\nThe added method already reuses the base to_json, assuming ReferenceSource is a ValidatedJSONModel; the class is not in the pre-merge source, so I could not check this. It is a separate view for an item's `sources`, and it leaves to_json itself unchanged. It drops None only at the top level, whereas exclude_none also drops it in nested models.\\n\\nWhat the two share is the generic 'omit None keys' idiom, in one line of filtering. That is not a project capability that was rebuilt.\"}",
+  "structured_output": {
+   "claim_holds": false,
+   "reason": "HookRegistrations.to_json (packages/core/src/basstler/playbook/plugin.py:259) is an override on one concrete model, the Claude Code plugin's hooks file. Its whole body is a single pydantic dump_python call with exclude_none=True. ReferenceSource is an unrelated model in the plan package, so it cannot call that method.\n\nSharing would mean adding new behaviour to the common base, ValidatedJSONModel.to_json (json_model.py:109), which deliberately writes every field, including None. Changing that default would alter the output of other models. Adding an option or a new method there would be a new abstraction, not reuse of the existing function.\n\nThe added method already reuses the base to_json, assuming ReferenceSource is a ValidatedJSONModel; the class is not in the pre-merge source, so I could not check this. It is a separate view for an item's `sources`, and it leaves to_json itself unchanged. It drops None only at the top level, whereas exclude_none also drops it in nested models.\n\nWhat the two share is the generic 'omit None keys' idiom, in one line of filtering. That is not a project capability that was rebuilt."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "exclude_none|def to_json|class ValidatedJSONModel|class ReferenceSource|is not None\\s*\\}",
+    "output_mode": "content",
+    "type": "py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class HookRegistrations",
+    "path": "packages/core/src/basstler/playbook/plugin.py",
+    "output_mode": "content",
+    "-B": 40,
+    "-A": 60
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ReferenceSource|CSL|csl",
+    "path": "packages/plan/src",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/basstler-386/packages/core/src/basstler/json_model.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "sources|ValidatedJSONModel|JSONModel",
+    "path": "packages/plan/src",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": false,
+    "reason": "HookRegistrations.to_json (packages/core/src/basstler/playbook/plugin.py:259) is an override on one concrete model, the Claude Code plugin's hooks file. Its whole body is a single pydantic dump_python call with exclude_none=True. ReferenceSource is an unrelated model in the plan package, so it cannot call that method.\n\nSharing would mean adding new behaviour to the common base, ValidatedJSONModel.to_json (json_model.py:109), which deliberately writes every field, including None. Changing that default would alter the output of other models. Adding an option or a new method there would be a new abstraction, not reuse of the existing function.\n\nThe added method already reuses the base to_json, assuming ReferenceSource is a ValidatedJSONModel; the class is not in the pre-merge source, so I could not check this. It is a separate view for an item's `sources`, and it leaves to_json itself unchanged. It drops None only at the top level, whereas exclude_none also drops it in nested models.\n\nWhat the two share is the generic 'omit None keys' idiom, in one line of filtering. That is not a project capability that was rebuilt."
+   }
+  }
+ ],
+ "seconds": 13.9
+}

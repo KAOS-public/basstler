@@ -1,0 +1,976 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 72148,
+  "duration_api_ms": 72078,
+  "total_cost_usd": 0.2186611,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 24881,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 11885,
+   "output_tokens_details": {
+    "thinking_tokens": 6674
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 24881,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 11885,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 24881,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 24881
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"TreeObject.insert_child\",\"purpose\":\"Links a dictionary into this tree (for example an outline or bookmark list) as a new child, normally at the end, and returns its reference.\",\"needs\":[{\"text\":\"The child is a registered PDF object with an indirect reference.\",\"condition\":\"getattr(child.get_object(), 'indirect_reference', None) is not None\"},{\"text\":\"This tree node has an indirect reference to use as the child's parent.\",\"condition\":\"getattr(self, 'indirect_reference', None) is not None\"}],\"outcomes\":[{\"text\":\"The returned value is the inserted child's indirect reference.\",\"condition\":\"result == child.get_object().indirect_reference\"},{\"text\":\"The child's /Parent points to this node.\",\"condition\":\"child.get_object().raw_get('/Parent') == self.indirect_reference\"},{\"text\":\"With before=None the child becomes the last child. A `before` value is only honoured if it is the current last child; any other value also appends.\",\"condition\":\"before is not None or self.raw_get('/Last') == result\"}],\"raises\":[\"ValueError: when the tree node or child has no usable indirect reference\",\"KeyError: when inserting before the only child and the new child has no /Next entry\"],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"TreeObject.remove_child\",\"purpose\":\"Deletes one direct child from this tree (such as a bookmark) and repairs the links between the remaining siblings.\",\"needs\":[{\"text\":\"The child has a /Parent entry that equals this tree node.\",\"condition\":\"'/Parent' in child.get_object() and child.get_object()['/Parent'] == self\"},{\"text\":\"This node has /First and /Last entries.\",\"condition\":\"'/First' in self and '/Last' in self\"}],\"outcomes\":[{\"text\":\"The removed child no longer has /Parent, /Next or /Prev entries.\",\"condition\":\"all(k not in child.get_object() for k in ('/Parent', '/Next', '/Prev'))\"},{\"text\":\"The removed child is no longer reached when walking this node's children.\",\"condition\":\"all(c is not child.get_object() for c in self.children())\"}],\"raises\":[\"ValueError: when the object has no /Parent, belongs to another tree, or is not found among the children\"],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"TreeObject.remove_from_tree\",\"purpose\":\"Detaches this node (such as a bookmark) from whatever parent tree it is in.\",\"needs\":[{\"text\":\"This node has a /Parent that is a tree object able to remove children.\",\"condition\":\"'/Parent' in self and hasattr(self['/Parent'], 'remove_child')\"}],\"outcomes\":[{\"text\":\"This node no longer has /Parent, /Next or /Prev entries; its former parent and siblings are relinked without it.\",\"condition\":\"all(k not in self for k in ('/Parent', '/Next', '/Prev'))\"}],\"raises\":[\"ValueError: when the node has no /Parent or the parent does not contain it\"],\"effects\":[\"changes its object\"]},{\"function\":\"TreeObject.empty_tree\",\"purpose\":\"Clears this tree node so that it no longer lists any children.\",\"needs\":[{\"text\":\"If there are children, the first one has a /Parent entry.\",\"condition\":\"'/First' not in self or '/Parent' in self['/First']\"}],\"outcomes\":[{\"text\":\"This node has no /Count, /First or /Last entries.\",\"condition\":\"all(k not in self for k in ('/Count', '/First', '/Last'))\"},{\"text\":\"Only the first child has its /Parent, /Next and /Prev removed; later siblings keep theirs, because removing /Next ends the walk.\",\"condition\":\"\"}],\"raises\":[\"KeyError: when the first child has no /Parent, or /First exists without /Last\"],\"effects\":[\"changes its object\"]},{\"function\":\"StreamObject.replicate\",\"purpose\":\"Makes a copy of a PDF stream, with its raw bytes and dictionary entries, for a destination PDF writer.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is a new object of the same class holding the same raw stream bytes.\",\"condition\":\"result is not self and type(result) is type(self) and result._data == self._data\"},{\"text\":\"The result has the same dictionary keys as the source.\",\"condition\":\"set(result.keys()) == set(self.keys())\"},{\"text\":\"The copy gets no cached decoded data; a replicated cache is assigned back to the source instead.\",\"condition\":\"result.decoded_self is None\"}],\"raises\":[],\"effects\":[\"changes its object\",\"changes an argument\"]},{\"function\":\"StreamObject.hash_bin\",\"purpose\":\"Computes a fingerprint of a stream's dictionary and raw bytes, used to detect whether it was modified.\",\"needs\":[],\"outcomes\":[{\"text\":\"The hash combines the dictionary's hash with the raw, undecoded stream bytes.\",\"condition\":\"result == hash((DictionaryObject.hash_bin(self), self._data))\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StreamObject.get_data\",\"purpose\":\"Returns the bytes stored in a stream exactly as held, without any decoding.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the stored stream bytes.\",\"condition\":\"result is self._data\"}],\"raises\":[],\"effects\":[]},{\"function\":\"StreamObject.set_data\",\"purpose\":\"Replaces the stored bytes of a stream with the given bytes, without any encoding.\",\"needs\":[],\"outcomes\":[{\"text\":\"The stored stream bytes are the given data.\",\"condition\":\"self._data is data\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"StreamObject.hash_value_data\",\"purpose\":\"Builds the byte string used to identify a stream by value, including its content data.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the generic object value bytes followed by the stream's data as returned by get_data (decoded for encoded streams).\",\"condition\":\"result == DictionaryObject.hash_value_data(self) + self.get_data()\"}],\"raises\":[\"PdfReadError: when an encoded stream cannot be decoded\"],\"effects\":[\"changes its object\",\"runs a program\"]},{\"function\":\"StreamObject.write_to_stream\",\"purpose\":\"Serializes a stream object in PDF file syntax (dictionary with length, then the stream data) to an output file or buffer.\",\"needs\":[],\"outcomes\":[{\"text\":\"The output ends with the raw stored bytes wrapped between the 'stream' and 'endstream' keywords.\",\"condition\":\"not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'\\\\nstream\\\\n' + self._data + b'\\\\nendstream')\"},{\"text\":\"The object is left without a /Length entry, which is added only while writing.\",\"condition\":\"'/Length' not in self\"}],\"raises\":[],\"effects\":[\"writes output\",\"changes its object\"]},{\"function\":\"StreamObject.initialize_from_dictionary\",\"purpose\":\"Turns a parsed dictionary plus its raw stream bytes into an encoded or decoded stream object.\",\"needs\":[{\"text\":\"The dictionary holds the raw bytes under '__streamdata__'.\",\"condition\":\"'__streamdata__' in data\"}],\"outcomes\":[{\"text\":\"The result is an EncodedStreamObject exactly when the dictionary has /Filter, otherwise a DecodedStreamObject.\",\"condition\":\"type(result) is (EncodedStreamObject if '/Filter' in data else DecodedStreamObject)\"},{\"text\":\"'__streamdata__' and /Length are removed from the given dictionary.\",\"condition\":\"'__streamdata__' not in data and '/Length' not in data\"},{\"text\":\"The result's entries are the remaining dictionary entries.\",\"condition\":\"dict(result) == data\"}],\"raises\":[\"KeyError: when '__streamdata__' is missing\"],\"effects\":[\"changes an argument\"]},{\"function\":\"StreamObject.flate_encode\",\"purpose\":\"Compresses a stream with Flate (zlib/deflate) and returns it as a new encoded stream.\",\"needs\":[{\"text\":\"The content is in the raw bytes, not only in a ContentStream's parsed operations, which would be ignored.\",\"condition\":\"not (isinstance(self, ContentStream) and not self._data and self._operations)\"}],\"outcomes\":[{\"text\":\"Decompressing the new stream's bytes once gives the source's stored bytes.\",\"condition\":\"__import__('zlib').decompress(result._data) == self._data\"},{\"text\":\"/FlateDecode is the only filter, or is put in front of the existing filters.\",\"condition\":\"result['/Filter'] == '/FlateDecode' if '/Filter' not in self else (result['/Filter'][0] == '/FlateDecode' and len(result['/Filter']) == 1 + (len(self['/Filter']) if isinstance(self['/Filter'], ArrayObject) else 1))\"}],\"raises\":[\"zlib.error: when the compression level is invalid\"],\"effects\":[]},{\"function\":\"StreamObject.decode_as_image\",\"purpose\":\"Converts an image stream (image XObject) from a PDF into a Pillow image.\",\"needs\":[{\"text\":\"The stream declares the image's /Width and /Height.\",\"condition\":\"'/Width' in self and '/Height' in self\"}],\"outcomes\":[{\"text\":\"The result is a Pillow image decoded from this stream, or None if no image format could be determined.\",\"condition\":\"result is None or type(result).__module__.startswith('PIL.')\"}],\"raises\":[\"ImportError: when Pillow is not installed\",\"Exception: when the image data cannot be decoded\"],\"effects\":[\"changes its object\",\"runs a program\"]},{\"function\":\"EncodedStreamObject.get_data\",\"purpose\":\"Returns the decoded (decompressed) content of a filtered PDF stream and caches it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the data of the cached decoded stream, which later calls reuse.\",\"condition\":\"self.decoded_self is not None and result == self.decoded_self.get_data()\"},{\"text\":\"The cached decoded stream carries no /Length, /Filter or /DecodeParms entries.\",\"condition\":\"all(k not in self.decoded_self for k in ('/Length', '/Filter', '/DecodeParms'))\"}],\"raises\":[\"PdfReadError: when the data cannot be decoded\",\"PdfStreamError: when the stream data is corrupt\",\"NotImplementedError: when a filter is unsupported\"],\"effects\":[\"changes its object\",\"runs a program\"]},{\"function\":\"EncodedStreamObject.set_data\",\"purpose\":\"Replaces the content of a Flate-compressed stream with new uncompressed bytes, compressing them for storage.\",\"needs\":[{\"text\":\"The stream's only filter is /FlateDecode.\",\"condition\":\"self.get('/Filter', '') in ('/FlateDecode', ['/FlateDecode'])\"},{\"text\":\"The new data is bytes.\",\"condition\":\"isinstance(data, bytes)\"}],\"outcomes\":[{\"text\":\"The stored bytes are the zlib compression of the given data.\",\"condition\":\"__import__('zlib').decompress(self._data) == data\"},{\"text\":\"The cached decoded content is the given data.\",\"condition\":\"self.decoded_self.get_data() == data\"}],\"raises\":[\"PdfReadError: when the filter is not only FlateDecode\",\"TypeError: when data is not bytes\"],\"effects\":[\"changes its object\"]},{\"function\":\"ContentStream.replicate\",\"purpose\":\"Makes a copy of a page content stream's raw bytes and dictionary entries for a destination PDF writer.\",\"needs\":[{\"text\":\"The content is in raw bytes, because parsed operations are not copied.\",\"condition\":\"bool(self._data) or not self._operations\"}],\"outcomes\":[{\"text\":\"The result is a new content stream with the same raw bytes.\",\"condition\":\"result is not self and result._data == self._data\"},{\"text\":\"The result has no parsed operations and is not bound to a PDF through its pdf attribute.\",\"condition\":\"result._operations == [] and result.pdf is None\"},{\"text\":\"The result has the same dictionary keys as the source.\",\"condition\":\"set(result.keys()) == set(self.keys())\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"ContentStream.clone\",\"purpose\":\"Copies a page content stream, including its parsed drawing operations, into another PDF writer.\",\"needs\":[],\"outcomes\":[{\"text\":\"The source itself is returned if it already belongs to the destination and no duplicate is forced; otherwise the copy has equal raw bytes and operations.\",\"condition\":\"result is self or (result._data == self._data and result._operations == self._operations)\"},{\"text\":\"A new copy is bound to the destination PDF.\",\"condition\":\"result is self or result.pdf is pdf_dest\"},{\"text\":\"A new copy receives none of the source's dictionary entries.\",\"condition\":\"result is self or len(result) == 0\"}],\"raises\":[],\"effects\":[\"changes an argument\"]},{\"function\":\"ContentStream.get_data\",\"purpose\":\"Returns a page content stream as bytes, rebuilding them from the parsed operations if needed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the raw bytes now stored on the object.\",\"condition\":\"result == self._data\"},{\"text\":\"When there are parsed operations, the serialized bytes end with a newline.\",\"condition\":\"not self._operations or result.endswith(b'\\\\n')\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"ContentStream.set_data\",\"purpose\":\"Replaces a page content stream with new raw bytes and discards the previously parsed operations.\",\"needs\":[],\"outcomes\":[{\"text\":\"The stored bytes are the given data and no parsed operations remain.\",\"condition\":\"self._data == data and self._operations == []\"}],\"raises\":[],\"effects\":[\"changes its object\"]},{\"function\":\"ContentStream.operations\",\"purpose\":\"Gives the list of drawing operators and their operands in a page content stream, parsing the bytes on first access, or replaces that list when assigned.\",\"needs\":[],\"outcomes\":[{\"text\":\"Reading returns the live operations list held by the object, so editing it changes the stream.\",\"condition\":\"result is None or result is self._operations\"},{\"text\":\"If the operations list is empty, no unparsed raw bytes remain.\",\"condition\":\"bool(self._operations) or not self._data\"}],\"raises\":[\"PdfReadError: when the content holds an invalid object\",\"PdfStreamError: when an inline image cannot be extracted\"],\"effects\":[\"changes its object\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "TreeObject.insert_child",
+     "purpose": "Links a dictionary into this tree (for example an outline or bookmark list) as a new child, normally at the end, and returns its reference.",
+     "needs": [
+      {
+       "text": "The child is a registered PDF object with an indirect reference.",
+       "condition": "getattr(child.get_object(), 'indirect_reference', None) is not None"
+      },
+      {
+       "text": "This tree node has an indirect reference to use as the child's parent.",
+       "condition": "getattr(self, 'indirect_reference', None) is not None"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The returned value is the inserted child's indirect reference.",
+       "condition": "result == child.get_object().indirect_reference"
+      },
+      {
+       "text": "The child's /Parent points to this node.",
+       "condition": "child.get_object().raw_get('/Parent') == self.indirect_reference"
+      },
+      {
+       "text": "With before=None the child becomes the last child. A `before` value is only honoured if it is the current last child; any other value also appends.",
+       "condition": "before is not None or self.raw_get('/Last') == result"
+      }
+     ],
+     "raises": [
+      "ValueError: when the tree node or child has no usable indirect reference",
+      "KeyError: when inserting before the only child and the new child has no /Next entry"
+     ],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "TreeObject.remove_child",
+     "purpose": "Deletes one direct child from this tree (such as a bookmark) and repairs the links between the remaining siblings.",
+     "needs": [
+      {
+       "text": "The child has a /Parent entry that equals this tree node.",
+       "condition": "'/Parent' in child.get_object() and child.get_object()['/Parent'] == self"
+      },
+      {
+       "text": "This node has /First and /Last entries.",
+       "condition": "'/First' in self and '/Last' in self"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The removed child no longer has /Parent, /Next or /Prev entries.",
+       "condition": "all(k not in child.get_object() for k in ('/Parent', '/Next', '/Prev'))"
+      },
+      {
+       "text": "The removed child is no longer reached when walking this node's children.",
+       "condition": "all(c is not child.get_object() for c in self.children())"
+      }
+     ],
+     "raises": [
+      "ValueError: when the object has no /Parent, belongs to another tree, or is not found among the children"
+     ],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "TreeObject.remove_from_tree",
+     "purpose": "Detaches this node (such as a bookmark) from whatever parent tree it is in.",
+     "needs": [
+      {
+       "text": "This node has a /Parent that is a tree object able to remove children.",
+       "condition": "'/Parent' in self and hasattr(self['/Parent'], 'remove_child')"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "This node no longer has /Parent, /Next or /Prev entries; its former parent and siblings are relinked without it.",
+       "condition": "all(k not in self for k in ('/Parent', '/Next', '/Prev'))"
+      }
+     ],
+     "raises": [
+      "ValueError: when the node has no /Parent or the parent does not contain it"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "TreeObject.empty_tree",
+     "purpose": "Clears this tree node so that it no longer lists any children.",
+     "needs": [
+      {
+       "text": "If there are children, the first one has a /Parent entry.",
+       "condition": "'/First' not in self or '/Parent' in self['/First']"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "This node has no /Count, /First or /Last entries.",
+       "condition": "all(k not in self for k in ('/Count', '/First', '/Last'))"
+      },
+      {
+       "text": "Only the first child has its /Parent, /Next and /Prev removed; later siblings keep theirs, because removing /Next ends the walk.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "KeyError: when the first child has no /Parent, or /First exists without /Last"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "StreamObject.replicate",
+     "purpose": "Makes a copy of a PDF stream, with its raw bytes and dictionary entries, for a destination PDF writer.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is a new object of the same class holding the same raw stream bytes.",
+       "condition": "result is not self and type(result) is type(self) and result._data == self._data"
+      },
+      {
+       "text": "The result has the same dictionary keys as the source.",
+       "condition": "set(result.keys()) == set(self.keys())"
+      },
+      {
+       "text": "The copy gets no cached decoded data; a replicated cache is assigned back to the source instead.",
+       "condition": "result.decoded_self is None"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object",
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "StreamObject.hash_bin",
+     "purpose": "Computes a fingerprint of a stream's dictionary and raw bytes, used to detect whether it was modified.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The hash combines the dictionary's hash with the raw, undecoded stream bytes.",
+       "condition": "result == hash((DictionaryObject.hash_bin(self), self._data))"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StreamObject.get_data",
+     "purpose": "Returns the bytes stored in a stream exactly as held, without any decoding.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the stored stream bytes.",
+       "condition": "result is self._data"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "StreamObject.set_data",
+     "purpose": "Replaces the stored bytes of a stream with the given bytes, without any encoding.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The stored stream bytes are the given data.",
+       "condition": "self._data is data"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "StreamObject.hash_value_data",
+     "purpose": "Builds the byte string used to identify a stream by value, including its content data.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the generic object value bytes followed by the stream's data as returned by get_data (decoded for encoded streams).",
+       "condition": "result == DictionaryObject.hash_value_data(self) + self.get_data()"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when an encoded stream cannot be decoded"
+     ],
+     "effects": [
+      "changes its object",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "StreamObject.write_to_stream",
+     "purpose": "Serializes a stream object in PDF file syntax (dictionary with length, then the stream data) to an output file or buffer.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The output ends with the raw stored bytes wrapped between the 'stream' and 'endstream' keywords.",
+       "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'\\nstream\\n' + self._data + b'\\nendstream')"
+      },
+      {
+       "text": "The object is left without a /Length entry, which is added only while writing.",
+       "condition": "'/Length' not in self"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "writes output",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "StreamObject.initialize_from_dictionary",
+     "purpose": "Turns a parsed dictionary plus its raw stream bytes into an encoded or decoded stream object.",
+     "needs": [
+      {
+       "text": "The dictionary holds the raw bytes under '__streamdata__'.",
+       "condition": "'__streamdata__' in data"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is an EncodedStreamObject exactly when the dictionary has /Filter, otherwise a DecodedStreamObject.",
+       "condition": "type(result) is (EncodedStreamObject if '/Filter' in data else DecodedStreamObject)"
+      },
+      {
+       "text": "'__streamdata__' and /Length are removed from the given dictionary.",
+       "condition": "'__streamdata__' not in data and '/Length' not in data"
+      },
+      {
+       "text": "The result's entries are the remaining dictionary entries.",
+       "condition": "dict(result) == data"
+      }
+     ],
+     "raises": [
+      "KeyError: when '__streamdata__' is missing"
+     ],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "StreamObject.flate_encode",
+     "purpose": "Compresses a stream with Flate (zlib/deflate) and returns it as a new encoded stream.",
+     "needs": [
+      {
+       "text": "The content is in the raw bytes, not only in a ContentStream's parsed operations, which would be ignored.",
+       "condition": "not (isinstance(self, ContentStream) and not self._data and self._operations)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Decompressing the new stream's bytes once gives the source's stored bytes.",
+       "condition": "__import__('zlib').decompress(result._data) == self._data"
+      },
+      {
+       "text": "/FlateDecode is the only filter, or is put in front of the existing filters.",
+       "condition": "result['/Filter'] == '/FlateDecode' if '/Filter' not in self else (result['/Filter'][0] == '/FlateDecode' and len(result['/Filter']) == 1 + (len(self['/Filter']) if isinstance(self['/Filter'], ArrayObject) else 1))"
+      }
+     ],
+     "raises": [
+      "zlib.error: when the compression level is invalid"
+     ],
+     "effects": []
+    },
+    {
+     "function": "StreamObject.decode_as_image",
+     "purpose": "Converts an image stream (image XObject) from a PDF into a Pillow image.",
+     "needs": [
+      {
+       "text": "The stream declares the image's /Width and /Height.",
+       "condition": "'/Width' in self and '/Height' in self"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a Pillow image decoded from this stream, or None if no image format could be determined.",
+       "condition": "result is None or type(result).__module__.startswith('PIL.')"
+      }
+     ],
+     "raises": [
+      "ImportError: when Pillow is not installed",
+      "Exception: when the image data cannot be decoded"
+     ],
+     "effects": [
+      "changes its object",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "EncodedStreamObject.get_data",
+     "purpose": "Returns the decoded (decompressed) content of a filtered PDF stream and caches it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the data of the cached decoded stream, which later calls reuse.",
+       "condition": "self.decoded_self is not None and result == self.decoded_self.get_data()"
+      },
+      {
+       "text": "The cached decoded stream carries no /Length, /Filter or /DecodeParms entries.",
+       "condition": "all(k not in self.decoded_self for k in ('/Length', '/Filter', '/DecodeParms'))"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the data cannot be decoded",
+      "PdfStreamError: when the stream data is corrupt",
+      "NotImplementedError: when a filter is unsupported"
+     ],
+     "effects": [
+      "changes its object",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "EncodedStreamObject.set_data",
+     "purpose": "Replaces the content of a Flate-compressed stream with new uncompressed bytes, compressing them for storage.",
+     "needs": [
+      {
+       "text": "The stream's only filter is /FlateDecode.",
+       "condition": "self.get('/Filter', '') in ('/FlateDecode', ['/FlateDecode'])"
+      },
+      {
+       "text": "The new data is bytes.",
+       "condition": "isinstance(data, bytes)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The stored bytes are the zlib compression of the given data.",
+       "condition": "__import__('zlib').decompress(self._data) == data"
+      },
+      {
+       "text": "The cached decoded content is the given data.",
+       "condition": "self.decoded_self.get_data() == data"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the filter is not only FlateDecode",
+      "TypeError: when data is not bytes"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "ContentStream.replicate",
+     "purpose": "Makes a copy of a page content stream's raw bytes and dictionary entries for a destination PDF writer.",
+     "needs": [
+      {
+       "text": "The content is in raw bytes, because parsed operations are not copied.",
+       "condition": "bool(self._data) or not self._operations"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is a new content stream with the same raw bytes.",
+       "condition": "result is not self and result._data == self._data"
+      },
+      {
+       "text": "The result has no parsed operations and is not bound to a PDF through its pdf attribute.",
+       "condition": "result._operations == [] and result.pdf is None"
+      },
+      {
+       "text": "The result has the same dictionary keys as the source.",
+       "condition": "set(result.keys()) == set(self.keys())"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "ContentStream.clone",
+     "purpose": "Copies a page content stream, including its parsed drawing operations, into another PDF writer.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The source itself is returned if it already belongs to the destination and no duplicate is forced; otherwise the copy has equal raw bytes and operations.",
+       "condition": "result is self or (result._data == self._data and result._operations == self._operations)"
+      },
+      {
+       "text": "A new copy is bound to the destination PDF.",
+       "condition": "result is self or result.pdf is pdf_dest"
+      },
+      {
+       "text": "A new copy receives none of the source's dictionary entries.",
+       "condition": "result is self or len(result) == 0"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes an argument"
+     ]
+    },
+    {
+     "function": "ContentStream.get_data",
+     "purpose": "Returns a page content stream as bytes, rebuilding them from the parsed operations if needed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the raw bytes now stored on the object.",
+       "condition": "result == self._data"
+      },
+      {
+       "text": "When there are parsed operations, the serialized bytes end with a newline.",
+       "condition": "not self._operations or result.endswith(b'\\n')"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "ContentStream.set_data",
+     "purpose": "Replaces a page content stream with new raw bytes and discards the previously parsed operations.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The stored bytes are the given data and no parsed operations remain.",
+       "condition": "self._data == data and self._operations == []"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    },
+    {
+     "function": "ContentStream.operations",
+     "purpose": "Gives the list of drawing operators and their operands in a page content stream, parsing the bytes on first access, or replaces that list when assigned.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Reading returns the live operations list held by the object, so editing it changes the stream.",
+       "condition": "result is None or result is self._operations"
+      },
+      {
+       "text": "If the operations list is empty, no unparsed raw bytes remain.",
+       "condition": "bool(self._operations) or not self._data"
+      }
+     ],
+     "raises": [
+      "PdfReadError: when the content holds an invalid object",
+      "PdfStreamError: when an inline image cannot be extracted"
+     ],
+     "effects": [
+      "changes its object"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "TreeObject.insert_child",
+      "purpose": "Links a dictionary into this tree (for example an outline or bookmark list) as a new child, normally at the end, and returns its reference.",
+      "needs": [
+       {
+        "text": "The child is a registered PDF object with an indirect reference.",
+        "condition": "getattr(child.get_object(), 'indirect_reference', None) is not None"
+       },
+       {
+        "text": "This tree node has an indirect reference to use as the child's parent.",
+        "condition": "getattr(self, 'indirect_reference', None) is not None"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The returned value is the inserted child's indirect reference.",
+        "condition": "result == child.get_object().indirect_reference"
+       },
+       {
+        "text": "The child's /Parent points to this node.",
+        "condition": "child.get_object().raw_get('/Parent') == self.indirect_reference"
+       },
+       {
+        "text": "With before=None the child becomes the last child. A `before` value is only honoured if it is the current last child; any other value also appends.",
+        "condition": "before is not None or self.raw_get('/Last') == result"
+       }
+      ],
+      "raises": [
+       "ValueError: when the tree node or child has no usable indirect reference",
+       "KeyError: when inserting before the only child and the new child has no /Next entry"
+      ],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "TreeObject.remove_child",
+      "purpose": "Deletes one direct child from this tree (such as a bookmark) and repairs the links between the remaining siblings.",
+      "needs": [
+       {
+        "text": "The child has a /Parent entry that equals this tree node.",
+        "condition": "'/Parent' in child.get_object() and child.get_object()['/Parent'] == self"
+       },
+       {
+        "text": "This node has /First and /Last entries.",
+        "condition": "'/First' in self and '/Last' in self"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The removed child no longer has /Parent, /Next or /Prev entries.",
+        "condition": "all(k not in child.get_object() for k in ('/Parent', '/Next', '/Prev'))"
+       },
+       {
+        "text": "The removed child is no longer reached when walking this node's children.",
+        "condition": "all(c is not child.get_object() for c in self.children())"
+       }
+      ],
+      "raises": [
+       "ValueError: when the object has no /Parent, belongs to another tree, or is not found among the children"
+      ],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "TreeObject.remove_from_tree",
+      "purpose": "Detaches this node (such as a bookmark) from whatever parent tree it is in.",
+      "needs": [
+       {
+        "text": "This node has a /Parent that is a tree object able to remove children.",
+        "condition": "'/Parent' in self and hasattr(self['/Parent'], 'remove_child')"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "This node no longer has /Parent, /Next or /Prev entries; its former parent and siblings are relinked without it.",
+        "condition": "all(k not in self for k in ('/Parent', '/Next', '/Prev'))"
+       }
+      ],
+      "raises": [
+       "ValueError: when the node has no /Parent or the parent does not contain it"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "TreeObject.empty_tree",
+      "purpose": "Clears this tree node so that it no longer lists any children.",
+      "needs": [
+       {
+        "text": "If there are children, the first one has a /Parent entry.",
+        "condition": "'/First' not in self or '/Parent' in self['/First']"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "This node has no /Count, /First or /Last entries.",
+        "condition": "all(k not in self for k in ('/Count', '/First', '/Last'))"
+       },
+       {
+        "text": "Only the first child has its /Parent, /Next and /Prev removed; later siblings keep theirs, because removing /Next ends the walk.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "KeyError: when the first child has no /Parent, or /First exists without /Last"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "StreamObject.replicate",
+      "purpose": "Makes a copy of a PDF stream, with its raw bytes and dictionary entries, for a destination PDF writer.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is a new object of the same class holding the same raw stream bytes.",
+        "condition": "result is not self and type(result) is type(self) and result._data == self._data"
+       },
+       {
+        "text": "The result has the same dictionary keys as the source.",
+        "condition": "set(result.keys()) == set(self.keys())"
+       },
+       {
+        "text": "The copy gets no cached decoded data; a replicated cache is assigned back to the source instead.",
+        "condition": "result.decoded_self is None"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object",
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "StreamObject.hash_bin",
+      "purpose": "Computes a fingerprint of a stream's dictionary and raw bytes, used to detect whether it was modified.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The hash combines the dictionary's hash with the raw, undecoded stream bytes.",
+        "condition": "result == hash((DictionaryObject.hash_bin(self), self._data))"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StreamObject.get_data",
+      "purpose": "Returns the bytes stored in a stream exactly as held, without any decoding.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the stored stream bytes.",
+        "condition": "result is self._data"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "StreamObject.set_data",
+      "purpose": "Replaces the stored bytes of a stream with the given bytes, without any encoding.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The stored stream bytes are the given data.",
+        "condition": "self._data is data"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "StreamObject.hash_value_data",
+      "purpose": "Builds the byte string used to identify a stream by value, including its content data.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the generic object value bytes followed by the stream's data as returned by get_data (decoded for encoded streams).",
+        "condition": "result == DictionaryObject.hash_value_data(self) + self.get_data()"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when an encoded stream cannot be decoded"
+      ],
+      "effects": [
+       "changes its object",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "StreamObject.write_to_stream",
+      "purpose": "Serializes a stream object in PDF file syntax (dictionary with length, then the stream data) to an output file or buffer.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The output ends with the raw stored bytes wrapped between the 'stream' and 'endstream' keywords.",
+        "condition": "not hasattr(stream, 'getvalue') or stream.getvalue()[:stream.tell()].endswith(b'\\nstream\\n' + self._data + b'\\nendstream')"
+       },
+       {
+        "text": "The object is left without a /Length entry, which is added only while writing.",
+        "condition": "'/Length' not in self"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "writes output",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "StreamObject.initialize_from_dictionary",
+      "purpose": "Turns a parsed dictionary plus its raw stream bytes into an encoded or decoded stream object.",
+      "needs": [
+       {
+        "text": "The dictionary holds the raw bytes under '__streamdata__'.",
+        "condition": "'__streamdata__' in data"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is an EncodedStreamObject exactly when the dictionary has /Filter, otherwise a DecodedStreamObject.",
+        "condition": "type(result) is (EncodedStreamObject if '/Filter' in data else DecodedStreamObject)"
+       },
+       {
+        "text": "'__streamdata__' and /Length are removed from the given dictionary.",
+        "condition": "'__streamdata__' not in data and '/Length' not in data"
+       },
+       {
+        "text": "The result's entries are the remaining dictionary entries.",
+        "condition": "dict(result) == data"
+       }
+      ],
+      "raises": [
+       "KeyError: when '__streamdata__' is missing"
+      ],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "StreamObject.flate_encode",
+      "purpose": "Compresses a stream with Flate (zlib/deflate) and returns it as a new encoded stream.",
+      "needs": [
+       {
+        "text": "The content is in the raw bytes, not only in a ContentStream's parsed operations, which would be ignored.",
+        "condition": "not (isinstance(self, ContentStream) and not self._data and self._operations)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Decompressing the new stream's bytes once gives the source's stored bytes.",
+        "condition": "__import__('zlib').decompress(result._data) == self._data"
+       },
+       {
+        "text": "/FlateDecode is the only filter, or is put in front of the existing filters.",
+        "condition": "result['/Filter'] == '/FlateDecode' if '/Filter' not in self else (result['/Filter'][0] == '/FlateDecode' and len(result['/Filter']) == 1 + (len(self['/Filter']) if isinstance(self['/Filter'], ArrayObject) else 1))"
+       }
+      ],
+      "raises": [
+       "zlib.error: when the compression level is invalid"
+      ],
+      "effects": []
+     },
+     {
+      "function": "StreamObject.decode_as_image",
+      "purpose": "Converts an image stream (image XObject) from a PDF into a Pillow image.",
+      "needs": [
+       {
+        "text": "The stream declares the image's /Width and /Height.",
+        "condition": "'/Width' in self and '/Height' in self"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a Pillow image decoded from this stream, or None if no image format could be determined.",
+        "condition": "result is None or type(result).__module__.startswith('PIL.')"
+       }
+      ],
+      "raises": [
+       "ImportError: when Pillow is not installed",
+       "Exception: when the image data cannot be decoded"
+      ],
+      "effects": [
+       "changes its object",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "EncodedStreamObject.get_data",
+      "purpose": "Returns the decoded (decompressed) content of a filtered PDF stream and caches it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the data of the cached decoded stream, which later calls reuse.",
+        "condition": "self.decoded_self is not None and result == self.decoded_self.get_data()"
+       },
+       {
+        "text": "The cached decoded stream carries no /Length, /Filter or /DecodeParms entries.",
+        "condition": "all(k not in self.decoded_self for k in ('/Length', '/Filter', '/DecodeParms'))"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the data cannot be decoded",
+       "PdfStreamError: when the stream data is corrupt",
+       "NotImplementedError: when a filter is unsupported"
+      ],
+      "effects": [
+       "changes its object",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "EncodedStreamObject.set_data",
+      "purpose": "Replaces the content of a Flate-compressed stream with new uncompressed bytes, compressing them for storage.",
+      "needs": [
+       {
+        "text": "The stream's only filter is /FlateDecode.",
+        "condition": "self.get('/Filter', '') in ('/FlateDecode', ['/FlateDecode'])"
+       },
+       {
+        "text": "The new data is bytes.",
+        "condition": "isinstance(data, bytes)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The stored bytes are the zlib compression of the given data.",
+        "condition": "__import__('zlib').decompress(self._data) == data"
+       },
+       {
+        "text": "The cached decoded content is the given data.",
+        "condition": "self.decoded_self.get_data() == data"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the filter is not only FlateDecode",
+       "TypeError: when data is not bytes"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "ContentStream.replicate",
+      "purpose": "Makes a copy of a page content stream's raw bytes and dictionary entries for a destination PDF writer.",
+      "needs": [
+       {
+        "text": "The content is in raw bytes, because parsed operations are not copied.",
+        "condition": "bool(self._data) or not self._operations"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is a new content stream with the same raw bytes.",
+        "condition": "result is not self and result._data == self._data"
+       },
+       {
+        "text": "The result has no parsed operations and is not bound to a PDF through its pdf attribute.",
+        "condition": "result._operations == [] and result.pdf is None"
+       },
+       {
+        "text": "The result has the same dictionary keys as the source.",
+        "condition": "set(result.keys()) == set(self.keys())"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "ContentStream.clone",
+      "purpose": "Copies a page content stream, including its parsed drawing operations, into another PDF writer.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The source itself is returned if it already belongs to the destination and no duplicate is forced; otherwise the copy has equal raw bytes and operations.",
+        "condition": "result is self or (result._data == self._data and result._operations == self._operations)"
+       },
+       {
+        "text": "A new copy is bound to the destination PDF.",
+        "condition": "result is self or result.pdf is pdf_dest"
+       },
+       {
+        "text": "A new copy receives none of the source's dictionary entries.",
+        "condition": "result is self or len(result) == 0"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes an argument"
+      ]
+     },
+     {
+      "function": "ContentStream.get_data",
+      "purpose": "Returns a page content stream as bytes, rebuilding them from the parsed operations if needed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the raw bytes now stored on the object.",
+        "condition": "result == self._data"
+       },
+       {
+        "text": "When there are parsed operations, the serialized bytes end with a newline.",
+        "condition": "not self._operations or result.endswith(b'\\n')"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "ContentStream.set_data",
+      "purpose": "Replaces a page content stream with new raw bytes and discards the previously parsed operations.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The stored bytes are the given data and no parsed operations remain.",
+        "condition": "self._data == data and self._operations == []"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     },
+     {
+      "function": "ContentStream.operations",
+      "purpose": "Gives the list of drawing operators and their operands in a page content stream, parsing the bytes on first access, or replaces that list when assigned.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Reading returns the live operations list held by the object, so editing it changes the stream.",
+        "condition": "result is None or result is self._operations"
+       },
+       {
+        "text": "If the operations list is empty, no unparsed raw bytes remain.",
+        "condition": "bool(self._operations) or not self._data"
+       }
+      ],
+      "raises": [
+       "PdfReadError: when the content holds an invalid object",
+       "PdfStreamError: when an inline image cannot be extracted"
+      ],
+      "effects": [
+       "changes its object"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 72.7
+}

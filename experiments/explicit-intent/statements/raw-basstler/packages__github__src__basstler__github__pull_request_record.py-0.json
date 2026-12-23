@@ -1,0 +1,298 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 27498,
+  "duration_api_ms": 27454,
+  "total_cost_usd": 0.06970309999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6014,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 4536,
+   "output_tokens_details": {
+    "thinking_tokens": 2161
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6014,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 4536,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 6014,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6014
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"PullRequestField.read\",\"purpose\":\"Extracts one field, such as the number, head or base branch, labels or assignees, from a pull request fetched from GitHub's REST API, flattening nested objects into plain values and rejecting a missing required field.\",\"needs\":[{\"text\":\"For a label-list field, every label present is either a string or an object with a 'name'.\",\"condition\":\"self.shape is not PullRequestFieldShape.LABEL_NAMES or all(isinstance(label, str) or 'name' in label for label in (record.get(self.key) or []))\"},{\"text\":\"For an account-list field, every account present is an object with a 'login'.\",\"condition\":\"self.shape is not PullRequestFieldShape.ACCOUNT_LOGINS or all(AccountField.LOGIN in account for account in (record.get(self.key) or []))\"}],\"outcomes\":[{\"text\":\"An optional field that is absent or null gives None, and a plain-value field gives the record's value unchanged.\",\"condition\":\"result is record.get(self.key) if record.get(self.key) is None or self.shape is PullRequestFieldShape.VALUE else True\"},{\"text\":\"A branch field that is present gives the branch name: the value itself if it is a string, otherwise its 'ref'.\",\"condition\":\"record.get(self.key) is None or self.shape is not PullRequestFieldShape.BRANCH_REFERENCE or result == (record.get(self.key) if isinstance(record.get(self.key), str) else str(record.get(self.key)[PullRequestHeadKey.REFERENCE]))\"},{\"text\":\"A label or account list that is present gives a list of label names or account logins, in the record's order.\",\"condition\":\"record.get(self.key) is None or self.shape not in (PullRequestFieldShape.LABEL_NAMES, PullRequestFieldShape.ACCOUNT_LOGINS) or result == ([label if isinstance(label, str) else str(label['name']) for label in record.get(self.key)] if self.shape is PullRequestFieldShape.LABEL_NAMES else [str(account[AccountField.LOGIN]) for account in record.get(self.key)])\"}],\"raises\":[\"MissingPullRequestFieldError: a required field is absent or null, or a branch field is neither a string nor an object with a non-empty 'ref'\",\"KeyError: a label object has no 'name', or an account object has no 'login'\",\"TypeError: a label or account list, or one of its entries, is not of a readable type\"],\"effects\":[]},{\"function\":\"MissingPullRequestFieldError.exit_code\",\"purpose\":\"Gives the exit status a command ends with when a fetched pull request is missing a required field, which is the usage-error status.\",\"needs\":[],\"outcomes\":[{\"text\":\"The status is StackExitCode.USAGE, whichever field or pull request is involved.\",\"condition\":\"result == StackExitCode.USAGE\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestHead.commit_in\",\"purpose\":\"Gets the head commit SHA of a fetched pull request, returning None instead of raising when the record does not have it.\",\"needs\":[],\"outcomes\":[{\"text\":\"A record whose head is absent or not an object gives None.\",\"condition\":\"isinstance(record.get(PullRequestField.HEAD.key), Mapping) or result is None\"},{\"text\":\"A record with a head object gives that object's 'sha' as it is, or None if it has none.\",\"condition\":\"not isinstance(record.get(PullRequestField.HEAD.key), Mapping) or result is record.get(PullRequestField.HEAD.key).get(PullRequestHeadKey.COMMIT)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PullRequestHead.numbers_by_branch\",\"purpose\":\"Builds a lookup from branch name to pull request number for the fetched pull requests whose head branch lives in a given repository, leaving out those from forks or deleted repositories.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each head branch in the given repository maps to its pull request's number, the later record winning when two share a branch; heads elsewhere are left out.\",\"condition\":\"iter(records) is records or result == {cls.from_record(record, int(PullRequestField.NUMBER.read(record))).branch: int(PullRequestField.NUMBER.read(record)) for record in records if cls.from_record(record, int(PullRequestField.NUMBER.read(record))).repository == repository}\"}],\"raises\":[\"MissingPullRequestFieldError: any record, even one from another repository, lacks its number or a complete head (branch, 'repo' key and commit)\",\"KeyError: a head repository object has no 'full_name'\",\"ValueError: a record's number cannot be converted to an integer\"],\"effects\":[]},{\"function\":\"PullRequestHead.from_record\",\"purpose\":\"Parses a fetched pull request's head into its branch name, the owner/name of the repository holding that branch (None if deleted) and the commit SHA.\",\"needs\":[{\"text\":\"If the head names a repository object, that object has a 'full_name'.\",\"condition\":\"not isinstance(record.get(PullRequestField.HEAD.key), Mapping) or record.get(PullRequestField.HEAD.key).get(PullRequestHeadKey.HEAD_REPOSITORY) is None or PullRequestHeadKey.FULL_NAME in record.get(PullRequestField.HEAD.key)[PullRequestHeadKey.HEAD_REPOSITORY]\"}],\"outcomes\":[{\"text\":\"The branch is the head's 'ref' and the commit is the head's 'sha' as a string.\",\"condition\":\"result.branch == PullRequestField.HEAD.read(record, number) and result.commit == str(record.get(PullRequestField.HEAD.key)[PullRequestHeadKey.COMMIT])\"},{\"text\":\"The repository is None when the head's 'repo' is null, and otherwise that repository's 'full_name'.\",\"condition\":\"result.repository == (None if record.get(PullRequestField.HEAD.key)[PullRequestHeadKey.HEAD_REPOSITORY] is None else str(record.get(PullRequestField.HEAD.key)[PullRequestHeadKey.HEAD_REPOSITORY][PullRequestHeadKey.FULL_NAME]))\"}],\"raises\":[\"MissingPullRequestFieldError: the head is absent or not an object, has no 'repo' key, has no non-empty 'sha', or has no non-empty 'ref'\",\"KeyError: the head repository object has no 'full_name'\"],\"effects\":[]},{\"function\":\"CommitChecks.check_state\",\"purpose\":\"Gets the single combined CI verdict for a commit, covering all its check runs and commit statuses; this is an abstract interface that a subclass must implement.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the combined verdict over every check run and commit status reported on the given commit.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "PullRequestField.read",
+     "purpose": "Extracts one field, such as the number, head or base branch, labels or assignees, from a pull request fetched from GitHub's REST API, flattening nested objects into plain values and rejecting a missing required field.",
+     "needs": [
+      {
+       "text": "For a label-list field, every label present is either a string or an object with a 'name'.",
+       "condition": "self.shape is not PullRequestFieldShape.LABEL_NAMES or all(isinstance(label, str) or 'name' in label for label in (record.get(self.key) or []))"
+      },
+      {
+       "text": "For an account-list field, every account present is an object with a 'login'.",
+       "condition": "self.shape is not PullRequestFieldShape.ACCOUNT_LOGINS or all(AccountField.LOGIN in account for account in (record.get(self.key) or []))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "An optional field that is absent or null gives None, and a plain-value field gives the record's value unchanged.",
+       "condition": "result is record.get(self.key) if record.get(self.key) is None or self.shape is PullRequestFieldShape.VALUE else True"
+      },
+      {
+       "text": "A branch field that is present gives the branch name: the value itself if it is a string, otherwise its 'ref'.",
+       "condition": "record.get(self.key) is None or self.shape is not PullRequestFieldShape.BRANCH_REFERENCE or result == (record.get(self.key) if isinstance(record.get(self.key), str) else str(record.get(self.key)[PullRequestHeadKey.REFERENCE]))"
+      },
+      {
+       "text": "A label or account list that is present gives a list of label names or account logins, in the record's order.",
+       "condition": "record.get(self.key) is None or self.shape not in (PullRequestFieldShape.LABEL_NAMES, PullRequestFieldShape.ACCOUNT_LOGINS) or result == ([label if isinstance(label, str) else str(label['name']) for label in record.get(self.key)] if self.shape is PullRequestFieldShape.LABEL_NAMES else [str(account[AccountField.LOGIN]) for account in record.get(self.key)])"
+      }
+     ],
+     "raises": [
+      "MissingPullRequestFieldError: a required field is absent or null, or a branch field is neither a string nor an object with a non-empty 'ref'",
+      "KeyError: a label object has no 'name', or an account object has no 'login'",
+      "TypeError: a label or account list, or one of its entries, is not of a readable type"
+     ],
+     "effects": []
+    },
+    {
+     "function": "MissingPullRequestFieldError.exit_code",
+     "purpose": "Gives the exit status a command ends with when a fetched pull request is missing a required field, which is the usage-error status.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The status is StackExitCode.USAGE, whichever field or pull request is involved.",
+       "condition": "result == StackExitCode.USAGE"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestHead.commit_in",
+     "purpose": "Gets the head commit SHA of a fetched pull request, returning None instead of raising when the record does not have it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A record whose head is absent or not an object gives None.",
+       "condition": "isinstance(record.get(PullRequestField.HEAD.key), Mapping) or result is None"
+      },
+      {
+       "text": "A record with a head object gives that object's 'sha' as it is, or None if it has none.",
+       "condition": "not isinstance(record.get(PullRequestField.HEAD.key), Mapping) or result is record.get(PullRequestField.HEAD.key).get(PullRequestHeadKey.COMMIT)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PullRequestHead.numbers_by_branch",
+     "purpose": "Builds a lookup from branch name to pull request number for the fetched pull requests whose head branch lives in a given repository, leaving out those from forks or deleted repositories.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each head branch in the given repository maps to its pull request's number, the later record winning when two share a branch; heads elsewhere are left out.",
+       "condition": "iter(records) is records or result == {cls.from_record(record, int(PullRequestField.NUMBER.read(record))).branch: int(PullRequestField.NUMBER.read(record)) for record in records if cls.from_record(record, int(PullRequestField.NUMBER.read(record))).repository == repository}"
+      }
+     ],
+     "raises": [
+      "MissingPullRequestFieldError: any record, even one from another repository, lacks its number or a complete head (branch, 'repo' key and commit)",
+      "KeyError: a head repository object has no 'full_name'",
+      "ValueError: a record's number cannot be converted to an integer"
+     ],
+     "effects": []
+    },
+    {
+     "function": "PullRequestHead.from_record",
+     "purpose": "Parses a fetched pull request's head into its branch name, the owner/name of the repository holding that branch (None if deleted) and the commit SHA.",
+     "needs": [
+      {
+       "text": "If the head names a repository object, that object has a 'full_name'.",
+       "condition": "not isinstance(record.get(PullRequestField.HEAD.key), Mapping) or record.get(PullRequestField.HEAD.key).get(PullRequestHeadKey.HEAD_REPOSITORY) is None or PullRequestHeadKey.FULL_NAME in record.get(PullRequestField.HEAD.key)[PullRequestHeadKey.HEAD_REPOSITORY]"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The branch is the head's 'ref' and the commit is the head's 'sha' as a string.",
+       "condition": "result.branch == PullRequestField.HEAD.read(record, number) and result.commit == str(record.get(PullRequestField.HEAD.key)[PullRequestHeadKey.COMMIT])"
+      },
+      {
+       "text": "The repository is None when the head's 'repo' is null, and otherwise that repository's 'full_name'.",
+       "condition": "result.repository == (None if record.get(PullRequestField.HEAD.key)[PullRequestHeadKey.HEAD_REPOSITORY] is None else str(record.get(PullRequestField.HEAD.key)[PullRequestHeadKey.HEAD_REPOSITORY][PullRequestHeadKey.FULL_NAME]))"
+      }
+     ],
+     "raises": [
+      "MissingPullRequestFieldError: the head is absent or not an object, has no 'repo' key, has no non-empty 'sha', or has no non-empty 'ref'",
+      "KeyError: the head repository object has no 'full_name'"
+     ],
+     "effects": []
+    },
+    {
+     "function": "CommitChecks.check_state",
+     "purpose": "Gets the single combined CI verdict for a commit, covering all its check runs and commit statuses; this is an abstract interface that a subclass must implement.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the combined verdict over every check run and commit status reported on the given commit.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "PullRequestField.read",
+      "purpose": "Extracts one field, such as the number, head or base branch, labels or assignees, from a pull request fetched from GitHub's REST API, flattening nested objects into plain values and rejecting a missing required field.",
+      "needs": [
+       {
+        "text": "For a label-list field, every label present is either a string or an object with a 'name'.",
+        "condition": "self.shape is not PullRequestFieldShape.LABEL_NAMES or all(isinstance(label, str) or 'name' in label for label in (record.get(self.key) or []))"
+       },
+       {
+        "text": "For an account-list field, every account present is an object with a 'login'.",
+        "condition": "self.shape is not PullRequestFieldShape.ACCOUNT_LOGINS or all(AccountField.LOGIN in account for account in (record.get(self.key) or []))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "An optional field that is absent or null gives None, and a plain-value field gives the record's value unchanged.",
+        "condition": "result is record.get(self.key) if record.get(self.key) is None or self.shape is PullRequestFieldShape.VALUE else True"
+       },
+       {
+        "text": "A branch field that is present gives the branch name: the value itself if it is a string, otherwise its 'ref'.",
+        "condition": "record.get(self.key) is None or self.shape is not PullRequestFieldShape.BRANCH_REFERENCE or result == (record.get(self.key) if isinstance(record.get(self.key), str) else str(record.get(self.key)[PullRequestHeadKey.REFERENCE]))"
+       },
+       {
+        "text": "A label or account list that is present gives a list of label names or account logins, in the record's order.",
+        "condition": "record.get(self.key) is None or self.shape not in (PullRequestFieldShape.LABEL_NAMES, PullRequestFieldShape.ACCOUNT_LOGINS) or result == ([label if isinstance(label, str) else str(label['name']) for label in record.get(self.key)] if self.shape is PullRequestFieldShape.LABEL_NAMES else [str(account[AccountField.LOGIN]) for account in record.get(self.key)])"
+       }
+      ],
+      "raises": [
+       "MissingPullRequestFieldError: a required field is absent or null, or a branch field is neither a string nor an object with a non-empty 'ref'",
+       "KeyError: a label object has no 'name', or an account object has no 'login'",
+       "TypeError: a label or account list, or one of its entries, is not of a readable type"
+      ],
+      "effects": []
+     },
+     {
+      "function": "MissingPullRequestFieldError.exit_code",
+      "purpose": "Gives the exit status a command ends with when a fetched pull request is missing a required field, which is the usage-error status.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The status is StackExitCode.USAGE, whichever field or pull request is involved.",
+        "condition": "result == StackExitCode.USAGE"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestHead.commit_in",
+      "purpose": "Gets the head commit SHA of a fetched pull request, returning None instead of raising when the record does not have it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A record whose head is absent or not an object gives None.",
+        "condition": "isinstance(record.get(PullRequestField.HEAD.key), Mapping) or result is None"
+       },
+       {
+        "text": "A record with a head object gives that object's 'sha' as it is, or None if it has none.",
+        "condition": "not isinstance(record.get(PullRequestField.HEAD.key), Mapping) or result is record.get(PullRequestField.HEAD.key).get(PullRequestHeadKey.COMMIT)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PullRequestHead.numbers_by_branch",
+      "purpose": "Builds a lookup from branch name to pull request number for the fetched pull requests whose head branch lives in a given repository, leaving out those from forks or deleted repositories.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each head branch in the given repository maps to its pull request's number, the later record winning when two share a branch; heads elsewhere are left out.",
+        "condition": "iter(records) is records or result == {cls.from_record(record, int(PullRequestField.NUMBER.read(record))).branch: int(PullRequestField.NUMBER.read(record)) for record in records if cls.from_record(record, int(PullRequestField.NUMBER.read(record))).repository == repository}"
+       }
+      ],
+      "raises": [
+       "MissingPullRequestFieldError: any record, even one from another repository, lacks its number or a complete head (branch, 'repo' key and commit)",
+       "KeyError: a head repository object has no 'full_name'",
+       "ValueError: a record's number cannot be converted to an integer"
+      ],
+      "effects": []
+     },
+     {
+      "function": "PullRequestHead.from_record",
+      "purpose": "Parses a fetched pull request's head into its branch name, the owner/name of the repository holding that branch (None if deleted) and the commit SHA.",
+      "needs": [
+       {
+        "text": "If the head names a repository object, that object has a 'full_name'.",
+        "condition": "not isinstance(record.get(PullRequestField.HEAD.key), Mapping) or record.get(PullRequestField.HEAD.key).get(PullRequestHeadKey.HEAD_REPOSITORY) is None or PullRequestHeadKey.FULL_NAME in record.get(PullRequestField.HEAD.key)[PullRequestHeadKey.HEAD_REPOSITORY]"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The branch is the head's 'ref' and the commit is the head's 'sha' as a string.",
+        "condition": "result.branch == PullRequestField.HEAD.read(record, number) and result.commit == str(record.get(PullRequestField.HEAD.key)[PullRequestHeadKey.COMMIT])"
+       },
+       {
+        "text": "The repository is None when the head's 'repo' is null, and otherwise that repository's 'full_name'.",
+        "condition": "result.repository == (None if record.get(PullRequestField.HEAD.key)[PullRequestHeadKey.HEAD_REPOSITORY] is None else str(record.get(PullRequestField.HEAD.key)[PullRequestHeadKey.HEAD_REPOSITORY][PullRequestHeadKey.FULL_NAME]))"
+       }
+      ],
+      "raises": [
+       "MissingPullRequestFieldError: the head is absent or not an object, has no 'repo' key, has no non-empty 'sha', or has no non-empty 'ref'",
+       "KeyError: the head repository object has no 'full_name'"
+      ],
+      "effects": []
+     },
+     {
+      "function": "CommitChecks.check_state",
+      "purpose": "Gets the single combined CI verdict for a commit, covering all its check runs and commit statuses; this is an abstract interface that a subclass must implement.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the combined verdict over every check run and commit status reported on the given commit.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 28.0
+}

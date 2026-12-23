@@ -1,0 +1,137 @@
+{
+ "finding": {
+  "added": "pypdf/_font.py::Font.from_core_font_name",
+  "existing": "pypdf/_font.py::Font.from_font_resource",
+  "rating": "nearly",
+  "reason": "Lines 393-404 already take a core font's descriptor from CORE_FONT_METRICS and map its glyph widths onto character codes through an encoding dict, so a shared helper could serve both. The existing loop stores a width when the encoded character has one. The new comprehension tests chr(code) instead, so cp1252 characters in 0x80-0x9F, such as the euro sign and curly quotes, get no width. The default width is also derived differently.",
+  "question": "How does the project compute character widths for a core font that has no /Widths array, given its encoding?"
+ },
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 11,
+  "duration_ms": 22103,
+  "duration_api_ms": 22007,
+  "total_cost_usd": 0.3732092000000001,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 37873,
+   "cache_read_input_tokens": 74666,
+   "output_tokens": 2763,
+   "output_tokens_details": {
+    "thinking_tokens": 675
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 37873,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 810,
+     "cache_read_input_tokens": 39404,
+     "cache_creation_input_tokens": 3031,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3031
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"claim_holds\":true,\"reason\":\"I could not refute the claim. I checked it by reading the code, not by running it. The new method could have been a thin wrapper that calls Font.from_font_resource with {/Type /Font, /Subtype /Type1, /BaseFont /<name>, /Encoding /WinAnsiEncoding}. That is essentially the dictionary the as_font_resource fallback already builds (pypdf/_font.py:737-743).\\n\\nTracing that call:\\n- **Encoding:** _parse_encoding returns a dict from charset_encoding[\\\"/WinAnsiEncoding\\\"], which is fill_from_encoding(\\\"cp1252\\\"), the same table the pre-PR code used.\\n- **Character map:** it is empty, because _type1_alternative returns early when there is no /FontDescriptor.\\n- **Descriptor and widths:** lines 393-399 take the descriptor from CORE_FONT_METRICS and map glyph widths onto character codes through the encoding.\\n- **Default width:** _add_default_width derives it differently, but the result equals the stored \\\"default\\\" for all 14 core fonts. It is twice the space width, or the space width itself for Courier (Helvetica 2*278=556, Times and Symbol 500, Courier 600, ZapfDingbats 1580).\\n\\nTwo results differ, and both favour the existing function:\\n- **space_width:** it would be the font's real space width instead of the dataclass default of 250. This can slightly change multiline wrapping.\\n- **Widths for 0x80-0x9F:** they would be filled in correctly. The new comprehension tests chr(code) rather than the encoded character, so the euro sign and curly quotes lose their widths. The pre-PR code in _appearance_stream.py:464-468 handled these correctly.\\n\\nNone of the exceptions apply. Both are classmethods of the same class, so there is no layering barrier. The shared part is specific core-font logic, not a generic idiom. The new method does not call or replace from_font_resource. The one counterargument is that building a small PDF dictionary just to parse it is slightly roundabout, but that is a small adaptation, and a shared width helper would also work.\"}",
+  "structured_output": {
+   "claim_holds": true,
+   "reason": "I could not refute the claim. I checked it by reading the code, not by running it. The new method could have been a thin wrapper that calls Font.from_font_resource with {/Type /Font, /Subtype /Type1, /BaseFont /<name>, /Encoding /WinAnsiEncoding}. That is essentially the dictionary the as_font_resource fallback already builds (pypdf/_font.py:737-743).\n\nTracing that call:\n- **Encoding:** _parse_encoding returns a dict from charset_encoding[\"/WinAnsiEncoding\"], which is fill_from_encoding(\"cp1252\"), the same table the pre-PR code used.\n- **Character map:** it is empty, because _type1_alternative returns early when there is no /FontDescriptor.\n- **Descriptor and widths:** lines 393-399 take the descriptor from CORE_FONT_METRICS and map glyph widths onto character codes through the encoding.\n- **Default width:** _add_default_width derives it differently, but the result equals the stored \"default\" for all 14 core fonts. It is twice the space width, or the space width itself for Courier (Helvetica 2*278=556, Times and Symbol 500, Courier 600, ZapfDingbats 1580).\n\nTwo results differ, and both favour the existing function:\n- **space_width:** it would be the font's real space width instead of the dataclass default of 250. This can slightly change multiline wrapping.\n- **Widths for 0x80-0x9F:** they would be filled in correctly. The new comprehension tests chr(code) rather than the encoded character, so the euro sign and curly quotes lose their widths. The pre-PR code in _appearance_stream.py:464-468 handled these correctly.\n\nNone of the exceptions apply. Both are classmethods of the same class, so there is no layering barrier. The shared part is specific core-font logic, not a generic idiom. The new method does not call or replace from_font_resource. The one counterargument is that building a small PDF dictionary just to parse it is slightly roundabout, but that is a small adaptation, and a shared width helper would also work."
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf/_font.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "CORE_FONT_METRICS|from_font_resource|Font\\(|encoding_dict_from_named|\\.character_widths",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf/generic/_appearance_stream.py",
+    "offset": 90,
+    "limit": 560
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def get_encoding|def _parse_encoding|def _get_encoding|WinAnsi|cp1252|charset_encoding|fill_from_encoding",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf/_cmap.py",
+    "limit": 190
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\"default\"|\"\u20ac\"|\"\\\\u20ac\"|\"Euro\"",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf/_codecs/core_font_metrics.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def _type1_alternative",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf/_cmap.py",
+    "output_mode": "content",
+    "-A": 16
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf/_codecs/__init__.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^    \"[A-Z]|flags=|^            \" \":|\"default\"",
+    "path": "/tmp/claude-0/s/632741852600/scratchpad/missed/pypdf-3905/pypdf/_codecs/core_font_metrics.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "claim_holds": true,
+    "reason": "I could not refute the claim. I checked it by reading the code, not by running it. The new method could have been a thin wrapper that calls Font.from_font_resource with {/Type /Font, /Subtype /Type1, /BaseFont /<name>, /Encoding /WinAnsiEncoding}. That is essentially the dictionary the as_font_resource fallback already builds (pypdf/_font.py:737-743).\n\nTracing that call:\n- **Encoding:** _parse_encoding returns a dict from charset_encoding[\"/WinAnsiEncoding\"], which is fill_from_encoding(\"cp1252\"), the same table the pre-PR code used.\n- **Character map:** it is empty, because _type1_alternative returns early when there is no /FontDescriptor.\n- **Descriptor and widths:** lines 393-399 take the descriptor from CORE_FONT_METRICS and map glyph widths onto character codes through the encoding.\n- **Default width:** _add_default_width derives it differently, but the result equals the stored \"default\" for all 14 core fonts. It is twice the space width, or the space width itself for Courier (Helvetica 2*278=556, Times and Symbol 500, Courier 600, ZapfDingbats 1580).\n\nTwo results differ, and both favour the existing function:\n- **space_width:** it would be the font's real space width instead of the dataclass default of 250. This can slightly change multiline wrapping.\n- **Widths for 0x80-0x9F:** they would be filled in correctly. The new comprehension tests chr(code) rather than the encoded character, so the euro sign and curly quotes lose their widths. The pre-PR code in _appearance_stream.py:464-468 handled these correctly.\n\nNone of the exceptions apply. Both are classmethods of the same class, so there is no layering barrier. The shared part is specific core-font logic, not a generic idiom. The new method does not call or replace from_font_resource. The one counterargument is that building a small PDF dictionary just to parse it is slightly roundabout, but that is a small adaptation, and a shared width helper would also work."
+   }
+  }
+ ],
+ "seconds": 22.6
+}

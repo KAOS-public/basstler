@@ -1,0 +1,646 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 39522,
+  "duration_api_ms": 39468,
+  "total_cost_usd": 0.1028231,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 8139,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 6998,
+   "output_tokens_details": {
+    "thinking_tokens": 3026
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8139,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 6998,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 8139,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8139
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"UnresolvedDependency.live_state\",\"purpose\":\"Reports that a dependency entry naming no existing item has no live GitHub state.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is always None, because no item stands behind the entry to have a state.\",\"condition\":\"result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnresolvedDependency.is_ready_to_unblock_dependents\",\"purpose\":\"Says that a mistyped or missing dependency never lets a dependent item start stacking its branch on it.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is always False, so an unresolvable entry is never counted as satisfied.\",\"condition\":\"result is False\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnresolvedDependency.is_ready_for_dependent_review\",\"purpose\":\"Says that a dependent item's pull request is never worth reviewing behind a mistyped or missing dependency.\",\"needs\":[],\"outcomes\":[{\"text\":\"The answer is always False, whatever the entry says.\",\"condition\":\"result is False\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnresolvedDependency.classify_live_state\",\"purpose\":\"Lets an unresolvable dependency be passed through live-state classification as a no-op.\",\"needs\":[],\"outcomes\":[{\"text\":\"Nothing is classified or changed, whatever was read from the repositories.\",\"condition\":\"\"},{\"text\":\"The call returns None.\",\"condition\":\"result is None\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PlanDirectory.plan\",\"purpose\":\"Looks up another plan by its id in the plans directory, loading its manifest on first use and caching it.\",\"needs\":[],\"outcomes\":[{\"text\":\"A returned plan is the one cached under the given id, so later lookups reuse it; when None is returned nothing is cached under that id.\",\"condition\":\"result is self.plans_by_id.get(plan_id)\"},{\"text\":\"For a given id, the result is None exactly when the plan is not already cached and the directory has no manifest file for it.\",\"condition\":\"plan_id is None or (result is None) == (plan_id not in self.plans_by_id and not (self.directory / plan_id / PlanDocument.MANIFEST).is_file())\"},{\"text\":\"Asking for no plan id gives no plan.\",\"condition\":\"plan_id is not None or result is None\"}],\"raises\":[\"yaml.YAMLError: when the manifest being read for the first time is not valid YAML\"],\"effects\":[\"reads files\",\"changes its object\"]},{\"function\":\"PlanDirectory.references_by_branch\",\"purpose\":\"Finds which plan items use each git branch, across every plan in the plans directory.\",\"needs\":[],\"outcomes\":[{\"text\":\"Every item with a branch, in every manifest that is a mapping, is listed under that branch as a plan id and item id reference; items without a branch are left out.\",\"condition\":\"sorted((branch, ref.plan_id, ref.item_identifier) for branch, refs in result.items() for ref in refs) == sorted((item.branch, manifest.identifier, item.identifier) for manifest in map(PlanManifest.from_file, self.directory.glob(f'*/{PlanDocument.MANIFEST}')) if isinstance(manifest.content, dict) for item in manifest.items if item.branch)\"}],\"raises\":[\"yaml.YAMLError: when a manifest in the directory is not valid YAML\"],\"effects\":[\"reads files\",\"changes its object\"]},{\"function\":\"PlanDirectory.items_naming\",\"purpose\":\"Finds every item in any plan that depends on a given item (the reverse dependencies, or dependents).\",\"needs\":[{\"text\":\"The item is written as <plan-id>/<item-id>; matching is against the entries as written, so a bare item id finds only entries written bare.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The result lists, as <plan-id>/<item-id> and in manifest path order, each item of a mapping manifest whose dependencies contain the given text.\",\"condition\":\"result == [DependencyReference(item.identifier, manifest.identifier).text for manifest in map(PlanManifest.from_file, sorted(self.directory.glob(f'*/{PlanDocument.MANIFEST}'))) if isinstance(manifest.content, dict) for item in manifest.items if reference_text in item.dependencies]\"}],\"raises\":[\"yaml.YAMLError: when a manifest in the directory is not valid YAML\"],\"effects\":[\"reads files\"]},{\"function\":\"PlanDirectory.resolve\",\"purpose\":\"Turns a reference to another plan's item into that item and its plan, or marks it unresolved.\",\"needs\":[],\"outcomes\":[{\"text\":\"The returned dependency carries the given reference.\",\"condition\":\"result.reference is reference\"},{\"text\":\"It is resolved exactly when the named plan was found and holds the named item; otherwise it is an UnresolvedDependency.\",\"condition\":\"isinstance(result, ResolvedDependency) == (reference.plan_id in self.plans_by_id and reference.item_identifier in self.plans_by_id[reference.plan_id].items_by_identifier) and isinstance(result, (ResolvedDependency, UnresolvedDependency))\"},{\"text\":\"A resolved dependency holds the named plan and that plan's item with the referenced id.\",\"condition\":\"not isinstance(result, ResolvedDependency) or (result.plan is self.plans_by_id[reference.plan_id] and result.item is result.plan.items_by_identifier[reference.item_identifier])\"}],\"raises\":[\"yaml.YAMLError: when the named plan's manifest is read for the first time and is not valid YAML\"],\"effects\":[\"reads files\",\"changes its object\"]},{\"function\":\"DependencyResolver.resolve\",\"purpose\":\"Turns one depends_on text entry, whether it names an item of this plan or of another, into a dependency object.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is always a dependency, remembered under the entry, so asking again gives the same object.\",\"condition\":\"result is not None and result is self.dependencies_by_reference[dependency_identifier]\"},{\"text\":\"The dependency's reference reads back as the entry that was given.\",\"condition\":\"result.reference.text == dependency_identifier\"},{\"text\":\"A bare entry that is not the id of any item in this plan comes back unresolved.\",\"condition\":\"dependency_identifier in [item.identifier for item in self.plan.items] or DependencyReference.from_text(dependency_identifier).names_another_plan or isinstance(result, UnresolvedDependency)\"}],\"raises\":[\"yaml.YAMLError: when another plan's manifest is read for the first time and is not valid YAML\"],\"effects\":[\"reads files\",\"changes its object\"]},{\"function\":\"DependencyResolver.collect_plans_depended_on\",\"purpose\":\"Lists the ids of all other plans this plan depends on, both directly and transitively.\",\"needs\":[],\"outcomes\":[{\"text\":\"The ids are sorted, without repeats, and never include this plan's own id.\",\"condition\":\"result == sorted(set(result)) and self.plan.id not in result\"},{\"text\":\"Every other plan named by this plan's own entries is included, and without a plans directory nothing else is.\",\"condition\":\"(lambda direct: direct <= set(result) and (self.plan_directory is not None or direct == set(result)))(DependencyReference.read_other_plans(plan_identifier=self.plan.id, entries=[entry for item in self.plan.items for entry in item.depends_on]))\"},{\"text\":\"The plans named by each listed plan that the directory holds are listed too.\",\"condition\":\"self.plan_directory is None or all(DependencyReference.read_other_plans(plan_identifier=plan_id, entries=[entry for item in self.plan_directory.plans_by_id[plan_id].items for entry in item.depends_on]) - {self.plan.id} <= set(result) for plan_id in result if plan_id in self.plan_directory.plans_by_id)\"}],\"raises\":[\"yaml.YAMLError: when a depended-on plan's manifest is read for the first time and is not valid YAML\"],\"effects\":[\"reads files\",\"changes its object\"]},{\"function\":\"DependencyResolver.resolved_dependencies\",\"purpose\":\"Gets every existing item this resolver knows of: all of this plan's items plus the other plans' items that entries name.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the remembered dependencies that resolved, leaving out unresolved entries.\",\"condition\":\"result == [dependency for dependency in self.dependencies_by_reference.values() if isinstance(dependency, ResolvedDependency)]\"},{\"text\":\"Each of this plan's own items is among them, whether or not anything depends on it.\",\"condition\":\"all(any(dependency.item is item for dependency in result) for item in self.plan.items)\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DependencyResolver.pull_request_references\",\"purpose\":\"Gets the GitHub pull requests of all this plan's items and the items it depends on, for fetching their status.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one reference for each resolved dependency whose item has a pull request number, built from that dependency's repository and number; items without a pull request are skipped.\",\"condition\":\"result == [PullRequestReference(Repository.parse(dependency.repository), dependency.item.pull_request_number) for dependency in self.resolved_dependencies if dependency.item.pull_request_number is not None]\"}],\"raises\":[],\"effects\":[]},{\"function\":\"DependencyResolver.dependencies_of\",\"purpose\":\"Gets the resolved dependency objects for everything one item depends on.\",\"needs\":[],\"outcomes\":[{\"text\":\"There is one dependency per depends_on entry, in the order written, including unresolved ones.\",\"condition\":\"[dependency.reference.text for dependency in result] == list(item.depends_on)\"},{\"text\":\"Each is the dependency remembered for its entry.\",\"condition\":\"all(dependency is self.dependencies_by_reference[entry] for entry, dependency in zip(item.depends_on, result))\"}],\"raises\":[\"yaml.YAMLError: when another plan's manifest is read for the first time and is not valid YAML\"],\"effects\":[\"reads files\",\"changes its object\"]},{\"function\":\"DependencyResolver.dependencies_are_ready\",\"purpose\":\"Tells whether an item can be started now because everything it depends on is ready to build on.\",\"needs\":[],\"outcomes\":[{\"text\":\"True exactly when every depends_on entry's dependency is ready to unblock dependents.\",\"condition\":\"result == all(self.dependencies_by_reference[entry].is_ready_to_unblock_dependents() for entry in item.depends_on)\"},{\"text\":\"An item with no dependencies is ready.\",\"condition\":\"bool(item.depends_on) or result is True\"},{\"text\":\"An item with any entry that names nothing is not ready.\",\"condition\":\"not result or all(isinstance(self.dependencies_by_reference[entry], ResolvedDependency) for entry in item.depends_on)\"}],\"raises\":[\"yaml.YAMLError: when another plan's manifest is read for the first time and is not valid YAML\"],\"effects\":[\"reads files\",\"changes its object\"]},{\"function\":\"DependencyResolver.classify_live_states\",\"purpose\":\"Updates the live GitHub pull request state on every item of this plan and every item it depends on, from already fetched data.\",\"needs\":[],\"outcomes\":[{\"text\":\"Each resolved dependency's item has the live state classified from its pull request number in its own repository.\",\"condition\":\"all(dependency.item.live_state == LiveState.classify(dependency.item.pull_request_number, dependency.repository, live_pull_requests) for dependency in self.resolved_dependencies)\"}],\"raises\":[],\"effects\":[\"changes its object\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "UnresolvedDependency.live_state",
+     "purpose": "Reports that a dependency entry naming no existing item has no live GitHub state.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is always None, because no item stands behind the entry to have a state.",
+       "condition": "result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnresolvedDependency.is_ready_to_unblock_dependents",
+     "purpose": "Says that a mistyped or missing dependency never lets a dependent item start stacking its branch on it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is always False, so an unresolvable entry is never counted as satisfied.",
+       "condition": "result is False"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnresolvedDependency.is_ready_for_dependent_review",
+     "purpose": "Says that a dependent item's pull request is never worth reviewing behind a mistyped or missing dependency.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The answer is always False, whatever the entry says.",
+       "condition": "result is False"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnresolvedDependency.classify_live_state",
+     "purpose": "Lets an unresolvable dependency be passed through live-state classification as a no-op.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Nothing is classified or changed, whatever was read from the repositories.",
+       "condition": ""
+      },
+      {
+       "text": "The call returns None.",
+       "condition": "result is None"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PlanDirectory.plan",
+     "purpose": "Looks up another plan by its id in the plans directory, loading its manifest on first use and caching it.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "A returned plan is the one cached under the given id, so later lookups reuse it; when None is returned nothing is cached under that id.",
+       "condition": "result is self.plans_by_id.get(plan_id)"
+      },
+      {
+       "text": "For a given id, the result is None exactly when the plan is not already cached and the directory has no manifest file for it.",
+       "condition": "plan_id is None or (result is None) == (plan_id not in self.plans_by_id and not (self.directory / plan_id / PlanDocument.MANIFEST).is_file())"
+      },
+      {
+       "text": "Asking for no plan id gives no plan.",
+       "condition": "plan_id is not None or result is None"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when the manifest being read for the first time is not valid YAML"
+     ],
+     "effects": [
+      "reads files",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PlanDirectory.references_by_branch",
+     "purpose": "Finds which plan items use each git branch, across every plan in the plans directory.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Every item with a branch, in every manifest that is a mapping, is listed under that branch as a plan id and item id reference; items without a branch are left out.",
+       "condition": "sorted((branch, ref.plan_id, ref.item_identifier) for branch, refs in result.items() for ref in refs) == sorted((item.branch, manifest.identifier, item.identifier) for manifest in map(PlanManifest.from_file, self.directory.glob(f'*/{PlanDocument.MANIFEST}')) if isinstance(manifest.content, dict) for item in manifest.items if item.branch)"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when a manifest in the directory is not valid YAML"
+     ],
+     "effects": [
+      "reads files",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "PlanDirectory.items_naming",
+     "purpose": "Finds every item in any plan that depends on a given item (the reverse dependencies, or dependents).",
+     "needs": [
+      {
+       "text": "The item is written as <plan-id>/<item-id>; matching is against the entries as written, so a bare item id finds only entries written bare.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result lists, as <plan-id>/<item-id> and in manifest path order, each item of a mapping manifest whose dependencies contain the given text.",
+       "condition": "result == [DependencyReference(item.identifier, manifest.identifier).text for manifest in map(PlanManifest.from_file, sorted(self.directory.glob(f'*/{PlanDocument.MANIFEST}'))) if isinstance(manifest.content, dict) for item in manifest.items if reference_text in item.dependencies]"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when a manifest in the directory is not valid YAML"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "PlanDirectory.resolve",
+     "purpose": "Turns a reference to another plan's item into that item and its plan, or marks it unresolved.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The returned dependency carries the given reference.",
+       "condition": "result.reference is reference"
+      },
+      {
+       "text": "It is resolved exactly when the named plan was found and holds the named item; otherwise it is an UnresolvedDependency.",
+       "condition": "isinstance(result, ResolvedDependency) == (reference.plan_id in self.plans_by_id and reference.item_identifier in self.plans_by_id[reference.plan_id].items_by_identifier) and isinstance(result, (ResolvedDependency, UnresolvedDependency))"
+      },
+      {
+       "text": "A resolved dependency holds the named plan and that plan's item with the referenced id.",
+       "condition": "not isinstance(result, ResolvedDependency) or (result.plan is self.plans_by_id[reference.plan_id] and result.item is result.plan.items_by_identifier[reference.item_identifier])"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when the named plan's manifest is read for the first time and is not valid YAML"
+     ],
+     "effects": [
+      "reads files",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "DependencyResolver.resolve",
+     "purpose": "Turns one depends_on text entry, whether it names an item of this plan or of another, into a dependency object.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is always a dependency, remembered under the entry, so asking again gives the same object.",
+       "condition": "result is not None and result is self.dependencies_by_reference[dependency_identifier]"
+      },
+      {
+       "text": "The dependency's reference reads back as the entry that was given.",
+       "condition": "result.reference.text == dependency_identifier"
+      },
+      {
+       "text": "A bare entry that is not the id of any item in this plan comes back unresolved.",
+       "condition": "dependency_identifier in [item.identifier for item in self.plan.items] or DependencyReference.from_text(dependency_identifier).names_another_plan or isinstance(result, UnresolvedDependency)"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when another plan's manifest is read for the first time and is not valid YAML"
+     ],
+     "effects": [
+      "reads files",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "DependencyResolver.collect_plans_depended_on",
+     "purpose": "Lists the ids of all other plans this plan depends on, both directly and transitively.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The ids are sorted, without repeats, and never include this plan's own id.",
+       "condition": "result == sorted(set(result)) and self.plan.id not in result"
+      },
+      {
+       "text": "Every other plan named by this plan's own entries is included, and without a plans directory nothing else is.",
+       "condition": "(lambda direct: direct <= set(result) and (self.plan_directory is not None or direct == set(result)))(DependencyReference.read_other_plans(plan_identifier=self.plan.id, entries=[entry for item in self.plan.items for entry in item.depends_on]))"
+      },
+      {
+       "text": "The plans named by each listed plan that the directory holds are listed too.",
+       "condition": "self.plan_directory is None or all(DependencyReference.read_other_plans(plan_identifier=plan_id, entries=[entry for item in self.plan_directory.plans_by_id[plan_id].items for entry in item.depends_on]) - {self.plan.id} <= set(result) for plan_id in result if plan_id in self.plan_directory.plans_by_id)"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when a depended-on plan's manifest is read for the first time and is not valid YAML"
+     ],
+     "effects": [
+      "reads files",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "DependencyResolver.resolved_dependencies",
+     "purpose": "Gets every existing item this resolver knows of: all of this plan's items plus the other plans' items that entries name.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the remembered dependencies that resolved, leaving out unresolved entries.",
+       "condition": "result == [dependency for dependency in self.dependencies_by_reference.values() if isinstance(dependency, ResolvedDependency)]"
+      },
+      {
+       "text": "Each of this plan's own items is among them, whether or not anything depends on it.",
+       "condition": "all(any(dependency.item is item for dependency in result) for item in self.plan.items)"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DependencyResolver.pull_request_references",
+     "purpose": "Gets the GitHub pull requests of all this plan's items and the items it depends on, for fetching their status.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one reference for each resolved dependency whose item has a pull request number, built from that dependency's repository and number; items without a pull request are skipped.",
+       "condition": "result == [PullRequestReference(Repository.parse(dependency.repository), dependency.item.pull_request_number) for dependency in self.resolved_dependencies if dependency.item.pull_request_number is not None]"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "DependencyResolver.dependencies_of",
+     "purpose": "Gets the resolved dependency objects for everything one item depends on.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "There is one dependency per depends_on entry, in the order written, including unresolved ones.",
+       "condition": "[dependency.reference.text for dependency in result] == list(item.depends_on)"
+      },
+      {
+       "text": "Each is the dependency remembered for its entry.",
+       "condition": "all(dependency is self.dependencies_by_reference[entry] for entry, dependency in zip(item.depends_on, result))"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when another plan's manifest is read for the first time and is not valid YAML"
+     ],
+     "effects": [
+      "reads files",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "DependencyResolver.dependencies_are_ready",
+     "purpose": "Tells whether an item can be started now because everything it depends on is ready to build on.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "True exactly when every depends_on entry's dependency is ready to unblock dependents.",
+       "condition": "result == all(self.dependencies_by_reference[entry].is_ready_to_unblock_dependents() for entry in item.depends_on)"
+      },
+      {
+       "text": "An item with no dependencies is ready.",
+       "condition": "bool(item.depends_on) or result is True"
+      },
+      {
+       "text": "An item with any entry that names nothing is not ready.",
+       "condition": "not result or all(isinstance(self.dependencies_by_reference[entry], ResolvedDependency) for entry in item.depends_on)"
+      }
+     ],
+     "raises": [
+      "yaml.YAMLError: when another plan's manifest is read for the first time and is not valid YAML"
+     ],
+     "effects": [
+      "reads files",
+      "changes its object"
+     ]
+    },
+    {
+     "function": "DependencyResolver.classify_live_states",
+     "purpose": "Updates the live GitHub pull request state on every item of this plan and every item it depends on, from already fetched data.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Each resolved dependency's item has the live state classified from its pull request number in its own repository.",
+       "condition": "all(dependency.item.live_state == LiveState.classify(dependency.item.pull_request_number, dependency.repository, live_pull_requests) for dependency in self.resolved_dependencies)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "changes its object"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "UnresolvedDependency.live_state",
+      "purpose": "Reports that a dependency entry naming no existing item has no live GitHub state.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is always None, because no item stands behind the entry to have a state.",
+        "condition": "result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnresolvedDependency.is_ready_to_unblock_dependents",
+      "purpose": "Says that a mistyped or missing dependency never lets a dependent item start stacking its branch on it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is always False, so an unresolvable entry is never counted as satisfied.",
+        "condition": "result is False"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnresolvedDependency.is_ready_for_dependent_review",
+      "purpose": "Says that a dependent item's pull request is never worth reviewing behind a mistyped or missing dependency.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The answer is always False, whatever the entry says.",
+        "condition": "result is False"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnresolvedDependency.classify_live_state",
+      "purpose": "Lets an unresolvable dependency be passed through live-state classification as a no-op.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Nothing is classified or changed, whatever was read from the repositories.",
+        "condition": ""
+       },
+       {
+        "text": "The call returns None.",
+        "condition": "result is None"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PlanDirectory.plan",
+      "purpose": "Looks up another plan by its id in the plans directory, loading its manifest on first use and caching it.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "A returned plan is the one cached under the given id, so later lookups reuse it; when None is returned nothing is cached under that id.",
+        "condition": "result is self.plans_by_id.get(plan_id)"
+       },
+       {
+        "text": "For a given id, the result is None exactly when the plan is not already cached and the directory has no manifest file for it.",
+        "condition": "plan_id is None or (result is None) == (plan_id not in self.plans_by_id and not (self.directory / plan_id / PlanDocument.MANIFEST).is_file())"
+       },
+       {
+        "text": "Asking for no plan id gives no plan.",
+        "condition": "plan_id is not None or result is None"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when the manifest being read for the first time is not valid YAML"
+      ],
+      "effects": [
+       "reads files",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PlanDirectory.references_by_branch",
+      "purpose": "Finds which plan items use each git branch, across every plan in the plans directory.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Every item with a branch, in every manifest that is a mapping, is listed under that branch as a plan id and item id reference; items without a branch are left out.",
+        "condition": "sorted((branch, ref.plan_id, ref.item_identifier) for branch, refs in result.items() for ref in refs) == sorted((item.branch, manifest.identifier, item.identifier) for manifest in map(PlanManifest.from_file, self.directory.glob(f'*/{PlanDocument.MANIFEST}')) if isinstance(manifest.content, dict) for item in manifest.items if item.branch)"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when a manifest in the directory is not valid YAML"
+      ],
+      "effects": [
+       "reads files",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "PlanDirectory.items_naming",
+      "purpose": "Finds every item in any plan that depends on a given item (the reverse dependencies, or dependents).",
+      "needs": [
+       {
+        "text": "The item is written as <plan-id>/<item-id>; matching is against the entries as written, so a bare item id finds only entries written bare.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result lists, as <plan-id>/<item-id> and in manifest path order, each item of a mapping manifest whose dependencies contain the given text.",
+        "condition": "result == [DependencyReference(item.identifier, manifest.identifier).text for manifest in map(PlanManifest.from_file, sorted(self.directory.glob(f'*/{PlanDocument.MANIFEST}'))) if isinstance(manifest.content, dict) for item in manifest.items if reference_text in item.dependencies]"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when a manifest in the directory is not valid YAML"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "PlanDirectory.resolve",
+      "purpose": "Turns a reference to another plan's item into that item and its plan, or marks it unresolved.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The returned dependency carries the given reference.",
+        "condition": "result.reference is reference"
+       },
+       {
+        "text": "It is resolved exactly when the named plan was found and holds the named item; otherwise it is an UnresolvedDependency.",
+        "condition": "isinstance(result, ResolvedDependency) == (reference.plan_id in self.plans_by_id and reference.item_identifier in self.plans_by_id[reference.plan_id].items_by_identifier) and isinstance(result, (ResolvedDependency, UnresolvedDependency))"
+       },
+       {
+        "text": "A resolved dependency holds the named plan and that plan's item with the referenced id.",
+        "condition": "not isinstance(result, ResolvedDependency) or (result.plan is self.plans_by_id[reference.plan_id] and result.item is result.plan.items_by_identifier[reference.item_identifier])"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when the named plan's manifest is read for the first time and is not valid YAML"
+      ],
+      "effects": [
+       "reads files",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "DependencyResolver.resolve",
+      "purpose": "Turns one depends_on text entry, whether it names an item of this plan or of another, into a dependency object.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is always a dependency, remembered under the entry, so asking again gives the same object.",
+        "condition": "result is not None and result is self.dependencies_by_reference[dependency_identifier]"
+       },
+       {
+        "text": "The dependency's reference reads back as the entry that was given.",
+        "condition": "result.reference.text == dependency_identifier"
+       },
+       {
+        "text": "A bare entry that is not the id of any item in this plan comes back unresolved.",
+        "condition": "dependency_identifier in [item.identifier for item in self.plan.items] or DependencyReference.from_text(dependency_identifier).names_another_plan or isinstance(result, UnresolvedDependency)"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when another plan's manifest is read for the first time and is not valid YAML"
+      ],
+      "effects": [
+       "reads files",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "DependencyResolver.collect_plans_depended_on",
+      "purpose": "Lists the ids of all other plans this plan depends on, both directly and transitively.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The ids are sorted, without repeats, and never include this plan's own id.",
+        "condition": "result == sorted(set(result)) and self.plan.id not in result"
+       },
+       {
+        "text": "Every other plan named by this plan's own entries is included, and without a plans directory nothing else is.",
+        "condition": "(lambda direct: direct <= set(result) and (self.plan_directory is not None or direct == set(result)))(DependencyReference.read_other_plans(plan_identifier=self.plan.id, entries=[entry for item in self.plan.items for entry in item.depends_on]))"
+       },
+       {
+        "text": "The plans named by each listed plan that the directory holds are listed too.",
+        "condition": "self.plan_directory is None or all(DependencyReference.read_other_plans(plan_identifier=plan_id, entries=[entry for item in self.plan_directory.plans_by_id[plan_id].items for entry in item.depends_on]) - {self.plan.id} <= set(result) for plan_id in result if plan_id in self.plan_directory.plans_by_id)"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when a depended-on plan's manifest is read for the first time and is not valid YAML"
+      ],
+      "effects": [
+       "reads files",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "DependencyResolver.resolved_dependencies",
+      "purpose": "Gets every existing item this resolver knows of: all of this plan's items plus the other plans' items that entries name.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the remembered dependencies that resolved, leaving out unresolved entries.",
+        "condition": "result == [dependency for dependency in self.dependencies_by_reference.values() if isinstance(dependency, ResolvedDependency)]"
+       },
+       {
+        "text": "Each of this plan's own items is among them, whether or not anything depends on it.",
+        "condition": "all(any(dependency.item is item for dependency in result) for item in self.plan.items)"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DependencyResolver.pull_request_references",
+      "purpose": "Gets the GitHub pull requests of all this plan's items and the items it depends on, for fetching their status.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one reference for each resolved dependency whose item has a pull request number, built from that dependency's repository and number; items without a pull request are skipped.",
+        "condition": "result == [PullRequestReference(Repository.parse(dependency.repository), dependency.item.pull_request_number) for dependency in self.resolved_dependencies if dependency.item.pull_request_number is not None]"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "DependencyResolver.dependencies_of",
+      "purpose": "Gets the resolved dependency objects for everything one item depends on.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "There is one dependency per depends_on entry, in the order written, including unresolved ones.",
+        "condition": "[dependency.reference.text for dependency in result] == list(item.depends_on)"
+       },
+       {
+        "text": "Each is the dependency remembered for its entry.",
+        "condition": "all(dependency is self.dependencies_by_reference[entry] for entry, dependency in zip(item.depends_on, result))"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when another plan's manifest is read for the first time and is not valid YAML"
+      ],
+      "effects": [
+       "reads files",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "DependencyResolver.dependencies_are_ready",
+      "purpose": "Tells whether an item can be started now because everything it depends on is ready to build on.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "True exactly when every depends_on entry's dependency is ready to unblock dependents.",
+        "condition": "result == all(self.dependencies_by_reference[entry].is_ready_to_unblock_dependents() for entry in item.depends_on)"
+       },
+       {
+        "text": "An item with no dependencies is ready.",
+        "condition": "bool(item.depends_on) or result is True"
+       },
+       {
+        "text": "An item with any entry that names nothing is not ready.",
+        "condition": "not result or all(isinstance(self.dependencies_by_reference[entry], ResolvedDependency) for entry in item.depends_on)"
+       }
+      ],
+      "raises": [
+       "yaml.YAMLError: when another plan's manifest is read for the first time and is not valid YAML"
+      ],
+      "effects": [
+       "reads files",
+       "changes its object"
+      ]
+     },
+     {
+      "function": "DependencyResolver.classify_live_states",
+      "purpose": "Updates the live GitHub pull request state on every item of this plan and every item it depends on, from already fetched data.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Each resolved dependency's item has the live state classified from its pull request number in its own repository.",
+        "condition": "all(dependency.item.live_state == LiveState.classify(dependency.item.pull_request_number, dependency.repository, live_pull_requests) for dependency in self.resolved_dependencies)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "changes its object"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 40.1
+}

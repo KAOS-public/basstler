@@ -1,0 +1,192 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 6982,
+  "duration_api_ms": 6950,
+  "total_cost_usd": 0.020497099999999997,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2105,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 1179,
+   "output_tokens_details": {
+    "thinking_tokens": 316
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2105,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1179,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 2105,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2105
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"TextFile.read\",\"purpose\":\"Load the whole contents of a text file as a UTF-8 string with Windows or old Mac line endings normalised to \\\\n, whatever the platform's locale encoding is.\",\"needs\":[{\"text\":\"The path points to an existing file.\",\"condition\":\"self.path.is_file()\"},{\"text\":\"The file's bytes are valid UTF-8.\",\"condition\":\"self.path.read_bytes().decode(UTF_8, errors='replace').encode(UTF_8) == self.path.read_bytes()\"}],\"outcomes\":[{\"text\":\"The result is the file's bytes decoded as UTF-8, with every \\\\r\\\\n and lone \\\\r turned into \\\\n.\",\"condition\":\"result == self.path.read_bytes().decode(UTF_8).replace('\\\\r\\\\n', '\\\\n').replace('\\\\r', '\\\\n')\"},{\"text\":\"The result contains no carriage returns.\",\"condition\":\"'\\\\r' not in result\"}],\"raises\":[\"FileNotFoundError: when no file exists at the path\",\"IsADirectoryError: when the path is a directory (on Windows, PermissionError)\",\"PermissionError: when the file may not be read\",\"UnicodeDecodeError: when the file's bytes are not valid UTF-8\"],\"effects\":[\"reads files\"]},{\"function\":\"TextFile.write\",\"purpose\":\"Save a string to a file as UTF-8, replacing any previous content and keeping its line endings unchanged, so the bytes are the same on every platform.\",\"needs\":[{\"text\":\"The folder that is to hold the file exists.\",\"condition\":\"self.path.parent.is_dir()\"},{\"text\":\"The path is not a directory.\",\"condition\":\"not self.path.is_dir()\"},{\"text\":\"The text can be encoded as UTF-8, meaning it holds no surrogate code points.\",\"condition\":\"not any('\\\\ud800' <= character <= '\\\\udfff' for character in text)\"}],\"outcomes\":[{\"text\":\"The file holds exactly the UTF-8 encoding of the text, with no newline translation and nothing left of earlier content.\",\"condition\":\"self.path.read_bytes() == text.encode(UTF_8)\"}],\"raises\":[\"FileNotFoundError: when the parent folder does not exist\",\"IsADirectoryError: when the path is a directory (on Windows, PermissionError)\",\"PermissionError: when the file may not be written\",\"UnicodeEncodeError: when the text holds surrogate code points\"],\"effects\":[\"writes files\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "TextFile.read",
+     "purpose": "Load the whole contents of a text file as a UTF-8 string with Windows or old Mac line endings normalised to \\n, whatever the platform's locale encoding is.",
+     "needs": [
+      {
+       "text": "The path points to an existing file.",
+       "condition": "self.path.is_file()"
+      },
+      {
+       "text": "The file's bytes are valid UTF-8.",
+       "condition": "self.path.read_bytes().decode(UTF_8, errors='replace').encode(UTF_8) == self.path.read_bytes()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the file's bytes decoded as UTF-8, with every \\r\\n and lone \\r turned into \\n.",
+       "condition": "result == self.path.read_bytes().decode(UTF_8).replace('\\r\\n', '\\n').replace('\\r', '\\n')"
+      },
+      {
+       "text": "The result contains no carriage returns.",
+       "condition": "'\\r' not in result"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when no file exists at the path",
+      "IsADirectoryError: when the path is a directory (on Windows, PermissionError)",
+      "PermissionError: when the file may not be read",
+      "UnicodeDecodeError: when the file's bytes are not valid UTF-8"
+     ],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "TextFile.write",
+     "purpose": "Save a string to a file as UTF-8, replacing any previous content and keeping its line endings unchanged, so the bytes are the same on every platform.",
+     "needs": [
+      {
+       "text": "The folder that is to hold the file exists.",
+       "condition": "self.path.parent.is_dir()"
+      },
+      {
+       "text": "The path is not a directory.",
+       "condition": "not self.path.is_dir()"
+      },
+      {
+       "text": "The text can be encoded as UTF-8, meaning it holds no surrogate code points.",
+       "condition": "not any('\\ud800' <= character <= '\\udfff' for character in text)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The file holds exactly the UTF-8 encoding of the text, with no newline translation and nothing left of earlier content.",
+       "condition": "self.path.read_bytes() == text.encode(UTF_8)"
+      }
+     ],
+     "raises": [
+      "FileNotFoundError: when the parent folder does not exist",
+      "IsADirectoryError: when the path is a directory (on Windows, PermissionError)",
+      "PermissionError: when the file may not be written",
+      "UnicodeEncodeError: when the text holds surrogate code points"
+     ],
+     "effects": [
+      "writes files"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "TextFile.read",
+      "purpose": "Load the whole contents of a text file as a UTF-8 string with Windows or old Mac line endings normalised to \\n, whatever the platform's locale encoding is.",
+      "needs": [
+       {
+        "text": "The path points to an existing file.",
+        "condition": "self.path.is_file()"
+       },
+       {
+        "text": "The file's bytes are valid UTF-8.",
+        "condition": "self.path.read_bytes().decode(UTF_8, errors='replace').encode(UTF_8) == self.path.read_bytes()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the file's bytes decoded as UTF-8, with every \\r\\n and lone \\r turned into \\n.",
+        "condition": "result == self.path.read_bytes().decode(UTF_8).replace('\\r\\n', '\\n').replace('\\r', '\\n')"
+       },
+       {
+        "text": "The result contains no carriage returns.",
+        "condition": "'\\r' not in result"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when no file exists at the path",
+       "IsADirectoryError: when the path is a directory (on Windows, PermissionError)",
+       "PermissionError: when the file may not be read",
+       "UnicodeDecodeError: when the file's bytes are not valid UTF-8"
+      ],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "TextFile.write",
+      "purpose": "Save a string to a file as UTF-8, replacing any previous content and keeping its line endings unchanged, so the bytes are the same on every platform.",
+      "needs": [
+       {
+        "text": "The folder that is to hold the file exists.",
+        "condition": "self.path.parent.is_dir()"
+       },
+       {
+        "text": "The path is not a directory.",
+        "condition": "not self.path.is_dir()"
+       },
+       {
+        "text": "The text can be encoded as UTF-8, meaning it holds no surrogate code points.",
+        "condition": "not any('\\ud800' <= character <= '\\udfff' for character in text)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The file holds exactly the UTF-8 encoding of the text, with no newline translation and nothing left of earlier content.",
+        "condition": "self.path.read_bytes() == text.encode(UTF_8)"
+       }
+      ],
+      "raises": [
+       "FileNotFoundError: when the parent folder does not exist",
+       "IsADirectoryError: when the path is a directory (on Windows, PermissionError)",
+       "PermissionError: when the file may not be written",
+       "UnicodeEncodeError: when the text holds surrogate code points"
+      ],
+      "effects": [
+       "writes files"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 7.4
+}

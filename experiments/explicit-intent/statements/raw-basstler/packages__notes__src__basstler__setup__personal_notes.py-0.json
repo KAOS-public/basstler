@@ -1,0 +1,738 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 43715,
+  "duration_api_ms": 43642,
+  "total_cost_usd": 0.1019611,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7606,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 7125,
+   "output_tokens_details": {
+    "thinking_tokens": 3438
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7606,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 7125,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 7606,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7606
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"SetupRequest.from_arguments\",\"purpose\":\"Parses the personal-notes setup command line into a request saying which notes remote to use, which git identity to record, and whether to seed starter notes and create missing labels.\",\"needs\":[{\"text\":\"The command line (the process's own when none is passed) names the notes remote with --remote, gives --name and --email together or not at all, uses a well-formed email, and does not ask for help.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The request's remote is the value given on the command line.\",\"condition\":\"any(a == result.remote or a.endswith('=' + result.remote) for a in (sys.argv[1:] if arguments is None else arguments))\"},{\"text\":\"Seeding starter notes and creating labels are each on exactly when their flag, possibly abbreviated, is on the command line.\",\"condition\":\"result.starter_notes == any(a.startswith('--s') for a in (sys.argv[1:] if arguments is None else arguments)) and result.create_labels == any(a.startswith('--c') for a in (sys.argv[1:] if arguments is None else arguments))\"},{\"text\":\"The identity is either absent or has a non-empty name and a well-formed email address.\",\"condition\":\"result.identity is None or (bool(result.identity.name) and bool(EmailAddress.is_well_formed(str(result.identity.email))))\"}],\"raises\":[\"SystemExit: when --remote is missing, only one of --name and --email has a value, the email is malformed, an argument is not recognised, or help is asked for\"],\"effects\":[\"writes output\"]},{\"function\":\"PersonalNotesSetup.starter_notes_message\",\"purpose\":\"Gives the git commit message used when a new personal notes file is seeded from the starter template.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message says the personal notes were initialized from the starter template.\",\"condition\":\"result == 'Initialize personal notes from the starter template'\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PersonalNotesSetup.for_clone\",\"purpose\":\"Builds a not-yet-started personal-notes setup run for a clone, with GitHub access if the remote is a GitHub repository and a token is available, and with the located plugin.\",\"needs\":[],\"outcomes\":[{\"text\":\"The run holds the given clone directory, environment and request.\",\"condition\":\"result.project_root == project_root and result.environment is environment and result.request is request\"},{\"text\":\"The run has GitHub access only if a GitHub credential token is available.\",\"condition\":\"result.github is None or GitHubCredentialVariable.first_token() is not None\"},{\"text\":\"The run uses the plugin located from the given environment.\",\"condition\":\"result.plugin_root == PluginRoot.locate(environment)\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\"]},{\"function\":\"PersonalNotesSetup.run\",\"purpose\":\"Performs the whole one-time personal-notes setup on a clone (remote, notes branch, optional starter notes and git identity, session-start pickup, label check) and returns the final setup check's exit status.\",\"needs\":[{\"text\":\"The project root is an existing directory inside a git clone.\",\"condition\":\"self.project_root.is_dir() and any((p / '.git').exists() for p in (self.project_root.resolve(), *self.project_root.resolve().parents))\"}],\"outcomes\":[{\"text\":\"The result is the exit status of a check-setup.sh run made after all the steps, so a partly working setup is not reported as success.\",\"condition\":\"isinstance(result, PersonalNotesSetupExitCode)\"},{\"text\":\"The clone's git config records the requested notes remote.\",\"condition\":\"\"},{\"text\":\"Steps that the initial check reported as already done, such as an existing notes branch or notes file, are not redone.\",\"condition\":\"\"}],\"raises\":[\"ForeignNotesRemoteError: when the notes remote is somebody else's and has no notes branch the credential's account may share\",\"HookScriptFailedError: when a step's hook script exits with a failure\",\"CheckSetupFailedError: when check-setup.sh fails or its report is incomplete\",\"GitHubRequestFailed: when GitHub refuses a call a step depends on\",\"CalledProcessError: when git config fails to record the remote\",\"ValueError: when the final check's exit status is not a known setup exit code\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"PersonalNotesSetup.verify_notes_remote_access\",\"purpose\":\"Stops a setup from using a notes remote owned by someone else on GitHub, unless it already has a notes branch that the token's account may push to and share.\",\"needs\":[{\"text\":\"When GitHub access exists, the report includes the notes-branch check.\",\"condition\":\"self.github is None or SetupCheck.NOTES_BRANCH in initial_report.results\"}],\"outcomes\":[{\"text\":\"With GitHub access, a normal return means the repository is owned by the token's account, or it has a notes branch and that account has write access.\",\"condition\":\"\"},{\"text\":\"Without GitHub access the remote is allowed unverified, and that is logged.\",\"condition\":\"\"}],\"raises\":[\"ForeignNotesRemoteError: when the repository is owned by another account and lacks either a notes branch or write access for the token's account\",\"GitHubRequestFailed: when GitHub refuses a call\"],\"effects\":[\"uses the network\",\"writes output\"]},{\"function\":\"PersonalNotesSetup.point_notes_remote\",\"purpose\":\"Saves the chosen personal notes remote in the clone's git config, where the hooks read it.\",\"needs\":[{\"text\":\"The project root is an existing directory inside a git clone.\",\"condition\":\"self.project_root.is_dir() and any((p / '.git').exists() for p in (self.project_root.resolve(), *self.project_root.resolve().parents))\"}],\"outcomes\":[{\"text\":\"The clone's git config holds the requested remote name or URL under the notes remote key.\",\"condition\":\"\"}],\"raises\":[\"CalledProcessError: when git config exits with a failure\",\"FileNotFoundError: when git or the project root does not exist\"],\"effects\":[\"writes files\",\"runs a program\",\"writes output\"]},{\"function\":\"PersonalNotesSetup.create_notes_branch\",\"purpose\":\"Creates the personal notes branch if the earlier setup check said it still needs setting up.\",\"needs\":[{\"text\":\"The report includes the notes-branch check.\",\"condition\":\"SetupCheck.NOTES_BRANCH in initial_report.results\"}],\"outcomes\":[{\"text\":\"The branch creation script is run only when the report marks the notes branch as needing setup.\",\"condition\":\"\"},{\"text\":\"For any other status nothing is changed and the branch is logged as already existing.\",\"condition\":\"\"}],\"raises\":[\"HookScriptFailedError: when the branch creation script fails\"],\"effects\":[\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"PersonalNotesSetup.seed_notes\",\"purpose\":\"Fills a not-yet-existing personal notes file from the starter template when the request asks for starter notes.\",\"needs\":[{\"text\":\"When starter notes are requested, the report includes the notes-file check.\",\"condition\":\"not self.request.starter_notes or SetupCheck.NOTES_FILE in initial_report.results\"}],\"outcomes\":[{\"text\":\"The starter template is written to the configured notes path, with the seeding commit message, only if starter notes were requested and the report marks the notes file as needing setup.\",\"condition\":\"\"},{\"text\":\"An existing notes file is not overwritten by this step.\",\"condition\":\"\"}],\"raises\":[\"HookScriptFailedError: when the notes writing script fails\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"PersonalNotesSetup.record_identity\",\"purpose\":\"Saves the requested git user name and email on the personal notes branch so that clones can author commits with them.\",\"needs\":[],\"outcomes\":[{\"text\":\"When the request has an identity, its name and email are passed to the identity saving script, which succeeds.\",\"condition\":\"\"},{\"text\":\"When the request has no identity, nothing is run or changed.\",\"condition\":\"\"}],\"raises\":[\"HookScriptFailedError: when the identity saving script fails\"],\"effects\":[\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]},{\"function\":\"PersonalNotesSetup.check_labels\",\"purpose\":\"Reports which of the tooling's pull request labels the GitHub repository is missing, and creates them if the request asks for that.\",\"needs\":[],\"outcomes\":[{\"text\":\"Missing labels are logged and are created only when the request asks to create labels.\",\"condition\":\"\"},{\"text\":\"Without GitHub access no labels are checked or created.\",\"condition\":\"\"}],\"raises\":[\"GitHubRequestFailed: when GitHub refuses to list or create labels\"],\"effects\":[\"uses the network\",\"writes output\"]},{\"function\":\"PersonalNotesSetup.run_check_setup\",\"purpose\":\"Runs check-setup.sh on the clone and returns the finished process with its report of what still needs setting up, optionally with an extra temporary git setting in force.\",\"needs\":[],\"outcomes\":[{\"text\":\"The script's report is captured as text on the returned process, and a non-zero status is returned and not raised.\",\"condition\":\"isinstance(result.stdout, str) and isinstance(result.returncode, int)\"},{\"text\":\"A supplied git setting applies only to this run's environment and is not written to the clone's config.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[\"reads files\",\"runs a program\"]},{\"function\":\"PersonalNotesSetup.run_hook_script\",\"purpose\":\"Runs one of the plugin's hook scripts with Bash in the clone, showing its output, and raises if it fails.\",\"needs\":[{\"text\":\"The script exists in the plugin.\",\"condition\":\"self.plugin_root.path_of(script).is_file()\"}],\"outcomes\":[{\"text\":\"A normal return means the script, given these arguments and the run's environment, exited with status zero.\",\"condition\":\"\"}],\"raises\":[\"HookScriptFailedError: when the script exits with a non-zero status\"],\"effects\":[\"runs a program\",\"writes output\"]},{\"function\":\"main\",\"purpose\":\"Command-line entry point that sets up personal notes for the current project clone and returns the process exit status.\",\"needs\":[{\"text\":\"The command line (the process's own when none is passed) names the notes remote with --remote, gives --name and --email together or not at all, and uses a well-formed email.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The clone set up is the Claude Code project directory from the environment, or else the current directory.\",\"condition\":\"\"},{\"text\":\"The result is the final setup check's status, or the failing command's exit code when a command failure was logged.\",\"condition\":\"\"}],\"raises\":[\"SystemExit: when the command line is invalid or help is asked for\",\"CalledProcessError: when git config fails to record the remote\",\"ValueError: when the final check's exit status is not a known setup exit code\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "SetupRequest.from_arguments",
+     "purpose": "Parses the personal-notes setup command line into a request saying which notes remote to use, which git identity to record, and whether to seed starter notes and create missing labels.",
+     "needs": [
+      {
+       "text": "The command line (the process's own when none is passed) names the notes remote with --remote, gives --name and --email together or not at all, uses a well-formed email, and does not ask for help.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The request's remote is the value given on the command line.",
+       "condition": "any(a == result.remote or a.endswith('=' + result.remote) for a in (sys.argv[1:] if arguments is None else arguments))"
+      },
+      {
+       "text": "Seeding starter notes and creating labels are each on exactly when their flag, possibly abbreviated, is on the command line.",
+       "condition": "result.starter_notes == any(a.startswith('--s') for a in (sys.argv[1:] if arguments is None else arguments)) and result.create_labels == any(a.startswith('--c') for a in (sys.argv[1:] if arguments is None else arguments))"
+      },
+      {
+       "text": "The identity is either absent or has a non-empty name and a well-formed email address.",
+       "condition": "result.identity is None or (bool(result.identity.name) and bool(EmailAddress.is_well_formed(str(result.identity.email))))"
+      }
+     ],
+     "raises": [
+      "SystemExit: when --remote is missing, only one of --name and --email has a value, the email is malformed, an argument is not recognised, or help is asked for"
+     ],
+     "effects": [
+      "writes output"
+     ]
+    },
+    {
+     "function": "PersonalNotesSetup.starter_notes_message",
+     "purpose": "Gives the git commit message used when a new personal notes file is seeded from the starter template.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message says the personal notes were initialized from the starter template.",
+       "condition": "result == 'Initialize personal notes from the starter template'"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PersonalNotesSetup.for_clone",
+     "purpose": "Builds a not-yet-started personal-notes setup run for a clone, with GitHub access if the remote is a GitHub repository and a token is available, and with the located plugin.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The run holds the given clone directory, environment and request.",
+       "condition": "result.project_root == project_root and result.environment is environment and result.request is request"
+      },
+      {
+       "text": "The run has GitHub access only if a GitHub credential token is available.",
+       "condition": "result.github is None or GitHubCredentialVariable.first_token() is not None"
+      },
+      {
+       "text": "The run uses the plugin located from the given environment.",
+       "condition": "result.plugin_root == PluginRoot.locate(environment)"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "PersonalNotesSetup.run",
+     "purpose": "Performs the whole one-time personal-notes setup on a clone (remote, notes branch, optional starter notes and git identity, session-start pickup, label check) and returns the final setup check's exit status.",
+     "needs": [
+      {
+       "text": "The project root is an existing directory inside a git clone.",
+       "condition": "self.project_root.is_dir() and any((p / '.git').exists() for p in (self.project_root.resolve(), *self.project_root.resolve().parents))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The result is the exit status of a check-setup.sh run made after all the steps, so a partly working setup is not reported as success.",
+       "condition": "isinstance(result, PersonalNotesSetupExitCode)"
+      },
+      {
+       "text": "The clone's git config records the requested notes remote.",
+       "condition": ""
+      },
+      {
+       "text": "Steps that the initial check reported as already done, such as an existing notes branch or notes file, are not redone.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ForeignNotesRemoteError: when the notes remote is somebody else's and has no notes branch the credential's account may share",
+      "HookScriptFailedError: when a step's hook script exits with a failure",
+      "CheckSetupFailedError: when check-setup.sh fails or its report is incomplete",
+      "GitHubRequestFailed: when GitHub refuses a call a step depends on",
+      "CalledProcessError: when git config fails to record the remote",
+      "ValueError: when the final check's exit status is not a known setup exit code"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PersonalNotesSetup.verify_notes_remote_access",
+     "purpose": "Stops a setup from using a notes remote owned by someone else on GitHub, unless it already has a notes branch that the token's account may push to and share.",
+     "needs": [
+      {
+       "text": "When GitHub access exists, the report includes the notes-branch check.",
+       "condition": "self.github is None or SetupCheck.NOTES_BRANCH in initial_report.results"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "With GitHub access, a normal return means the repository is owned by the token's account, or it has a notes branch and that account has write access.",
+       "condition": ""
+      },
+      {
+       "text": "Without GitHub access the remote is allowed unverified, and that is logged.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "ForeignNotesRemoteError: when the repository is owned by another account and lacks either a notes branch or write access for the token's account",
+      "GitHubRequestFailed: when GitHub refuses a call"
+     ],
+     "effects": [
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PersonalNotesSetup.point_notes_remote",
+     "purpose": "Saves the chosen personal notes remote in the clone's git config, where the hooks read it.",
+     "needs": [
+      {
+       "text": "The project root is an existing directory inside a git clone.",
+       "condition": "self.project_root.is_dir() and any((p / '.git').exists() for p in (self.project_root.resolve(), *self.project_root.resolve().parents))"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The clone's git config holds the requested remote name or URL under the notes remote key.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "CalledProcessError: when git config exits with a failure",
+      "FileNotFoundError: when git or the project root does not exist"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PersonalNotesSetup.create_notes_branch",
+     "purpose": "Creates the personal notes branch if the earlier setup check said it still needs setting up.",
+     "needs": [
+      {
+       "text": "The report includes the notes-branch check.",
+       "condition": "SetupCheck.NOTES_BRANCH in initial_report.results"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The branch creation script is run only when the report marks the notes branch as needing setup.",
+       "condition": ""
+      },
+      {
+       "text": "For any other status nothing is changed and the branch is logged as already existing.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "HookScriptFailedError: when the branch creation script fails"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PersonalNotesSetup.seed_notes",
+     "purpose": "Fills a not-yet-existing personal notes file from the starter template when the request asks for starter notes.",
+     "needs": [
+      {
+       "text": "When starter notes are requested, the report includes the notes-file check.",
+       "condition": "not self.request.starter_notes or SetupCheck.NOTES_FILE in initial_report.results"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The starter template is written to the configured notes path, with the seeding commit message, only if starter notes were requested and the report marks the notes file as needing setup.",
+       "condition": ""
+      },
+      {
+       "text": "An existing notes file is not overwritten by this step.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "HookScriptFailedError: when the notes writing script fails"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PersonalNotesSetup.record_identity",
+     "purpose": "Saves the requested git user name and email on the personal notes branch so that clones can author commits with them.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "When the request has an identity, its name and email are passed to the identity saving script, which succeeds.",
+       "condition": ""
+      },
+      {
+       "text": "When the request has no identity, nothing is run or changed.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "HookScriptFailedError: when the identity saving script fails"
+     ],
+     "effects": [
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PersonalNotesSetup.check_labels",
+     "purpose": "Reports which of the tooling's pull request labels the GitHub repository is missing, and creates them if the request asks for that.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "Missing labels are logged and are created only when the request asks to create labels.",
+       "condition": ""
+      },
+      {
+       "text": "Without GitHub access no labels are checked or created.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "GitHubRequestFailed: when GitHub refuses to list or create labels"
+     ],
+     "effects": [
+      "uses the network",
+      "writes output"
+     ]
+    },
+    {
+     "function": "PersonalNotesSetup.run_check_setup",
+     "purpose": "Runs check-setup.sh on the clone and returns the finished process with its report of what still needs setting up, optionally with an extra temporary git setting in force.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The script's report is captured as text on the returned process, and a non-zero status is returned and not raised.",
+       "condition": "isinstance(result.stdout, str) and isinstance(result.returncode, int)"
+      },
+      {
+       "text": "A supplied git setting applies only to this run's environment and is not written to the clone's config.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files",
+      "runs a program"
+     ]
+    },
+    {
+     "function": "PersonalNotesSetup.run_hook_script",
+     "purpose": "Runs one of the plugin's hook scripts with Bash in the clone, showing its output, and raises if it fails.",
+     "needs": [
+      {
+       "text": "The script exists in the plugin.",
+       "condition": "self.plugin_root.path_of(script).is_file()"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "A normal return means the script, given these arguments and the run's environment, exited with status zero.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "HookScriptFailedError: when the script exits with a non-zero status"
+     ],
+     "effects": [
+      "runs a program",
+      "writes output"
+     ]
+    },
+    {
+     "function": "main",
+     "purpose": "Command-line entry point that sets up personal notes for the current project clone and returns the process exit status.",
+     "needs": [
+      {
+       "text": "The command line (the process's own when none is passed) names the notes remote with --remote, gives --name and --email together or not at all, and uses a well-formed email.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The clone set up is the Claude Code project directory from the environment, or else the current directory.",
+       "condition": ""
+      },
+      {
+       "text": "The result is the final setup check's status, or the failing command's exit code when a command failure was logged.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SystemExit: when the command line is invalid or help is asked for",
+      "CalledProcessError: when git config fails to record the remote",
+      "ValueError: when the final check's exit status is not a known setup exit code"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "SetupRequest.from_arguments",
+      "purpose": "Parses the personal-notes setup command line into a request saying which notes remote to use, which git identity to record, and whether to seed starter notes and create missing labels.",
+      "needs": [
+       {
+        "text": "The command line (the process's own when none is passed) names the notes remote with --remote, gives --name and --email together or not at all, uses a well-formed email, and does not ask for help.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The request's remote is the value given on the command line.",
+        "condition": "any(a == result.remote or a.endswith('=' + result.remote) for a in (sys.argv[1:] if arguments is None else arguments))"
+       },
+       {
+        "text": "Seeding starter notes and creating labels are each on exactly when their flag, possibly abbreviated, is on the command line.",
+        "condition": "result.starter_notes == any(a.startswith('--s') for a in (sys.argv[1:] if arguments is None else arguments)) and result.create_labels == any(a.startswith('--c') for a in (sys.argv[1:] if arguments is None else arguments))"
+       },
+       {
+        "text": "The identity is either absent or has a non-empty name and a well-formed email address.",
+        "condition": "result.identity is None or (bool(result.identity.name) and bool(EmailAddress.is_well_formed(str(result.identity.email))))"
+       }
+      ],
+      "raises": [
+       "SystemExit: when --remote is missing, only one of --name and --email has a value, the email is malformed, an argument is not recognised, or help is asked for"
+      ],
+      "effects": [
+       "writes output"
+      ]
+     },
+     {
+      "function": "PersonalNotesSetup.starter_notes_message",
+      "purpose": "Gives the git commit message used when a new personal notes file is seeded from the starter template.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message says the personal notes were initialized from the starter template.",
+        "condition": "result == 'Initialize personal notes from the starter template'"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PersonalNotesSetup.for_clone",
+      "purpose": "Builds a not-yet-started personal-notes setup run for a clone, with GitHub access if the remote is a GitHub repository and a token is available, and with the located plugin.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The run holds the given clone directory, environment and request.",
+        "condition": "result.project_root == project_root and result.environment is environment and result.request is request"
+       },
+       {
+        "text": "The run has GitHub access only if a GitHub credential token is available.",
+        "condition": "result.github is None or GitHubCredentialVariable.first_token() is not None"
+       },
+       {
+        "text": "The run uses the plugin located from the given environment.",
+        "condition": "result.plugin_root == PluginRoot.locate(environment)"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "PersonalNotesSetup.run",
+      "purpose": "Performs the whole one-time personal-notes setup on a clone (remote, notes branch, optional starter notes and git identity, session-start pickup, label check) and returns the final setup check's exit status.",
+      "needs": [
+       {
+        "text": "The project root is an existing directory inside a git clone.",
+        "condition": "self.project_root.is_dir() and any((p / '.git').exists() for p in (self.project_root.resolve(), *self.project_root.resolve().parents))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The result is the exit status of a check-setup.sh run made after all the steps, so a partly working setup is not reported as success.",
+        "condition": "isinstance(result, PersonalNotesSetupExitCode)"
+       },
+       {
+        "text": "The clone's git config records the requested notes remote.",
+        "condition": ""
+       },
+       {
+        "text": "Steps that the initial check reported as already done, such as an existing notes branch or notes file, are not redone.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ForeignNotesRemoteError: when the notes remote is somebody else's and has no notes branch the credential's account may share",
+       "HookScriptFailedError: when a step's hook script exits with a failure",
+       "CheckSetupFailedError: when check-setup.sh fails or its report is incomplete",
+       "GitHubRequestFailed: when GitHub refuses a call a step depends on",
+       "CalledProcessError: when git config fails to record the remote",
+       "ValueError: when the final check's exit status is not a known setup exit code"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PersonalNotesSetup.verify_notes_remote_access",
+      "purpose": "Stops a setup from using a notes remote owned by someone else on GitHub, unless it already has a notes branch that the token's account may push to and share.",
+      "needs": [
+       {
+        "text": "When GitHub access exists, the report includes the notes-branch check.",
+        "condition": "self.github is None or SetupCheck.NOTES_BRANCH in initial_report.results"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "With GitHub access, a normal return means the repository is owned by the token's account, or it has a notes branch and that account has write access.",
+        "condition": ""
+       },
+       {
+        "text": "Without GitHub access the remote is allowed unverified, and that is logged.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "ForeignNotesRemoteError: when the repository is owned by another account and lacks either a notes branch or write access for the token's account",
+       "GitHubRequestFailed: when GitHub refuses a call"
+      ],
+      "effects": [
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PersonalNotesSetup.point_notes_remote",
+      "purpose": "Saves the chosen personal notes remote in the clone's git config, where the hooks read it.",
+      "needs": [
+       {
+        "text": "The project root is an existing directory inside a git clone.",
+        "condition": "self.project_root.is_dir() and any((p / '.git').exists() for p in (self.project_root.resolve(), *self.project_root.resolve().parents))"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The clone's git config holds the requested remote name or URL under the notes remote key.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "CalledProcessError: when git config exits with a failure",
+       "FileNotFoundError: when git or the project root does not exist"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PersonalNotesSetup.create_notes_branch",
+      "purpose": "Creates the personal notes branch if the earlier setup check said it still needs setting up.",
+      "needs": [
+       {
+        "text": "The report includes the notes-branch check.",
+        "condition": "SetupCheck.NOTES_BRANCH in initial_report.results"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The branch creation script is run only when the report marks the notes branch as needing setup.",
+        "condition": ""
+       },
+       {
+        "text": "For any other status nothing is changed and the branch is logged as already existing.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "HookScriptFailedError: when the branch creation script fails"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PersonalNotesSetup.seed_notes",
+      "purpose": "Fills a not-yet-existing personal notes file from the starter template when the request asks for starter notes.",
+      "needs": [
+       {
+        "text": "When starter notes are requested, the report includes the notes-file check.",
+        "condition": "not self.request.starter_notes or SetupCheck.NOTES_FILE in initial_report.results"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The starter template is written to the configured notes path, with the seeding commit message, only if starter notes were requested and the report marks the notes file as needing setup.",
+        "condition": ""
+       },
+       {
+        "text": "An existing notes file is not overwritten by this step.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "HookScriptFailedError: when the notes writing script fails"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PersonalNotesSetup.record_identity",
+      "purpose": "Saves the requested git user name and email on the personal notes branch so that clones can author commits with them.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "When the request has an identity, its name and email are passed to the identity saving script, which succeeds.",
+        "condition": ""
+       },
+       {
+        "text": "When the request has no identity, nothing is run or changed.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "HookScriptFailedError: when the identity saving script fails"
+      ],
+      "effects": [
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PersonalNotesSetup.check_labels",
+      "purpose": "Reports which of the tooling's pull request labels the GitHub repository is missing, and creates them if the request asks for that.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "Missing labels are logged and are created only when the request asks to create labels.",
+        "condition": ""
+       },
+       {
+        "text": "Without GitHub access no labels are checked or created.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "GitHubRequestFailed: when GitHub refuses to list or create labels"
+      ],
+      "effects": [
+       "uses the network",
+       "writes output"
+      ]
+     },
+     {
+      "function": "PersonalNotesSetup.run_check_setup",
+      "purpose": "Runs check-setup.sh on the clone and returns the finished process with its report of what still needs setting up, optionally with an extra temporary git setting in force.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The script's report is captured as text on the returned process, and a non-zero status is returned and not raised.",
+        "condition": "isinstance(result.stdout, str) and isinstance(result.returncode, int)"
+       },
+       {
+        "text": "A supplied git setting applies only to this run's environment and is not written to the clone's config.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files",
+       "runs a program"
+      ]
+     },
+     {
+      "function": "PersonalNotesSetup.run_hook_script",
+      "purpose": "Runs one of the plugin's hook scripts with Bash in the clone, showing its output, and raises if it fails.",
+      "needs": [
+       {
+        "text": "The script exists in the plugin.",
+        "condition": "self.plugin_root.path_of(script).is_file()"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "A normal return means the script, given these arguments and the run's environment, exited with status zero.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "HookScriptFailedError: when the script exits with a non-zero status"
+      ],
+      "effects": [
+       "runs a program",
+       "writes output"
+      ]
+     },
+     {
+      "function": "main",
+      "purpose": "Command-line entry point that sets up personal notes for the current project clone and returns the process exit status.",
+      "needs": [
+       {
+        "text": "The command line (the process's own when none is passed) names the notes remote with --remote, gives --name and --email together or not at all, and uses a well-formed email.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The clone set up is the Claude Code project directory from the environment, or else the current directory.",
+        "condition": ""
+       },
+       {
+        "text": "The result is the final setup check's status, or the failing command's exit code when a command failure was logged.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SystemExit: when the command line is invalid or help is asked for",
+       "CalledProcessError: when git config fails to record the remote",
+       "ValueError: when the final check's exit status is not a known setup exit code"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 44.3
+}

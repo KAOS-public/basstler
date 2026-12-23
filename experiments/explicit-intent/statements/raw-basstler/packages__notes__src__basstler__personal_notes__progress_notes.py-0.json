@@ -1,0 +1,598 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 29979,
+  "duration_api_ms": 29929,
+  "total_cost_usd": 0.0782391,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 6103,
+   "cache_read_input_tokens": 2831,
+   "output_tokens": 5354,
+   "output_tokens_details": {
+    "thinking_tokens": 2017
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6103,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 5354,
+     "cache_read_input_tokens": 2831,
+     "cache_creation_input_tokens": 6103,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6103
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"statements\":[{\"function\":\"BranchPullRequests.from_pull_requests\",\"purpose\":\"Sorts a repository's own branches (ignoring forks) into those with an open pull request and those whose pull requests have all merged or closed.\",\"needs\":[{\"text\":\"The list holds every pull request of the repository, in any state; otherwise a branch with an unlisted open pull request can be counted as finished.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The open branches are exactly the head branches of open pull requests whose head repository is the given repository.\",\"condition\":\"result.open_branches == frozenset(p[PullRequestField.HEAD.key][PullRequestHeadKey.REFERENCE] for p in pull_requests if p[PullRequestField.HEAD.key][PullRequestHeadKey.HEAD_REPOSITORY] is not None and p[PullRequestField.HEAD.key][PullRequestHeadKey.HEAD_REPOSITORY][PullRequestHeadKey.FULL_NAME] == repository.full_name and p[PullRequestField.STATE.key] == PullRequestState.OPEN)\"},{\"text\":\"The finished branches are the repository's own pull request head branches that are not among the open branches.\",\"condition\":\"result.finished_branches == frozenset(p[PullRequestField.HEAD.key][PullRequestHeadKey.REFERENCE] for p in pull_requests if p[PullRequestField.HEAD.key][PullRequestHeadKey.HEAD_REPOSITORY] is not None and p[PullRequestField.HEAD.key][PullRequestHeadKey.HEAD_REPOSITORY][PullRequestHeadKey.FULL_NAME] == repository.full_name) - result.open_branches\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProgressNotesDirectory.branches\",\"purpose\":\"Lists, in sorted order, the branches that have a progress-notes Markdown file in the directory, including branch names containing slashes.\",\"needs\":[],\"outcomes\":[{\"text\":\"The result is the sorted relative paths of all .md files under the directory, searched recursively, with the .md extension removed.\",\"condition\":\"result == sorted(f.relative_to(self.path).as_posix().removesuffix(ProgressNotesFile.SUFFIX) for f in self.path.rglob(f'*{ProgressNotesFile.SUFFIX}'))\"}],\"raises\":[],\"effects\":[\"reads files\"]},{\"function\":\"ProgressNotesDirectory.remove_finished\",\"purpose\":\"Deletes the progress-notes files of branches that are gone from the remote or whose pull requests have all merged or closed, sparing one kept branch, and returns the deleted branch names.\",\"needs\":[{\"text\":\"At least one remote branch is listed.\",\"condition\":\"len(remote_branches) > 0\"}],\"outcomes\":[{\"text\":\"Every returned branch is not the kept branch and is either missing from the remote or finished.\",\"condition\":\"all(b != kept_branch and (b not in remote_branches or b in pull_requests.finished_branches) for b in result)\"},{\"text\":\"The notes file of every returned branch no longer exists.\",\"condition\":\"all(not (self.path / f'{b}{ProgressNotesFile.SUFFIX}').exists() for b in result)\"},{\"text\":\"The only notes left are the kept branch's and those of branches still on the remote that are not finished.\",\"condition\":\"all(b == kept_branch or (b in remote_branches and b not in pull_requests.finished_branches) for b in self.branches())\"}],\"raises\":[\"EmptyRemoteBranchListError: when remote_branches is empty\"],\"effects\":[\"reads files\",\"writes files\"]},{\"function\":\"EmptyRemoteBranchListError.error_message\",\"purpose\":\"Gives the message explaining that nothing was pruned because no remote branches were listed.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message names the progress-notes directory that was to be pruned.\",\"condition\":\"str(self.directory) in result\"},{\"text\":\"The message says that nothing was pruned.\",\"condition\":\"'nothing was pruned' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"EmptyRemoteBranchListError.suggest_correction\",\"purpose\":\"Gives the suggested fix for an empty remote branch list error, which is none.\",\"needs\":[],\"outcomes\":[{\"text\":\"The suggestion is the empty string.\",\"condition\":\"result == ''\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PruningSkipped.error_message\",\"purpose\":\"Gives the message saying that finished branches' progress notes were not pruned, and why.\",\"needs\":[],\"outcomes\":[{\"text\":\"The message includes the reason supplied by the error's reason method.\",\"condition\":\"self.reason() in result\"},{\"text\":\"The message says the notes were not pruned and stay on the personal-notes branch.\",\"condition\":\"'were not pruned and stay on the personal-notes branch' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"PruningSkipped.reason\",\"purpose\":\"Abstract method by which each kind of skipped prune states why no branch could be judged.\",\"needs\":[{\"text\":\"A concrete subclass overrides this method, since the base class only declares it.\",\"condition\":\"type(self).reason is not PruningSkipped.reason\"}],\"outcomes\":[{\"text\":\"An overriding method returns why no branch could be judged.\",\"condition\":\"\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NoGitHubCredentialError.reason\",\"purpose\":\"Explains that pruning was skipped because no GitHub token is set, naming the environment variables that could hold one.\",\"needs\":[],\"outcomes\":[{\"text\":\"The reason names every accepted GitHub credential variable, joined by 'or'.\",\"condition\":\"' or '.join(GitHubCredentialVariable) in result\"},{\"text\":\"The reason says the branches' pull requests cannot be listed.\",\"condition\":\"'pull requests cannot be listed' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"NoGitHubCredentialError.suggest_correction\",\"purpose\":\"Tells the user which environment variable to set to a GitHub token so that pruning can run.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice names every accepted GitHub credential variable, joined by 'or'.\",\"condition\":\"' or '.join(GitHubCredentialVariable) in result\"},{\"text\":\"The advice asks for a token that can read pull requests and to save again.\",\"condition\":\"'read this repository' in result and 'save again' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnreadableRemoteError.reason\",\"purpose\":\"Explains that pruning was skipped because a git remote's URL or branches could not be read.\",\"needs\":[],\"outcomes\":[{\"text\":\"The reason quotes the name of the unreadable remote.\",\"condition\":\"repr(self.remote) in result\"},{\"text\":\"The reason says it is unknown which branches still exist.\",\"condition\":\"'which branches still exist is unknown' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"UnreadableRemoteError.suggest_correction\",\"purpose\":\"Tells the user to check that the remote names a reachable GitHub repository.\",\"needs\":[],\"outcomes\":[{\"text\":\"The advice quotes the name of the remote to check.\",\"condition\":\"repr(self.remote) in result\"},{\"text\":\"The advice says the remote must name a GitHub repository and be reachable.\",\"condition\":\"'names a GitHub repository' in result and 'reached' in result\"}],\"raises\":[],\"effects\":[]},{\"function\":\"ProgressNotesPruning.run\",\"purpose\":\"Prunes a checkout's progress notes by asking its remote and GitHub which branches are deleted or have only merged or closed pull requests, and returns the branches whose notes were removed.\",\"needs\":[{\"text\":\"A GitHub token is set in one of the credential environment variables.\",\"condition\":\"GitHubCredentialVariable.first_token() is not None\"},{\"text\":\"The remote names a GitHub repository, is reachable and has at least one branch.\",\"condition\":\"\"}],\"outcomes\":[{\"text\":\"The notes removed are those of branches that are gone from the remote or whose pull requests on GitHub have all merged or closed.\",\"condition\":\"\"},{\"text\":\"The kept branch is never among the removed branches.\",\"condition\":\"self.kept_branch not in result\"},{\"text\":\"The notes file of every returned branch no longer exists in the directory.\",\"condition\":\"all(not (self.directory.path / f'{b}{ProgressNotesFile.SUFFIX}').exists() for b in result)\"}],\"raises\":[\"NoGitHubCredentialError: when no GitHub token is set\",\"UnreadableRemoteError: when the remote's URL or branches cannot be read, the URL does not name a repository, or no branches are listed\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\"]},{\"function\":\"main\",\"purpose\":\"Command-line entry point that prunes finished branches' progress notes from a directory and reports which were removed or why pruning was skipped.\",\"needs\":[{\"text\":\"The command line gives the prune subcommand with the --directory, --remote and --keep options.\",\"condition\":\"ProgressNotesCommand.PRUNE in sys.argv[1:] and all(any(a.startswith('--') and o.startswith(a.split('=')[0]) for a in sys.argv[1:]) for o in ProgressNotesOption)\"}],\"outcomes\":[{\"text\":\"The exit status is 0, even when pruning was skipped.\",\"condition\":\"result == 0\"},{\"text\":\"Removed branches are logged, a skipped prune is logged as a warning, and nothing is logged when there was nothing to remove.\",\"condition\":\"\"}],\"raises\":[\"SystemExit: when the command line is invalid or help is requested\"],\"effects\":[\"reads files\",\"writes files\",\"runs a program\",\"uses the network\",\"writes output\"]}]}",
+  "structured_output": {
+   "statements": [
+    {
+     "function": "BranchPullRequests.from_pull_requests",
+     "purpose": "Sorts a repository's own branches (ignoring forks) into those with an open pull request and those whose pull requests have all merged or closed.",
+     "needs": [
+      {
+       "text": "The list holds every pull request of the repository, in any state; otherwise a branch with an unlisted open pull request can be counted as finished.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The open branches are exactly the head branches of open pull requests whose head repository is the given repository.",
+       "condition": "result.open_branches == frozenset(p[PullRequestField.HEAD.key][PullRequestHeadKey.REFERENCE] for p in pull_requests if p[PullRequestField.HEAD.key][PullRequestHeadKey.HEAD_REPOSITORY] is not None and p[PullRequestField.HEAD.key][PullRequestHeadKey.HEAD_REPOSITORY][PullRequestHeadKey.FULL_NAME] == repository.full_name and p[PullRequestField.STATE.key] == PullRequestState.OPEN)"
+      },
+      {
+       "text": "The finished branches are the repository's own pull request head branches that are not among the open branches.",
+       "condition": "result.finished_branches == frozenset(p[PullRequestField.HEAD.key][PullRequestHeadKey.REFERENCE] for p in pull_requests if p[PullRequestField.HEAD.key][PullRequestHeadKey.HEAD_REPOSITORY] is not None and p[PullRequestField.HEAD.key][PullRequestHeadKey.HEAD_REPOSITORY][PullRequestHeadKey.FULL_NAME] == repository.full_name) - result.open_branches"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProgressNotesDirectory.branches",
+     "purpose": "Lists, in sorted order, the branches that have a progress-notes Markdown file in the directory, including branch names containing slashes.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The result is the sorted relative paths of all .md files under the directory, searched recursively, with the .md extension removed.",
+       "condition": "result == sorted(f.relative_to(self.path).as_posix().removesuffix(ProgressNotesFile.SUFFIX) for f in self.path.rglob(f'*{ProgressNotesFile.SUFFIX}'))"
+      }
+     ],
+     "raises": [],
+     "effects": [
+      "reads files"
+     ]
+    },
+    {
+     "function": "ProgressNotesDirectory.remove_finished",
+     "purpose": "Deletes the progress-notes files of branches that are gone from the remote or whose pull requests have all merged or closed, sparing one kept branch, and returns the deleted branch names.",
+     "needs": [
+      {
+       "text": "At least one remote branch is listed.",
+       "condition": "len(remote_branches) > 0"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "Every returned branch is not the kept branch and is either missing from the remote or finished.",
+       "condition": "all(b != kept_branch and (b not in remote_branches or b in pull_requests.finished_branches) for b in result)"
+      },
+      {
+       "text": "The notes file of every returned branch no longer exists.",
+       "condition": "all(not (self.path / f'{b}{ProgressNotesFile.SUFFIX}').exists() for b in result)"
+      },
+      {
+       "text": "The only notes left are the kept branch's and those of branches still on the remote that are not finished.",
+       "condition": "all(b == kept_branch or (b in remote_branches and b not in pull_requests.finished_branches) for b in self.branches())"
+      }
+     ],
+     "raises": [
+      "EmptyRemoteBranchListError: when remote_branches is empty"
+     ],
+     "effects": [
+      "reads files",
+      "writes files"
+     ]
+    },
+    {
+     "function": "EmptyRemoteBranchListError.error_message",
+     "purpose": "Gives the message explaining that nothing was pruned because no remote branches were listed.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message names the progress-notes directory that was to be pruned.",
+       "condition": "str(self.directory) in result"
+      },
+      {
+       "text": "The message says that nothing was pruned.",
+       "condition": "'nothing was pruned' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "EmptyRemoteBranchListError.suggest_correction",
+     "purpose": "Gives the suggested fix for an empty remote branch list error, which is none.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The suggestion is the empty string.",
+       "condition": "result == ''"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PruningSkipped.error_message",
+     "purpose": "Gives the message saying that finished branches' progress notes were not pruned, and why.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The message includes the reason supplied by the error's reason method.",
+       "condition": "self.reason() in result"
+      },
+      {
+       "text": "The message says the notes were not pruned and stay on the personal-notes branch.",
+       "condition": "'were not pruned and stay on the personal-notes branch' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "PruningSkipped.reason",
+     "purpose": "Abstract method by which each kind of skipped prune states why no branch could be judged.",
+     "needs": [
+      {
+       "text": "A concrete subclass overrides this method, since the base class only declares it.",
+       "condition": "type(self).reason is not PruningSkipped.reason"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "An overriding method returns why no branch could be judged.",
+       "condition": ""
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NoGitHubCredentialError.reason",
+     "purpose": "Explains that pruning was skipped because no GitHub token is set, naming the environment variables that could hold one.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The reason names every accepted GitHub credential variable, joined by 'or'.",
+       "condition": "' or '.join(GitHubCredentialVariable) in result"
+      },
+      {
+       "text": "The reason says the branches' pull requests cannot be listed.",
+       "condition": "'pull requests cannot be listed' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "NoGitHubCredentialError.suggest_correction",
+     "purpose": "Tells the user which environment variable to set to a GitHub token so that pruning can run.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice names every accepted GitHub credential variable, joined by 'or'.",
+       "condition": "' or '.join(GitHubCredentialVariable) in result"
+      },
+      {
+       "text": "The advice asks for a token that can read pull requests and to save again.",
+       "condition": "'read this repository' in result and 'save again' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnreadableRemoteError.reason",
+     "purpose": "Explains that pruning was skipped because a git remote's URL or branches could not be read.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The reason quotes the name of the unreadable remote.",
+       "condition": "repr(self.remote) in result"
+      },
+      {
+       "text": "The reason says it is unknown which branches still exist.",
+       "condition": "'which branches still exist is unknown' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "UnreadableRemoteError.suggest_correction",
+     "purpose": "Tells the user to check that the remote names a reachable GitHub repository.",
+     "needs": [],
+     "outcomes": [
+      {
+       "text": "The advice quotes the name of the remote to check.",
+       "condition": "repr(self.remote) in result"
+      },
+      {
+       "text": "The advice says the remote must name a GitHub repository and be reachable.",
+       "condition": "'names a GitHub repository' in result and 'reached' in result"
+      }
+     ],
+     "raises": [],
+     "effects": []
+    },
+    {
+     "function": "ProgressNotesPruning.run",
+     "purpose": "Prunes a checkout's progress notes by asking its remote and GitHub which branches are deleted or have only merged or closed pull requests, and returns the branches whose notes were removed.",
+     "needs": [
+      {
+       "text": "A GitHub token is set in one of the credential environment variables.",
+       "condition": "GitHubCredentialVariable.first_token() is not None"
+      },
+      {
+       "text": "The remote names a GitHub repository, is reachable and has at least one branch.",
+       "condition": ""
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The notes removed are those of branches that are gone from the remote or whose pull requests on GitHub have all merged or closed.",
+       "condition": ""
+      },
+      {
+       "text": "The kept branch is never among the removed branches.",
+       "condition": "self.kept_branch not in result"
+      },
+      {
+       "text": "The notes file of every returned branch no longer exists in the directory.",
+       "condition": "all(not (self.directory.path / f'{b}{ProgressNotesFile.SUFFIX}').exists() for b in result)"
+      }
+     ],
+     "raises": [
+      "NoGitHubCredentialError: when no GitHub token is set",
+      "UnreadableRemoteError: when the remote's URL or branches cannot be read, the URL does not name a repository, or no branches are listed"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network"
+     ]
+    },
+    {
+     "function": "main",
+     "purpose": "Command-line entry point that prunes finished branches' progress notes from a directory and reports which were removed or why pruning was skipped.",
+     "needs": [
+      {
+       "text": "The command line gives the prune subcommand with the --directory, --remote and --keep options.",
+       "condition": "ProgressNotesCommand.PRUNE in sys.argv[1:] and all(any(a.startswith('--') and o.startswith(a.split('=')[0]) for a in sys.argv[1:]) for o in ProgressNotesOption)"
+      }
+     ],
+     "outcomes": [
+      {
+       "text": "The exit status is 0, even when pruning was skipped.",
+       "condition": "result == 0"
+      },
+      {
+       "text": "Removed branches are logged, a skipped prune is logged as a warning, and nothing is logged when there was nothing to remove.",
+       "condition": ""
+      }
+     ],
+     "raises": [
+      "SystemExit: when the command line is invalid or help is requested"
+     ],
+     "effects": [
+      "reads files",
+      "writes files",
+      "runs a program",
+      "uses the network",
+      "writes output"
+     ]
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "statements": [
+     {
+      "function": "BranchPullRequests.from_pull_requests",
+      "purpose": "Sorts a repository's own branches (ignoring forks) into those with an open pull request and those whose pull requests have all merged or closed.",
+      "needs": [
+       {
+        "text": "The list holds every pull request of the repository, in any state; otherwise a branch with an unlisted open pull request can be counted as finished.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The open branches are exactly the head branches of open pull requests whose head repository is the given repository.",
+        "condition": "result.open_branches == frozenset(p[PullRequestField.HEAD.key][PullRequestHeadKey.REFERENCE] for p in pull_requests if p[PullRequestField.HEAD.key][PullRequestHeadKey.HEAD_REPOSITORY] is not None and p[PullRequestField.HEAD.key][PullRequestHeadKey.HEAD_REPOSITORY][PullRequestHeadKey.FULL_NAME] == repository.full_name and p[PullRequestField.STATE.key] == PullRequestState.OPEN)"
+       },
+       {
+        "text": "The finished branches are the repository's own pull request head branches that are not among the open branches.",
+        "condition": "result.finished_branches == frozenset(p[PullRequestField.HEAD.key][PullRequestHeadKey.REFERENCE] for p in pull_requests if p[PullRequestField.HEAD.key][PullRequestHeadKey.HEAD_REPOSITORY] is not None and p[PullRequestField.HEAD.key][PullRequestHeadKey.HEAD_REPOSITORY][PullRequestHeadKey.FULL_NAME] == repository.full_name) - result.open_branches"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProgressNotesDirectory.branches",
+      "purpose": "Lists, in sorted order, the branches that have a progress-notes Markdown file in the directory, including branch names containing slashes.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The result is the sorted relative paths of all .md files under the directory, searched recursively, with the .md extension removed.",
+        "condition": "result == sorted(f.relative_to(self.path).as_posix().removesuffix(ProgressNotesFile.SUFFIX) for f in self.path.rglob(f'*{ProgressNotesFile.SUFFIX}'))"
+       }
+      ],
+      "raises": [],
+      "effects": [
+       "reads files"
+      ]
+     },
+     {
+      "function": "ProgressNotesDirectory.remove_finished",
+      "purpose": "Deletes the progress-notes files of branches that are gone from the remote or whose pull requests have all merged or closed, sparing one kept branch, and returns the deleted branch names.",
+      "needs": [
+       {
+        "text": "At least one remote branch is listed.",
+        "condition": "len(remote_branches) > 0"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "Every returned branch is not the kept branch and is either missing from the remote or finished.",
+        "condition": "all(b != kept_branch and (b not in remote_branches or b in pull_requests.finished_branches) for b in result)"
+       },
+       {
+        "text": "The notes file of every returned branch no longer exists.",
+        "condition": "all(not (self.path / f'{b}{ProgressNotesFile.SUFFIX}').exists() for b in result)"
+       },
+       {
+        "text": "The only notes left are the kept branch's and those of branches still on the remote that are not finished.",
+        "condition": "all(b == kept_branch or (b in remote_branches and b not in pull_requests.finished_branches) for b in self.branches())"
+       }
+      ],
+      "raises": [
+       "EmptyRemoteBranchListError: when remote_branches is empty"
+      ],
+      "effects": [
+       "reads files",
+       "writes files"
+      ]
+     },
+     {
+      "function": "EmptyRemoteBranchListError.error_message",
+      "purpose": "Gives the message explaining that nothing was pruned because no remote branches were listed.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message names the progress-notes directory that was to be pruned.",
+        "condition": "str(self.directory) in result"
+       },
+       {
+        "text": "The message says that nothing was pruned.",
+        "condition": "'nothing was pruned' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "EmptyRemoteBranchListError.suggest_correction",
+      "purpose": "Gives the suggested fix for an empty remote branch list error, which is none.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The suggestion is the empty string.",
+        "condition": "result == ''"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PruningSkipped.error_message",
+      "purpose": "Gives the message saying that finished branches' progress notes were not pruned, and why.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The message includes the reason supplied by the error's reason method.",
+        "condition": "self.reason() in result"
+       },
+       {
+        "text": "The message says the notes were not pruned and stay on the personal-notes branch.",
+        "condition": "'were not pruned and stay on the personal-notes branch' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "PruningSkipped.reason",
+      "purpose": "Abstract method by which each kind of skipped prune states why no branch could be judged.",
+      "needs": [
+       {
+        "text": "A concrete subclass overrides this method, since the base class only declares it.",
+        "condition": "type(self).reason is not PruningSkipped.reason"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "An overriding method returns why no branch could be judged.",
+        "condition": ""
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NoGitHubCredentialError.reason",
+      "purpose": "Explains that pruning was skipped because no GitHub token is set, naming the environment variables that could hold one.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The reason names every accepted GitHub credential variable, joined by 'or'.",
+        "condition": "' or '.join(GitHubCredentialVariable) in result"
+       },
+       {
+        "text": "The reason says the branches' pull requests cannot be listed.",
+        "condition": "'pull requests cannot be listed' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "NoGitHubCredentialError.suggest_correction",
+      "purpose": "Tells the user which environment variable to set to a GitHub token so that pruning can run.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice names every accepted GitHub credential variable, joined by 'or'.",
+        "condition": "' or '.join(GitHubCredentialVariable) in result"
+       },
+       {
+        "text": "The advice asks for a token that can read pull requests and to save again.",
+        "condition": "'read this repository' in result and 'save again' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnreadableRemoteError.reason",
+      "purpose": "Explains that pruning was skipped because a git remote's URL or branches could not be read.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The reason quotes the name of the unreadable remote.",
+        "condition": "repr(self.remote) in result"
+       },
+       {
+        "text": "The reason says it is unknown which branches still exist.",
+        "condition": "'which branches still exist is unknown' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "UnreadableRemoteError.suggest_correction",
+      "purpose": "Tells the user to check that the remote names a reachable GitHub repository.",
+      "needs": [],
+      "outcomes": [
+       {
+        "text": "The advice quotes the name of the remote to check.",
+        "condition": "repr(self.remote) in result"
+       },
+       {
+        "text": "The advice says the remote must name a GitHub repository and be reachable.",
+        "condition": "'names a GitHub repository' in result and 'reached' in result"
+       }
+      ],
+      "raises": [],
+      "effects": []
+     },
+     {
+      "function": "ProgressNotesPruning.run",
+      "purpose": "Prunes a checkout's progress notes by asking its remote and GitHub which branches are deleted or have only merged or closed pull requests, and returns the branches whose notes were removed.",
+      "needs": [
+       {
+        "text": "A GitHub token is set in one of the credential environment variables.",
+        "condition": "GitHubCredentialVariable.first_token() is not None"
+       },
+       {
+        "text": "The remote names a GitHub repository, is reachable and has at least one branch.",
+        "condition": ""
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The notes removed are those of branches that are gone from the remote or whose pull requests on GitHub have all merged or closed.",
+        "condition": ""
+       },
+       {
+        "text": "The kept branch is never among the removed branches.",
+        "condition": "self.kept_branch not in result"
+       },
+       {
+        "text": "The notes file of every returned branch no longer exists in the directory.",
+        "condition": "all(not (self.directory.path / f'{b}{ProgressNotesFile.SUFFIX}').exists() for b in result)"
+       }
+      ],
+      "raises": [
+       "NoGitHubCredentialError: when no GitHub token is set",
+       "UnreadableRemoteError: when the remote's URL or branches cannot be read, the URL does not name a repository, or no branches are listed"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network"
+      ]
+     },
+     {
+      "function": "main",
+      "purpose": "Command-line entry point that prunes finished branches' progress notes from a directory and reports which were removed or why pruning was skipped.",
+      "needs": [
+       {
+        "text": "The command line gives the prune subcommand with the --directory, --remote and --keep options.",
+        "condition": "ProgressNotesCommand.PRUNE in sys.argv[1:] and all(any(a.startswith('--') and o.startswith(a.split('=')[0]) for a in sys.argv[1:]) for o in ProgressNotesOption)"
+       }
+      ],
+      "outcomes": [
+       {
+        "text": "The exit status is 0, even when pruning was skipped.",
+        "condition": "result == 0"
+       },
+       {
+        "text": "Removed branches are logged, a skipped prune is logged as a warning, and nothing is logged when there was nothing to remove.",
+        "condition": ""
+       }
+      ],
+      "raises": [
+       "SystemExit: when the command line is invalid or help is requested"
+      ],
+      "effects": [
+       "reads files",
+       "writes files",
+       "runs a program",
+       "uses the network",
+       "writes output"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 30.5
+}
