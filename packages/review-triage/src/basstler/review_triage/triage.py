@@ -6,7 +6,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from basstler.github.pull_request_changes import PullRequestChanges, RestPullRequest
+from basstler.github.pull_request_changes import (
+    PullRequestChanges,
+    RestPullRequest,
+    StartCommit,
+)
 from basstler.review_triage.comparison import (
     FileJudgment,
     FileNeedingReview,
@@ -43,6 +47,11 @@ class TriageOutcome:
     files: tuple[FileVerdict, ...]
     """
     The verdict on each file it changes.
+    """
+
+    start: StartCommit
+    """
+    The commit its changes were triaged from, and why.
     """
 
     @property
@@ -97,4 +106,5 @@ class PullRequestTriager:
             pull_request=changes.pull_request,
             renames=renames,
             files=tuple(triager.triage(change=change) for change in changes.files),
+            start=changes.start,
         )

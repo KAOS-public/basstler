@@ -7,15 +7,18 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from typing import Annotated
 
-from cyclopts import App
+from cyclopts import App, Group, Parameter, validators
 
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.github.basstler_project import BasstlerProject
 from basstler.github.client import GitHubRestClient
 from basstler.github.pull_request_changes import (
+    CommitStart,
     ComparisonStart,
+    LastCommitsStart,
     MergeBaseStart,
     PullRequestChangesReader,
 )
@@ -86,6 +89,42 @@ class TriagePublication:
     :attr:`repository` is ``None``.
     """
 
+    @classmethod
+    def from_arguments(
+        cls,
+        *,
+        pull_request: int,
+        repository: str | None,
+        declaration: TriageDeclaration,
+        since: str | None,
+        last: int | None,
+        from_merge_base: bool = False,
+    ) -> TriagePublication:
+        """
+        :param pull_request: The pull request's number.
+        :param repository: Its repository as ``owner/name``, or ``None``.
+        :param declaration: Renames given and rejected on the command line.
+        :param since: The commit to triage from, or ``None``.
+        :param last: How many of the last commits to triage, or ``None``.
+        :param from_merge_base: Whether to triage the whole change.
+        :return: The publication triaging from *since*, else from before the *last*
+            commits, else from the merge base.
+        """
+        if since is not None:
+            start: ComparisonStart = CommitStart(reference=since)
+        elif last is not None:
+            start = LastCommitsStart(count=last)
+        elif from_merge_base:
+            start = MergeBaseStart()
+        else:
+            start = MergeBaseStart()
+        return cls(
+            pull_request=pull_request,
+            repository=repository,
+            declaration=declaration,
+            start=start,
+        )
+
     def outcome(self) -> TriageOutcome:
         """
         :return: The triage of the pull request.
@@ -119,6 +158,13 @@ class TriagePublication:
 
 # %% the commands
 
+COMPARISON_START_GROUP = Group(
+    "Where to triage from", validator=validators.MutuallyExclusive()
+)
+"""
+The options choosing the commit a triage starts from, at most one of them given.
+"""
+
 review_triage_app = App(
     name=ReviewTriageCommand.group,
     help="Tell a pull request's mechanical files from those a reviewer has to read.",
@@ -135,6 +181,14 @@ def report(
     repository: str | None = None,
     rename: tuple[str, ...] = (),
     rejected_rename: tuple[str, ...] = (),
+    since: Annotated[str | None, Parameter(group=COMPARISON_START_GROUP)] = None,
+    last: Annotated[
+        int | None,
+        Parameter(group=COMPARISON_START_GROUP, validator=validators.Number(gte=1)),
+    ] = None,
+    from_merge_base: Annotated[
+        bool, Parameter(group=COMPARISON_START_GROUP, negative=())
+    ] = False,
 ) -> ReviewTriageExitCode:
     """
     Print which files of a pull request need review, as Markdown.
@@ -144,14 +198,23 @@ def report(
         default.
     :param rename: A rename as ``old=new``, outranking the description's; repeatable.
     :param rejected_rename: An old identifier whose rename is rejected; repeatable.
+    :param since: The commit to triage from, such as the head commit you last
+        reviewed; a file only merges of the base branch changed since is mechanical.
+    :param last: How many of the pull request's last commits to triage, a merge
+        counting as one, as GitHub's view of its last commits shows them.
+    :param from_merge_base: Triage the whole change, not only what changed since your
+        last review.
     :return: :attr:`ReviewTriageExitCode.SUCCESS`; a failure raises instead.
     """
-    TriagePublication(
+    TriagePublication.from_arguments(
         pull_request=pull_request,
         repository=repository,
         declaration=TriageDeclaration.from_arguments(
             renames=rename, rejected_renames=rejected_rename
         ),
+        since=since,
+        last=last,
+        from_merge_base=from_merge_base,
     ).publish(outputs=(MarkdownReport(),))
     return ReviewTriageExitCode.SUCCESS
 
@@ -165,6 +228,14 @@ def mark_viewed(
     directly: bool = False,
     rename: tuple[str, ...] = (),
     rejected_rename: tuple[str, ...] = (),
+    since: Annotated[str | None, Parameter(group=COMPARISON_START_GROUP)] = None,
+    last: Annotated[
+        int | None,
+        Parameter(group=COMPARISON_START_GROUP, validator=validators.Number(gte=1)),
+    ] = None,
+    from_merge_base: Annotated[
+        bool, Parameter(group=COMPARISON_START_GROUP, negative=())
+    ] = False,
 ) -> ReviewTriageExitCode:
     """
     Mark a pull request's mechanical files viewed for the logged-in account, or, where
@@ -179,17 +250,26 @@ def mark_viewed(
         that marks them does.
     :param rename: A rename as ``old=new``, outranking the description's; repeatable.
     :param rejected_rename: An old identifier whose rename is rejected; repeatable.
+    :param since: The commit to triage from, such as the head commit you last
+        reviewed; a file only merges of the base branch changed since is mechanical.
+    :param last: How many of the pull request's last commits to triage, a merge
+        counting as one, as GitHub's view of its last commits shows them.
+    :param from_merge_base: Triage the whole change, not only what changed since your
+        last review.
     :return: :attr:`ReviewTriageExitCode.SUCCESS`; a failure raises instead.
     :raises GraphQLErrorsReturned: If marking them directly, alone, fails.
     :raises FilesNotMarkedViewed: If neither way marks them.
     """
     git = GitCommandRunner(working_directory=Path.cwd())
-    outcome = TriagePublication(
+    outcome = TriagePublication.from_arguments(
         pull_request=pull_request,
         repository=repository,
         declaration=TriageDeclaration.from_arguments(
             renames=rename, rejected_renames=rejected_rename
         ),
+        since=since,
+        last=last,
+        from_merge_base=from_merge_base,
     ).outcome()
     MarkdownReport().publish(outcome=outcome)
     routes = ViewedMarkingRoutes(
