@@ -490,15 +490,13 @@ class PlanValidator:
             or not Repository.is_full_name(text=default_repository)
         ):
             return []
-        if (
-            default_repository.casefold()
-            == self.checkout_repository.full_name.casefold()
-        ):
+        repository = Repository.parse(text=default_repository)
+        if repository == self.checkout_repository:
             return []
         return [
             PlanInAnotherRepository(
                 plan_identifier=self.plan_id,
-                default_repository=Repository.parse(text=default_repository),
+                default_repository=repository,
                 checkout_repository=self.checkout_repository,
             )
         ]
