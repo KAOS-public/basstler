@@ -708,6 +708,11 @@ def test_a_hook_outside_a_clone_installs_nothing_for_a_plugin_already_installed(
     entry_point_repository.detach_plugin_from_checkout()
     entry_point_repository.release_plugin_as(version="1.0.0")
     entry_point_repository.install_package_environment()
+    Path(
+        entry_point_repository.configuration_value(
+            variable_name=ConfigurationVariable.INSTALLED_DECLARATIONS_FILE
+        )
+    ).unlink()
     call_log = tmp_path / "uv-calls"
 
     result = run_entry_point(
@@ -777,7 +782,6 @@ def test_a_hook_of_an_unchanged_clone_starts_python_exactly_as_often_as_budgeted
     Each start-up costs every hook a few tenths of a second, so a new one fails here
     rather than slowing them unnoticed.
     """
-    run_entry_point(entry_point_repository, MODULE_WITH_HELP, "--help")
     interpreter = Path(
         entry_point_repository.configuration_value(
             variable_name=ConfigurationVariable.ENVIRONMENT_INTERPRETER

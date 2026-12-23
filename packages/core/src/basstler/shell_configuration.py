@@ -136,6 +136,11 @@ class ShellConfigurationFunction(StrEnum):
     the plugin's own release, else ``main``.
     """
 
+    PACKAGE_DECLARATIONS_DIGEST = "package_declarations_digest"
+    """
+    Prints a checksum of what the checkout's distributions declare.
+    """
+
     PLUGIN_CONTENT_DIGEST = "plugin_content_digest"
     """
     Prints a checksum of the plugin's hooks, skills and manifest, which changes whenever

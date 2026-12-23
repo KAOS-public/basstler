@@ -91,6 +91,11 @@ class ConfigurationVariable(StrEnum):
     for.
     """
 
+    INSTALLED_DECLARATIONS_FILE = "BASSTLER_INSTALLED_DECLARATIONS_FILE"
+    """
+    The file recording the digest of the declarations the environment holds in full.
+    """
+
     FAILED_DECLARATIONS_FILE = "BASSTLER_FAILED_DECLARATIONS_FILE"
     """
     The file recording the digest of the declarations an install failed for, and why.
