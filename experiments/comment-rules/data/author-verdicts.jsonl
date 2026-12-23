@@ -202,3 +202,93 @@
 {"identifier": "forwarding-method-1-28", "reader": "author", "accept": false, "reason": "gives a hook a type and a description"}
 {"identifier": "forwarding-method-1-29", "reader": "author", "accept": false, "reason": "an event handler found by its name"}
 {"identifier": "forwarding-method-1-30", "reader": "author", "accept": false, "reason": "keeps the list private and documents it"}
+{"identifier": "abbreviated-name-2-01", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-02", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-03", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-04", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-05", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-06", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-07", "reader": "author", "accept": false, "reason": "stands for return, not result"}
+{"identifier": "abbreviated-name-2-08", "reader": "author", "accept": false, "reason": "object would hide the builtin"}
+{"identifier": "abbreviated-name-2-09", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-10", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-11", "reader": "author", "accept": false, "reason": "the name pytest gives the fixture"}
+{"identifier": "abbreviated-name-2-12", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-13", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-14", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-15", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-16", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-17", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-18", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-19", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-20", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-21", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-22", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-23", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-24", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-25", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-26", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-27", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-28", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-29", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "abbreviated-name-2-30", "reader": "author", "accept": true, "reason": "the full word is known and reads better"}
+{"identifier": "nested-main-branch-2-01", "reader": "author", "accept": false, "reason": "fills in a default, not the main work"}
+{"identifier": "nested-main-branch-2-02", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-03", "reader": "author", "accept": false, "reason": "a short step"}
+{"identifier": "nested-main-branch-2-04", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-05", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-06", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-07", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-08", "reader": "author", "accept": false, "reason": "the condition is itself the check that raises"}
+{"identifier": "nested-main-branch-2-09", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-10", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-11", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-12", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-13", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-14", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-15", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-16", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-17", "reader": "author", "accept": false, "reason": "the condition is itself the check that raises"}
+{"identifier": "nested-main-branch-2-18", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-19", "reader": "author", "accept": false, "reason": "an optional step of a constructor, not the main work"}
+{"identifier": "nested-main-branch-2-20", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-21", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-22", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-23", "reader": "author", "accept": false, "reason": "an optional step, not the main work"}
+{"identifier": "nested-main-branch-2-24", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-25", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-26", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-27", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-28", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-29", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "nested-main-branch-2-30", "reader": "author", "accept": true, "reason": "the rest of the block is all in the condition; leaving first unnests it"}
+{"identifier": "value-stored-twice-2-01", "reader": "author", "accept": true, "reason": "the caller passes node.target"}
+{"identifier": "value-stored-twice-2-02", "reader": "author", "accept": true, "reason": "the generator was built from this emitter"}
+{"identifier": "value-stored-twice-2-03", "reader": "author", "accept": true, "reason": "the caller takes it from the statement"}
+{"identifier": "value-stored-twice-2-04", "reader": "author", "accept": true, "reason": "kept twice for convenience, as the comment says"}
+{"identifier": "value-stored-twice-2-05", "reader": "author", "accept": false, "reason": "options of one module, not the manager's"}
+{"identifier": "value-stored-twice-2-06", "reader": "author", "accept": false, "reason": "the context of another field source"}
+{"identifier": "value-stored-twice-2-07", "reader": "author", "accept": false, "reason": "options of one module, not the plugin's"}
+{"identifier": "value-stored-twice-2-08", "reader": "author", "accept": true, "reason": "the state holds the same manager"}
+{"identifier": "value-stored-twice-2-09", "reader": "author", "accept": false, "reason": "options of one module, not the reporter's"}
+{"identifier": "value-stored-twice-2-10", "reader": "author", "accept": false, "reason": "the manager's own options; a plugin is no place to read them"}
+{"identifier": "value-stored-twice-2-11", "reader": "author", "accept": true, "reason": "the message builder was built from the same errors"}
+{"identifier": "value-stored-twice-2-12", "reader": "author", "accept": false, "reason": "options of one module"}
+{"identifier": "value-stored-twice-2-13", "reader": "author", "accept": false, "reason": "options of one module, not the reporter's"}
+{"identifier": "value-stored-twice-2-14", "reader": "author", "accept": true, "reason": "the generator was built from this emitter"}
+{"identifier": "value-stored-twice-2-15", "reader": "author", "accept": true, "reason": "the caller passes the checker's own options"}
+{"identifier": "value-stored-twice-2-16", "reader": "author", "accept": false, "reason": "another fallback than the signature's"}
+{"identifier": "value-stored-twice-2-17", "reader": "author", "accept": false, "reason": "options of one module, not the reporter's"}
+{"identifier": "value-stored-twice-2-18", "reader": "author", "accept": false, "reason": "options of one module, not the manager's"}
+{"identifier": "value-stored-twice-2-19", "reader": "author", "accept": true, "reason": "kept twice for convenience, as the comment says"}
+{"identifier": "value-stored-twice-2-20", "reader": "author", "accept": false, "reason": "the expression checker gets it from here, not the reverse"}
+{"identifier": "value-stored-twice-2-21", "reader": "author", "accept": false, "reason": "options of one module, not the plugin's"}
+{"identifier": "value-stored-twice-2-22", "reader": "author", "accept": true, "reason": "the generator was built from this class"}
+{"identifier": "value-stored-twice-2-23", "reader": "author", "accept": true, "reason": "the adder was built from the same context"}
+{"identifier": "value-stored-twice-2-24", "reader": "author", "accept": false, "reason": "the definition of another class"}
+{"identifier": "value-stored-twice-2-25", "reader": "author", "accept": false, "reason": "options of one module, not the reporter's"}
+{"identifier": "value-stored-twice-2-26", "reader": "author", "accept": false, "reason": "options of one module, not the reporter's"}
+{"identifier": "value-stored-twice-2-27", "reader": "author", "accept": true, "reason": "the generator was built from this emitter"}
+{"identifier": "value-stored-twice-2-28", "reader": "author", "accept": true, "reason": "the state holds the same manager"}
+{"identifier": "value-stored-twice-2-29", "reader": "author", "accept": false, "reason": "an error reporter is no place to read the options"}
+{"identifier": "value-stored-twice-2-30", "reader": "author", "accept": false, "reason": "the callee can be unwrapped before the call"}
