@@ -18,7 +18,7 @@ from basstler.class_property import classproperty
 from basstler.github.account import GitHubAccount
 from basstler.github.client import HttpMethod, RepositoryWrite
 from basstler.github.post import GitHubPost, PostMarkdown
-from basstler.github.timestamp import TIMESTAMP_FORMAT
+from basstler.github.timestamp import GitHubTimestamp
 from basstler.github.web_url import HasWebUrl
 from basstler.json_model import JSONModel, ValidatedJSONModel
 
@@ -253,16 +253,15 @@ class PostedIssueComment(JSONModel):
         return {
             "body": self.body,
             "user": {"login": self.author_login},
-            "created_at": self.created_at.strftime(TIMESTAMP_FORMAT),
+            "created_at": str(GitHubTimestamp(moment=self.created_at)),
         }
 
     def formatted(self) -> str:
         """
         :return: The comment as a ``[<login> @ <created_at>]`` line, then its body.
         """
-        return (
-            f"[{self.author_login} @ {self.created_at:{TIMESTAMP_FORMAT}}]\n{self.body}"
-        )
+        posted = GitHubTimestamp(moment=self.created_at)
+        return f"[{self.author_login} @ {posted}]\n{self.body}"
 
 
 class IssueClosing(IssueWrite):

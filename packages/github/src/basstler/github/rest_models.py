@@ -28,6 +28,7 @@ from basstler.github.states import (
     ConclusionOutcome,
     PullRequestState,
     RestPullRequestState,
+    ReviewCommentState,
     ReviewState,
 )
 from basstler.git.branch import Branch
@@ -255,7 +256,7 @@ class RestReviewComment(
     @property
     def comment(self) -> ThreadComment:
         """:return: The comment, as its thread holds it."""
-        return ThreadComment(**asdict(self))
+        return ThreadComment(**asdict(self), state=ReviewCommentState.SUBMITTED)
 
 
 class RestReviewThread(RestResponse, ValidatedJSONModel):

@@ -15,7 +15,7 @@ from pydantic import ConfigDict, Field, model_validator
 
 from basstler.class_property import classproperty
 from basstler.github.graphql import GraphQLConnection
-from basstler.github.states import PullRequestState, ReviewState
+from basstler.github.states import PullRequestState, ReviewCommentState, ReviewState
 from basstler.json_model import RenamedKeys, ValidatedJSONModel
 
 # %% the report's thread markers
@@ -120,6 +120,11 @@ class ThreadComment(
     A review comment, as GraphQL lists it in its thread.
     """
 
+    state: ReviewCommentState
+    """
+    Whether the comment is submitted, or a draft GitHub lists to its author alone.
+    """
+
 
 class ReviewThreadState(ValidatedJSONModel):
     """
@@ -161,6 +166,15 @@ class ReviewThread(ReviewThreadState):
     """
     Every comment in the thread, oldest first.
     """
+
+    @property
+    def submitted_comments(self) -> list[ThreadComment]:
+        """:return: The comments everyone can read, oldest first."""
+        return [
+            comment
+            for comment in self.comments
+            if comment.state is ReviewCommentState.SUBMITTED
+        ]
 
     @property
     def location(self) -> str:
