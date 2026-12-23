@@ -16,6 +16,7 @@ import basstler.upstream_reviews.mirror.refresh
 from basstler.git.branch import Branch
 from basstler.git.environment import GitVariable
 from basstler.github.issue import IssueComment, IssueCommentEdit
+from basstler.github.query_documents import GraphQLDocument
 from basstler.github.repository import HasRepository, PullRequestReference
 from basstler.upstream_reviews.action.branch import (
     ActionBranch,
@@ -302,6 +303,41 @@ def test_a_branch_never_contributed_has_nothing_mirrored():
 
     assert publication(github, upstream).publish() is None
     assert github.writes == []
+
+
+def test_what_a_reviewer_has_not_submitted_is_not_mirrored():
+    """
+    A reviewer's own token reads the reviewer's drafts too: a pending review, a reply in
+    it and a thread it starts.
+
+    The comment is the one written without them.
+    """
+    posts = [
+        publication(
+            fork_pull_request_commented(),
+            ReplayingClient(
+                responses=[RecordedResponse.BRANCH_PULL_REQUESTS.load(), page.load()]
+            ),
+        ).publish()
+        for page in (
+            RecordedResponse.PULL_REQUEST_WITH_DRAFTS,
+            RecordedResponse.PULL_REQUEST_WITHOUT_CHECKS,
+        )
+    ]
+
+    with_drafts, without_drafts = posts
+    assert with_drafts == without_drafts
+
+
+def test_the_read_asks_which_review_comments_are_not_submitted():
+    """
+    Without the answer to it, a draft would read as a comment everyone can see.
+    """
+    _, _, asked_of_comments = GraphQLDocument.REVIEW_THREADS_PAGE.read().partition(
+        "comments("
+    )
+
+    assert "state" in asked_of_comments.split()
 
 
 # %% the refreshes a session pushes

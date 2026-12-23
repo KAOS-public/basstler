@@ -65,6 +65,7 @@ query ReviewThreadsPage(
               author {
                 login
               }
+              state
               body
               diffHunk
               createdAt
