@@ -10,6 +10,6 @@
   ],
   "expected_failure": "<CombinedCheckState.FAILURE: 'failure'> is <CombinedCheckState.SUCCESS: 'success'>",
   "seen": "3 of the 134 open pull requests whose head has check runs: #583, #303 and #306. Running today's `GitHubRepository.check_state` on those three heads answered `failure` each time, while GitHub's REST API gives `mergeable_state: clean`. Also 3 of the 300 most recently updated closed ones: #259, #273 and #289. Counted over REST by reading each head's check runs and, where one had not passed, its workflow runs, then keeping the heads where every check of each workflow's latest run passed, was skipped or was neutral. Only final heads were read, so earlier pushes are not counted. The fixture is a shortened copy of #583's check runs, with the repository name replaced. Open pull requests: I read the diffs of those changing the files named here but did not run the tests on their heads. None repairs it; #383 takes each workflow's latest run only when GitHub refuses the check runs. The two test files must be run in separate pytest calls, because their conftest modules clash.",
-  "state": "accepted",
-  "note": "fails on 1fe7a39d6"
+  "state": "kept",
+  "note": "fbaf34d9f. The judge: real, three pull requests read as failing that GitHub calls clean; one shared class both readers use, its rule careful; the reader for GraphQL is unchanged, which the text says."
 }
