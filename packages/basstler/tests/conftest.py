@@ -14,6 +14,7 @@ from basstler_testing.fixtures import (
 from basstler_testing.maintenance.forked_scratch_repository import forked
 from basstler_testing.repository_fixtures import (
     scratch_repository,
+    signed_commits_shown,
 )
 
 # %% the fixtures pytest finds here
@@ -25,5 +26,6 @@ __all__ = [
     "python3_directory",
     "running_shell_process_id",
     "scratch_repository",
+    "signed_commits_shown",
     "stub_bin",
 ]

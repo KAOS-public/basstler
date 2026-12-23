@@ -162,6 +162,11 @@ class PlanItemBootstrapExitCode(ExitCode):
     GitHub rejected the creation; its own message says why.
     """
 
+    PULL_REQUEST_UNCONFIRMED = 14
+    """
+    GitHub did not answer the creation, so the pull request may or may not exist.
+    """
+
     PLAN_SAVE_REFUSED = 9
     """
     The plan save rejected the edited manifest or roadmap; its own message says why.
@@ -183,6 +188,12 @@ class PlanItemBootstrapExitCode(ExitCode):
     PLAN_NOT_WRITTEN = 12
     """
     The save reported success, but the notes branch does not carry the edit.
+    """
+
+    ITEM_IN_BRACKETS = 13
+    """
+    The manifest writes the item, or its whole list of items, in brackets or braces,
+    which no edit reaches into.
     """
 
 
