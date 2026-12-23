@@ -224,6 +224,22 @@ class InterpreterVariable(StrEnum):
     """
 
 
+class MeanwhileHookVariable(StrEnum):
+    """
+    The variables ``dataset/meanwhile-hook.sh`` reads.
+    """
+
+    WORKTREE = "MEANWHILE_WORKTREE"
+    """
+    The worktree the hook runs its command in.
+    """
+
+    COMMAND = "MEANWHILE_COMMAND"
+    """
+    The git command it runs, its words separated by spaces.
+    """
+
+
 class BashStubVariable(StrEnum):
     """
     The variables ``dataset/stubs/bash.sh`` reads.
