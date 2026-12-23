@@ -1,0 +1,39 @@
+schema_version: 1
+id: plan-of-commented-items
+title: "A plan with a comment below each kind of value"
+description: >
+  Each comment stands deeper than the field above it.
+default_repository: example-owner/example-repo
+waves:
+  - id: 1
+    name: "First wave"
+tracks:
+  - id: a-track
+    name: "A track"
+    wave: 1
+items:
+  - id: commented-item
+    title: "Its title takes two lines, the second opening as a comment does,
+      # and yet part of the title"
+      # below the title
+    branch: null
+    track: a-track
+    depends_on:
+      - another-item
+        # below the dependencies
+    status: not started
+      # below the status
+    difficulty: routine
+    notes: One line.
+        # below the notes
+
+  - id: another-item
+    title: "Another item"
+    branch: null
+    track: a-track
+    depends_on: []
+    status: not started
+    difficulty: routine
+    notes: |
+      A list of commands:
+      # the first command

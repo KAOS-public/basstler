@@ -8,7 +8,6 @@ import difflib
 from dataclasses import dataclass
 
 from basstler.class_property import classproperty
-from basstler.git.commit_tree import CommitTree
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.comparison import PythonComparison
 from basstler.review_triage.python_source import PythonSource
@@ -39,8 +38,8 @@ class RenameDetection(RenameSource):
                     head=PythonSource(text=change.head_text),
                     candidates=candidates,
                 )
-        base = CommitTree(git=changes.commits.git, commit=changes.commits.base_commit)
-        head = CommitTree(git=changes.commits.git, commit=changes.commits.head_commit)
+        base = changes.commits.base_tree
+        head = changes.commits.head_tree
         return RenameDecisions(
             accepted=tuple(
                 Rename(old=old, new=new, found_by=self)

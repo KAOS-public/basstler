@@ -26,12 +26,29 @@ def scratch_repository(tmp_path: Path) -> ScratchRepository:
     return ScratchRepository.create(parent_directory=tmp_path)
 
 
+@pytest.fixture(scope="session")
+def fork_checkout_original(tmp_path_factory: pytest.TempPathFactory) -> ForkCheckout:
+    """
+    The checkout every :func:`fork_checkout` is a copy of, as building one starts
+    dozens of git processes.
+
+    .. warning:: Only to copy, never to change: the tests of a whole run share it.
+
+    :param tmp_path_factory: Makes the directory it is built in.
+    :return: The checkout.
+    """
+    return ForkCheckout.create(
+        parent_directory=tmp_path_factory.mktemp("fork-checkout-original")
+    )
+
+
 @pytest.fixture
-def fork_checkout(tmp_path: Path) -> ForkCheckout:
+def fork_checkout(tmp_path: Path, fork_checkout_original: ForkCheckout) -> ForkCheckout:
     """
     A real fork checkout with both remotes wired to local bare repositories.
 
     :param tmp_path: pytest's per-test temporary directory.
+    :param fork_checkout_original: The checkout to copy.
     :return: The checkout.
     """
-    return ForkCheckout.create(parent_directory=tmp_path)
+    return fork_checkout_original.copy_into(parent_directory=tmp_path)

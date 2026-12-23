@@ -439,6 +439,13 @@ class DatasetLocation(PathEnumeration):
     The input of a ``Stop`` hook whose turn ends with only a shell command running.
     """
 
+    SESSION_START_AFTER_COMPACTION = (
+        DIRECTORY / "session-start-hook-input" / "after-compaction.json"
+    )
+    """
+    The input of a ``SessionStart`` hook that runs because the session was compacted.
+    """
+
     MERGE_WORKFLOW_PULL_REQUEST = DIRECTORY / "merge-workflow-pull-request.json"
     """
     The REST response for the pull request proposing to remove the plan site's merge
@@ -709,6 +716,32 @@ class DatasetLocation(PathEnumeration):
     is wrong with it.
     """
 
+    PLAN_WITHOUT_ITEMS = DIRECTORY / "plan-without-items.yaml"
+    """
+    A plan no item was added to yet, with a section after its empty list of items.
+    """
+
+    PLAN_ITEM_OPENINGS = DIRECTORY / "plan-item-openings.yaml"
+    """
+    A plan whose items open with a quoted id, a commented id, or another key.
+    """
+
+    PLAN_ITEM_COMMENTS = DIRECTORY / "plan-item-comments.yaml"
+    """
+    A plan with a comment below each kind of value, indented deeper than its field.
+    """
+
+    PLAN_ITEMS_IN_BRACKETS = DIRECTORY / "plan-items-in-brackets.yaml"
+    """
+    A plan whose one item is written in braces on one line.
+    """
+
+    PLAN_WITH_UNKNOWN_KEY = DIRECTORY / "plan-with-unknown-key.yaml"
+    """
+    A plan whose one item opens with a comment and nests notes in a key the schema does
+    not name.
+    """
+
     PLAN_WITH_EXTERNAL_DEPENDENCIES = DIRECTORY / "plan-with-external-dependencies.yaml"
     """
     A plan whose one item has neither notes nor a branch, but depends on work outside
@@ -772,6 +805,12 @@ class DatasetLocation(PathEnumeration):
     whose name is spelled with every separator a distribution name may use.
     """
 
+    ENTRY_POINT_REGISTRATIONS = DIRECTORY / "entry-point-registrations"
+    """
+    The installed ``basstler`` distribution registering entry points, in
+    ``installed``, and workspaces declaring the same or others.
+    """
+
     UNINSTALLED_PROJECT = DIRECTORY / "uninstalled-project" / "pyproject.toml"
     """
     The metadata of a project no environment has installed, declaring no dependencies.
@@ -805,6 +844,13 @@ class DatasetLocation(PathEnumeration):
     STACK_CONFIGURATION = DIRECTORY / "stack-configuration"
     """
     Shipped defaults and a project's own stack settings, for layering one over the other.
+    """
+
+    SIGNING_WITH_UPKEEP_GIT_SETTINGS = (
+        DIRECTORY / "git-settings" / "signing-with-upkeep.gitconfig"
+    )
+    """
+    A user's git settings that sign every commit and maintain every repository.
     """
 
     SCRATCH_FORK_STACK_CONFIGURATION = STACK_CONFIGURATION / "scratch-fork.toml"
@@ -1584,6 +1630,11 @@ class LocaleEncodingSnippet(PathEnumeration):
     request opened, which is no file.
     """
 
+    POSITIONAL_ENCODING = DIRECTORY / "positional-encoding.py"
+    """
+    Text read and written with the encoding passed by position.
+    """
+
     OTHER_CALLS = DIRECTORY / "other-calls.py"
     """
     A function and a method that are not :func:`open`, given a file name and a binary
@@ -1594,6 +1645,12 @@ class LocaleEncodingSnippet(PathEnumeration):
     """
     Two calls decoding output in the locale encoding through :mod:`subprocess` imported
     under other names, marked as violations.
+    """
+
+    COMPRESSED_FILES = DIRECTORY / "compressed-files.py"
+    """
+    Compressed files opened for text and for bytes, those in the locale encoding marked
+    as violations.
     """
 
 
@@ -1930,9 +1987,48 @@ class ShardSuite(PathEnumeration):
     A suite of one test, which only one of two shards holds.
     """
 
+    ONE_GROUP = DIRECTORY / "one_group" / "one_group.py"
+    """
+    A suite of several tests in one group, all of which one shard holds.
+    """
+
+    ONE_GROUP_BY_KEYWORD = (
+        DIRECTORY / "one_group_by_keyword" / "one_group_by_keyword.py"
+    )
+    """
+    The same suite, whose mark names the group by keyword.
+    """
+
     NO_TESTS = DIRECTORY / "no_tests" / "no_tests.py"
     """
     A suite holding no test at all.
+    """
+
+
+class SuiteInstallProgram(PathEnumeration):
+    """
+    Programs standing in for those that install a suite's environment.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "suite-installs"
+    """
+    The directory holding every one of them.
+    """
+
+    JOURNALING = DIRECTORY / "journaling_install.py"
+    """
+    Names itself on both standard streams and writes when it starts and ends into a
+    journal; called with the journal's path, its name and how many seconds it takes.
+    """
+
+    DRAWING_PROGRESS_BAR = DIRECTORY / "progress_bar_install.py"
+    """
+    Prints a character outside ASCII.
+    """
+
+    FAILING = DIRECTORY / "failing_install.py"
+    """
+    Prints why it failed and exits with an error.
     """
 
 

@@ -33,6 +33,15 @@ def test_plan_indexes_its_items_by_identifier():
     assert plan.items_by_identifier == {item.identifier: item for item in plan.items}
 
 
+def test_a_plan_whose_items_are_left_empty_has_none():
+    """
+    YAML reads a bare ``items:`` as nothing.
+    """
+    data = minimal_plan(**{ManifestKey.ITEMS.key: None})
+
+    assert Plan.from_mapping(data=data).items == []
+
+
 def test_item_from_mapping_accepts_an_item_with_no_branch():
     """
     Item from mapping accepts an item with no branch.

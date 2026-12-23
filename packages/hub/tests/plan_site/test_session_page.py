@@ -79,6 +79,7 @@ def fetch_notes(
     remote_name: RemoteName = RemoteName.ORIGIN,
     manifest_text: str = PLAN_MANIFEST,
     absent: PurePath | None = None,
+    listed: tuple[str, ...] = (),
 ) -> Repository:
     """
     Publish notes holding :data:`PLAN` and fetch them as a session start does.
@@ -88,6 +89,7 @@ def fetch_notes(
     :param remote_name: The remote the notes are published to.
     :param manifest_text: What the notes hold as the plan's manifest.
     :param absent: The one of these files the notes lack, ``None`` for none.
+    :param listed: The repositories the hub file lists.
     :return: The repository holding the notes.
     """
     remote = GitHubRemote(
@@ -96,7 +98,7 @@ def fetch_notes(
     )
     files = {
         SiteProjectLocation.PLAN_HUB: PlanHub(
-            registry="owner/registry", site_url=site_url
+            registry="owner/registry", repositories=list(listed), site_url=site_url
         ).to_text(),
         ProjectLocation.PLAN_BRANCH_INDEX: "".join(
             f"{branch_name}\t{PLAN.identifier}\n"
@@ -328,6 +330,27 @@ def test_the_row_names_the_site_and_this_session_s_page(fork_checkout: ForkCheck
         line=SessionPageLine.REGISTERED.format(
             site=SITE.site_url,
             position=session_notes(fork_checkout).page_url(site=SITE),
+        )
+    )
+
+
+def test_the_row_spells_the_repository_as_the_hub_file_lists_it(
+    fork_checkout: ForkCheckout,
+):
+    """
+    The site publishes the pages under the spelling the hub file lists, whichever the
+    clone's remote uses.
+    """
+    git = GitCommandRunner(working_directory=fork_checkout.project_root)
+    cloned = GitHubRemote(git=git, location=RemoteName.ORIGIN).github_repository
+    listed = Repository.parse(text=cloned.full_name.upper())
+    fetch_notes(fork_checkout, SITE.site_url, listed=(listed.full_name,))
+
+    report = SessionPageReport().run(project_root=fork_checkout.project_root)
+
+    assert report == StepReport(
+        line=SessionPageLine.REGISTERED.format(
+            site=SITE.site_url, position=SITE.repository_url(repository=listed)
         )
     )
 
