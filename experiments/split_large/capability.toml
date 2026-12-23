@@ -8,6 +8,7 @@
 #         until this one.
 
 source = "pull request 486"
+stop_after = "speed"
 
 [below]
 name = "git-names"
@@ -17,6 +18,7 @@ reason = """
 This is pull request 622, already open on its own; pull request 486 stands on it. A range
 of commits held its two ends as plain text and now holds them as commits, and four options
 of git that later parts use get a name."""
+frees = "Pull request 622 itself: it can land today, whatever happens to the rest"
 judgement = "look"
 look_at = [
     "PromotionContextReader.context_of now asks git for the commit its branch name stands for",
@@ -96,9 +98,11 @@ reason = """
 This changes what the command shows when no option is given: only what is new since your
 last submitted review. It needs the commit each review was made against, so a review
 without that key is now refused, while one whose commit GitHub no longer knows is read."""
+frees = "The command shows only what is new to you"
 judgement = "decide"
 look_at = [
-    "RestReview.commit is a required key: null is accepted, a missing key is refused",
+    "RestReview.commit is a required key. GitHub documents it as always there and sometimes null, and null is read. basstler saves no review, so nothing older can lack it",
+    "RestReview.submitted_at is required too, but GitHub documents that a pending review comes without it. Your own unfinished review would then stop the command, which now reads all reviews by default",
     "LastReviewStart passes over pending reviews and other people's",
     "A credential without an account, such as an Actions token, gets the whole change",
 ]
@@ -190,6 +194,7 @@ After a review, merging the base branch into the pull request touches many files
 never edited. Those files are now marked mechanical without being compared at all: the
 reviewed commit is merged with the new merge base, and what is the same afterwards came
 from the merge."""
+frees = "Merging main into a reviewed pull request no longer brings its files back"
 judgement = "decide"
 look_at = [
     "BaseBranchMergeDetection.separate: a file it wrongly gives to the merge is one nobody reads",
@@ -294,6 +299,7 @@ Templates and configuration files were always left to the reviewer. One is now m
 when the renames alone turn its old text into its new text, byte for byte, since its
 whitespace may carry meaning. An added `__init__.py` holding only whitespace is mechanical
 too."""
+frees = "A planned judgment for generated files, which needs the context of part 5"
 judgement = "look"
 look_at = ["RenamedTextComparison takes every file no other judgment takes"]
 places = [
@@ -715,6 +721,7 @@ reason = """
 Finding renames compared two whole files word by word, which is slow on long ones. It now
 compares lines first and words only inside changed lines, and each version of a file is read
 into its syntax tree once for each set of renames."""
+frees = "Everything 486 does today is in"
 judgement = "look"
 look_at = [
     "RenameDetection.collect_candidates: a rename is now found only inside lines that were replaced",
@@ -805,6 +812,7 @@ title = "Ask what the base commit defines"
 reason = """
 Nothing asks it yet. The index joins the search and the reader of the two parts before, and
 every judgment is given it, for pull request 487."""
+frees = "Pull request 487, and the planned catalogue of definitions several changes share"
 judgement = "look"
 look_at = [
     "No test covers it here",
@@ -868,6 +876,7 @@ title = "Read from a commit's message which plan made it"
 reason = """
 Nothing uses this yet. A commit made by a script can name the script's plan in its message,
 and pull request 492 replays that plan to prove the commit mechanical."""
+frees = "Pull request 492"
 judgement = "look"
 look_at = ["PlanRecord.recorded_in: which lines of a commit message count as naming a plan"]
 places = [
@@ -882,6 +891,7 @@ title = "Pick one file to show each rename"
 reason = """
 Nothing uses this yet. Pull request 495 leaves one mechanical file for each rename to the
 reviewer, so that the rename is seen once."""
+frees = "Pull request 495"
 judgement = "look"
 look_at = [
     "No test covers it here",
@@ -901,6 +911,7 @@ title = "Describe a rename of one definition instead of a word"
 reason = """
 Nothing uses this yet. Pull request 488 renames a method only where the code provably means
 that method; these records name it."""
+frees = "Pull request 488"
 judgement = "look"
 look_at = [
     "No test covers it here",

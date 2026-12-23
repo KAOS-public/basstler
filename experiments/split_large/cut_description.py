@@ -118,6 +118,11 @@ class Part(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     What a reader should look at.
     """
 
+    frees: str = ""
+    """
+    What can go on once it lands, empty when only the next part can.
+    """
+
     places: tuple[str, ...] = ()
     """
     The files, file patterns and definitions it holds, a definition as
@@ -196,6 +201,11 @@ class CutDescription(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     source: str
     """
     The change the code comes from, as every part's message names it.
+    """
+
+    stop_after: str = ""
+    """
+    The short name of the last part anything in the change uses, empty when all are used.
     """
 
     below: OpenPart | None = None

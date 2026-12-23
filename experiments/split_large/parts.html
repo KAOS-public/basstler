@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull request 486 in 30 parts</title>
+<style>
+:root { --ink: #1b1f24; --soft: #57606a; --paper: #ffffff; --line: #d8dee4; --decide: #b3410e; --look: #2f6f9f; --none: #a9b1ba; --tint: #fdf3ec; }
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #e6e9ed; --soft: #a0a9b4; --paper: #14181d; --line: #333b45; --decide: #f0884d; --look: #6cb0e0; --none: #59626d; --tint: #2a1d14; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; }
+header, main { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem; }
+header { min-height: min(92vh, 42rem); display: flex; flex-direction: column; justify-content: center; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.15; margin: 0 0 1.5rem; }
+.steps { list-style: none; margin: 0 0 2rem; padding: 0; font-size: clamp(1.2rem, 3vw, 1.6rem); line-height: 1.6; }
+.steps a { color: inherit; }
+.strip { display: flex; gap: 2px; align-items: flex-end; height: 7rem; }
+.strip a { flex: 1 1 0; min-width: 0; position: relative; background: var(--look); height: calc(1.2rem + var(--share) * 4rem); border-radius: 2px 2px 0 0; color: var(--ink); text-decoration: none; }
+.strip a.decide { background: var(--decide); }
+.strip a.none { background: var(--none); }
+.strip a.waiting { opacity: .35; }
+.strip b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); }
+.decide-text { color: var(--decide); font-weight: 650; }
+h2 { margin: 3rem 0 .5rem; font-size: 1.5rem; }
+section > p { max-width: 42rem; }
+article { border-top: 1px solid var(--line); padding: 1.25rem 0; display: grid; grid-template-columns: 3.5rem 1fr; }
+article.decide { background: var(--tint); }
+article.none h3, article.none p { color: var(--soft); }
+.number { font-size: 1.6rem; font-weight: 700; color: var(--look); padding-left: .5rem; }
+.decide .number { color: var(--decide); }
+.none .number { color: var(--none); }
+h3 { margin: 0; font-size: 1.15rem; }
+article p, article ul { margin: .5rem 0 0; max-width: 42rem; }
+article ul { padding-left: 1.2rem; }
+.facts { color: var(--soft); font-size: .95rem; }
+.mark { font-weight: 650; }
+.decide .mark { color: var(--decide); }
+code { font-size: .92em; }
+footer { max-width: 60rem; margin: 3rem auto; padding: 0 1.25rem; color: var(--soft); font-size: .95rem; }
+</style>
+</head>
+<body>
+<header>
+<h1>Pull request 486 in 30 parts</h1>
+<ul class="steps">
+<li>Start at <a href="#part-1">part 1</a>.</li>
+<li class="decide-text">Decide in <a href="#part-4">4</a>, <a href="#part-6">6</a> and <a href="#part-16">16</a>.</li>
+<li>Skip the grey ones.</li>
+<li>Stop after <a href="#part-19">19</a>: nothing uses the rest yet.</li>
+</ul>
+<nav class="strip" aria-label="The parts by size">
+<a class="look" href="#part-1" style="--share: 0.15" title="1. Name a commit range&#39;s ends as GitCommit and add review triage&#39;s git options"><b>1</b></a>
+<a class="look" href="#part-2" style="--share: 1.00" title="2. Read a pull request&#39;s changes from any commit, not only its merge base"></a>
+<a class="none" href="#part-3" style="--share: 0.33" title="3. Choose on the command line where the triage starts, and say it in the report"></a>
+<a class="decide" href="#part-4" style="--share: 0.42" title="4. Start the triage at your own last review by default"><b>4</b></a>
+<a class="none" href="#part-5" style="--share: 0.42" title="5. Give every judgment one context instead of the renames alone"></a>
+<a class="decide" href="#part-6" style="--share: 0.41" title="6. Count a file only a merge of the base branch changed as mechanical"><b>6</b></a>
+<a class="look" href="#part-7" style="--share: 0.72" title="7. Follow a renamed dotted path in code, imports and prose"></a>
+<a class="none" href="#part-8" style="--share: 0.61" title="8. Copy the enumeration whose members are dataclass instances from krrood"></a>
+<a class="look" href="#part-9" style="--share: 0.42" title="9. Judge files that are neither Python nor prose, and added empty packages"></a>
+<a class="look" href="#part-10" style="--share: 0.24" title="10. Leave a module&#39;s rewritten documentation out of the comparison when a rule says so"></a>
+<a class="look" href="#part-11" style="--share: 0.54" title="11. Let a project&#39;s settings and the command line turn that rule on"></a>
+<a class="look" href="#part-12" style="--share: 0.54" title="12. Find moved modules, so imports that follow them are mechanical"></a>
+<a class="look" href="#part-13" style="--share: 0.46" title="13. Find moved files, so text that names their path is mechanical"></a>
+<a class="look" href="#part-14" style="--share: 0.63" title="14. Find classes and functions moved between modules"></a>
+<a class="look" href="#part-15" style="--share: 0.41" title="15. Record each moved definition and the lines it stands on"></a>
+<a class="decide" href="#part-16" style="--share: 0.73" title="16. Judge the two modules a definition moved between"><b>16</b></a>
+<a class="look" href="#part-17" style="--share: 0.32" title="17. Let the section header above a moved definition stay or go"></a>
+<a class="look" href="#part-18" style="--share: 0.88" title="18. Follow a class replaced by a new subclass that only took members from it"></a>
+<a class="look" href="#part-19" style="--share: 0.16" title="19. Read long files only where they changed, and read each once"><b>19</b></a>
+<a class="look waiting" href="#part-20" style="--share: 0.37" title="20. Read which class a type annotation names"></a>
+<a class="look waiting" href="#part-21" style="--share: 0.44" title="21. Describe a function and a class as records"></a>
+<a class="look waiting" href="#part-22" style="--share: 0.56" title="22. Read a file&#39;s functions and classes into those records"></a>
+<a class="look waiting" href="#part-23" style="--share: 0.54" title="23. Search a whole commit for the files that define a name"></a>
+<a class="look waiting" href="#part-24" style="--share: 0.34" title="24. Ask what the base commit defines"></a>
+<a class="look waiting" href="#part-25" style="--share: 0.56" title="25. Work out which distribution each file of the old single package went to"></a>
+<a class="look waiting" href="#part-26" style="--share: 0.73" title="26. Replay the split of the single package as one plan"></a>
+<a class="look waiting" href="#part-27" style="--share: 0.48" title="27. Read from a commit&#39;s message which plan made it"></a>
+<a class="look waiting" href="#part-28" style="--share: 0.33" title="28. Pick one file to show each rename"></a>
+<a class="look waiting" href="#part-29" style="--share: 0.17" title="29. Describe a rename of one definition instead of a word"></a>
+<a class="none waiting" href="#part-30" style="--share: 0.35" title="30. Code and test helpers nothing uses"></a>
+</nav>
+</header>
+<main>
+<section>
+<h2>Parts 1 to 19: what the change does today</h2>
+<p>About 237 minutes in all, 65 of them for the 3 decisions. Every part stands on the ones before it and passes its checks without the ones after it, so you may stop after any of them and merge what you have read.</p>
+<article id="part-1" class="look">
+<div class="number">1</div>
+<div>
+<h3>Name a commit range&#39;s ends as GitCommit and add review triage&#39;s git options</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 4 min &middot; 73 lines of code, 7 of tests</div>
+<p>This is pull request 622, already open on its own; pull request 486 stands on it. A range
+of commits held its two ends as plain text and now holds them as commits, and four options
+of git that later parts use get a name.</p>
+<ul>
+<li>PromotionContextReader.context_of now asks git for the commit its branch name stands for</li>
+</ul>
+<p><strong>Frees:</strong> Pull request 622 itself: it can land today, whatever happens to the rest.</p>
+</div>
+</article>
+<article id="part-2" class="look">
+<div class="number">2</div>
+<div>
+<h3>Read a pull request&#39;s changes from any commit, not only its merge base</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 26 min &middot; 237 lines of code, 288 of tests, 199 of test data</div>
+<p>A reviewer who comes back to a pull request wants only what changed since. The reader of
+changes takes a start: the merge base as before, a commit given, or the commit before the
+last few. Files the pull request itself does not change are left out, because GitHub could
+not mark them viewed.</p>
+<ul>
+<li>PullRequestChangesReader.read: which files are left out when the start is later than the merge base</li>
+<li>LastCommitsStart follows first parents, so a merge counts as one commit</li>
+</ul>
+</div>
+</article>
+<article id="part-3" class="none">
+<div class="number">3</div>
+<div>
+<h3>Choose on the command line where the triage starts, and say it in the report</h3>
+<div class="facts"><span class="mark">No judgement needed</span> &middot; about 1 min &middot; 100 lines of code, 72 of tests, 2 of test data</div>
+<p>--since, --last and --from-merge-base choose the start of the part before; at most
+one of them may be given. The report&#39;s first line says which start was used, so nobody
+mistakes a partial triage for the whole one.</p>
+<ul>
+<li>The wording of the options</li>
+</ul>
+</div>
+</article>
+<article id="part-4" class="decide">
+<div class="number">4</div>
+<div>
+<h3>Start the triage at your own last review by default</h3>
+<div class="facts"><span class="mark">A decision to agree with</span> &middot; about 16 min &middot; 99 lines of code, 124 of tests, 36 of test data</div>
+<p>This changes what the command shows when no option is given: only what is new since your
+last submitted review. It needs the commit each review was made against, so a review
+without that key is now refused, while one whose commit GitHub no longer knows is read.</p>
+<ul>
+<li>RestReview.commit is a required key. GitHub documents it as always there and sometimes null, and null is read. basstler saves no review, so nothing older can lack it</li>
+<li>RestReview.submitted_at is required too, but GitHub documents that a pending review comes without it. Your own unfinished review would then stop the command, which now reads all reviews by default</li>
+<li>LastReviewStart passes over pending reviews and other people&#39;s</li>
+<li>A credential without an account, such as an Actions token, gets the whole change</li>
+</ul>
+<p><strong>Frees:</strong> The command shows only what is new to you.</p>
+</div>
+</article>
+<article id="part-5" class="none">
+<div class="number">5</div>
+<div>
+<h3>Give every judgment one context instead of the renames alone</h3>
+<div class="facts"><span class="mark">No judgement needed</span> &middot; about 1 min &middot; 193 lines of code, 26 of tests</div>
+<p>Later parts let a judgment ask more than which names were renamed. This part only makes
+room: the argument renames becomes context, the long comparison of two Python files is
+split into named steps, and the list of file suffixes moves to where others can use it. No
+verdict changes.</p>
+<ul>
+<li>Nothing beyond the fact that no expected verdict changes in the tests</li>
+</ul>
+</div>
+</article>
+<article id="part-6" class="decide">
+<div class="number">6</div>
+<div>
+<h3>Count a file only a merge of the base branch changed as mechanical</h3>
+<div class="facts"><span class="mark">A decision to agree with</span> &middot; about 18 min &middot; 140 lines of code, 75 of tests</div>
+<p>After a review, merging the base branch into the pull request touches many files the author
+never edited. Those files are now marked mechanical without being compared at all: the
+reviewed commit is merged with the new merge base, and what is the same afterwards came
+from the merge.</p>
+<ul>
+<li>BaseBranchMergeDetection.separate: a file it wrongly gives to the merge is one nobody reads</li>
+<li>A conflicted file counts as the merge&#39;s when the pull request&#39;s own edited lines are the same as at the review</li>
+</ul>
+<p><strong>Frees:</strong> Merging main into a reviewed pull request no longer brings its files back.</p>
+</div>
+</article>
+<article id="part-7" class="look">
+<div class="number">7</div>
+<div>
+<h3>Follow a renamed dotted path in code, imports and prose</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 19 min &middot; 283 lines of code, 97 of tests, 10 of test data</div>
+<p>A moved module or class is a rename of a dotted path, such as package.old.Name to
+package.new.Name. The map of renames could only replace single words. It now replaces the
+longest renamed path an identifier starts with, follows import lines written in
+documentation, and reads a relative import as the module it reaches.</p>
+<ul>
+<li>RenameMap.renamed_identifier: the longest renamed path wins, then the single words</li>
+<li>PythonSource.imported_module: a relative import higher than the known directories stays as written</li>
+</ul>
+</div>
+</article>
+<article id="part-8" class="none">
+<div class="number">8</div>
+<div>
+<h3>Copy the enumeration whose members are dataclass instances from krrood</h3>
+<div class="facts"><span class="mark">No judgement needed</span> &middot; about 1 min &middot; 242 lines of code, 76 of tests</div>
+<p>The tests of the next parts, and the plans another pull request replays, list fixed
+dataclass values by name. krrood has the class for that, but no release ships it yet, so it
+is copied unchanged and says so.</p>
+<ul>
+<li>That the copy says where it comes from</li>
+</ul>
+</div>
+</article>
+<article id="part-9" class="look">
+<div class="number">9</div>
+<div>
+<h3>Judge files that are neither Python nor prose, and added empty packages</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 11 min &middot; 83 lines of code, 136 of tests, 23 of test data</div>
+<p>Templates and configuration files were always left to the reviewer. One is now mechanical
+when the renames alone turn its old text into its new text, byte for byte, since its
+whitespace may carry meaning. An added __init__.py holding only whitespace is mechanical
+too.</p>
+<ul>
+<li>RenamedTextComparison takes every file no other judgment takes</li>
+</ul>
+<p><strong>Frees:</strong> A planned judgment for generated files, which needs the context of part 5.</p>
+</div>
+</article>
+<article id="part-10" class="look">
+<div class="number">10</div>
+<div>
+<h3>Leave a module&#39;s rewritten documentation out of the comparison when a rule says so</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 6 min &middot; 96 lines of code, 28 of tests, 48 of test data</div>
+<p>Some projects do not want to review the text at the top of each module. With this rule in
+force, that text is taken out of both versions before they are compared. Nothing turns the
+rule on yet; the next part does.</p>
+<ul>
+<li>PythonSource.without_module_documentation: it takes out whole lines, and nothing when other code shares them</li>
+</ul>
+</div>
+</article>
+<article id="part-11" class="look">
+<div class="number">11</div>
+<div>
+<h3>Let a project&#39;s settings and the command line turn that rule on</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 14 min &middot; 164 lines of code, 122 of tests, 7 of test data</div>
+<p>A project turns the rule on in its pyproject.toml; --select-rule and --ignore-rule
+change that for one run. The rule stays off for everybody else.</p>
+<ul>
+<li>RuleSelection: switching a rule off outranks switching it on, and the command line outranks the project</li>
+<li>An unknown rule in the settings is an error</li>
+</ul>
+</div>
+</article>
+<article id="part-12" class="look">
+<div class="number">12</div>
+<div>
+<h3>Find moved modules, so imports that follow them are mechanical</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 14 min &middot; 113 lines of code, 171 of tests, 27 of test data</div>
+<p>Moving a file changes the import lines of every file that uses it. A moved module is now
+found as a rename of its dotted path, and those files need no review.</p>
+<ul>
+<li>ModuleMoveDetection.decisions: a move counts only when the old path is gone everywhere and the new one is new</li>
+<li>CommitModules.module_path: how a file&#39;s path becomes the path it is imported by</li>
+</ul>
+</div>
+</article>
+<article id="part-13" class="look">
+<div class="number">13</div>
+<div>
+<h3>Find moved files, so text that names their path is mechanical</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 12 min &middot; 115 lines of code, 129 of tests</div>
+<p>Documentation and configuration name files by path, not by module. A moved file is now also
+a rename of its path, applied only where the path stands whole, and left out of the
+report&#39;s table because the move itself shows it.</p>
+<ul>
+<li>FileMoveDetection: a bare file name counts only when no other file has that name</li>
+<li>RenameMap.whole_word_pattern: a path never matches as the end of a longer path</li>
+</ul>
+</div>
+</article>
+<article id="part-14" class="look">
+<div class="number">14</div>
+<div>
+<h3>Find classes and functions moved between modules</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 17 min &middot; 177 lines of code, 155 of tests, 249 of test data</div>
+<p>A class moved from one module to another is found as a rename of its dotted path, so files
+that only import it from its new place are mechanical. The two modules themselves still need
+review until the next part.</p>
+<ul>
+<li>DefinitionMoveDetection.decisions: the name must leave one module and arrive in exactly one other</li>
+</ul>
+</div>
+</article>
+<article id="part-15" class="look">
+<div class="number">15</div>
+<div>
+<h3>Record each moved definition and the lines it stands on</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 11 min &middot; 217 lines of code, 0 of tests</div>
+<p>Judging the two modules needs, for every definition that moved, the module it left, the one
+it arrived in and its exact lines in both. This part collects that and hands it to the
+judgments; the next one uses it, and its tests cover this one.</p>
+<ul>
+<li>PythonSource.definition_span: a constant takes the documentation below it along, a class its decorators</li>
+</ul>
+</div>
+</article>
+<article id="part-16" class="decide">
+<div class="number">16</div>
+<div>
+<h3>Judge the two modules a definition moved between</h3>
+<div class="facts"><span class="mark">A decision to agree with</span> &middot; about 31 min &middot; 240 lines of code, 145 of tests</div>
+<p>A module that only lost or received a class is mechanical when everything else in it is
+unchanged and the class arrived unchanged. This is the largest proof of the pull request
+and the easiest to get wrong, so it stands alone.</p>
+<ul>
+<li>DefinitionMoveComparison.changes: what is taken out of both versions before the rest is compared</li>
+<li>imports_only_moved_names: which new import lines are allowed</li>
+<li>rest_changes: a new module may hold nothing but imports, its documentation and what moved in</li>
+</ul>
+</div>
+</article>
+<article id="part-17" class="look">
+<div class="number">17</div>
+<div>
+<h3>Let the section header above a moved definition stay or go</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 8 min &middot; 41 lines of code, 128 of tests, 182 of test data</div>
+<p>Files here are divided by comments such as # %% the board. When the last class of a
+section moves away, its header may go with it, and when it moves in, a header may come along.
+Neither is a change worth reading. A moved constant with its documentation is tested here
+too.</p>
+<ul>
+<li>Only a header right above a moved definition may differ</li>
+</ul>
+</div>
+</article>
+<article id="part-18" class="look">
+<div class="number">18</div>
+<div>
+<h3>Follow a class replaced by a new subclass that only took members from it</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 23 min &middot; 270 lines of code, 194 of tests, 297 of test data</div>
+<p>Splitting a class moves some members down into a new subclass, and callers then name the
+subclass. Such a caller is mechanical when the subclass holds nothing but members moved
+down unchanged.</p>
+<ul>
+<li>SubclassSubstitutionDetection: what makes a new subclass count as one</li>
+<li>FileTriager.judged_changes: the substitution is tried only after the plain judgment fails</li>
+</ul>
+</div>
+</article>
+<article id="part-19" class="look">
+<div class="number">19</div>
+<div>
+<h3>Read long files only where they changed, and read each once</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 4 min &middot; 82 lines of code, 0 of tests</div>
+<p>Finding renames compared two whole files word by word, which is slow on long ones. It now
+compares lines first and words only inside changed lines, and each version of a file is read
+into its syntax tree once for each set of renames.</p>
+<ul>
+<li>RenameDetection.collect_candidates: a rename is now found only inside lines that were replaced</li>
+</ul>
+<p><strong>Frees:</strong> Everything 486 does today is in.</p>
+</div>
+</article>
+</section>
+<section>
+<h2>Parts 20 to 30: written for later pull requests</h2>
+<p>About 121 minutes. Nothing the change does today uses these. They can wait until the pull request that needs them.</p>
+<article id="part-20" class="look">
+<div class="number">20</div>
+<div>
+<h3>Read which class a type annotation names</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 10 min &middot; 193 lines of code, 0 of tests</div>
+<p>Nothing uses this yet. Pull request 487 will ask which class a call goes to, and that starts
+with the class a parameter or attribute is annotated with.</p>
+<ul>
+<li>No test covers it here</li>
+</ul>
+</div>
+</article>
+<article id="part-21" class="look">
+<div class="number">21</div>
+<div>
+<h3>Describe a function and a class as records</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 12 min &middot; 231 lines of code, 0 of tests</div>
+<p>Nothing uses this yet. Pull request 487 compares calls with the functions they reach, and
+these records hold what it needs to know of a function or class.</p>
+<ul>
+<li>The fields only: there is little logic</li>
+</ul>
+</div>
+</article>
+<article id="part-22" class="look">
+<div class="number">22</div>
+<div>
+<h3>Read a file&#39;s functions and classes into those records</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 15 min &middot; 258 lines of code, 37 of tests</div>
+<p>Nothing uses this yet. It fills the records of the part before from one file, for pull
+request 487.</p>
+<ul>
+<li>One test covers it here</li>
+</ul>
+</div>
+</article>
+<article id="part-23" class="look">
+<div class="number">23</div>
+<div>
+<h3>Search a whole commit for the files that define a name</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 14 min &middot; 281 lines of code, 0 of tests</div>
+<p>Nothing uses this yet. It finds with git grep which files define a name or derive from a
+class, for pull request 487, without reading every file of the commit.</p>
+<ul>
+<li>No test covers it here</li>
+<li>ClassHeader is built from positions although it takes only named fields, so CommitModules.class_headers fails when called</li>
+</ul>
+</div>
+</article>
+<article id="part-24" class="look">
+<div class="number">24</div>
+<div>
+<h3>Ask what the base commit defines</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 9 min &middot; 169 lines of code, 10 of tests</div>
+<p>Nothing asks it yet. The index joins the search and the reader of the two parts before, and
+every judgment is given it, for pull request 487.</p>
+<ul>
+<li>No test covers it here</li>
+<li>DefinitionIndex.file_definitions reads a dictionary nothing fills</li>
+</ul>
+<p><strong>Frees:</strong> Pull request 487, and the planned catalogue of definitions several changes share.</p>
+</div>
+</article>
+<article id="part-25" class="look">
+<div class="number">25</div>
+<div>
+<h3>Work out which distribution each file of the old single package went to</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 15 min &middot; 296 lines of code, 0 of tests, 72 of test data</div>
+<p>Nothing uses this yet. Pull request 492 replays the change that split basstler&#39;s one package
+into several, to prove it mechanical. This part finds where each module and template went.</p>
+<ul>
+<li>No test covers it here</li>
+<li>It adds a dependency of basstler-review-triage on basstler-rules</li>
+</ul>
+</div>
+</article>
+<article id="part-26" class="look">
+<div class="number">26</div>
+<div>
+<h3>Replay the split of the single package as one plan</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 19 min &middot; 383 lines of code, 0 of tests</div>
+<p>Nothing uses this yet. With the places of the part before, it finds where each test went and
+builds the whole change again, for pull request 492.</p>
+<ul>
+<li>No test covers it here</li>
+</ul>
+</div>
+</article>
+<article id="part-27" class="look">
+<div class="number">27</div>
+<div>
+<h3>Read from a commit&#39;s message which plan made it</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 13 min &middot; 186 lines of code, 68 of tests</div>
+<p>Nothing uses this yet. A commit made by a script can name the script&#39;s plan in its message,
+and pull request 492 replays that plan to prove the commit mechanical.</p>
+<ul>
+<li>PlanRecord.recorded_in: which lines of a commit message count as naming a plan</li>
+</ul>
+<p><strong>Frees:</strong> Pull request 492.</p>
+</div>
+</article>
+<article id="part-28" class="look">
+<div class="number">28</div>
+<div>
+<h3>Pick one file to show each rename</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 9 min &middot; 153 lines of code, 19 of tests</div>
+<p>Nothing uses this yet. Pull request 495 leaves one mechanical file for each rename to the
+reviewer, so that the rename is seen once.</p>
+<ul>
+<li>No test covers it here</li>
+<li>PullRequestTriager.sampling is never read</li>
+<li>The command split-mechanical has a name here but no command</li>
+</ul>
+<p><strong>Frees:</strong> Pull request 495.</p>
+</div>
+</article>
+<article id="part-29" class="look">
+<div class="number">29</div>
+<div>
+<h3>Describe a rename of one definition instead of a word</h3>
+<div class="facts"><span class="mark">A look is enough</span> &middot; about 4 min &middot; 87 lines of code, 0 of tests</div>
+<p>Nothing uses this yet. Pull request 488 renames a method only where the code provably means
+that method; these records name it.</p>
+<ul>
+<li>No test covers it here</li>
+<li>Its documentation refers to two methods of Rename that do not exist here</li>
+</ul>
+<p><strong>Frees:</strong> Pull request 488.</p>
+</div>
+</article>
+<article id="part-30" class="none">
+<div class="number">30</div>
+<div>
+<h3>Code and test helpers nothing uses</h3>
+<div class="facts"><span class="mark">No judgement needed</span> &middot; about 1 min &middot; 76 lines of code, 108 of tests</div>
+<p>Each of these is a copy of something else, a helper no test calls, or a blank line removed.
+They could be left out; they are kept so that the row ends exactly at the pull request.</p>
+<ul>
+<li>Whether to drop this part</li>
+</ul>
+</div>
+</article>
+</section>
+</main>
+<footer>
+Lines are added plus removed lines. The minutes are an estimate, not a measurement: ten lines a minute for the code of a decision, twenty for everything else, one minute for a part that needs no judgement.
+</footer>
+</body>
+</html>

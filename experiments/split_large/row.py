@@ -488,7 +488,11 @@ class CommitSize:
         """
         The changed lines without test data.
         """
-        return sum(
-            self.added[kind] + self.removed[kind]
-            for kind in (FileKind.CODE, FileKind.TEST)
-        )
+        return self.changed(kind=FileKind.CODE) + self.changed(kind=FileKind.TEST)
+
+    def changed(self, *, kind: FileKind) -> int:
+        """
+        :param kind: What a file is.
+        :return: The lines added to and removed from files of that kind.
+        """
+        return self.added[kind] + self.removed[kind]

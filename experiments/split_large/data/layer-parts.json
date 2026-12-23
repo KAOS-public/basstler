@@ -1,0 +1,171 @@
+{
+ "head": "3289fca67d0358a68c65e4baaac09d83b6f977bd",
+ "last_tree": "3289fca67d0358a68c65e4baaac09d83b6f977bd",
+ "whole": 7405,
+ "whole_with_data": 8557,
+ "whole_added": 7226,
+ "parts": [
+  {
+   "name": "git-names",
+   "title": "Name a commit range's ends as GitCommit and add review triage's git options",
+   "judgement": "look",
+   "code": 73,
+   "tests": 7,
+   "data": 0,
+   "added": 60
+  },
+  {
+   "name": "core",
+   "title": "Add the shared pieces every package may use",
+   "judgement": "none",
+   "code": 288,
+   "tests": 76,
+   "data": 0,
+   "added": 359
+  },
+  {
+   "name": "github-reviews",
+   "title": "Read the commit a review was made against",
+   "judgement": "look",
+   "code": 71,
+   "tests": 56,
+   "data": 6,
+   "added": 122
+  },
+  {
+   "name": "github-changes",
+   "title": "Read a pull request's changes from any start",
+   "judgement": "decide",
+   "code": 253,
+   "tests": 0,
+   "data": 0,
+   "added": 240
+  },
+  {
+   "name": "source-reading",
+   "title": "Read more out of a Python file",
+   "judgement": "look",
+   "code": 491,
+   "tests": 0,
+   "data": 0,
+   "added": 480
+  },
+  {
+   "name": "definition-reading",
+   "title": "Read a file's functions and classes as records",
+   "judgement": "look",
+   "code": 489,
+   "tests": 37,
+   "data": 0,
+   "added": 526
+  },
+  {
+   "name": "definition-index",
+   "title": "Look definitions up by name",
+   "judgement": "look",
+   "code": 191,
+   "tests": 0,
+   "data": 0,
+   "added": 189
+  },
+  {
+   "name": "renames",
+   "title": "Rename dotted paths, file paths and single definitions",
+   "judgement": "look",
+   "code": 347,
+   "tests": 111,
+   "data": 0,
+   "added": 438
+  },
+  {
+   "name": "commit-reading",
+   "title": "Read the modules of a whole commit",
+   "judgement": "look",
+   "code": 301,
+   "tests": 0,
+   "data": 0,
+   "added": 301
+  },
+  {
+   "name": "rules",
+   "title": "Read which rules a project turns on",
+   "judgement": "look",
+   "code": 141,
+   "tests": 117,
+   "data": 7,
+   "added": 258
+  },
+  {
+   "name": "move-detection",
+   "title": "Find moved modules, files and definitions",
+   "judgement": "look",
+   "code": 391,
+   "tests": 166,
+   "data": 27,
+   "added": 555
+  },
+  {
+   "name": "comparison",
+   "title": "Judge each kind of file",
+   "judgement": "decide",
+   "code": 295,
+   "tests": 388,
+   "data": 809,
+   "added": 612
+  },
+  {
+   "name": "move-judgment",
+   "title": "Judge the modules a definition moved between",
+   "judgement": "decide",
+   "code": 320,
+   "tests": 318,
+   "data": 0,
+   "added": 634
+  },
+  {
+   "name": "subclass",
+   "title": "Follow a class replaced by a new subclass",
+   "judgement": "look",
+   "code": 217,
+   "tests": 180,
+   "data": 0,
+   "added": 397
+  },
+  {
+   "name": "base-branch",
+   "title": "Tell a merge of the base branch from the author's change",
+   "judgement": "decide",
+   "code": 116,
+   "tests": 333,
+   "data": 225,
+   "added": 449
+  },
+  {
+   "name": "workspace",
+   "title": "Work out where each file of the old single package went",
+   "judgement": "look",
+   "code": 285,
+   "tests": 0,
+   "data": 72,
+   "added": 285
+  },
+  {
+   "name": "plans",
+   "title": "Replay the plan a commit names",
+   "judgement": "look",
+   "code": 569,
+   "tests": 68,
+   "data": 0,
+   "added": 636
+  },
+  {
+   "name": "wiring",
+   "title": "Triage a pull request with all of it",
+   "judgement": "decide",
+   "code": 384,
+   "tests": 348,
+   "data": 6,
+   "added": 696
+  }
+ ]
+}

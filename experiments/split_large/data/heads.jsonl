@@ -1,0 +1,11 @@
+{"head": "f64433fb5", "title": "Merge main into review-triage/02-moves and make the branch krrood-compliant", "by_hand": 3280, "by_file": 4497, "by_use": 703, "nowhere": 0}
+{"head": "d435f7ddb8ad9b241bf72357bef1ffda53fc2228", "title": "Declare every rename source and file judgment of review triage a dataclass", "by_hand": 3282, "by_file": 4501, "by_use": 707, "nowhere": 0}
+{"head": "d8121248b0487e36d645f53a2e7e400f2efbd254", "title": "Write review triage's recorded plans as instances of a dataclass", "by_hand": 3282, "by_file": 4506, "by_use": 713, "nowhere": 25}
+{"head": "7b774632d6b99d82fae188866475c45a4b61324c", "title": "Move the workspace split's free functions onto the classes they serve", "by_hand": 3282, "by_file": 4505, "by_use": 713, "nowhere": 25}
+{"head": "a064b9652679bb5e1b86bf872b23bac63a3a074a", "title": "Read the plans a commit records through GitOption.join_value", "by_hand": 3282, "by_file": 4505, "by_use": 716, "nowhere": 55}
+{"head": "a031b7440cebb00976a91d9bce58105b83f7a66d", "title": "Give review triage's test reader an Author and RestReview models", "by_hand": 3284, "by_file": 4507, "by_use": 720, "nowhere": 55}
+{"head": "fb48432c22dab977b816acfeca13fac86f9e86f5", "title": "Name the ends of a commit range and a pull request's start commit as GitCommit", "by_hand": 3291, "by_file": 4527, "by_use": 727, "nowhere": 92}
+{"head": "556997107d65aa8aa8f6b7720c8040d461a40167", "title": "Hold a moved definition's old and new paths as DottedPath", "by_hand": 3293, "by_file": 4589, "by_use": 735, "nowhere": 92}
+{"head": "4891a0f38af68291b3b418ec20e28bd253db0b46", "title": "Give review triage's function and class definitions a shared base", "by_hand": 3293, "by_file": 4579, "by_use": 735, "nowhere": 92}
+{"head": "7871c9fcf4dadabad100d958997e1614778e5978", "title": "Name the commit of the reviews the owner-words tests build", "by_hand": 3293, "by_file": 4579, "by_use": 735, "nowhere": 94}
+{"head": "259561f1389e3976e923ee908bf2c299d9c15529", "title": "Make a line span krrood's Bounds of its first and last line", "by_hand": 3284, "by_file": 4579, "by_use": 736, "nowhere": 94}

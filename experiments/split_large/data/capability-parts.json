@@ -1,0 +1,279 @@
+{
+ "head": "3289fca67d0358a68c65e4baaac09d83b6f977bd",
+ "last_tree": "3289fca67d0358a68c65e4baaac09d83b6f977bd",
+ "whole": 7405,
+ "whole_with_data": 8557,
+ "whole_added": 7226,
+ "parts": [
+  {
+   "name": "git-names",
+   "title": "Name a commit range's ends as GitCommit and add review triage's git options",
+   "judgement": "look",
+   "code": 73,
+   "tests": 7,
+   "data": 0,
+   "added": 60
+  },
+  {
+   "name": "start",
+   "title": "Read a pull request's changes from any commit, not only its merge base",
+   "judgement": "look",
+   "code": 237,
+   "tests": 288,
+   "data": 199,
+   "added": 498
+  },
+  {
+   "name": "start-options",
+   "title": "Choose on the command line where the triage starts, and say it in the report",
+   "judgement": "none",
+   "code": 100,
+   "tests": 72,
+   "data": 2,
+   "added": 168
+  },
+  {
+   "name": "last-review",
+   "title": "Start the triage at your own last review by default",
+   "judgement": "decide",
+   "code": 99,
+   "tests": 124,
+   "data": 36,
+   "added": 214
+  },
+  {
+   "name": "context",
+   "title": "Give every judgment one context instead of the renames alone",
+   "judgement": "none",
+   "code": 193,
+   "tests": 26,
+   "data": 0,
+   "added": 146
+  },
+  {
+   "name": "base-branch",
+   "title": "Count a file only a merge of the base branch changed as mechanical",
+   "judgement": "decide",
+   "code": 140,
+   "tests": 75,
+   "data": 0,
+   "added": 212
+  },
+  {
+   "name": "dotted-renames",
+   "title": "Follow a renamed dotted path in code, imports and prose",
+   "judgement": "look",
+   "code": 283,
+   "tests": 97,
+   "data": 10,
+   "added": 353
+  },
+  {
+   "name": "enumeration-copy",
+   "title": "Copy the enumeration whose members are dataclass instances from krrood",
+   "judgement": "none",
+   "code": 242,
+   "tests": 76,
+   "data": 0,
+   "added": 317
+  },
+  {
+   "name": "other-files",
+   "title": "Judge files that are neither Python nor prose, and added empty packages",
+   "judgement": "look",
+   "code": 83,
+   "tests": 136,
+   "data": 23,
+   "added": 212
+  },
+  {
+   "name": "documentation-rule",
+   "title": "Leave a module's rewritten documentation out of the comparison when a rule says so",
+   "judgement": "look",
+   "code": 96,
+   "tests": 28,
+   "data": 48,
+   "added": 123
+  },
+  {
+   "name": "rule-choice",
+   "title": "Let a project's settings and the command line turn that rule on",
+   "judgement": "look",
+   "code": 164,
+   "tests": 122,
+   "data": 7,
+   "added": 286
+  },
+  {
+   "name": "module-moves",
+   "title": "Find moved modules, so imports that follow them are mechanical",
+   "judgement": "look",
+   "code": 113,
+   "tests": 171,
+   "data": 27,
+   "added": 273
+  },
+  {
+   "name": "file-moves",
+   "title": "Find moved files, so text that names their path is mechanical",
+   "judgement": "look",
+   "code": 115,
+   "tests": 129,
+   "data": 0,
+   "added": 240
+  },
+  {
+   "name": "definition-moves",
+   "title": "Find classes and functions moved between modules",
+   "judgement": "look",
+   "code": 177,
+   "tests": 155,
+   "data": 249,
+   "added": 331
+  },
+  {
+   "name": "moved-definitions",
+   "title": "Record each moved definition and the lines it stands on",
+   "judgement": "look",
+   "code": 217,
+   "tests": 0,
+   "data": 0,
+   "added": 217
+  },
+  {
+   "name": "moved-definitions-judged",
+   "title": "Judge the two modules a definition moved between",
+   "judgement": "decide",
+   "code": 240,
+   "tests": 145,
+   "data": 0,
+   "added": 376
+  },
+  {
+   "name": "section-headers",
+   "title": "Let the section header above a moved definition stay or go",
+   "judgement": "look",
+   "code": 41,
+   "tests": 128,
+   "data": 182,
+   "added": 167
+  },
+  {
+   "name": "subclass",
+   "title": "Follow a class replaced by a new subclass that only took members from it",
+   "judgement": "look",
+   "code": 270,
+   "tests": 194,
+   "data": 297,
+   "added": 461
+  },
+  {
+   "name": "speed",
+   "title": "Read long files only where they changed, and read each once",
+   "judgement": "look",
+   "code": 82,
+   "tests": 0,
+   "data": 0,
+   "added": 76
+  },
+  {
+   "name": "annotations",
+   "title": "Read which class a type annotation names",
+   "judgement": "look",
+   "code": 193,
+   "tests": 0,
+   "data": 0,
+   "added": 193
+  },
+  {
+   "name": "definition-records",
+   "title": "Describe a function and a class as records",
+   "judgement": "look",
+   "code": 231,
+   "tests": 0,
+   "data": 0,
+   "added": 231
+  },
+  {
+   "name": "definition-reader",
+   "title": "Read a file's functions and classes into those records",
+   "judgement": "look",
+   "code": 258,
+   "tests": 37,
+   "data": 0,
+   "added": 295
+  },
+  {
+   "name": "commit-search",
+   "title": "Search a whole commit for the files that define a name",
+   "judgement": "look",
+   "code": 281,
+   "tests": 0,
+   "data": 0,
+   "added": 278
+  },
+  {
+   "name": "definition-index",
+   "title": "Ask what the base commit defines",
+   "judgement": "look",
+   "code": 169,
+   "tests": 10,
+   "data": 0,
+   "added": 178
+  },
+  {
+   "name": "workspace-names",
+   "title": "Work out which distribution each file of the old single package went to",
+   "judgement": "look",
+   "code": 296,
+   "tests": 0,
+   "data": 72,
+   "added": 296
+  },
+  {
+   "name": "workspace-plan",
+   "title": "Replay the split of the single package as one plan",
+   "judgement": "look",
+   "code": 383,
+   "tests": 0,
+   "data": 0,
+   "added": 382
+  },
+  {
+   "name": "recorded-plans",
+   "title": "Read from a commit's message which plan made it",
+   "judgement": "look",
+   "code": 186,
+   "tests": 68,
+   "data": 0,
+   "added": 254
+  },
+  {
+   "name": "review-samples",
+   "title": "Pick one file to show each rename",
+   "judgement": "look",
+   "code": 153,
+   "tests": 19,
+   "data": 0,
+   "added": 172
+  },
+  {
+   "name": "binding-renames",
+   "title": "Describe a rename of one definition instead of a word",
+   "judgement": "look",
+   "code": 87,
+   "tests": 0,
+   "data": 0,
+   "added": 87
+  },
+  {
+   "name": "leftovers",
+   "title": "Code and test helpers nothing uses",
+   "judgement": "none",
+   "code": 76,
+   "tests": 108,
+   "data": 0,
+   "added": 174
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ source | capitalize }} in {{ parts | length }} parts</title>
+<style>
+:root { --ink: #1b1f24; --soft: #57606a; --paper: #ffffff; --line: #d8dee4; --decide: #b3410e; --look: #2f6f9f; --none: #a9b1ba; --tint: #fdf3ec; }
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #e6e9ed; --soft: #a0a9b4; --paper: #14181d; --line: #333b45; --decide: #f0884d; --look: #6cb0e0; --none: #59626d; --tint: #2a1d14; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; }
+header, main { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem; }
+header { min-height: min(92vh, 42rem); display: flex; flex-direction: column; justify-content: center; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.15; margin: 0 0 1.5rem; }
+.steps { list-style: none; margin: 0 0 2rem; padding: 0; font-size: clamp(1.2rem, 3vw, 1.6rem); line-height: 1.6; }
+.steps a { color: inherit; }
+.strip { display: flex; gap: 2px; align-items: flex-end; height: 7rem; }
+.strip a { flex: 1 1 0; min-width: 0; position: relative; background: var(--look); height: calc(1.2rem + var(--share) * 4rem); border-radius: 2px 2px 0 0; color: var(--ink); text-decoration: none; }
+.strip a.decide { background: var(--decide); }
+.strip a.none { background: var(--none); }
+.strip a.waiting { opacity: .35; }
+.strip b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); }
+.decide-text { color: var(--decide); font-weight: 650; }
+h2 { margin: 3rem 0 .5rem; font-size: 1.5rem; }
+section > p { max-width: 42rem; }
+article { border-top: 1px solid var(--line); padding: 1.25rem 0; display: grid; grid-template-columns: 3.5rem 1fr; }
+article.decide { background: var(--tint); }
+article.none h3, article.none p { color: var(--soft); }
+.number { font-size: 1.6rem; font-weight: 700; color: var(--look); padding-left: .5rem; }
+.decide .number { color: var(--decide); }
+.none .number { color: var(--none); }
+h3 { margin: 0; font-size: 1.15rem; }
+article p, article ul { margin: .5rem 0 0; max-width: 42rem; }
+article ul { padding-left: 1.2rem; }
+.facts { color: var(--soft); font-size: .95rem; }
+.mark { font-weight: 650; }
+.decide .mark { color: var(--decide); }
+code { font-size: .92em; }
+footer { max-width: 60rem; margin: 3rem auto; padding: 0 1.25rem; color: var(--soft); font-size: .95rem; }
+</style>
+</head>
+<body>
+<header>
+<h1>{{ source | capitalize }} in {{ parts | length }} parts</h1>
+<ul class="steps">
+<li>Start at <a href="#part-1">part 1</a>.</li>
+<li class="decide-text">Decide in {% for part in deciding %}{% if not loop.first %}{% if loop.last %} and {% else %}, {% endif %}{% endif %}<a href="#part-{{ part.number }}">{{ part.number }}</a>{% endfor %}.</li>
+<li>Skip the grey ones.</li>
+<li>Stop after <a href="#part-{{ used[-1].number }}">{{ used[-1].number }}</a>: nothing uses the rest yet.</li>
+</ul>
+<nav class="strip" aria-label="The parts by size">
+{% for part in parts %}
+<a class="{{ part.measured.judgement }}{% if not part.is_used %} waiting{% endif %}" href="#part-{{ part.number }}" style="--share: {{ '%.2f' | format(part.measured.read_lines / largest) }}" title="{{ part.number }}. {{ part.described.title }}">{% if part.number == 1 or part in deciding or part.number == used[-1].number %}<b>{{ part.number }}</b>{% endif %}</a>
+{% endfor %}
+</nav>
+</header>
+<main>
+{% macro article(part) %}
+<article id="part-{{ part.number }}" class="{{ part.measured.judgement }}">
+<div class="number">{{ part.number }}</div>
+<div>
+<h3>{{ part.described.title }}</h3>
+<div class="facts"><span class="mark">{% if part.measured.judgement == Judgement.DECIDE %}A decision to agree with{% elif part.measured.judgement == Judgement.LOOK %}A look is enough{% else %}No judgement needed{% endif %}</span> &middot; about {{ part.measured.minutes }} min &middot; {{ part.measured.code }} lines of code, {{ part.measured.tests }} of tests{% if part.measured.data %}, {{ part.measured.data }} of test data{% endif %}</div>
+<p>{{ part.described.reason | replace("`", "") }}</p>
+{% if part.described.look_at %}
+<ul>
+{% for hint in part.described.look_at %}
+<li>{{ hint | replace("`", "") }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+{% if part.described.frees %}
+<p><strong>Frees:</strong> {{ part.described.frees }}.</p>
+{% endif %}
+</div>
+</article>
+{% endmacro %}
+<section>
+<h2>Parts 1 to {{ used[-1].number }}: what the change does today</h2>
+<p>About {{ used | map(attribute="measured.minutes") | sum }} minutes in all, {{ deciding | map(attribute="measured.minutes") | sum }} of them for the {{ deciding | length }} decisions. Every part stands on the ones before it and passes its checks without the ones after it, so you may stop after any of them and merge what you have read.</p>
+{% for part in used %}{{ article(part) }}{% endfor %}
+</section>
+{% if waiting %}
+<section>
+<h2>Parts {{ waiting[0].number }} to {{ waiting[-1].number }}: written for later pull requests</h2>
+<p>About {{ waiting | map(attribute="measured.minutes") | sum }} minutes. Nothing the change does today uses these. They can wait until the pull request that needs them.</p>
+{% for part in waiting %}{{ article(part) }}{% endfor %}
+</section>
+{% endif %}
+</main>
+<footer>
+Lines are added plus removed lines. The minutes are an estimate, not a measurement: ten lines a minute for the code of a decision, twenty for everything else, one minute for a part that needs no judgement.
+</footer>
+</body>
+</html>

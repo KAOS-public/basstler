@@ -47,3 +47,19 @@ class GreetingSample(PathEnumeration):
         The file's content.
         """
         return TextFile(path=self).read()
+
+
+class PageSample(PathEnumeration):
+    """
+    The cut a page is written for, and the sizes of its parts.
+    """
+
+    CUT = Path(__file__).parent.parent / "capability.toml"
+    """
+    The description.
+    """
+
+    PARTS = Path(__file__).parent.parent / "data/capability-parts.json"
+    """
+    The measured parts.
+    """
