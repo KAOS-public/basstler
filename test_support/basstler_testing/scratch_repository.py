@@ -24,7 +24,7 @@ from basstler.directory_tree import DirectoryTree
 from basstler.environment import UserDirectoryVariable
 from basstler.bash import Bash
 from basstler.git.commands import GitCommandRunner
-from basstler.locations import PackageLocation, PluginLocation
+from basstler.locations import BasstlerVariable, PackageLocation, PluginLocation
 from basstler.package_map import Distribution
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.shell_configuration import ShellConfigurationFunction
@@ -252,6 +252,24 @@ def initialize_bare_repository(path: Path) -> Path:
     return path
 
 
+def write_scratch_git_settings(checkout: Path) -> None:
+    """
+    Give a repository :data:`SCRATCH_IDENTITY`, and turn off what a throwaway repository
+    has no use for.
+
+    :param checkout: The repository's working tree, already initialized.
+    """
+    # Written as text because a git run for each setting is slow on Windows. Signing would
+    # need a reachable signing service, and upkeep starts a program after every commit.
+    settings = TextFile(path=checkout / ".git" / "config")
+    settings.write(
+        text=f"{settings.read()}"
+        f"[user]\n\tname = {SCRATCH_IDENTITY.name}\n\temail = {SCRATCH_IDENTITY.email}\n"
+        "[commit]\n\tgpgsign = false\n"
+        "[maintenance]\n\tauto = false\n"
+    )
+
+
 @dataclass(kw_only=True)
 class ScratchClone:
     """
@@ -359,11 +377,7 @@ class ScratchRepository(ScratchClone):
         repository.run_git(
             "init", "--quiet", f"--initial-branch={ScratchBranch.INITIAL}"
         )
-        repository.run_git("config", "user.name", SCRATCH_IDENTITY.name)
-        repository.run_git("config", "user.email", SCRATCH_IDENTITY.email)
-        # A throwaway repository has no reason to sign, and signing by default would make every
-        # commit here depend on a reachable signing service.
-        repository.run_git("config", "commit.gpgsign", "false")
+        write_scratch_git_settings(project_root)
         return repository
 
     def clear_local_git_identity(self) -> None:
@@ -565,37 +579,25 @@ class ScratchRepository(ScratchClone):
         """
         if not any(distributions(name=Distribution.META_PACKAGE)):
             raise IncompleteSuiteEnvironmentError(interpreter=Path(sys.executable))
-        interpreter = write_interpreter_wrapper(
-            Path(
-                self.configuration_value(
-                    variable_name=ConfigurationVariable.ENVIRONMENT_INTERPRETER
-                )
-            )
-        )
-        Path(
-            self.configuration_value(
-                variable_name=ConfigurationVariable.INSTALLED_SOURCE_FILE
-            )
-        ).write_text(
+        # Sourcing the configuration is slow on Windows, so one run answers all of it.
+        interpreter, source_file, digest_file, source, digest = (
             self.configuration_output(
-                command=ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE, **overrides
-            ),
-            encoding="utf-8",
+                command='printf "%s\\0"'
+                f' "${{{ConfigurationVariable.ENVIRONMENT_INTERPRETER}}}"'
+                f' "${{{ConfigurationVariable.INSTALLED_SOURCE_FILE}}}"'
+                f' "${{{ConfigurationVariable.INSTALLED_PLUGIN_DIGEST_FILE}}}"'
+                f" && {ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE}"
+                " && printf '\\0'"
+                f" && {ShellConfigurationFunction.PLUGIN_CONTENT_DIGEST}"
+                f' && mkdir -p "${{{BasstlerVariable.ENVIRONMENT_DIRECTORY}}}"'
+                f" && {ShellConfigurationFunction.RECORD_COMPLETE_PACKAGE}",
+                **overrides,
+            ).split("\0")
         )
-        Path(
-            self.configuration_value(
-                variable_name=ConfigurationVariable.INSTALLED_PLUGIN_DIGEST_FILE
-            )
-        ).write_text(
-            self.configuration_output(
-                command=ShellConfigurationFunction.PLUGIN_CONTENT_DIGEST
-            ),
-            encoding="utf-8",
-        )
-        self.configuration_output(
-            command=ShellConfigurationFunction.RECORD_COMPLETE_PACKAGE
-        )
-        return interpreter
+        interpreter_path = write_interpreter_wrapper(Path(interpreter))
+        TextFile(path=Path(source_file)).write(text=source)
+        TextFile(path=Path(digest_file)).write(text=digest)
+        return interpreter_path
 
     def write_setup_prerequisites(self) -> None:
         """
@@ -807,9 +809,7 @@ class ScratchRepository(ScratchClone):
         checkout = self.project_root.parent / "notes-update-checkout"
         DirectoryTree(root=checkout).remove()
         self.clone_notes_branch(destination=checkout)
-        self.run_git("config", "user.name", SCRATCH_IDENTITY.name, cwd=checkout)
-        self.run_git("config", "user.email", SCRATCH_IDENTITY.email, cwd=checkout)
-        self.run_git("config", "commit.gpgsign", "false", cwd=checkout)
+        write_scratch_git_settings(checkout)
 
         destination = checkout / relative_path
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -843,9 +843,7 @@ class ScratchRepository(ScratchClone):
             f"--initial-branch={ScratchBranch.PERSONAL_NOTES}",
             str(checkout),
         )
-        self.run_git("config", "user.name", SCRATCH_IDENTITY.name, cwd=checkout)
-        self.run_git("config", "user.email", SCRATCH_IDENTITY.email, cwd=checkout)
-        self.run_git("config", "commit.gpgsign", "false", cwd=checkout)
+        write_scratch_git_settings(checkout)
         for relative_path, content in files.items():
             destination = checkout / relative_path
             destination.parent.mkdir(parents=True, exist_ok=True)
