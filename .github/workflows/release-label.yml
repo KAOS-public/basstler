@@ -5,18 +5,17 @@ name: Release label
 #
 # It runs the default branch's basstler and reads the pull request through the API, so
 # none of the pull request's code runs, and its token can only read.
+#
+# The job has no condition, since a skipped job counts as passed. The Actions budget asks
+# one of every job a new label starts, so a label starts none: run this check again after
+# changing the release label.
 
 on:
   pull_request_target:
-    types: [opened, reopened, edited, synchronize, labeled, unlabeled]
+    types: [opened, reopened, edited, synchronize]
 
-# A label that chooses no release skips the job, so its run waits in a group of its own
-# and never cancels a run that checks.
 concurrency:
-  group: >-
-    release-label-${{ github.event.pull_request.number }}-${{
-    (!github.event.label || startsWith(github.event.label.name, 'release:'))
-    && 'check' || github.run_id }}
+  group: release-label-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 permissions:
@@ -25,12 +24,7 @@ permissions:
 
 jobs:
   check:
-    # A skipped job counts as passed, so it takes another name than the check whose
-    # failure it would otherwise hide.
-    name: >-
-      ${{ (!github.event.label || startsWith(github.event.label.name, 'release:'))
-      && 'The label matches the description' || 'Skipped for an unrelated label' }}
-    if: ${{ !github.event.label || startsWith(github.event.label.name, 'release:') }}
+    name: The label matches the description
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -55,5 +49,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PULL_REQUEST: ${{ github.event.pull_request.number }}
         run: >-
-          python -m basstler.github.release_label_check pull-request "${PULL_REQUEST}"
+          python -m basstler.github.release_label_check "${PULL_REQUEST}"
           --repository "${GITHUB_REPOSITORY}"

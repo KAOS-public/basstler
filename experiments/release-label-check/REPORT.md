@@ -1,7 +1,5 @@
 # Release label check: report
 
-An independent judge checked this report: see [JUDGE.md](JUDGE.md).
-
 ## The problem
 
 The release workflow reads a pull request's label to decide which part of the version grows:
@@ -9,81 +7,82 @@ The release workflow reads a pull request's label to decide which part of the ve
 description. Eight merged pull requests named a minor or major release there but never got the
 label, so each counted as a patch.
 
-The check reads the release the description declares and compares it with the label. When they
-differ it fails, quotes the line it read, and says which label to add or remove. It never sets a
+The check compares the two. When they differ it fails and quotes the line it read. It never sets a
 label.
+
+There were two rounds. An independent [judge](JUDGE.md) read the first and asked for a smaller check
+that no longer fails correct pull requests. This is the second.
 
 ## Try it
 
 From this branch, after `uv sync --all-packages`, with a GitHub token or a `gh` login:
 
 ```bash
-# one pull request
-.venv/bin/python -m basstler.github.release_label_check pull-request 223 --repository KAOS-public/basstler
-# every merged one
-.venv/bin/python -m basstler.github.release_label_check merged --repository KAOS-public/basstler
+# one pull request, as the workflow does
+.venv/bin/python -m basstler.github.release_label_check 223 --repository KAOS-public/basstler
+# every merged one, for this experiment only
+.venv/bin/python experiments/release-label-check/measure.py --repository KAOS-public/basstler
 ```
-
-Both exit with 1 when they report a pull request, else 0.
 
 ## Result
 
-Measured on all 371 merged pull requests, downloaded on 2026-12-23 at 10:19 UTC (SHA-256 of the
-reduced list: `a1521cca8d92b6b8d5c3d6dbcabcf2e46dad0df88acc40ffa0a49649dc935415`). The wording was
-tuned on even numbers only and committed (`6d2c13c28`) before the odd half was measured, once.
+| | first round | second round |
+| --- | --- | --- |
+| merged pull requests, on 2026-12-23 | 371 (10:19 UTC) | 372 (10:49 UTC) |
+| known cases found | 8 of 8 | 8 of 8 |
+| other mismatches reported | 0 | 0 |
+| read as declaring nothing | 22 | 175 |
+| lines of the module | 520 | 247 |
+| lines added outside this folder | 834 | 650 |
 
-| | even, tuned on | odd, held back | all |
-| --- | --- | --- | --- |
-| merged pull requests | 184 | 187 | 371 |
-| known cases found | 3 of 3 (#10, #120, #288) | 5 of 5 (#199, #211, #223, #399, #411) | 8 of 8 |
-| other mismatches reported | 0 | 0 | 0 |
-| read as declaring nothing | 10 | 12 | 22 |
+1. **The same eight and nothing else: met.** #10, #120, #199, #211, #288, #399 and #411 declare a
+   minor release, #223 a major one.
+2. **None of the judge's false failures left: met.** Each has a test that failed before the change.
+   The judge's own 49 descriptions are not in this folder, so they were not run again.
+3. **250 lines or fewer: met**, 247.
 
-1. **Finds the eight: met**, 8 of 8, each with the part it declares.
-2. **At most 2 false alarms: met**, 0. It reports nothing besides the eight.
-3. **No plain declaration missed: met, on 22 instead of 40.** Only 22 are read as declaring
-   nothing, so all were read by hand, not a sample. None says which release it is. The closest is
-   #5, from before the labels existed: it says merging makes `v0.1.1`, from which a reader can work
-   out a patch. It was released as one.
+**This is no held-out measure.** Every merged pull request had been seen before the second round, so
+it shows only that nothing got worse. The first round did hold back the odd-numbered half, and
+found 5 of 5 known cases there with no false alarm.
 
-The same reader wrote the check and did the reading; nobody else checked it.
+## What changed
 
-**One misreading that did no harm.** In #61 a list item beginning "No label, comment or description
-write ever names ..." is read as "no label", so a patch. #61 also declares a patch, so nothing was
-reported. In a minor pull request such a sentence would be a false alarm. It is in the odd half, so
-the wording was left as measured.
+- **"No label" is no longer read.** 151 pull requests declared a patch only that way, and now count
+  as declaring nothing, which passes. All were rightly without a release label.
+- **Code blocks are ignored**, fenced or indented.
+- **One rule for several declarations: the highest one counts.** A landing with a line per part
+  needs the label of its highest part, and "Release: patch. Edit: release: minor" needs minor.
+- **The workflow's job has no condition**, so it is never skipped.
+- **The command over all merged pull requests moved here**, out of the product.
 
-**A description that declares nothing passes silently.** 22 of 371 (6%) do. All 22 have no release
-label and none gives a reason to think the label is wrong, so failing them would add 22 failures and
-find no known mistake. The check therefore does not enforce the rule that every description names
-its release.
+**Correction.** The first report said none of the 22 that declared nothing gave a reason to think its
+label was wrong. That was wrong: #128 has a section "Breaking changes and migration", and #127
+carries the label `new-feature`. Neither has a release label. The check does not see such hints.
 
-**A description that declares two different parts fails**, naming both. None of the 371 does.
+## One thing to decide
 
-## What it does not do
+**Changing a label does not start the check.** The repository's Actions budget has a test that
+requires a condition on every job a label starts, and the judge asked for no condition. Both hold
+only if labels start nothing. So after a failure the author adds the label and re-runs the check, or
+edits the description. A label changed after the check passed is not seen until the next push or
+edit. The alternative is to change the budget's rule, which was not done here.
 
-- It does not judge whether the declared release is right, only whether the label agrees.
-- It does not look inside a pull request that lands others. #597 and #614 each land many, and
-  the release workflow asks only about the landing merge, so a `release:minor` label on a landed
-  part would probably be lost. No pull request from #555 to #609 had such a label.
-- It misses wordings nobody has used here, such as "Release: minor for the new command".
-- The past is measured as it reads today. Descriptions and labels can be edited after a merge, so
-  this does not show what the check would have said on the day.
-- The workflow has never run: it starts only once it is on the default branch.
+## What it still misses
+
+- A wrong `release:` label on a pull request that says only "No label".
+- Wordings such as "Release: minor for the new command", "so `release:minor`" and "This PR releases
+  as a patch" (#32, the only declaration besides "no label" that the second round lost).
+- A declaration in a line indented by four spaces or more, such as a nested list item.
+- A description corrected downwards, "Release: minor. Edit: release: patch", is read as minor and
+  fails until the first statement is removed.
+- Whether the declared release is right.
+- The parts of a landing whose description does not name their releases, as in #597 and #614.
+
+The workflow has never run: it starts only once it is on the default branch. Descriptions and labels
+can be edited after a merge, so the numbers describe them as they read today.
 
 ## What the pull request would contain
 
-- `basstler.github.release_label_check`: the reader, the comparison and the two commands, with tests.
-- In `release_version`, a base class `LabelledPullRequest`, so both modules read labels one way; in
-  `workflows`, the two pull request events it lacked.
-- `.github/workflows/release-label.yml`: one job of at most 5 minutes when a pull request is opened,
-  reopened, edited, pushed to, or gains or loses a `release:` label. It keeps to the Actions budget:
-  a new run cancels the one before, and other labels start no job. It installs basstler from the
-  default branch, runs none of the pull request's code, and its token can only read.
-- Not this folder.
-
-Before making the check required, try one thing on a real pull request: a skipped job counts as
-passed, so the job takes another name when an unrelated label skips it. GitHub's handling of that
-name has not been seen here.
-
-It adds a capability, so the pull request would be `release:minor`.
+Everything on this branch but this folder: the module with its tests, the workflow, a base class
+`LabelledPullRequest` so that the release code and the check read labels one way, and the `edited`
+event in `workflows`. It adds a capability, so it would be `release:minor`.

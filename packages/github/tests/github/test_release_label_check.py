@@ -5,6 +5,7 @@ declares, compared with the pull request's label.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -13,200 +14,216 @@ from basstler.github import release_label_check
 from basstler.github.release_label_check import (
     DescribedPullRequest,
     ReleaseDeclaration,
-    ReleaseDescription,
-    ReleaseLabelCheck,
-    ReleaseLabelExitCode,
     ReleaseLabelMismatch,
 )
 from basstler.github.release_version import PullRequestLabel, VersionPart
 from basstler.github.repository import Repository
-from basstler.github.repository_access import PullRequestListState
 from basstler.github.workflows import ActivityType, TriggerEvent, Workflow
-from basstler_testing.constants.paths import RepositoryLocation
+from basstler.text_file import TextFile
+from basstler_testing.constants.paths import DatasetLocation, RepositoryLocation
 from basstler_testing.github.recorded_client import RecordedGitHubClient
 
-REPOSITORY = Repository(owner="owner", name="project")
 DECLARES_MINOR = "**Release:** minor: a new command."
-DECLARES_PATCH = "No label: a bug fix."
+DECLARES_PATCH = "Release: patch."
+
+
+def pull_request(*, body: str | None, part: VersionPart) -> dict[str, Any]:
+    """
+    :param body: Its description.
+    :param part: The part its labels ask for.
+    :return: A pull request as REST answers it, reduced to what the check reads.
+    """
+    release_labels = () if part is VersionPart.PATCH else (part.label,)
+    return {
+        "number": 7,
+        "labels": [
+            PullRequestLabel(name=name).to_json() for name in ("bug", *release_labels)
+        ],
+        "body": body,
+    }
+
 
 # %% the release a description declares
 
 
 @pytest.mark.parametrize(
-    ("description", "parts"),
+    ("description", "part"),
     [
-        ("**Release:** minor: a new command.", [VersionPart.MINOR]),
-        ("**Release:** label `release:minor`. It adds one.", [VersionPart.MINOR]),
-        ("- **Release: minor (`release:minor`).** Adds.", [VersionPart.MINOR]),
-        ("`release:major`: a flag is removed.", [VersionPart.MAJOR]),
-        ("## Release\r\n\r\nMinor\r\n", [VersionPart.MINOR]),
-        ("Tests pass. A patch release: it is a fix.", [VersionPart.PATCH]),
-        ("- This PR releases as a patch: v0.1.8.", [VersionPart.PATCH]),
-        ("No label: a bug fix.", [VersionPart.PATCH]),
-        ("`bug` label, no release label: a patch.", [VersionPart.PATCH]),
-        ("Unlabelled besides `bug`, so a patch.", [VersionPart.PATCH]),
-        ("## Release label\n\nNone (patch): a fix.", [VersionPart.PATCH]),
-        ("Release: minor.\n\nNo label: a fix.", [VersionPart.MINOR, VersionPart.PATCH]),
-        ("Minor changes to the wording.", []),
-        ("This is a minor change.", []),
-        ("- patch, minor and major selection from labels", []),
-        ("- `release:minor` labels are now read.", []),
-        ("No label is shown on the button.", []),
-        ("#219 was unlabelled, so the pass merges it.", []),
-        ("", []),
+        ("**Release:** minor: a new command.", VersionPart.MINOR),
+        ("**Release:** label `release:minor`. It adds one.", VersionPart.MINOR),
+        ("- **Release: minor (`release:minor`).** Adds.", VersionPart.MINOR),
+        ("`release:major`: a flag is removed.", VersionPart.MAJOR),
+        ("## Release\r\n\r\nMinor\r\n", VersionPart.MINOR),
+        ("Tests pass. A patch release: it is a fix.", VersionPart.PATCH),
+        ("```\r\nRelease: minor.\r\n```\r\nRelease: patch.\r\n", VersionPart.PATCH),
+        ("```release``` is read.\n\nRelease: minor.", VersionPart.MINOR),
+        ("Minor changes to the wording.", None),
+        ("This is a minor change.", None),
+        ("- patch, minor and major selection from labels", None),
+        ("- `release:minor` labels are now read.", None),
+        ("No label: a bug fix.", None),
+        (None, None),
     ],
 )
-def test_the_parts_a_description_declares(description: str, parts: list[VersionPart]):
+def test_the_part_a_description_declares(
+    description: str | None, part: VersionPart | None
+):
     """
-    Each description is listed beside the parts it declares as its release.
+    Each description is listed beside the part it declares, if any.
     """
-    declarations = ReleaseDescription(text=description).declarations
+    declaration = DescribedPullRequest.from_json(
+        data=pull_request(body=description, part=VersionPart.PATCH)
+    ).declaration
 
-    assert [declaration.part for declaration in declarations] == parts
+    assert (declaration and declaration.part) == part
 
 
 def test_a_declaration_quotes_the_line_it_stands_on():
     """
     The line is quoted whole, without the lines around it.
     """
-    description = f"Adds a command.\n\n{DECLARES_MINOR}\n\nMore."
+    described = DescribedPullRequest.from_json(
+        data=pull_request(
+            body=f"Adds a command.\n\n{DECLARES_MINOR}\n\nMore.", part=VersionPart.MINOR
+        )
+    )
 
-    assert ReleaseDescription(text=description).declarations == (
-        ReleaseDeclaration(part=VersionPart.MINOR, line=DECLARES_MINOR),
+    assert described.declaration == ReleaseDeclaration(
+        part=VersionPart.MINOR, line=DECLARES_MINOR
     )
 
 
 # %% the comparison with the label
 
 
-def pull_request(
-    *, body: str | None, labels: tuple[str, ...] = (), number: int = 7
-) -> dict[str, Any]:
-    """
-    :param body: Its description.
-    :param labels: The names of its labels.
-    :param number: Its number.
-    :return: A merged pull request as REST answers it, reduced to what the check reads.
-    """
-    return {
-        "number": number,
-        "labels": [PullRequestLabel(name=name).to_json() for name in labels],
-        "body": body,
-        "merged_at": "2026-01-01T00:00:00Z",
-    }
-
-
 @pytest.mark.parametrize(
-    ("body", "labels"),
+    ("description_path", "part"),
     [
-        (DECLARES_MINOR, (VersionPart.MINOR.label, "bug")),
-        (DECLARES_PATCH, ("bug",)),
-        ("Adds a command.", (VersionPart.MINOR.label,)),
-        (None, ()),
+        (DatasetLocation.MINOR_BESIDE_NO_LABEL_LINES, VersionPart.MINOR),
+        (DatasetLocation.PATCH_BESIDE_FENCED_CODE, VersionPart.PATCH),
+        (DatasetLocation.PATCH_BESIDE_INDENTED_CODE, VersionPart.PATCH),
+        (DatasetLocation.MINOR_LANDING_PARTS, VersionPart.MINOR),
+        (DatasetLocation.PATCH_EDITED_TO_MINOR, VersionPart.MINOR),
     ],
-    ids=["same part", "patch without a label", "nothing declared", "no description"],
+    ids=lambda value: value.stem if isinstance(value, Path) else value,
 )
-def test_no_mismatch_is_reported(body: str | None, labels: tuple[str, ...]):
+def test_a_correct_label_passes_whatever_else_the_description_says(
+    description_path: Path, part: VersionPart
+):
     """
-    A label agreeing with the description passes, and so does any label when the
-    description declares nothing.
+    Only the label for the highest part declared outside code passes.
+    """
+    description = TextFile(path=description_path).read()
+
+    passing = [
+        labelled
+        for labelled in VersionPart
+        if DescribedPullRequest.from_json(
+            data=pull_request(body=description, part=labelled)
+        ).mismatch
+        is None
+    ]
+
+    assert passing == [part]
+
+
+def test_a_description_declaring_nothing_passes_with_any_label():
+    """
+    A description that declares no release is no mismatch.
     """
     described = DescribedPullRequest.from_json(
-        data=pull_request(body=body, labels=labels)
+        data=pull_request(body="Adds a command.", part=VersionPart.MINOR)
     )
 
     assert described.mismatch is None
 
 
 @pytest.mark.parametrize(
-    ("body", "labels", "labelled_part"),
+    ("body", "labelled_part"),
     [
-        (DECLARES_MINOR, (), VersionPart.PATCH),
-        (DECLARES_MINOR, (VersionPart.MAJOR.label,), VersionPart.MAJOR),
-        (DECLARES_PATCH, (VersionPart.MINOR.label,), VersionPart.MINOR),
-        (f"{DECLARES_MINOR}\n{DECLARES_PATCH}", ("bug",), VersionPart.PATCH),
+        (DECLARES_MINOR, VersionPart.PATCH),
+        (DECLARES_MINOR, VersionPart.MAJOR),
+        (DECLARES_PATCH, VersionPart.MINOR),
     ],
-    ids=["label missing", "another label", "label not declared", "two declared"],
+    ids=["label missing", "another label", "label not declared"],
 )
-def test_a_mismatch_names_the_label_and_what_is_declared(
-    body: str, labels: tuple[str, ...], labelled_part: VersionPart
+def test_a_mismatch_names_the_label_and_the_declaration(
+    body: str, labelled_part: VersionPart
 ):
     """
-    A mismatch carries the label's part and every declaration, and its text names both.
+    A mismatch carries the label's part and the declaration, and its text names both.
     """
     described = DescribedPullRequest.from_json(
-        data=pull_request(body=body, labels=labels)
+        data=pull_request(body=body, part=labelled_part)
     )
-    declarations = ReleaseDescription(text=body).declarations
 
     mismatch = described.mismatch
 
     assert mismatch == ReleaseLabelMismatch(
-        number=described.number, labelled_part=labelled_part, declarations=declarations
+        number=described.number,
+        labelled_part=labelled_part,
+        declaration=described.declaration,
     )
     assert labelled_part in str(mismatch)
-    assert all(declaration.part in str(mismatch) for declaration in declarations)
+    assert body in str(mismatch)
 
 
-# %% reading the pull requests
+# %% the command
 
 
-def test_the_merged_pull_requests_are_listed_by_number():
+REPOSITORY = Repository(owner="owner", name="project")
+
+
+def client_answering(
+    *, data: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> RecordedGitHubClient:
     """
-    A pull request closed without merging is left out, and every page is read.
+    :param data: A pull request as REST answers it.
+    :param monkeypatch: What puts the client in place of the live one.
+    :return: The client the command reads that pull request from.
     """
-    first = pull_request(body=DECLARES_PATCH, number=1)
-    second = pull_request(body=DECLARES_MINOR, number=2)
-    unmerged = pull_request(body=DECLARES_MINOR, number=3) | {"merged_at": None}
-    listing = PullRequestListState.CLOSED.path_on(repository=REPOSITORY)
-    client = RecordedGitHubClient(pages={listing: [[unmerged, second], [first]]})
-
-    merged = ReleaseLabelCheck(
-        repository=REPOSITORY, github=client
-    ).merged_pull_requests()
-
-    assert merged == tuple(
-        DescribedPullRequest.from_json(data=data) for data in (first, second)
-    )
-
-
-@pytest.mark.parametrize(
-    ("labels", "exit_code"),
-    [
-        ((), ReleaseLabelExitCode.MISMATCH),
-        ((VersionPart.MINOR.label,), ReleaseLabelExitCode.SUCCESS),
-    ],
-    ids=["label missing", "labelled"],
-)
-def test_the_commands_fail_on_a_mismatch_and_write_nothing(
-    monkeypatch: pytest.MonkeyPatch,
-    labels: tuple[str, ...],
-    exit_code: ReleaseLabelExitCode,
-):
-    """
-    Checking one pull request and every merged one end alike, and no label is set.
-    """
-    data = pull_request(body=DECLARES_MINOR, labels=labels)
-    number = data["number"]
     client = RecordedGitHubClient(
-        responses={REPOSITORY.pull_request_path(number=number): data},
-        pages={PullRequestListState.CLOSED.path_on(repository=REPOSITORY): [[data]]},
+        responses={REPOSITORY.pull_request_path(number=data["number"]): data}
     )
     monkeypatch.setattr(release_label_check, "GitHubRestClient", lambda: client)
+    return client
 
-    assert release_label_check.pull_request(number, repository=REPOSITORY) is exit_code
-    assert release_label_check.merged(repository=REPOSITORY) is exit_code
+
+def test_the_command_ends_with_the_mismatch_and_writes_nothing(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    The command exits with the mismatch's text, and sets no label.
+    """
+    data = pull_request(body=DECLARES_MINOR, part=VersionPart.PATCH)
+    client = client_answering(data=data, monkeypatch=monkeypatch)
+
+    with pytest.raises(SystemExit) as ended:
+        release_label_check.check(data["number"], repository=REPOSITORY)
+
+    assert ended.value.code == str(DescribedPullRequest.from_json(data=data).mismatch)
     assert client.writes == []
+
+
+def test_the_command_succeeds_when_the_label_agrees(monkeypatch: pytest.MonkeyPatch):
+    """
+    The command returns without a failure.
+    """
+    data = pull_request(body=DECLARES_MINOR, part=VersionPart.MINOR)
+    client_answering(data=data, monkeypatch=monkeypatch)
+
+    assert release_label_check.check(data["number"], repository=REPOSITORY) is None
 
 
 # %% the workflow
 
 
-def test_the_workflow_runs_on_every_event_that_changes_the_answer():
+def test_the_workflow_checks_every_description_and_head_commit_without_a_condition():
     """
-    The label, the description and the head commit a check is shown on each change it.
+    A job a condition skips counts as passed, so the check has none.
     """
     workflow = Workflow.at(path=RepositoryLocation.RELEASE_LABEL_WORKFLOW.value)
+    (job,) = workflow.jobs
 
     assert workflow.trigger(
         event=TriggerEvent.PULL_REQUEST_TARGET
@@ -216,7 +233,6 @@ def test_the_workflow_runs_on_every_event_that_changes_the_answer():
             ActivityType.REOPENED,
             ActivityType.EDITED,
             ActivityType.SYNCHRONIZE,
-            ActivityType.LABELED,
-            ActivityType.UNLABELED,
         }
     )
+    assert job.condition == ""

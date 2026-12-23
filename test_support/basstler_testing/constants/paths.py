@@ -697,6 +697,38 @@ class DatasetLocation(PathEnumeration):
     A catalogue of two confirmed review criteria, the second refining the first.
     """
 
+    RELEASE_DECLARATIONS = DIRECTORY / "release-declarations"
+    """
+    Pull request descriptions, each declaring a release.
+    """
+
+    MINOR_BESIDE_NO_LABEL_LINES = (
+        RELEASE_DECLARATIONS / "minor-beside-no-label-lines.md"
+    )
+    """
+    A minor release, beside lines about pull requests without a label.
+    """
+
+    PATCH_BESIDE_FENCED_CODE = RELEASE_DECLARATIONS / "patch-beside-fenced-code.md"
+    """
+    A patch, beside higher releases declared inside fenced code blocks.
+    """
+
+    PATCH_BESIDE_INDENTED_CODE = RELEASE_DECLARATIONS / "patch-beside-indented-code.md"
+    """
+    A patch, beside higher releases declared inside indented code blocks.
+    """
+
+    MINOR_LANDING_PARTS = RELEASE_DECLARATIONS / "minor-landing-parts.md"
+    """
+    The release of each pull request a landing holds, the highest a minor one.
+    """
+
+    PATCH_EDITED_TO_MINOR = RELEASE_DECLARATIONS / "patch-edited-to-minor.md"
+    """
+    A patch, corrected to a minor release on the same line.
+    """
+
     BRIEF_PLAN = DIRECTORY / "brief-plan.yaml"
     """
     A plan whose one item depends on a merged item, a draft item and an item of
