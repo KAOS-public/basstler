@@ -4,7 +4,6 @@ The names of the ``basstler review-triage`` commands.
 
 from __future__ import annotations
 
-
 from basstler.basstler_command import BasstlerCommand
 from basstler.class_property import classproperty
 

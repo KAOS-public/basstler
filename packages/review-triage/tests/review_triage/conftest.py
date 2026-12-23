@@ -13,21 +13,26 @@ from typing import Any
 
 import pytest
 
+from basstler.environment import GitHubCredentialVariable
 from basstler.github.client import (
     GitHubAttemptClient,
-    GitHubReader,
+    GitHubFullReader,
     GitHubResponse,
     GitHubWrite,
     GitHubWriter,
     HttpMethod,
 )
+from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.graphql import GraphQLRequest, GraphQLResponse
+from basstler.github.repository_access import GitHubPath
 from basstler.github.pull_request_changes import (
+    MergeBaseStart,
     PullRequestChanges,
     PullRequestChangesReader,
 )
 from basstler.github.repository import Repository
-from basstler.github.review_models import PageInfo
+from basstler.github.rest_models import RestReview
+from basstler.github.review_models import Author, PageInfo
 from basstler.review_triage.locations import ReviewTriageLocation
 from basstler.review_triage.detection import RenameDetection
 from basstler.review_triage.outputs import (
@@ -55,7 +60,7 @@ The repository the sample pull request is opened on.
 
 
 @dataclass(frozen=True, kw_only=True)
-class OnePullRequestReader(GitHubReader):
+class OnePullRequestReader(GitHubFullReader):
     """
     Answers every read with one pull request's payload.
     """
@@ -69,6 +74,51 @@ class OnePullRequestReader(GitHubReader):
         return self.payload
 
     def get_pages(self, *, path: str) -> list[Any]:
+        return [self.payload]
+
+    def attempt_get(self, *, path: str) -> GitHubResponse:
+        return GitHubResponse(body=self.payload)
+
+
+@dataclass(frozen=True, kw_only=True)
+class ReviewedPullRequestReader(OnePullRequestReader):
+    """
+    Answers the reads of the authenticated account and of the pull request's reviews,
+    and every other read with the pull request's payload.
+    """
+
+    account: Author | None
+    """
+    The account the credential belongs to; ``None`` for a credential GitHub names no
+    account for, whose read of it is refused.
+    """
+
+    reviews: tuple[RestReview, ...]
+    """
+    The pull request's reviews, all listed on one page.
+    """
+
+    def attempt_get(self, *, path: str) -> GitHubResponse:
+        if path != GitHubPath.AUTHENTICATED_USER:
+            return GitHubResponse(body=self.payload)
+        if self.account is None:
+            return GitHubResponse(
+                body=None,
+                failure=GitHubRequestFailed.from_status(
+                    status=HTTPStatus.FORBIDDEN,
+                    detail="Resource not accessible by integration",
+                    method=HttpMethod.GET,
+                    path=path,
+                    credential_origin=GitHubCredentialVariable.GITHUB_TOKEN,
+                ),
+            )
+        return GitHubResponse(body=self.account.to_json())
+
+    def get_pages(self, *, path: str) -> list[Any]:
+        if path == SAMPLE_REPOSITORY.pull_request_reviews_path(
+            number=self.payload["number"]
+        ):
+            return [[review.to_json() for review in self.reviews]]
         return [self.payload]
 
 
@@ -271,7 +321,9 @@ def read_sample(
     payload["body"] = description.read()
     return PullRequestChangesReader(
         git=scratch_repository.git, github=OnePullRequestReader(payload=payload)
-    ).read(repository=SAMPLE_REPOSITORY, number=payload["number"])
+    ).read(
+        repository=SAMPLE_REPOSITORY, number=payload["number"], start=MergeBaseStart()
+    )
 
 
 @pytest.fixture

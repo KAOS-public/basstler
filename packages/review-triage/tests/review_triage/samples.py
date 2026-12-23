@@ -129,6 +129,12 @@ class SampleTrees(StrEnum):
             if file.is_file()
         }
 
+    def payload(self) -> Any:
+        """
+        :return: The part's JSON, parsed.
+        """
+        return json.loads(TextFile(path=self.path).read())
+
 
 class PullRequestSample(SampleTrees):
     """
@@ -144,12 +150,6 @@ class PullRequestSample(SampleTrees):
     @classproperty
     def directory_name(cls) -> str:
         return "pull-request"
-
-    def payload(self) -> dict[str, Any]:
-        """
-        :return: The REST payload, parsed.
-        """
-        return json.loads(TextFile(path=self.path).read())
 
 
 # %% an import respelled to another module that still exists
@@ -167,3 +167,48 @@ class ModuleNameKeptSample(SampleTrees):
     @classproperty
     def directory_name(cls) -> str:
         return "module-name-kept"
+
+
+# %% the base branch merged after a review
+
+
+class BaseBranchMergeSample(SampleTrees):
+    """
+    A pull request reviewed once, then merging an update of its base branch and changing
+    one file again.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    """
+    The files of the base branch the pull request started from.
+    """
+
+    REVIEWED_TREE = "reviewed"
+    """
+    The files the pull request had changed when it was reviewed.
+    """
+
+    BASE_BRANCH_UPDATE = "base-branch-update"
+    """
+    The files the base branch changed after the review.
+    """
+
+    HEAD_TREE = SampleTreeSide.HEAD
+    """
+    The files the pull request changed after merging the update.
+    """
+
+    REVIEWS = "reviews.json"
+    """
+    The pull request's reviews as REST lists them, each ``commit_id`` naming a
+    :class:`ReviewedHistory` commit by its field.
+    """
+
+    AUTHENTICATED_USER = "authenticated-user.json"
+    """
+    The account the credential belongs to, as REST describes it.
+    """
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "base-branch-merge"

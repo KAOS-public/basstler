@@ -120,6 +120,13 @@ class GitHubAttemptReader(ABC):
         return True
 
 
+class GitHubFullReader(GitHubReader, GitHubAttemptReader, ABC):
+    """
+    Reading REST resources, with a refusal raised or returned on the answer as the
+    caller chooses.
+    """
+
+
 class GitHubWrite(ValidatedJSONModel, ABC):
     """
     A change sent to the REST API, carrying the resource it changes.
@@ -182,7 +189,7 @@ class GitHubClient(GitHubReader, GitHubWriter, ABC):
     """
 
 
-class GitHubFullClient(GitHubClient, GitHubAttemptClient, ABC):
+class GitHubFullClient(GitHubClient, GitHubAttemptClient, GitHubFullReader, ABC):
     """
     Reading and writing REST resources, with a refusal raised or returned on the answer
     as the caller chooses.
