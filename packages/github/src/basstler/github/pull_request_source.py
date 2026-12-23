@@ -40,7 +40,11 @@ from basstler.github.repository import (
     PullRequestReference,
     Repository,
 )
-from basstler.github.repository_access import GitHubPath, GitHubRepository
+from basstler.github.repository_access import (
+    GitHubPath,
+    GitHubRepository,
+    PullRequestListState,
+)
 from basstler.github.repository_details import RepositoryDetailsRead
 from basstler.github.states import RestPullRequestState
 from basstler.standard_streams import StandardStreamHandler
@@ -327,14 +331,27 @@ class GitHubPullRequestSource(PullRequestSource):
     ) -> dict[str, int]:
         """
         :meth:`PullRequestSource.upstream_pull_requests_of`, empty unless
-        :attr:`reads_upstream_pull_requests`.
+        :attr:`reads_upstream_pull_requests`, and for an upstream the token is not
+        granted, which is reported.
         """
         if not self.reads_upstream_pull_requests:
             return {}
+        upstream = lineage.upstream_repository
+        refusal = self.client.attempt_get(
+            path=f"/{PullRequestListState.OPEN.path_on(repository=upstream)}"
+        ).failure
+        if (
+            isinstance(refusal, GitHubRequestFailed)
+            and not isinstance(refusal, GitHubRateLimitReached)
+            and refusal.status in READ_ACCESS_STATUSES
+        ):
+            logger.warning(
+                f"{refusal.describe_unread_repository(repository=upstream)} - its "
+                f"pull requests opened from {fork} are not found"
+            )
+            return {}
         return PullRequestHead.numbers_by_branch(
-            records=self.client_for(
-                repository=lineage.upstream_repository
-            ).open_pull_requests(),
+            records=self.client_for(repository=upstream).open_pull_requests(),
             repository=fork,
         )
 
