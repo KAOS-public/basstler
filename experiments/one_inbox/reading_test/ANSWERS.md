@@ -15,3 +15,7 @@ Never given to a reader.
 
 The page "Next question" does not show what stands still for another reason: its right answer to 3 is that the page does
 not say.
+
+**Note of 2026-12-23, after the readers answered.** The first row of 3, #299, should not be in this key: the question
+says to leave out what waits for a review of the reader's own. The key above is unchanged; RESULTS.md gives the count
+against both. From the union on, the right answer to 3 is the five other rows.

@@ -109,3 +109,34 @@ decides faster, or better, shows only in use.
   gives both facts and lets neither reading hide the other.
 - *A reader who skims only the titles* on the seven boards needs 140 words for task 1, fewer than any new page read in
   full. What remains then are the seven pages to open and the two matters met twice.
+
+## The union, 2026-12-23, before it was built
+
+**What is built.** `basstler orchestration inbox` reads the rows of several boards from files and writes one page. The
+page has two views, one press apart: *needs you*, one question at a time with the list of all of them behind a fold
+(from Next question), and *stuck for another reason* (from Standstill). The morning letter is dropped: it met no task.
+
+**Why a union, although the rule above does not ask for one.** No two pages together met all four rows, so the committed
+rule gives no answer. The union is a judgement, and these numbers can refute it. The boards' counts stay the yardstick:
+592, 689, 378 and 888 words.
+
+| Task | opened | pressed | words, against the boards | reading test |
+|---|---|---|---|---|
+| 1. Know | 1 | at most 2 | at most 50 % | nothing missed, at most 1 wrong |
+| 2. Answer three | 1 | at most 6 | at most 30 %, as before; Next question missed it with 34 % | the right three |
+| 3. Stuck and why | 1 | at most 2 | at most 40 %, that is 151 words | at most 1 missed or wrong, against the corrected key |
+| All in one sitting | 1 | at most 10 | at most 50 % | - |
+
+*The corrected target of task 3.* 30 % was below what the rows' own texts take (119 words with #299, 104 without), so it
+could not be met. 40 % leaves about 47 words for everything around them. It is easier than the first target, and
+Standstill, with 44 %, would still miss it.
+
+**What would refute the union**: a missed number in the table; more words than its own parts needed (207 for task 1, 167
+for task 3); or a reader who gives different counts for what waits behind #486.
+
+**Two more hypotheses, about the order.**
+
+- *The assumed reading speed hardly matters.* With 10 or 60 changed lines a minute instead of 25, the first three stay
+  the same. Refuted when one of them changes.
+- *The order survives today's rows.* Today's rows say neither when something was asked nor how long a review is. Made
+  from them alone, the first three still hold at least two of the same matters. Refuted when fewer do.
