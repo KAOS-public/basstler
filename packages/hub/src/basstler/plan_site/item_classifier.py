@@ -235,19 +235,19 @@ class ItemClassifier(HasPublishedPlanPages):
     def _action_for(self, *, item: Item) -> PlanItemAction | None:
         """
         One item's action button: none for an item of a plan handed over, whose receiver
-        acts on it, for a done item, or for a not-started item until its dependencies
-        are ready to build on.
+        acts on it, for a done item, or for an unblocked not-started item until its
+        dependencies are ready to build on.
         """
         if self.plan.handover_record is not None:
             return None
         match item.status:
             case ItemStatus.DONE:
                 return None
-            case ItemStatus.NOT_STARTED:
+            case ItemStatus.NOT_STARTED if not item.is_blocked:
                 if not self.dependencies.dependencies_are_ready(item=item):
                     return None
                 return self._start_action_for(item=item)
-            case ItemStatus.BLOCKED:
+            case ItemStatus.NOT_STARTED | ItemStatus.BLOCKED:
                 label = ResolveLabel.RESOLVE
             case ItemStatus.IN_PROGRESS:
                 label = ResolveLabel.RESUME

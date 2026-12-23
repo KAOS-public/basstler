@@ -98,7 +98,8 @@ items:                         # the actual trackable units of work - flat,
     size: <bucket>  # optional: a policy size bucket
     session: <url or omitted>
     notes: "short, freeform"
-    blockers: ["freeform reasons", ...]   # optional, defaults to []
+    blockers: ["freeform reasons", ...]   # optional, defaults to []; a not-started item
+                                          # with one is not offered to start
     sources:                     # optional CSL items, see "Sources"
       - id: <citation-key>
         type: webpage            # a CSL type
