@@ -79,8 +79,8 @@ class RestackOutcome(StrEnum):
 
     WITHHELD = "withheld"
     """
-    It is still conflicted against its base from a previous pass, so it was left
-    untouched rather than re-reported.
+    What a previous pass handed it back for still stands, or GitHub has not worked out
+    whether it does, so it was left untouched rather than re-reported.
     """
 
     BLOCKED_BY_ANCESTOR = "blocked-by-ancestor"
@@ -250,7 +250,14 @@ class TellTheBranchOwner(ConflictResponse):
 
     def answer_gone_parent(self, *, restacking: BranchUnderRestack) -> BranchOutcome:
         """:param restacking: The branch being restacked.
-        :return: The outcome, carrying where its owner was told."""
+        :return: The outcome, carrying where its owner was told; a withheld one when a
+            previous pass told them already."""
+        if restacking.gone_parent_is_reported:
+            return restacking.concluded(
+                outcome=RestackOutcome.WITHHELD,
+                explanation=f"{restacking.gone_parent_explanation}, as in a previous "
+                "pass",
+            )
         return restacking.concluded(
             outcome=RestackOutcome.PARENT_GONE,
             explanation=restacking.gone_parent_explanation,
@@ -437,6 +444,18 @@ class BranchUnderRestack:
             "somewhere again.",
         )
 
+    @property
+    def gone_parent_is_reported(self) -> bool:
+        """:return: Whether the branch is handed back to its owner and a comment told
+        them that this parent is gone."""
+        if self.configuration.needs_resolution_label not in self.branch.labels:
+            return False
+        finding = self.write_gone_parent_report().needs_resolution
+        return any(
+            MaintenanceHandBackPost.opens_with_marker(markdown=body) and finding in body
+            for body in self.fork.comment_bodies(number=self.branch.pull_request_number)
+        )
+
     def hand_back(self, *, report: MaintenanceHandBackPost) -> str:
         """
         Hand this branch back to its owner: label it, then tell them why.
@@ -543,15 +562,16 @@ class RestackStep(ABC):
 @dataclass(frozen=True, kw_only=True)
 class WithholdBranchStillConflicting(RestackStep):
     """
-    Leaves a branch alone while it is still conflicted from an earlier pass.
+    Leaves a branch alone while what an earlier pass handed it back for still stands.
 
-    Clears the label as a side effect when it is not, since that is what lets the branch
-    rejoin the pass without anybody remembering to remove it by hand.
+    Clears the label as a side effect when it does not, since that is what lets the
+    branch rejoin the pass without anybody remembering to remove it by hand. A branch
+    whose parent is gone keeps it, for :class:`ReportAParentThatIsGone` to conclude.
     """
 
     def attempt(self, *, restacking: BranchUnderRestack) -> BranchOutcome | None:
         """:param restacking: The branch being restacked.
-        :return: A withheld outcome while it still conflicts, otherwise ``None``."""
+        :return: A withheld outcome while there is a reason to, otherwise ``None``."""
         branch = restacking.branch
         label = restacking.configuration.needs_resolution_label
         if label not in branch.labels:
@@ -564,6 +584,15 @@ class WithholdBranchStillConflicting(RestackStep):
             return restacking.concluded(
                 outcome=RestackOutcome.WITHHELD,
                 explanation="still conflicted against its base since a previous pass",
+            )
+        parent = restacking.stack.effective_parent(branch=branch)
+        if parent.situation is ParentSituation.GONE:
+            return None
+        if state in (None, MergeableState.UNKNOWN):
+            return restacking.concluded(
+                outcome=RestackOutcome.WITHHELD,
+                explanation="handed back in a previous pass, and GitHub has not worked "
+                "out yet whether it conflicts with its base",
             )
         restacking.fork.replace_labels(
             number=branch.pull_request_number,
