@@ -1,0 +1,13 @@
+import numpy as np, pandas as pd, warnings
+warnings.filterwarnings("ignore")
+from darts import TimeSeries
+from darts.dataprocessing.transformers import StaticCovariatesTransformer as T
+from sklearn.preprocessing import OneHotEncoder
+frame = pd.DataFrame({"cat": list("xyz"), "cat_2": list("pqr")})
+series = TimeSeries.from_values(np.random.random((10, 3)), columns=list("abc"), static_covariates=frame)
+for kwargs in ({}, {"drop": "first"}):
+    try:
+        t = T(transformer_cat=OneHotEncoder(**kwargs)); out = t.fit_transform(series)
+        print(kwargs, "columns", list(out.static_covariates.columns), "inverse", t.inverse_transform(out).static_covariates.to_dict("list"))
+    except Exception as e:
+        print(kwargs, type(e).__name__, str(e)[:120])

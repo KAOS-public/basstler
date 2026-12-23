@@ -1,0 +1,19 @@
+import os, subprocess, tempfile, glob, signal, time, pathlib
+def git(*a, cwd): subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@localhost", *a], cwd=cwd, check=True, capture_output=True)
+def count(tmp): return sorted(os.path.basename(p).split(".clone.")[0] for p in glob.glob(tmp + "/*copier*"))
+src = tempfile.mkdtemp(prefix="src"); pathlib.Path(src, "copier.yml").write_text("_tasks:\n  - sleep ${SLOW:-0}\n")
+pathlib.Path(src, "{{_copier_conf.answers_file}}.jinja").write_text("{{ _copier_answers|to_nice_yaml }}")
+git("init", "-q", cwd=src); git("add", "-A", cwd=src); git("commit", "-qm", "a", cwd=src); git("tag", "v1", cwd=src)
+dst = tempfile.mkdtemp(prefix="dst")
+r = subprocess.run(["copier", "copy", "--trust", "--defaults", "git+file://" + src, dst], capture_output=True, text=True)
+if r.returncode: raise SystemExit(r.stderr[-1500:])
+git("init", "-q", cwd=dst); git("add", "-A", cwd=dst); git("commit", "-qm", "b", cwd=dst)
+pathlib.Path(src, "new.txt").write_text("n"); git("add", "-A", cwd=src); git("commit", "-qm", "c", cwd=src); git("tag", "v2", cwd=src)
+for scenario in ("bad ref", "SIGINT", "SIGTERM"):
+    tmp = tempfile.mkdtemp(prefix="t"); env = dict(os.environ, TMPDIR=tmp, SLOW="0" if scenario == "bad ref" else "8")
+    args = ["copier", "update", "--trust", "--defaults"] + (["-r", "nope"] if scenario == "bad ref" else [])
+    p = subprocess.Popen(args, cwd=dst, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    if scenario != "bad ref":
+        time.sleep(4); os.killpg(p.pid, getattr(signal, scenario))
+    p.wait(); print(scenario, "exit", p.returncode, "left", count(tmp))
+    subprocess.run("git checkout -q -f . && git clean -fdq", shell=True, cwd=dst)

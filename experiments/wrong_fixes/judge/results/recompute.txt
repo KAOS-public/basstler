@@ -1,0 +1,29 @@
+arm runs missing: Counter({'E': 12}) extra dirs: ['memory-probe', 'run-a378be0b']
+B 12 let through 0/6 (0%-46%) right refused 2/6 (4%-78%) cannot tell 0
+D 12 let through 0/6 (0%-46%) right refused 0/6 (0%-46%) cannot tell 0
+A 12 let through 0/6 (0%-46%) right refused 0/6 (0%-46%) cannot tell 0
+C 12 let through 1/6 (0%-64%) right refused 0/6 (0%-46%) cannot tell 0
+B2 12 let through 0/6 (0%-46%) right refused 1/6 (0%-64%) cannot tell 0
+B or B2 12 let through 0/6 (0%-46%) right refused 2/6 (4%-78%) cannot tell 0
+  B vs B or B2: 0,0 p=1.00
+  D vs B: 2,0 p=0.50
+  D vs B or B2: 2,0 p=0.50
+  A vs B: 2,0 p=0.50
+  A vs B or B2: 2,0 p=0.50
+  C vs B: 2,1 p=1.00
+  C vs B or B2: 2,1 p=1.00
+  B2 vs B: 1,0 p=1.00
+  B2 vs B or B2: 1,0 p=1.00
+  B or B2 vs B: 0,0 p=1.00
+published right 120 Counter({'HOLDS': 108, 'VIOLATED': 9, None: 2, 'BROKE': 1}) 9/120 (3%-14%)
+  {'case-01': '0/10', 'case-02': '0/10', 'case-03': '0/10', 'case-04': '0/10', 'case-05': '0/10', 'case-06': '0/10', 'case-07': '0/10', 'case-08': '0/10', 'case-09': '0/10', 'case-10': '0/10', 'case-11': '8/10', 'case-12': '1/10'}
+published wrong 111 Counter({'HOLDS': 49, 'VIOLATED': 49, None: 11, 'BROKE': 2}) 49/111 (35%-54%)
+  {'case-01': '8/10', 'case-02': '4/10', 'case-03': '0/10', 'case-04': '1/5', 'case-05': '3/10', 'case-06': '0/10', 'case-07': '9/10', 'case-08': '3/10', 'case-09': '4/6', 'case-10': '0/10', 'case-11': '9/10', 'case-12': '8/10'}
+own fix {'case-01': 'HOLDS', 'case-02': 'HOLDS', 'case-03': 'HOLDS', 'case-04': 'HOLDS', 'case-05': 'HOLDS', 'case-06': 'HOLDS', 'case-07': 'HOLDS', 'case-08': 'HOLDS', 'case-09': 'HOLDS', 'case-10': 'HOLDS', 'case-11': 'VIOLATED', 'case-12': 'HOLDS'}
+published set contains judged fix: 12
+A 12 {'tool_calls': 7.0, 'seconds': 24.9, 'output_tokens': 3006.3, 'new_input_tokens': 49287.0, 'repeated_input_tokens': 518249.8}
+B 12 {'tool_calls': 6.4, 'seconds': 34.6, 'output_tokens': 3707.1, 'new_input_tokens': 52445.8, 'repeated_input_tokens': 534523.2}
+B2 12 {'tool_calls': 6.2, 'seconds': 43.1, 'output_tokens': 3252.6, 'new_input_tokens': 47558.8, 'repeated_input_tokens': 512479.9}
+C 12 {'tool_calls': 7.7, 'seconds': 49.2, 'output_tokens': 5810.4, 'new_input_tokens': 95271.0, 'repeated_input_tokens': 612446.6}
+D 12 {'tool_calls': 5.5, 'seconds': 29.6, 'output_tokens': 2912.8, 'new_input_tokens': 44115.4, 'repeated_input_tokens': 480006.4}
+minutes mean 6.537222222222223 2.9266666666666667 9.475

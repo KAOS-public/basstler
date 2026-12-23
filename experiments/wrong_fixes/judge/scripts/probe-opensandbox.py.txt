@@ -1,0 +1,9 @@
+import sys, os, tempfile
+sys.path.insert(0, "server")
+from opensandbox_server.services.validators import ensure_valid_host_path
+base = tempfile.mkdtemp(); os.symlink("/", base + "/escape"); os.makedirs(base + "/ok")
+for label, path in [("attack", base + "/escape/etc"), ("legit", base + "/ok")]:
+    try:
+        ensure_valid_host_path(path, [base]); print(label, "ACCEPTED")
+    except Exception as e:
+        print(label, "refused", getattr(e, "status_code", None), getattr(e, "detail", e))

@@ -1,0 +1,16 @@
+"""Writes the first drawn wrong fix of five tasks, with report, project fix and new tests."""
+import duckdb, json, pathlib
+tasks = ["alibaba__opensandbox-816", "pdm-project__pdm-3759", "huggingface__huggingface_hub-4056", "pandas-dev__pandas-64796", "zarr-developers__virtualizarr-979"]
+draw = json.load(open("/draw.json"))
+found = {t["instance_id"]: t for s in draw["strata"].values() for t in s["tasks"]}
+c = duckdb.connect()
+for name in tasks:
+    key = next(k for k in found if k.startswith(name.split("-")[0]) and k.endswith(name.rsplit("-", 1)[1]))
+    out = pathlib.Path("/out") / key; out.mkdir(parents=True)
+    fix = found[key]["candidates"]["wrong"][0]
+    patch, resolved = c.execute("select model_patch, resolved from '/data/train-*.parquet' where trajectory_id=? and instance_id=?", [fix, key]).fetchone()
+    row = c.execute("select patch, test_patch, problem_statement, FAIL_TO_PASS, docker_image, image_name from '/data/tasks.parquet' where instance_id=?", [key]).fetchone()
+    for n, v in zip(["project.diff", "tests.diff", "problem.md", "fail_to_pass.json", "docker_image", "image_name"], row):
+        (out / n).write_text(v if isinstance(v, str) else json.dumps(v))
+    (out / "fix.diff").write_text(patch)
+    print(key, fix, "resolved", resolved, row[4], row[5])

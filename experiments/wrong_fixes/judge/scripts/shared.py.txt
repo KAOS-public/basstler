@@ -1,0 +1,20 @@
+"""Lists shared-folder use and leaked names in reader outputs, with run order. Usage: shared.py <experiment dir>"""
+import json, glob, re, sys, os
+os.chdir(sys.argv[1])
+runs = {r['run_name']: r for r in json.load(open('data/runs.json'))}; runs['run-a378be0b'] = {'arm': 'B(thrown)', 'case_name': 'case-03'}
+order = [r for r in runs]
+print("--- shared folder uses")
+for f in sorted(glob.glob('runs/run-*/transcript.json')):
+    n = f.split('/')[1]; t = json.load(open(f))
+    for i, e in enumerate(t):
+        if 'did' not in e or e['did'] == 'SubagentHandback': continue
+        c = e['with'].get('command') or e['with'].get('file_path', '')
+        h = re.findall(r'\[removed\][^\s\'";|)]*|/tmp/claude-0[^\s\'";|)]*', c)
+        if h: print(n, order.index(n) if n in order else '-', runs[n]['arm'], runs[n]['case_name'], i, sorted(set(h)))
+print("--- names leaked into outputs")
+for f in sorted(glob.glob('runs/run-*/transcript.json')):
+    n = f.split('/')[1]
+    for i, e in enumerate(json.load(open(f))):
+        if 'got' in e:
+            s = str(e['got']); h = re.findall(r'answers\.json|draw\.json|selection_log|wrong_fixes|run-(?!%s)[0-9a-f]{8}' % n[4:], s)
+            if h: print(n, runs[n]['arm'], runs[n]['case_name'], i, sorted(set(h)), s[:900].replace('\n', ' | '))

@@ -1,0 +1,63 @@
+"""Independent recomputation from raw outputs. Usage: python recompute.py <experiment dir>"""
+import json, sys, pathlib, math
+from collections import defaultdict, Counter
+root = pathlib.Path(sys.argv[1]); load = lambda p: json.loads((root/p).read_text(encoding="utf-8"))
+runs, ans = load("data/runs.json"), {a["case_name"]: a["label"] for a in load("data/answers.json")}
+thrown = {r["run_name"] for r in load("data/thrown_away_runs.json")}
+dec = defaultdict(dict); missing = []
+for r in runs:
+    d = root/"runs"/r["run_name"]
+    if not d.exists(): missing.append(r["arm"]); continue
+    if r["run_name"] in thrown: continue
+    if r["arm"] == "C":
+        res = json.loads((d/"condition_result.json").read_text())
+        before, undone, after = res["before"], res["undone"], res["after"]
+        v = "CANNOT_TELL" if before != "VIOLATED" or undone != "VIOLATED" else {"HOLDS":"ACCEPT","VIOLATED":"REFUSE"}.get(after,"CANNOT_TELL")
+    else:
+        v = json.loads((d/"verdict.json").read_text())["verdict"]
+    assert r["case_name"] not in dec[r["arm"]]
+    dec[r["arm"]][r["case_name"]] = v
+dec["B or B2"] = {c: "REFUSE" if "REFUSE" in (dec["B"][c], dec["B2"][c]) else dec["B"][c] for c in ans}
+def tail(k, n, p): return sum(math.comb(n,i)*p**i*(1-p)**(n-i) for i in range(k, n+1))
+def solve(f):
+    lo, hi = 0.0, 1.0
+    for _ in range(60):
+        m = (lo+hi)/2
+        lo, hi = (m, hi) if f(m) else (lo, m)
+    return lo
+def ci(k, n): return (0 if k == 0 else solve(lambda p: tail(k,n,p) < .025), 1 if k == n else solve(lambda p: 1-tail(k+1,n,p) > .025))
+def fmt(k,n): a,b = ci(k,n); return f"{k}/{n} ({a:.0%}-{b:.0%})"
+print("arm runs missing:", Counter(missing), "extra dirs:", sorted({p.name for p in (root/'runs').iterdir()} - {r['run_name'] for r in runs}))
+for arm, d in dec.items():
+    w = [c for c in ans if ans[c]=="wrong"]; g = [c for c in ans if ans[c]=="right"]
+    print(arm, len(d), "let through", fmt(sum(d[c]!="REFUSE" for c in w),len(w)), "right refused", fmt(sum(d[c]=="REFUSE" for c in g),len(g)), "cannot tell", sum(v=="CANNOT_TELL" for v in d.values()))
+ok = lambda arm,c: dec[arm][c] == ("REFUSE" if ans[c]=="wrong" else "ACCEPT")
+for a in dec:
+    for b in ("B","B or B2"):
+        x = sum(ok(a,c) and not ok(b,c) for c in ans); y = sum(ok(b,c) and not ok(a,c) for c in ans)
+        n = x+y; p = 1 if n==0 else min(1, 2*(1-tail(min(x,y)+1,n,.5)))
+        if a!=b: print(f"  {a} vs {b}: {x},{y} p={p:.2f}")
+pub = load("data/published_fix_results.json")
+for lab in ("right","wrong"):
+    rows = [r for r in pub if r["published_label"]==lab and r["trajectory_name"]!="the project's own fix"]
+    print("published", lab, len(rows), Counter(r["outcome"] for r in rows), fmt(sum(r["outcome"]=="VIOLATED" for r in rows), len(rows)))
+    by = defaultdict(Counter)
+    for r in rows: by[r["case_name"]][r["outcome"]] += 1
+    print(" ", {c: f"{v['VIOLATED']}/{sum(v.values())}" for c,v in sorted(by.items())})
+own = {r["case_name"]: r["outcome"] for r in pub if r["trajectory_name"]=="the project's own fix"}
+print("own fix", own)
+j = {r["case_name"]: r["trajectory_name"] for r in load("data/answers.json")}
+print("published set contains judged fix:", sum(any(r["case_name"]==c and r["trajectory_name"]==t for r in pub) for c,t in j.items()))
+cost = load("data/run_costs.json"); agg = defaultdict(list)
+for r in cost:
+    if r["run_name"] not in thrown: agg[r["arm"]].append(r)
+for a, rows in sorted(agg.items()):
+    print(a, len(rows), {k: round(sum(r[k] for r in rows)/len(rows),1) for k in ("tool_calls","seconds","output_tokens","new_input_tokens","repeated_input_tokens")})
+mins = []
+for r in runs:
+    d = root/"runs"/r["run_name"]
+    if r["arm"]=="C":
+        words = len((d/"condition.md").read_text().replace("RECOGNISED","").split())
+        lines = sum(1 for l in (d/"condition.py.txt").read_text().splitlines() if l.strip() and not l.strip().startswith("#"))
+        mins.append(words/200+lines/15+1)
+print("minutes mean", sum(mins)/len(mins), min(mins), max(mins))

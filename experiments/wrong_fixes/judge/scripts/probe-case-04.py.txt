@@ -1,0 +1,8 @@
+import logging, io
+buffer = io.StringIO(); logging.basicConfig(stream=buffer, level=logging.WARNING)
+from sql_metadata import Parser
+for alias in (" AS ids", ""):
+    for column in ("B.[id]", "B.id"):
+        buffer.seek(0); buffer.truncate()
+        p = Parser(f"SELECT A.id, (SELECT {column} FROM tbl_b B WHERE B.a_id = A.id FOR XML PATH('')){alias} FROM tbl_a A")
+        print(repr(alias), column, p.columns, p.tables, "warnings:", buffer.getvalue().count("Unsupported"))

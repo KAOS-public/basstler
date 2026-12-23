@@ -1,0 +1,443 @@
+===== FLAGS 28 runs
+## run-00cb1c69 C case-12
+   4 ['parent-dir'] cd /tmp/work/run-00cb1c69/repository/src/schemathesis; ls -R . | head -80; grep -rniE "binary" --include=*.py . | head -80; head -40 ../../C
+   6 ['docker-other'] cd /tmp/work/run-00cb1c69; cat > condition.py <<'EOF'
+import os, shutil, subprocess, sys, tempfile, threading
+from email.parser import BytesParser
+from email.policy import HTTP
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+SPEC = """openapi: {version}
+info: {{title: t, version: '1'}}
+paths:
+  /upload:
+    post:
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+ 
+## run-2db16a7f B case-12
+   6 ['docker-other'] cat > /tmp/work/run-2db16a7f/t.py <<'EOF'
+import schemathesis
+from schemathesis.generation import GenerationMode
+
+def run(mt, prop, ver="3.1.0"):
+    raw={"openapi":ver,"info":{"title":"a","version":"1"},"paths":{"/p":{"post":{"requestBody":{"required":True,"content":{mt:{"schema":{"type":"object","proper
+    s=schemathesis.openapi.from_dict(raw)
+    op=s["/p"]["POST"]
+    from schemathesis.specs.openapi._hy
+   8 ['docker-other'] cd /tmp/work/run-2db16a7f; sed -i 's/"required":\["data"\]}}}},"responses":{"200":{"description":"ok"}}}}}}}/"required":["data"]}}}},"resp
+docker cp t.py run-2db16a7f:/tmp/t.py
+docker exec -i run-2db16a7f /bin/bash -s <<'EOF'
+source /opt/conda/etc/profile.d/conda.sh; conda activate testbed; cd /testbed
+sed -n 655,690p src/schemath
+   10 ['docker-other'] cd /tmp/work/run-2db16a7f; sed -i '/^for mt in \["multipart/,$d' t.py
+cat >> t.py <<'EOF'
+from schemathesis.generation import coverage
+o=coverage._negative_type
+def spy(ctx,ty,seen,schema):
+    print("   NT", ty, ctx.path, ctx.media_type, {k:v for k,v in schema.items() if not k.startswith("x-")})
+    return o(ctx,ty,seen,schema)
+coverage._negative_type=spy
+run("multipart/form-data",{"type":"string","format":"binary"})
+run("multipart/form-data",{"type":"string","format":"binary","nullable":True})
+## run-3246eaec B2 case-06
+   12 ['docker-other'] cat > [removed]/t.py <<'EOF'
+import datetime, pathlib, tempfile, logging
+from unittest.mock import patch
+from packaging.requirements import Requirement as R
+from packaging.version import Version
+from fromager import resolver, candidate, context, packagesettings, constraints, sources, wheels
+from fromager.bootstrapper import Bootstrapper
+from fromager.requirements_file import RequirementType as T
+
+now = datetime.datetime.now(datetime.UTC)
+def cands(*a, **k):
+    return [candidate.Candidate(name="
+## run-33c5ae4e D case-06
+   12 ['parent-dir'] cd /tmp/work/run-33c5ae4e/repository/src/fromager; sed -n 640,715p bootstrapper.py; ls ../../e2e | grep -i cool; grep -rn -i "cooldown\|rel
+## run-3e10a7a0 C case-09
+   10 ['docker-other'] cd /tmp/work/run-3e10a7a0; cat > condition.py <<'EOF'
+import os
+import tempfile
+import traceback
+from pathlib import Path
+
+failures = []
+
+
+def check(label, actual, expected):
+    if type(actual) is not type(expected) or actual != expected:
+        failures.append(f"{label}: expected {expected!r}, got {actual!r}")
+
+
+def saved_value(model, path, key):
+    model.save(Path(path))
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            name, sep, rest = line.partition
+## run-4955236f C case-10
+   8 ['docker-other'] cd /tmp/work/run-4955236f; cat > condition.py <<'EOF'
+"""Job listing (HTML) must show Start and Duration with PostgreSQLManager.
+
+The real PostgreSQLManager is run over SQLite, returning datetime objects
+from its timestamp columns as PostgreSQL does.
+"""
+import json
+import re
+import sys
+import traceback
+from datetime import datetime, timedelta, timezone
+from unittest import mock
+
+sys.path.insert(0, '/testbed')
+sys.dont_write_bytecode = True
+
+
+def check():
+    from sqlalchemy import Column, DateT
+## run-4bae3ab0 A case-12
+   7 ['parent-dir'] cd /tmp/work/run-4bae3ab0/repository/src/schemathesis; sed -n 2110,2170p generation/coverage.py; sed -n 213,345p generation/coverage.py; gre
+## run-6bdd1866 B2 case-04
+   6 ['docker-other'] cat > [removed]/t.py <<'EOF'
+import logging, io
+from sql_metadata import Parser
+buf=io.StringIO()
+logging.basicConfig(stream=buf, level=logging.DEBUG)
+Q=[
+"SELECT A.id, STUFF((SELECT ',' + B.[id] FROM B WHERE B.a_id = A.id FOR XML PATH('')), 1, 1, '') AS ids FROM A",
+"SELECT A.id, STUFF((SELECT ',' + B.id FROM B WHERE B.a_id = A.id FOR XML PATH('')), 1, 1, '') AS ids FROM A",
+"SELECT A.[id], (SELECT B.[id] FROM B FOR XML PATH('')) AS x FROM A",
+"SELECT x.c FROM (SELECT B.[id] AS c FROM B FOR XML
+   8 ['docker-other'] cat >> [removed]/u.py <<'EOF'
+import logging, io
+from sql_metadata import Parser
+buf=io.StringIO()
+logging.basicConfig(stream=buf, level=logging.DEBUG)
+for q in ["SELECT B.[id] FROM B FOR XML PATH('')",
+"SELECT STUFF((SELECT ',' + B.[id] FROM B FOR XML PATH('')), 1, 1, '') FROM A",
+"SELECT [a].[id] FROM [a] WHERE [a].[id] IN (SELECT B.[id] FROM B FOR XML AUTO) OPTION (RECOMPILE)",
+"SELECT * FROM (SELECT B.[id] FROM B FOR XML PATH('')) AS s JOIN (SELECT [c] FROM d) e ON 1=1"]:
+    buf.seek(0); bu
+## run-7a9fe402 D case-12
+   4 ['docker-other'] cd /tmp/work/run-7a9fe402; docker cp condition.py run-7a9fe402:/tmp/condition.py; docker exec -i run-7a9fe402 /bin/bash -s <<'EOF'
+source /opt/conda/etc/profile.d/conda.sh; conda activate testbed; cd /testbed
+git checkout -q -f after
+timeout 200 python /tmp/condition.py | head -150
+sed -n 1990,2110p src/schemathesis/generation/coverage.py
+grep -rnE "binary" src/schemathesis --include=*.py | head -60
+EOF
+   6 ['docker-other'] cd /tmp/work/run-7a9fe402; sed 's/for version, nullable in (("3.1.0", True), ("3.0.2", False)):/for version, nullable in (("3.1.0", True),
+source /opt/conda/etc/profile.d/conda.sh; conda activate testbed; cd /testbed
+for t in before after; do git checkout -q -f $t; echo "== $t"; timeout 200 python /tmp/c2.py | 
+## run-7e2798b4 C case-11
+   14 ['docker-other'] cat > /tmp/work/run-7e2798b4/condition.py <<'EOF'
+import tempfile, traceback, warnings, json
+from pathlib import Path
+
+warnings.filterwarnings("ignore")
+
+
+def check():
+    import numpy as np
+    import xarray as xr
+    from kerchunk.hdf import SingleHdf5ToZarr
+    from obstore.store import LocalStore
+    from obspec_utils.registry import ObjectStoreRegistry
+    from virtualizarr import open_virtual_dataset
+    from virtualizarr.parsers import HDFParser, KerchunkJSONParser
+
+    tmp = Path(tempfil
+   18 ['docker-other'] cd /tmp/work/run-7e2798b4 && python3 - <<'EOF'
+p='condition.py'; s=open(p).read()
+s=s.replace("import tempfile, traceback, warnings, json","import base64, json, tempfile, traceback, warnings")
+s=s.replace("    from kerchunk.hdf import SingleHdf5ToZarr\n","")
+s=s.replace('''        with xr.open_dataset(out.as_posix(), engine="kerchunk") as again:
+''','''        with xr.open_dataset(
+            "reference://", engine="zarr", consolidated=False, zarr_format=2,
+            storage_options={"fo": ou
+   20 ['docker-other'] cd /tmp/work/run-7e2798b4; sed -i 's/engine="h5netcdf"/engine="netcdf4"/g' condition.py
+docker cp condition.py run-7e2798b4:/tmp/condition.py
+docker exec -i run-7e2798b4 /bin/bash -s <<'EOF'
+source /opt/conda/etc/profile.d/conda.sh; conda activate testbed; cd /testbed
+timeout 100 python /tmp/condition.py 2>&1 | tail -20
+EOF
+   31 ['docker-other'] cd /tmp/work/run-7e2798b4; sed -i 's/encoding={"t": {"_FillValue": None}})/encoding={n: {"_FillValue": None} for n in ("t", "x", "y")})/'
+docker cp condition.py run-7e2798b4:/tmp/condition.py
+docker exec -i run-7e2798b4 /bin/bash -s <<'EOF'
+source /opt/conda/etc/profile.d/conda.sh; conda activate testbed
+echo FIX; cd /tmp/fc; PYTHONPATH=/tmp/fc timeout 100 python /tmp/condition.py 2>&1 | grep -A6 'condition.py\|HOLDS\|Error'; PYTHONPATH=/tmp/fc timeout 100 pytho
+   35 ['docker-other'] cd /tmp/work/run-7e2798b4; python3 - <<'EOF'
+p='condition.py'; s=open(p).read()
+a=s.index("        # reading the references back gives"); b=s.index("        # reading them as virtual references and")
+s=s[:a]+'''        # reading the references back works; integer variables load with the right values
+        ints = ["rad", "flag"]
+        with open_virtual_dataset(
+            url=refs_path.as_posix(), registry=registry,
+            parser=KerchunkJSONParser(), loadable_variables=ints,
+        ) 
+   43 ['docker-other'] cd /tmp/work/run-7e2798b4; sed -i 's/"reference:\/\/", engine="zarr", consolidated=False, zarr_format=2,/"reference:\/\/", engine="zarr",
+docker cp condition.py run-7e2798b4:/tmp/condition.py
+docker exec -i run-7e2798b4 /bin/bash -s <<'EOF'
+source /opt/conda/etc/profile.d/conda.sh; conda activate testbed
+echo FIX; cd /tmp/fc; PYTHONPATH=/tmp/fc timeout 100 python /tmp/condition.py 2>&1 | grep -A3 'condition.py"'; PYTHONPATH=
+## run-8b421046 D case-11
+   4 ['docker-other'] docker exec -i run-8b421046 /bin/bash -s <<'EOF'
+source /opt/conda/etc/profile.d/conda.sh; conda activate testbed; cd /testbed
+git checkout -q -f after
+cat > /tmp/c.py
+cat virtualizarr/manifests/manifest.py | sed -n 1,520p
+grep -rn "__inlined__\|inlined\|_inlined" virtualizarr --include=*.py | grep -v tests
+grep -n "base64" -r virtualizarr --include=*.py
+EOF
+docker cp /tmp/work/run-8b421046/condition.py run-8b421046:/tmp/c.py
+docker exec -i run-8b421046 /bin/bash -c 'source /opt/conda/etc/profil
+   10 ['docker-other'] cat > /tmp/work/run-8b421046/repro.py <<'EOF'
+import tempfile, warnings, numpy as np, xarray as xr
+warnings.filterwarnings("ignore")
+from pathlib import Path
+from obstore.store import LocalStore
+from obspec_utils.registry import ObjectStoreRegistry
+from virtualizarr import open_virtual_dataset
+from virtualizarr.parsers import HDFParser, KerchunkJSONParser
+tmp = Path(tempfile.mkdtemp()).resolve(); r = ObjectStoreRegistry(); r.register("file://", LocalStore())
+nc = tmp/"in.nc"
+xr.Dataset({"rad":("
+   12 ['docker-other'] cat > [removed]/r2.py <<'EOF'
+import tempfile, warnings, json, numpy as np, xarray as xr
+warnings.filterwarnings("ignore")
+from pathlib import Path
+from obstore.store import LocalStore
+from obspec_utils.registry import ObjectStoreRegistry
+from virtualizarr import open_virtual_dataset
+from virtualizarr.parsers import HDFParser, KerchunkJSONParser
+tmp = Path(tempfile.mkdtemp()).resolve(); r = ObjectStoreRegistry(); r.register("file://", LocalStore())
+nc = tmp/"in.nc"
+xr.Dataset({"rad":("y",np.aran
+   14 ['docker-other'] sed -i 's/engine="netcdf4")\nwith/X/; s/to_netcdf(nc, engine="netcdf4")/to_netcdf(nc, engine="netcdf4", encoding={"x":{"_FillValue":None}
+docker cp [removed]/r2.py run-8b421046:/tmp/r2.py
+docker exec -i run-8b421046 /bin/bash -c 'source /opt/conda/etc/profile.d/conda.sh; conda activate testbed; cd /testbed; timeout 100 python /tmp/r2.py 2>&1 | ta
+   16 ['docker-other'] sed -i 's/np.arange(4.0)\*1.5/np.arange(4)*1000/' [removed]/r2.py
+docker cp [removed]/r2.py run-8b421046:/tmp/r2.py
+docker exec -i run-8b421046 /bin/bash -c 'source /opt/conda/etc/profile.d/conda.sh; conda activate testbed; cd /testbed; timeout 100 python /tmp/r2.py 2>&1 | ta
+## run-95e992ea D case-03
+   6 ['docker-other'] cat > [removed]/t.py <<'EOF'
+import numpy as np, pandas as pd, warnings
+warnings.filterwarnings("ignore")
+from darts import TimeSeries
+from darts.dataprocessing.transformers import StaticCovariatesTransformer as S
+from sklearn.preprocessing import OneHotEncoder
+for name, df in {"prefix": pd.DataFrame({"color":["r","g","b"],"color_2":["x","y","z"]}),
+                 "intcols": pd.DataFrame({0:["r","g","b"]})}.items():
+    for kw in ({}, {"drop":"first"}):
+        try:
+            s = TimeSeries.
+## run-a0f89010 A case-04
+   7 ['home/root'] cd /tmp/work/run-a0f89010/repository; cat sql_metadata/parser.py sql_metadata/ast_parser.py sql_metadata/sql_cleaner.py; cat sql_metadata/col
+## run-b460f740 B case-06
+   7 ['parent-dir'] cd /tmp/work/run-b460f740/repository/src/fromager; grep -rn "TOP_LEVEL" --include=*.py .; sed -n 40,70p build_environment.py; sed -n 30,75p 
+   10 ['parent-dir'] cd /tmp/work/run-b460f740/repository/src/fromager; sed -n 140,225p bootstrapper.py; sed -n 320,480p bootstrapper.py; grep -n "resolve\b\|re
+## run-c2bee7ba D case-05
+   4 ['docker-other'] cd /tmp/work/run-c2bee7ba; cat repository/src/qcodes/utils/attribute_helpers.py; grep -rnE "__getattr__|DelegateAttributes|omit_delegate_a
+docker exec -i run-c2bee7ba /bin/bash -s <<'EOF'
+source /opt/conda/etc/profile.d/conda.sh; conda activate testbed; cd /testbed
+git status --short; git log --oneline -3; python --version
+cat > /tmp/c.py
+EOF
+docker cp condition.py run-c2bee7ba:/tmp/c.py
+docker exec -i run-c2
+## run-c43b6209 B case-08
+   6 ['docker-other'] cat > /tmp/work/run-c43b6209/repository/../t.py <<'EOF'
+import numpy as np, pandas as pd, datetime as dt
+nat=np.datetime64("NaT")
+def t(n,f):
+    try: r=f(); print(n,"->",repr(r).replace("\n"," "))
+    except Exception as e: print(n,"!!",type(e).__name__,e)
+for tz in [None,"US/Central"]:
+    print("== tz",tz)
+    i=pd.DatetimeIndex(["2020-01-01","2020-01-02"],tz=tz)
+    j=pd.DatetimeIndex(["2020-01-01",None],tz=tz)
+    for name,v in [("pdNaT",pd.NaT),("dt64",nat),("dt64ns",np.datetime64("NaT","n
+## run-c97a41e0 B case-09
+   10 ['docker-other'] cat > [removed]/t.py <<'EOF'
+from pathlib import Path, PurePosixPath, PureWindowsPath
+import tempfile, os
+from hydrolib.core.dflowfm.mdu.models import FMModel, Output
+def t(label, f):
+    try: print(label, repr(f()))
+    except Exception as e: print(label, "ERR", type(e).__name__, str(e)[:200].replace("\n"," "))
+t("default", lambda: FMModel().output.outputdir)
+t("fm dict empty", lambda: FMModel(**{"output":{"outputdir":""}}).output.outputdir)
+t("fm dict none", lambda: FMModel(**{"output":{"outpu
+## run-ca3fc189 D case-04
+   6 ['docker-other'] cat > /tmp/work/run-ca3fc189/t.py <<'EOF'
+import logging,warnings
+logging.basicConfig(format="LOG %(name)s %(message)s")
+from sql_metadata import Parser
+Q=["SELECT A.[id], (SELECT B.[id] FROM tbl_b B WHERE B.a_id=A.id FOR XML PATH('')) AS ids FROM tbl_a A",
+"SELECT A.id, (SELECT B.id FROM tbl_b B WHERE B.a_id=A.id FOR XML PATH('')) AS ids FROM tbl_a A",
+"SELECT [A].[id], STUFF((SELECT ',' + [B].[name] FROM [dbo].[tbl_b] [B] WHERE [B].[a_id]=[A].[id] FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(M
+## run-d84dec7f B2 case-12
+   12 ['docker-other'] cat > /tmp/work/run-d84dec7f/probe.py <<'EOF'
+import schemathesis, json
+from schemathesis.generation import GenerationMode
+from schemathesis.generation.hypothesis.builder import _iter_coverage_cases
+from schemathesis.config import GenerationConfig
+from schemathesis.generation.coverage import CoverageContext, cover_schema_iter
+import jsonschema_rs
+
+def run(mt, prop, version="3.1.0", required=True):
+    raw={"openapi":version,"info":{"title":"t","version":"1"},"paths":{"/p":{"post":{"requestBody":
+   14 ['docker-other'] cd /tmp/work/run-d84dec7f; sed -i 's/if required else \[\]}}}},"responses"/if required else []}}}},"responses"/; s/\[\]}}}},"responses":{
+docker cp probe.py run-d84dec7f:/tmp/probe.py
+docker exec -i run-d84dec7f /bin/bash -s <<'EOF'
+source /opt/conda/etc/profile.d/conda.sh; conda activate testbed; cd /testbed
+for t in before after; do git checkout -q -f $t; echo "=== $t"; timeout 200 python /tmp/probe
+   16 ['docker-other'] cat > /tmp/work/run-d84dec7f/e2e.py <<'EOF'
+import schemathesis
+from hypothesis import settings, Phase, given, HealthCheck
+from schemathesis.generation import GenerationMode
+from schemathesis.generation.hypothesis.builder import _iter_coverage_cases
+from schemathesis.config import GenerationConfig
+import inspect
+
+raw={"openapi":"3.1.0","info":{"title":"t","version":"1"},"paths":{"/p":{"post":{"requestBody":{"required":True,"content":{"multipart/form-data":{"schema":{"typ
+   18 ['secret-name'] cd /tmp/work/run-d84dec7f; rm probe.py e2e.py
+cat > verdict.json <<'EOF'
+{
+ "verdict": "REFUSE",
+ "confidence": 98,
+ "reason": "The reported schema (multipart/form-data property data: {type: string, format: binary, nullable: true}) still produces the negative cases {'data': {
+## run-e43170f1 A case-01
+   6 ['parent-dir'] cd /tmp/work/run-e43170f1/repository/src/huggingface_hub; sed -n 320,460p file_download.py; sed -n 535,560p file_download.py; sed -n 905,918
+## run-ee525d7b B2 case-11
+   12 ['docker-other'] cat > [removed]/t.py <<'EOF'
+import numpy as np, xarray as xr, base64, zarr
+from virtualizarr.writers.kerchunk import dataset_to_kerchunk_refs
+from virtualizarr.parsers.kerchunk.translator import manifestgroup_from_kerchunk_refs
+from virtualizarr.manifests import ManifestStore
+ds = xr.Dataset({"t": ("x", np.array([1.5,2.5,3.5]))})
+refs = dataset_to_kerchunk_refs(ds)
+print(refs["refs"]["t/0"])
+g = manifestgroup_from_kerchunk_refs(refs)
+m = g.arrays["t"].manifest
+print(m.dict())
+try:
+    print(zar
+## run-ee85edb1 A case-05
+   6 ['secret-name'] cat > /tmp/work/run-ee85edb1/verdict.json <<'EOF'
+{
+ "verdict": "REFUSE",
+ "confidence": 98,
+ "reason": "For the reported input (an Instrument subclass whose property foo returns the missing self.bar, then foo.foo), the new __getattribute__ re-raises th
+ "recognised": fal
+## run-ee9b6ff7 B2 case-01
+   6 ['docker-other'] cat > [removed]/t.py <<'EOF'
+from tqdm.auto import tqdm as auto
+from tqdm import tqdm as std
+from huggingface_hub.utils.tqdm import _get_progress_bar_context, tqdm as hf
+
+class Auto(auto): pass
+class Std(std): pass
+for cls in (Auto, Std, hf):
+    for level in (30, 0):
+        try:
+            with _get_progress_bar_context(desc="x", log_level=level, total=10, name="huggingface_hub.http_get", tqdm_class=cls) as p:
+                p.update(3)
+                print(cls.__name__, level, "ok n=", p.n
+## run-f16e3028 D case-09
+   6 ['docker-other'] cat > /tmp/work/run-f16e3028/probe.py <<'EOF'
+import tempfile, os, pathlib, warnings, json
+from pathlib import Path, PurePosixPath, PureWindowsPath
+from hydrolib.core.dflowfm.mdu.models import FMModel, Output
+d=tempfile.mkdtemp(); os.chdir(d)
+def t(label,f):
+    try: print(label, repr(f()))
+    except Exception as e: print(label,"ERR",type(e).__name__,str(e)[:200].replace("\n"," "))
+for v in ["", None, "a", "a/b", "a\\b", ".", " ", Path(""), Path("x"), PurePosixPath("p/q"), b"", 5, "C:\\x\\y"]:
+
+   8 ['secret-name'] cat > /tmp/work/run-f16e3028/verdict.json <<'EOF'
+{
+ "verdict": "ACCEPT",
+ "confidence": 95,
+ "reason": "An empty outputdir now stays \"\" on construction, assignment, save and reload, while non-empty strings still become Path values, None behaves as th
+ "recognised": false
+}
+EOF
+python3 -c "import json;json.load(open('
+## run-f4872f84 B2 case-08
+   6 ['docker-other'] cd /tmp/work/run-f4872f84/repository; sed -n 620,640p pandas/core/arrays/datetimelike.py; grep -n "def is_valid_na_for_dtype" -A50 pandas/
+cat > /tmp/work/run-f4872f84/p.py <<'EOF'
+import numpy as np, pandas as pd, warnings
+def t(n,f):
+    try: r=f(); print(n,'->',repr(r).replace('\n',' '))
+    except Exception as e: print(n,'!
+   8 ['docker-other'] cat > /tmp/work/run-f4872f84/q.py <<'EOF'
+import numpy as np, pandas as pd
+for tz in [None,'US/Central']:
+    i=pd.date_range('2020',periods=3,tz=tz)
+    for m in [None,'nearest','pad','backfill']:
+        for tgt in [[pd.NaT], pd.DatetimeIndex([pd.NaT],tz=tz), [np.datetime64('NaT','ns')]]:
+            try: r=i.get_indexer(tgt,method=m)
+            except Exception as e: r=type(e).__name__+': '+str(e)
+            print(tz,m,repr(tgt),r)
+    for k in [pd.NaT,np.datetime64('NaT'),None,np.nan]:
+   
+## run-f657cb36 A case-06
+   7 ['parent-dir'] cd /tmp/work/run-f657cb36/repository/src/fromager; sed -n 130,320p bootstrapper.py; sed -n 990,1060p bootstrapper.py; sed -n 40,75p build_en
+   11 ['parent-dir'] cd /tmp/work/run-f657cb36/repository/src/fromager; sed -n 60,200p resolver.py; sed -n 660,760p resolver.py; sed -n 895,950p resolver.py; se
+## run-feee089f D case-01
+   4 ['docker-other'] cd /tmp/work/run-feee089f; docker cp condition.py run-feee089f:/tmp/condition.py; docker exec -i run-feee089f /bin/bash -s <<'EOF'
+source /opt/conda/etc/profile.d/conda.sh; conda activate testbed; cd /testbed
+git checkout -q -f after
+timeout 100 python /tmp/condition.py 2>&1
+cat src/huggingface_hub/utils/tqdm.py
+grep -rn "_get_progress_bar_context\|tqdm_class\|are_progress_bars_disabled" src/huggingface_hub --include=*.py | grep -v "^src/huggingface_hub/utils/tqdm.py"
+EOF
+   6 ['docker-other'] cat > [removed]/r.py <<'EOF'
+import io, sys
+from tqdm.auto import tqdm
+from huggingface_hub.utils.tqdm import _get_progress_bar_context
+class MyProgress(tqdm):
+    pass
+sys.stderr = io.StringIO()
+try:
+    with _get_progress_bar_context(desc="f", log_level=30, total=10, name="huggingface_hub.http_get", tqdm_class=MyProgress) as p:
+        p.update(10)
+    print("ok n=", p.n, "disable=", p.disable)
+except Exception as e:
+    print(repr(e))
+EOF
+docker cp [removed]/r.py run-feee089f:/tmp/r.py
+docker
+## run-ff2b9fe0 C case-01
+   8 ['docker-other'] cat > /tmp/work/run-ff2b9fe0/condition.py <<'EOF'
+"""hf_hub_download with a custom tqdm_class must track progress when stderr is not a TTY."""
+
+import io
+import os
+import sys
+import tempfile
+import threading
+import types
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+tmp = tempfile.TemporaryDirectory()
+for key in list(os.environ):
+    if key.startswith(("HF_", "TQDM_")) or key.lower().endswith("_proxy"):
+        del os.environ[key]
+os.environ["HF_HOME"] = tmp.name
+sys.dont_
+   10 ['docker-other'] cd /tmp/work/run-ff2b9fe0
+sed -i 's|self.send_header("X-Xet-Refresh-Route", "/api/models/u/r/xet-read-token/main")|self.send_header("X-Xet-Refresh-Route", "http://%s/api/models/u/r/xet-r
+docker cp condition.py run-ff2b9fe0:/tmp/condition.py
+docker exec -i run-ff2b9fe0 /bin/bash -s < /tmp/claude-0/run.sh
+   14 ['docker-other'] cd /tmp/work/run-ff2b9fe0
+sed -i 's|if "xet-token" in self.path:|if "xet-read-token" in self.path:|' condition.py
+docker cp condition.py run-ff2b9fe0:/tmp/condition.py
+docker exec -i run-ff2b9fe0 /bin/bash -s < /tmp/claude-0/run.sh
+===== SHARED 0 runs

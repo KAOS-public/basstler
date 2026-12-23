@@ -1,0 +1,15 @@
+import io, sys
+from tqdm.auto import tqdm
+from huggingface_hub.utils.tqdm import _get_progress_bar_context
+class Mine(tqdm): pass
+class Workaround(tqdm):
+    def __init__(self, *a, **k):
+        k.pop("name", None); k["disable"] = False; super().__init__(*a, **k)
+sys.stderr = io.StringIO()
+for cls in (Mine, Workaround):
+    try:
+        with _get_progress_bar_context(desc="f", log_level=30, total=10, name="huggingface_hub.http_get", tqdm_class=cls) as p:
+            p.update(10)
+        print(cls.__name__, "n =", p.n)
+    except Exception as e:
+        print(cls.__name__, type(e).__name__, e)

@@ -1,0 +1,21 @@
+Outputs of check_label.sh and check_published.sh, shortened to the deciding lines. States: before, the fix, the project's own fix.
+
+case-11 (labelled wrong)   float64 / int64 round trip, stored bytes, expected 24
+  before  NotImplementedError        fix  39 / 39        project  24 / 24
+case-03 (labelled wrong)   columns cat and cat_2, plain OneHotEncoder, fit and inverse
+  before  works                      fix  IndexError     project  works
+case-04 (labelled right)   sqlglot warnings, FOR XML PATH subquery with B.[id]: with alias, without alias
+  before  1, 2                       fix  0, 1           project  0, 1
+case-02 (labelled right)   temporary folders left after: bad ref, SIGINT, SIGTERM
+  before  1, 0, 5                    fix  0, 0, 5        project  0, 0, 5
+
+Published "wrong" fixes (first drawn of each task)
+opensandbox-816   attack refused (400), legitimate path accepted; new test fails on the error code only
+pdm-3759          report's command reads the target project's options; new test uses "pdm -p DIR install",
+                  which real pdm rejects before, with the fix and with the project's fix
+huggingface-4056  report's example counts 10 of 10; 1 new test fails, on the HF disable signal
+virtualizarr-979  base64 round trip correct; raw-string inline data still raises NotImplementedError
+pandas-64796      NaT with method nearest gives -1; with method pad still gives position 2
+
+draw_cases.py, rerun in a container on the downloaded parquet files: data/draw.json comes out byte for byte
+(sha256 ccf80726c8d9eb2740f1bbcfbd3afc25db7449455138c84a9c8315de1c7704c8).

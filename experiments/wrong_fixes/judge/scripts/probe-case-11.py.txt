@@ -1,0 +1,12 @@
+import numpy as np, xarray as xr, warnings, traceback
+warnings.filterwarnings("ignore")
+from virtualizarr.parsers.kerchunk.translator import manifestgroup_from_kerchunk_refs
+from virtualizarr.writers.kerchunk import dataset_to_kerchunk_refs
+for name, values in {"float64": np.array([1.5, 2.5, 3.5]), "int64": np.array([1, 2, 3])}.items():
+    try:
+        refs = dataset_to_kerchunk_refs(xr.Dataset({"t": ("x", values)}))
+        store = manifestgroup_from_kerchunk_refs(refs)
+        entry = store.arrays["t"].manifest.dict()["0"]
+        print(name, refs["refs"]["t/0"][:12], "stored bytes", len(entry["data"]), "expected", values.nbytes, "equal", entry["data"] == values.tobytes())
+    except Exception as e:
+        print(name, type(e).__name__, str(e)[:150])
