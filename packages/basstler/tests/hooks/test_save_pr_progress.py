@@ -275,3 +275,26 @@ def test_the_hooks_save_progress_where_the_session_start_reads_it(
     )
 
     assert saved_at.strip() == ("" if note is None else note.path.as_posix())
+
+
+# %% two sessions of one clone
+
+
+def test_progress_is_saved_while_another_save_is_pushing(
+    progress_repository: ScratchRepository,
+):
+    """
+    A save that has not finished, or was cut off before it could clean up, does not stop
+    the next one.
+    """
+    progress = "- Next: write the tests.\n"
+    progress_repository.write(
+        relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS,
+        content=ClaudeLocalSection.PULL_REQUEST_PROGRESS.around(content=progress),
+    )
+
+    progress_repository.run_save_twice_at_once(
+        script_name=HookFile.SAVE_PULL_REQUEST_PROGRESS
+    )
+
+    assert saved_progress(progress_repository) == progress

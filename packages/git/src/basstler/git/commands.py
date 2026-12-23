@@ -13,7 +13,7 @@ import signal
 import subprocess
 import tempfile
 from collections.abc import Collection, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import timedelta
 from enum import IntEnum, StrEnum
 from pathlib import Path, PurePath, PurePosixPath
@@ -27,6 +27,8 @@ from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.command_options import GitOption
 from basstler.git.commit import GitCommit
 from basstler.git.locations import CommitScratchFile
+from basstler.git.remote_traffic import RemoteTraffic
+from basstler.git.unfinished_packs import UnfinishedPacks
 from basstler.locations import RepositoryStateFile
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
@@ -204,6 +206,32 @@ class GitCommandResult:
     Git's stdout with the whitespace it opens and ends with.
     """
 
+    @classmethod
+    def of_exited_process(
+        cls,
+        *,
+        arguments: tuple[str, ...],
+        exit_status: int,
+        output: str,
+        error_output: str,
+    ) -> Self:
+        """
+        :param arguments: The git subcommand and its arguments, as invoked.
+        :param exit_status: The status git exited with.
+        :param output: What it wrote to stdout.
+        :param error_output: What it wrote to stderr.
+        :return: The finished command.
+        """
+        return cls(
+            arguments=arguments,
+            exit_status=exit_status,
+            output=output.strip(),
+            printed_output=output,
+            error_output=CredentialRedaction.from_environment().redacted(
+                text=error_output.strip()
+            ),
+        )
+
     @property
     def succeeded(self) -> bool:
         """:return: Whether git exited zero."""
@@ -372,15 +400,20 @@ class GitCommandRunner:
 
     network_timeout: timedelta | None = None
     """
-    How long a command that talks to a remote may run before it is stopped, ``None``
-    for no limit.
+    How long a remote may stay silent before the command talking to it is stopped,
+    ``None`` for no limit.
+    """
+
+    silence_check_interval: timedelta = timedelta(seconds=0.2)
+    """
+    How often a command under :attr:`network_timeout` is checked for a silent remote.
     """
 
     @classmethod
     def build_with_network_timeout(cls, *, working_directory: Path) -> Self:
         """
         :param working_directory: The checkout every command runs in.
-        :return: A runner that stops a network command at
+        :return: A runner that stops a network command whose remote stays silent for
             :data:`basstler.network_timeout.NETWORK_TIMEOUT`.
         """
         return cls(working_directory=working_directory, network_timeout=NETWORK_TIMEOUT)
@@ -411,42 +444,76 @@ class GitCommandRunner:
             own.
         :return: The finished command.
         """
+        variables = environment or {}
         talks_to_remote = self._subcommand(arguments=arguments) in set(RemoteSubcommand)
-        timeout = (
-            self.network_timeout
-            if talks_to_remote and self.network_timeout is not None
-            else None
+        if not talks_to_remote or self.network_timeout is None:
+            process = self._start(*arguments, environment=variables)
+            output, error_output = process.communicate()
+            return GitCommandResult.of_exited_process(
+                arguments=arguments,
+                exit_status=process.returncode,
+                output=output,
+                error_output=error_output,
+            )
+        unfinished_packs = UnfinishedPacks.in_directory(self._pack_directory())
+        with RemoteTraffic.watched() as traffic:
+            process = self._start(
+                *arguments,
+                environment={**variables, **traffic.environment},
+                has_own_session=True,
+            )
+            while not traffic.has_been_silent_for(limit=self.network_timeout):
+                try:
+                    output, error_output = process.communicate(
+                        timeout=self.silence_check_interval.total_seconds()
+                    )
+                except subprocess.TimeoutExpired:
+                    continue
+                return GitCommandResult.of_exited_process(
+                    arguments=arguments,
+                    exit_status=process.returncode,
+                    output=output,
+                    error_output=error_output,
+                )
+            self._kill_process_tree(process=process)
+            process.communicate()
+            if traffic.has_begun_a_pack:
+                unfinished_packs.delete_the_only_one_begun_since()
+        return GitCommandResult(
+            arguments=arguments,
+            exit_status=TimedOutStatus.TIMED_OUT,
+            output="",
+            error_output=f"no answer within {self.network_timeout.total_seconds():g} s",
         )
-        process = subprocess.Popen(
+
+    def _pack_directory(self) -> Path:
+        """
+        :return: Where the checkout's repository keeps its packs, the working directory
+            itself outside a repository.
+        """
+        pack_directory = self.attempt("rev-parse", GitOption.GIT_PATH, "objects/pack")
+        return self.working_directory / pack_directory.output
+
+    def _start(
+        self,
+        *arguments: str,
+        environment: Mapping[str, str],
+        has_own_session: bool = False,
+    ) -> subprocess.Popen[str]:
+        """
+        :param arguments: The git subcommand and its arguments.
+        :param environment: Variables to set on top of the process's own.
+        :param has_own_session: Whether it can be stopped with every process it starts.
+        :return: The running command, whose output is collected.
+        """
+        return subprocess.Popen(
             ["git", *arguments],
             cwd=self.working_directory,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             encoding="utf-8",
-            env={**os.environ, **(environment or {})},
-            start_new_session=timeout is not None,
-        )
-        try:
-            output, error_output = process.communicate(
-                timeout=None if timeout is None else timeout.total_seconds()
-            )
-        except subprocess.TimeoutExpired:
-            self._kill_process_tree(process=process)
-            process.communicate()
-            return GitCommandResult(
-                arguments=arguments,
-                exit_status=TimedOutStatus.TIMED_OUT,
-                output="",
-                error_output=f"no answer within {timeout.total_seconds():g} s",
-            )
-        return GitCommandResult(
-            arguments=arguments,
-            exit_status=process.returncode,
-            output=output.strip(),
-            printed_output=output,
-            error_output=CredentialRedaction.from_environment().redacted(
-                text=error_output.strip()
-            ),
+            env={**os.environ, **environment},
+            start_new_session=has_own_session,
         )
 
     @staticmethod
@@ -614,11 +681,16 @@ class GitCommandRunner:
             GitOption.FULL_TREE,
             GitOption.RECURSIVE,
             GitOption.NAME_ONLY,
+            GitOption.NUL_TERMINATED,
             commit,
             GitOption.END_OF_OPTIONS,
             *(PurePath(path).as_posix() for path in paths),
         )
-        return tuple(PurePosixPath(path) for path in listed.splitlines())
+        return tuple(
+            PurePosixPath(path)
+            for path in listed.split(GitOutputMarker.PATH_TERMINATOR)
+            if path
+        )
 
     def commit_files(
         self,
@@ -775,6 +847,43 @@ class GitCommandRunner:
     def checked_out_branch(self) -> str:
         """:return: The branch whose content a push would move."""
         return self.run("branch", GitOption.SHOW_CURRENT)
+
+    def worktree_holding(self, *, branch: str) -> Path | None:
+        """
+        :param branch: A branch name.
+        :return: The directory of the worktree, this checkout included, that has the
+            branch checked out, ``None`` when none that is still there has.
+        """
+        for worktree in self.run("worktree", "list", GitOption.PORCELAIN).split("\n\n"):
+            location, *attributes = worktree.splitlines()
+            directory = Path(location.removeprefix("worktree "))
+            if f"branch refs/heads/{branch}" in attributes and self.is_worktree(
+                directory=directory
+            ):
+                return directory
+        return None
+
+    def is_worktree(self, *, directory: Path) -> bool:
+        """
+        :param directory: A directory git lists as a worktree.
+        :return: Whether git commands run in it work on it, rather than on a checkout
+            around it or another repository, as they do once its link to this one is
+            gone.
+        """
+        if not directory.is_dir():
+            return False
+        found = replace(self, working_directory=directory).attempt(
+            "rev-parse",
+            GitOption.ABSOLUTE_PATHS,
+            GitOption.TOP_LEVEL,
+            GitOption.COMMON_GIT_DIRECTORY,
+        )
+        common_directory = self.run(
+            "rev-parse", GitOption.ABSOLUTE_PATHS, GitOption.COMMON_GIT_DIRECTORY
+        )
+        return found.succeeded and [
+            Path(line).resolve() for line in found.output.splitlines()
+        ] == [directory.resolve(), Path(common_directory).resolve()]
 
     def merge(self, *, reference: str, message: str) -> GitCommandResult:
         """:param reference: The reference to merge in.

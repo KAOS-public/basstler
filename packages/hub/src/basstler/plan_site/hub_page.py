@@ -554,6 +554,8 @@ class RepositorySummary(ProgressCard):
 
     @property
     def progress_label_format(self) -> str:
+        if self.left_out_reason is not None:
+            return "plans not read"
         return f"{len(self.plans_worked_on)} plans · {LabelPlaceholder.DONE} / {self.total} items done"
 
     @property

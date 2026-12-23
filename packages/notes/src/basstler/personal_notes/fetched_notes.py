@@ -12,7 +12,7 @@ from pathlib import Path, PurePath
 from basstler.credential_redaction import CredentialRedaction
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
-from basstler.personal_notes.branch import PersonalNotesBranch
+from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.shared_read import SharedRead
 from basstler.shell_configuration import FetchedBranchReference
 
