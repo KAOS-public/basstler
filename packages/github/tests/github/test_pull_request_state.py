@@ -21,7 +21,7 @@ from basstler.github.account import GitHubAccount
 from basstler.github.label import RepositoryLabel
 from basstler.github.pull_request_record import (
     BaseRepository,
-    PullRequestBase,
+    PullRequestBaseBranch,
     RestPullRequestDetails,
 )
 from basstler.github.exceptions import (
@@ -405,7 +405,7 @@ def test_from_api_reads_the_base_and_title():
     record = PullRequestRecord.from_api(
         pull_request=an_answered_pull_request(
             OPEN_PULL_REQUEST,
-            base=PullRequestBase(branch=base),
+            base=PullRequestBaseBranch(branch=base),
             title=title,
         )
     )
@@ -416,18 +416,18 @@ def test_from_api_reads_the_base_and_title():
     ("base", "merges_into_default_branch"),
     [
         (
-            PullRequestBase(
+            PullRequestBaseBranch(
                 branch="main", repository=BaseRepository(default_branch="main")
             ),
             True,
         ),
         (
-            PullRequestBase(
+            PullRequestBaseBranch(
                 branch="a-parent", repository=BaseRepository(default_branch="main")
             ),
             False,
         ),
-        (PullRequestBase(branch="main"), None),
+        (PullRequestBaseBranch(branch="main"), None),
     ],
 )
 def test_from_api_reads_whether_the_base_is_the_default_branch(

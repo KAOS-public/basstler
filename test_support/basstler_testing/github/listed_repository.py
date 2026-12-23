@@ -12,7 +12,7 @@ from enum import StrEnum
 from basstler.github.label import RepositoryLabel
 from basstler.github.pull_request_record import (
     CommitChecks,
-    PullRequestBase,
+    PullRequestBaseBranch,
     PullRequestHead,
     RestPullRequestDetails,
 )
@@ -92,7 +92,7 @@ def an_api_record(
         head=PullRequestHead(
             branch=head, repository=head_repository, commit=head_commit
         ),
-        base=PullRequestBase(branch=base),
+        base=PullRequestBaseBranch(branch=base),
         labels=[RepositoryLabel(name=name) for name in labels or []],
         body=body,
         title=title,

@@ -14,7 +14,7 @@ from basstler.github.client import HttpMethod
 from basstler.github.credential import CredentialProvider
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.pull_request_record import (
-    PullRequestBase,
+    PullRequestBaseBranch,
     PullRequestHead,
     RestPullRequestDetails,
 )
@@ -45,7 +45,7 @@ def api_pull_request(reference: PullRequestReference, **details: Any) -> dict[st
             commit=SiteSampleText.HEAD_COMMIT,
             repository=reference.repository,
         ),
-        base=PullRequestBase(branch="main"),
+        base=PullRequestBaseBranch(branch="main"),
         labels=[],
         title=f"A pull request #{reference.number}",
     )

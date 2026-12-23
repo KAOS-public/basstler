@@ -22,6 +22,7 @@ from basstler.github.constants import MergeableState
 from basstler.github.label import RepositoryLabel
 from basstler.github.pull_request_changes import BranchTip
 from basstler.github.repository import Repository
+from basstler.github.rest_models import PullRequestNumber
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.github.web_url import AbsentAsEmpty
 from basstler.github.wire_form import RepositoryResource
@@ -90,7 +91,7 @@ class BaseRepository(ValidatedJSONModel):
     """
 
 
-class PullRequestBase(ValidatedJSONModel):
+class PullRequestBaseBranch(ValidatedJSONModel):
     """
     The branch a pull request would merge into.
     """
@@ -119,14 +120,9 @@ class PullRequestBase(ValidatedJSONModel):
 # %% the pull request
 
 
-class RestPullRequestDetails(ValidatedJSONModel):
+class RestPullRequestDetails(PullRequestNumber):
     """
     One pull request with everything the board and the plan site read of it.
-    """
-
-    number: int
-    """
-    Its number on the repository it is opened on.
     """
 
     state: RestPullRequestState
@@ -144,7 +140,7 @@ class RestPullRequestDetails(ValidatedJSONModel):
     The branch it would merge: the stack node it names.
     """
 
-    base: PullRequestBase
+    base: PullRequestBaseBranch
     """
     The branch it would merge into: its parent in the stack.
     """
@@ -206,8 +202,11 @@ class RestPullRequestDetails(ValidatedJSONModel):
         """
         omitted = cls.omitted_fields(data=data) or [
             name
-            for name, end in (("head", PullRequestHead), ("base", PullRequestBase))
-            if end.omitted_fields(data=data[name])
+            for name, end in (
+                ("head", PullRequestHead),
+                ("base", PullRequestBaseBranch),
+            )
+            if data[name] is None or end.omitted_fields(data=data[name])
         ]
         if omitted:
             raise MissingPullRequestFieldError(

@@ -360,6 +360,12 @@ class DatasetLocation(PathEnumeration):
     A repository's REST response for a fork.
     """
 
+    REST_PULL_REQUEST_READ_ALONE = DIRECTORY / "rest-pull-request-read-alone.json"
+    """
+    GitHub's REST answer for a merged pull request read on its own, cut to the keys its
+    model reads.
+    """
+
     REPOSITORY_NOT_FORK = DIRECTORY / "repository-not-fork.json"
     """
     A repository's REST response for a public repository that is not a fork.
