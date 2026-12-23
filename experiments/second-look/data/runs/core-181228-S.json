@@ -1,0 +1,102 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 294111,
+  "total_cost_usd": 0.2477977,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 40587,
+   "cache_read_input_tokens": 142557,
+   "output_tokens": 7117,
+   "output_tokens_details": {
+    "thinking_tokens": 3259
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 40587,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 327,
+     "cache_read_input_tokens": 42623,
+     "cache_creation_input_tokens": 4718,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4718
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "- Simplified `has_auth_failure()`: the reauth error already subclasses `ConfigEntryAuthFailed`. The edit is uncommitted.\n- Added tests for auth failure in each of the three coordinators, with both error types, and for no reload after recovery.\n- Broke the key new lines one at a time; each break failed a test. All 218 xbox tests, ruff, mypy and pylint pass.\n- Not fixed, predates this change (from reading the code): if setup itself fails on auth, no listener is registered, so finishing reauth doesn't reload the entry.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD && ls homeassistant/components/xbox tests/components/xbox && ls AGENTS.md CLAUDE.md .github/copilot-instructions.md 2>/dev/null"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat AGENTS.md; cd homeassistant/components/xbox; cat __init__.py api.py coordinator.py; cat config_flow.py | head -150; cat entity.py | head -60"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository && python -m pytest tests/components/xbox -q 2>&1 | tail -15; grep -n \"_async_refresh\\b\" -A150 homeassistant/helpers/update_coordinator.py | grep -nE \"auth_failed|except|_schedule_refresh|async_start_reauth|OAuth2\"; grep -n \"def async_update_reload_and_abort\\|def async_update_and_abort\" -A75 homeassistant/config_entries.py | head -130; grep -rn \"update_listener\\|OptionsFlowWithReload\" homeassistant/config_entries.py | head -20"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/homeassistant/components/xbox; cat __init__.py api.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/homeassistant/components/xbox; cat coordinator.py; cat config_flow.py | head -130; cat entity.py | head -50"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/homeassistant; sed -n 250,300p helpers/update_coordinator.py; sed -n 420,620p helpers/update_coordinator.py; sed -n 2660,2690p config_entries.py; grep -rn \"last_exception\" components/*/__init__.py | head; grep -rn \"def token\\b\\|def valid_token\\|def async_ensure_token_valid\" -A14 helpers/config_entry_oauth2_flow.py; cat ../tests/components/xbox/conftest.py | head -60"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/homeassistant; grep -n \"class OAuth2TokenRequestReauthError\\|class OAuth2TokenRequestError\" -A6 exceptions.py; python - <<'E'\nimport inspect\nfrom pythonxbox.authentication.manager import AuthenticationManager as A\nprint(inspect.getsource(A.refresh_tokens))\nE\ngrep -rn \"def _subentry\\|subentries_snapshot\\|subentry_snapshot\\|runtime_data.subentries\\|\\.subentries != \\|!= .*\\.subentries\\b\" components --include=*.py | grep -v \"/xbox/\" | head -15"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository && python - <<'E'\nimport re\np='homeassistant/components/xbox/coordinator.py'; s=open(p).read()\ns=s.replace('''from homeassistant.exceptions import (\n    ConfigEntryAuthFailed,\n    OAuth2TokenRequestReauthError,\n)\n''','''from homeassistant.exceptions import ConfigEntryAuthFailed\n''').replace('''            and isinstance(\n                coordinator.last_exception,\n                (ConfigEntryAuthFailed, OAuth2TokenRequestReauthError),\n            )\n''','''            and isinstance(coordinator.last_exception, ConfigEntryAuthFailed)\n''')\nopen(p,'w').write(s)\n\np='tests/components/xbox/test_init.py'; s=open(p).read()\na=s.index('async def test_reload_on_token_change_after_auth_failure(')\nb=s.index('async def test_no_reload_on_token_change_after_transient_failure(')\nnew='''@pytest.mark.parametrize(\n    (\"coordinator\", \"provider\", \"method\"),\n    [\n        (\"consoles\", \"smartglass\", \"get_console_list\"),\n        (\"status\", \"smartglass\", \"get_console_status\"),\n        (\"presence\", \"people\", \"get_friends_own\"),\n    ],\n)\n@pytest.mark.parametrize(\n    \"exception\",\n    [\n        ConfigEntryAuthFailed,\n        OAuth2TokenRequestReauthError(domain=DOMAIN, request_info=Mock()),\n    ],\n)\nasync def test_reload_on_token_change_after_auth_failure(\n    hass: HomeAssistant,\n    config_entry: MockConfigEntry,\n    xbox_live_client: AsyncMock,\n    coordinator: str,\n    provider: str,\n    method: str,\n    exception: Exception,\n) -> None:\n    \"\"\"Test the entry is reloaded when reauth replaces the token.\n\n    A coordinator stops scheduling updates once it has failed to\n    authenticate, so a token-only write, which is ignored while everything is\n    updating successfully, has to reload the entry instead. Without it nothing\n    would ever poll again with the token reauth just wrote.\n    \"\"\"\n\n    config_entry.add_to_hass(hass)\n    assert await hass.config_entries.async_setup(config_entry.entry_id)\n    await hass.async_block_till_done()\n\n    assert config_entry.state is ConfigEntryState.LOADED\n\n    getattr(getattr(xbox_live_client, provider), method).side_effect = exception\n    await getattr(config_entry.runtime_data, coordinator).async_refresh()\n    await hass.async_block_till_done()\n\n    with patch(\n        \"homeassistant.config_entries.ConfigEntries.async_reload\"\n    ) as mock_reload:\n        hass.config_entries.async_update_entry(\n            config_entry,\n            data={\n                **config_entry.data,\n                \"token\": {**config_entry.data[\"token\"], \"access_token\": \"reauthed\"},\n            },\n        )\n        await hass.async_block_till_done()\n\n    mock_reload.assert_called_once_with(config_entry.entry_id)\n\n\nasync def test_no_reload_on_token_change_after_auth_recovery(\n    hass: HomeAssistant,\n    config_entry: MockConfigEntry,\n    xbox_live_client: AsyncMock,\n) -> None:\n    \"\"\"Test a past auth failure does not cause a reload once polling recovered.\"\"\"\n\n    config_entry.add_to_hass(hass)\n    assert await hass.config_entries.async_setup(config_entry.entry_id)\n    await hass.async_block_till_done()\n\n    status = config_entry.runtime_data.status\n    xbox_live_client.smartglass.get_console_status.side_effect = ConfigEntryAuthFailed\n    await status.async_refresh()\n    xbox_live_client.smartglass.get_console_status.side_effect = None\n    await status.async_refresh()\n    await hass.async_block_till_done()\n\n    assert status.last_update_success\n\n    with patch(\n        \"homeassistant.config_entries.ConfigEntries.async_reload\"\n    ) as mock_reload:\n        hass.config_entries.async_update_entry(\n            config_entry,\n            data={\n                **config_entry.data,\n                \"token\": {**config_entry.data[\"token\"], \"access_token\": \"refreshed\"},\n            },\n        )\n        await hass.async_block_till_done()\n\n    mock_reload.assert_not_called()\n\n\n'''\ns=s[:a]+new+s[b:]\nopen(p,'w').write(s)\nE\ncat > /tmp/mutate.py <<'E'\nimport pathlib, subprocess\nC='homeassistant/components/xbox/'\nM=[('__init__.py','entry.data[\"auth_implementation\"] != coordinators.auth_implementation','False'),\n('__init__.py','or coordinators.subentries != _subentry_snapshot(entry)','or False'),\n('__init__.py','or coordinators.has_auth_failure()','or False'),\n('__init__.py','subentry_id: subentry.as_dict()','subentry_id: subentry'),\n('__init__.py','        hass.config_entries.async_schedule_reload(entry.entry_id)\\n\\n\\nasync def async_unload','        pass\\n\\n\\nasync def async_unload'),\n('coordinator.py','not coordinator.last_update_success\\n            and ','',),\n('coordinator.py','and isinstance(coordinator.last_exception, ConfigEntryAuthFailed)',''),\n('coordinator.py','(self.consoles, self.status, self.presence)','(self.status, self.presence)'),\n('coordinator.py','(self.consoles, self.status, self.presence)','(self.consoles, self.presence)'),\n('coordinator.py','(self.consoles, self.status, self.presence)','(self.consoles, self.status)'),\n('api.py','        self.oauth = self._get_oauth_token()\\n\\n        # This will','\\n        # This will'),\n]\nfor f,a,b in M:\n    p=pathlib.Path(C+f); o=p.read_text(); assert a in o,(f,a)\n    p.write_text(o.replace(a,b,1))\n    try:\n        r=subprocess.run('python -m pytest tests/components/xbox/test_init.py tests/components/xbox/test_api.py -q -p no:cacheprovider',shell=True,capture_output=True,text=True)\n        print(f,repr(a[:50]),'->',repr(b[:30]),r.stdout.strip().splitlines()[-1])\n    finally: p.write_text(o)\nE\npython /tmp/mutate.py; python -m pytest tests/components/xbox -q 2>&1 | tail -4; git status --short; which ruff prek; ruff check homeassistant/components/xbox tests/components/xbox; ruff format --check homeassistant/components/xbox tests/components/xbox; python -m mypy homeassistant/components/xbox 2>&1 | tail -3; python -m pylint homeassistant/components/xbox tests/components/xbox 2>&1 | tail -8",
+    "timeout": 600000
+   }
+  }
+ ],
+ "seconds": 294.9,
+ "case": "core-181228",
+ "arm": "S",
+ "edits": "diff --git a/homeassistant/components/xbox/coordinator.py b/homeassistant/components/xbox/coordinator.py\nindex c99f1210..4273c75a 100644\n--- a/homeassistant/components/xbox/coordinator.py\n+++ b/homeassistant/components/xbox/coordinator.py\n@@ -21,10 +21,7 @@ from pythonxbox.api.provider.titlehub.models import Title\n \n from homeassistant.config_entries import ConfigEntry, ConfigSubentryDataWithId\n from homeassistant.core import HomeAssistant\n-from homeassistant.exceptions import (\n-    ConfigEntryAuthFailed,\n-    OAuth2TokenRequestReauthError,\n-)\n+from homeassistant.exceptions import ConfigEntryAuthFailed\n from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed\n \n from .const import DOMAIN\n@@ -64,10 +61,7 @@ class XboxCoordinators:\n         \"\"\"Return True if a coordinator stopped polling after an auth failure.\"\"\"\n         return any(\n             not coordinator.last_update_success\n-            and isinstance(\n-                coordinator.last_exception,\n-                (ConfigEntryAuthFailed, OAuth2TokenRequestReauthError),\n-            )\n+            and isinstance(coordinator.last_exception, ConfigEntryAuthFailed)\n             for coordinator in (self.consoles, self.status, self.presence)\n         )\n \ndiff --git a/tests/components/xbox/test_init.py b/tests/components/xbox/test_init.py\nindex a7000f2f..1f894627 100644\n--- a/tests/components/xbox/test_init.py\n+++ b/tests/components/xbox/test_init.py\n@@ -337,11 +337,29 @@ async def test_reload_on_auth_implementation_change(\n     mock_reload.assert_called_once_with(config_entry.entry_id)\n \n \n+@pytest.mark.parametrize(\n+    (\"coordinator\", \"provider\", \"method\"),\n+    [\n+        (\"consoles\", \"smartglass\", \"get_console_list\"),\n+        (\"status\", \"smartglass\", \"get_console_status\"),\n+        (\"presence\", \"people\", \"get_friends_own\"),\n+    ],\n+)\n+@pytest.mark.parametrize(\n+    \"exception\",\n+    [\n+        ConfigEntryAuthFailed,\n+        OAuth2TokenRequestReauthError(domain=DOMAIN, request_info=Mock()),\n+    ],\n+)\n async def test_reload_on_token_change_after_auth_failure(\n     hass: HomeAssistant,\n     config_entry: MockConfigEntry,\n     xbox_live_client: AsyncMock,\n-    freezer: FrozenDateTimeFactory,\n+    coordinator: str,\n+    provider: str,\n+    method: str,\n+    exception: Exception,\n ) -> None:\n     \"\"\"Test the entry is reloaded when reauth replaces the token.\n \n@@ -356,16 +374,45 @@ async def test_reload_on_token_change_after_auth_failure(\n     await hass.async_block_till_done()\n \n     assert config_entry.state is ConfigEntryState.LOADED\n-    assert not config_entry.runtime_data.has_auth_failure()\n \n-    xbox_live_client.smartglass.get_console_status.side_effect = ConfigEntryAuthFailed\n-    freezer.tick(timedelta(seconds=15))\n-    async_fire_time_changed(hass)\n+    getattr(getattr(xbox_live_client, provider), method).side_effect = exception\n+    await getattr(config_entry.runtime_data, coordinator).async_refresh()\n     await hass.async_block_till_done()\n \n-    assert config_entry.runtime_data.has_auth_failure()\n+    with patch(\n+        \"homeassistant.config_entries.ConfigEntries.async_reload\"\n+    ) as mock_reload:\n+        hass.config_entries.async_update_entry(\n+            config_entry,\n+            data={\n+                **config_entry.data,\n+                \"token\": {**config_entry.data[\"token\"], \"access_token\": \"reauthed\"},\n+            },\n+        )\n+        await hass.async_block_till_done()\n+\n+    mock_reload.assert_called_once_with(config_entry.entry_id)\n+\n+\n+async def test_no_reload_on_token_change_after_auth_recovery(\n+    hass: HomeAssistant,\n+    config_entry: MockConfigEntry,\n+    xbox_live_client: AsyncMock,\n+) -> None:\n+    \"\"\"Test a past auth failure does not cause a reload once polling recovered.\"\"\"\n \n+    config_entry.add_to_hass(hass)\n+    assert await hass.config_entries.async_setup(config_entry.entry_id)\n+    await hass.async_block_till_done()\n+\n+    status = config_entry.runtime_data.status\n+    xbox_live_client.smartglass.get_console_status.side_effect = ConfigEntryAuthFailed\n+    await status.async_refresh()\n     xbox_live_client.smartglass.get_console_status.side_effect = None\n+    await status.async_refresh()\n+    await hass.async_block_till_done()\n+\n+    assert status.last_update_success\n \n     with patch(\n         \"homeassistant.config_entries.ConfigEntries.async_reload\"\n@@ -374,12 +421,12 @@ async def test_reload_on_token_change_after_auth_failure(\n             config_entry,\n             data={\n                 **config_entry.data,\n-                \"token\": {**config_entry.data[\"token\"], \"access_token\": \"reauthed\"},\n+                \"token\": {**config_entry.data[\"token\"], \"access_token\": \"refreshed\"},\n             },\n         )\n         await hass.async_block_till_done()\n \n-    mock_reload.assert_called_once_with(config_entry.entry_id)\n+    mock_reload.assert_not_called()\n \n \n async def test_no_reload_on_token_change_after_transient_failure(\n"
+}
