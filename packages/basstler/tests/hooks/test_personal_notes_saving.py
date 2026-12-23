@@ -85,6 +85,43 @@ def test_first_notes_are_saved_without_the_sections_the_session_start_generated(
     assert saved_notes == first_notes
 
 
+# %% notes whose last line does not end
+
+
+def test_notes_whose_last_line_does_not_end_are_saved_alone(
+    notes_saving_repository: ScratchRepository,
+):
+    """
+    Notes edited without a final line break, as on GitHub, are saved back without the
+    sections that follow them.
+    """
+    notes_saving_repository.update_notes_branch_file(
+        relative_path=ProjectLocation.PERSONAL_NOTES_DOCUMENT, content="- Last."
+    )
+    session_start = notes_saving_repository.run_hook_script(
+        script_name=PluginLocation.SESSION_START_SCRIPT.name
+    )
+    assert session_start.returncode == 0, session_start.stderr
+    local_instructions = TextFile(
+        path=notes_saving_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+    )
+    local_instructions.write(
+        text=local_instructions.read().replace("- Last.", "- Added.\n- Last.")
+    )
+
+    saving = notes_saving_repository.run_hook_script(
+        script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
+    )
+
+    assert saving.returncode == 0, saving.stderr
+    assert (
+        notes_saving_repository.published_file(
+            path=ProjectLocation.PERSONAL_NOTES_DOCUMENT
+        )
+        == "- Added.\n- Last.\n"
+    )
+
+
 # %% a notes remote whose URL holds a credential
 
 
