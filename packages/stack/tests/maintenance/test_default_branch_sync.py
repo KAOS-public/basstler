@@ -8,7 +8,11 @@ the real ones - no network access involved.
 
 from __future__ import annotations
 
+from pathlib import Path
 
+from basstler.directory_tree import DirectoryTree
+from basstler.git.command_options import GitOption
+from basstler.git.commands import GitCommandRunner
 from basstler.github.client import GitHubAttemptReader
 from basstler.github.repository import Repository
 from basstler.maintenance.default_branch_sync import (
@@ -21,6 +25,7 @@ from basstler.maintenance.fast_forward import FastForwardOutcome
 from basstler.github.repository_visibility import ReaderWithoutCredential
 from basstler.shell_configuration import FetchedBranchReference
 from basstler.stack.settings import Configuration
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.github.path_answering_client import PathAnsweringClient
@@ -303,6 +308,68 @@ def test_leaves_the_personal_notes_reference_where_the_notes_fetch_put_it(
 
 
 # %% refusing, never forcing
+
+
+def test_a_base_checked_out_in_another_worktree_moves_with_its_files(
+    forked: ForkedScratchRepository, tmp_path: Path
+):
+    """
+    The other worktree has nothing to commit afterwards, so a commit made there cannot
+    take the caught-up commits back.
+    """
+    upstream_tip = forked.advance_upstream(commit_count=2)
+    other_worktree = tmp_path / "other worktree"
+    forked.repository.run_git(
+        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+    )
+
+    report = sync(forked)
+
+    other = GitCommandRunner(working_directory=other_worktree)
+    assert report.outcome is BaseOutcome.FAST_FORWARDED
+    assert forked.local_default_branch_tip() == upstream_tip
+    assert other.run("status", GitOption.PORCELAIN) == ""
+
+
+def test_a_base_with_uncommitted_changes_in_another_worktree_is_left_alone(
+    forked: ForkedScratchRepository, tmp_path: Path
+):
+    """
+    The uncommitted changes and the base both stay as they were.
+    """
+    forked.advance_upstream(commit_count=1)
+    starting_point = forked.local_default_branch_tip()
+    other_worktree = tmp_path / "other worktree"
+    forked.repository.run_git(
+        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+    )
+    edited = TextFile(path=other_worktree / SHARED_FILE)
+    edited.write(text="an uncommitted edit\n")
+
+    report = sync(forked)
+
+    assert report.outcome is BaseOutcome.LOCAL_UPDATE_REFUSED
+    assert forked.local_default_branch_tip() == starting_point
+    assert edited.read() == "an uncommitted edit\n"
+
+
+def test_a_base_checked_out_in_a_deleted_worktree_is_caught_up(
+    forked: ForkedScratchRepository, tmp_path: Path
+):
+    """
+    Git still lists a worktree whose directory was deleted by hand.
+    """
+    upstream_tip = forked.advance_upstream(commit_count=1)
+    other_worktree = tmp_path / "other worktree"
+    forked.repository.run_git(
+        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+    )
+    DirectoryTree(root=other_worktree).remove()
+
+    report = sync(forked)
+
+    assert report.outcome is BaseOutcome.FAST_FORWARDED
+    assert forked.local_default_branch_tip() == upstream_tip
 
 
 def test_leaves_a_base_with_commits_of_its_own_alone(forked: ForkedScratchRepository):

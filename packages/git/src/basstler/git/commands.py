@@ -732,6 +732,19 @@ class GitCommandRunner:
         """:return: The branch whose content a push would move."""
         return self.run("branch", GitOption.SHOW_CURRENT)
 
+    def worktree_holding(self, *, branch: str) -> Path | None:
+        """
+        :param branch: A branch name.
+        :return: The directory of the worktree, this checkout included, that has the
+            branch checked out, ``None`` when none that is still on disk has.
+        """
+        for worktree in self.run("worktree", "list", GitOption.PORCELAIN).split("\n\n"):
+            location, *attributes = worktree.splitlines()
+            directory = Path(location.removeprefix("worktree "))
+            if f"branch refs/heads/{branch}" in attributes and directory.is_dir():
+                return directory
+        return None
+
     def merge(self, *, reference: str, message: str) -> GitCommandResult:
         """:param reference: The reference to merge in.
         :param message: The merge commit's message.

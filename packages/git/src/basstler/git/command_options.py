@@ -331,7 +331,7 @@ class GitOption(StrEnum):
 
     PORCELAIN = "--porcelain"
     """
-    Prints the status in the stable format meant for scripts.
+    Prints the status or the worktrees in the stable format meant for scripts.
     """
 
     PREFIX = "--prefix"

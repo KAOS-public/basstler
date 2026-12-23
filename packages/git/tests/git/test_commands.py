@@ -124,6 +124,33 @@ def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
     )
 
 
+# %% the worktree a branch is checked out in
+
+
+def test_the_worktree_holding_a_branch_is_found_from_any_other(tmp_path: Path) -> None:
+    """
+    A branch no worktree has checked out, and one that is not there, are held by none.
+    """
+    checkout = GitCommandRunner(working_directory=tmp_path / "checkout")
+    checkout.working_directory.mkdir()
+    checkout.run("init", "--quiet", "--initial-branch=main")
+    checkout.run("config", "user.name", "Test Author")
+    checkout.run("config", "user.email", "author@example.com")
+    commit = checkout.commit_files(parent=None, files={}, message="Start")
+    checkout.run("reset", "--quiet", "--hard", commit)
+    checkout.run("branch", "idle")
+    other = tmp_path / "a wörktree"
+    checkout.run("worktree", "add", "--quiet", "-b", "topic", other.as_posix())
+    in_other = GitCommandRunner(working_directory=other)
+
+    assert (
+        in_other.worktree_holding(branch="main") == checkout.working_directory.resolve()
+    )
+    assert checkout.worktree_holding(branch="topic") == other.resolve()
+    assert checkout.worktree_holding(branch="idle") is None
+    assert checkout.worktree_holding(branch="missing") is None
+
+
 # %% a network command that gets no answer in time
 
 
