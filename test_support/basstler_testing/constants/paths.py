@@ -254,6 +254,12 @@ class DatasetLocation(PathEnumeration):
     the push it runs for.
     """
 
+    SECOND_SAVE_HOOK = DIRECTORY / "second-save-pre-push.sh"
+    """
+    A pre-push hook that runs the saving script again while the first save pushes, as
+    another session of the same clone does.
+    """
+
     REJECTING_PRE_COMMIT_HOOK = DIRECTORY / "rejecting-pre-commit.sh"
     """
     A pre-commit hook that rejects every commit, as a project's checks do on a branch
@@ -648,6 +654,12 @@ class DatasetLocation(PathEnumeration):
     """
     Entries of an item's ``sources`` that are no CSL item of a web page, each under what
     is wrong with it.
+    """
+
+    PLAN_WITH_EXTERNAL_DEPENDENCIES = DIRECTORY / "plan-with-external-dependencies.yaml"
+    """
+    A plan whose one item has neither notes nor a branch, but depends on work outside
+    its plan that has both.
     """
 
     PLAN_CITING_SOURCES = DIRECTORY / "item-sources" / "plan-citing-sources.yaml"
@@ -1449,6 +1461,12 @@ class PlaybookSnippet(PathEnumeration):
     """
     A project whose playbook module declares the default components without the setup
     checks of the notes branch and the notes file.
+    """
+
+    GIT_NETWORK_LIMIT = DIRECTORY / "git-network-limit"
+    """
+    A project whose playbook module declares one session-start check, which reports how
+    long a git network command may take in all.
     """
 
     SETUP_VERDICT = DIRECTORY / "setup-verdict"

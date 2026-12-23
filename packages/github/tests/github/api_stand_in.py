@@ -40,6 +40,12 @@ class CannedResponse(HasEntityTag):
     Whether the response carries a ``Link`` header naming a next page.
     """
 
+    withheld_length: int = 0
+    """
+    How many bytes of the body the response announces and never sends, as when the
+    connection drops on the way.
+    """
+
     @classmethod
     def bad_gateway(cls) -> CannedResponse:
         """
@@ -207,7 +213,7 @@ class RecordingApiServer:
             )
         )
         payload = b"" if response.body is None else json.dumps(response.body).encode()
-        headers = [("Content-Length", str(len(payload)))]
+        headers = [("Content-Length", str(len(payload) + response.withheld_length))]
         if response.next_page_link:
             headers.append(
                 (ResponseHeader.LINK.value, '<https://example.invalid/2>; rel="next"')
