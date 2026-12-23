@@ -2776,5 +2776,401 @@
    "tests/resources/test_builtin_resource_meta.py::test_builtin_read_preserves_public_metadata[public-file_text]",
    "tests/resources/test_builtin_resource_meta.py::test_builtin_read_preserves_public_metadata[public-http]"
   ]
+ },
+ "1f9ba3e0c30fd18b9edd203030750cf5afc37b27": {
+  "date": "2026-10-19",
+  "title": "Report an unbindable OAuth callback port instead of SystemExit (#5692)",
+  "tests": [
+   "tests/client/auth/test_oauth_client.py"
+  ],
+  "regressions": {},
+  "ran": 32,
+  "repaired": [
+   "tests/client/auth/test_oauth_client.py::test_oauth_callback_port_in_use_fails_the_connection"
+  ]
+ },
+ "99f659bef3627cfbef0d104a7ab7fba27f642778": {
+  "date": "2026-10-19",
+  "title": "fix(contrib): preserve BulkToolCaller tool prefixes (#5555)",
+  "tests": [
+   "tests/contrib/test_bulk_tool_caller.py"
+  ],
+  "regressions": {},
+  "ran": 14,
+  "repaired": [
+   "tests/contrib/test_bulk_tool_caller.py::test_multiple_bulk_callers_register_independent_prefixes",
+   "tests/contrib/test_bulk_tool_caller.py::test_register_all_applies_tool_prefix_and_separator",
+   "tests/contrib/test_bulk_tool_caller.py::test_register_tools_applies_prefix_and_separator"
+  ]
+ },
+ "48670cfe6b4d8b2ee3299ea1b6e1e31b33002e43": {
+  "date": "2026-10-19",
+  "title": "fix(auth): accept private_key_jwt without form client_id (#5832)",
+  "tests": [
+   "tests/server/auth/test_private_key_jwt_auth.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "11c74a712d5113358ce21a3f38240cc1b1331934": {
+  "date": "2026-10-19",
+  "title": "Visit each reference once when finding access-restricted properties (#5751)",
+  "tests": [
+   "tests/server/providers/openapi/test_write_only_responses.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "repaired": [
+   "tests/server/providers/openapi/test_write_only_responses.py::test_shared_all_of_references_do_not_hang_projection"
+  ]
+ },
+ "5a348df60b08474ad7c5787470b4ebcbe8154c74": {
+  "date": "2026-10-19",
+  "title": "Escape server metadata in the fastmcp inspect text summary (#5701)",
+  "tests": [
+   "tests/cli/test_cli.py"
+  ],
+  "regressions": {},
+  "ran": 39,
+  "repaired": [
+   "tests/cli/test_cli.py::TestInspectCommand::test_inspect_command_text_summary_keeps_brackets"
+  ]
+ },
+ "b098311fac0357eb5371bcdb039f7f97f52fd8c5": {
+  "date": "2026-10-19",
+  "title": "Keep fastmcp.json resolvable when deployment.cwd changes the working directory (#5700)",
+  "tests": [
+   "tests/cli/test_run_config.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "repaired": [
+   "tests/cli/test_run_config.py::test_config_symlink_keeps_its_own_name",
+   "tests/cli/test_run_config.py::test_relative_config_path_survives_deployment_cwd"
+  ]
+ },
+ "fb52bd36795418a748a1810f975d51a4047ff0a2": {
+  "date": "2026-10-16",
+  "title": "Bound regex tool search by pattern length and time (#5771)",
+  "tests": [
+   "tests/server/transforms/test_search_regex.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "repaired": [
+   "tests/server/transforms/test_search_regex.py::test_overlong_pattern_returns_no_results"
+  ]
+ },
+ "e2fcc412001ff7414095c5dc282f94c70299a612": {
+  "date": "2026-10-08",
+  "title": "Keep an unparseable proxy setting from aborting the update check (#5639)",
+  "tests": [
+   "tests/utilities/test_version_check.py"
+  ],
+  "regressions": {},
+  "ran": 27,
+  "repaired": []
+ },
+ "f6cfbf7893ba5f9b8580c9d6881edb8627697023": {
+  "date": "2026-10-08",
+  "title": "fix(docstrings): don't leak Returns/Raises into description for parameterless functions (#5067)",
+  "tests": [
+   "tests/utilities/test_docstring_parsing.py"
+  ],
+  "regressions": {},
+  "ran": 40,
+  "repaired": [
+   "tests/utilities/test_docstring_parsing.py::TestEdgeCases::test_example_section_excluded_no_params",
+   "tests/utilities/test_docstring_parsing.py::TestEdgeCases::test_numpy_returns_section_excluded_no_params",
+   "tests/utilities/test_docstring_parsing.py::TestEdgeCases::test_raises_section_excluded_no_params",
+   "tests/utilities/test_docstring_parsing.py::TestEdgeCases::test_returns_section_excluded_no_params",
+   "tests/utilities/test_docstring_parsing.py::TestParsedFunctionIntegration::test_parameterless_tool_returns_section_excluded"
+  ]
+ },
+ "f8439a3e9f5f5ce2c24a11fb726d9ee03532d5c9": {
+  "date": "2026-10-08",
+  "title": "Propagate child cancellation from gather (#5161)",
+  "tests": [
+   "tests/client/group/test_client_group.py",
+   "tests/utilities/test_async_utils.py"
+  ],
+  "regressions": {},
+  "ran": 46,
+  "repaired": [
+   "tests/client/group/test_client_group.py::test_list_tools_propagates_child_cancellation",
+   "tests/utilities/test_async_utils.py::TestGather::test_child_cancellation[False]",
+   "tests/utilities/test_async_utils.py::TestGather::test_child_cancellation_cleans_up_siblings"
+  ]
+ },
+ "8b74f53cfefb1accdc8899e7bf556e58e539d134": {
+  "date": "2026-10-08",
+  "title": "fix(server): VersionFilter get_tool/get_resource/get_prompt respect include_unversioned=False (#4949)",
+  "tests": [
+   "tests/server/versioning/test_filtering.py"
+  ],
+  "regressions": {},
+  "ran": 29,
+  "repaired": [
+   "tests/server/versioning/test_filtering.py::TestVersionFilter::test_include_unversioned_false_excludes_unversioned_prompts_via_get_prompt",
+   "tests/server/versioning/test_filtering.py::TestVersionFilter::test_include_unversioned_false_excludes_unversioned_resource_templates_via_get_resource_template",
+   "tests/server/versioning/test_filtering.py::TestVersionFilter::test_include_unversioned_false_excludes_unversioned_resources_via_get_resource",
+   "tests/server/versioning/test_filtering.py::TestVersionFilter::test_include_unversioned_false_excludes_unversioned_tools_via_get_tool"
+  ]
+ },
+ "9d43d6e10090aa8d800f8444dfb6a6d0caaf21ca": {
+  "date": "2026-10-08",
+  "title": "fix(auth): omit scopes from generic authorization code exchange (#5183)",
+  "tests": [
+   "tests/server/auth/oauth_proxy/test_tokens.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "5e36a960d162a939fcaad4ca9ec82bacadd152db": {
+  "date": "2026-10-08",
+  "title": "Raise when a required OpenAPI path parameter is missing (#5614)",
+  "tests": [
+   "tests/utilities/openapi/test_path_values.py"
+  ],
+  "regressions": {},
+  "ran": 45,
+  "repaired": [
+   "tests/utilities/openapi/test_path_values.py::test_missing_path_parameter_is_not_sent_as_placeholder[arguments0]",
+   "tests/utilities/openapi/test_path_values.py::test_missing_path_parameter_is_not_sent_as_placeholder[arguments1]",
+   "tests/utilities/openapi/test_path_values.py::test_missing_path_parameter_is_not_sent_as_placeholder[arguments2]",
+   "tests/utilities/openapi/test_path_values.py::test_path_template_requires_every_parameter_value"
+  ]
+ },
+ "c41c388c0a53127dce9d0bdebdc8d304568d6a8d": {
+  "date": "2026-10-08",
+  "title": "Map Anthropic stop_sequence to the MCP stopSequence stop reason (#5625)",
+  "tests": [
+   "tests/client/sampling/handlers/test_anthropic_handler.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
+ },
+ "35eb89bcd4bfc698fa7819de892606518e7bed28": {
+  "date": "2026-10-08",
+  "title": "Keep a finished task's status when it is cancelled (#5621)",
+  "tests": [
+   "tests/tasks/server/test_task_methods.py"
+  ],
+  "regressions": {},
+  "ran": 9,
+  "repaired": [
+   "tests/tasks/server/test_task_methods.py::test_tasks_cancel_leaves_completed_task_completed",
+   "tests/tasks/server/test_task_methods.py::test_tasks_cancel_leaves_failed_task_failed"
+  ]
+ },
+ "e92d1d75f2bd72b9bd33176ba98eb92cdcab8870": {
+  "date": "2026-10-08",
+  "title": "Keep a config client's servers connected when a new() clone connects (#5618)",
+  "tests": [
+   "tests/test_mcp_config.py"
+  ],
+  "regressions": {},
+  "ran": 47,
+  "repaired": [
+   "tests/test_mcp_config.py::test_multi_server_clone_does_not_close_original_backends"
+  ]
+ },
+ "527e2e7584cc1702ca2c8e5525d297cbaa114506": {
+  "date": "2026-10-08",
+  "title": "Print install mcp-json and inspect JSON without Rich wrapping (#5615)",
+  "tests": [
+   "tests/cli/test_cli.py",
+   "tests/cli/test_install.py"
+  ],
+  "regressions": {},
+  "ran": 87,
+  "repaired": [
+   "tests/cli/test_cli.py::TestInspectCommand::test_inspect_command_stdout_is_valid_json",
+   "tests/cli/test_install.py::TestMcpJsonInstall::test_install_mcp_json_stdout_is_valid_json"
+  ]
+ },
+ "ca81bbeaf64376b8e53ac65e82ae1797eeaf65fe": {
+  "date": "2026-10-08",
+  "title": "Carry domain and prefers_border onto the Prefab renderer resource (#5611)",
+  "tests": [
+   "tests/server/providers/test_prefab_synthesis.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "repaired": [
+   "tests/server/providers/test_prefab_synthesis.py::TestDisplayMetaReachesResource::test_domain_and_prefers_border_reach_resource",
+   "tests/server/providers/test_prefab_synthesis.py::TestDisplayMetaReachesResource::test_prefers_border_false_is_preserved",
+   "tests/server/providers/test_prefab_synthesis.py::TestDisplayMetaReachesResource::test_read_resource_carries_domain_and_prefers_border"
+  ]
+ },
+ "58dceda1f7bc45dfe158277abc5fe000f4431e30": {
+  "date": "2026-10-08",
+  "title": "Forward stop_sequences in the proxy's sampling relay (#5502)",
+  "tests": [
+   "tests/server/providers/proxy/test_proxy_client.py"
+  ],
+  "regressions": {},
+  "ran": 28,
+  "repaired": [
+   "tests/server/providers/proxy/test_proxy_client.py::TestProxyClient::test_forward_sampling_request"
+  ]
+ },
+ "a419c3b82b90110d7447e06fc86136e2d6816ad0": {
+  "date": "2026-10-08",
+  "title": "Forward annotations on proxied resources and resource templates (#5499)",
+  "tests": [
+   "tests/server/providers/proxy/test_proxy_server.py"
+  ],
+  "regressions": {},
+  "ran": 108,
+  "repaired": [
+   "tests/server/providers/proxy/test_proxy_server.py::TestResourceTemplates::test_get_resource_templates_meta",
+   "tests/server/providers/proxy/test_proxy_server.py::TestResourceTemplates::test_list_resource_templates_same_as_original",
+   "tests/server/providers/proxy/test_proxy_server.py::TestResources::test_get_resources_meta",
+   "tests/server/providers/proxy/test_proxy_server.py::TestResources::test_list_resources_same_as_original"
+  ]
+ },
+ "5baeacfe20eca735cb949564b4915f93a622b916": {
+  "date": "2026-10-04",
+  "title": "Clean up run_server_async when startup exits early (#5469)",
+  "tests": [
+   "tests/utilities/test_run_server_async_startup.py"
+  ],
+  "regressions": {},
+  "ran": 3,
+  "repaired": [
+   "tests/utilities/test_run_server_async_startup.py::test_cancelled_startup_cleans_server",
+   "tests/utilities/test_run_server_async_startup.py::test_port_wait_failure_cleans_server"
+  ]
+ },
+ "32f981cac072cc0cb0a66cd2f6d74b7eaedcf38f": {
+  "date": "2026-10-04",
+  "title": "fix: return current tool schemas from cached BM25 searches (#5153)",
+  "tests": [
+   "tests/experimental/transforms/test_code_mode_discovery.py",
+   "tests/server/transforms/test_search.py"
+  ],
+  "regressions": {},
+  "ran": 65,
+  "repaired": [
+   "tests/experimental/transforms/test_code_mode_discovery.py::test_search_full_detail_returns_current_schema",
+   "tests/server/transforms/test_search.py::TestBM25Search::test_cached_index_resolves_current_tools_after_reordering",
+   "tests/server/transforms/test_search.py::TestBM25Search::test_search_rebuilds_when_description_contains_catalog_delimiter",
+   "tests/server/transforms/test_search.py::TestBM25Search::test_search_returns_current_schema[new-version]",
+   "tests/server/transforms/test_search.py::TestBM25Search::test_search_returns_current_schema[replacement]"
+  ]
+ },
+ "d4aacb2b0585cab3a426e21d6d920913e773c7c2": {
+  "date": "2026-10-04",
+  "title": "fix(client): preserve unique JSON arrays (#5270)",
+  "tests": [
+   "tests/client/client/test_client.py",
+   "tests/utilities/json_schema_type/test_containers.py"
+  ],
+  "regressions": {},
+  "ran": 117,
+  "repaired": [
+   "tests/client/client/test_client.py::test_client_decodes_unique_object_array",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_non_unique_schema_does_not_validate_uniqueness[False]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_non_unique_schema_does_not_validate_uniqueness[None]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_accepts_unique",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_accepts_unique_objects",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_avoids_all_pairs_comparison[False]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_avoids_all_pairs_comparison[True]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_cyclic_python_value_preserves_fallback",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_json_equality[values0-True]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_json_equality[values1-True]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_json_equality[values10-False]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_json_equality[values11-True]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_json_equality[values12-True]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_json_equality[values13-False]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_json_equality[values14-True]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_json_equality[values2-True]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_json_equality[values3-True]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_json_equality[values4-True]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_json_equality[values5-False]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_json_equality[values6-False]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_json_equality[values7-False]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_json_equality[values8-False]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_json_equality[values9-False]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_keeps_boolean_and_number_distinct",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_large_array[False]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_large_array[True]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_non_finite_numbers_preserve_python_equality",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_preserves_python_fallback[values0-True]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_preserves_python_fallback[values1-True]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_preserves_python_fallback[values2-False]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_preserves_python_fallback[values3-True]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_preserves_python_fallback[values4-True]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_preserves_python_fallback[values5-False]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_preserves_python_fallback[values6-True]",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_rejects_duplicate_objects",
+   "tests/utilities/json_schema_type/test_containers.py::TestArrayTypes::test_unique_items_rejects_duplicates"
+  ]
+ },
+ "43c54b49f1af057211b83de3e6cbdf1e0a1b7114": {
+  "date": "2026-10-04",
+  "title": "Strip internal visibility meta from prompt results and static resources (#5330)",
+  "tests": [
+   "tests/prompts/test_prompt.py",
+   "tests/resources/test_resource_template.py"
+  ],
+  "regressions": {},
+  "ran": 257,
+  "repaired": [
+   "tests/prompts/test_prompt.py::TestInternalMetaNotLeaked::test_visibility_marker_stripped_from_result_meta",
+   "tests/resources/test_resource_template.py::TestInternalMetaNotLeaked::test_visibility_marker_stripped_from_static_resource_meta[resource0]",
+   "tests/resources/test_resource_template.py::TestInternalMetaNotLeaked::test_visibility_marker_stripped_from_static_resource_meta[resource1]"
+  ]
+ },
+ "fbae4169ecb4a17e8b73dbd0ad45167bc52d74f2": {
+  "date": "2026-10-04",
+  "title": "Read +json OpenAPI resource responses as JSON text (#5310)",
+  "tests": [
+   "tests/server/providers/openapi/test_openapi_features.py"
+  ],
+  "regressions": {},
+  "ran": 39,
+  "repaired": [
+   "tests/server/providers/openapi/test_openapi_features.py::TestResourceMimeType::test_resource_plus_json_response_is_text"
+  ]
+ },
+ "589eca2bbb2aeb5d13d8efb96c6961c31cb8189e": {
+  "date": "2026-10-04",
+  "title": "Map File text formats to canonical text MIME types (#5334)",
+  "tests": [
+   "tests/utilities/test_types.py"
+  ],
+  "regressions": {},
+  "ran": 104,
+  "repaired": [
+   "tests/utilities/test_types.py::TestFile::test_mime_type_from_format[HTML-text/html]",
+   "tests/utilities/test_types.py::TestFile::test_mime_type_from_format[csv-text/csv]",
+   "tests/utilities/test_types.py::TestFile::test_mime_type_from_format[htm-text/html]",
+   "tests/utilities/test_types.py::TestFile::test_mime_type_from_format[markdown-text/markdown]",
+   "tests/utilities/test_types.py::TestFile::test_mime_type_from_format[md-text/markdown]",
+   "tests/utilities/test_types.py::TestFile::test_text_format_is_sent_as_text"
+  ]
+ },
+ "00a2fba4ccb368d4594eb08a2477c9a98b71f443": {
+  "date": "2026-10-04",
+  "title": "Honor the SDK ElicitResult returned by an elicitation handler (#5339)",
+  "tests": [
+   "tests/client/client/test_input_required_driver.py",
+   "tests/client/test_elicitation.py"
+  ],
+  "regressions": {},
+  "ran": 48,
+  "repaired": [
+   "tests/client/client/test_input_required_driver.py::TestCallToolMRTR::test_declined_elicitation_is_not_an_accepted_answer[ElicitResult1-cancel]",
+   "tests/client/client/test_input_required_driver.py::TestCallToolMRTR::test_declined_elicitation_is_not_an_accepted_answer[ElicitResult1-decline]",
+   "tests/client/client/test_input_required_driver.py::TestCallToolMRTR::test_sdk_elicit_result_accept_carries_its_content",
+   "tests/client/test_elicitation.py::test_elicitation_handler_returns_sdk_elicit_result[response0-No name provided.]",
+   "tests/client/test_elicitation.py::test_elicitation_handler_returns_sdk_elicit_result[response1-No name provided.]",
+   "tests/client/test_elicitation.py::test_elicitation_handler_returns_sdk_elicit_result[response2-Hello, Alice!]"
+  ]
  }
 }

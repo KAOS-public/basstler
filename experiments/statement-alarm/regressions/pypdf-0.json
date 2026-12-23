@@ -1476,7 +1476,12 @@
    "tests/test_doc_common.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 156,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_files.py::test_attachments__content_limit",
    "tests/generic/test_files.py::test_embedded_file__get_names_array__maximum_count__flat",
@@ -1493,7 +1498,12 @@
    "tests/generic/test_image_xobject.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 77,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_image_xobject.py::test_handle_flate__indexed_device_n__hival_above_maximum",
    "tests/generic/test_image_xobject.py::test_handle_flate__indexed_hival_above_maximum[device-cmyk]",
@@ -1545,7 +1555,12 @@
    "tests/generic/test_appearance_stream.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 39,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_appearance_stream.py::test_text_annotation_font_name_is_escaped[delimiter]",
    "tests/generic/test_appearance_stream.py::test_text_annotation_font_name_is_escaped[whitespace]"
@@ -1558,7 +1573,12 @@
    "tests/test_cmap.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 48,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_cmap.py::test_get_encoding__differences_with_indirect_entries",
    "tests/test_cmap.py::test_get_encoding__differences_with_invalid_entry[array]",
@@ -1575,7 +1595,12 @@
    "tests/generic/test_data_structures.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 63,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_data_structures.py::test_content_stream__write_to_stream__encryption_key"
   ]
@@ -1588,7 +1613,12 @@
    "tests/text_extraction/test_text_extraction_cache.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 131,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_text_extraction.py::test_get_text_operands__counts_character_codes[space-added-for-a-tj-gap]"
   ]
@@ -1610,7 +1640,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 320,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_no_p_in_articles"
   ]
@@ -1622,7 +1657,12 @@
    "tests/test_reader.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 220,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_reader.py::test_rebuild_xref_table__maximum_entries",
    "tests/test_reader.py::test_rebuild_xref_table__maximum_entries_from_objstm",
@@ -1638,7 +1678,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 648,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_encryption.py::test_alg_v5_generate_values",
    "tests/test_encryption.py::test_read_non_boolean_encrypt_metadata",
@@ -1659,7 +1704,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 319,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_context_manager_keeps_cloned_document",
    "tests/test_writer.py::test_context_manager_keeps_constructor_arguments",
@@ -1684,7 +1734,12 @@
    "tests/generic/test_font.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 35,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_font.py::test_font__from_font_resource__descendant_fonts_not_an_array[descendant-not-a-dictionary]",
    "tests/generic/test_font.py::test_font__from_font_resource__multiple_descendant_fonts"
@@ -1707,7 +1762,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 315,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_mime_jupyter__bytes"
   ]
@@ -1719,7 +1779,12 @@
    "tests/test_page_labels.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 111,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_page_labels.py::test_get_label_from_nums__null_style",
    "tests/test_page_labels.py::test_index2label__entry_values_stored_as_indirect_objects[all-three]",
@@ -1735,7 +1800,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 314,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_append__annotations_maximum_per_page",
    "tests/test_writer.py::test_merge_page__annotations_maximum_per_page"
@@ -1748,7 +1818,12 @@
    "tests/test_reader.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 217,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_reader.py::test_trailer_id__non_array_raises[/ID (bare-string)]",
    "tests/test_reader.py::test_trailer_id__non_array_raises[/ID /Bogus]",
@@ -1763,7 +1838,12 @@
    "tests/test_encryption.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 112,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_encryption.py::test_read_rc4_pdf_with_48_bit_key"
   ]
@@ -1775,7 +1855,12 @@
    "tests/test_text_extraction.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 123,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_text_extraction.py::test_move_without_text_after_it_does_not_break_the_line[t-star-before-et-inside-a-word]",
    "tests/test_text_extraction.py::test_move_without_text_after_it_does_not_break_the_line[td-before-et-between-label-and-value]",
@@ -1789,7 +1874,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 312,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_remove_objects_from_page__combined_flags[129-expected0]",
    "tests/test_writer.py::test_remove_objects_from_page__combined_flags[240-expected2]",
@@ -1805,7 +1895,12 @@
    "tests/test_page.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 162,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_page.py::test_get_fonts__malformed_appearance[down-appearance-only]",
    "tests/test_page.py::test_get_fonts__malformed_appearance[no-normal-appearance]",
@@ -1820,7 +1915,12 @@
    "tests/test_images.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 53,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_images.py::test_images__index_access_on_page_with_many_inline_images",
    "tests/test_images.py::test_images__inline_image_names_are_not_compared_one_by_one"
@@ -1857,7 +1957,12 @@
    "tests/generic/test_image_xobject.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 72,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_image_xobject.py::test_get_image_mode__icc_based_without_components[no-components-cmyk]",
    "tests/generic/test_image_xobject.py::test_get_image_mode__icc_based_without_components[no-components-gray]",
@@ -1873,7 +1978,12 @@
    "tests/test_papersizes.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 89,
+  "probed": {
+   "2025-12-23": "failed",
+   "2025-06-22": "failed"
+  },
   "repaired": [
    "tests/test_pagerange.py::test_addition[a3-b3-expected3]"
   ]
@@ -1895,7 +2005,12 @@
    "tests/test_pagerange.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 64,
+  "probed": {
+   "2025-12-23": "failed",
+   "2025-06-22": "failed"
+  },
   "repaired": [
    "tests/test_pagerange.py::test_parse_filename_page_ranges[params0-expected0]",
    "tests/test_pagerange.py::test_parse_filename_page_ranges[params1-expected1]",
@@ -1910,7 +2025,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 356,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_files.py::test_embedded_file__create__nested_kids_based_name_tree",
    "tests/generic/test_files.py::test_embedded_file__load__nested_kids_and_cycle",
@@ -1926,7 +2046,12 @@
    "tests/generic/test_data_structures.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 85,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_appearance_stream.py::test_text_stream_appearance__clone[False]",
    "tests/generic/test_appearance_stream.py::test_text_stream_appearance__clone[True]",
@@ -1942,7 +2067,12 @@
    "tests/text_extraction/test_text_extraction_cache.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 124,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_text_extraction.py::test_character_and_word_spacing_count_towards_the_advance[horizontal-scaling-of-character-spacing]",
    "tests/test_text_extraction.py::test_character_and_word_spacing_count_towards_the_advance[horizontal-scaling-of-tj-offset]",
@@ -1963,7 +2093,12 @@
    "tests/test_reader.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 213,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_reader.py::test_process_xref_stream__xrefstm"
   ]
@@ -1976,7 +2111,12 @@
    "tests/test_doc_common.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 105,
+  "probed": {
+   "2025-12-23": "failed",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_link.py::test_extract_links__non_array_annotations"
   ]
@@ -1988,7 +2128,12 @@
    "tests/test_doc_common.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 95,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_doc_common.py::test_get_outline__speed"
   ]
@@ -2000,7 +2145,12 @@
    "tests/test_page.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 155,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_page.py::test_merge_page__annotation__rectangle_bounds[combined-affine-transform-reader-source]",
    "tests/test_page.py::test_merge_page__annotation__rectangle_bounds[combined-affine-transform-writer-source]",
@@ -2024,7 +2174,12 @@
    "tests/generic/test_viewerpref.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 71,
+  "probed": {
+   "2025-12-23": "failed",
+   "2025-06-22": "failed"
+  },
   "repaired": [
    "tests/generic/test_viewerpref.py::test_viewer_preference__resolves_an_indirect_value[direction-/Direction-/R2L]",
    "tests/generic/test_viewerpref.py::test_viewer_preference__resolves_an_indirect_value[enforce-/Enforce-value6]",
@@ -2052,7 +2207,12 @@
    "tests/test_reader.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 212,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_reader.py::test_get_object_from_stream__invalid_object_stream[missing-object-stream]",
    "tests/test_reader.py::test_get_object_from_stream__invalid_object_stream[not-an-object-stream]"
@@ -2065,7 +2225,12 @@
    "tests/test_page.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 132,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_page.py::test_page_number_of_a_page_of_another_document"
   ]
@@ -2077,7 +2242,12 @@
    "tests/generic/test_data_structures.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 45,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_data_structures.py::test_array_object__read_from_stream__deeply_nested_array_raises_pdfreaderror"
   ]
@@ -2090,7 +2260,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 348,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_data_structures.py::test_tree_object__insert_child_in_first_position_with_next",
    "tests/test_writer.py::test_add_outline_item__before[first]",
@@ -2106,7 +2281,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 289,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_compress_identical_objects__keeps_encryption",
    "tests/test_writer.py::test_compress_identical_objects__removes_what_only_unreferenced_objects_use"
@@ -2129,7 +2309,12 @@
    "tests/test_images.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 50,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_images.py::test_images__identifiers_are_listed_once"
   ]
@@ -2162,7 +2347,12 @@
    "tests/test_page_labels.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 106,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_page_labels.py::test_get_label__accumulated_limit"
   ]
@@ -2174,7 +2364,12 @@
    "tests/test_reader.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 210,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_reader.py::test_read_pdf15_xref_stream__decoded_data_not_retained",
    "tests/test_reader.py::test_read_xref__hybrid_pdf__limit"
@@ -2209,7 +2404,12 @@
    "tests/test_pagerange.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 64,
+  "probed": {
+   "2025-12-23": "failed",
+   "2025-06-22": "failed"
+  },
   "repaired": [
    "tests/test_pagerange.py::test_slice_init_zero_step[bounded-slice]",
    "tests/test_pagerange.py::test_slice_init_zero_step[empty-slice]",
@@ -2226,7 +2426,12 @@
    "tests/test_generic.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 190,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_generic.py::test_decode_pdfdocencoding_performance",
    "tests/test_generic.py::test_decode_pdfdocencoding_raises_error[ABC\\x00XYZ-3]",
@@ -2253,7 +2458,12 @@
    "tests/test_page.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 129,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_page.py::test_get_fonts__appearance_states"
   ]
@@ -2265,7 +2475,12 @@
    "tests/test_page_labels.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 93,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_page_labels.py::test_index2label__page_between_kids[before-first-kid]",
    "tests/test_page_labels.py::test_index2label__page_between_kids[between-and-after-kids]"
@@ -2288,7 +2503,12 @@
    "tests/generic/test_data_structures.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 47,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_data_structures.py::test_dictionary_object__clone__cycle_through_direct_dictionary[self-reference]",
    "tests/generic/test_data_structures.py::test_dictionary_object__clone__cycle_through_direct_dictionary[two-node-cycle]"
@@ -2301,7 +2521,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 279,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_compress_identical_objects__does_not_decode_streams",
    "tests/test_writer.py::test_compress_identical_objects__same_data_with_different_encoded_bytes"
@@ -2314,7 +2539,12 @@
    "tests/test_pagerange.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 56,
+  "probed": {
+   "2025-12-23": "failed",
+   "2025-06-22": "failed"
+  },
   "repaired": [
    "tests/test_pagerange.py::test_str_of_the_empty_range_before_the_last_page",
    "tests/test_pagerange.py::test_str_round_trips[-1:0]"
@@ -2328,7 +2558,12 @@
    "tests/test_images.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 137,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_images.py::test_low_bit_devicergb_image_mode"
   ]
@@ -2340,7 +2575,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 274,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_remove_images__legacy_boolean_parameter"
   ]
@@ -2363,7 +2603,12 @@
    "tests/test_text_extraction.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 116,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_text_extraction.py::test_tj_gap_right_after_a_font_change_is_a_space",
    "tests/test_text_extraction.py::test_tj_positive_offset_is_not_a_word_gap"
@@ -2376,7 +2621,12 @@
    "tests/test_reader.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 208,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_reader.py::test_root_recovery_with_non_integer_size"
   ]
@@ -2388,7 +2638,12 @@
    "tests/test_reader.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 207,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_reader.py::test_named_destination__fallback_without_pages"
   ]
@@ -2415,7 +2670,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 272,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_write__incremental__encrypted_source"
   ]
@@ -2427,7 +2687,12 @@
    "tests/text_extraction/test_text_extraction_cache.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 6,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/text_extraction/test_text_extraction_cache.py::test_get_display_str_skips_character_lookups_without_rtl_characters"
   ]
@@ -2459,7 +2724,12 @@
    "tests/test_page.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 128,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_page.py::test_get_rectangle__fallback_skips_indirect_null_entry",
    "tests/test_page.py::test_get_rectangle__fallback_skips_null_entries",
@@ -2473,7 +2743,12 @@
    "tests/test_actions.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 18,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_actions.py::test_page_add_action__chaining_with_indirect_action",
    "tests/test_actions.py::test_page_add_action__chaining_with_indirect_next"
@@ -2496,7 +2771,12 @@
    "tests/test_page.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 125,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_page.py::test_merge_page__target_with_non_array_annotations",
    "tests/test_page.py::test_merge_page__target_with_null_annotations"
@@ -2510,7 +2790,12 @@
    "tests/test_page.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 173,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_images.py::test_inline_image__custom_color_space_resources__not_a_dictionary",
    "tests/test_page.py::test_get_fonts__resources_are_not_a_dictionary[array]",
@@ -2538,7 +2823,12 @@
    "tests/test_workflows.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 126,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_text_extraction.py::test_extract_text__content_without_text_operators_is_not_parsed"
   ]
@@ -2550,7 +2840,12 @@
    "tests/test_page.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 120,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_page.py::test_merge_page__resources_are_not_a_dictionary[merged page from a reader-array]",
    "tests/test_page.py::test_merge_page__resources_are_not_a_dictionary[merged page from a reader-null]",
@@ -2575,7 +2870,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 485,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_utils.py::test_create_string_object__utf8[ascii]",
    "tests/generic/test_utils.py::test_create_string_object__utf8[bom-only]",
@@ -2592,7 +2892,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 270,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_add_named_destination__hierarchical_tree__valid_page_reference[-1]",
    "tests/test_writer.py::test_add_named_destination__hierarchical_tree__valid_page_reference[-2]",
@@ -2617,7 +2922,12 @@
    "tests/test_page.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 108,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_page.py::test_get_contents__not_a_stream_or_an_array[dictionary]",
    "tests/test_page.py::test_get_contents__not_a_stream_or_an_array[number]",
@@ -2631,7 +2941,12 @@
    "tests/test_generic.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 179,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_generic.py::test_content_stream_replicate__parsed_operations"
   ]
@@ -2643,7 +2958,12 @@
    "tests/test_images.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 47,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_images.py::test_inline_image__perceptual"
   ]
@@ -2655,7 +2975,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 242,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_remove_annotations__annotations_are_not_an_array[remove_annotations-dictionary]",
    "tests/test_writer.py::test_remove_annotations__annotations_are_not_an_array[remove_annotations-number]",
@@ -2673,7 +2998,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 235,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_generate_file_identifiers__non_deterministic",
    "tests/test_writer.py::test_generate_file_identifiers__update"
@@ -2686,7 +3016,12 @@
    "tests/test_reader.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 206,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_reader.py::test_get_object_from_stream__duplicate_offsets"
   ]
@@ -2699,7 +3034,12 @@
    "tests/test_workflows.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 114,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_doc_common.py::test_xfa__work_limit"
   ]
@@ -2721,7 +3061,12 @@
    "tests/test_codecs.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 17,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_codecs.py::test_lzw_decoder__clear_table_marker_speed"
   ]
@@ -2733,7 +3078,12 @@
    "tests/test_doc_common.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 93,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_doc_common.py::test_named_destinations__maximum_depth",
    "tests/test_doc_common.py::test_named_destinations__maximum_entries",
@@ -2747,7 +3097,12 @@
    "tests/test_images.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 46,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_images.py::test_xobj_to_image__lzw_ascii85_image_format[/ASCII85Decode-TIFF-.tiff]",
    "tests/test_images.py::test_xobj_to_image__lzw_ascii85_image_format[/LZWDecode-PNG-.png]"
@@ -2772,7 +3127,12 @@
    "tests/test_page.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 199,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_data_structures.py::test_dictionary_object__clone_linked_objects_with_constructor_arguments[/N]",
    "tests/generic/test_data_structures.py::test_dictionary_object__clone_linked_objects_with_constructor_arguments[/Next]",
@@ -2799,7 +3159,12 @@
    "tests/test_reader.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 205,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_reader.py::test_find_pdf_objects__integer_conversion_limit"
   ]
@@ -2811,7 +3176,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 232,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_remove_objects__resources_are_not_a_dictionary[remove_images-array]",
    "tests/test_writer.py::test_remove_objects__resources_are_not_a_dictionary[remove_images-null]",
@@ -2834,7 +3204,12 @@
    "tests/test_xmp.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 73,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_xmp.py::test_xmp_information__update_stream_packet[None]",
    "tests/test_xmp.py::test_xmp_information__update_stream_packet[end = \"w\" ]",
@@ -2850,7 +3225,12 @@
    "tests/test_cmap.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 36,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_cmap.py::test_extract_text__symbolic_core_fonts",
    "tests/test_cmap.py::test_get_encoding__builtin_encoding_of_symbolic_core_font[/Symbol-expected0]",
@@ -2864,7 +3244,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 220,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_add_outline_item__outlines_not_an_indirect_dictionary[array]",
    "tests/test_writer.py::test_add_outline_item__outlines_not_an_indirect_dictionary[direct-dictionary]",
@@ -2880,7 +3265,12 @@
    "tests/test_text_extraction.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 93,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_text_extraction.py::test_wrapped_table_cell_line_is_not_split",
    "tests/test_text_extraction.py::test_wrapped_table_cell_lines_are_separated"
@@ -2913,7 +3303,12 @@
    "tests/test_annotations.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 39,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_annotations.py::test_rectangle__border_color[000000-expected0]",
    "tests/test_annotations.py::test_rectangle__border_color[None-None]",
@@ -2927,7 +3322,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 215,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_set_page_label__prefix_only_without_start",
    "tests/test_writer.py::test_set_page_label__start_none"
@@ -2964,7 +3364,12 @@
    "tests/test_images.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 39,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_images.py::test_images__inline_image_with_resources_not_a_dictionary",
    "tests/test_images.py::test_images__resources_are_not_a_dictionary[array]",
@@ -3002,7 +3407,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 213,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_append__keeps_existing_acroform_fields",
    "tests/test_writer.py::test_append__skips_acroform_fields_that_are_not_an_array_of_references[direct-entries]",
@@ -3018,7 +3428,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 207,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_clone_from__clone_indirect_info_values",
    "tests/test_writer.py::test_clone_from__tolerate_dangling_info_reference"
@@ -3041,7 +3456,12 @@
    "tests/test_xmp.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 995,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_actions.py::test_add_js",
    "tests/test_configuration.py::test_apply_legacy_configuration",
@@ -3063,7 +3483,12 @@
    "tests/test_page_labels.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 73,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_page_labels.py::test_index2label__nums_not_an_array[dictionary]",
    "tests/test_page_labels.py::test_index2label__nums_not_an_array[number]",
@@ -3100,7 +3525,12 @@
    "tests/test_doc_common.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 90,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_doc_common.py::test_flatten__page_tree_maximum_page_entries"
   ]
@@ -3122,7 +3552,12 @@
    "tests/generic/test_data_structures.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 41,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_data_structures.py::test_dictionary_object__clone__cycle_detection"
   ]
@@ -3134,7 +3569,12 @@
    "tests/text_extraction/test_layout_mode.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/text_extraction/test_layout_mode.py::test_add_tm__matrix_multiplications"
   ]
@@ -3146,7 +3586,12 @@
    "tests/test_cmap.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 31,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_cmap.py::test_parse_bfchar__speed"
   ]
@@ -3158,7 +3603,12 @@
    "tests/generic/test_files.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 47,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_files.py::test_embedded_file__load_absent_or_null_entries[null-file-specification]",
    "tests/generic/test_files.py::test_embedded_file__load_malformed_tree[file-specification-is-no-dictionary]",
@@ -3174,7 +3624,12 @@
    "tests/test_text_extraction.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 91,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_text_extraction.py::test_layout_mode_text_state_operator_without_operands[TL]",
    "tests/test_text_extraction.py::test_layout_mode_text_state_operator_without_operands[Tc]",
@@ -3190,7 +3645,12 @@
    "tests/generic/test_font.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 33,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_font.py::test_font__collect_cid_character_widths__indirect_widths"
   ]
@@ -3202,7 +3662,12 @@
    "tests/test_doc_common.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 89,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_doc_common.py::test_get_num_pages__forged_count_after_decrypt"
   ]
@@ -3214,7 +3679,12 @@
    "tests/test_reader.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 204,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_reader.py::test_read_pdf15_xref_stream__entry_limit[False]",
    "tests/test_reader.py::test_read_pdf15_xref_stream__entry_limit[True]",
@@ -3232,7 +3702,12 @@
    "tests/test_text_extraction.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 424,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_data_structures.py::test_dictionary_object__read_from_stream__error_handling"
   ]
@@ -3254,7 +3729,12 @@
    "tests/test_cmap.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 30,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_cmap.py::test_get_encoding__unicode_glyph_names[/u1D6FD-\\U0001d6fd]"
   ]
@@ -3277,7 +3757,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 211,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_link.py::test_named_reference_link_patch_reference",
    "tests/test_writer.py::test_resolve_links__named_destinations[False]",
@@ -3291,7 +3776,12 @@
    "tests/test_page_labels.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 55,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_page_labels.py::test_get_label_from_nums__non_numeric_key[/invalid-key-'/invalid-key']",
    "tests/test_page_labels.py::test_get_label_from_nums__non_numeric_key[invalid key-'invalid key']",
@@ -3306,7 +3796,12 @@
    "tests/test_filters.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 89,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_filters.py::test_ccitt_get_parameters__invalid_types[black-is-1-number]",
    "tests/test_filters.py::test_ccitt_get_parameters__invalid_types[columns-string]",
@@ -3324,7 +3819,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 203,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_append__skips_outline_nodes_that_are_not_dictionaries[child-array]",
    "tests/test_writer.py::test_append__skips_outline_nodes_that_are_not_dictionaries[first-number]",
@@ -3340,7 +3840,12 @@
    "tests/test_text_extraction.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 86,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_text_extraction.py::test_layout_mode_bt_inside_a_text_object[nested-bt-takes-the-et]",
    "tests/test_text_extraction.py::test_layout_mode_bt_inside_a_text_object[nested-text-object]",
@@ -3354,7 +3859,12 @@
    "tests/test_writer.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 198,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_writer.py::test_write__incremental__encrypted_source"
   ]
@@ -3366,7 +3876,12 @@
    "tests/generic/test_viewerpref.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 64,
+  "probed": {
+   "2025-12-23": "failed",
+   "2025-06-22": "failed"
+  },
   "repaired": [
    "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[direction-/Direction--NameObject]",
    "tests/generic/test_viewerpref.py::test_viewer_preference_name_rejects_invalid_value[direction-/Direction--str]",
@@ -3409,7 +3924,12 @@
    "tests/test_text_extraction.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 83,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_text_extraction.py::test_get_text_operands__unicode_decode_error[truncated_ascii_byte_replace]",
    "tests/test_text_extraction.py::test_get_text_operands__unicode_decode_error[truncated_byte_replace]",
@@ -3437,7 +3957,12 @@
    "tests/test_text_extraction.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 78,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_text_extraction.py::test_td_operator_with_missing_or_non_numeric_operands[names]",
    "tests/test_text_extraction.py::test_td_operator_with_missing_or_non_numeric_operands[no-operands]",
@@ -3484,7 +4009,12 @@
    "tests/test_encryption.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 105,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_encryption.py::test_encryption_dictionary__invalid_key_length[over_128_bits]",
    "tests/test_encryption.py::test_encryption_dictionary__invalid_key_length[unaligned_length]",
@@ -3499,7 +4029,12 @@
    "tests/test_cmap.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 27,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_cmap.py::test_parse_bfrange__negative_source_range"
   ]
@@ -3511,7 +4046,12 @@
    "tests/test_reader.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 197,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_reader.py::test_issue4215__malformed_first_raises_pdfreaderror[/Foo]",
    "tests/test_reader.py::test_issue4215__malformed_first_raises_pdfreaderror[None]",
@@ -3528,7 +4068,12 @@
    "tests/generic/test_image_xobject.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 28,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/generic/test_image_xobject.py::test_device_rgb_mode_is_not_overwritten"
   ]
@@ -3540,7 +4085,12 @@
    "tests/test_encryption.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 101,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_encryption.py::test_crypt_filter_without_cfm_is_unsupported",
    "tests/test_encryption.py::test_malformed_encryption_dictionary[r2-user-password.pdf-replacements0-/O entry of the encryption dictionary is missing]",
@@ -3570,7 +4120,12 @@
    "tests/test_reader.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 190,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_reader.py::test_get_object_from_stream__invalid_values[huge_first]",
    "tests/test_reader.py::test_get_object_from_stream__invalid_values[negative_entry_offset]",
@@ -3585,7 +4140,12 @@
    "tests/test_text_extraction.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 74,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_text_extraction.py::test_layout_mode_text_operator_with_a_non_numeric_operand[/X /Y Td]",
    "tests/test_text_extraction.py::test_layout_mode_text_operator_with_a_non_numeric_operand[/X 0 0 1 0 0 Tm]",
@@ -3603,7 +4163,12 @@
    "tests/test_reader.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 186,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_reader.py::test_find_previous_startxref_pos_recovery_variants",
    "tests/test_reader.py::test_startxref_same_line_garbage_raises_pdfreaderror[ ]",
@@ -3627,7 +4192,12 @@
    "tests/test_text_extraction.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 67,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_text_extraction.py::test_layout_mode_tf_with_a_missing_size_keeps_the_previous_size",
    "tests/test_text_extraction.py::test_layout_mode_tf_with_no_operands_does_not_crash"
@@ -3640,7 +4210,12 @@
    "tests/test_xmp.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 68,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_xmp.py::test_converter_date_out_of_range[0000-01-01T00:00:00Z-date_parts0]",
    "tests/test_xmp.py::test_converter_date_out_of_range[2024-01-01T00:00:60.123456Z-date_parts5]",
@@ -3659,7 +4234,12 @@
    "tests/test_page.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 98,
+  "probed": {
+   "2025-12-23": "did not run",
+   "2025-06-22": "did not run"
+  },
   "repaired": [
    "tests/test_page.py::test_merge_page_preserves_annotation_quad_points[multiple-quads]",
    "tests/test_page.py::test_merge_page_preserves_annotation_quad_points[rotated]",

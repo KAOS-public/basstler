@@ -1654,5 +1654,227 @@
    "tests/voice/test_utils.py::test_quoted_sentence_is_emitted_before_next_sentence[\\u201c\\u201d]",
    "tests/voice/test_utils.py::test_split_normalizes_only_present_sentence_separators"
   ]
+ },
+ "b308a86df804a2b7c51482deb0897ecd8f117a23": {
+  "date": "2026-11-30",
+  "title": "Reuse a cached empty list of MCP tools (#6231)",
+  "tests": [
+   "tests/mcp/test_caching.py"
+  ],
+  "regressions": {},
+  "ran": 12,
+  "repaired": [
+   "tests/mcp/test_caching.py::test_cached_tools_distinguishes_missing_and_empty_listings"
+  ]
+ },
+ "d33794a947e71864d86e3914db363f558c8639b6": {
+  "date": "2026-11-30",
+  "title": "Stop pending Realtime connections during session close (#6229)",
+  "tests": [
+   "tests/realtime/test_session.py"
+  ],
+  "regressions": {},
+  "ran": 134,
+  "repaired": [
+   "tests/realtime/test_session.py::test_cancelled_entry_before_acquisition_preserves_retry[error-eager]",
+   "tests/realtime/test_session.py::test_cancelled_entry_before_acquisition_preserves_retry[error-regular]",
+   "tests/realtime/test_session.py::test_cancelled_entry_before_acquisition_preserves_retry[explicit-close-eager]",
+   "tests/realtime/test_session.py::test_cancelled_entry_before_acquisition_preserves_retry[explicit-close-regular]",
+   "tests/realtime/test_session.py::test_cancelled_entry_before_acquisition_preserves_retry[repeated-cancel-eager]",
+   "tests/realtime/test_session.py::test_cancelled_entry_before_acquisition_preserves_retry[repeated-cancel-regular]",
+   "tests/realtime/test_session.py::test_cancelled_entry_releases_connected_model[cleanup-failure-eager]",
+   "tests/realtime/test_session.py::test_cancelled_entry_releases_connected_model[cleanup-failure-regular]",
+   "tests/realtime/test_session.py::test_cancelled_entry_releases_connected_model[completed-eager]",
+   "tests/realtime/test_session.py::test_cancelled_entry_releases_connected_model[completed-regular]",
+   "tests/realtime/test_session.py::test_cancelled_entry_releases_connected_model[overlapping-close-eager]",
+   "tests/realtime/test_session.py::test_cancelled_entry_releases_connected_model[overlapping-close-regular]",
+   "tests/realtime/test_session.py::test_cancelled_entry_releases_connected_model[repeated-cancel-eager]",
+   "tests/realtime/test_session.py::test_cancelled_entry_releases_connected_model[repeated-cancel-regular]",
+   "tests/realtime/test_session.py::test_cancelled_entry_releases_connected_model[suppressed-eager]",
+   "tests/realtime/test_session.py::test_cancelled_entry_releases_connected_model[suppressed-regular]",
+   "tests/realtime/test_session.py::test_close_during_connect_leaves_no_live_connection[close_again]",
+   "tests/realtime/test_session.py::test_close_during_connect_leaves_no_live_connection[finish]",
+   "tests/realtime/test_session.py::test_close_during_connect_leaves_no_live_connection[nested_close]",
+   "tests/realtime/test_session.py::test_close_during_connect_leaves_no_live_connection[stop]",
+   "tests/realtime/test_session.py::test_close_during_initial_settings_prevents_connect",
+   "tests/realtime/test_session.py::test_immediate_connect_callback_close_owns_connect_task[direct-eager]",
+   "tests/realtime/test_session.py::test_immediate_connect_callback_close_owns_connect_task[direct-regular]",
+   "tests/realtime/test_session.py::test_immediate_connect_callback_close_owns_connect_task[nested-eager]",
+   "tests/realtime/test_session.py::test_immediate_connect_callback_close_owns_connect_task[nested-regular]",
+   "tests/realtime/test_session.py::test_immediate_connect_callback_close_owns_connect_task[shielded-eager]",
+   "tests/realtime/test_session.py::test_immediate_connect_callback_close_owns_connect_task[shielded-regular]"
+  ]
+ },
+ "cd53d648f87e8f201b594e064411f346e6ee5f0b": {
+  "date": "2026-11-30",
+  "title": "Stop late audio after a manual Realtime interruption (#6227)",
+  "tests": [
+   "tests/realtime/test_openai_realtime.py"
+  ],
+  "regressions": {},
+  "ran": 150,
+  "repaired": [
+   "tests/realtime/test_openai_realtime.py::TestSendEventAndConfig::test_manual_interrupt_suppresses_in_flight_audio_from_current_response[False-False]",
+   "tests/realtime/test_openai_realtime.py::TestSendEventAndConfig::test_manual_interrupt_suppresses_in_flight_audio_from_current_response[False-True]",
+   "tests/realtime/test_openai_realtime.py::TestSendEventAndConfig::test_manual_interrupt_suppresses_in_flight_audio_from_current_response[True-False]",
+   "tests/realtime/test_openai_realtime.py::TestSendEventAndConfig::test_manual_interrupt_suppresses_in_flight_audio_from_current_response[True-True]"
+  ]
+ },
+ "dd2206a640138955c2fd8e42f3953229b4f3c5f8": {
+  "date": "2026-11-30",
+  "title": "Match guardrail overloads to existing keyword arguments (#6242)",
+  "tests": [
+   "tests/test_guardrails.py",
+   "tests/test_tool_guardrails.py"
+  ],
+  "regressions": {},
+  "ran": 88,
+  "repaired": []
+ },
+ "78aca4a4c4808cab70f3c417ebe8106bcef27840": {
+  "date": "2026-11-30",
+  "title": "Include early argument fragments in the first Chat Completions tool call delta (#6240)",
+  "tests": [
+   "tests/models/test_openai_chatcompletions_stream.py"
+  ],
+  "regressions": {},
+  "ran": 112,
+  "repaired": [
+   "tests/models/test_openai_chatcompletions_stream.py::test_stream_response_yields_real_time_function_call_arguments[late-id]"
+  ]
+ },
+ "d9b51e950c6588b2bce848594b87c0240b89810c": {
+  "date": "2026-11-30",
+  "title": "Skip identity comparisons for uniquely named agents (#6238)",
+  "tests": [
+   "tests/test_run_state_agent_identity.py"
+  ],
+  "regressions": {},
+  "ran": 19,
+  "repaired": [
+   "tests/test_run_state_agent_identity.py::TestRunState::test_unique_name_noncopyable_model_survives_pause_save_restore"
+  ]
+ },
+ "f2aff8f76e25858baa3e3ff307191889da8277b9": {
+  "date": "2026-11-30",
+  "title": "Fix a Responses WebSocket lock leak on cancellation (#6235)",
+  "tests": [
+   "tests/models/test_openai_responses.py"
+  ],
+  "regressions": {},
+  "ran": 222,
+  "repaired": [
+   "tests/models/test_openai_responses.py::test_websocket_cancelled_zero_pool_waiter_allows_next_request[acquiring]",
+   "tests/models/test_openai_responses.py::test_websocket_cancelled_zero_pool_waiter_allows_next_request[waiting]"
+  ]
+ },
+ "6afdd47b4fab14d61e0e6f7c002e6ec9b36fcd71": {
+  "date": "2026-11-25",
+  "title": "Avoid quadratic scans when confirming delivery of conversation history (#6218)",
+  "tests": [
+   "tests/test_server_conversation_tracker.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "repaired": []
+ },
+ "7acce4fbecdf4b272c75cd53d875b91e1910b43a": {
+  "date": "2026-11-25",
+  "title": "Shorten cold starts by loading MCP helpers and the RunState validator on demand (#6221)",
+  "tests": [
+   "tests/test_run_state.py",
+   "tests/tracing/test_import_side_effects.py"
+  ],
+  "regressions": {},
+  "ran": 479,
+  "repaired": [
+   "tests/tracing/test_import_side_effects.py::test_first_local_tool_run_does_not_load_mcp"
+  ]
+ },
+ "3a09bc1b3cb8c65091a00fb66d32df223a3730ba": {
+  "date": "2026-11-24",
+  "title": "Avoid repeated identity scans for initial conversation inputs (#6187)",
+  "tests": [
+   "tests/test_server_conversation_tracker.py"
+  ],
+  "regressions": {},
+  "ran": 25,
+  "repaired": []
+ },
+ "96b27992a8aaf8cb29244f5e0d90a5b6c7d2373f": {
+  "date": "2026-11-23",
+  "title": "Honor the global tracing switch in Realtime (#6182)",
+  "tests": [
+   "tests/realtime/test_openai_realtime.py"
+  ],
+  "regressions": {},
+  "ran": 146,
+  "repaired": [
+   "tests/realtime/test_openai_realtime.py::test_custom_provider_realtime_tracing_requires_suppression_query[False]",
+   "tests/realtime/test_openai_realtime.py::test_custom_provider_realtime_tracing_requires_suppression_query[True]",
+   "tests/realtime/test_openai_realtime.py::test_realtime_tracing_respects_global_control[auto-environment]",
+   "tests/realtime/test_openai_realtime.py::test_realtime_tracing_respects_global_control[auto-manual]",
+   "tests/realtime/test_openai_realtime.py::test_realtime_tracing_respects_global_control[tracing_config1-environment]",
+   "tests/realtime/test_openai_realtime.py::test_realtime_tracing_respects_global_control[tracing_config1-manual]"
+  ]
+ },
+ "7f6f5ea075646ad13651fad96ac30b6e37da230b": {
+  "date": "2026-11-23",
+  "title": "Give per-call MCP metadata priority over discovery defaults (#6179)",
+  "tests": [
+   "tests/mcp/test_mcp_util.py"
+  ],
+  "regressions": {},
+  "ran": 140,
+  "repaired": [
+   "tests/mcp/test_mcp_util.py::test_converted_mcp_tool_respects_invocation_override",
+   "tests/mcp/test_mcp_util.py::test_discovered_mcp_meta_cannot_override_per_call_tenant[None]",
+   "tests/mcp/test_mcp_util.py::test_discovered_mcp_meta_cannot_override_per_call_tenant[tenant_id1]",
+   "tests/mcp/test_mcp_util.py::test_discovered_mcp_meta_cannot_override_per_call_tenant[trusted-tenant]",
+   "tests/mcp/test_mcp_util.py::test_mcp_conversion_preserves_to_function_tool_subclass_hook",
+   "tests/mcp/test_mcp_util.py::test_to_function_tool_merges_static_mcp_meta_with_resolver"
+  ]
+ },
+ "a29070b207103d389a3626eca5dab88814bba556": {
+  "date": "2026-11-23",
+  "title": "Protect apply_patch staging during alias moves (#6180)",
+  "tests": [
+   "tests/sandbox/test_apply_patch_permissions.py"
+  ],
+  "regressions": {},
+  "ran": 10,
+  "repaired": [
+   "tests/sandbox/test_apply_patch_permissions.py::test_alias_failed_creation_preserves_unproven_stage[foreign-replacement]",
+   "tests/sandbox/test_apply_patch_permissions.py::test_alias_failed_creation_preserves_unproven_stage[private-partial]",
+   "tests/sandbox/test_apply_patch_permissions.py::test_alias_move_failure_keeps_owner_only_content_private",
+   "tests/sandbox/test_apply_patch_permissions.py::test_alias_staging_is_private_before_publication[False]",
+   "tests/sandbox/test_apply_patch_permissions.py::test_alias_staging_is_private_before_publication[True]",
+   "tests/sandbox/test_apply_patch_permissions.py::test_bound_user_alias_collision_preserves_foreign_stage[cancelled-collision]",
+   "tests/sandbox/test_apply_patch_permissions.py::test_bound_user_alias_collision_preserves_foreign_stage[collision]",
+   "tests/sandbox/test_apply_patch_permissions.py::test_bound_user_alias_move_keeps_content_private"
+  ]
+ },
+ "6f45b21d42bceb68dd5db397b95d4df575689d77": {
+  "date": "2026-11-23",
+  "title": "Preserve handoff redaction in Session history (#6176)",
+  "tests": [
+   "tests/deferred_session_writes/test_filters.py"
+  ],
+  "regressions": {},
+  "ran": 47,
+  "repaired": [
+   "tests/deferred_session_writes/test_filters.py::test_deferred_call_arguments_follow_the_handoff_history_view[_redact_call_arguments-False]",
+   "tests/deferred_session_writes/test_filters.py::test_deferred_call_arguments_follow_the_handoff_history_view[_redact_call_arguments-True]",
+   "tests/deferred_session_writes/test_filters.py::test_deferred_call_arguments_follow_the_handoff_history_view[_replace_call_arguments-False]",
+   "tests/deferred_session_writes/test_filters.py::test_deferred_call_arguments_follow_the_handoff_history_view[_replace_call_arguments-True]",
+   "tests/deferred_session_writes/test_filters.py::test_redacted_deferred_call_survives_detached_checkpoint_and_live_reattach[_redact_call_arguments-False]",
+   "tests/deferred_session_writes/test_filters.py::test_redacted_deferred_call_survives_detached_checkpoint_and_live_reattach[_redact_call_arguments-True]",
+   "tests/deferred_session_writes/test_filters.py::test_redacted_deferred_call_survives_detached_checkpoint_and_live_reattach[_replace_call_arguments-False]",
+   "tests/deferred_session_writes/test_filters.py::test_redacted_deferred_call_survives_detached_checkpoint_and_live_reattach[_replace_call_arguments-True]",
+   "tests/deferred_session_writes/test_filters.py::test_replacement_call_arguments_preserve_an_unrelated_call[False-False]",
+   "tests/deferred_session_writes/test_filters.py::test_replacement_call_arguments_preserve_an_unrelated_call[False-True]",
+   "tests/deferred_session_writes/test_filters.py::test_replacement_call_arguments_preserve_an_unrelated_call[True-False]",
+   "tests/deferred_session_writes/test_filters.py::test_replacement_call_arguments_preserve_an_unrelated_call[True-True]"
+  ]
  }
 }

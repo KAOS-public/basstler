@@ -805,5 +805,76 @@
   "repaired": [
    "test-data/unit/check-classes.test::mypy::test::testcheck::TypeCheckSuite::check-classes::test::testAttributeDefOrderNestedClass"
   ]
+ },
+ "cfed814f0e8b2ce01ba6c3fcf7486fecf5dc250b": {
+  "date": "2026-10-05",
+  "title": "Fix crashes on annotated special forms in dataclasses (#22094)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 172,
+  "repaired": [
+   "test-data/unit/check-dataclasses.test::mypy::test::testcheck::TypeCheckSuite::check-dataclasses::test::testNoCrashOnNestedSpecialFormsWithAnnotations",
+   "test-data/unit/check-semanal-error.test::mypy::test::testcheck::TypeCheckSuite::check-semanal-error::test::testAnnotationTurnsSpecialFormIntoVariable"
+  ]
+ },
+ "7899b43d83ab794560ffa3a1ecee018c3ef15b55": {
+  "date": "2026-10-05",
+  "title": "Fix crash on invalid redefinition in dataclass (#22095)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 157,
+  "repaired": [
+   "test-data/unit/check-dataclasses.test::mypy::test::testcheck::TypeCheckSuite::check-dataclasses::test::testDataclassVariableBadRedefine",
+   "test-data/unit/check-dataclasses.test::mypy::test::testcheck::TypeCheckSuite::check-dataclasses::test::testFunctionAliasDataclassNoCrash"
+  ]
+ },
+ "09f2ca6311750a36df903f21c7b4a5b22dffcb32": {
+  "date": "2026-10-05",
+  "title": "Fix crash on unnormalized tuples in deferred type alias (#22096)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 298,
+  "repaired": [
+   "test-data/unit/check-python312.test::mypy::test::testcheck::TypeCheckSuite::check-python312::test::testDeferredNestedTupleAliasNewSyntax",
+   "test-data/unit/check-typevar-tuple.test::mypy::test::testcheck::TypeCheckSuite::check-typevar-tuple::test::testDeferredNestedTupleAlias"
+  ]
+ },
+ "0967b8a894b13847e3b10add3f77b44ea9fa69fd": {
+  "date": "2026-10-05",
+  "title": "Fix crash in function with unpack and constrained TypeVar (#22107)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {},
+  "ran": 519,
+  "repaired": [
+   "test-data/unit/check-typevar-tuple.test::mypy::test::testcheck::TypeCheckSuite::check-typevar-tuple::test::testTupleTypeCallableUnpackExpansionNoCrash"
+  ]
+ },
+ "c614451af0d0b72d6c404818db788e1f4704425a": {
+  "date": "2026-10-02",
+  "title": "[mypyc] Import setuptools lazily in mypyc.build on Python 3.12+  (#22084)",
+  "tests": [
+   "mypyc/test/test_misc.py"
+  ],
+  "regressions": {},
+  "ran": 9,
+  "repaired": []
+ },
+ "48755e024e153839077cef7df46b1882c1f8460b": {
+  "date": "2026-10-02",
+  "title": "Make junit.xml reproducible in bazel mode by clearing timings (#22083)",
+  "tests": [
+   "mypyc/test/test_misc.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": []
  }
 }

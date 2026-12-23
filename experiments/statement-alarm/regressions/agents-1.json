@@ -1037,5 +1037,182 @@
    "tests/test_native_tool_resume_binding.py::test_resume_revalidates_after_tool_start[True-inventory-shell]",
    "tests/test_native_tool_resume_binding.py::test_unformatted_mcp_rejection_remains_pending_on_native_binding_failure"
   ]
+ },
+ "b3a6f39247cf00cc2c8103513fe54deed0a98568": {
+  "date": "2026-12-12",
+  "title": "fix(codex): keep host credentials out of explicit tool environments (#6685)",
+  "tests": [
+   "tests/extensions/experiemental/codex/test_codex_env_isolation.py"
+  ],
+  "regressions": {},
+  "ran": 25,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-12-08": "failed",
+   "2026-11-25": "failed",
+   "2026-09-21": "failed",
+   "2026-07-17": "failed"
+  },
+  "repaired": [
+   "tests/extensions/experiemental/codex/test_codex_env_isolation.py::test_explicit_credentials_preserve_child_configuration[blank-keys]",
+   "tests/extensions/experiemental/codex/test_codex_env_isolation.py::test_explicit_env_excludes_implicit_credentials[custom-env-codex-mapping]",
+   "tests/extensions/experiemental/codex/test_codex_env_isolation.py::test_explicit_env_excludes_implicit_credentials[custom-env-codex-typed]",
+   "tests/extensions/experiemental/codex/test_codex_env_isolation.py::test_explicit_env_excludes_implicit_credentials[custom-env-openai-mapping]",
+   "tests/extensions/experiemental/codex/test_codex_env_isolation.py::test_explicit_env_excludes_implicit_credentials[custom-env-openai-typed]",
+   "tests/extensions/experiemental/codex/test_codex_env_isolation.py::test_explicit_env_excludes_implicit_credentials[custom-env-sdk-mapping]",
+   "tests/extensions/experiemental/codex/test_codex_env_isolation.py::test_explicit_env_excludes_implicit_credentials[custom-env-sdk-typed]",
+   "tests/extensions/experiemental/codex/test_codex_env_isolation.py::test_explicit_env_excludes_implicit_credentials[empty-env-codex-mapping]",
+   "tests/extensions/experiemental/codex/test_codex_env_isolation.py::test_explicit_env_excludes_implicit_credentials[empty-env-codex-typed]",
+   "tests/extensions/experiemental/codex/test_codex_env_isolation.py::test_explicit_env_excludes_implicit_credentials[empty-env-openai-mapping]",
+   "tests/extensions/experiemental/codex/test_codex_env_isolation.py::test_explicit_env_excludes_implicit_credentials[empty-env-openai-typed]",
+   "tests/extensions/experiemental/codex/test_codex_env_isolation.py::test_explicit_env_excludes_implicit_credentials[empty-env-sdk-mapping]",
+   "tests/extensions/experiemental/codex/test_codex_env_isolation.py::test_explicit_env_excludes_implicit_credentials[empty-env-sdk-typed]"
+  ]
+ },
+ "87e519db951839b0fb7e77215201e3adc72da8fe": {
+  "date": "2026-12-11",
+  "title": "fix(mcp): apply agent approval rules to prefetched tools (#6678)",
+  "tests": [
+   "tests/mcp/test_mcp_approval.py",
+   "tests/mcp/test_streamable_http_session_recovery.py"
+  ],
+  "regressions": {},
+  "ran": 193,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-12-10": "did not run",
+   "2026-12-08": "did not run",
+   "2026-11-24": "did not run",
+   "2026-09-21": "did not run",
+   "2026-07-17": "did not run"
+  },
+  "repaired": [
+   "tests/mcp/test_mcp_approval.py::test_approved_http_failure_does_not_open_an_isolated_session[False]",
+   "tests/mcp/test_mcp_approval.py::test_approved_http_failure_does_not_open_an_isolated_session[True]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_never_resends_on_a_changed_listing[changed-http]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_never_resends_on_a_changed_listing[changed-stdio]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_never_resends_on_a_changed_listing[page_limit-http]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_never_resends_on_a_changed_listing[page_limit-stdio]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_never_resends_on_a_changed_listing[unchanged-http]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_never_resends_on_a_changed_listing[unchanged-stdio]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_preserves_protocol_error_without_resending[handle-configured-retries-direct-http]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_preserves_protocol_error_without_resending[handle-configured-retries-direct-stdio]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_preserves_protocol_error_without_resending[handle-configured-retries-prefetched-http]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_preserves_protocol_error_without_resending[handle-configured-retries-prefetched-stdio]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_preserves_protocol_error_without_resending[handle-no-retries-direct-http]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_preserves_protocol_error_without_resending[handle-no-retries-direct-stdio]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_preserves_protocol_error_without_resending[handle-no-retries-prefetched-http]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_preserves_protocol_error_without_resending[handle-no-retries-prefetched-stdio]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_preserves_protocol_error_without_resending[propagate-configured-retries-direct-http]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_preserves_protocol_error_without_resending[propagate-configured-retries-direct-stdio]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_preserves_protocol_error_without_resending[propagate-configured-retries-prefetched-http]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_preserves_protocol_error_without_resending[propagate-configured-retries-prefetched-stdio]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_preserves_protocol_error_without_resending[propagate-no-retries-direct-http]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_preserves_protocol_error_without_resending[propagate-no-retries-direct-stdio]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_preserves_protocol_error_without_resending[propagate-no-retries-prefetched-http]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_failure_preserves_protocol_error_without_resending[propagate-no-retries-prefetched-stdio]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_transport_failure_retains_private_diagnostics[diagnostic-handle-configured-retries-direct]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_transport_failure_retains_private_diagnostics[diagnostic-handle-configured-retries-prefetched]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_transport_failure_retains_private_diagnostics[diagnostic-handle-no-retries-direct]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_transport_failure_retains_private_diagnostics[diagnostic-handle-no-retries-prefetched]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_transport_failure_retains_private_diagnostics[diagnostic-propagate-configured-retries-direct]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_transport_failure_retains_private_diagnostics[diagnostic-propagate-configured-retries-prefetched]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_transport_failure_retains_private_diagnostics[diagnostic-propagate-no-retries-direct]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_transport_failure_retains_private_diagnostics[diagnostic-propagate-no-retries-prefetched]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_transport_failure_retains_private_diagnostics[redacted-handle-configured-retries-direct]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_transport_failure_retains_private_diagnostics[redacted-handle-configured-retries-prefetched]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_transport_failure_retains_private_diagnostics[redacted-handle-no-retries-direct]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_transport_failure_retains_private_diagnostics[redacted-handle-no-retries-prefetched]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_transport_failure_retains_private_diagnostics[redacted-propagate-configured-retries-direct]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_transport_failure_retains_private_diagnostics[redacted-propagate-configured-retries-prefetched]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_transport_failure_retains_private_diagnostics[redacted-propagate-no-retries-direct]",
+   "tests/mcp/test_mcp_approval.py::test_approved_mcp_transport_failure_retains_private_diagnostics[redacted-propagate-no-retries-prefetched]",
+   "tests/mcp/test_mcp_approval.py::test_prefetched_mcp_tools_use_consuming_agent_policy[always-False]",
+   "tests/mcp/test_mcp_approval.py::test_prefetched_mcp_tools_use_consuming_agent_policy[always-True]",
+   "tests/mcp/test_mcp_approval.py::test_prefetched_mcp_tools_use_consuming_agent_policy[async-False]",
+   "tests/mcp/test_mcp_approval.py::test_prefetched_mcp_tools_use_consuming_agent_policy[async-True]",
+   "tests/mcp/test_mcp_approval.py::test_prefetched_mcp_tools_use_consuming_agent_policy[sync-False]",
+   "tests/mcp/test_mcp_approval.py::test_prefetched_mcp_tools_use_consuming_agent_policy[sync-True]",
+   "tests/mcp/test_mcp_approval.py::test_prefetched_policy_preserves_rebound_failure_handler[copy]",
+   "tests/mcp/test_mcp_approval.py::test_prefetched_policy_preserves_rebound_failure_handler[replace]",
+   "tests/mcp/test_mcp_approval.py::test_prefetched_policy_preserves_tool_constraints_and_agent_isolation",
+   "tests/mcp/test_mcp_approval.py::test_prefetched_policy_retains_definition_check_before_server_call[False-deepcopy]",
+   "tests/mcp/test_mcp_approval.py::test_prefetched_policy_retains_definition_check_before_server_call[False-forwarded_deepcopy]",
+   "tests/mcp/test_mcp_approval.py::test_prefetched_policy_retains_definition_check_before_server_call[False-manual]",
+   "tests/mcp/test_mcp_approval.py::test_prefetched_policy_retains_definition_check_before_server_call[False-plain]",
+   "tests/mcp/test_mcp_approval.py::test_prefetched_policy_retains_definition_check_before_server_call[True-deepcopy]",
+   "tests/mcp/test_mcp_approval.py::test_prefetched_policy_retains_definition_check_before_server_call[True-forwarded_deepcopy]",
+   "tests/mcp/test_mcp_approval.py::test_prefetched_policy_retains_definition_check_before_server_call[True-manual]",
+   "tests/mcp/test_mcp_approval.py::test_prefetched_policy_retains_definition_check_before_server_call[True-plain]",
+   "tests/mcp/test_mcp_approval.py::test_protected_mcp_retry_stops_before_listing_a_detached_session",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_approved_tool_checks_the_receiving_http_session[isolated-retry]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_isolated_rejection_survives_client_close_failure",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_keeps_returning_error_handlers_and_completed_outputs[custom-False]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_keeps_returning_error_handlers_and_completed_outputs[custom-True]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_keeps_returning_error_handlers_and_completed_outputs[default-False]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_keeps_returning_error_handlers_and_completed_outputs[default-True]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_never_resends_an_uncertain_action[expiry-after-action-False]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_never_resends_an_uncertain_action[expiry-after-action-True]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_never_resends_an_uncertain_action[expiry-before-action-False]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_never_resends_an_uncertain_action[expiry-before-action-True]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_never_resends_an_uncertain_action[http-after-action-False]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_never_resends_an_uncertain_action[http-after-action-True]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_never_resends_an_uncertain_action[http-before-action-False]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_never_resends_an_uncertain_action[http-before-action-True]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_never_resends_an_uncertain_action[rpc-after-action-False]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_never_resends_an_uncertain_action[rpc-after-action-True]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_never_resends_an_uncertain_action[rpc-before-action-False]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_never_resends_an_uncertain_action[rpc-before-action-True]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_never_resends_an_uncertain_action[timeout-after-action-False]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_never_resends_an_uncertain_action[timeout-after-action-True]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_never_resends_an_uncertain_action[timeout-before-action-False]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_prefetched_approval_never_resends_an_uncertain_action[timeout-before-action-True]"
+  ]
+ },
+ "2e9813914c7b4bdcfa0084fe586d04d868f17c60": {
+  "date": "2026-12-11",
+  "title": "fix(mcp): require a unique tool definition during session recovery (#6676)",
+  "tests": [
+   "tests/mcp/test_streamable_http_session_recovery.py"
+  ],
+  "regressions": {},
+  "ran": 69,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-12-10": "failed",
+   "2026-12-08": "failed",
+   "2026-11-24": "failed",
+   "2026-09-21": "failed",
+   "2026-07-17": "did not run"
+  },
+  "repaired": [
+   "tests/mcp/test_streamable_http_session_recovery.py::test_recovered_tool_requires_one_matching_definition[changed-duplicate-converted-tool]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_recovered_tool_requires_one_matching_definition[changed-duplicate-server-call]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_recovered_tool_requires_one_matching_definition[identical-duplicate-converted-tool]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_recovered_tool_requires_one_matching_definition[identical-duplicate-server-call]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_recovered_tool_requires_one_matching_definition[paginated-duplicate-converted-tool]",
+   "tests/mcp/test_streamable_http_session_recovery.py::test_recovered_tool_requires_one_matching_definition[paginated-duplicate-server-call]"
+  ]
+ },
+ "e571a63c2caff0377e3828757689f9396247ae30": {
+  "date": "2026-12-11",
+  "title": "fix(realtime): omit malformed frame contents from redacted errors (#6674)",
+  "tests": [
+   "tests/realtime/test_openai_realtime.py"
+  ],
+  "regressions": {},
+  "ran": 162,
+  "probed": {
+   "2026-12-11": "failed",
+   "2026-12-10": "failed",
+   "2026-12-07": "failed",
+   "2026-11-24": "failed",
+   "2026-09-21": "failed",
+   "2026-07-16": "did not run"
+  },
+  "repaired": [
+   "tests/realtime/test_openai_realtime.py::TestEventHandlingRobustness::test_malformed_frame_diagnostics_respect_model_data_redaction[binary-redacted]",
+   "tests/realtime/test_openai_realtime.py::TestEventHandlingRobustness::test_malformed_frame_diagnostics_respect_model_data_redaction[text-redacted]"
+  ]
  }
 }

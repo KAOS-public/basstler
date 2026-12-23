@@ -2226,5 +2226,461 @@
    "tests/skills/test_read_skill.py::test_read_skill_reconciles_all_advertised_frontmatter[advertised1]",
    "tests/skills/test_read_skill.py::test_read_skill_reconciles_all_advertised_frontmatter[advertised2]"
   ]
+ },
+ "4eea503d822001ac70ab0bdc3db05072fb5d8428": {
+  "date": "2026-10-26",
+  "title": "Verify and export skills with resource-manifest fallback (#6086)",
+  "tests": [
+   "tests/experimental/skills/test_opt_in.py",
+   "tests/server/providers/test_skill_main_files.py",
+   "tests/skills/test_provider.py",
+   "tests/skills/test_read_skill.py",
+   "tests/skills/test_skill.py",
+   "tests/utilities/test_skills.py"
+  ],
+  "regressions": {},
+  "ran": 106,
+  "repaired": [
+   "tests/experimental/skills/test_opt_in.py::test_default_provider_keeps_legacy_publication[False]",
+   "tests/experimental/skills/test_opt_in.py::test_default_provider_keeps_legacy_publication[True]",
+   "tests/skills/test_read_skill.py::test_client_group_read_skill_uses_the_named_server",
+   "tests/skills/test_read_skill.py::test_read_skill_falls_back_to_the_manifest_resource",
+   "tests/skills/test_read_skill.py::test_read_skill_falls_back_when_the_extension_does_not_know_the_skill",
+   "tests/skills/test_read_skill.py::test_read_skill_handles_nested_paths_and_encoded_names",
+   "tests/skills/test_read_skill.py::test_read_skill_reads_from_a_legacy_folder_provider",
+   "tests/skills/test_read_skill.py::test_read_skill_rejects_a_file_that_does_not_match_its_digest",
+   "tests/skills/test_read_skill.py::test_read_skill_rejects_a_file_whose_size_changed",
+   "tests/skills/test_read_skill.py::test_read_skill_rejects_manifest_paths_that_escape_the_skill",
+   "tests/skills/test_read_skill.py::test_read_skill_rejects_unusable_manifests[manifest0-Invalid skill manifest]",
+   "tests/skills/test_read_skill.py::test_read_skill_rejects_unusable_manifests[manifest1-lists no files]",
+   "tests/skills/test_read_skill.py::test_read_skill_rejects_unusable_manifests[manifest2-Invalid skill manifest]",
+   "tests/skills/test_read_skill.py::test_read_skill_requires_a_skill_that_matches_its_uri",
+   "tests/skills/test_read_skill.py::test_read_skill_takes_a_skill_md_uri",
+   "tests/skills/test_read_skill.py::test_read_skill_verifies_resource_mode_manifests",
+   "tests/skills/test_skill.py::test_constructor_rejects_invalid_skills[kwargs6-relative POSIX]",
+   "tests/skills/test_skill.py::test_constructor_rejects_invalid_skills[kwargs7-relative POSIX]",
+   "tests/skills/test_skill.py::test_to_directory_overwrite_replaces_the_folder",
+   "tests/skills/test_skill.py::test_to_directory_refuses_a_symlink",
+   "tests/skills/test_skill.py::test_to_directory_requires_a_matching_folder_name",
+   "tests/skills/test_skill.py::test_to_directory_round_trips_through_from_directory",
+   "tests/utilities/test_skills.py::TestDownloadSkill::test_overwrites_with_flag",
+   "tests/utilities/test_skills.py::TestDownloadSkill::test_rejects_a_file_that_does_not_match_the_manifest"
+  ]
+ },
+ "a0b377a6a198f770161cddc24317e8547fce41b8": {
+  "date": "2026-10-26",
+  "title": "Add --skills to fastmcp list (#6073)",
+  "tests": [
+   "tests/cli/test_list_skills.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "repaired": [
+   "tests/cli/test_list_skills.py::test_build_client_opts_into_skills",
+   "tests/cli/test_list_skills.py::test_list_skills_json",
+   "tests/cli/test_list_skills.py::test_list_skills_text",
+   "tests/cli/test_list_skills.py::test_list_skills_without_server_support"
+  ]
+ },
+ "d8ee63fb0b157e65bee435bd5ccc72ede14ff688": {
+  "date": "2026-10-26",
+  "title": "Share Prefab renderer resources across equivalent tools (#6077)",
+  "tests": [
+   "tests/server/providers/test_prefab_sharing.py",
+   "tests/server/providers/test_prefab_synthesis.py",
+   "tests/test_apps.py",
+   "tests/test_apps_prefab.py",
+   "tests/test_fastmcp_app.py"
+  ],
+  "regressions": {},
+  "ran": 179,
+  "repaired": [
+   "tests/server/providers/test_prefab_sharing.py::test_csp_domain_order_does_not_change_identity",
+   "tests/server/providers/test_prefab_sharing.py::test_legacy_per_tool_uri_preserves_read_content_and_metadata",
+   "tests/server/providers/test_prefab_sharing.py::test_listing_does_not_load_html",
+   "tests/server/providers/test_prefab_sharing.py::test_matching_tools_share_one_listed_resource",
+   "tests/server/providers/test_prefab_sharing.py::test_nested_mounts_share_renderer_and_keep_backend_identity",
+   "tests/server/providers/test_prefab_sharing.py::test_renderer_mode_and_version_change_identity",
+   "tests/server/providers/test_prefab_sharing.py::test_transformed_resource_configuration_is_readable[False]",
+   "tests/server/providers/test_prefab_sharing.py::test_transformed_resource_configuration_is_readable[True]",
+   "tests/server/providers/test_prefab_synthesis.py::TestDisplayMetaReachesResource::test_domain_and_prefers_border_reach_resource",
+   "tests/server/providers/test_prefab_synthesis.py::TestDisplayMetaReachesResource::test_prefers_border_false_is_preserved",
+   "tests/server/providers/test_prefab_synthesis.py::TestDisplayMetaReachesResource::test_unset_fields_stay_off_resource",
+   "tests/server/providers/test_prefab_synthesis.py::TestFastMCPAppMounts::test_app_tool_synthesizes_renderer",
+   "tests/server/providers/test_prefab_synthesis.py::TestFastMCPAppMounts::test_namespaced_mount_still_synthesizes_resource",
+   "tests/server/providers/test_prefab_synthesis.py::TestReadResource::test_renderer_html_is_built_on_read_not_list",
+   "tests/server/providers/test_prefab_synthesis.py::TestSharedRendererURIs::test_two_tools_share_uri",
+   "tests/server/providers/test_prefab_synthesis.py::TestUserCSPReachesResource::test_all_four_domain_fields_preserved",
+   "tests/server/providers/test_prefab_synthesis.py::TestUserCSPReachesResource::test_frame_domains_reach_resource",
+   "tests/test_apps.py::TestPrefabAppConfig::test_auto_synthesizes_renderer_resource",
+   "tests/test_apps.py::TestPrefabAppConfig::test_equivalent_to_app_true",
+   "tests/test_apps_prefab.py::TestAppTrue::test_app_true_synthesizes_renderer_resource",
+   "tests/test_apps_prefab.py::TestAppTrue::test_multiple_tools_share_renderer_resource",
+   "tests/test_apps_prefab.py::TestAppTrue::test_renderer_resource_has_correct_mime_type",
+   "tests/test_apps_prefab.py::TestAppTrue::test_renderer_resource_has_csp",
+   "tests/test_apps_prefab.py::TestIntegration::test_tools_list_includes_app_meta",
+   "tests/test_fastmcp_app.py::TestComposition::test_ui_synthesizes_renderer_resource"
+  ]
+ },
+ "169d3b19474c6b5d8d032e3eef8473b4e22c68a7": {
+  "date": "2026-10-26",
+  "title": "Make Skill a storage-neutral object with folders as one loader (#6065)",
+  "tests": [
+   "tests/client/test_slim_package_boundaries.py",
+   "tests/skills/test_client_cache.py",
+   "tests/skills/test_extension.py",
+   "tests/skills/test_models.py",
+   "tests/skills/test_provider.py",
+   "tests/skills/test_skill.py"
+  ],
+  "regressions": {},
+  "ran": 94,
+  "repaired": []
+ },
+ "4f40ac0defadc0c1a3f687f23b2a62213d34c8fe": {
+  "date": "2026-10-25",
+  "title": "fix(auth): expose identity assertions on OAuth provider wrappers (#6006)",
+  "tests": [
+   "tests/server/auth/providers/test_identity_assertion_forwarding.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "4c7cf2baed7e94ebecacaf7a2b3834d86431369e": {
+  "date": "2026-10-25",
+  "title": "Honor mounted_components_raise_on_load_error in AggregateProvider (#6026)",
+  "tests": [
+   "tests/server/mount/test_mount.py"
+  ],
+  "regressions": {},
+  "ran": 29,
+  "repaired": [
+   "tests/server/mount/test_mount.py::TestMountedComponentsRaiseOnLoadError::test_get_raises_for_failing_mount_when_enabled",
+   "tests/server/mount/test_mount.py::TestMountedComponentsRaiseOnLoadError::test_list_raises_for_failing_mount_when_enabled"
+  ]
+ },
+ "18aa0861351fe9f629b505fb9687a059b6db1deb": {
+  "date": "2026-10-25",
+  "title": "fix(json-schema): apply a Draft-4 boolean exclusive bound to its sibling (#5234)",
+  "tests": [
+   "tests/utilities/json_schema_type/test_constraints.py"
+  ],
+  "regressions": {},
+  "ran": 46,
+  "repaired": [
+   "tests/utilities/json_schema_type/test_constraints.py::TestDraftFourExclusiveBounds::test_boolean_exclusive_bound_without_sibling_constrains_nothing",
+   "tests/utilities/json_schema_type/test_constraints.py::TestDraftFourExclusiveBounds::test_boolean_exclusive_maximum_excludes_sibling",
+   "tests/utilities/json_schema_type/test_constraints.py::TestDraftFourExclusiveBounds::test_boolean_exclusive_minimum_excludes_sibling",
+   "tests/utilities/json_schema_type/test_constraints.py::TestDraftFourExclusiveBounds::test_boolean_false_keeps_sibling_inclusive",
+   "tests/utilities/json_schema_type/test_constraints.py::TestNumericExclusiveWithSibling::test_stricter_numeric_exclusive_drops_maximum",
+   "tests/utilities/json_schema_type/test_constraints.py::TestNumericExclusiveWithSibling::test_stricter_numeric_exclusive_drops_minimum"
+  ]
+ },
+ "6e402315bc501a41181e3847e8ac3a1051dd0a52": {
+  "date": "2026-10-22",
+  "title": "Preserve task credential providers when cloning extensions (#5984)",
+  "tests": [
+   "tests/integration_tests/test_task_credentials.py",
+   "tests/tasks/server/test_extension_clone.py"
+  ],
+  "regressions": {},
+  "ran": 9,
+  "repaired": [
+   "tests/tasks/server/test_extension_clone.py::test_clone_preserves_configuration_and_clears_binding[True]"
+  ]
+ },
+ "48d947f57c8f96d5600c824455fcfbc7a77e643c": {
+  "date": "2026-10-21",
+  "title": "Drop clamped log records the logger is not enabled for (#5915)",
+  "tests": [
+   "tests/server/test_context.py",
+   "tests/utilities/test_logging.py"
+  ],
+  "regressions": {},
+  "ran": 49,
+  "repaired": [
+   "tests/server/test_context.py::TestContextToClientLogger::test_server_side_copy_is_not_logged_at_info_level[error]",
+   "tests/server/test_context.py::TestContextToClientLogger::test_server_side_copy_is_not_logged_at_info_level[info]",
+   "tests/server/test_context.py::TestContextToClientLogger::test_server_side_copy_is_not_logged_at_info_level[warning]",
+   "tests/utilities/test_logging.py::test_max_clamp_drops_record_the_logger_is_not_enabled_for[CRITICAL]",
+   "tests/utilities/test_logging.py::test_max_clamp_drops_record_the_logger_is_not_enabled_for[ERROR]",
+   "tests/utilities/test_logging.py::test_max_clamp_drops_record_the_logger_is_not_enabled_for[INFO]",
+   "tests/utilities/test_logging.py::test_max_clamp_drops_record_the_logger_is_not_enabled_for[WARNING]"
+  ]
+ },
+ "358e50dadf10e7daed5db08928e8e6f18ddbc180": {
+  "date": "2026-10-21",
+  "title": "Escape server text in the fastmcp call elicitation prompt (#5909)",
+  "tests": [
+   "tests/cli/test_client_commands.py"
+  ],
+  "regressions": {},
+  "ran": 109,
+  "repaired": [
+   "tests/cli/test_client_commands.py::TestTerminalElicitationHandler::test_field_prompt_is_printed_verbatim[name[bold]-string]",
+   "tests/cli/test_client_commands.py::TestTerminalElicitationHandler::test_field_prompt_is_printed_verbatim[tag-string[/]]",
+   "tests/cli/test_client_commands.py::TestTerminalElicitationHandler::test_message_is_printed_verbatim[Branch to deploy [main]]",
+   "tests/cli/test_client_commands.py::TestTerminalElicitationHandler::test_message_is_printed_verbatim[Deploy to production? [y/N]]",
+   "tests/cli/test_client_commands.py::TestTerminalElicitationHandler::test_message_is_printed_verbatim[Tag format is v[/]MAJOR]"
+  ]
+ },
+ "6f2200baf705882a341b2f69d84e747f057d1821": {
+  "date": "2026-10-21",
+  "title": "Preserve empty arrays in generated commands (#5961)",
+  "tests": [
+   "tests/cli/test_generate_cli.py",
+   "tests/cli/test_generate_cli_empty_arrays.py"
+  ],
+  "regressions": {},
+  "ran": 93,
+  "repaired": [
+   "tests/cli/test_generate_cli.py::TestToolFunctionSource::test_array_of_strings_parameter",
+   "tests/cli/test_generate_cli_empty_arrays.py::test_optional_json_array_preserves_explicit_override[[]]",
+   "tests/cli/test_generate_cli_empty_arrays.py::test_required_json_array_preserves_empty_value",
+   "tests/cli/test_generate_cli_empty_arrays.py::test_simple_array_preserves_omission_and_explicit_values[arguments1-expected1]"
+  ]
+ },
+ "5910eb240f9f2838ecf9b7736c58e2b75b783b4e": {
+  "date": "2026-10-20",
+  "title": "fix: preserve empty session visibility selections (#5944)",
+  "tests": [
+   "tests/server/test_session_visibility_empty_filters.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "repaired": [
+   "tests/server/test_session_visibility_empty_filters.py::test_session_selection_matches_global_selection[False-empty-keys]",
+   "tests/server/test_session_visibility_empty_filters.py::test_session_selection_matches_global_selection[False-empty-names]",
+   "tests/server/test_session_visibility_empty_filters.py::test_session_selection_matches_global_selection[True-empty-keys]",
+   "tests/server/test_session_visibility_empty_filters.py::test_session_selection_matches_global_selection[True-empty-names]"
+  ]
+ },
+ "49858c3239efe2b0655ff7e26ab69fd0224059fb": {
+  "date": "2026-10-19",
+  "title": "Keep disabled resources from being served by matching templates (#5876)",
+  "tests": [
+   "tests/server/providers/test_local_provider_resources.py"
+  ],
+  "regressions": {},
+  "ran": 75,
+  "repaired": [
+   "tests/server/providers/test_local_provider_resources.py::TestResourceEnabled::test_disabled_resource_in_mounted_server_is_not_served_by_template",
+   "tests/server/providers/test_local_provider_resources.py::TestResourceEnabled::test_disabled_resource_is_not_served_by_matching_template",
+   "tests/server/providers/test_local_provider_resources.py::TestResourceEnabled::test_disabled_resource_is_not_served_through_proxy_template"
+  ]
+ },
+ "5b2dd6de6d4c698c8519fa76a8720d2a1773474d": {
+  "date": "2026-10-19",
+  "title": "Fall back to the client timeout when resolving claimed results (#5190)",
+  "tests": [
+   "tests/client/test_client_extensions.py",
+   "tests/tasks/client/test_transparent_tasks.py"
+  ],
+  "regressions": {},
+  "ran": 28,
+  "repaired": [
+   "tests/client/test_client_extensions.py::TestClaimContextTimeout::test_resolver_receives_effective_timeout[7-None-7.0]",
+   "tests/tasks/client/test_transparent_tasks.py::test_client_timeout_bounds_total_task_drive"
+  ]
+ },
+ "18e48981dcfed50280ac57f6e55c473b9c777e22": {
+  "date": "2026-10-19",
+  "title": "Preserve shared dependency scopes without optional tasks (#5817)",
+  "tests": [
+   "tests/server/test_shared_context.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "repaired": [
+   "tests/server/test_shared_context.py::test_client_shares_dependency_until_shutdown[without-docket]",
+   "tests/server/test_shared_context.py::test_context_preserves_explicit_shared_scope[without-docket]",
+   "tests/server/test_shared_context.py::test_direct_call_owns_temporary_shared_scope[with-docket]"
+  ]
+ },
+ "ddfcf200a137dfaf225d5423b2ef64384ae84e13": {
+  "date": "2026-10-19",
+  "title": "Accept ES256 and other RSA/EC algorithms for CIMD private_key_jwt assertions (#5695)",
+  "tests": [
+   "tests/server/auth/test_cimd_validators.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "dc06e71ab90ecc78e9b04a63e6b65ba01d51a634": {
+  "date": "2026-10-19",
+  "title": "Fix #5486: Data-backed File names its resource URI after the MIME subtype (#5568)",
+  "tests": [
+   "tests/utilities/test_types.py"
+  ],
+  "regressions": {
+   "589eca2bbb2aeb5d13d8efb96c6961c31cb8189e": {
+    "date": "2026-10-04",
+    "title": "Map File text formats to canonical text MIME types (#5334)",
+    "tests": [
+     "tests/utilities/test_types.py::TestFile::test_to_resource_content_extension_follows_format[kwargs1-file:///resource.md]",
+     "tests/utilities/test_types.py::TestFile::test_to_resource_content_extension_follows_format[kwargs2-file:///README.md]"
+    ],
+    "same failure": true,
+    "message": "AssertionError: assert 'file:///resource.markdown' == 'file:///resource.md'\n  \n  - file:///resource.md\n  + file:///resource.markdown\n  ?                   +++ +++",
+    "message at the change": "AssertionError: assert 'file:///resource.markdown' == 'file:///resource.md'\n  \n  - file:///resource.md\n  + file:///resource.markdown\n  ?                   +++ +++"
+   }
+  },
+  "ran": 108,
+  "repaired": [
+   "tests/utilities/test_types.py::TestFile::test_to_resource_content_extension_follows_format[kwargs0-file:///resource.txt]",
+   "tests/utilities/test_types.py::TestFile::test_to_resource_content_extension_follows_format[kwargs1-file:///resource.md]",
+   "tests/utilities/test_types.py::TestFile::test_to_resource_content_extension_follows_format[kwargs2-file:///README.md]",
+   "tests/utilities/test_types.py::TestFile::test_to_resource_content_extension_follows_format[kwargs3-file:///resource.txt]"
+  ]
+ },
+ "da978232be4160a0cda45642fe86ea6df8f62086": {
+  "date": "2026-10-19",
+  "title": "fix(cli): honor explicit URL transport (#5529)",
+  "tests": [
+   "tests/cli/test_client_commands.py"
+  ],
+  "regressions": {},
+  "ran": 104,
+  "repaired": [
+   "tests/cli/test_client_commands.py::TestResolveServerSpec::test_explicit_http_overrides_sse_path",
+   "tests/cli/test_client_commands.py::TestResolveServerSpec::test_explicit_transport_preserves_query_and_fragment[http]",
+   "tests/cli/test_client_commands.py::TestResolveServerSpec::test_explicit_transport_preserves_query_and_fragment[sse]",
+   "tests/cli/test_client_commands.py::TestResolveServerSpec::test_transport_http_leaves_url_unchanged",
+   "tests/cli/test_client_commands.py::TestResolveServerSpec::test_transport_sse_no_duplicate_suffix",
+   "tests/cli/test_client_commands.py::TestResolveServerSpec::test_transport_sse_rewrites_url",
+   "tests/cli/test_client_commands.py::TestResolveServerSpec::test_transport_sse_trailing_slash"
+  ]
+ },
+ "c20666ca050134a47bbc1214906be032458f51f2": {
+  "date": "2026-10-19",
+  "title": "Run sync resource templates in the threadpool (#5742)",
+  "tests": [
+   "tests/resources/test_resource_template.py"
+  ],
+  "regressions": {},
+  "ran": 206,
+  "repaired": [
+   "tests/resources/test_resource_template.py::TestResourceTemplate::test_sync_template_runs_concurrently"
+  ]
+ },
+ "8f5014c0d9b1a53e11a63cc45fce1b79475b748c": {
+  "date": "2026-10-19",
+  "title": "Respect an explicit is_binary=False on FileResource (#5696)",
+  "tests": [
+   "tests/resources/test_file_resources.py"
+  ],
+  "regressions": {},
+  "ran": 13,
+  "repaired": [
+   "tests/resources/test_file_resources.py::TestFileResource::test_explicit_is_binary_false_overrides_mime_type"
+  ]
+ },
+ "1b3b65900e3a86ef5de7a8f13d4ea3a574cbd23f": {
+  "date": "2026-10-19",
+  "title": "Fix ctx.log() failing when extra contains LogRecord attribute names (#5688)",
+  "tests": [
+   "tests/server/test_context.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "repaired": [
+   "tests/server/test_context.py::TestContextLogExtra::test_log_extra_with_attribute_from_custom_record_factory",
+   "tests/server/test_context.py::TestContextLogExtra::test_log_extra_with_log_record_attribute_names"
+  ]
+ },
+ "adf90b661038faf2d35f965f7563d0728bd7a7e8": {
+  "date": "2026-10-18",
+  "title": "Add SEP-2640 Skills extension foundation (#5057)",
+  "tests": [
+   "tests/client/client/test_kv_response_cache.py",
+   "tests/client/test_slim_package_boundaries.py",
+   "tests/skills/test_client_cache.py",
+   "tests/skills/test_extension.py",
+   "tests/skills/test_models.py"
+  ],
+  "regressions": {},
+  "ran": 80,
+  "repaired": []
+ },
+ "564d8b626d3a42431df9acc7fa9e1d08f4bcd447": {
+  "date": "2026-10-16",
+  "title": "Keep linked skill folders discoverable (#5766)",
+  "tests": [
+   "tests/server/providers/test_skill_main_files.py"
+  ],
+  "regressions": {
+   "b5c9b56fda3c72ba17e11107fa7fe6c8258a2a8c": {
+    "date": "2026-10-04",
+    "title": "fix!: Resolve skill files within their configured directories (#5459)",
+    "tests": [
+     "tests/server/providers/test_skill_main_files.py::test_directory_discovers_skill_folders_linked_from_elsewhere"
+    ],
+    "same failure": false,
+    "message": "AssertionError: assert set() == {'checkout/SK...ut/_manifest'}\n  \n  Extra items in the right set:\n  'checkout/SKILL.md'\n  'checkout/_manifest'\n  Use -v to get more diff",
+    "message at the change": "AssertionError: assert set() == {'checkout/SK...ut/_manifest'}\n  \n  Extra items in the right set:\n  'checkout/_manifest'\n  'checkout/SKILL.md'\n  Use -v to get more diff"
+   }
+  },
+  "ran": 11,
+  "repaired": [
+   "tests/server/providers/test_skill_main_files.py::test_directory_discovers_skill_folders_linked_from_elsewhere",
+   "tests/server/providers/test_skill_main_files.py::test_main_file_stays_in_the_loaded_directory_after_a_link_swap",
+   "tests/server/providers/test_skill_main_files.py::test_supporting_files_stay_in_the_loaded_directory_after_a_link_swap"
+  ]
+ },
+ "1ed0e6d467cf8062485187a94b5171dcf213c59f": {
+  "date": "2026-10-08",
+  "title": "fix(client): hydrate formatted scalars and positional array items (#5203)",
+  "tests": [
+   "tests/client/test_result_hydration.py",
+   "tests/utilities/json_schema_type/test_containers.py",
+   "tests/utilities/json_schema_type/test_formats.py"
+  ],
+  "regressions": {},
+  "ran": 90,
+  "repaired": [
+   "tests/client/test_result_hydration.py::TestStructuredResultHydration::test_annotated_scalar_formats_arrive_as_python_types",
+   "tests/client/test_result_hydration.py::TestStructuredResultHydration::test_fixed_length_tuple_result_keeps_positions",
+   "tests/client/test_result_hydration.py::TestStructuredResultHydration::test_formats_hydrate_inside_collections",
+   "tests/utilities/json_schema_type/test_containers.py::TestPositionalArrayTypes::test_fixed_length_positional_array_hydrates_each_position",
+   "tests/utilities/json_schema_type/test_containers.py::TestPositionalArrayTypes::test_fixed_length_positional_array_preserves_uniqueness",
+   "tests/utilities/json_schema_type/test_containers.py::TestPositionalArrayTypes::test_fixed_length_positional_array_rejects_wrong_position_type",
+   "tests/utilities/json_schema_type/test_formats.py::TestFormatTypes::test_date_invalid",
+   "tests/utilities/json_schema_type/test_formats.py::TestFormatTypes::test_date_valid",
+   "tests/utilities/json_schema_type/test_formats.py::TestFormatTypes::test_duration_invalid",
+   "tests/utilities/json_schema_type/test_formats.py::TestFormatTypes::test_duration_valid",
+   "tests/utilities/json_schema_type/test_formats.py::TestFormatTypes::test_time_invalid",
+   "tests/utilities/json_schema_type/test_formats.py::TestFormatTypes::test_time_valid",
+   "tests/utilities/json_schema_type/test_formats.py::TestFormatTypes::test_uuid_invalid",
+   "tests/utilities/json_schema_type/test_formats.py::TestFormatTypes::test_uuid_valid"
+  ]
+ },
+ "0921c969ded25159b94fe2ef509b3953f4e3e973": {
+  "date": "2026-10-08",
+  "title": "fix(resources): separate URI fragments from query values (#5132)",
+  "tests": [
+   "tests/resources/test_resource_template.py"
+  ],
+  "regressions": {},
+  "ran": 205,
+  "repaired": [
+   "tests/resources/test_resource_template.py::TestMalformedURITemplates::test_fragment_after_path_param_and_query",
+   "tests/resources/test_resource_template.py::TestMalformedURITemplates::test_fragment_does_not_prevent_match",
+   "tests/resources/test_resource_template.py::TestMalformedURITemplates::test_query_fragment_is_not_part_of_param"
+  ]
+ },
+ "2df621e0ead32fbaa43db9a2c27cbbb804262fa6": {
+  "date": "2026-10-08",
+  "title": "Skip skills whose SKILL.md is not valid UTF-8 during directory discovery (#5497)",
+  "tests": [
+   "tests/server/providers/test_skills_provider.py"
+  ],
+  "regressions": {},
+  "ran": 96,
+  "repaired": [
+   "tests/server/providers/test_skills_provider.py::TestSkillsDirectoryProvider::test_undecodable_skill_is_skipped[False]",
+   "tests/server/providers/test_skills_provider.py::TestSkillsDirectoryProvider::test_undecodable_skill_is_skipped[True]"
+  ]
  }
 }

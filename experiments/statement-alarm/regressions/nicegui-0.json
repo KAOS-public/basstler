@@ -844,5 +844,267 @@
    "tests/test_range.py::test_value_is_clamped[value3-expected3-binding]",
    "tests/test_range.py::test_value_is_clamped[value3-expected3-constructor]"
   ]
+ },
+ "c5931a91aa0c97cdbe3ea51093cdb82b5dbe8672": {
+  "date": "2026-12-07",
+  "title": "Select the existing option when its label is typed in add-unique mode (#6547)",
+  "tests": [
+   "tests/test_select.py"
+  ],
+  "regressions": {},
+  "ran": 40,
+  "probed": {
+   "2026-12-04": "failed",
+   "2026-11-30": "failed",
+   "2026-11-06": "failed",
+   "2026-08-27": "did not run",
+   "2026-03-07": "did not run"
+  },
+  "repaired": [
+   "tests/test_select.py::test_add_new_values[add-unique-False-True]",
+   "tests/test_select.py::test_add_new_values[add-unique-True-True]",
+   "tests/test_select.py::test_add_new_values[toggle-False-True]",
+   "tests/test_select.py::test_add_new_values[toggle-True-True]",
+   "tests/test_select.py::test_generated_key_of_existing_option",
+   "tests/test_select.py::test_id_generator[True]"
+  ]
+ },
+ "ec8bdce914478f8a3159506419a72f4693cd758d": {
+  "date": "2026-12-07",
+  "title": "Update the displayed value when the format of ui.number changes (#6553)",
+  "tests": [
+   "tests/test_number.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "probed": {
+   "2026-12-04": "failed",
+   "2026-11-30": "failed",
+   "2026-11-06": "failed",
+   "2026-08-27": "did not run",
+   "2026-03-06": "did not run"
+  },
+  "repaired": [
+   "tests/test_number.py::test_changing_format"
+  ]
+ },
+ "f3712d027cb7a449fcec0fbe4e0b81b06a32f25a": {
+  "date": "2026-12-07",
+  "title": "Fix the port probe so `show=True` and native mode work with IPv6 hosts (#6542)",
+  "tests": [
+   "tests/test_helpers.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "probed": {
+   "2026-12-02": "failed",
+   "2026-11-30": "failed",
+   "2026-11-06": "failed",
+   "2026-08-19": "did not run",
+   "2026-03-01": "did not run"
+  },
+  "repaired": [
+   "tests/test_helpers.py::test_loopback_host[0.0.0.0-127.0.0.1]",
+   "tests/test_helpers.py::test_loopback_host[127.0.0.1-127.0.0.1]",
+   "tests/test_helpers.py::test_loopback_host[::-::1]",
+   "tests/test_helpers.py::test_loopback_host[::0-::1]",
+   "tests/test_helpers.py::test_loopback_host[::1-::1]",
+   "tests/test_helpers.py::test_loopback_host[localhost-localhost]"
+  ]
+ },
+ "35b660e4182f5da6ee79ab4d348c9be320d02e67": {
+  "date": "2026-12-05",
+  "title": "Keep ui.range's value inside its bounds when they shrink (#6559)",
+  "tests": [
+   "tests/test_range.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-30": "failed",
+   "2026-11-06": "failed",
+   "2026-08-17": "did not run",
+   "2026-02-27": "did not run"
+  },
+  "repaired": [
+   "tests/test_range.py::test_changing_the_bounds_clamps_the_value[value0-0-50-expected0]",
+   "tests/test_range.py::test_changing_the_bounds_clamps_the_value[value1-30-100-expected1]",
+   "tests/test_range.py::test_changing_the_bounds_clamps_the_value[value3-0-40-expected3]"
+  ]
+ },
+ "f60102b5afd48d2321c3d8a4db5231fda0d2b0ac": {
+  "date": "2026-12-02",
+  "title": "Keep ui.number format display-only in sanitize() (#6550)",
+  "tests": [
+   "tests/test_number.py"
+  ],
+  "regressions": {},
+  "ran": 25,
+  "probed": {
+   "2026-12-01": "failed",
+   "2026-11-24": "failed",
+   "2026-11-06": "failed",
+   "2026-08-12": "did not run",
+   "2026-02-23": "did not run"
+  },
+  "repaired": [
+   "tests/test_number.py::test_apply_format_on_blur",
+   "tests/test_number.py::test_format_does_not_round_the_value_below_the_minimum"
+  ]
+ },
+ "42d1ebf5a02791e5431f5adc220a57fa097e0c3e": {
+  "date": "2026-12-02",
+  "title": "Fix crash when ui.number holds NaN or infinity (#6552)",
+  "tests": [
+   "tests/test_number.py"
+  ],
+  "regressions": {},
+  "ran": 24,
+  "probed": {
+   "2026-11-30": "failed",
+   "2026-11-24": "failed",
+   "2026-11-06": "failed",
+   "2026-08-12": "did not run",
+   "2026-02-23": "did not run"
+  },
+  "repaired": [
+   "tests/test_number.py::test_non_finite_values[-inf-False--inf-%d]",
+   "tests/test_number.py::test_non_finite_values[-inf-False--inf-None]",
+   "tests/test_number.py::test_non_finite_values[inf-True-10-%d]",
+   "tests/test_number.py::test_non_finite_values[inf-True-10-None]",
+   "tests/test_number.py::test_non_finite_values[nan-False-nan-%.2f]",
+   "tests/test_number.py::test_non_finite_values[nan-False-nan-%d]",
+   "tests/test_number.py::test_non_finite_values[nan-False-nan-None]"
+  ]
+ },
+ "bea76b05a687bf034bf78c6e8e80ba234a37dc1d": {
+  "date": "2026-12-01",
+  "title": "Keep a sanitized number inside the limits and on the precision grid (#6546)",
+  "tests": [
+   "tests/test_number.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "probed": {
+   "2026-11-30": "failed",
+   "2026-11-24": "failed",
+   "2026-11-06": "failed",
+   "2026-08-12": "did not run",
+   "2026-02-22": "did not run"
+  },
+  "repaired": [
+   "tests/test_number.py::test_raising_the_minimum_keeps_the_value_above_it"
+  ]
+ },
+ "ef7bb6ec6de6ac40479b21d4d96c7254991e7907": {
+  "date": "2026-12-01",
+  "title": "Put the main file's directory on `sys.path` while the simulation runs (#6545)",
+  "tests": [
+   "tests/test_user_simulation_context.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "probed": {
+   "2026-11-30": "failed",
+   "2026-11-23": "failed",
+   "2026-11-06": "failed",
+   "2026-08-12": "did not run",
+   "2026-02-20": "did not run"
+  },
+  "repaired": [
+   "tests/test_user_simulation_context.py::test_main_file_with_submodule_pages[False]",
+   "tests/test_user_simulation_context.py::test_main_file_with_submodule_pages[True]"
+  ]
+ },
+ "736dbb149ce9635971ba1bd78512d06e934ae66d": {
+  "date": "2026-12-01",
+  "title": "Add type annotations to observables (#6307)",
+  "tests": [
+   "tests/test_observables.py"
+  ],
+  "regressions": {},
+  "ran": 22,
+  "probed": {},
+  "repaired": []
+ },
+ "9c160a3d6f9891cb1f2a9a75e5f831152c89cb40": {
+  "date": "2026-12-01",
+  "title": "Fix RecursionError when two-way binding a value to NaN (#6543)",
+  "tests": [
+   "tests/test_binding.py"
+  ],
+  "regressions": {},
+  "ran": 40,
+  "probed": {
+   "2026-11-30": "failed",
+   "2026-11-23": "failed",
+   "2026-11-02": "did not run",
+   "2026-08-11": "did not run",
+   "2026-02-19": "did not run"
+  },
+  "repaired": [
+   "tests/test_binding.py::test_nan_two_way_binding"
+  ]
+ },
+ "726d96ae6ce6fea240d09c84051bcba190980c20": {
+  "date": "2026-12-01",
+  "title": "Fix stalled outbox updates after an element conversion fails (#6544)",
+  "tests": [
+   "tests/test_outbox.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "probed": {
+   "2026-11-30": "failed",
+   "2026-11-20": "failed",
+   "2026-11-02": "did not run",
+   "2026-08-11": "did not run",
+   "2026-02-19": "did not run"
+  },
+  "repaired": [
+   "tests/test_outbox.py::test_bad_table_update_does_not_block_other_updates"
+  ]
+ },
+ "1e89125eec7cf3cdc9fb9b724b371ff33548fd4f": {
+  "date": "2026-11-30",
+  "title": "Fix a table's server-side rows number being overwritten on mount (#6536)",
+  "tests": [
+   "tests/test_table.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "8f6ae7b8f1ade8beaafc5cb51287057a9031973f": {
+  "date": "2026-11-30",
+  "title": "Allow keeping NiceGUI out of `run.cpu_bound` workers (#6523)",
+  "tests": [
+   "tests/test_run.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "probed": {
+   "2026-11-27": "failed",
+   "2026-11-19": "failed",
+   "2026-10-31": "did not run",
+   "2026-08-10": "did not run",
+   "2026-02-17": "did not run"
+  },
+  "repaired": [
+   "tests/test_run.py::test_guarded_main_module_keeps_nicegui_out_of_workers"
+  ]
+ },
+ "c7213d616463219a7596c9f21b189ef5c6cca263": {
+  "date": "2026-11-30",
+  "title": "Resolve default props without binding the full signature (#6529)",
+  "tests": [
+   "tests/test_defaults.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
  }
 }
