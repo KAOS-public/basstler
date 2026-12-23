@@ -445,6 +445,48 @@ class CompressedTextOpen(CodePattern):
         )
 
 
+class OpenFunctionCall(CodePattern):
+    """
+    A call of the function :func:`open`, also by its name in :mod:`io`.
+
+        >>> OpenFunctionCall.sources_in(source="import io; open(a); io.open(a); path.open()")
+        ['open(a)', 'io.open(a)']
+    """
+
+    @classproperty
+    def reference_through_io(cls) -> matchers.MatchMetadataIfTrue:
+        """
+        The matcher of the function called by its name in :mod:`io`.
+        """
+        return ReferenceTo(qualified_name=f"io.{TextFunction.OPEN}").matcher
+
+    @classproperty
+    def matcher(cls) -> matchers.Call:
+        return matchers.Call(
+            func=matchers.OneOf(
+                matchers.Name(TextFunction.OPEN), cls.reference_through_io
+            )
+        )
+
+
+class OpenMethodCall(CodePattern):
+    """
+    A call of a method named as :meth:`pathlib.Path.open` is.
+
+        >>> OpenMethodCall.sources_in(source="import io; open(a); io.open(a); path.open()")
+        ['path.open()']
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.Call:
+        return matchers.Call(
+            func=matchers.Attribute(
+                attr=matchers.Name(TextFunction.OPEN),
+                metadata=matchers.DoesNotMatch(OpenFunctionCall.reference_through_io),
+            )
+        )
+
+
 class BinaryOpen(CodePattern):
     """
     A call of :func:`open` or :meth:`pathlib.Path.open` that names a binary mode: by
@@ -452,6 +494,8 @@ class BinaryOpen(CodePattern):
 
         >>> BinaryOpen.sources_in(source="open(path, 'rb'); path.open(mode='wb'); path.open()")
         ["open(path, 'rb')", "path.open(mode='wb')"]
+        >>> BinaryOpen.sources_in(source="import io; io.open('b'); io.open(path, 'rb')")
+        ["io.open(path, 'rb')"]
     """
 
     @classproperty
@@ -460,8 +504,8 @@ class BinaryOpen(CodePattern):
         by_keyword = matchers.Arg(
             keyword=matchers.Name(TextKeyword.MODE), value=binary.value
         )
-        function = matchers.Name(TextFunction.OPEN)
-        method = matchers.Attribute(attr=matchers.Name(TextFunction.OPEN))
+        function = OpenFunctionCall.matcher.func
+        method = OpenMethodCall.matcher.func
         return matchers.OneOf(
             matchers.Call(
                 func=matchers.OneOf(function, method),
@@ -485,6 +529,8 @@ class FileOpen(CodePattern):
         ['open(path)', "path.open('w')"]
         >>> FileOpen.sources_in(source="path.open(mode='w'); requests.open(head='topic')")
         ["path.open(mode='w')"]
+        >>> FileOpen.sources_in(source="import io; io.open(file=path, closefd=True)")
+        ['io.open(file=path, closefd=True)']
     """
 
     @classproperty
@@ -500,11 +546,11 @@ class FileOpen(CodePattern):
         unpacked_keywords = matchers.Arg(keyword=None, star="**")
         return matchers.OneOf(
             matchers.Call(
-                func=matchers.Name(TextFunction.OPEN),
+                func=OpenFunctionCall.matcher.func,
                 args=[matchers.ZeroOrMore(NonEncodingArgument.matcher)],
             ),
             matchers.Call(
-                func=matchers.Attribute(attr=matchers.Name(TextFunction.OPEN)),
+                func=OpenMethodCall.matcher.func,
                 args=[
                     matchers.ZeroOrMore(
                         matchers.OneOf(
@@ -562,8 +608,8 @@ class PositionalEncoding(CodePattern):
                     ],
                 )
                 for function, encoding_position in (
-                    (matchers.Name(TextFunction.OPEN), 4),
-                    (matchers.Attribute(attr=matchers.Name(TextFunction.OPEN)), 3),
+                    (OpenFunctionCall.matcher.func, 4),
+                    (OpenMethodCall.matcher.func, 3),
                     (matchers.Attribute(attr=matchers.Name(TextFunction.READ_TEXT)), 1),
                     (
                         matchers.Attribute(attr=matchers.Name(TextFunction.WRITE_TEXT)),
