@@ -479,15 +479,9 @@ class DefaultBranchSync:
         if not branch or branch == self.base_branch or not behind:
             return {"checked_out_branch_behind": behind}
         head = self.git.commit_at(reference="HEAD")
-        if self.git.contains(candidate=head, descendant=base_tip) and (
-            self.git.attempt(
-                "merge",
-                GitOption.FAST_FORWARD_ONLY,
-                GitOption.NO_AUTOSTASH,
-                GitOption.QUIET,
-                base_tip,
-            ).succeeded
-        ):
+        if self.git.contains(
+            candidate=head, descendant=base_tip
+        ) and self.fast_forward_worktree(git=self.git, tip=base_tip):
             return {
                 "checked_out_branch": branch,
                 "checked_out_branch_fast_forwarded": behind,
@@ -546,18 +540,28 @@ class DefaultBranchSync:
             return self.git.attempt(
                 "update-ref", self.local_reference, upstream_tip, local_tip or ""
             ).succeeded
-        return (
-            replace(self.git, working_directory=worktree)
-            .attempt(
-                "merge",
-                GitOption.FAST_FORWARD_ONLY,
-                GitOption.NO_AUTOSTASH,
-                GitOption.NO_OVERWRITE_IGNORED,
-                GitOption.QUIET,
-                upstream_tip,
-            )
-            .succeeded
+        return self.fast_forward_worktree(
+            git=replace(self.git, working_directory=worktree), tip=upstream_tip
         )
+
+    @staticmethod
+    def fast_forward_worktree(*, git: GitCommandRunner, tip: str) -> bool:
+        """
+        Fast-forward the branch a worktree has checked out, with its files, unless that
+        would write over an uncommitted change or a file git ignores.
+
+        :param git: The runner working in that worktree.
+        :param tip: The commit the branch is to point at.
+        :return: Whether it moved.
+        """
+        return git.attempt(
+            "merge",
+            GitOption.FAST_FORWARD_ONLY,
+            GitOption.NO_AUTOSTASH,
+            GitOption.NO_OVERWRITE_IGNORED,
+            GitOption.QUIET,
+            tip,
+        ).succeeded
 
     def publish_to_fork(self) -> FastForwardOutcome | None:
         """

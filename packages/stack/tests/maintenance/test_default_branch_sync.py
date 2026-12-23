@@ -236,6 +236,33 @@ def test_uncommitted_changes_on_a_session_branch_stay_where_git_stashes_for_a_me
     assert edited.read() == "an uncommitted edit\n"
 
 
+def test_a_file_a_session_branch_ignores_is_not_overwritten_once_the_upstream_tracks_it(
+    forked: ForkedScratchRepository,
+):
+    """
+    Git overwrites an ignored file by default, and no commit holds its content.
+    """
+    repository = forked.repository
+    forked.start_a_session_branch()
+    starting_point = forked.commit_at(reference="HEAD")
+    repository.write(relative_path="settings.txt", content="the upstream's\n")
+    repository.commit_everything(message="track the settings")
+    repository.run_git(
+        "push", "--quiet", forked.upstream.url, f"HEAD:refs/heads/{DEFAULT_BRANCH}"
+    )
+    repository.run_git("reset", "--quiet", "--hard", starting_point)
+    repository.write(relative_path=".git/info/exclude", content="settings.txt\n")
+    ignored = TextFile(path=repository.project_root / "settings.txt")
+    ignored.write(text="only here\n")
+
+    report = sync(forked)
+
+    assert ignored.read() == "only here\n"
+    assert forked.commit_at(reference="HEAD") == starting_point
+    assert report.checked_out_branch_fast_forwarded == 0
+    assert report.checked_out_branch_behind == 1
+
+
 def test_reports_a_base_that_already_matches(forked: ForkedScratchRepository):
     """
     Reports a base that already matches.
