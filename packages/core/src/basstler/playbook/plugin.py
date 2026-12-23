@@ -9,7 +9,6 @@ import json
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
 from types import ModuleType
 from typing import Annotated, Any, Literal
@@ -27,32 +26,12 @@ from basstler.locations import (
     SkillLocation,
 )
 from basstler.playbook.component import PlaybookComponent
+from basstler.playbook.hook_event import HookEvent
 from basstler.playbook.playbook import Playbook
 from basstler.playbook.skill import Skill, SkillInstructions, SkillPart
 from basstler.plugin_root import PluginRoot
 
 # %% hooks
-
-
-class HookEvent(StrEnum):
-    """
-    The Claude Code events a plugin hook runs on, in the order the plugin lists them.
-    """
-
-    SESSION_START = "SessionStart"
-    """
-    A session starts or resumes.
-    """
-
-    STOP = "Stop"
-    """
-    A turn ends.
-    """
-
-    PRE_TOOL_USE = "PreToolUse"
-    """
-    A tool is about to run; the hook may allow, ask about or deny the call.
-    """
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -433,8 +412,8 @@ class PluginFiles:
     @property
     def non_additive_headings(self) -> dict[Skill, tuple[str, ...]]:
         """
-        For each extending skill whose body has a section that does not add to a step
-        of its root skill, the headings of those sections.
+        For each extending skill whose body has a section that does not add to a step of
+        its root skill, the headings of those sections.
         """
         found = {
             skill: SkillInstructions(

@@ -240,6 +240,16 @@ class SummaryMessage(StrEnum):
     The notes branch could not be fetched from a repository this session cannot reach.
     """
 
+    NOTES_NO_ANSWER = "notes_line_no_answer"
+    """
+    The notes' remote stayed silent, and no session start had read the notes before.
+    """
+
+    NOTES_NO_ANSWER_EARLIER_NOTES = "notes_line_no_answer_earlier_notes"
+    """
+    The notes' remote stayed silent, and the notes an earlier session start read stay.
+    """
+
     NO_GIT_IDENTITY_RECORDED = "git_identity_line_not_recorded"
     """
     The notes branch carries no git identity at all.

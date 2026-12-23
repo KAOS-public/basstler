@@ -40,12 +40,12 @@ fi
 RECOVER_PLUGIN_ROOT
 fi
 
-# A remote that never answers must not hold the session. As long as
+# A remote that says nothing must not hold the session. As long as
 # basstler.network_timeout.NETWORK_TIMEOUT, which the package's own fetches take.
-limit_notes_fetches 10
+NETWORK_LIMIT_SECONDS=10
 
 # fetch_notes_in_package: follows origin's pointer to where the notes live and fetches
-# them in one run of the package, which asks no remote twice. Sets what
+# them in one run of the package, which asks origin once where it answers. Sets what
 # fetch_notes_in_shell sets, or nothing and returns 1 where the package cannot run it.
 fetch_notes_in_package() {
   local rows label value
@@ -62,6 +62,7 @@ fetch_notes_in_package() {
       pointed) SHOWN_NOTES_REPOSITORY_POINTED="${value}" ;;
       credential) POINTER_HOLDS_CREDENTIAL=1 ;;
       remote) SHOWN_NOTES_REMOTE="${value}" ;;
+      silent) SILENT_NOTES_REMOTE="${value}" ;;
       access) NOTES_ACCESS="${NOTES_ACCESS:+${NOTES_ACCESS}${LINE_BREAK}}${value}" ;;
     esac
   done <<< "${rows}"
@@ -113,11 +114,24 @@ if [ "${POINTER_HOLDS_CREDENTIAL}" = 1 ]; then
 fi
 
 if [ -z "${SHOWN_NOTES_REMOTE}" ]; then
+  mark_sections_unread
   # Said, so a session never starts without its notes and no word why.
-  if [ -n "${NOTES_ACCESS}" ] || [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
+  SUMMARY_NOTES=""
+  if [ -n "${SILENT_NOTES_REMOTE}" ]; then
+    SUMMARY_NOTES="$(notes_line_no_answer "${NETWORK_LIMIT_SECONDS}")"
+    if grep -qx "<!-- BEGIN-PERSONAL-NOTES -->" "${CLAUDE_LOCAL_MD}" 2>/dev/null; then
+      SUMMARY_NOTES="$(notes_line_no_answer_earlier_notes "${NETWORK_LIMIT_SECONDS}")"
+    fi
+  elif [ -n "${NOTES_ACCESS}" ]; then
+    SUMMARY_NOTES="$(notes_line_not_reached)"
+  fi
+  if [ -n "${SUMMARY_NOTES}" ] || [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
     printf 'session-start.sh summary:\n'
+    if [ -n "${SUMMARY_NOTES}" ]; then
+      printf '  personal notes:  %s\n' "${SUMMARY_NOTES}"
+    fi
     if [ -n "${NOTES_ACCESS}" ]; then
-      printf '  personal notes:  %s\n    %s\n' "$(notes_line_not_reached)" "${NOTES_ACCESS}"
+      printf '    %s\n' "${NOTES_ACCESS}"
     fi
     if [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
       printf '  notes repository: %s\n' \
@@ -241,7 +255,7 @@ ever saved.
 -->
 <!-- BEGIN-PERSONAL-NOTES -->
 HEADER
-  git show "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" >> "${OUTPUT_FILE}"
+  saved_notes_text "${NOTES_PATH}" >> "${OUTPUT_FILE}"
   echo "<!-- END-PERSONAL-NOTES -->" >> "${OUTPUT_FILE}"
   WROTE_ANYTHING=1
   SUMMARY_NOTES="loaded from '${NOTES_BRANCH}' (${NOTES_PATH}) on '${SHOWN_NOTES_REMOTE}'"
@@ -281,7 +295,7 @@ ${PLAN_SIZE_LIMITS_MODULE}. Edit between the markers, then run
 <!-- BEGIN-PR-PROGRESS -->
 PROGRESS_HEADER
   if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PROGRESS_PATH}" 2>/dev/null; then
-    git show "${PERSONAL_NOTES_REFERENCE}:${PROGRESS_PATH}" >> "${OUTPUT_FILE}"
+    saved_notes_text "${PROGRESS_PATH}" >> "${OUTPUT_FILE}"
     SUMMARY_PROGRESS="loaded for branch '${CURRENT_BRANCH}' (${PROGRESS_PATH})"
   else
     cat <<'SCAFFOLD' >> "${OUTPUT_FILE}"
@@ -396,6 +410,7 @@ if [ "${WROTE_ANYTHING}" = "1" ]; then
 else
   rm -f "${OUTPUT_FILE}"
 fi
+mark_sections_read PERSONAL-NOTES PR-PROGRESS
 
 # Git identity from the notes branch, only where the clone has no local one: the
 # identity of the account this session works as (git_identity_path).

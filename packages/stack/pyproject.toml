@@ -33,7 +33,6 @@ dependencies = [
     "basstler-core",
     "basstler-git",
     "basstler-github",
-    "basstler-notes",
     "basstler-reviews",
     "krrood-serialization>=26.11",
 ]
@@ -66,6 +65,5 @@ dev = [
     "basstler-core",
     "basstler-git",
     "basstler-github",
-    "basstler-notes",
     "basstler-reviews",
 ]
