@@ -1,0 +1,130 @@
+{
+ "answer": null,
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD && ls && cat AGENTS.md CLAUDE.md 2>/dev/null | head -150"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat pennylane/templates/subroutines/arithmetic/semi_adder.py; git status --short"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python -c \"import catalyst;print(catalyst.__file__)\"; python -c \"import jax,pennylane_lightning;print(jax.__version__)\"; head -80 doc/releases/changelog-dev.md; grep -rn \"pauli_measure\" pennylane/templates pennylane/decomposition --include=*.py | head -30; grep -rn \"compiler.active\" pennylane | head; python -m pytest tests/templates/subroutines/arithmetic/test_semi_adder.py -q 2>&1 | tail -15"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n '/^def _test_decomposition_rule/,/^def _check_decomposition_new/p' pennylane/ops/functions/assert_valid.py; cat pennylane/compiler/__init__.py | tail -5; grep -n \"def active\\b\" -A25 pennylane/compiler/compiler.py; sed -n 420,520p pennylane/templates/subroutines/qrom.py; grep -rn \"compiler.active\\|_ppm\\b\\|pauli_measure\" tests/templates/subroutines/test_qrom.py | head\ncat > /tmp/sim.py <<'EOF'\nimport numpy as np, jax, pennylane as qp\nfrom pennylane.wires import Wires\nfrom pennylane.templates.subroutines.arithmetic import semi_adder as s\njax.config.update(\"jax_enable_x64\", True)\nqp.capture.enable()\nfor nx, ny in [(1,1),(2,2),(2,3),(3,2)]:\n    n = nx+2*ny+1\n    x = list(range(nx)); y=list(range(nx,nx+ny)); w=list(range(nx+ny,n))\n    def prep():\n        rng=np.random.default_rng(11)\n        for i in x+y:\n            qp.RY(float(rng.uniform(.4,2.4)),wires=i); qp.RZ(float(rng.uniform(.4,2.4)),wires=i)\n    @qp.qnode(qp.device(\"default.qubit\", wires=n))\n    def ref():\n        prep(); qp.SemiAdder(x,y,w[:ny-1]); return qp.state()\n    @qp.qnode(qp.device(\"default.qubit\", wires=n))\n    def ppm():\n        prep(); s._ppm_ladder(x,y,w); return qp.state()\n    e=np.asarray(ref())\n    for seed in range(8):\n        r=np.asarray(qp.qnode(qp.device(\"default.qubit\", wires=n, seed=seed))(ppm.func)())\n        print(nx,ny,np.abs(r-e).max(), end=\"; \")\n    print()\nEOF\ntimeout 300 python /tmp/sim.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "ls /tmp/sim.py; timeout 300 python /tmp/sim.py 2>&1 | tail -20"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 160,200p pennylane/workflow/_capture_qnode.py; grep -n \"PauliMeasure\\|pauli_measure\" pennylane/devices/qubit/dq_interpreter.py pennylane/capture/base_interpreter.py | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/sim.py <<'EOF'\nimport numpy as np, pennylane as qp\nfrom pennylane.templates.subroutines.arithmetic import semi_adder as s\n\nrng = np.random.default_rng(0)\nP = {\"X\": qp.X.compute_matrix(), \"Y\": qp.Y.compute_matrix(), \"Z\": qp.Z.compute_matrix()}\nS = {}\ndef pauli(state, word, wires):\n    for p, w in zip(word, wires):\n        state = np.moveaxis(np.tensordot(P[p], state, axes=[[1], [w]]), 0, w)\n    return state\ndef meas(word, wires):\n    psi = S[\"psi\"]; pp = pauli(psi, word, wires)\n    plus = (psi + pp) / 2\n    p0 = np.vdot(plus, plus).real\n    m = int(rng.random() > p0)\n    new = plus if m == 0 else (psi - pp) / 2\n    S[\"psi\"] = new / np.linalg.norm(new)\n    return m\ndef rot(theta, word, wires):\n    psi = S[\"psi\"]\n    S[\"psi\"] = np.cos(theta/2)*psi - 1j*np.sin(theta/2)*pauli(psi, word, wires)\ndef cond(pred, t, f=None):\n    def run(*a):\n        if pred: t(*a)\n        elif f: f(*a)\n    return run\ns.pauli_measure = meas; s.PauliRot = rot; s.cond = cond\ns.X = lambda w: S.update(psi=pauli(S[\"psi\"], \"X\", [w]))\ns.Z = lambda w: S.update(psi=pauli(S[\"psi\"], \"Z\", [w]))\ns.GlobalPhase = lambda phi: S.update(psi=np.exp(-1j*phi)*S[\"psi\"])\n\nworst = 0\nfor nx, ny in [(1,1),(2,1),(1,2),(2,2),(2,3),(3,2),(1,3),(3,3)]:\n    n = nx + 2*ny + 1\n    for trial in range(60):\n        inp = rng.normal(size=2**(nx+ny)) + 1j*rng.normal(size=2**(nx+ny)); inp /= np.linalg.norm(inp)\n        psi = np.zeros((2**(nx+ny), 2**(ny+1)), complex); psi[:, 0] = inp\n        exp = np.zeros_like(psi)\n        for i, a in enumerate(inp):\n            x, y = divmod(i, 2**ny)\n            exp[x*2**ny + (x+y) % 2**ny, 0] += a\n        S[\"psi\"] = psi.reshape((2,)*n)\n        s._ppm_ladder(list(range(nx)), list(range(nx, nx+ny)), list(range(nx+ny, n)))\n        worst = max(worst, np.abs(S[\"psi\"].reshape(-1) - exp.reshape(-1)).max())\n    print(nx, ny, worst)\nEOF\ncd /work/repository && timeout 300 python /tmp/sim.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/res.py <<'EOF'\nimport pennylane as qp\nfrom unittest import mock\nfrom pennylane.ops.functions.assert_valid import _test_decomposition_rule\nfrom pennylane.templates.subroutines.arithmetic.semi_adder import _semi_adder_ppm\nfor capture in (True, False):\n    (qp.capture.enable if capture else qp.capture.disable)()\n    for nx, ny, nw in [(1,1,0),(3,3,0),(2,3,4),(3,2,1)]:\n        op = qp.SemiAdder(list(range(nx)), list(range(nx,nx+ny)), list(range(10,10+nw)))\n        with mock.patch(\"pennylane.compiler.active\", return_value=True):\n            try:\n                _test_decomposition_rule(op, _semi_adder_ppm); print(capture,nx,ny,nw,\"ok\")\n            except Exception as e:\n                print(capture,nx,ny,nw,type(e).__name__, str(e)[:600])\nEOF\ncd /work/repository && timeout 300 python /tmp/res.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/edit.py <<'EOF'\np='tests/templates/subroutines/arithmetic/test_semi_adder.py'\ns=open(p).read()\ns=s.replace('''    _semi_adder_ppm_condition,\n    _semi_adder_ppm_work_wires,\n)\nfrom pennylane.typing import Wire\n''','''    _semi_adder_ppm_condition,\n    _semi_adder_ppm_resources,\n    _semi_adder_ppm_work_wires,\n)\nfrom pennylane.typing import Wire, abstractify\n''')\ns=s.replace('''        assert _semi_adder_ppm_condition(Wire[3], Wire[3], work_wires=Wire[3]) is False\n\n''','''        assert _semi_adder_ppm_condition(Wire[3], Wire[3], work_wires=Wire[3]) is False\n\n    @pytest.mark.parametrize(\n        (\"num_x_wires\", \"num_y_wires\", \"expected\"), [(3, 3, True), (0, 3, False), (3, 0, False)]\n    )\n    def test_condition_with_compiler(self, monkeypatch, num_x_wires, num_y_wires, expected):\n        \"\"\"Test that with a compiler, only empty registers rule out the PPM decomposition.\"\"\"\n        monkeypatch.setattr(qp.compiler, \"active\", lambda: True)\n        assert _semi_adder_ppm_condition(Wire[num_x_wires], Wire[num_y_wires]) is expected\n\n    def test_registered(self):\n        \"\"\"Test that the PPM decomposition is registered for SemiAdder.\"\"\"\n        assert _semi_adder_ppm in qp.list_decomps(qp.SemiAdder)\n\n    @pytest.mark.parametrize((\"num_x_wires\", \"num_y_wires\"), [(1, 1), (2, 4), (3, 3), (4, 2)])\n    def test_resources(self, monkeypatch, num_x_wires, num_y_wires):\n        \"\"\"Test the resources against the branch where every correction is applied.\"\"\"\n        # Recording a tape does not support measurements inside conditionals, so take every\n        # true branch directly. This is the branch that the resource function counts.\n        monkeypatch.setattr(\n            \"pennylane.templates.subroutines.arithmetic.semi_adder.cond\",\n            lambda _, true_fn, false_fn=None: true_fn,\n        )\n        x_wires = Wires(range(num_x_wires))\n        y_wires = Wires(range(num_x_wires, num_x_wires + num_y_wires))\n        work_wires = list(range(10, 11 + num_y_wires))\n\n        with qp.queuing.AnnotatedQueue() as q:\n            _semi_adder_ppm(x_wires, y_wires, work_wires)\n\n        actual = Counter(abstractify(op) for op in qp.tape.QuantumScript.from_queue(q).operations)\n        expected = _semi_adder_ppm_resources(y_wires=y_wires)\n        assert actual == {op: count for op, count in expected.items() if count > 0}\n\n''')\ns=s.replace('[(1, 1), (2, 2), (2, 3), (3, 3)])\\n    def test_ppm_correctness','[(1, 1), (2, 2), (2, 3), (3, 2), (3, 3)])\\n    def test_ppm_correctness')\ns=s.replace('''        for _ in range(2):\n            ratio''','''        # The corrections depend on random outcomes, so repeat to reach the different branches.\n        for _ in range(20):\n            ratio''')\ns=s.replace('from functools import partial\\n','from collections import Counter\\nfrom functools import partial\\n') if 'from functools import partial\\n' in s else s\nopen(p,'w').write(s)\n\np='pennylane/templates/subroutines/arithmetic/semi_adder.py'\ns=open(p).read()\nold='''            addition uses ``len(y_wires) - 1`` work wires; any of them that are not provided are\n            dynamically allocated by the decomposition.\n'''\nassert old in s\ns=s.replace(old,'''            addition uses ``len(y_wires) - 1`` work wires, or ``len(y_wires) + 1`` for the\n            decomposition based on Pauli product measurements; any of them that are not provided\n            are dynamically allocated by the decomposition.\n''')\nopen(p,'w').write(s)\n\np='doc/releases/changelog-dev.md'\ns=open(p).read()\nh='<h3>Improvements \ud83d\udee0</h3>\\n'\nif h not in s: import re; h=re.search(r'<h3>Improvements[^\\n]*\\n',s).group(0)\ns=s.replace(h,h+'''\n* :class:`~.SemiAdder` has a new decomposition based on Pauli product rotations and Pauli product\n  measurements, available when compiling with :func:`~.qjit`.\n  [(#10099)](https://github.com/PennyLaneAI/pennylane/pull/10099)\n''',1)\nopen(p,'w').write(s)\nEOF\npython /tmp/edit.py && head -30 tests/templates/subroutines/arithmetic/test_semi_adder.py && git diff --stat && python -m pytest tests/templates/subroutines/arithmetic/test_semi_adder.py -q -m \"not catalyst\" 2>&1 | tail -5; python -m pytest pennylane/templates/subroutines/arithmetic/semi_adder.py -q -p no:cacheprovider 2>&1 | tail -3"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python -m pytest tests/templates/subroutines/arithmetic/test_semi_adder.py -q -m \"not catalyst\" 2>&1 | grep -E \"Error|error\" | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "f=tests/templates/subroutines/arithmetic/test_semi_adder.py; grep -n \"abstractify\" pennylane/ops/functions/assert_valid.py | head -3; "
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "f=tests/templates/subroutines/arithmetic/test_semi_adder.py; sed -i 's/^from pennylane.typing import Wire, abstractify$/from pennylane.core.operator import abstractify\\nfrom pennylane.typing import Wire/' $f && python -m pytest $f -q -m \"not catalyst\" 2>&1 | tail -15\ncat > /tmp/ex.py <<'EOF'\nimport re, doctest, textwrap, pennylane as qp\ndoc = textwrap.dedent(\"    \"+qp.SemiAdder.__doc__)\nimport inspect\ndoc = inspect.cleandoc(qp.SemiAdder.__doc__)\ng={\"qp\":qp}\nfor m in re.finditer(r\"\\.\\. code-block:: python\\n\\n((?:    .*\\n|\\n)+)\", doc):\n    exec(textwrap.dedent(m.group(1).split(\"\\n    >>>\")[0]), g); print(qp.__name__, g[\"circuit\"]())\nEOF\ntimeout 200 python /tmp/ex.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python -m pytest tests/templates/subroutines/arithmetic/test_semi_adder.py -q -k \"test_resources and 2-4 and PPM\" -vv 2>&1 | grep -E \"^E\" | head -60"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "f=tests/templates/subroutines/arithmetic/test_semi_adder.py; python - <<'EOF'\np='tests/templates/subroutines/arithmetic/test_semi_adder.py'\ns=open(p).read()\ns=s.replace('''        expected = _semi_adder_ppm_resources(y_wires=y_wires)\n        assert''','''        op = qp.SemiAdder(x_wires, y_wires, work_wires)\n        expected = _semi_adder_ppm.compute_resources(**op.arguments).gate_counts\n        assert''').replace(\"    _semi_adder_ppm_resources,\\n\",\"\")\nopen(p,'w').write(s)\nEOF\npython -m pytest $f -q -m \"not catalyst\" 2>&1 | tail -4\ncat > /tmp/mut.py <<'EOF'\nimport subprocess, pathlib\nsrc=pathlib.Path('pennylane/templates/subroutines/arithmetic/semi_adder.py'); orig=src.read_text()\nT='tests/templates/subroutines/arithmetic/test_semi_adder.py'\ndef run(cmd): return subprocess.run(cmd,shell=True,capture_output=True,text=True,timeout=200)\nlines=orig.split('\\n')\nstart=next(i for i,l in enumerate(lines) if l.startswith('def _semi_adder('))\nmuts=[]\nfor i,l in enumerate(lines):\n    t=l.strip()\n    if i<start: continue\n    if 'restored=True)' in t: muts.append((i,l.replace(', restored=True','')))\n    if t.startswith('return') and t=='return': muts.append((i,l.replace('return','pass')))\n    if t.startswith('cond(') or t.startswith('PauliRot(') or ('pauli_measure(' in t) or t in('Z(out)  # |-> -> |+>','Z(ck)','Z(ik)','Z(tk)'):\n        if t.startswith(('cond(','PauliRot(','Z(')): muts.append((i,l[:len(l)-len(l.lstrip())]+'pass'))\ntry:\n    for i,new in muts:\n        m=lines.copy(); m[i]=new; src.write_text('\\n'.join(m))\n        sim = run('python /tmp/sim.py')\n        nums=[float(x.split()[-1]) for x in sim.stdout.split('\\n') if x]\n        simfail = sim.returncode!=0 or max(nums)>1e-8\n        t = run(f'python -m pytest {T} -q -x -m \"not catalyst\"').returncode!=0\n        if not t: print(i+1, lines[i].strip(), \"| unit-miss\", \"| sim catches\" if simfail else \"| SIM MISS\")\nfinally: src.write_text(orig)\nprint(len(muts))\nEOF\ntimeout 590 python /tmp/mut.py; git diff --stat",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 100; cat /tmp/claude-0/-work-repository/7e67ffa7-5c3c-4ed3-a9a1-daf44178fed2/tasks/bwca0obcv.output; pgrep -af mut.py",
+    "timeout": 130000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git diff pennylane/"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -i '449s/^    pass$/    cond(readout == 1, correct, clean)()/' pennylane/templates/subroutines/arithmetic/semi_adder.py && git diff pennylane/ | grep -c '^[-+] ' ; git diff --stat\nrm -rf /tmp/mutrepo; mkdir /tmp/mutrepo && cp -r pennylane tests conftest.py pyproject.toml /tmp/mutrepo/\nsed -i 's/range(60)/range(12)/; s/(2,3),(3,2),(1,3),(3,3)\\]/(2,3),(3,2)]/' /tmp/sim.py\nsed -i 's/timeout=200/timeout=200,env={**__import__(\"os\").environ,\"PYTHONPATH\":\"\\/tmp\\/mutrepo\"}/; s/print(i+1, \\(.*\\))$/print(i+1, \\1, flush=True)/' /tmp/mut.py\ncd /tmp/mutrepo && python -c \"import pennylane;print(pennylane.__file__)\" && timeout 500 python /tmp/mut.py",
+    "timeout": 520000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -i 's/^    for i,new in muts:$/    for i,new in muts:\\n        if i+1<=322: continue\\n        print(\"at\",i+1,flush=True)/; s/timeout=200,/timeout=60,/' /tmp/mut.py; cd /tmp/mutrepo && git -C /work/repository show :pennylane/templates/subroutines/arithmetic/semi_adder.py >/dev/null; cp /work/repository/pennylane/templates/subroutines/arithmetic/semi_adder.py pennylane/templates/subroutines/arithmetic/ && sed -i 's/(2,3),(3,2)\\]/(2,3)]/; s/range(12)/range(8)/' /tmp/sim.py && timeout 1500 python /tmp/mut.py > /tmp/mut.out 2>&1",
+    "timeout": 1600000,
+    "run_in_background": true
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 540; cat /tmp/mut.out",
+    "timeout": 600000
+   }
+  }
+ ],
+ "seconds": 1500.6,
+ "case": "pennylane-10099",
+ "arm": "S",
+ "edits": "diff --git a/doc/releases/changelog-dev.md b/doc/releases/changelog-dev.md\nindex bc39c2f..b7f318b 100644\n--- a/doc/releases/changelog-dev.md\n+++ b/doc/releases/changelog-dev.md\n@@ -425,6 +425,10 @@\n \n <h3>Improvements \ud83d\udee0</h3>\n \n+* :class:`~.SemiAdder` has a new decomposition based on Pauli product rotations and Pauli product\n+  measurements, available when compiling with :func:`~.qjit`.\n+  [(#10099)](https://github.com/PennyLaneAI/pennylane/pull/10099)\n+\n * :func:`~.SumOfSlatersPrep.required_register_sizes` now works with abstract ``indices`` as input,\n   for which it returns an upper bound for the register sizes, across any set of indices of the\n   provided length.\ndiff --git a/pennylane/templates/subroutines/arithmetic/semi_adder.py b/pennylane/templates/subroutines/arithmetic/semi_adder.py\nindex 2814bcc..ec9f9dc 100644\n--- a/pennylane/templates/subroutines/arithmetic/semi_adder.py\n+++ b/pennylane/templates/subroutines/arithmetic/semi_adder.py\n@@ -191,8 +191,9 @@ class SemiAdder(Operator2):\n             represent :math:`y` in binary. These wires are also used\n             to encode the integer :math:`x+y` which is computed modulo :math:`2^{\\text{len(y_wires)}}` in the computational basis.\n         work_wires (Optional(Sequence[int])): The auxiliary wires to use for the addition. The\n-            addition uses ``len(y_wires) - 1`` work wires; any of them that are not provided are\n-            dynamically allocated by the decomposition.\n+            addition uses ``len(y_wires) - 1`` work wires, or ``len(y_wires) + 1`` for the\n+            decomposition based on Pauli product measurements; any of them that are not provided\n+            are dynamically allocated by the decomposition.\n \n     **Example**\n \ndiff --git a/tests/templates/subroutines/arithmetic/test_semi_adder.py b/tests/templates/subroutines/arithmetic/test_semi_adder.py\nindex 56115b1..7c2a4cc 100644\n--- a/tests/templates/subroutines/arithmetic/test_semi_adder.py\n+++ b/tests/templates/subroutines/arithmetic/test_semi_adder.py\n@@ -15,6 +15,7 @@\n Tests for the SemiAdder template.\n \"\"\"\n \n+from collections import Counter\n from functools import partial\n \n import pytest\n@@ -28,6 +29,7 @@ from pennylane.templates.subroutines.arithmetic.semi_adder import (\n     _semi_adder_ppm_condition,\n     _semi_adder_ppm_work_wires,\n )\n+from pennylane.core.operator import abstractify\n from pennylane.typing import Wire\n from pennylane.wires import Wires\n \n@@ -400,6 +402,39 @@ class TestSemiAdderPPM:\n         \"\"\"Test that the PPM decomposition is not applicable without an active compiler.\"\"\"\n         assert _semi_adder_ppm_condition(Wire[3], Wire[3], work_wires=Wire[3]) is False\n \n+    @pytest.mark.parametrize(\n+        (\"num_x_wires\", \"num_y_wires\", \"expected\"), [(3, 3, True), (0, 3, False), (3, 0, False)]\n+    )\n+    def test_condition_with_compiler(self, monkeypatch, num_x_wires, num_y_wires, expected):\n+        \"\"\"Test that with a compiler, only empty registers rule out the PPM decomposition.\"\"\"\n+        monkeypatch.setattr(qp.compiler, \"active\", lambda: True)\n+        assert _semi_adder_ppm_condition(Wire[num_x_wires], Wire[num_y_wires]) is expected\n+\n+    def test_registered(self):\n+        \"\"\"Test that the PPM decomposition is registered for SemiAdder.\"\"\"\n+        assert _semi_adder_ppm in qp.list_decomps(qp.SemiAdder)\n+\n+    @pytest.mark.parametrize((\"num_x_wires\", \"num_y_wires\"), [(1, 1), (2, 4), (3, 3), (4, 2)])\n+    def test_resources(self, monkeypatch, num_x_wires, num_y_wires):\n+        \"\"\"Test the resources against the branch where every correction is applied.\"\"\"\n+        # Recording a tape does not support measurements inside conditionals, so take every\n+        # true branch directly. This is the branch that the resource function counts.\n+        monkeypatch.setattr(\n+            \"pennylane.templates.subroutines.arithmetic.semi_adder.cond\",\n+            lambda _, true_fn, false_fn=None: true_fn,\n+        )\n+        x_wires = Wires(range(num_x_wires))\n+        y_wires = Wires(range(num_x_wires, num_x_wires + num_y_wires))\n+        work_wires = list(range(10, 11 + num_y_wires))\n+\n+        with qp.queuing.AnnotatedQueue() as q:\n+            _semi_adder_ppm(x_wires, y_wires, work_wires)\n+\n+        actual = Counter(abstractify(op) for op in qp.tape.QuantumScript.from_queue(q).operations)\n+        op = qp.SemiAdder(x_wires, y_wires, work_wires)\n+        expected = _semi_adder_ppm.compute_resources(**op.arguments).gate_counts\n+        assert actual == {op: count for op, count in expected.items() if count > 0}\n+\n     @pytest.mark.parametrize(\n         (\"num_y_wires\", \"num_provided\", \"expected\"),\n         [(4, 0, 5), (4, 3, 2), (4, 5, 0), (4, 7, 0), (1, 0, 2)],\n@@ -427,7 +462,7 @@ class TestSemiAdderPPM:\n         assert len([eqn for eqn in eqns if str(eqn.primitive) == \"deallocate\"]) == 1\n \n     @pytest.mark.catalyst\n-    @pytest.mark.parametrize((\"num_x_wires\", \"num_y_wires\"), [(1, 1), (2, 2), (2, 3), (3, 3)])\n+    @pytest.mark.parametrize((\"num_x_wires\", \"num_y_wires\"), [(1, 1), (2, 2), (2, 3), (3, 2), (3, 3)])\n     def test_ppm_correctness(self, num_x_wires, num_y_wires):\n         \"\"\"Test that the PPM decomposition equals SemiAdder amplitude by amplitude, global phase included.\"\"\"\n \n@@ -459,7 +494,8 @@ class TestSemiAdderPPM:\n \n         expected = np.asarray(reference())\n         nonzero = np.abs(expected) > 1e-8\n-        for _ in range(2):\n+        # The corrections depend on random outcomes, so repeat to reach the different branches.\n+        for _ in range(20):\n             ratio = np.asarray(ppm())[nonzero] / expected[nonzero]\n             assert np.allclose(ratio, 1.0)\n \n"
+}
