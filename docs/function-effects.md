@@ -9,8 +9,8 @@ basstler code-questions functions "<condition>" --commit <commit>
 ```
 
 `effects` describes one function. `functions` lists every function a condition holds
-for. The functions are read again for each question, which takes about ten seconds for
-every 10,000 lines of the commit.
+for. The functions are read again for each question, which takes between 2 and 55
+seconds for every 10,000 lines of the commit, and 13 on basstler itself.
 
 ## What is told of a function
 
@@ -113,4 +113,41 @@ only, so each condition gives two queries: where it surely holds, and where it m
 - Names a star import brings, and modules imported from a directory no `pyproject.toml`
   declares: they are unknown.
 
-@@MEASURED@@
+## How it compares with real runs
+
+The test suites of basstler and of eight public projects ran under a tracer, and each
+call, change of an argument and exception the tracer saw was looked up in the facts.
+These figures belong to commit `2d93e437`.
+
+| Project | Calls seen | Missed | Assumption broken | Exceptions seen | Missed | Argument changes seen | Missed | Seconds for 10,000 lines |
+|---|---|---|---|---|---|---|---|---|
+| h11 | 537 | 0 | 0 | 44 | 0 | 123 | 0 | 24 |
+| click | 4,201 | 9 | 6 | 260 | 0 | 746 | 0 | 14 |
+| packaging | 4,599 | 1 | 110 | 192 | 0 | 510 | 0 | 10 |
+| itsdangerous | 234 | 0 | 0 | 22 | 0 | 35 | 0 | 2 |
+| idna | 1,271 | 0 | 0 | 117 | 0 | 70 | 0 | 13 |
+| tomlkit | 2,380 | 0 | 52 | 139 | 0 | 334 | 0 | 15 |
+| jinja2 | 3,263 | 4 | 41 | 200 | 0 | 793 | 0 | 55 |
+| more-itertools | 1,358 | 1 | 54 | 207 | 0 | 99 | 0 | 3 |
+| basstler | 22,975 | 3 | 260 | 342 | 0 | 4,525 | 0 | 13 |
+
+"Missed" means the facts said nothing, not even that a step is open. "Assumption broken"
+means the facts rest on "operations are plain", and an operator or a loop did run code of
+the commit. Functions a test puts in place of others are not counted.
+
+The misses in click come from tests replacing `sys.stdin` and from Python closing
+forgotten files; those in jinja2 from an annotation that is not true and from `weakref`. One sixth of more-itertools' tests were left out: one of them is too slow
+under the tracer.
+
+Every call told as proved was looked for in the runs too. Of 14,166 calls in
+functions that ran, 27 were not seen: a test replaced something, or an earlier step raised,
+in those looked at.
+
+The price is silence. Nothing is left open in 20 to 40 of 100 functions, and in 1 of 100
+in idna. On basstler most open steps come from five libraries: pydantic, PyYAML, jinja2,
+rustworkx and `urllib.request` of the standard library.
+
+## Next step
+
+Describe the libraries that leave the most steps open, starting with pydantic, in
+`library.toml`.
