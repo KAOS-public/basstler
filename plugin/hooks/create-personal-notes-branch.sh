@@ -21,9 +21,9 @@ set -euo pipefail
 # See ./README.md for when a remote name vs. a raw URL is the right choice.
 #
 # Safe to re-run: refuses to touch a branch that already exists locally, on
-# the resolved remote, or, unless a remote is named for the notes, on the current
-# branch's own upstream remote (see
-# current_branch_upstream_remote in ./resolve-personal-notes-config.sh) - so
+# the resolved remote, or, unless a remote is named for the notes, on the
+# current branch's own upstream remote (see current_branch_upstream_remote in
+# ./resolve-personal-notes-config.sh) - so
 # it never overwrites existing notes, and never creates a second, divergent
 # copy of a branch that fetch_personal_notes_branch's fallback would already
 # have found on read. It always creates on the resolved remote specifically,
