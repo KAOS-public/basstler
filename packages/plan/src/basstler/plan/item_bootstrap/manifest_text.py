@@ -11,6 +11,7 @@ from typing import Any
 import yaml
 
 from basstler.plan.item_bootstrap.exceptions import (
+    ItemInBracketsError,
     TopLevelKeyMissingError,
     UnknownItemError,
 )
@@ -21,8 +22,12 @@ from basstler.plan.item_bootstrap.vocabulary import (
 from basstler.plan.model import (
     ItemIndentation,
     ManifestKey,
-    ValueStyle,
 )
+
+NULL_TAG = "tag:yaml.org,2002:null"
+"""
+The tag YAML gives a value that is left empty or written ``null``.
+"""
 
 # %% patching one item's fields
 
@@ -84,10 +89,10 @@ class ManifestText:
             when the items are not written one below the other.
         """
         items = self.items_node
-        if items is None or not items.value or items.flow_style:
+        if self.lists_no_items(items=items) or items.flow_style:
             return []
         starts = [self.item_opening_line(item=item) for item in items.value]
-        after_items = self.text.count("\n", 0, items.end_mark.index)
+        after_items = self.line_at(index=items.end_mark.index)
         if items.end_mark.index == len(self.text):
             after_items = len(self.lines)
         last_line = max(
@@ -106,12 +111,27 @@ class ManifestText:
         )
         return list(itertools.pairwise([*starts, end_of_items]))
 
+    @staticmethod
+    def lists_no_items(*, items: yaml.Node | None) -> bool:
+        """
+        :param items: What the manifest's items are read from.
+        :return: Whether that is an empty list or nothing at all.
+        """
+        return not isinstance(items, yaml.SequenceNode) or not items.value
+
+    def line_at(self, *, index: int) -> int:
+        """
+        :param index: A position in :attr:`text`.
+        :return: The line it is on, counted from zero.
+        """
+        return self.text.count("\n", 0, index)
+
     def item_opening_line(self, *, item: yaml.Node) -> int:
         """
         :param item: One of the manifest's items.
         :return: The line of the marker that opens it.
         """
-        line = self.text.count("\n", 0, item.start_mark.index)
+        line = self.line_at(index=item.start_mark.index)
         while not self.lines[line].lstrip().startswith("-"):
             line -= 1
         return line
@@ -137,20 +157,34 @@ class ManifestText:
     def item_block_named(self, *, item_identifier: str) -> tuple[int, int] | None:
         """
         :param item_identifier: The item's id, or its branch when it has no id.
-        :return: The half-open line range of that item's block, or ``None`` when no
-            block is that item's.
+        :raises ItemInBracketsError: If the item is not written over lines of its own.
+        :return: The half-open line range of that item's block, or ``None`` when the
+            manifest has no such item.
         """
-        blocks = self.item_block_bounds()
-        if not blocks:
+        items = self.items_node
+        if self.lists_no_items(items=items):
             return None
-        return next(
+        position = next(
             (
-                block
-                for item, block in zip(self.items_node.value, blocks, strict=True)
-                if not item.flow_style
-                and self.identifier_of(item=item) == item_identifier
+                position
+                for position, item in enumerate(items.value)
+                if self.identifier_of(item=item) == item_identifier
             ),
             None,
+        )
+        if position is None:
+            return None
+        if items.flow_style or items.value[position].flow_style:
+            raise self.refusal_of_brackets(node=items.value[position])
+        return self.item_block_bounds()[position]
+
+    def refusal_of_brackets(self, *, node: yaml.Node) -> ItemInBracketsError:
+        """
+        :param node: What is written in brackets or braces, or between them.
+        :return: The refusal to edit it.
+        """
+        return ItemInBracketsError(
+            line_number=self.line_at(index=node.start_mark.index) + 1
         )
 
     def identifier_of(self, *, item: yaml.Node) -> str | None:
@@ -158,10 +192,18 @@ class ManifestText:
         :param item: One of the manifest's items.
         :return: The item's id, or its branch when it has no id.
         """
-        name = self.value_node(
-            mapping=item, manifest_key=ManifestKey.IDENTIFIER
-        ) or self.value_node(mapping=item, manifest_key=ManifestKey.BRANCH)
-        return None if name is None else name.value
+        names = [
+            self.value_node(mapping=item, manifest_key=manifest_key)
+            for manifest_key in (ManifestKey.IDENTIFIER, ManifestKey.BRANCH)
+        ]
+        return next(
+            (
+                name.value
+                for name in names
+                if name is not None and name.value and name.tag != NULL_TAG
+            ),
+            None,
+        )
 
     def top_level_section(self, *, key: str) -> tuple[int, int] | None:
         """
@@ -311,27 +353,27 @@ class ManifestText:
         )
         indentation = patched.item_indentation(block=(start, end))
         for manifest_key, value in values_by_key.items():
-            existing = patched.item_field_line(
+            existing = patched.item_field_bounds(
                 block=(start, end), manifest_key=manifest_key
             )
             rendered = (
                 manifest_key.render(
                     value=value,
-                    opening_the_item=existing == start,
+                    opening_the_item=existing is not None and existing[0] == start,
                     indentation=indentation,
                 )
                 .rstrip("\n")
                 .split("\n")
             )
             if existing is not None:
-                replaced = patched.value_end(
-                    key_line=existing,
-                    key_indent=len(indentation.field_indent),
-                    end=end,
-                    manifest_key=manifest_key,
-                )
-                lines[existing:replaced] = rendered
-                end += len(rendered) - (replaced - existing)
+                key_line, value_end = existing
+                lines[key_line:value_end] = rendered
+                end += len(rendered) - (value_end - key_line)
+                if manifest_key.is_block_styled:
+                    patched.align_comments(
+                        start=key_line + len(rendered),
+                        field_indent=indentation.field_indent,
+                    )
                 continue
             insertion = next(
                 (
@@ -347,64 +389,67 @@ class ManifestText:
             end += len(rendered)
         return patched.text
 
-    def item_field_line(
+    def align_comments(self, *, start: int, field_indent: str) -> None:
+        """
+        Move the comments on and right after a line out to the depth of an item's
+        fields, where the value above cannot take them for its own text.
+
+        :param start: The first line after the value.
+        :param field_indent: What stands before the item's fields.
+        """
+        for index in range(start, len(self.lines)):
+            comment = self.lines[index].strip()
+            if not comment:
+                continue
+            if not comment.startswith("#"):
+                return
+            if self.indentation_width(line=self.lines[index]) > len(field_indent):
+                self.lines[index] = f"{field_indent}{comment}"
+
+    def item_field_bounds(
         self, *, block: tuple[int, int], manifest_key: ManifestKey
-    ) -> int | None:
+    ) -> tuple[int, int] | None:
         """
         A key nested deeper in the item, and prose reading like the key, are not its
         field.
 
         :param block: The bounds of the item.
         :param manifest_key: The field to find.
-        :return: The line the item's own field starts on, or ``None`` where it has none.
+        :return: The half-open range from the field's key to the last line its value is
+            written on, or ``None`` where the item has none.
         """
-        field_width = len(self.item_indentation(block=block).field_indent)
         start, end = block
-        lines = [self.without_marker(line_number=start), *self.lines[start + 1 : end]]
+        item = next(
+            item
+            for item in self.items_node.value
+            if self.item_opening_line(item=item) == start
+        )
+        key_lines = [self.line_at(index=key.start_mark.index) for key, _ in item.value]
         return next(
             (
-                index
-                for index, line in enumerate(lines, start=start)
-                if self.indentation_width(line=line) == field_width
-                and manifest_key.pattern.match(line)
+                (line, self.last_written_line(end=following) + 1)
+                for (key, _), (line, following) in zip(
+                    item.value, itertools.pairwise([*key_lines, end]), strict=True
+                )
+                if key.value == manifest_key.key
             ),
             None,
         )
 
-    def value_end(
-        self, *, key_line: int, key_indent: int, end: int, manifest_key: ManifestKey
-    ) -> int:
+    def last_written_line(self, *, end: int) -> int:
         """
-        One past the last line a key's value occupies.
-
-        A value written beneath its key owns every following line indented past the key.
-        A block sequence also owns the entries at the key's own depth, since YAML lets
-        them sit flush with their key.
-
-        :param key_line: The line the key sits on.
-        :param key_indent: How many columns stand before the key.
-        :param end: One past the item block's last line.
-        :param manifest_key: The key whose value is being measured.
-        :return: One past the value's last line.
+        :param end: A line of the manifest.
+        :return: The last line above it that holds more than a comment, where a line of
+            a text that opens as a comment does is no comment.
         """
-        entries_sit_flush = manifest_key.style is ValueStyle.SEQUENCE
-        last_value_line = key_line
-        for index in range(key_line + 1, end):
-            line = self.lines[index]
-            if not line.strip():
-                continue
-            indent = self.indentation_width(line=line)
-            if indent > key_indent:
-                last_value_line = index
-                continue
-            if (
-                indent < key_indent
-                or not entries_sit_flush
-                or not ManifestLinePattern.SEQUENCE_ENTRY.matches(line=line)
-            ):
-                break
-            last_value_line = index
-        return last_value_line + 1
+        end_index = len("\n".join(self.lines[:end]))
+        last_index = max(
+            token.end_mark.index
+            for token in yaml.scan(self.text, Loader=yaml.SafeLoader)
+            if token.start_mark.index < token.end_mark.index
+            and token.start_mark.index < end_index
+        )
+        return self.line_at(index=len(self.text[:last_index].rstrip()))
 
     @staticmethod
     def indentation_width(*, line: str) -> int:
@@ -431,10 +476,10 @@ class ManifestText:
         start, end = self.locate_item_block(
             plan_identifier=plan_identifier, item_identifier=item_identifier
         )
-        key_line = self.item_field_line(block=(start, end), manifest_key=manifest_key)
-        if key_line is None:
+        bounds = self.item_field_bounds(block=(start, end), manifest_key=manifest_key)
+        if bounds is None:
             return BlockScalarStyle.FOLDED
-        indicator = self.lines[key_line].split(":", 1)[1].strip()
+        indicator = self.lines[bounds[0]].split(":", 1)[1].strip()
         if indicator.startswith(BlockScalarStyle.LITERAL.value):
             return BlockScalarStyle.LITERAL
         return BlockScalarStyle.FOLDED
@@ -445,11 +490,15 @@ class ManifestText:
 
         :param block: The block to append, as :meth:`ItemRecordRequest.render_new_item`
             renders it.
+        :raises ItemInBracketsError: If the manifest writes its list of items in
+            brackets.
         :return: The extended manifest text.
         """
         items = self.items_node
-        if items is not None and not items.value:
+        if items is not None and self.lists_no_items(items=items):
             return self.replace_empty_items(items=items, block=block)
+        if items is not None and items.flow_style:
+            raise self.refusal_of_brackets(node=items)
         bounds = self.item_block_bounds()
         insertion = bounds[-1][1] if bounds else len(self.lines)
         tail = "\n".join(self.lines[insertion:])

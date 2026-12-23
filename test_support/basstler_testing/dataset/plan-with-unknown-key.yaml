@@ -1,0 +1,24 @@
+schema_version: 1
+id: plan-with-an-unknown-key
+title: "A plan whose item carries a key of its author's own"
+default_repository: example-owner/example-repo
+waves:
+  - id: 1
+    name: "First wave"
+tracks:
+  - id: a-track
+    name: "A track"
+    wave: 1
+items:
+  - id: extended-item
+        # added by hand
+    title: "It carries a key of its author's own"
+    branch: null
+    track: a-track
+    depends_on: []
+    status: not started
+    difficulty: routine
+    contact:
+      name: "Its author"
+      notes: >
+        Reachable in the mornings.
