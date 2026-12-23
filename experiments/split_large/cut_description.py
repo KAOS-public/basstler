@@ -130,6 +130,18 @@ class Part(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     """
 
 
+class OpenPart(Part):
+    """
+    A part that is already open as a pull request of its own, which the source of the cut
+    contains.
+    """
+
+    source: str = Field(kw_only=True)
+    """
+    The pull request, as the part's message names it.
+    """
+
+
 # %% the whole description
 
 
@@ -184,6 +196,11 @@ class CutDescription(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     source: str
     """
     The change the code comes from, as every part's message names it.
+    """
+
+    below: OpenPart | None = None
+    """
+    The part the row stands on, read before all others.
     """
 
     parts: tuple[Part, ...] = Field(alias="part")

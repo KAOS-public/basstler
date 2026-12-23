@@ -22,11 +22,12 @@ The commands.
 """
 
 
-def row_of(*, cut: Path, base: str, head: str) -> Row:
+def row_of(*, cut: Path, base: str, head: str, below: str | None) -> Row:
     """
     :param cut: The description's file.
     :param base: The commit the pull request is merged into.
     :param head: The pull request's head, or the tree of its merge.
+    :param below: The head of the open pull request it stands on, if it does.
     :return: The row.
     """
     return Row(
@@ -34,11 +35,14 @@ def row_of(*, cut: Path, base: str, head: str) -> Row:
         description=CutDescription.from_file(path=cut),
         base=base,
         head=head,
+        below=below,
     )
 
 
 @app.command
-def units(cut: Path, base: str, head: str, path: str = "") -> None:
+def units(
+    cut: Path, base: str, head: str, path: str = "", *, below: str | None = None
+) -> None:
     """
     List every changed unit with its size and the part it goes into.
 
@@ -46,8 +50,9 @@ def units(cut: Path, base: str, head: str, path: str = "") -> None:
     :param base: The commit the pull request is merged into.
     :param head: The pull request's head, or the tree of its merge.
     :param path: Only files whose path holds this.
+    :param below: The head of the open pull request it stands on, if it does.
     """
-    row = row_of(cut=cut, base=base, head=head)
+    row = row_of(cut=cut, base=base, head=head, below=below)
     for file in row.files:
         if path not in file.cut.path:
             continue
@@ -61,15 +66,16 @@ def units(cut: Path, base: str, head: str, path: str = "") -> None:
 
 
 @app.command
-def fit(cut: Path, base: str, head: str) -> None:
+def fit(cut: Path, base: str, head: str, *, below: str | None = None) -> None:
     """
     Say how many changed lines the description names, and what no longer fits.
 
     :param cut: The description's file.
     :param base: The commit the pull request is merged into.
     :param head: The pull request's head, or the tree of its merge.
+    :param below: The head of the open pull request it stands on, if it does.
     """
-    row = row_of(cut=cut, base=base, head=head)
+    row = row_of(cut=cut, base=base, head=head, below=below)
     for misfit in row.misfits():
         print(misfit)
     counts = row.lines_by_kind()
@@ -78,7 +84,9 @@ def fit(cut: Path, base: str, head: str) -> None:
 
 
 @app.command
-def build(cut: Path, base: str, head: str, parent: str) -> None:
+def build(
+    cut: Path, base: str, head: str, parent: str, *, below: str | None = None
+) -> None:
     """
     Write one commit a part, and print each one's name and size.
 
@@ -86,12 +94,11 @@ def build(cut: Path, base: str, head: str, parent: str) -> None:
     :param base: The commit the pull request is merged into.
     :param head: The pull request's head, or the tree of its merge.
     :param parent: The commit the row stands on.
+    :param below: The head of the open pull request it stands on, if it does.
     """
-    row = row_of(cut=cut, base=base, head=head)
+    row = row_of(cut=cut, base=base, head=head, below=below)
     before = parent
-    for part, commit in zip(
-        row.description.parts, row.written(parent=parent), strict=True
-    ):
+    for part, commit in zip(row.parts, row.written(parent=parent), strict=True):
         size = CommitSize.between(checkout=row.checkout, base=before, head=commit)
         print(f"{commit[:12]} {size.read_lines:5} {part.name}: {part.title}")
         before = commit

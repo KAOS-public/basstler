@@ -1,5 +1,12 @@
 source = "the greeting sample"
 
+[below]
+name = "weather"
+source = "the weather sample"
+title = "Say how the weather is"
+reason = "People talk about it first."
+judgement = "none"
+
 [[part]]
 name = "farewell"
 title = "Say goodbye"

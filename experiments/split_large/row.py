@@ -16,7 +16,8 @@ from enum import StrEnum
 from functools import cached_property
 from pathlib import Path
 
-from cut_description import CutDescription, Part, PlacementKind
+from cut_description import CutDescription, OpenPart, Part, PlacementKind
+from exceptions import UndescribedPullRequestBelow
 from file_cut import FileCut, UnitChange
 
 NO_FILE_MODE = "000000"
@@ -75,6 +76,76 @@ class Checkout:
         :return: The one line it prints.
         """
         return self.git(*arguments).decode("utf-8").strip()
+
+    def changes(self, *, base: str, head: str) -> tuple[TreeEntry, ...]:
+        """
+        :param base: The commit or tree before.
+        :param head: The commit or tree after.
+        :return: What git says of each file that differs.
+        """
+        listing = self.git("diff-tree", "-r", "-z", "--no-renames", base, head)
+        entries = listing.decode("utf-8").split("\0")[:-1]
+        return tuple(
+            TreeEntry.from_listing(description=description, path=path)
+            for description, path in zip(entries[::2], entries[1::2], strict=True)
+        )
+
+    def commit_index(self, *, index: Path, parent: str, message: str) -> str:
+        """
+        :param index: An index file.
+        :param parent: The new commit's parent.
+        :param message: Its message.
+        :return: A new commit holding the index's files.
+        """
+        tree = self.git("write-tree", index=index).decode("utf-8").strip()
+        commit = self.git("commit-tree", tree, "-p", parent, given=message.encode())
+        return commit.decode("utf-8").strip()
+
+
+@dataclass(frozen=True, kw_only=True)
+class TreeEntry:
+    """
+    A file two trees hold differently.
+    """
+
+    path: str
+    """
+    The file.
+    """
+
+    base_mode: str
+    """
+    Its mode in the tree before.
+    """
+
+    head_mode: str
+    """
+    Its mode in the tree after.
+    """
+
+    head_blob: str
+    """
+    The name git gives its content in the tree after.
+    """
+
+    @classmethod
+    def from_listing(cls, *, description: str, path: str) -> TreeEntry:
+        """
+        :param description: What ``git diff-tree`` says of the file.
+        :param path: The file.
+        :return: The entry.
+        """
+        base_mode, head_mode, _, head_blob, _ = description.removeprefix(":").split()
+        return cls(
+            path=path, base_mode=base_mode, head_mode=head_mode, head_blob=head_blob
+        )
+
+    @property
+    def index_line(self) -> bytes:
+        """
+        The line telling git's index to hold the file as the tree after does.
+        """
+        return f"{self.head_mode} {self.head_blob}\t{self.path}\n".encode()
 
 
 class FileKind(StrEnum):
@@ -156,39 +227,61 @@ class Row:
     The commit or tree it ends at.
     """
 
+    below: str | None = None
+    """
+    The commit of the pull request the row stands on, ``None`` when there is none or
+    :attr:`base` holds it already.
+    """
+
+    @cached_property
+    def start(self) -> str:
+        """
+        The commit or tree the cut starts from: the base, with what is below merged in.
+        """
+        if self.below is None:
+            return self.base
+        return self.checkout.line("merge-tree", "--write-tree", self.base, self.below)
+
+    @property
+    def parts(self) -> tuple[Part, ...]:
+        """
+        Every part that gets a commit, in order.
+        """
+        if self.below is None:
+            return self.description.parts
+        if self.description.below is None:
+            raise UndescribedPullRequestBelow(commit=self.below)
+        return (self.description.below, *self.description.parts)
+
     @cached_property
     def files(self) -> tuple[ChangedFile, ...]:
         """
         Every changed file.
         """
-        listing = self.checkout.git(
-            "diff-tree", "-r", "-z", "--no-renames", self.base, self.head
-        ).decode("utf-8")
-        entries = listing.split("\0")[:-1]
         return tuple(
-            self.changed_file(modes=modes, path=path)
-            for modes, path in zip(entries[::2], entries[1::2], strict=True)
+            self.changed_file(entry=entry)
+            for entry in self.checkout.changes(base=self.start, head=self.head)
         )
 
-    def changed_file(self, *, modes: str, path: str) -> ChangedFile:
+    def changed_file(self, *, entry: TreeEntry) -> ChangedFile:
         """
-        :param modes: What git says of the file's two versions.
-        :param path: The file.
+        :param entry: What git says of the file.
         :return: The file.
         """
-        base_mode, head_mode = modes.removeprefix(":").split()[:2]
+        is_new = entry.base_mode == NO_FILE_MODE
+        is_gone = entry.head_mode == NO_FILE_MODE
         return ChangedFile(
             cut=FileCut(
-                path=path,
+                path=entry.path,
                 base_text=None
-                if base_mode == NO_FILE_MODE
-                else self.text(commit=self.base, path=path),
+                if is_new
+                else self.text(commit=self.start, path=entry.path),
                 head_text=None
-                if head_mode == NO_FILE_MODE
-                else self.text(commit=self.head, path=path),
+                if is_gone
+                else self.text(commit=self.head, path=entry.path),
                 description=self.description,
             ),
-            mode=base_mode if head_mode == NO_FILE_MODE else head_mode,
+            mode=entry.base_mode if is_gone else entry.head_mode,
         )
 
     def text(self, *, commit: str, path: str) -> str:
@@ -241,26 +334,26 @@ class Row:
         with tempfile.TemporaryDirectory() as directory:
             index = Path(directory) / "index"
             self.checkout.git("read-tree", parent, index=index)
-            for position, part in enumerate(self.description.parts):
-                entries = b"".join(
-                    self.index_entry(file=file, part=position) for file in self.files
-                )
+            for part, entries in zip(self.parts, self.index_entries(), strict=True):
                 self.checkout.git(
                     "update-index", "--add", "--index-info", given=entries, index=index
                 )
-                tree = self.checkout.git("write-tree", index=index).decode().strip()
-                parent = (
-                    self.checkout.git(
-                        "commit-tree",
-                        tree,
-                        "-p",
-                        parent,
-                        given=self.message(part=part, position=position).encode(),
-                    )
-                    .decode()
-                    .strip()
+                parent = self.checkout.commit_index(
+                    index=index, parent=parent, message=self.message(part=part)
                 )
                 yield parent
+
+    def index_entries(self) -> Iterator[bytes]:
+        """
+        :return: For each part, the lines telling git's index what its files are.
+        """
+        if self.below is not None:
+            changes = self.checkout.changes(base=self.base, head=self.start)
+            yield b"".join(entry.index_line for entry in changes)
+        for position in range(len(self.description.parts)):
+            yield b"".join(
+                self.index_entry(file=file, part=position) for file in self.files
+            )
 
     def index_entry(self, *, file: ChangedFile, part: int) -> bytes:
         """
@@ -280,18 +373,18 @@ class Row:
         )
         return f"{file.mode} {blob}\t{file.cut.path}\n".encode()
 
-    def message(self, *, part: Part, position: int) -> str:
+    def message(self, *, part: Part) -> str:
         """
         :param part: A part.
-        :param position: Its position in the row.
         :return: Its commit's message.
         """
         name = self.checkout.line("config", "user.name")
         address = self.checkout.line("config", "user.email")
+        source = part.source if isinstance(part, OpenPart) else self.description.source
         return (
             f"{part.title}\n\n{part.reason.strip()}\n\n"
-            f"Part {position + 1} of {len(self.description.parts)}. The code comes from "
-            f"{self.description.source}, unchanged\napart from stand-ins for what later "
+            f"Part {self.parts.index(part) + 1} of {len(self.parts)}. The code comes from "
+            f"{source}, unchanged\napart from stand-ins for what later "
             f"parts bring.\n\nMade with AI assistance\n\nSigned-off-by: {name} <{address}>\n"
         )
 

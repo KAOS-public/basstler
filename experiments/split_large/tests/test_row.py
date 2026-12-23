@@ -5,10 +5,12 @@ Writing a row of parts, and saying what of its description no longer fits.
 from __future__ import annotations
 
 import subprocess
+from dataclasses import replace
 from pathlib import Path, PurePosixPath
 
 import pytest
 from cut_description import CutDescription, PlacementKind
+from exceptions import UndescribedPullRequestBelow
 from file_cut import FileCut
 from row import Checkout, Row
 from samples import GreetingSample
@@ -92,6 +94,47 @@ def test_a_file_changing_only_its_imports_goes_into_its_file_s_part(row: Row) ->
         description=row.description,
     )
     assert cut.last_part == row.description.part_index(name="loud")
+
+
+# %% a row on an open pull request
+
+
+@pytest.fixture
+def row_on_another(row: Row) -> Row:
+    """
+    :return: The sample's change, which also holds a change open on its own.
+    """
+    checkout = row.checkout
+    checkout.git("checkout", "--quiet", "--detach", row.base)
+    TextFile(path=checkout.directory / "weather.txt").write(text="Rain.\n")
+    checkout.git("add", ".")
+    checkout.git("commit", "--quiet", "--message", "Say how the weather is")
+    below = checkout.line("rev-parse", "HEAD")
+    head = checkout.line("merge-tree", "--write-tree", row.head, below)
+    return replace(row, head=head, below=below)
+
+
+def test_the_pull_request_below_is_the_first_part(row_on_another: Row) -> None:
+    """
+    The first commit holds exactly what is open on its own, the last the whole change.
+    """
+    row = row_on_another
+    commits = list(row.written(parent=row.base))
+    assert [row.parts[0], *row.description.parts] == list(row.parts)
+    assert [
+        row.checkout.line("rev-parse", f"{commit}^{{tree}}")
+        for commit in (commits[0], commits[-1])
+    ] == [row.checkout.line("rev-parse", f"{row.below}^{{tree}}"), row.head]
+
+
+def test_a_pull_request_below_needs_a_description(row_on_another: Row) -> None:
+    """
+    A part nobody described has no title to give its commit.
+    """
+    undescribed = replace(row_on_another.description, below=None)
+    row = replace(row_on_another, description=undescribed)
+    with pytest.raises(UndescribedPullRequestBelow):
+        list(row.parts)
 
 
 # %% what no longer fits
