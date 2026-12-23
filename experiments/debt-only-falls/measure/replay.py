@@ -23,6 +23,11 @@ LAST_HELD_OUT = 560
 Its highest.
 """
 
+MECHANICAL = 523
+"""
+The pull request reported on its own, replayed last because it is the slowest.
+"""
+
 FIRST_HELD_OUT_MERGE = "f3b4e95c06d17d18f497271ba0d41382bce6529e"
 """
 The merge of #499, the first held-out one on main.
@@ -49,6 +54,7 @@ if __name__ == "__main__":
             for commit in history.commits(branch=LAST_HELD_OUT_MERGE)
             if FIRST_HELD_OUT <= (commit.pull_request_number or 0) <= LAST_HELD_OUT
         ]
+        commits.sort(key=lambda commit: commit.pull_request_number == MECHANICAL)
     if limit:
         commits = commits[-int(limit[0]) :]
     record_file = DebtRecordFile(path=Path(record_path))

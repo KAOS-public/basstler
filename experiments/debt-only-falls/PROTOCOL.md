@@ -74,4 +74,19 @@ form B misses (1) or (2): a gate that accuses wrongly, or that names what nobody
 
 ## Deviations
 
-None yet.
+Settled while building, on the tuning set only, before the freeze at commit 71e0eb3d1:
+
+- **13 of the 15 checkers run, not all.** The package boundary checker is left out: `code-rules new-crossings` already
+  compares it with the base, and it needs the installed workspace. The hand-built address checker is left out: it reads only
+  the installed package, not the files of another commit.
+- **The docstring checker runs without importing the checked file**, because a commit's files cannot be imported safely.
+  It therefore reports no method, only modules, classes, fields and functions.
+- **Ruff rules on**: C901 with a limit of 10 (the complexity rule of the protocol), PLR2004, FBT001, FBT003, TRY003
+  (outside tests), PTH. Too many arguments (PLR0913) and unused arguments (ARG001, ARG002) were tried and dropped: they are
+  not rules of AGENTS.md, and most hits were interface methods or fixtures.
+- **Edges of the AGENTS.md rules**: a `try` with only a `finally` is allowed; a file needs `# %%` headers once it has two
+  top-level definitions; an unfrozen dataclass is not reported when it has a base that could forbid freezing or when its file
+  assigns one of its fields.
+- **Known limit accepted**: a `try` moved into a differently written function of the same file counts as one removed and one added
+  (seen in #142). Its total stays level, but form B names it as added.
+- History ends at the merge of #560 (f5622eafe). Main moved on while the experiment ran; later merges are not read.
