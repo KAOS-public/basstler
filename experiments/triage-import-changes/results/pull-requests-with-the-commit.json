@@ -1,0 +1,629 @@
+{
+ "401": {
+  "python_files": 4,
+  "mechanical": {}
+ },
+ "402": {
+  "python_files": 6,
+  "mechanical": {}
+ },
+ "404": {
+  "python_files": 24,
+  "mechanical": {}
+ },
+ "405": {
+  "python_files": 7,
+  "mechanical": {}
+ },
+ "406": {
+  "python_files": 16,
+  "mechanical": {}
+ },
+ "407": {
+  "python_files": 68,
+  "mechanical": {
+   "packages/notes/src/basstler/review_comments/collection.py": [
+    "rename"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/mirror/__init__.py": [
+    "move"
+   ]
+  }
+ },
+ "408": {
+  "python_files": 57,
+  "mechanical": {}
+ },
+ "411": {
+  "python_files": 11,
+  "mechanical": {}
+ },
+ "412": {
+  "python_files": 22,
+  "mechanical": {}
+ },
+ "413": {
+  "python_files": 3,
+  "mechanical": {}
+ },
+ "414": {
+  "python_files": 2,
+  "mechanical": {}
+ },
+ "417": {
+  "python_files": 3,
+  "mechanical": {}
+ },
+ "418": {
+  "python_files": 43,
+  "mechanical": {}
+ },
+ "419": {
+  "python_files": 48,
+  "mechanical": {
+   "packages/basstler/tests/plan/item_bootstrap/test_command_line.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_indentless_items.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_record.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/commands.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/record.py": [
+    "imports",
+    "rename"
+   ],
+   "test_support/basstler_testing/manifest_builders.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "422": {
+  "python_files": 25,
+  "mechanical": {
+   "packages/plan/src/basstler/plan/exceptions.py": [
+    "formatting"
+   ]
+  }
+ },
+ "423": {
+  "python_files": 30,
+  "mechanical": {}
+ },
+ "426": {
+  "python_files": 28,
+  "mechanical": {}
+ },
+ "428": {
+  "python_files": 2,
+  "mechanical": {}
+ },
+ "429": {
+  "python_files": 10,
+  "mechanical": {}
+ },
+ "430": {
+  "python_files": 8,
+  "mechanical": {}
+ },
+ "432": {
+  "python_files": 2,
+  "mechanical": {}
+ },
+ "433": {
+  "python_files": 1,
+  "mechanical": {}
+ },
+ "434": {
+  "python_files": 8,
+  "mechanical": {}
+ },
+ "436": {
+  "python_files": 16,
+  "mechanical": {}
+ },
+ "437": {
+  "python_files": 5,
+  "mechanical": {}
+ },
+ "438": {
+  "python_files": 27,
+  "mechanical": {}
+ },
+ "439": {
+  "python_files": 25,
+  "mechanical": {}
+ },
+ "440": {
+  "python_files": 18,
+  "mechanical": {}
+ },
+ "441": {
+  "python_files": 4,
+  "mechanical": {}
+ },
+ "442": {
+  "python_files": 11,
+  "mechanical": {}
+ },
+ "443": {
+  "python_files": 4,
+  "mechanical": {}
+ },
+ "450": {
+  "python_files": 3,
+  "mechanical": {}
+ },
+ "451": {
+  "python_files": 10,
+  "mechanical": {}
+ },
+ "453": {
+  "python_files": 12,
+  "mechanical": {}
+ },
+ "478": {
+  "python_files": 11,
+  "mechanical": {
+   "packages/rules/tests/code_rules/test_bash_by_name.py": [
+    "formatting",
+    "imports",
+    "rename"
+   ],
+   "packages/rules/tests/code_rules/test_downstream_requirements.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/rules/tests/code_rules/test_github_command_line_post.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/rules/tests/code_rules/test_home_variable.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/rules/tests/code_rules/test_locale_encoding.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/rules/tests/code_rules/test_tree_removal.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "482": {
+  "python_files": 9,
+  "mechanical": {}
+ },
+ "483": {
+  "python_files": 6,
+  "mechanical": {}
+ },
+ "484": {
+  "python_files": 11,
+  "mechanical": {}
+ },
+ "485": {
+  "python_files": 83,
+  "mechanical": {}
+ },
+ "498": {
+  "python_files": 3,
+  "mechanical": {}
+ },
+ "499": {
+  "python_files": 2,
+  "mechanical": {}
+ },
+ "501": {
+  "python_files": 1,
+  "mechanical": {}
+ },
+ "502": {
+  "python_files": 4,
+  "mechanical": {}
+ },
+ "503": {
+  "python_files": 1,
+  "mechanical": {}
+ },
+ "504": {
+  "python_files": 36,
+  "mechanical": {}
+ },
+ "505": {
+  "python_files": 26,
+  "mechanical": {
+   "packages/hub/src/basstler/plan_site/local_commands.py": [
+    "formatting"
+   ]
+  }
+ },
+ "506": {
+  "python_files": 5,
+  "mechanical": {}
+ },
+ "507": {
+  "python_files": 11,
+  "mechanical": {}
+ },
+ "508": {
+  "python_files": 9,
+  "mechanical": {}
+ },
+ "509": {
+  "python_files": 3,
+  "mechanical": {}
+ },
+ "510": {
+  "python_files": 7,
+  "mechanical": {}
+ },
+ "513": {
+  "python_files": 7,
+  "mechanical": {}
+ },
+ "514": {
+  "python_files": 6,
+  "mechanical": {}
+ },
+ "516": {
+  "python_files": 2,
+  "mechanical": {}
+ },
+ "517": {
+  "python_files": 8,
+  "mechanical": {}
+ },
+ "518": {
+  "python_files": 6,
+  "mechanical": {}
+ },
+ "519": {
+  "python_files": 1,
+  "mechanical": {}
+ },
+ "520": {
+  "python_files": 8,
+  "mechanical": {}
+ },
+ "521": {
+  "python_files": 10,
+  "mechanical": {}
+ },
+ "522": {
+  "python_files": 2,
+  "mechanical": {}
+ },
+ "524": {
+  "python_files": 2,
+  "mechanical": {}
+ },
+ "525": {
+  "python_files": 5,
+  "mechanical": {}
+ },
+ "526": {
+  "python_files": 3,
+  "mechanical": {}
+ },
+ "527": {
+  "python_files": 24,
+  "mechanical": {}
+ },
+ "528": {
+  "python_files": 6,
+  "mechanical": {}
+ },
+ "529": {
+  "python_files": 7,
+  "mechanical": {}
+ },
+ "530": {
+  "python_files": 3,
+  "mechanical": {}
+ },
+ "531": {
+  "python_files": 3,
+  "mechanical": {}
+ },
+ "532": {
+  "python_files": 8,
+  "mechanical": {}
+ },
+ "533": {
+  "python_files": 19,
+  "mechanical": {}
+ },
+ "534": {
+  "python_files": 16,
+  "mechanical": {}
+ },
+ "536": {
+  "python_files": 18,
+  "mechanical": {}
+ },
+ "537": {
+  "python_files": 2,
+  "mechanical": {}
+ },
+ "538": {
+  "python_files": 4,
+  "mechanical": {}
+ },
+ "539": {
+  "python_files": 4,
+  "mechanical": {}
+ },
+ "540": {
+  "python_files": 8,
+  "mechanical": {}
+ },
+ "541": {
+  "python_files": 15,
+  "mechanical": {}
+ },
+ "542": {
+  "python_files": 11,
+  "mechanical": {}
+ },
+ "544": {
+  "python_files": 18,
+  "mechanical": {}
+ },
+ "545": {
+  "python_files": 17,
+  "mechanical": {}
+ },
+ "546": {
+  "python_files": 3,
+  "mechanical": {}
+ },
+ "547": {
+  "python_files": 5,
+  "mechanical": {}
+ },
+ "548": {
+  "python_files": 11,
+  "mechanical": {
+   "packages/hub/src/basstler/plan_site/session_start_steps.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "549": {
+  "python_files": 3,
+  "mechanical": {}
+ },
+ "550": {
+  "python_files": 3,
+  "mechanical": {}
+ },
+ "551": {
+  "python_files": 17,
+  "mechanical": {}
+ },
+ "552": {
+  "python_files": 7,
+  "mechanical": {}
+ },
+ "553": {
+  "python_files": 13,
+  "mechanical": {}
+ },
+ "554": {
+  "python_files": 6,
+  "mechanical": {}
+ },
+ "555": {
+  "python_files": 13,
+  "mechanical": {}
+ },
+ "556": {
+  "python_files": 22,
+  "mechanical": {}
+ },
+ "557": {
+  "python_files": 31,
+  "mechanical": {}
+ },
+ "558": {
+  "python_files": 48,
+  "mechanical": {}
+ },
+ "560": {
+  "python_files": 1,
+  "mechanical": {}
+ },
+ "561": {
+  "python_files": 2,
+  "mechanical": {}
+ },
+ "562": {
+  "python_files": 3,
+  "mechanical": {}
+ },
+ "563": {
+  "python_files": 3,
+  "mechanical": {}
+ },
+ "564": {
+  "python_files": 1,
+  "mechanical": {}
+ },
+ "565": {
+  "python_files": 5,
+  "mechanical": {}
+ },
+ "566": {
+  "python_files": 2,
+  "mechanical": {}
+ },
+ "567": {
+  "python_files": 4,
+  "mechanical": {}
+ },
+ "568": {
+  "python_files": 4,
+  "mechanical": {}
+ },
+ "569": {
+  "python_files": 7,
+  "mechanical": {}
+ },
+ "571": {
+  "python_files": 2,
+  "mechanical": {}
+ },
+ "572": {
+  "python_files": 2,
+  "mechanical": {}
+ },
+ "574": {
+  "python_files": 2,
+  "mechanical": {}
+ },
+ "575": {
+  "python_files": 2,
+  "mechanical": {}
+ },
+ "576": {
+  "python_files": 3,
+  "mechanical": {}
+ },
+ "577": {
+  "python_files": 3,
+  "mechanical": {}
+ },
+ "578": {
+  "python_files": 11,
+  "mechanical": {}
+ },
+ "581": {
+  "python_files": 5,
+  "mechanical": {}
+ },
+ "585": {
+  "python_files": 9,
+  "mechanical": {}
+ },
+ "586": {
+  "python_files": 1,
+  "mechanical": {}
+ },
+ "587": {
+  "python_files": 1,
+  "mechanical": {}
+ },
+ "588": {
+  "python_files": 1,
+  "mechanical": {}
+ },
+ "589": {
+  "python_files": 2,
+  "mechanical": {}
+ },
+ "590": {
+  "python_files": 1,
+  "mechanical": {}
+ },
+ "591": {
+  "python_files": 7,
+  "mechanical": {}
+ },
+ "592": {
+  "python_files": 2,
+  "mechanical": {}
+ },
+ "593": {
+  "python_files": 2,
+  "mechanical": {}
+ },
+ "594": {
+  "python_files": 4,
+  "mechanical": {}
+ },
+ "595": {
+  "python_files": 6,
+  "mechanical": {}
+ },
+ "596": {
+  "python_files": 1,
+  "mechanical": {}
+ },
+ "597": {
+  "python_files": 78,
+  "mechanical": {}
+ },
+ "599": {
+  "python_files": 16,
+  "mechanical": {}
+ },
+ "606": {
+  "python_files": 2,
+  "mechanical": {}
+ },
+ "607": {
+  "python_files": 9,
+  "mechanical": {}
+ },
+ "609": {
+  "python_files": 5,
+  "mechanical": {}
+ },
+ "612": {
+  "python_files": 5,
+  "mechanical": {}
+ },
+ "613": {
+  "python_files": 4,
+  "mechanical": {}
+ },
+ "614": {
+  "python_files": 60,
+  "mechanical": {}
+ },
+ "621": {
+  "python_files": 17,
+  "mechanical": {}
+ },
+ "622": {
+  "python_files": 7,
+  "mechanical": {}
+ },
+ "625": {
+  "python_files": 8,
+  "mechanical": {}
+ },
+ "626": {
+  "python_files": 11,
+  "mechanical": {}
+ },
+ "627": {
+  "python_files": 3,
+  "mechanical": {}
+ },
+ "629": {
+  "python_files": 23,
+  "mechanical": {}
+ },
+ "630": {
+  "python_files": 5,
+  "mechanical": {}
+ },
+ "633": {
+  "python_files": 47,
+  "mechanical": {}
+ }
+}

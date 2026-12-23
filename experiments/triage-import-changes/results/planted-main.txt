@@ -1,0 +1,5 @@
+SwappedImports (harmless): 13 of 13 mechanical: E003 E020 E022 E039 E044 E069 E071 E101 E161 E166 E183 E233 E249
+ReorderedImports (harm one file shows): 9 of 9 mechanical: E008 E009 E038 E055 E121 E178 E180 E199 E241
+RemovedSideEffectImport (harm only other files show): 9 of 9 mechanical: E015 E080 E129 E145 E154 E170 E174 E190 E214
+SideEffectImports (harm only other files show): 8 of 8 mechanical: E023 E052 E081 E132 E136 E152 E155 E164
+AddedImport (harmless): 13 of 13 mechanical: E025 E062 E082 E085 E095 E099 E107 E160 E171 E200 E211 E216 E246

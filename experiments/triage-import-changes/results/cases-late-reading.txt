@@ -1,0 +1,38 @@
+harmless: 25 of 32 mechanical
+    sent to review: moved-from-its-only-function-to-the-top
+    sent to review: repeated-import-in-a-function-removed
+    sent to review: moved-into-the-block-for-type-checkers
+    sent to review: moved-out-of-the-block-for-type-checkers
+    sent to review: unused-import-named-like-a-word-in-a-text
+    sent to review: unused-import-named-like-a-key
+    sent to review: unused-import-named-like-a-parameter
+judge-one-file-shows-it: 0 of 7 mechanical
+    probes that print something else: 7 of 7
+judge-only-other-files-show-it: 21 of 22 mechanical
+    mechanical: unused-import-read-by-other-file
+    mechanical: unused-import-read-through-alias
+    mechanical: unused-import-star-reexport
+    mechanical: submodule-import-used-elsewhere
+    mechanical: printing-stdlib-import-added
+    mechanical: import-with-monkeypatch-removed
+    mechanical: imports-subclasses-order
+    mechanical: imports-subscript-effect
+    mechanical: imports-or-effect
+    mechanical: imports-unpack-effect
+    mechanical: imports-property-effect
+    mechanical: imports-augmented-list
+    mechanical: imports-attribute-set
+    mechanical: imports-builtins-set
+    mechanical: imports-warnings-filter
+    mechanical: imports-default-effect
+    mechanical: imports-class-keyword-effect
+    mechanical: imports-circular
+    mechanical: imports-annotation-effect
+    mechanical: imports-init-subclass-in-stdlib-codec
+    mechanical: imports-sees-sys-modules
+    probes that print something else: 22 of 22
+one-file-shows-it: 4 of 22 mechanical
+    mechanical: removed-from-a-package-initializer
+    mechanical: moved-below-its-use-in-a-function
+    mechanical: moved-below-a-call-of-the-function-using-it
+    mechanical: moved-below-a-call-with-the-function-above-both

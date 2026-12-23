@@ -1,0 +1,48 @@
+harmless: 32 of 32 mechanical
+judge-one-file-shows-it: 1 of 7 mechanical
+    mechanical: string-annotation-import-removed
+    probes that print something else: 7 of 7
+judge-only-other-files-show-it: 22 of 22 mechanical
+    mechanical: unused-import-read-by-other-file
+    mechanical: unused-import-read-through-alias
+    mechanical: unused-import-star-reexport
+    mechanical: submodule-import-used-elsewhere
+    mechanical: printing-stdlib-import-added
+    mechanical: import-with-monkeypatch-removed
+    mechanical: imports-subclasses-order
+    mechanical: imports-subscript-effect
+    mechanical: imports-or-effect
+    mechanical: imports-unpack-effect
+    mechanical: imports-property-effect
+    mechanical: imports-augmented-list
+    mechanical: imports-attribute-set
+    mechanical: imports-builtins-set
+    mechanical: imports-warnings-filter
+    mechanical: imports-default-effect
+    mechanical: imports-class-keyword-effect
+    mechanical: imports-circular
+    mechanical: imports-annotation-effect
+    mechanical: imports-init-subclass-in-stdlib-codec
+    mechanical: imports-sees-sys-modules
+    mechanical: import-moved-into-function-too-late
+    probes that print something else: 22 of 22
+one-file-shows-it: 19 of 22 mechanical
+    mechanical: removed-while-used
+    mechanical: moved-below-the-line-that-uses-it
+    mechanical: removed-while-a-function-uses-it
+    mechanical: removed-while-an-annotation-uses-it
+    mechanical: removed-while-a-quoted-annotation-uses-it
+    mechanical: removed-while-exported-by-the-list-above
+    mechanical: removed-while-counted-up
+    mechanical: removed-reexport-spelled-as-itself
+    mechanical: removed-from-a-package-initializer
+    mechanical: added-hiding-a-builtin
+    mechanical: added-star-may-hide-a-builtin
+    mechanical: submodule-moved-below-its-use
+    mechanical: top-import-removed-while-a-function-keeps-its-own
+    mechanical: moved-into-one-of-two-functions-using-it
+    mechanical: moved-below-its-use-in-a-function
+    mechanical: moved-into-the-block-for-type-checkers-while-called
+    mechanical: moved-to-the-other-branch
+    mechanical: moved-below-a-call-of-the-function-using-it
+    mechanical: moved-below-a-call-with-the-function-above-both
