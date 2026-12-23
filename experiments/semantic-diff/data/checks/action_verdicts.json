@@ -1,0 +1,602 @@
+[
+ {
+  "identifier": "KAOS-public__basstler-43",
+  "index": 1,
+  "verdict": "right",
+  "reason": "The field is new in the class."
+ },
+ {
+  "identifier": "scikit-learn__scikit-learn-32826",
+  "index": 1,
+  "verdict": "wrong about the change",
+  "reason": "The statement was not removed: it now stands, unchanged, inside the test function that uses it."
+ },
+ {
+  "identifier": "pydantic__pydantic-12640",
+  "index": 1,
+  "verdict": "right",
+  "reason": "The old text is gone and the new one stands in its place, as often as said."
+ },
+ {
+  "identifier": "KAOS-public__basstler-124",
+  "index": 1,
+  "verdict": "right",
+  "reason": "The old text is gone and the new one stands in its place, as often as said."
+ },
+ {
+  "identifier": "python-poetry__poetry-11301",
+  "index": 4,
+  "verdict": "right",
+  "reason": "`found_extras` starts as `expanded_extras.keys()` instead of `set()`."
+ },
+ {
+  "identifier": "Textualize__rich-3861",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The names come from the other module now."
+ },
+ {
+  "identifier": "pandas-dev__pandas-62038",
+  "index": 0,
+  "verdict": "wrong about the change",
+  "reason": "`result` was split into `result1` and `result2`; only 2 of the 4 places became `result1`."
+ },
+ {
+  "identifier": "aio-libs__aiohttp-11876",
+  "index": 5,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "aio-libs__aiohttp-14552",
+  "index": 2,
+  "verdict": "right",
+  "reason": "The condition reads the new field."
+ },
+ {
+  "identifier": "python__mypy-19294",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The second half of the condition is gone."
+ },
+ {
+  "identifier": "celery__celery-9799",
+  "index": 0,
+  "verdict": "wrong about behaviour",
+  "reason": "Deleting a local name only when it is not None is not a change anybody can observe."
+ },
+ {
+  "identifier": "pytest-dev__pytest-14568",
+  "index": 1,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "scrapy__scrapy-7813",
+  "index": 8,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "encode__httpx-3699",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The name is new in both lists of public names."
+ },
+ {
+  "identifier": "KAOS-public__basstler-71",
+  "index": 2,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "networkx__networkx-8568",
+  "index": 9,
+  "verdict": "right",
+  "reason": "Both empty prints are gone."
+ },
+ {
+  "identifier": "pandas-dev__pandas-62038",
+  "index": 3,
+  "verdict": "wrong about the change",
+  "reason": "The line belongs to `result2` and `expected2`; the line with `result3` is new. No `result1` stood here before."
+ },
+ {
+  "identifier": "KAOS-public__basstler-128",
+  "index": 4,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-154",
+  "index": 17,
+  "verdict": "right",
+  "reason": "Both foreign keys point to the other table now."
+ },
+ {
+  "identifier": "KAOS-public__basstler-128",
+  "index": 8,
+  "verdict": "right",
+  "reason": "The import is gone from the file."
+ },
+ {
+  "identifier": "Textualize__rich-3861",
+  "index": 3,
+  "verdict": "right",
+  "reason": "The value is new in the file."
+ },
+ {
+  "identifier": "pypa__pip-13246",
+  "index": 5,
+  "verdict": "right",
+  "reason": "All 5 file names changed their case."
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-706",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The name is new in the import."
+ },
+ {
+  "identifier": "aio-libs__aiohttp-11876",
+  "index": 8,
+  "verdict": "right",
+  "reason": "All 9 places call `create_autospec` now; their new arguments are other actions."
+ },
+ {
+  "identifier": "aio-libs__aiohttp-11776",
+  "index": 1,
+  "verdict": "right",
+  "reason": "The import is gone from the file."
+ },
+ {
+  "identifier": "encode__httpx-3773",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The test accepts a second encoding now."
+ },
+ {
+  "identifier": "scikit-learn__scikit-learn-32826",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The import is new, and a function used a local `tomllib` before."
+ },
+ {
+  "identifier": "psf__requests-7292",
+  "index": 1,
+  "verdict": "right",
+  "reason": "The path is used without the call."
+ },
+ {
+  "identifier": "pallets__flask-5818",
+  "index": 27,
+  "verdict": "right",
+  "reason": "Both calls pass `ctx` first now."
+ },
+ {
+  "identifier": "python-poetry__poetry-11301",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "Textualize__rich-3942",
+  "index": 4,
+  "verdict": "right",
+  "reason": "A copy is changed instead of the element's own text."
+ },
+ {
+  "identifier": "aio-libs__aiohttp-14552",
+  "index": 1,
+  "verdict": "right",
+  "reason": "The field is new in the class."
+ },
+ {
+  "identifier": "tornadoweb__tornado-3466",
+  "index": 1,
+  "verdict": "right",
+  "reason": "The option is set only when the limited API can be used."
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-823",
+  "index": 2,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "Textualize__rich-3807",
+  "index": 0,
+  "verdict": "right",
+  "reason": "Both places read the new local variable."
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-823",
+  "index": 3,
+  "verdict": "right",
+  "reason": "The call has the new argument, as often as said."
+ },
+ {
+  "identifier": "KAOS-public__basstler-185",
+  "index": 41,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "pallets__flask-5818",
+  "index": 32,
+  "verdict": "right",
+  "reason": "The call has the new argument, as often as said."
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-212",
+  "index": 1,
+  "verdict": "right",
+  "reason": "All 4 assertions compare with the other attribute now."
+ },
+ {
+  "identifier": "ansible__ansible-85338",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The old text is gone and the new one stands in its place, as often as said."
+ },
+ {
+  "identifier": "tornadoweb__tornado-3466",
+  "index": 2,
+  "verdict": "right",
+  "reason": "The value is new in the file."
+ },
+ {
+  "identifier": "KAOS-public__basstler-71",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "scrapy__scrapy-7813",
+  "index": 19,
+  "verdict": "right",
+  "reason": "The parameter is new; a call without it gets 0."
+ },
+ {
+  "identifier": "pydantic__pydantic-11111",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "pydantic__pydantic-13540",
+  "index": 2,
+  "verdict": "wrong about behaviour",
+  "reason": "The new test only skips work: without validators the old code gave the same empty list."
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-706",
+  "index": 1,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "aio-libs__aiohttp-11776",
+  "index": 5,
+  "verdict": "right",
+  "reason": "The decorator is gone from all 4 tests."
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-212",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The frame of the points is another attribute now."
+ },
+ {
+  "identifier": "KAOS-public__basstler-185",
+  "index": 23,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "python-poetry__poetry-11072",
+  "index": 3,
+  "verdict": "right",
+  "reason": "The call appends to `candidates`; the two old lists became one."
+ },
+ {
+  "identifier": "pytest-dev__pytest-14568",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "aio-libs__aiohttp-11776",
+  "index": 2,
+  "verdict": "right",
+  "reason": "The import is gone from the file."
+ },
+ {
+  "identifier": "scikit-learn__scikit-learn-31316",
+  "index": 4,
+  "verdict": "right",
+  "reason": "The call has the new argument, as often as said."
+ },
+ {
+  "identifier": "python__mypy-21357",
+  "index": 2,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "psf__requests-7292",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The import is gone from the file."
+ },
+ {
+  "identifier": "KAOS-public__basstler-185",
+  "index": 97,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "networkx__networkx-8568",
+  "index": 2,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-814",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "celery__celery-10567",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-823",
+  "index": 4,
+  "verdict": "right",
+  "reason": "The call has the new argument, as often as said."
+ },
+ {
+  "identifier": "scikit-learn__scikit-learn-31316",
+  "index": 5,
+  "verdict": "right",
+  "reason": "The call has the new argument, as often as said."
+ },
+ {
+  "identifier": "pallets__flask-5962",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The test is gone and stands nowhere else."
+ },
+ {
+  "identifier": "pallets__flask-5812",
+  "index": 20,
+  "verdict": "right",
+  "reason": "The import is gone from the file."
+ },
+ {
+  "identifier": "scikit-learn__scikit-learn-31316",
+  "index": 3,
+  "verdict": "right",
+  "reason": "The old text is gone and the new one stands in its place, as often as said."
+ },
+ {
+  "identifier": "aio-libs__aiohttp-11876",
+  "index": 9,
+  "verdict": "right",
+  "reason": "The call is `create_autospec` now; its new arguments are another action."
+ },
+ {
+  "identifier": "pydantic__pydantic-13540",
+  "index": 1,
+  "verdict": "wrong about behaviour",
+  "reason": "The new test only skips work: without validators the six statements did nothing."
+ },
+ {
+  "identifier": "pypa__pip-13246",
+  "index": 9,
+  "verdict": "right",
+  "reason": "The old text is gone and the new one stands in its place, as often as said."
+ },
+ {
+  "identifier": "tornadoweb__tornado-3466",
+  "index": 3,
+  "verdict": "right",
+  "reason": "The second half of the condition is new."
+ },
+ {
+  "identifier": "pydantic__pydantic-13540",
+  "index": 0,
+  "verdict": "wrong about behaviour",
+  "reason": "The new test only skips work: without serializers the statement did nothing."
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-569",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The argument is gone."
+ },
+ {
+  "identifier": "Textualize__rich-3807",
+  "index": 1,
+  "verdict": "right",
+  "reason": "`self.width` became `size.width`. Unclear alone: `self` stays in many other places."
+ },
+ {
+  "identifier": "pallets__flask-5818",
+  "index": 13,
+  "verdict": "right",
+  "reason": "All 5 places read the request from `ctx`."
+ },
+ {
+  "identifier": "pydantic__pydantic-12640",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The old text is gone and the new one stands in its place, as often as said."
+ },
+ {
+  "identifier": "KAOS-public__basstler-345",
+  "index": 11,
+  "verdict": "wrong about behaviour",
+  "reason": "The reason is false: files that import from this module and mention `Path` take it from `pathlib`."
+ },
+ {
+  "identifier": "encode__httpx-3832",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The old text is gone and the new one stands in its place, as often as said."
+ },
+ {
+  "identifier": "ansible__ansible-84544",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "python-poetry__poetry-11072",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "KAOS-public__basstler-43",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The field is new in the class."
+ },
+ {
+  "identifier": "scrapy__scrapy-7813",
+  "index": 3,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "celery__celery-10714",
+  "index": 1,
+  "verdict": "right",
+  "reason": "The call stands in this `try` now."
+ },
+ {
+  "identifier": "aio-libs__aiohttp-11876",
+  "index": 29,
+  "verdict": "right only read in order",
+  "reason": "The base had `mock.AsyncMock()` here; the call the arguments go to comes from an earlier action."
+ },
+ {
+  "identifier": "pandas-dev__pandas-62038",
+  "index": 1,
+  "verdict": "wrong about the change",
+  "reason": "`expected` was split into `expected1` and `expected2`; only 2 of the 4 places became `expected1`."
+ },
+ {
+  "identifier": "aio-libs__aiohttp-14552",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The three statements stand in this `try` now."
+ },
+ {
+  "identifier": "sqlfluff__sqlfluff-8138",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "KAOS-public__basstler-124",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The field is new in the class."
+ },
+ {
+  "identifier": "pallets__flask-5812",
+  "index": 1,
+  "verdict": "right",
+  "reason": "The local variable has the new name in all 3 places."
+ },
+ {
+  "identifier": "KAOS-public__basstler-243",
+  "index": 1,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-117",
+  "index": 13,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "sphinx-doc__sphinx-14139",
+  "index": 0,
+  "verdict": "wrong about behaviour",
+  "reason": "`first_row` is the same element, taken step by step, so the test compares the same."
+ },
+ {
+  "identifier": "python__mypy-21357",
+  "index": 1,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "KAOS-public__basstler-185",
+  "index": 37,
+  "verdict": "right only read in order",
+  "reason": "In the base these files do not mention `HTTPStatus`; the use before the import comes from an earlier action."
+ },
+ {
+  "identifier": "KAOS-public__basstler-71",
+  "index": 4,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "KAOS-public__basstler-243",
+  "index": 0,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "aio-libs__aiohttp-11776",
+  "index": 9,
+  "verdict": "right",
+  "reason": "The test is gone and stands nowhere else."
+ },
+ {
+  "identifier": "KAOS-public__basstler-345",
+  "index": 8,
+  "verdict": "wrong about behaviour",
+  "reason": "The reason is false: files that import from this module and mention `Mapping` take it from `collections.abc`."
+ },
+ {
+  "identifier": "python-poetry__poetry-11301",
+  "index": 3,
+  "verdict": "right",
+  "reason": "The parameter is gone, with the bare `*` before it."
+ },
+ {
+  "identifier": "cram2__cognitive_robot_abstract_machine-814",
+  "index": 7,
+  "verdict": "right",
+  "reason": "The import is new in the file."
+ },
+ {
+  "identifier": "pallets__flask-5818",
+  "index": 9,
+  "verdict": "right",
+  "reason": "All 15 functions take `ctx` now, without a default."
+ },
+ {
+  "identifier": "pypa__pip-13246",
+  "index": 6,
+  "verdict": "right",
+  "reason": "The old text is gone and the new one stands in its place, as often as said."
+ },
+ {
+  "identifier": "pandas-dev__pandas-62038",
+  "index": 2,
+  "verdict": "wrong about the change",
+  "reason": "The base says `result`, not `result1`; the name comes from the wrong rename of action 0."
+ }
+]

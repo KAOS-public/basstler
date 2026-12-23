@@ -1,0 +1,22 @@
+{
+ "actions read": 100,
+ "actions by verdict": {
+  "right": 86,
+  "wrong about the change": 5,
+  "wrong about behaviour": 7,
+  "right only read in order": 2
+ },
+ "wrong actions": 12,
+ "wrong actions, 95% interval": [
+  0.07,
+  0.198
+ ],
+ "pull requests read in full": 20,
+ "with a rename or move": 3,
+ "renames and moves by verdict": {
+  "described in other words": 1,
+  "listed as uncertain": 1,
+  "named": 5,
+  "missed": 2
+ }
+}

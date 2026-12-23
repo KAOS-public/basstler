@@ -1,0 +1,131 @@
+[
+ {
+  "identifier": "aio-libs__aiohttp-11876",
+  "found": [
+   {
+    "change": "variable on_chunk_sent of two tests to on_chunk_sent_mock",
+    "verdict": "described in other words",
+    "reason": "Action 10 says that the one is used instead of the other, because a new function took the old name."
+   }
+  ]
+ },
+ {
+  "identifier": "pytest-dev__pytest-14246",
+  "found": []
+ },
+ {
+  "identifier": "scrapy__scrapy-7813",
+  "found": [
+   {
+    "change": "class _LenientHTTP11ClientProtocol to _ScrapyHTTP11ClientProtocol",
+    "verdict": "listed as uncertain",
+    "reason": "The class got a constructor and its method changed much; listed as a possible match and as a new class."
+   }
+  ]
+ },
+ {
+  "identifier": "sqlfluff__sqlfluff-7508",
+  "found": []
+ },
+ {
+  "identifier": "networkx__networkx-8568",
+  "found": []
+ },
+ {
+  "identifier": "KAOS-public__basstler-13",
+  "found": [
+   {
+    "change": "class UpstreamReviewError to UpstreamReadError",
+    "verdict": "named",
+    "reason": "Action 0."
+   },
+   {
+    "change": "class UpstreamReviewReader to UpstreamPullRequestReader",
+    "verdict": "named",
+    "reason": "Action 1."
+   },
+   {
+    "change": "class UnresolvedThreadReport to UpstreamPullRequestReport",
+    "verdict": "named",
+    "reason": "Action 2."
+   },
+   {
+    "change": "class PullRequestReviewSnapshot to UpstreamPullRequestSnapshot",
+    "verdict": "named",
+    "reason": "Action 3."
+   },
+   {
+    "change": "field current_pull_request_reviews to snapshot",
+    "verdict": "named",
+    "reason": "Action 4."
+   },
+   {
+    "change": "method from_json of the snapshot to assemble",
+    "verdict": "missed",
+    "reason": "The body keeps its shape but reads attributes instead of keys, so too little is alike; listed as a new function."
+   },
+   {
+    "change": "fields has_next_page and end_cursor of ReviewThreadPage to the new class PageInfo",
+    "verdict": "missed",
+    "reason": "Listed as two removed fields and a new class."
+   }
+  ]
+ },
+ {
+  "identifier": "pandas-dev__pandas-63548",
+  "found": []
+ },
+ {
+  "identifier": "python-poetry__poetry-11072",
+  "found": []
+ },
+ {
+  "identifier": "psf__black-5242",
+  "found": []
+ },
+ {
+  "identifier": "pydantic__pydantic-12640",
+  "found": []
+ },
+ {
+  "identifier": "encode__httpx-3773",
+  "found": []
+ },
+ {
+  "identifier": "Textualize__rich-3807",
+  "found": []
+ },
+ {
+  "identifier": "KAOS-public__basstler-118",
+  "found": []
+ },
+ {
+  "identifier": "sphinx-doc__sphinx-14139",
+  "found": []
+ },
+ {
+  "identifier": "python-poetry__poetry-11301",
+  "found": [],
+  "remark": "No rename or move, but three loops became the functions get_override_marker and _expand_package_extras with changes; both are listed as new."
+ },
+ {
+  "identifier": "python__mypy-19396",
+  "found": []
+ },
+ {
+  "identifier": "aio-libs__aiohttp-11776",
+  "found": []
+ },
+ {
+  "identifier": "KAOS-public__basstler-243",
+  "found": []
+ },
+ {
+  "identifier": "tornadoweb__tornado-3466",
+  "found": []
+ },
+ {
+  "identifier": "pydantic__pydantic-11111",
+  "found": []
+ }
+]
