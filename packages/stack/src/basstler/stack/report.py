@@ -115,7 +115,8 @@ class MergeVerdict(StrEnum):
 
     UNKNOWN = "UNKNOWN"
     """
-    This git could not try the merge, as one before 2.38.
+    The merge could not be tried: a reference is missing, or this git cannot try one, as
+    before 2.38.
     """
 
 

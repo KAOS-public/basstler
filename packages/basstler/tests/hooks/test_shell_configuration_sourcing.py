@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from basstler.bash import Bash
+from basstler.environment import UserDirectoryVariable
 from basstler.git.environment import GitVariable
 from basstler.locations import BasstlerVariable, ClaudeCodeVariable, PluginLocation
 from basstler.text_file import TextFile
@@ -286,3 +287,59 @@ def test_an_old_git_is_asked_in_the_project_not_where_the_session_is(
     )
 
     assert found == project.resolve().as_posix()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_an_old_git_that_trusts_only_the_project_finds_its_directory(
+    configured_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    Debian 11's git 2.30.2 refuses another user's repository unless ``safe.directory``
+    names it, and asked inside ``.git`` it looks for that path instead.
+    """
+    configuration = tmp_path / "git" / "config"
+    configuration.parent.mkdir()
+    configured_repository.run_git(
+        "config",
+        "--file",
+        configuration.as_posix(),
+        "safe.directory",
+        configured_repository.project_root.resolve().as_posix(),
+    )
+
+    found = configured_repository.configuration_output(
+        command='printf "%s" "$(basstler_project_directory)"',
+        **{
+            UserDirectoryVariable.CONFIGURATION_HOME.variable: tmp_path.as_posix(),
+            GitVariable.ASSUME_DIFFERENT_OWNER: "1",
+        },
+    )
+
+    assert found == configured_repository.project_root.resolve().as_posix()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_common_directory_that_is_not_there_is_named_the_same_with_an_old_git(
+    configured_repository: ScratchRepository, request: pytest.FixtureRequest
+):
+    """
+    A relative ``GIT_COMMON_DIR`` seen from a folder below the project's top names none.
+    """
+    folder = configured_repository.project_root / "folder"
+    folder.mkdir()
+    overrides = {
+        ClaudeCodeVariable.PROJECT_DIRECTORY: folder.as_posix(),
+        GitVariable.COMMON_DIRECTORY: "../.git",
+    }
+    command = 'printf "%s" "${REPOSITORY_COMMON_DIRECTORY}"'
+    with_a_newer_git = configured_repository.configuration_output(
+        command=command, **overrides
+    )
+    request.getfixturevalue("old_git")
+
+    with_an_old_git = configured_repository.configuration_output(
+        command=command, **overrides
+    )
+
+    assert Path(with_an_old_git).resolve() == Path(with_a_newer_git).resolve()
