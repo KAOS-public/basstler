@@ -13,7 +13,7 @@ from basstler.code_rules.checker import CodeRuleChecker
 from basstler.code_rules.fixes import FixableChecker
 from basstler.code_rules.rule import Section
 from basstler.code_rules.rule_module import RuleModule
-from basstler.playbook.playbook import PlaybookFile
+from basstler.playbook.playbook import DefaultPlaybook, Playbook, PlaybookFile
 from basstler.playbook.ruleset import Ruleset
 
 
@@ -50,11 +50,17 @@ class ProjectCodeRules:
         :param project_root: The project's root.
         :return: The code rulesets of the playbook the project runs basstler with.
         """
-        return cls(
-            rulesets=PlaybookFile(project_root=project_root)
-            .read()
-            .components_of(kind=CodeRuleset)
+        return cls.from_playbook(
+            playbook=PlaybookFile(project_root=project_root).read()
         )
+
+    @classmethod
+    def from_playbook(cls, *, playbook: Playbook) -> ProjectCodeRules:
+        """
+        :param playbook: A playbook.
+        :return: The code rulesets it holds.
+        """
+        return cls(rulesets=playbook.components_of(kind=CodeRuleset))
 
     @property
     def sections(self) -> list[type[Section]]:
@@ -89,7 +95,9 @@ class ProjectCodeRules:
 @dataclass(frozen=True, kw_only=True)
 class ProjectFiles:
     """
-    Files of one project, held to the rules that project chose.
+    Files of one project, held to the rules that project chose; those of another
+    repository than the current directory's to every installed rule, as reading a
+    playbook runs its code.
     """
 
     playbook_file: PlaybookFile
@@ -118,21 +126,44 @@ class ProjectFiles:
             for playbook_file, project_paths in paths_by_playbook_file.items()
         )
 
+    @property
+    def leaves_playbook_unread(self) -> bool:
+        """
+        Whether the project chose its rules in a playbook that is not run.
+        """
+        return (
+            self.playbook_file.is_present
+            and not self.playbook_file.is_of_current_repository
+        )
+
     @cached_property
     def code_rules(self) -> ProjectCodeRules:
         """
         The rules the files are held to.
         """
+        if self.leaves_playbook_unread:
+            return ProjectCodeRules.from_playbook(playbook=DefaultPlaybook())
         return ProjectCodeRules.from_project(
             project_root=self.playbook_file.project_root
         )
 
-    @property
-    def unchosen_rules_notice(self) -> str:
+    def unchosen_rules_notice(self, *, found_violations: bool) -> str | None:
         """
-        What tells the user which rules a project without a playbook is held to.
+        :param found_violations: Whether the files break a rule they are held to.
+        :return: What tells the user that the files are held to rules their project did
+            not choose; none where it chose them, or has no playbook and nothing to
+            report.
         """
         root = self.playbook_file.project_root.as_posix()
+        if self.leaves_playbook_unread:
+            return (
+                f"{self.playbook_file.path.as_posix()} was not read, because reading it "
+                "runs its code and it is in another repository than the current "
+                "directory; every rule of the installed basstler packages was used. Run "
+                f"the command from {root} to use the rules chosen there."
+            )
+        if self.playbook_file.is_present or not found_violations:
+            return None
         return (
             f"{root} has no {self.playbook_file.path.name} choosing its rules, so every "
             "rule of the installed basstler packages was used."

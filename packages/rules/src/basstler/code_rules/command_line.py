@@ -97,13 +97,12 @@ def check(
     exit_code = CodeRulesExitCode.SUCCESS
     for project, suite in suites.items():
         violations = suite.violations(paths=project.paths)
-        if not violations:
-            continue
-        exit_code = CodeRulesExitCode.CHANGES_NEEDED
         for violation in violations:
+            exit_code = CodeRulesExitCode.CHANGES_NEEDED
             logger.error(violation.render())
-        if not project.playbook_file.is_present:
-            logger.warning(project.unchosen_rules_notice)
+        notice = project.unchosen_rules_notice(found_violations=bool(violations))
+        if notice:
+            logger.warning(notice)
     return exit_code
 
 
@@ -116,21 +115,24 @@ def fix(paths: list[Path] | None = None) -> CodeRulesExitCode:
 
     :param paths: The Python files to fix.
     """
-    changed: dict[ProjectFiles, dict[EditablePythonSourceFile, str]] = {}
-    for project in ProjectFiles.group_by_project(paths=paths or []):
+    changed: dict[ProjectFiles, dict[EditablePythonSourceFile, str]] = {
+        project: {} for project in ProjectFiles.group_by_project(paths=paths or [])
+    }
+    for project, sources in changed.items():
         fixer = SourceFixer(checkers=project.code_rules.fixable_checkers)
         for path in project.paths:
             source_file = EditablePythonSourceFile(path=path)
             source = fixer.fix_module(source_file=source_file).result.code
             if source != source_file.read():
-                changed.setdefault(project, {})[source_file] = source
+                sources[source_file] = source
     for project, sources in changed.items():
         for source_file, source in sources.items():
             source_file.write(text=source)
             logger.info("Fixed %s", source_file.path)
-        if not project.playbook_file.is_present:
-            logger.warning(project.unchosen_rules_notice)
-    if changed:
+        notice = project.unchosen_rules_notice(found_violations=bool(sources))
+        if notice:
+            logger.warning(notice)
+    if any(changed.values()):
         return CodeRulesExitCode.CHANGES_NEEDED
     return CodeRulesExitCode.SUCCESS
 

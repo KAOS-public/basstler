@@ -112,26 +112,44 @@ class PlaybookFile:
             there is none, the one the repository's root would hold. The current
             directory's for a file in no repository.
         """
-        directories = path.resolve().parents
-        repository_root = next(
-            (
-                directory
-                for directory in directories
-                if (directory / WorkspaceLocation.GIT_DIRECTORY).exists()
-            ),
-            None,
-        )
+        repository_root = cls.repository_root_above(directory=path.parent)
         if repository_root is None:
             return cls(project_root=Path.cwd())
         return next(
             (
                 playbook_file
-                for directory in directories
+                for directory in path.resolve().parents
                 if directory.is_relative_to(repository_root)
                 and (playbook_file := cls(project_root=directory)).is_present
             ),
             cls(project_root=repository_root),
         )
+
+    @staticmethod
+    def repository_root_above(*, directory: Path) -> Path | None:
+        """
+        :param directory: A directory.
+        :return: The root of the innermost repository holding it; none where none does.
+        """
+        resolved = directory.resolve()
+        return next(
+            (
+                candidate
+                for candidate in (resolved, *resolved.parents)
+                if (candidate / WorkspaceLocation.GIT_DIRECTORY).exists()
+            ),
+            None,
+        )
+
+    @property
+    def is_of_current_repository(self) -> bool:
+        """
+        Whether the project lies in the repository of the current directory, whose code
+        the user chose to run; without any repository, whether neither lies in one.
+        """
+        return self.repository_root_above(
+            directory=self.project_root
+        ) == self.repository_root_above(directory=Path.cwd())
 
     @property
     def path(self) -> Path:

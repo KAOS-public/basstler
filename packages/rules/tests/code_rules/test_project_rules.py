@@ -13,6 +13,7 @@ from basstler.code_rules.command_line import CodeRulesExitCode, check, fix
 from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.locale_encoding import LocaleEncodingChecker
 from basstler.code_rules.ruleset import ProjectFiles
+from basstler.locations import WorkspaceLocation
 from basstler.playbook.playbook import PlaybookFile
 from basstler.text_file import TextFile
 
@@ -74,4 +75,59 @@ def test_a_project_that_chose_no_rules_is_told_which_were_used(
     assert run(rule_breaking_module) == CodeRulesExitCode.CHANGES_NEEDED
 
     (project,) = ProjectFiles.group_by_project(paths=[rule_breaking_module])
-    assert project.unchosen_rules_notice in capsys.readouterr().err.splitlines()
+    assert project.unchosen_rules_notice(found_violations=True) in (
+        capsys.readouterr().err.splitlines()
+    )
+
+
+# %% files of another repository
+
+
+@pytest.fixture
+def module_of_another_repository(rule_breaking_module, tmp_path, monkeypatch) -> Path:
+    """
+    :return: A module with a fixable violation, in a repository around the working
+        directory's whose playbook cannot be run.
+    """
+    working_repository = tmp_path / "working-repository"
+    (working_repository / WorkspaceLocation.GIT_DIRECTORY).mkdir(parents=True)
+    monkeypatch.chdir(working_repository)
+    shutil.copy(PlaybookFile(project_root=PlaybookSnippet.UNDECLARED).path, tmp_path)
+    return rule_breaking_module
+
+
+@pytest.mark.parametrize(
+    "run",
+    [lambda path: check([path], all_lines=True), lambda path: fix([path])],
+    ids=[CodeRulesCommand.CHECK, CodeRulesCommand.FIX],
+)
+def test_the_playbook_of_another_repository_is_not_run(
+    run, module_of_another_repository, capsys
+):
+    """
+    Its files are held to every installed rule, and the user is told that its own choice
+    was left unread.
+    """
+    assert run(module_of_another_repository) == CodeRulesExitCode.CHANGES_NEEDED
+
+    (project,) = ProjectFiles.group_by_project(paths=[module_of_another_repository])
+    assert project.leaves_playbook_unread
+    assert project.unchosen_rules_notice(found_violations=True) in (
+        capsys.readouterr().err.splitlines()
+    )
+
+
+def test_a_clean_file_of_another_repository_still_names_the_unread_playbook(
+    module_of_another_repository, capsys
+):
+    """
+    Finding nothing does not tell that the rules chosen there hold.
+    """
+    fix([module_of_another_repository])
+    capsys.readouterr()
+
+    assert fix([module_of_another_repository]) == CodeRulesExitCode.SUCCESS
+    (project,) = ProjectFiles.group_by_project(paths=[module_of_another_repository])
+    assert project.unchosen_rules_notice(found_violations=False) in (
+        capsys.readouterr().err.splitlines()
+    )

@@ -228,6 +228,24 @@ def test_a_playbook_outside_a_files_repository_is_not_its_projects(repository):
     assert not found.is_present
 
 
+def test_only_projects_of_the_current_directorys_repository_are_of_it(
+    repository, monkeypatch
+):
+    """
+    A repository around the current directory's, or within it, is another.
+    """
+    around, within = repository.parent, repository / "package" / "vendored"
+    for other in (around, within):
+        (other / WorkspaceLocation.GIT_DIRECTORY).mkdir(parents=True)
+    monkeypatch.chdir(repository / "package")
+
+    assert [
+        project_root
+        for project_root in (around, repository, repository / "package", within)
+        if PlaybookFile(project_root=project_root).is_of_current_repository
+    ] == [repository, repository / "package"]
+
+
 def test_a_file_in_no_repository_is_the_current_directorys(tmp_path, monkeypatch):
     """
     Without a repository, the project is the one the command is run in.
