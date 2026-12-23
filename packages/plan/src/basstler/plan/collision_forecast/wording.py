@@ -46,9 +46,7 @@ class Wording:
         ('Move', 'PlanItem', 'plan/model.py')
         """
         spaced = "".join(
-            character
-            if character.isalnum() or character in NAME_PUNCTUATION
-            else " "
+            character if character.isalnum() or character in NAME_PUNCTUATION else " "
             for character in self.text
         )
         stripped = (name.strip(NAME_PUNCTUATION) for name in spaced.split())

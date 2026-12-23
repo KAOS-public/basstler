@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from basstler.class_property import classproperty
+from basstler.plan.collision_forecast.command_line import plan_app
 from basstler.plan.handover_command import plan_handover_app
 from basstler.plan.kickoff_review import KickoffReviewStep
 from basstler.plan.model_scale import ModelScale
@@ -298,6 +299,7 @@ class PlanContribution(PackageContribution):
     @classproperty
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
         return (
+            CommandGroup(app=plan_app),
             CommandGroup(app=plan_handover_app),
             CommandGroup(app=repository_rules_app),
             CommandGroup(app=plan_tracking_issue_app),

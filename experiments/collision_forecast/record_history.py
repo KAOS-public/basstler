@@ -659,9 +659,9 @@ class HistoryRecorder:
             if None in commits
             else self.conflicting_paths(first=commits[0], second=commits[1])
         )
-        both_changed = {
-            PurePosixPath(path).name for path in earlier.changed_paths
-        } & {PurePosixPath(path).name for path in later.changed_paths}
+        both_changed = {PurePosixPath(path).name for path in earlier.changed_paths} & {
+            PurePosixPath(path).name for path in later.changed_paths
+        }
         shared = tuple(
             path
             for path in conflicting or ()

@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import math
 from collections import Counter, defaultdict
-from collections.abc import Mapping
-from dataclasses import dataclass
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, replace
 from functools import cached_property
 from pathlib import PurePosixPath
 
@@ -97,6 +97,27 @@ class ChangeForecast:
     """
     How likely it changes each file, without the files nothing points to.
     """
+
+    def moved_into(self, *, files: RepositoryFiles) -> ChangeForecast:
+        """
+        :param files: The files of a later commit.
+        :return: This forecast with each file as it is called there, without those gone.
+        """
+        likelihoods: dict[PurePosixPath, float] = {}
+        for path, likelihood in self.likelihoods.items():
+            present = files.moved_to(path=path)
+            if present is not None:
+                likelihoods[present] = max(likelihoods.get(present, 0.0), likelihood)
+        return replace(self, likelihoods=likelihoods)
+
+    def with_changed(self, *, paths: Iterable[PurePosixPath]) -> ChangeForecast:
+        """
+        :param paths: The files the work has changed already.
+        :return: This forecast with those files certain.
+        """
+        return replace(
+            self, likelihoods={**self.likelihoods, **dict.fromkeys(paths, 1.0)}
+        )
 
     def collision_risk(self, *, other: ChangeForecast) -> float:
         """
@@ -309,9 +330,7 @@ class ChangeForecaster:
         :return: The share of the earlier changes most like it that touched each file.
         """
         similarities = Counter(
-            dict(
-                enumerate(self.landed.rarity.similarities(wording=Wording(text=text)))
-            )
+            dict(enumerate(self.landed.rarity.similarities(wording=Wording(text=text))))
         )
         return self.landed.share_changing_each_file(
             changes={
@@ -342,6 +361,4 @@ class ChangeForecaster:
         The share of the newest changes that touched each file.
         """
         newest = range(min(self.recent_change_count, len(self.landed.changes)))
-        return self.landed.share_changing_each_file(
-            changes=dict.fromkeys(newest, 1.0)
-        )
+        return self.landed.share_changing_each_file(changes=dict.fromkeys(newest, 1.0))

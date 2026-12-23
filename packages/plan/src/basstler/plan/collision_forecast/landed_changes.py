@@ -60,9 +60,7 @@ class LandedChange:
         What it is about: its message and the names of the files it changed.
         """
         return Wording(
-            text="\n".join(
-                [self.message, *sorted({path.name for path in self.paths})]
-            )
+            text="\n".join([self.message, *sorted({path.name for path in self.paths})])
         )
 
 
