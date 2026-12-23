@@ -1,5 +1,7 @@
 # Rules that see the whole repository
 
+An independent judge disagrees with landing the first part now: see [JUDGE.md](JUDGE.md).
+
 **In short.** Go on with a part of it. Finding calls whose arguments can be swapped unnoticed, and naming those
 arguments, works well enough to land, with a range
 that still allows 42%. The other three rules are useful as hints in basstler only. The main
