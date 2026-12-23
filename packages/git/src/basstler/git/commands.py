@@ -683,6 +683,19 @@ class GitCommandRunner:
             return
         self.run("update-ref", reference, commit)
 
+    def move_branch(self, *, branch: str, reference: str) -> GitCommandResult:
+        """
+        Point a branch at a commit where git allows it.
+
+        :param branch: The branch to move, created when there is none.
+        :param reference: The reference naming the commit to point it at.
+        :return: What git answered: from version 2.38 on it refuses while a worktree, this
+            checkout included, has the branch checked out or is rebasing or bisecting it.
+        """
+        return self.attempt(
+            "branch", GitOption.QUIET, GitOption.FORCE, branch, reference
+        )
+
     def file_at(self, *, commit: str, path: str | PurePath) -> str | None:
         """
         :param commit: The commit to read from.

@@ -4,6 +4,7 @@ Merging a session's edit of a plan onto the plan as another writer has since lef
 
 from __future__ import annotations
 
+import dataclasses
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,7 @@ from basstler.plan.merge import (
     RoadmapPart,
 )
 from basstler.plan.model import ItemStatus, ManifestKey
+from basstler.plan.validation import PlanValidator
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.plan.concurrent_edits import (
@@ -226,6 +228,34 @@ def test_an_item_edit_sharing_its_id_with_a_wave_and_a_track_leaves_them_untouch
     result = PlanMerge(read=read, session=session, latest=read).merged()
 
     assert result.manifest_text == session.manifest_text
+
+
+# %% an item without an id
+
+
+def version_with_an_item_without_an_id() -> PlanVersion:
+    """
+    :return: The fixture plan, whose second item names its branch but no id.
+    """
+    version = read_version()
+    return dataclasses.replace(
+        version,
+        manifest_text=version.manifest_text.replace(
+            f"{ManifestKey.IDENTIFIER.key}: {SECOND_ITEM}\n    ", ""
+        ),
+    )
+
+
+def test_a_plan_with_an_item_without_an_id_can_be_saved_again():
+    """
+    A plan validation accepts takes a session's roadmap edit when it is saved.
+    """
+    saved = version_with_an_item_without_an_id()
+    assert SECOND_ITEM not in saved.manifest_text
+    PlanValidator(manifest=saved.manifest_content).validate()  # must not raise
+    session = set_roadmap(saved, DatasetLocation.ROADMAP_WITH_SESSION_RULE)
+
+    assert PlanMerge(read=saved, session=session, latest=saved).merged() == session
 
 
 # %% edits to the same part
