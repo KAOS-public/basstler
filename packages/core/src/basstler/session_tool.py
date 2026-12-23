@@ -162,6 +162,16 @@ class CloudSessionTool(SessionTool):
     Starts another cloud session.
     """
 
+    LIST_SESSIONS = "mcp__claude-code-remote__list_sessions"
+    """
+    Lists cloud sessions, newest first.
+    """
+
+    MESSAGE_SESSION = "mcp__claude-code-remote__send_message"
+    """
+    Sends a message to another cloud session, which starts it when it is not running.
+    """
+
     READ_SESSION = "mcp__claude-code-remote__get_session"
     """
     Reads another cloud session's state.
@@ -175,4 +185,15 @@ class CloudSessionTool(SessionTool):
     ARCHIVE_SESSION = "mcp__claude-code-remote__archive_session"
     """
     Archives a cloud session and releases its container.
+    """
+
+
+class ArtifactTool(SessionTool):
+    """
+    A tool of the claude.ai artifacts server.
+    """
+
+    LIST_DOCUMENTS = "mcp__claude-artifacts__db_list"
+    """
+    Lists the documents of one collection of an artifact's database.
     """

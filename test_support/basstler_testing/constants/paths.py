@@ -1690,6 +1690,43 @@ class HomeVariableSnippet(PathEnumeration):
     """
 
 
+class OrchestratorSituationLocation(PathEnumeration):
+    """
+    The invented situations an orchestrator's standing is tested on, and the texts their
+    transcripts are built from.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "orchestrator-situations"
+    """
+    The directory holding one JSON file a situation.
+    """
+
+    EVENT_SHAPES = DIRECTORY / "shapes"
+    """
+    One template a kind of session event.
+    """
+
+    UNTRUSTED_SESSION_DATA = DIRECTORY / "results" / "untrusted-session-data.txt"
+    """
+    What the cloud session tools wrap their JSON in.
+    """
+
+    UNTRUSTED_DOCUMENTS = DIRECTORY / "results" / "untrusted-documents.txt"
+    """
+    What the artifact tools wrap a page of documents in.
+    """
+
+    MORE_ROWS = DIRECTORY / "results" / "more-rows.txt"
+    """
+    The note a session list with further pages ends with.
+    """
+
+    KEPT_IN_A_FILE = DIRECTORY / "results" / "kept-in-a-file.txt"
+    """
+    What stands in the transcript for a result too long for the conversation.
+    """
+
+
 class PackageBoundarySnippet(PathEnumeration):
     """
     A workspace of two distributions the package boundary check reads.

@@ -1,0 +1,2 @@
+Error: result ($length characters across 4 lines) exceeds maximum allowed tokens. Output has been saved to $path.
+Read the file in parts to see the whole result.
