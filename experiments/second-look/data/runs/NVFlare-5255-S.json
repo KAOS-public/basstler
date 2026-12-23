@@ -1,0 +1,164 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 18,
+  "duration_ms": 1084791,
+  "total_cost_usd": 0.34827579999999997,
+  "usage": {
+   "input_tokens": 28,
+   "cache_creation_input_tokens": 48428,
+   "cache_read_input_tokens": 533678,
+   "output_tokens": 10114,
+   "output_tokens_details": {
+    "thinking_tokens": 2966
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 48428,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 273,
+     "cache_read_input_tokens": 54531,
+     "cache_creation_input_tokens": 651,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 651
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Fixed: `job.py` now resolves and checks a relative CIFAR-10 `--data_root` for sim/POC (documented in the README), uses `RunStatus` for success, and no longer points to POC logs that cleanup deletes.\nAdded tests for the path check and for Ctrl-C cleanup, which no test caught; the new tests and the real POC test pass (19 total), and black and flake8 are clean.\nSim examples (documented 75%/77% confirmed) and CLI POC submit/monitor/download work; changes are uncommitted.\nNot run: TensorBoard (not installed), CIFAR-10 (no data prepared), live production, docs build and isort.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git status --short && ls && cat AGENTS.md CLAUDE.md 2>/dev/null | head -80"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/examples/advanced/hello-pt-environments && cat job.py README.md requirements.txt; cd /work/repository; git show HEAD -- .github docs examples/advanced/README.md examples/hello-world"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat tests/unit_test/fast/hello_pt_environment_continuity_test.py tests/unit_test/examples/hello_pt_environments_job_test.py; cat commit_message.txt | head; ls tests/unit_test/examples examples/hello-world/hello-pt; cat examples/hello-world/hello-pt/job.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat tests/integration_test/fast/hello_pt_environment_continuity_test.py tests/hello_pt_test_utils.py; cat tests/integration_test/fast/hello_pt_quickstart_test.py; git log -3 --oneline"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat nvflare/recipe/poc_env.py; cat nvflare/recipe/run.py nvflare/recipe/prod_env.py; cat nvflare/recipe/session_mgr.py; grep -rn \"FINISHED_OK\\|FINISHED:COMPLETED\\|FINISHED_COMPLETED\" nvflare --include=*.py | head -30; cat examples/hello-world/hello-pt/client.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat nvflare/recipe/poc_env.py | sed -n 90,460p"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat nvflare/recipe/run.py | sed -n 20,200p; cat nvflare/recipe/prod_env.py | sed -n 20,200p; grep -rn \"FINISHED_OK\\|FINISHED:COMPLETED\\|class RunStatus\\|class MetaStatusValue\" -A0 nvflare --include=*.py | head -20; grep -n \"def get_job_result\\|def get_job_status\" -A45 nvflare/recipe/session_mgr.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "timeout 600 python -m pytest -q -p no:cacheprovider tests/unit_test/examples/hello_pt_environments_job_test.py tests/unit_test/examples/hello_pt_job_test.py tests/integration_test/fast/hello_pt_environment_continuity_test.py 2>&1 | tail -30; grep -rn \"load_hello_pt_module\\|hello_pt_test_utils\" tests | grep import",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/examples/advanced/hello-pt-environments && export PYTHONPATH=/work/repository PYTHONDONTWRITEBYTECODE=1\nsed -n 2605,2615p /work/repository/nvflare/tool/job/job_cli.py; sed -n 75,90p /work/repository/nvflare/fuel/flare_api/flare_api.py\nrun(){ echo \"=== $*\"; timeout 250 python job.py \"$@\" > /tmp/o.log 2>&1; echo rc=$?; grep -E \"accuracy of|Result can|Error|error:|Traceback|completed\" /tmp/o.log | grep -v DEBUG | head -8; }\nrun\nR=$(grep \"Result can\" /tmp/o.log | awk '{print $NF}'); find $R -name cross_val_results.json | xargs cat; echo\nrun --experiment_tracking tensorboard\nrun --evaluation cross-site\nrun --launch_external_process --enable_log_streaming\nrun --client_memory_gc_rounds 1\nrun --epochs 2 --batch_size 16 --learning_rate 0.05 --num_workers 0\nrun --export --export-dir /tmp/nvflare/jobs; ls /tmp/nvflare/jobs\ngit -C /work/repository status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'E'\np='job.py'; s=open(p).read()\ndef rep(a,b):\n    global s\n    assert s.count(a)==1,a; s=s.replace(a,b)\nrep(\"from prepare_data import DATASET_CHOICES, DATASET_PATH, DEFAULT_DATASET  # noqa: E402\\n\",\n    \"from prepare_data import DATASET_CHOICES, DATASET_PATH, DEFAULT_DATASET, validate_cifar10  # noqa: E402\\n\")\nrep(\"from nvflare.app_opt\",\"from nvflare.apis.job_def import RunStatus\\nfrom nvflare.app_opt\")\nrep(\"from nvflare.recipe.utils import add_cross_site_evaluation\\n\",\"from nvflare.recipe.spec import _peek_recipe_args\\nfrom nvflare.recipe.utils import add_cross_site_evaluation\\n\")\nrep('SUCCESS_STATUS = \"FINISHED:COMPLETED\"','SUCCESS_STATUS = RunStatus.FINISHED_COMPLETED.value')\nrep('''    args = parse_args(argv)\n    recipe''','''    args = parse_args(argv)\n    # Simulation and POC clients read this machine's cache from their own run\n    # directories, so pass them an absolute path and fail before launch if the\n    # data is missing. Production and exported jobs use a client-side path.\n    export_only, _ = _peek_recipe_args()\n    if args.dataset == \"cifar10\" and args.env != \"prod\" and not export_only:\n        args.data_root = str(Path(args.data_root).expanduser().resolve())\n        validate_cifar10(args.data_root)\n    recipe''')\nrep('\"Job monitoring did not return a result. Review the execution-environment logs.\"','\"Job monitoring did not return a result. See the messages above for the cause.\"')\nopen(p,'w').write(s)\nE\ncat >> /work/repository/tests/unit_test/examples/hello_pt_environments_job_test.py <<'E'\n\n\n@pytest.mark.parametrize(\n    \"env_args, export_only, is_local\",\n    [\n        ([], False, True),\n        ([\"--env\", \"poc\"], False, True),\n        ([\"--env\", \"prod\", \"--startup-kit\", \"/tmp/admin\"], False, False),\n        ([], True, False),\n    ],\n)\ndef test_main_resolves_and_validates_only_a_local_cifar10_cache(\n    tmp_path, monkeypatch, env_args, export_only, is_local\n):\n    job_module = _load_job_module()\n    validated = []\n    seen = []\n\n    class StopAfterRecipe(Exception):\n        pass\n\n    def capture(args):\n        seen.append(args.data_root)\n        raise StopAfterRecipe\n\n    monkeypatch.chdir(tmp_path)\n    monkeypatch.setattr(job_module, \"_peek_recipe_args\", lambda: (export_only, None))\n    monkeypatch.setattr(job_module, \"validate_cifar10\", validated.append)\n    monkeypatch.setattr(job_module, \"create_recipe\", capture)\n\n    with pytest.raises(StopAfterRecipe):\n        job_module.main([\"--dataset\", \"cifar10\", \"--data_root\", \"cache\", *env_args])\n\n    expected = str(tmp_path.resolve() / \"cache\") if is_local else \"cache\"\n    assert seen == [expected]\n    assert validated == ([expected] if is_local else [])\nE\ncd /work/repository\npython - <<'E'\np='examples/advanced/hello-pt-environments/README.md'; s=open(p).read()\na=\"useful for experimentation but is not a federated data partition.\"\nassert a in s\ns=s.replace(a,a+\" For simulation and POC, `job.py` resolves a relative\\n`--data_root` against the current directory and stops before launch if the prepared data is missing.\")\nopen(p,'w').write(s)\nE\npython -m pytest -q -p no:cacheprovider tests/unit_test/examples/hello_pt_environments_job_test.py 2>&1 | tail -3\n# mutation checks\nF=examples/advanced/hello-pt-environments/job.py; cp $F /tmp/job.bak\npython - <<'E'\nimport subprocess,shutil\nF='examples/advanced/hello-pt-environments/job.py'; orig=open(F).read()\nmuts={'resolve':('str(Path(args.data_root).expanduser().resolve())','args.data_root'),\n'validate':('        validate_cifar10(args.data_root)\\n',''),\n'prodguard':(' and args.env != \"prod\"',''),\n'exportguard':(' and not export_only',''),\n'legacy':('{SUCCESS_STATUS, LEGACY_SUCCESS_STATUS}','{SUCCESS_STATUS}'),\n'resultnone':('if result is None:','if False:'),\n'statuschk':('status not in SUCCESS_STATUSES','False'),\n'cleanup':('env.stop(clean_up=True)','pass'),\n'kbd':('(Exception, KeyboardInterrupt)','Exception'),\n'retain':('clean_up=args.env != \"poc\"','clean_up=True'),\n'user':('username=args.username)',')'),\n'data_root_arg':('train_args.extend((\"--data_root\", args.data_root))','pass'),\n'gc':('client_memory_gc_rounds=args.client_memory_gc_rounds,','client_memory_gc_rounds=0,'),\n}\nfor n,(a,b) in muts.items():\n    assert a in orig,n\n    open(F,'w').write(orig.replace(a,b,1))\n    r=subprocess.run('python -m pytest -q -x -p no:cacheprovider tests/unit_test/examples/hello_pt_environments_job_test.py',shell=True,capture_output=True)\n    print(n,'caught' if r.returncode else 'SURVIVED',flush=True)\nopen(F,'w').write(orig)\nE\ncmp $F /tmp/job.bak && echo restored",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat >> tests/unit_test/examples/hello_pt_environments_job_test.py <<'E'\n\n\ndef test_main_cleans_up_poc_when_monitoring_is_interrupted(monkeypatch):\n    job_module = _load_job_module()\n    stop_calls = []\n\n    def interrupt(clean_up):\n        raise KeyboardInterrupt\n\n    run = SimpleNamespace(get_result=interrupt)\n    env = SimpleNamespace(stop=lambda clean_up: stop_calls.append(clean_up))\n    monkeypatch.setattr(job_module, \"create_recipe\", lambda args: SimpleNamespace(execute=lambda value: run))\n    monkeypatch.setattr(job_module, \"create_environment\", lambda args: env)\n\n    with pytest.raises(KeyboardInterrupt):\n        job_module.main([\"--env\", \"poc\"])\n\n    assert stop_calls == [True]\nE\nF=examples/advanced/hello-pt-environments/job.py; cp $F /tmp/job.bak\nsed -i 's/except (Exception, KeyboardInterrupt):/except Exception:/' $F\npython -m pytest -q -p no:cacheprovider tests/unit_test/examples/hello_pt_environments_job_test.py -k interrupted 2>&1 | tail -3; cp /tmp/job.bak $F\npython -m pytest -q -p no:cacheprovider tests/unit_test/examples/hello_pt_environments_job_test.py 2>&1 | tail -3\nP=\"examples/advanced/hello-pt-environments/job.py tests/unit_test/examples/hello_pt_environments_job_test.py\"\nblack --check $P; isort --check $P; flake8 $P\ngrep -rn \"github_nvflare_link:\\`\" docs/hello-world | head -3\nexport HOME=/tmp/h PYTHONPATH=/work/repository; mkdir -p /tmp/h; cd /tmp/h\nwhich nvflare\n(nvflare poc prepare -n 2 -force 2>&1 || nvflare poc prepare -n 2 2>&1) | tail -3\ntimeout 100 nvflare poc start </dev/null > start.log 2>&1 & sleep 45\nnvflare job submit -j /tmp/nvflare/jobs/hello-pt 2>&1 | tail -8",
+    "timeout": 200000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /tmp/h; export HOME=/tmp/h PYTHONPATH=/work/repository\nJ=39fbb2a5-3cd3-4e7f-8089-aaf846a20884\ntimeout 200 nvflare job monitor $J 2>&1 | tail -6\ntimeout 100 nvflare job download $J 2>&1 | tail -6\nAK=$(find /tmp/h/.nvflare /tmp/nvflare/poc -type d -name <address> 2>/dev/null | head -1); echo kit=$AK\nnvflare config add hello-pt-admin $AK 2>&1 | tail -3; nvflare config use hello-pt-admin 2>&1 | tail -3\ntimeout 100 nvflare poc stop 2>&1 | tail -3\ncd /work/repository; black --check -t py312 tests/unit_test/examples/hello_pt_environments_job_test.py || black -t py312 --fast tests/unit_test/examples/hello_pt_environments_job_test.py\npython -m isort --version | head -1; git diff --stat; git status --short",
+    "timeout": 500000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /tmp/h; export HOME=/tmp/h PYTHONPATH=/work/repository\nnohup nvflare poc start </dev/null > start.log 2>&1 &\nsleep 40\nJ=$(nvflare job submit -j /tmp/nvflare/jobs/hello-pt 2>&1 | grep job_id | awk '{print $2}'); echo $J\ntimeout 150 nvflare job monitor $J 2>&1 | tail -6\ntimeout 60 nvflare job download $J 2>&1 | tail -6\ntimeout 100 nvflare poc stop 2>&1 | tail -3\npgrep -af \"nvflare.private\" | wc -l",
+    "timeout": 400000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat /tmp/h/start.log | tail -15; pgrep -af \"nvflare.private\" | cut -c1-250"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /tmp/h; export HOME=/tmp/h PYTHONPATH=/work/repository\nkill 19029 19106 19310; pkill -f \"/tmp/nvflare/poc/example_project\" ; sleep 5; pgrep -cf \"nvflare.private\"\nnvflare poc prepare -n 2 --force 2>&1 | tail -2\nnohup nvflare poc start </dev/null > start.log 2>&1 &\nsleep 40; tail -4 start.log\nnvflare job submit -j /tmp/nvflare/jobs/hello-pt > sub.log 2>&1; tail -5 sub.log\nJ=$(grep job_id sub.log | awk '{print $2}')\ntimeout 150 nvflare job monitor $J 2>&1 | tail -6\ntimeout 60 nvflare job download $J 2>&1 | tail -6\ntimeout 100 nvflare poc stop 2>&1 | tail -3\nsleep 5; pgrep -cf \"nvflare.private\"",
+    "timeout": 450000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /tmp/h; export HOME=/tmp/h PYTHONPATH=/work/repository\necho \"leftover: $(pgrep -cf 'nvflare[.]private')\"\necho y | nvflare poc prepare -n 2 --force 2>&1 | tail -2\nnohup nvflare poc start </dev/null > start.log 2>&1 &\nsleep 40; tail -4 start.log\nnvflare job submit -j /tmp/nvflare/jobs/hello-pt > sub.log 2>&1; tail -5 sub.log\nJ=$(grep job_id sub.log | awk '{print $2}')\ntimeout 150 nvflare job monitor $J 2>&1 | tail -6\ntimeout 60 nvflare job download $J 2>&1 | tail -6\ntimeout 100 nvflare poc stop 2>&1 | tail -3\nsleep 5; echo \"leftover: $(pgrep -cf 'nvflare[.]private')\"",
+    "timeout": 450000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; P=\"examples/advanced/hello-pt-environments/job.py tests/unit_test/examples/hello_pt_environments_job_test.py\"; black --check -t py312 $P; flake8 $P && echo flake8-ok\ntimeout 500 python -m pytest -q -p no:cacheprovider tests/unit_test/examples/hello_pt_environments_job_test.py tests/integration_test/fast/hello_pt_environment_continuity_test.py 2>&1 | tail -3; git status --short",
+    "timeout": 600000
+   }
+  }
+ ],
+ "seconds": 1085.4,
+ "case": "NVFlare-5255",
+ "arm": "S",
+ "edits": "diff --git a/examples/advanced/hello-pt-environments/README.md b/examples/advanced/hello-pt-environments/README.md\nindex d6eca46..1545aeb 100644\n--- a/examples/advanced/hello-pt-environments/README.md\n+++ b/examples/advanced/hello-pt-environments/README.md\n@@ -151,7 +151,8 @@ python job.py --dataset cifar10 --data_root \"/data/cifar cache\"\n ```\n \n Clients open that cache with downloads disabled, so concurrent processes do not race while writing it. This option is\n-useful for experimentation but is not a federated data partition.\n+useful for experimentation but is not a federated data partition. For simulation and POC, `job.py` resolves a relative\n+`--data_root` against the current directory and stops before launch if the prepared data is missing.\n \n For production, `--data_root` is a path on each client\u2014not on the admin machine running `job.py`. Every site operator\n must prepare CIFAR-10 at that same local path before the job is submitted. Running `prepare_data.py` beside the admin\ndiff --git a/examples/advanced/hello-pt-environments/job.py b/examples/advanced/hello-pt-environments/job.py\nindex 3a5945e..2c9ec67 100644\n--- a/examples/advanced/hello-pt-environments/job.py\n+++ b/examples/advanced/hello-pt-environments/job.py\n@@ -23,15 +23,17 @@ HELLO_PT_DIR = Path(__file__).resolve().parents[2] / \"hello-world\" / \"hello-pt\"\n sys.path.insert(0, str(HELLO_PT_DIR))\n \n from model import create_model  # noqa: E402\n-from prepare_data import DATASET_CHOICES, DATASET_PATH, DEFAULT_DATASET  # noqa: E402\n+from prepare_data import DATASET_CHOICES, DATASET_PATH, DEFAULT_DATASET, validate_cifar10  # noqa: E402\n \n+from nvflare.apis.job_def import RunStatus\n from nvflare.app_opt.pt.recipes.fedavg import FedAvgRecipe\n from nvflare.recipe import PocEnv, ProdEnv, SimEnv, add_experiment_tracking, add_final_global_evaluation\n+from nvflare.recipe.spec import _peek_recipe_args\n from nvflare.recipe.utils import add_cross_site_evaluation\n \n DEFAULT_NUM_CLIENTS = 2\n DEFAULT_NUM_ROUNDS = 3\n-SUCCESS_STATUS = \"FINISHED:COMPLETED\"\n+SUCCESS_STATUS = RunStatus.FINISHED_COMPLETED.value\n LEGACY_SUCCESS_STATUS = \"FINISHED_OK\"\n SUCCESS_STATUSES = {SUCCESS_STATUS, LEGACY_SUCCESS_STATUS}\n EXPORT_HELP = \"\"\"NVFlare Recipe export options:\n@@ -172,6 +174,13 @@ def create_environment(args):\n \n def main(argv=None):\n     args = parse_args(argv)\n+    # Simulation and POC clients read this machine's cache from their own run\n+    # directories, so pass them an absolute path and fail before launch if the\n+    # data is missing. Production and exported jobs use a client-side path.\n+    export_only, _ = _peek_recipe_args()\n+    if args.dataset == \"cifar10\" and args.env != \"prod\" and not export_only:\n+        args.data_root = str(Path(args.data_root).expanduser().resolve())\n+        validate_cifar10(args.data_root)\n     recipe = create_recipe(args)\n     env = create_environment(args)\n \n@@ -184,7 +193,7 @@ def main(argv=None):\n         result = run.get_result(clean_up=args.env != \"poc\")\n         status = None if args.env == \"sim\" else run.get_status()\n         if result is None:\n-            raise RuntimeError(\"Job monitoring did not return a result. Review the execution-environment logs.\")\n+            raise RuntimeError(\"Job monitoring did not return a result. See the messages above for the cause.\")\n         if args.env != \"sim\" and status not in SUCCESS_STATUSES:\n             raise RuntimeError(f\"Job completed with unsuccessful status: {status}\")\n     except (Exception, KeyboardInterrupt):\ndiff --git a/tests/unit_test/examples/hello_pt_environments_job_test.py b/tests/unit_test/examples/hello_pt_environments_job_test.py\nindex f579375..3313804 100644\n--- a/tests/unit_test/examples/hello_pt_environments_job_test.py\n+++ b/tests/unit_test/examples/hello_pt_environments_job_test.py\n@@ -319,3 +319,55 @@ def test_exported_job_uses_the_bundled_shared_application(tmp_path, monkeypatch)\n     client_config = json.loads((job_dir / \"app\" / \"config\" / \"config_fed_client.json\").read_text())\n     executor_args = client_config[\"executors\"][0][\"executor\"][\"args\"]\n     assert executor_args[\"task_script_path\"] == \"client.py\"\n+\n+\n+@pytest.mark.parametrize(\n+    \"env_args, export_only, is_local\",\n+    [\n+        ([], False, True),\n+        ([\"--env\", \"poc\"], False, True),\n+        ([\"--env\", \"prod\", \"--startup-kit\", \"/tmp/admin\"], False, False),\n+        ([], True, False),\n+    ],\n+)\n+def test_main_resolves_and_validates_only_a_local_cifar10_cache(tmp_path, monkeypatch, env_args, export_only, is_local):\n+    job_module = _load_job_module()\n+    validated = []\n+    seen = []\n+\n+    class StopAfterRecipe(Exception):\n+        pass\n+\n+    def capture(args):\n+        seen.append(args.data_root)\n+        raise StopAfterRecipe\n+\n+    monkeypatch.chdir(tmp_path)\n+    monkeypatch.setattr(job_module, \"_peek_recipe_args\", lambda: (export_only, None))\n+    monkeypatch.setattr(job_module, \"validate_cifar10\", validated.append)\n+    monkeypatch.setattr(job_module, \"create_recipe\", capture)\n+\n+    with pytest.raises(StopAfterRecipe):\n+        job_module.main([\"--dataset\", \"cifar10\", \"--data_root\", \"cache\", *env_args])\n+\n+    expected = str(tmp_path.resolve() / \"cache\") if is_local else \"cache\"\n+    assert seen == [expected]\n+    assert validated == ([expected] if is_local else [])\n+\n+\n+def test_main_cleans_up_poc_when_monitoring_is_interrupted(monkeypatch):\n+    job_module = _load_job_module()\n+    stop_calls = []\n+\n+    def interrupt(clean_up):\n+        raise KeyboardInterrupt\n+\n+    run = SimpleNamespace(get_result=interrupt)\n+    env = SimpleNamespace(stop=lambda clean_up: stop_calls.append(clean_up))\n+    monkeypatch.setattr(job_module, \"create_recipe\", lambda args: SimpleNamespace(execute=lambda value: run))\n+    monkeypatch.setattr(job_module, \"create_environment\", lambda args: env)\n+\n+    with pytest.raises(KeyboardInterrupt):\n+        job_module.main([\"--env\", \"poc\"])\n+\n+    assert stop_calls == [True]\n"
+}
