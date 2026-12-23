@@ -21,7 +21,8 @@ set -euo pipefail
 # same-branch-upstream fallback - see fetch_personal_notes_branch in
 # ./resolve-personal-notes-config.sh), so it always writes back to wherever
 # the notes were actually read from, even when that was the fallback remote
-# rather than the resolved one. The remote may be a configured remote's name
+# rather than the resolved one - except that where a remote other than origin is
+# named for the notes, they are saved nowhere else (see fetch_notes_to_save there). The remote may be a configured remote's name
 # or a raw git URL - see ./README.md.
 #
 # Extracts only the content between the BEGIN-PERSONAL-NOTES/END-PERSONAL-NOTES
@@ -48,11 +49,7 @@ if [ ! -f "${CLAUDE_LOCAL_MD}" ]; then
   exit 1
 fi
 
-if ! fetch_personal_notes_branch; then
-  echo "Branch '${NOTES_BRANCH}' doesn't exist yet (tried: ${ATTEMPTED_NOTES_REMOTES})." >&2
-  echo "Run ./create-personal-notes-branch.sh first, then re-run this script." >&2
-  exit 1
-fi
+fetch_notes_to_save || exit 1
 
 # The commit this checkout last saved notes from without a notes section, so they can
 # be saved again before a session start writes the section. One per worktree.
@@ -110,9 +107,7 @@ if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${NOTES_PATH}"; then
 fi
 
 commit_personal_notes "${SCRATCH_DIR}" "Update personal notes"
-# Push back to ACTIVE_NOTES_REMOTE (wherever the branch was actually read
-# from above), not unconditionally to NOTES_REMOTE, so a save always lands on
-# the same remote the notes came from - see fetch_personal_notes_branch.
+# To ACTIVE_NOTES_REMOTE, where the notes were read from - see fetch_notes_to_save.
 push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
 [ "${HAS_NOTES_SECTION}" = "1" ] \
   || git update-ref "${SAVED_NOTES_REFERENCE}" "$(git -C "${SCRATCH_DIR}" rev-parse HEAD)"

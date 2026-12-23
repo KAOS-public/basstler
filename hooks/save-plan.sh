@@ -114,11 +114,7 @@ if [ -n "${NOTES_ACCESS}" ]; then
   exit 1
 fi
 
-if ! fetch_personal_notes_branch; then
-  echo "Branch '${NOTES_BRANCH}' doesn't exist yet (tried: ${ATTEMPTED_NOTES_REMOTES})." >&2
-  echo "Run ./create-personal-notes-branch.sh first, then re-run this script." >&2
-  exit 1
-fi
+fetch_notes_to_save || exit 1
 
 if [ -z "${PLAN_ID}" ]; then
   PLAN_ID="$(plan_id_for_branch "$(git rev-parse --abbrev-ref HEAD)" || true)"
@@ -241,7 +237,7 @@ while :; do
   fi
   ATTEMPT=$((ATTEMPT + 1))
   echo "'${NOTES_BRANCH}' moved during the save; merging onto it again (attempt ${ATTEMPT} of ${ATTEMPTS})." >&2
-  if ! fetch_personal_notes_branch; then
+  if ! fetch_notes_to_save; then
     echo "Could not fetch '${NOTES_BRANCH}' again - nothing was saved." >&2
     exit 1
   fi

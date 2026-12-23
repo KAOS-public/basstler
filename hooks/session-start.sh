@@ -59,15 +59,23 @@ if [ "${SHOWN_NOTES_REPOSITORY_POINTED}" != "${NOTES_REPOSITORY_POINTED}" ]; the
 fi
 
 # In a cloud session, how to attach a notes repository it cannot reach; empty otherwise.
-NOTES_ACCESS="$("${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" \
-  --retry "\"\${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh\"" 2>/dev/null || true)"
+RETRY_COMMAND="\"\${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh\""
+NOTES_ACCESS="$(notes_repository_access "${RETRY_COMMAND}")"
+NOTES_NOT_READ="$(notes_line_not_reached)"
 
-if ! fetch_personal_notes_branch; then
+NOTES_FETCHED=1
+fetch_personal_notes_branch || NOTES_FETCHED=0
+if [ -z "${NOTES_ACCESS}" ] && ! named_repository_serves_the_notes; then
+  NOTES_ACCESS="$(notes_not_served_line "${RETRY_COMMAND}")"
+  ! notes_repository_is_reachable || NOTES_NOT_READ="not found"
+fi
+
+if [ "${NOTES_FETCHED}" = 0 ]; then
   # Said, so a session never starts without its notes and no word why.
   if [ -n "${NOTES_ACCESS}" ] || [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
     printf 'session-start.sh summary:\n'
     if [ -n "${NOTES_ACCESS}" ]; then
-      printf '  personal notes:  %s\n    %s\n' "$(notes_line_not_reached)" "${NOTES_ACCESS}"
+      printf '  personal notes:  %s\n    %s\n' "${NOTES_NOT_READ}" "${NOTES_ACCESS}"
     fi
     if [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
       printf '  notes repository: %s\n' \
@@ -78,7 +86,7 @@ if ! fetch_personal_notes_branch; then
 fi
 
 # One hop only: a notes repository pointing on again is reported, never followed.
-if [ "${NOTES_REPOSITORY_POINTER_STATE}" = followed ] \
+if [ "${NOTES_REPOSITORY_POINTER_STATE}" = followed ] && named_repository_serves_the_notes \
     && git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_REPOSITORY_POINTER_PATH}" 2>/dev/null; then
   SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_second_pointer "${SHOWN_NOTES_REPOSITORY_POINTED}")"
 fi
@@ -106,6 +114,11 @@ fi
 
 # SUMMARY_* lines are printed at the end; the rest are set on every path below.
 SUMMARY_NOTES="not found"
+if ! named_repository_serves_the_notes; then
+  SUMMARY_NOTES="$(printf '%s\n    %s' "${NOTES_NOT_READ}" "${NOTES_ACCESS}")"
+fi
+# The remote whose notes this session start reads, whatever a later fetch reads.
+NOTES_READ_FROM="${SHOWN_NOTES_REMOTE}"
 SUMMARY_CITED_NAMES="$(cited_names_line_no_notes)"
 SUMMARY_PROGRESS="not applicable (no current PR on this branch)"
 
@@ -372,6 +385,7 @@ fi
 if [ "${WROTE_ANYTHING}" = "1" ]; then
   mv "${OUTPUT_FILE}" "${CLAUDE_LOCAL_MD}"
   # What this session read, which a save compares with what another session saved since.
+  SHOWN_NOTES_REMOTE="${NOTES_READ_FROM}"
   if local_instructions_have_section PERSONAL-NOTES; then
     local_instructions_section PERSONAL-NOTES | record_read_notes "${NOTES_PATH}" || true
   else

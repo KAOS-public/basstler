@@ -95,6 +95,7 @@ NOTES_REPOSITORY_RECORD="${REPOSITORY_STATE_DIRECTORY}/notes-repository"
 # resolve_notes_remote: sets NOTES_REMOTE, the remote name or URL every read and write
 # of the notes branch goes to - git config > environment variable > the repository
 # NOTES_REPOSITORY_RECORD names > origin - and NOTES_REMOTE_SOURCE to which of them.
+NOTES_REMOTE_DEFAULT_SOURCE="built-in default"
 resolve_notes_remote() {
   NOTES_REMOTE="$(git config --get claude.personalNotesRemote || true)"
   NOTES_REMOTE_SOURCE="git config claude.personalNotesRemote"
@@ -108,12 +109,13 @@ resolve_notes_remote() {
   fi
   if [ -z "${NOTES_REMOTE}" ]; then
     NOTES_REMOTE="origin"
-    NOTES_REMOTE_SOURCE="built-in default"
+    NOTES_REMOTE_SOURCE="${NOTES_REMOTE_DEFAULT_SOURCE}"
   fi
 }
 resolve_notes_remote
 
-# follow_notes_repository_pointer: reads the pointer on origin's notes branch, records
+# follow_notes_repository_pointer: reads the pointer on origin's notes branch, or on that
+# of remote $1, records
 # the repository it names in NOTES_REPOSITORY_RECORD, and resolves NOTES_REMOTE again.
 # Sets NOTES_REPOSITORY_POINTER_STATE - overridden (a setting names the remote, so the
 # pointer is not read), not-read (origin's notes branch could not be fetched, the record
@@ -121,6 +123,7 @@ resolve_notes_remote
 # NOTES_REPOSITORY_POINTED to the repository the pointer names, with
 # SHOWN_NOTES_REPOSITORY_POINTED what messages name it as.
 follow_notes_repository_pointer() {
+  local pointing_remote="${1:-origin}"
   NOTES_REPOSITORY_POINTED=""
   SHOWN_NOTES_REPOSITORY_POINTED=""
   if [ -n "$(git config --get claude.personalNotesRemote || true)" ] \
@@ -128,7 +131,7 @@ follow_notes_repository_pointer() {
     NOTES_REPOSITORY_POINTER_STATE="overridden"
     return 0
   fi
-  if ! git fetch --quiet --no-write-fetch-head origin \
+  if ! git fetch --quiet --no-write-fetch-head "${pointing_remote}" \
       "+refs/heads/${NOTES_BRANCH}:${NOTES_REPOSITORY_POINTER_REFERENCE}" 2>/dev/null; then
     NOTES_REPOSITORY_POINTER_STATE="not-read"
     return 0
@@ -143,7 +146,7 @@ follow_notes_repository_pointer() {
     SHOWN_NOTES_REPOSITORY_POINTED="$(remote_without_credentials "${NOTES_REPOSITORY_POINTED}")"
     if [ -z "${NOTES_REPOSITORY_POINTED}" ]; then
       NOTES_REPOSITORY_POINTER_STATE="unreadable"
-    elif are_the_same_repository "${NOTES_REPOSITORY_POINTED}" origin; then
+    elif are_the_same_repository "${NOTES_REPOSITORY_POINTED}" "${pointing_remote}"; then
       NOTES_REPOSITORY_POINTER_STATE="names-origin"
     else
       mkdir -p "$(dirname "${NOTES_REPOSITORY_RECORD}")"
@@ -245,12 +248,10 @@ fetch_personal_notes_branch_from() {
 # separated list of every remote that was tried (for callers that want to
 # report it), and returns 1.
 #
-# Read-only fallback: this never affects where create-personal-notes-branch.sh
-# creates the branch, or (by itself) where save-personal-notes.sh pushes an
-# edit back to - callers that push should push back to ACTIVE_NOTES_REMOTE,
-# i.e. wherever the branch was actually read from, not unconditionally to
-# NOTES_REMOTE, so a save always lands on the same remote the notes came from.
+# For reading only: a save fetches with fetch_notes_to_save, and pushes back to
+# ACTIVE_NOTES_REMOTE, the remote the notes came from.
 fetch_personal_notes_branch() {
+  ACTIVE_NOTES_REMOTE=""
   ATTEMPTED_NOTES_REMOTES="$(remote_without_credentials "${NOTES_REMOTE}")"
   if fetch_personal_notes_branch_from "${NOTES_REMOTE}" "${CONFIGURED_NOTES_SOURCE}"; then
     ACTIVE_NOTES_REMOTE="${NOTES_REMOTE}"
@@ -271,6 +272,82 @@ fetch_personal_notes_branch() {
   fi
 
   return 1
+}
+
+# saves_go_only_to_the_named_repository: whether a remote other than origin is named for
+# the notes, so nothing is saved anywhere else. A name no remote has names none.
+saves_go_only_to_the_named_repository() {
+  [ "${NOTES_REMOTE}" != origin ] && [ -n "$(remote_url "${NOTES_REMOTE}")" ]
+}
+
+# named_repository_serves_the_notes: whether the notes last fetched may be saved, since
+# they came from the repository that is named for them, or none is.
+named_repository_serves_the_notes() {
+  ! saves_go_only_to_the_named_repository || [ "${ACTIVE_NOTES_REMOTE}" = "${NOTES_REMOTE}" ]
+}
+
+# notes_repository_access: prints how a cloud session gets the notes repository attached,
+# then runs $1; nothing where it reaches it, elsewhere, or without the package.
+notes_repository_access() {
+  "${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" --retry "$1" 2>/dev/null || true
+}
+
+# notes_repository_is_reachable: whether git can read NOTES_REMOTE.
+notes_repository_is_reachable() {
+  git ls-remote "${NOTES_REMOTE}" > /dev/null 2>&1
+}
+
+# notes_not_served_line: prints why the named NOTES_REMOTE did not serve the notes
+# branch, and what to do before running $1.
+notes_not_served_line() {
+  local shown access
+  access="$(notes_repository_access "$1")"
+  shown="$(remote_without_credentials "${NOTES_REMOTE}")"
+  if [ -n "${access}" ]; then
+    printf '%s\n' "${access}"
+  elif notes_repository_is_reachable; then
+    echo "The notes repository '${shown}' has no branch '${NOTES_BRANCH}' yet, and notes are saved nowhere else. Run create-personal-notes-branch.sh, then $1."
+  else
+    echo "The notes repository '${shown}' cannot be reached, and notes are saved nowhere else. Attach it to this session, or give this computer access to it, until 'git ls-remote ${shown}' works; then run $1."
+  fi
+}
+
+# fetched_notes_name_another_repository: whether the notes last fetched hold a pointer
+# that names a repository other than the one they came from.
+fetched_notes_name_another_repository() {
+  local pointed
+  pointed="$(git config --blob "${PERSONAL_NOTES_REFERENCE}:${NOTES_REPOSITORY_POINTER_PATH}" \
+    --get "${NOTES_REPOSITORY_POINTER_KEY}" 2>/dev/null)" || return 1
+  [ -n "${pointed}" ] && ! are_the_same_repository "${pointed}" "${ACTIVE_NOTES_REMOTE}"
+}
+
+# fetch_notes_to_save: fetch_personal_notes_branch, for a save: from the repository
+# that is named and no other, also when only a pointer no session start followed yet
+# names it. Otherwise says why nothing was saved, and returns 1.
+fetch_notes_to_save() {
+  local fetched=1
+  fetch_personal_notes_branch || fetched=0
+  if [ "${fetched}" = 1 ] && [ "${NOTES_REMOTE_SOURCE}" = "${NOTES_REMOTE_DEFAULT_SOURCE}" ] \
+      && fetched_notes_name_another_repository; then
+    follow_notes_repository_pointer "${ACTIVE_NOTES_REMOTE}"
+    fetch_personal_notes_branch || fetched=0
+  fi
+  if ! named_repository_serves_the_notes; then
+    echo "Nothing was saved, and what you wrote stays where it is." >&2
+    notes_not_served_line "the save again" >&2
+    return 1
+  fi
+  if [ "${fetched}" = 0 ]; then
+    echo "Branch '${NOTES_BRANCH}' doesn't exist yet (tried: ${ATTEMPTED_NOTES_REMOTES})." >&2
+    echo "Run ./create-personal-notes-branch.sh first, then re-run this script." >&2
+    return 1
+  fi
+  if [ "${NOTES_REMOTE}" != origin ] && ! saves_go_only_to_the_named_repository \
+      && fetched_notes_name_another_repository; then
+    echo "Nothing was saved: the notes on '${SHOWN_NOTES_REMOTE}' moved to the repository their pointer names," >&2
+    echo "and the ${NOTES_REMOTE_SOURCE} names '${NOTES_REMOTE}', a remote this clone lacks. Remove that setting, then save again." >&2
+    return 1
+  fi
 }
 
 # notes_lines: prints standard input with every line, also the last, ended by a line feed
@@ -334,10 +411,10 @@ replace_local_instructions_section() {
 }
 
 # read_notes_reference <path>: prints the ref whose blob is the text of the notes branch's
-# <path> this worktree last read or saved. Hashed, since not every path is a ref name.
+# <path> this worktree last read from or saved to SHOWN_NOTES_REMOTE. Hashed, since not every path is a ref name.
 read_notes_reference() {
   printf 'refs/worktree/basstler/read-notes/%s\n' \
-    "$(printf '%s' "${NOTES_BRANCH}:$1" | git hash-object --stdin)"
+    "$(printf '%s' "${SHOWN_NOTES_REMOTE}:${NOTES_BRANCH}:$1" | git hash-object --stdin)"
 }
 
 # read_notes_text <path>: prints that text, and nothing where none is recorded.
