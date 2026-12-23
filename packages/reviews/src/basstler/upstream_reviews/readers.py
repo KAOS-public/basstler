@@ -5,7 +5,7 @@ Reading one upstream pull request's checks and review state, through GraphQL or 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any
 from urllib.parse import urlencode
@@ -16,6 +16,7 @@ from basstler.github.client import GitHubReader, GitHubRestClient
 from basstler.github.graphql_listing import GraphQLListing
 from basstler.github.pull_request_models import (
     CheckStatus,
+    GraphQLCheckStatus,
     PullRequestForBranchResult,
     ReviewThreadsPageResult,
     UpstreamPullRequestSnapshot,
@@ -190,6 +191,7 @@ class UpstreamPullRequestReader(PullRequestSource):
             connections={
                 QueryVariable.THREAD_CURSOR: lambda page: page.review_threads.page_info,
                 QueryVariable.REVIEW_CURSOR: lambda page: page.reviews.page_info,
+                QueryVariable.CHECK_CURSOR: lambda page: page.check_page_info,
             },
             variables={
                 **self._repository_variables,
@@ -203,9 +205,12 @@ class UpstreamPullRequestReader(PullRequestSource):
         )
         threads = [thread for page in pages for thread in page.review_threads.threads]
         reviews = [review for page in pages for review in page.reviews.reviews]
-        pull_request = pages[-1]
-        return UpstreamPullRequestSnapshot.assemble(
-            pull_request=pull_request, threads=threads, reviews=reviews
+        checks = [page.checks for page in pages if page.checks is not None]
+        return replace(
+            UpstreamPullRequestSnapshot.assemble(
+                pull_request=pages[-1], threads=threads, reviews=reviews
+            ),
+            checks=GraphQLCheckStatus.over_pages(pages=checks),
         )
 
     def read_review_threads(self, *, pull_request_number: int) -> list[ReviewThread]:

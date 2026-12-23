@@ -5,10 +5,12 @@ GraphQL API returns them, and the snapshot a report is rendered from.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Annotated, Literal
+from krrood.patterns.called_positionally import called_positionally
 
-from pydantic import AliasPath, Field
+from dataclasses import dataclass
+from typing import Annotated, Any, Literal
+
+from pydantic import AliasPath, Field, model_validator
 
 from basstler.github.repository import PullRequestReference
 from basstler.github.wire_form import PullRequestNumber
@@ -165,13 +167,42 @@ class CheckStatus(ValidatedJSONModel):
 
 class GraphQLCheckStatus(CheckStatus):
     """
-    The checks of a commit, as GitHub's GraphQL API rolls them up.
+    One page of a commit's checks, as GitHub's GraphQL API rolls them up.
     """
 
     results: Annotated[GraphQLConnection[GraphQLCheck], Field(alias="contexts")]
     """
-    Every check, in the order GitHub returned them.
+    The checks on this page, in the order GitHub returned them.
     """
+
+    page_info: Annotated[PageInfo, Field(alias="pageInfo")]
+    """
+    Whether another page of checks follows, and the cursor to request it with.
+    """
+
+    @called_positionally
+    @model_validator(mode="before")
+    @classmethod
+    def read_page_info(cls, data: Any) -> Any:
+        """
+        :param data: The rolled-up checks, whose page info GitHub nests in the list.
+        :return: The checks, with the page info beside the list.
+        """
+        return {**data, "pageInfo": data["contexts"].get("pageInfo")}
+
+    @classmethod
+    def over_pages(cls, *, pages: list[GraphQLCheckStatus]) -> CheckStatus | None:
+        """
+        :param pages: Every page of the checks, first page first.
+        :return: All their checks under the verdict read last, or ``None`` when nothing
+            has reported.
+        """
+        if not pages:
+            return None
+        return CheckStatus(
+            state=pages[-1].state,
+            results=[result for page in pages for result in page.results],
+        )
 
 
 class Commit(ValidatedJSONModel):
@@ -229,9 +260,9 @@ class PullRequest(ValidatedJSONModel):
     """
 
     @property
-    def checks(self) -> CheckStatus | None:
+    def checks(self) -> GraphQLCheckStatus | None:
         """
-        The checks reported against the head commit.
+        The page of checks reported against the head commit.
 
         GitHub hangs the combined checks off the commit rather than the pull request.
 
@@ -240,6 +271,15 @@ class PullRequest(ValidatedJSONModel):
         if not self.commits:
             return None
         return self.commits[-1].commit.checks
+
+    @property
+    def check_page_info(self) -> PageInfo:
+        """
+        Where the page of checks stands, which is the end when nothing has reported.
+        """
+        if self.checks is None:
+            return PageInfo(has_next_page=False, end_cursor=None)
+        return self.checks.page_info
 
 
 @dataclass(frozen=True, kw_only=True)
