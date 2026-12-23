@@ -1,0 +1,1564 @@
+{
+ "title": "Pull request #259",
+ "base": "acc382427382d92cefb9b9d9922b3dc8bee64e9b",
+ "head": "038affb59d45df98910dc459bc470f416fa439a5",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "tests/review_triage/test_pull_request_triage.py::test_a_file_github_does_not_list_is_not_marked_viewed",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/review_triage/outputs.py::ViewedMarking.attempt",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.listed_paths",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.refusals"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/review_triage/test_pull_request_triage.py::test_a_file_on_a_later_page_is_marked_viewed",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/review_triage/outputs.py::ViewedMarking.attempt",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.listed_paths",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.refusals"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/review_triage/test_pull_request_triage.py::test_a_pull_request_pushed_to_since_its_triage_has_nothing_marked",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/review_triage/exceptions.py::PullRequestHeadMoved.error_message",
+    "src/basstler/review_triage/exceptions.py::PullRequestHeadMoved.suggest_correction",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.attempt",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.listed_paths",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.refusals"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/review_triage/test_pull_request_triage.py::test_each_mechanical_file_is_marked_viewed",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/review_triage/outputs.py::ViewedMarking.attempt",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.listed_paths",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.refusals"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/review_triage/test_viewed_request.py::test_a_cloud_session_asks_the_workflow_without_marking_directly",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "tests/review_triage/test_viewed_request.py::test_files_marked_directly_ask_no_workflow",
+   "kind": "New",
+   "reason": "Cannot run on the base: the test's file cannot load there.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/review_triage/outputs.py::ViewedMarking.attempt",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.listed_paths",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.refusals"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_release_version.py::test_a_later_release_moves_the_plugin_release_branch_forward",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_release_version.py::test_the_release_step_does_nothing_when_nothing_changed",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_release_version.py::test_the_release_step_moves_the_plugin_release_branch_to_the_released_plugin",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_release_version.py::test_the_release_step_tags_the_merge_commit_and_moves_the_release_branch_to_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/github/test_release_version.py::test_the_released_plugin_s_manifest_names_the_release_s_version",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/maintenance/test_command_line.py::test_a_command_in_a_repository_naming_no_upstream_runs_on_its_own_remote",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/maintenance/test_command_line.py::test_a_run_needing_a_credential_it_has_not_got_is_its_own_exit_status",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/maintenance/test_command_line.py::test_an_unknown_command_is_a_usage_error",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/maintenance/test_command_line.py::test_every_command_is_reachable_from_the_command_line",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/maintenance/test_report.py::test_a_clean_run_says_nothing_about_its_status",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/maintenance/test_report.py::test_a_non_zero_status_says_what_it_means_on_the_way_out",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_mode.py::test_a_clone_with_no_personal_settings_runs_on_its_own",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_mode.py::test_a_mode_the_enum_does_not_name_is_refused_in_the_personal_file",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_mode.py::test_a_mode_the_enum_does_not_name_is_refused_on_the_command_line",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_mode.py::test_a_personal_setting_overrides_the_committed_default",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_mode.py::test_a_personal_settings_file_that_will_not_parse_is_refused",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_mode.py::test_a_usage_error_exits_with_the_status_the_enum_reserves_for_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_mode.py::test_a_written_setting_is_what_the_next_resolve_reads",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_mode.py::test_an_unreachable_notes_branch_still_resolves_to_the_default",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_mode.py::test_one_run_can_set_every_skill_at_once",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_mode.py::test_setting_a_mode_with_no_personal_file_yet_seeds_it_from_the_defaults",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_mode.py::test_setting_one_mode_preserves_the_other",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_mode.py::test_the_invocation_argument_beats_the_personal_setting",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_mode.py::test_the_report_names_where_a_personal_setting_would_go",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/review_triage/test_pull_request_triage.py::test_a_refused_call_is_raised_as_a_refused_marking",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/review_triage/outputs.py::ViewedMarking.attempt",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.listed_paths",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.refusals"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/review_triage/test_pull_request_triage.py::test_a_refused_marking_is_raised",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/review_triage/outputs.py::ViewedMarking.attempt",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.listed_paths",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.refusals"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/review_triage/test_viewed_request.py::test_a_refused_direct_marking_asks_the_workflow",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/review_triage/outputs.py::ViewedMarking.attempt",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.listed_paths",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.refusals"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/review_triage/test_viewed_request.py::test_both_routes_failing_is_raised",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/review_triage/exceptions.py::FilesNotMarkedViewed.suggest_correction",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.attempt",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.listed_paths",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.refusals"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/review_triage/test_viewed_request.py::test_marking_only_directly_never_asks_the_workflow",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/review_triage/outputs.py::ViewedMarking.attempt",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.listed_paths",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.refusals"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/setup/test_configure_upstream.py::test_a_value_naming_no_repository_is_refused_and_nothing_is_saved",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/setup/test_configure_upstream.py::test_an_action_at_another_release_needs_setup",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/setup/test_configure_upstream.py::test_an_action_not_installed_is_context_naming_the_step",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/setup/test_configure_upstream.py::test_an_action_the_step_installed_passes_the_check",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/setup/test_configure_upstream.py::test_an_upstream_the_step_saved_passes_the_check",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/setup/test_configure_upstream.py::test_naming_an_upstream_again_replaces_it_and_keeps_every_other_setting",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/setup/test_configure_upstream.py::test_the_recorded_identity_is_read_after_the_action_check_fetched_its_branch",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/setup/test_configure_upstream.py::test_the_upstream_is_saved_to_the_personal_stack_file",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/setup/test_dependencies.py::test_an_unreadable_declaration_fails_rather_than_reporting_nothing_missing",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/setup/test_dependencies.py::test_the_command_line_answers_help",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/setup/test_dependencies.py::test_the_command_line_prints_one_specifier_per_missing_requirement",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/stack/test_command_line.py::test_a_checkout_whose_fork_cannot_be_identified_says_so_by_status",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/stack/test_command_line.py::test_a_contradictory_label_write_is_refused_rather_than_guessed_at",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/stack/test_command_line.py::test_a_fork_that_is_not_owner_and_name_is_a_usage_error",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/stack/test_command_line.py::test_a_label_write_prints_the_complete_set_one_label_per_line",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/stack/test_command_line.py::test_a_named_fork_and_upstream_are_used_where_inference_would_have_refused",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/stack/test_command_line.py::test_a_project_naming_no_upstream_resolves_its_own_remote",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/stack/test_command_line.py::test_a_project_naming_no_upstream_without_its_own_remote_says_so_by_status",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/stack/test_command_line.py::test_a_promotion_link_is_built_from_the_resolved_repositories",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/stack/test_command_line.py::test_a_readable_checkout_with_no_board_reports_the_missing_board_instead",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/stack/test_command_line.py::test_an_unknown_command_is_a_usage_error",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/test_basstler_command.py::test_the_command_reports_the_installed_package_version",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation",
+    "src/basstler/review_triage/exceptions.py::PullRequestHeadMoved",
+    "src/basstler/review_triage/exceptions.py::PullRequestHeadMoved.error_message",
+    "src/basstler/review_triage/exceptions.py::PullRequestHeadMoved.suggest_correction",
+    "src/basstler/review_triage/outputs.py::",
+    "src/basstler/review_triage/outputs.py::AttemptedRequest",
+    "src/basstler/review_triage/outputs.py::FilesPageRequest",
+    "src/basstler/review_triage/outputs.py::ListedFile",
+    "src/basstler/review_triage/outputs.py::ListedFilesAnswer",
+    "src/basstler/review_triage/outputs.py::ListedFilesPage",
+    "src/basstler/review_triage/outputs.py::ListedPullRequest",
+    "src/basstler/review_triage/outputs.py::PullRequestVariables",
+    "src/basstler/review_triage/outputs.py::ViewedFile",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.attempt",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.listed_paths"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/test_package_contract.py::test_every_module_imports_on_its_own",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 145,
+   "all_cases": 145,
+   "functions": [
+    "src/basstler/locations.py::ReviewTriageLocation",
+    "src/basstler/review_triage/exceptions.py::PullRequestHeadMoved",
+    "src/basstler/review_triage/exceptions.py::PullRequestHeadMoved.error_message",
+    "src/basstler/review_triage/exceptions.py::PullRequestHeadMoved.suggest_correction",
+    "src/basstler/review_triage/outputs.py::",
+    "src/basstler/review_triage/outputs.py::AttemptedRequest",
+    "src/basstler/review_triage/outputs.py::FilesPageRequest",
+    "src/basstler/review_triage/outputs.py::ListedFile",
+    "src/basstler/review_triage/outputs.py::ListedFilesAnswer",
+    "src/basstler/review_triage/outputs.py::ListedFilesPage",
+    "src/basstler/review_triage/outputs.py::ListedPullRequest",
+    "src/basstler/review_triage/outputs.py::PullRequestVariables",
+    "src/basstler/review_triage/outputs.py::ViewedFile",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.attempt",
+    "src/basstler/review_triage/outputs.py::ViewedMarking.listed_paths"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "src/basstler/review_triage/exceptions.py",
+   "function": "FilesNotMarkedViewed.suggest_correction",
+   "is_new": false,
+   "first_line": 114,
+   "tests": [
+    "tests/review_triage/test_viewed_request.py::test_both_routes_failing_is_raised"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/review_triage/exceptions.py",
+     "line": 115,
+     "function": "FilesNotMarkedViewed.suggest_correction",
+     "kind": "this part of the change is undone",
+     "original": "        return MarkingRoutes.instructions\n\n\n@dataclass\nclass PullRequestHeadMoved(DataclassException):\n    \"\"\"\n    Raised when a pull request's head commit is no longer the one its files were triaged\n    at, so no file is marked viewed.\n    \"\"\"\n\n    number: int\n    \"\"\"\n    The pull request's number.\n    \"\"\"\n\n    triaged_commit: str\n    \"\"\"\n    The head commit the files were triaged at.\n    \"\"\"\n\n    head_commit: str\n    \"\"\"\n    The pull request's head commit now.\n    \"\"\"\n\n    def error_message(self) -> str:\n        return (\n            f\"Pull request {self.number} moved from {self.triaged_commit} to \"\n            f\"{self.head_commit} since its files were triaged; nothing was marked viewed.\"\n        )\n\n    def suggest_correction(self) -> str:\n        return \"Run mark-viewed again to triage the new head commit.\"",
+     "replacement": "        return MarkingRoutes.instructions",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_pull_request_triage.py",
+     "tests": 187,
+     "seconds": 0.57,
+     "diff": "@@ -113,35 +113,3 @@\n \n     def suggest_correction(self) -> str:\n-        return MarkingRoutes.instructions\n-\n-\n-@dataclass\n-class PullRequestHeadMoved(DataclassException):\n-    \"\"\"\n-    Raised when a pull request's head commit is no longer the one its files were triaged\n-    at, so no file is marked viewed.\n-    \"\"\"\n-\n-    number: int\n-    \"\"\"\n-    The pull request's number.\n-    \"\"\"\n-\n-    triaged_commit: str\n-    \"\"\"\n-    The head commit the files were triaged at.\n-    \"\"\"\n-\n-    head_commit: str\n-    \"\"\"\n-    The pull request's head commit now.\n-    \"\"\"\n-\n-    def error_message(self) -> str:\n-        return (\n-            f\"Pull request {self.number} moved from {self.triaged_commit} to \"\n-            f\"{self.head_commit} since its files were triaged; nothing was marked viewed.\"\n-        )\n-\n-    def suggest_correction(self) -> str:\n-        return \"Run mark-viewed again to triage the new head commit.\"+        return MarkingRoutes.instructions"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/review_triage/exceptions.py",
+   "function": "PullRequestHeadMoved.error_message",
+   "is_new": true,
+   "first_line": 140,
+   "tests": [
+    "tests/review_triage/test_pull_request_triage.py::test_a_pull_request_pushed_to_since_its_triage_has_nothing_marked",
+    "tests/test_basstler_command.py::test_the_command_reports_the_installed_package_version",
+    "tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "src/basstler/review_triage/exceptions.py",
+   "function": "PullRequestHeadMoved.suggest_correction",
+   "is_new": true,
+   "first_line": 146,
+   "tests": [
+    "tests/review_triage/test_pull_request_triage.py::test_a_pull_request_pushed_to_since_its_triage_has_nothing_marked",
+    "tests/test_basstler_command.py::test_the_command_reports_the_installed_package_version",
+    "tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "src/basstler/review_triage/outputs.py",
+   "function": "ViewedMarking.attempt",
+   "is_new": true,
+   "first_line": 255,
+   "tests": [
+    "tests/review_triage/test_pull_request_triage.py::test_a_file_github_does_not_list_is_not_marked_viewed",
+    "tests/review_triage/test_pull_request_triage.py::test_a_file_on_a_later_page_is_marked_viewed",
+    "tests/review_triage/test_pull_request_triage.py::test_a_pull_request_pushed_to_since_its_triage_has_nothing_marked",
+    "tests/review_triage/test_pull_request_triage.py::test_a_refused_call_is_raised_as_a_refused_marking",
+    "tests/review_triage/test_pull_request_triage.py::test_a_refused_marking_is_raised",
+    "tests/review_triage/test_pull_request_triage.py::test_each_mechanical_file_is_marked_viewed",
+    "tests/review_triage/test_viewed_request.py::test_a_refused_direct_marking_asks_the_workflow",
+    "tests/review_triage/test_viewed_request.py::test_both_routes_failing_is_raised",
+    "tests/review_triage/test_viewed_request.py::test_files_marked_directly_ask_no_workflow",
+    "tests/review_triage/test_viewed_request.py::test_marking_only_directly_never_asks_the_workflow",
+    "tests/test_basstler_command.py::test_the_command_reports_the_installed_package_version",
+    "tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 261,
+     "function": "ViewedMarking.attempt",
+     "kind": "the condition always holds",
+     "original": "response.failure is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_viewed_request.py::test_files_marked_directly_ask_no_workflow",
+     "tests": 24,
+     "seconds": 2.57,
+     "diff": "@@ -259,5 +259,5 @@\n         \"\"\"\n         response = self.github.attempt_send(request)\n-        if response.failure is not None:\n+        if True:\n             return AttemptedRequest(refusals=(response.failure.error_message(),))\n         answer = GraphQLResponse.from_json(response.body)\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 261,
+     "function": "ViewedMarking.attempt",
+     "kind": "the condition never holds",
+     "original": "response.failure is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_viewed_request.py::test_a_refused_direct_marking_asks_the_workflow",
+     "tests": 24,
+     "seconds": 1.02,
+     "diff": "@@ -259,5 +259,5 @@\n         \"\"\"\n         response = self.github.attempt_send(request)\n-        if response.failure is not None:\n+        if False:\n             return AttemptedRequest(refusals=(response.failure.error_message(),))\n         answer = GraphQLResponse.from_json(response.body)\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 262,
+     "function": "ViewedMarking.attempt",
+     "kind": "a named argument is dropped",
+     "original": "AttemptedRequest(refusals=(response.failure.error_message(),))",
+     "replacement": "AttemptedRequest()",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_viewed_request.py::test_a_refused_direct_marking_asks_the_workflow",
+     "tests": 24,
+     "seconds": 0.96,
+     "diff": "@@ -260,5 +260,5 @@\n         response = self.github.attempt_send(request)\n         if response.failure is not None:\n-            return AttemptedRequest(refusals=(response.failure.error_message(),))\n+            return AttemptedRequest()\n         answer = GraphQLResponse.from_json(response.body)\n         if answer.errors:\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 264,
+     "function": "ViewedMarking.attempt",
+     "kind": "the condition always holds",
+     "original": "answer.errors",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_viewed_request.py::test_files_marked_directly_ask_no_workflow",
+     "tests": 24,
+     "seconds": 0.88,
+     "diff": "@@ -262,5 +262,5 @@\n             return AttemptedRequest(refusals=(response.failure.error_message(),))\n         answer = GraphQLResponse.from_json(response.body)\n-        if answer.errors:\n+        if True:\n             return AttemptedRequest(\n                 refusals=tuple(error.message for error in answer.errors)\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 264,
+     "function": "ViewedMarking.attempt",
+     "kind": "the condition never holds",
+     "original": "answer.errors",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_pull_request_triage.py::test_a_refused_marking_is_raised",
+     "tests": 16,
+     "seconds": 2.66,
+     "diff": "@@ -262,5 +262,5 @@\n             return AttemptedRequest(refusals=(response.failure.error_message(),))\n         answer = GraphQLResponse.from_json(response.body)\n-        if answer.errors:\n+        if False:\n             return AttemptedRequest(\n                 refusals=tuple(error.message for error in answer.errors)\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 265,
+     "function": "ViewedMarking.attempt",
+     "kind": "a named argument is dropped",
+     "original": "AttemptedRequest(\n                refusals=tuple(error.message for error in answer.errors)\n            )",
+     "replacement": "AttemptedRequest()",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_pull_request_triage.py::test_a_refused_marking_is_raised",
+     "tests": 16,
+     "seconds": 1.97,
+     "diff": "@@ -263,6 +263,4 @@\n         answer = GraphQLResponse.from_json(response.body)\n         if answer.errors:\n-            return AttemptedRequest(\n-                refusals=tuple(error.message for error in answer.errors)\n-            )\n+            return AttemptedRequest()\n         return AttemptedRequest(answer.data or {})"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 268,
+     "function": "ViewedMarking.attempt",
+     "kind": "one part of the condition is dropped",
+     "original": "answer.data or {}",
+     "replacement": "(({}))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_viewed_request.py::test_files_marked_directly_ask_no_workflow",
+     "tests": 24,
+     "seconds": 0.88,
+     "diff": "@@ -266,3 +266,3 @@\n                 refusals=tuple(error.message for error in answer.errors)\n             )\n-        return AttemptedRequest(answer.data or {})+        return AttemptedRequest((({})))"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 268,
+     "function": "ViewedMarking.attempt",
+     "kind": "one part of the condition is dropped",
+     "original": "answer.data or {}",
+     "replacement": "((answer.data))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 24,
+     "seconds": 2.67,
+     "diff": "@@ -266,3 +266,3 @@\n                 refusals=tuple(error.message for error in answer.errors)\n             )\n-        return AttemptedRequest(answer.data or {})+        return AttemptedRequest(((answer.data)))"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 268,
+     "function": "ViewedMarking.attempt",
+     "kind": "this part of the change is undone",
+     "original": "        return AttemptedRequest(answer.data or {})",
+     "replacement": "            response = self.github.attempt_send(\n                GraphQLRequest(document, variables.to_json())\n            )\n            if response.failure is not None:\n                return (response.failure.error_message(),)\n            answer = GraphQLResponse.from_json(response.body)\n            if answer.errors:\n                return tuple(error.message for error in answer.errors)\n        return ()",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_viewed_request.py::test_files_marked_directly_ask_no_workflow",
+     "tests": 24,
+     "seconds": 0.89,
+     "diff": "@@ -266,3 +266,11 @@\n                 refusals=tuple(error.message for error in answer.errors)\n             )\n-        return AttemptedRequest(answer.data or {})+            response = self.github.attempt_send(\n+                GraphQLRequest(document, variables.to_json())\n+            )\n+            if response.failure is not None:\n+                return (response.failure.error_message(),)\n+            answer = GraphQLResponse.from_json(response.body)\n+            if answer.errors:\n+                return tuple(error.message for error in answer.errors)\n+        return ()"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/review_triage/outputs.py",
+   "function": "ViewedMarking.listed_paths",
+   "is_new": true,
+   "first_line": 230,
+   "tests": [
+    "tests/review_triage/test_pull_request_triage.py::test_a_file_github_does_not_list_is_not_marked_viewed",
+    "tests/review_triage/test_pull_request_triage.py::test_a_file_on_a_later_page_is_marked_viewed",
+    "tests/review_triage/test_pull_request_triage.py::test_a_pull_request_pushed_to_since_its_triage_has_nothing_marked",
+    "tests/review_triage/test_pull_request_triage.py::test_a_refused_call_is_raised_as_a_refused_marking",
+    "tests/review_triage/test_pull_request_triage.py::test_a_refused_marking_is_raised",
+    "tests/review_triage/test_pull_request_triage.py::test_each_mechanical_file_is_marked_viewed",
+    "tests/review_triage/test_viewed_request.py::test_a_refused_direct_marking_asks_the_workflow",
+    "tests/review_triage/test_viewed_request.py::test_both_routes_failing_is_raised",
+    "tests/review_triage/test_viewed_request.py::test_files_marked_directly_ask_no_workflow",
+    "tests/review_triage/test_viewed_request.py::test_marking_only_directly_never_asks_the_workflow",
+    "tests/test_basstler_command.py::test_the_command_reports_the_installed_package_version",
+    "tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 239,
+     "function": "ViewedMarking.listed_paths",
+     "kind": "the condition never holds",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen",
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_viewed_request.py::test_files_marked_directly_ask_no_workflow",
+     "tests": 24,
+     "seconds": 1.76,
+     "diff": "@@ -237,5 +237,5 @@\n         request = FilesPageRequest(outcome.pull_request.node_identifier)\n         paths: set[PurePosixPath] = set()\n-        while True:\n+        while False:\n             page = self.attempt(GraphQLRequest(document, request.to_json()))\n             if page.refusals:\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 241,
+     "function": "ViewedMarking.listed_paths",
+     "kind": "the condition always holds",
+     "original": "page.refusals",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_pull_request_triage.py::test_each_mechanical_file_is_marked_viewed",
+     "tests": 24,
+     "seconds": 3.79,
+     "diff": "@@ -239,5 +239,5 @@\n         while True:\n             page = self.attempt(GraphQLRequest(document, request.to_json()))\n-            if page.refusals:\n+            if True:\n                 return page\n             answer = ListedFilesAnswer.from_json(page.result).pull_request\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 241,
+     "function": "ViewedMarking.listed_paths",
+     "kind": "the condition never holds",
+     "original": "page.refusals",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_viewed_request.py::test_a_refused_direct_marking_asks_the_workflow",
+     "tests": 24,
+     "seconds": 1.0,
+     "diff": "@@ -239,5 +239,5 @@\n         while True:\n             page = self.attempt(GraphQLRequest(document, request.to_json()))\n-            if page.refusals:\n+            if False:\n                 return page\n             answer = ListedFilesAnswer.from_json(page.result).pull_request\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 244,
+     "function": "ViewedMarking.listed_paths",
+     "kind": "the condition always holds",
+     "original": "answer.head_commit != outcome.pull_request.head.commit",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_viewed_request.py::test_files_marked_directly_ask_no_workflow",
+     "tests": 24,
+     "seconds": 0.85,
+     "diff": "@@ -242,5 +242,5 @@\n                 return page\n             answer = ListedFilesAnswer.from_json(page.result).pull_request\n-            if answer.head_commit != outcome.pull_request.head.commit:\n+            if True:\n                 raise PullRequestHeadMoved(\n                     outcome.pull_request.number,\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 244,
+     "function": "ViewedMarking.listed_paths",
+     "kind": "the condition never holds",
+     "original": "answer.head_commit != outcome.pull_request.head.commit",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_pull_request_triage.py::test_a_pull_request_pushed_to_since_its_triage_has_nothing_marked",
+     "tests": 16,
+     "seconds": 2.47,
+     "diff": "@@ -242,5 +242,5 @@\n                 return page\n             answer = ListedFilesAnswer.from_json(page.result).pull_request\n-            if answer.head_commit != outcome.pull_request.head.commit:\n+            if False:\n                 raise PullRequestHeadMoved(\n                     outcome.pull_request.number,\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 245,
+     "function": "ViewedMarking.listed_paths",
+     "kind": "the error is no longer raised",
+     "original": "raise PullRequestHeadMoved(\n                    outcome.pull_request.number,\n                    outcome.pull_request.head.commit,\n                    answer.head_commit,\n                )",
+     "replacement": "pass",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_pull_request_triage.py::test_a_pull_request_pushed_to_since_its_triage_has_nothing_marked",
+     "tests": 16,
+     "seconds": 1.88,
+     "diff": "@@ -243,9 +243,5 @@\n             answer = ListedFilesAnswer.from_json(page.result).pull_request\n             if answer.head_commit != outcome.pull_request.head.commit:\n-                raise PullRequestHeadMoved(\n-                    outcome.pull_request.number,\n-                    outcome.pull_request.head.commit,\n-                    answer.head_commit,\n-                )\n+                pass\n             paths.update(file.path for file in answer.files.files)\n             if not answer.files.page_info.has_next_page:\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 250,
+     "function": "ViewedMarking.listed_paths",
+     "kind": "the call is removed",
+     "original": "paths.update(file.path for file in answer.files.files)",
+     "replacement": "pass",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_pull_request_triage.py::test_each_mechanical_file_is_marked_viewed",
+     "tests": 24,
+     "seconds": 2.05,
+     "diff": "@@ -248,5 +248,5 @@\n                     answer.head_commit,\n                 )\n-            paths.update(file.path for file in answer.files.files)\n+            pass\n             if not answer.files.page_info.has_next_page:\n                 return AttemptedRequest(frozenset(paths))\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 251,
+     "function": "ViewedMarking.listed_paths",
+     "kind": "the condition always holds",
+     "original": "not answer.files.page_info.has_next_page",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_pull_request_triage.py::test_a_file_on_a_later_page_is_marked_viewed",
+     "tests": 24,
+     "seconds": 3.04,
+     "diff": "@@ -249,5 +249,5 @@\n                 )\n             paths.update(file.path for file in answer.files.files)\n-            if not answer.files.page_info.has_next_page:\n+            if True:\n                 return AttemptedRequest(frozenset(paths))\n             request = replace(request, cursor=answer.files.page_info.end_cursor)\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 251,
+     "function": "ViewedMarking.listed_paths",
+     "kind": "the condition never holds",
+     "original": "not answer.files.page_info.has_next_page",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_viewed_request.py::test_files_marked_directly_ask_no_workflow",
+     "tests": 24,
+     "seconds": 0.91,
+     "diff": "@@ -249,5 +249,5 @@\n                 )\n             paths.update(file.path for file in answer.files.files)\n-            if not answer.files.page_info.has_next_page:\n+            if False:\n                 return AttemptedRequest(frozenset(paths))\n             request = replace(request, cursor=answer.files.page_info.end_cursor)\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 253,
+     "function": "ViewedMarking.listed_paths",
+     "kind": "a named argument is dropped",
+     "original": "replace(request, cursor=answer.files.page_info.end_cursor)",
+     "replacement": "replace(request)",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "the tests no longer end",
+     "tests": 16,
+     "seconds": 25.04,
+     "diff": "@@ -251,5 +251,5 @@\n             if not answer.files.page_info.has_next_page:\n                 return AttemptedRequest(frozenset(paths))\n-            request = replace(request, cursor=answer.files.page_info.end_cursor)\n+            request = replace(request)\n \n     def attempt(self, request: GraphQLRequest) -> AttemptedRequest:\n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/review_triage/outputs.py",
+   "function": "ViewedMarking.refusals",
+   "is_new": false,
+   "first_line": 202,
+   "tests": [
+    "tests/review_triage/test_pull_request_triage.py::test_a_file_github_does_not_list_is_not_marked_viewed",
+    "tests/review_triage/test_pull_request_triage.py::test_a_file_on_a_later_page_is_marked_viewed",
+    "tests/review_triage/test_pull_request_triage.py::test_a_pull_request_pushed_to_since_its_triage_has_nothing_marked",
+    "tests/review_triage/test_pull_request_triage.py::test_a_refused_call_is_raised_as_a_refused_marking",
+    "tests/review_triage/test_pull_request_triage.py::test_a_refused_marking_is_raised",
+    "tests/review_triage/test_pull_request_triage.py::test_each_mechanical_file_is_marked_viewed",
+    "tests/review_triage/test_viewed_request.py::test_a_refused_direct_marking_asks_the_workflow",
+    "tests/review_triage/test_viewed_request.py::test_both_routes_failing_is_raised",
+    "tests/review_triage/test_viewed_request.py::test_files_marked_directly_ask_no_workflow",
+    "tests/review_triage/test_viewed_request.py::test_marking_only_directly_never_asks_the_workflow"
+   ],
+   "lines_not_run": [
+    227
+   ],
+   "breaks": [
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 211,
+     "function": "ViewedMarking.refusals",
+     "kind": "the condition always holds",
+     "original": "listing.refusals",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_pull_request_triage.py::test_each_mechanical_file_is_marked_viewed",
+     "tests": 24,
+     "seconds": 3.0,
+     "diff": "@@ -209,5 +209,5 @@\n         \"\"\"\n         listing = self.listed_paths(outcome)\n-        if listing.refusals:\n+        if True:\n             return listing.refusals\n         mechanical = [file.change.path for file in outcome.mechanical_files]\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 211,
+     "function": "ViewedMarking.refusals",
+     "kind": "the condition never holds",
+     "original": "listing.refusals",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_viewed_request.py::test_a_refused_direct_marking_asks_the_workflow",
+     "tests": 24,
+     "seconds": 1.71,
+     "diff": "@@ -209,5 +209,5 @@\n         \"\"\"\n         listing = self.listed_paths(outcome)\n-        if listing.refusals:\n+        if False:\n             return listing.refusals\n         mechanical = [file.change.path for file in outcome.mechanical_files]\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 214,
+     "function": "ViewedMarking.refusals",
+     "kind": "the filter is dropped",
+     "original": "path not in listing.result",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 24,
+     "seconds": 2.7,
+     "diff": "@@ -212,5 +212,5 @@\n             return listing.refusals\n         mechanical = [file.change.path for file in outcome.mechanical_files]\n-        unlisted = [path for path in mechanical if path not in listing.result]\n+        unlisted = [path for path in mechanical if True]\n         if unlisted:\n             logger.warning(\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 215,
+     "function": "ViewedMarking.refusals",
+     "kind": "the condition always holds",
+     "original": "unlisted",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 24,
+     "seconds": 2.56,
+     "diff": "@@ -213,5 +213,5 @@\n         mechanical = [file.change.path for file in outcome.mechanical_files]\n         unlisted = [path for path in mechanical if path not in listing.result]\n-        if unlisted:\n+        if True:\n             logger.warning(\n                 \"Not marked viewed, as GitHub does not list them in pull request \"\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 215,
+     "function": "ViewedMarking.refusals",
+     "kind": "the condition never holds",
+     "original": "unlisted",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 16,
+     "seconds": 2.53,
+     "diff": "@@ -213,5 +213,5 @@\n         mechanical = [file.change.path for file in outcome.mechanical_files]\n         unlisted = [path for path in mechanical if path not in listing.result]\n-        if unlisted:\n+        if False:\n             logger.warning(\n                 \"Not marked viewed, as GitHub does not list them in pull request \"\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 221,
+     "function": "ViewedMarking.refusals",
+     "kind": "this part of the change is undone",
+     "original": "        for path in mechanical:\n            if path not in listing.result:\n                continue\n            variables = ViewedFile(outcome.pull_request.node_identifier, path)\n            marking = self.attempt(GraphQLRequest(document, variables.to_json()))\n            if marking.refusals:\n                return marking.refusals\n        return ()\n\n    def listed_paths(self, outcome: TriageOutcome) -> AttemptedRequest:\n        \"\"\"\n        :param outcome: A triaged pull request.\n        :return: The paths of every file GitHub lists in it, as a frozen set.\n        :raises PullRequestHeadMoved: If its head commit is no longer the triaged one.\n        \"\"\"\n        document = ReviewTriageLocation.PULL_REQUEST_FILES.read_text()\n        request = FilesPageRequest(outcome.pull_request.node_identifier)\n        paths: set[PurePosixPath] = set()\n        while True:\n            page = self.attempt(GraphQLRequest(document, request.to_json()))\n            if page.refusals:\n                return page\n            answer = ListedFilesAnswer.from_json(page.result).pull_request\n            if answer.head_commit != outcome.pull_request.head.commit:\n                raise PullRequestHeadMoved(\n                    outcome.pull_request.number,\n                    outcome.pull_request.head.commit,\n                    answer.head_commit,\n                )\n            paths.update(file.path for file in answer.files.files)\n            if not answer.files.page_info.has_next_page:\n                return AttemptedRequest(frozenset(paths))\n            request = replace(request, cursor=answer.files.page_info.end_cursor)\n\n    def attempt(self, request: GraphQLRequest) -> AttemptedRequest:\n        \"\"\"\n        :param request: The request to send.\n        :return: Its result, or what GitHub refused it with.\n        \"\"\"\n        response = self.github.attempt_send(request)\n        if response.failure is not None:\n            return AttemptedRequest(refusals=(response.failure.error_message(),))\n        answer = GraphQLResponse.from_json(response.body)\n        if answer.errors:\n            return AttemptedRequest(\n                refusals=tuple(error.message for error in answer.errors)\n",
+     "replacement": "        for file in outcome.mechanical_files:\n            variables = ViewedFile(\n                outcome.pull_request.node_identifier, file.change.path\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_viewed_request.py::test_files_marked_directly_ask_no_workflow",
+     "tests": 187,
+     "seconds": 1.05,
+     "diff": "@@ -219,50 +219,7 @@\n             )\n         document = ReviewTriageLocation.MARK_FILE_AS_VIEWED.read_text()\n-        for path in mechanical:\n-            if path not in listing.result:\n-                continue\n-            variables = ViewedFile(outcome.pull_request.node_identifier, path)\n-            marking = self.attempt(GraphQLRequest(document, variables.to_json()))\n-            if marking.refusals:\n-                return marking.refusals\n-        return ()\n-\n-    def listed_paths(self, outcome: TriageOutcome) -> AttemptedRequest:\n-        \"\"\"\n-        :param outcome: A triaged pull request.\n-        :return: The paths of every file GitHub lists in it, as a frozen set.\n-        :raises PullRequestHeadMoved: If its head commit is no longer the triaged one.\n-        \"\"\"\n-        document = ReviewTriageLocation.PULL_REQUEST_FILES.read_text()\n-        request = FilesPageRequest(outcome.pull_request.node_identifier)\n-        paths: set[PurePosixPath] = set()\n-        while True:\n-            page = self.attempt(GraphQLRequest(document, request.to_json()))\n-            if page.refusals:\n-                return page\n-            answer = ListedFilesAnswer.from_json(page.result).pull_request\n-            if answer.head_commit != outcome.pull_request.head.commit:\n-                raise PullRequestHeadMoved(\n-                    outcome.pull_request.number,\n-                    outcome.pull_request.head.commit,\n-                    answer.head_commit,\n-                )\n-            paths.update(file.path for file in answer.files.files)\n-            if not answer.files.page_info.has_next_page:\n-                return AttemptedRequest(frozenset(paths))\n-            request = replace(request, cursor=answer.files.page_info.end_cursor)\n-\n-    def attempt(self, request: GraphQLRequest) -> AttemptedRequest:\n-        \"\"\"\n-        :param request: The request to send.\n-        :return: Its result, or what GitHub refused it with.\n-        \"\"\"\n-        response = self.github.attempt_send(request)\n-        if response.failure is not None:\n-            return AttemptedRequest(refusals=(response.failure.error_message(),))\n-        answer = GraphQLResponse.from_json(response.body)\n-        if answer.errors:\n-            return AttemptedRequest(\n-                refusals=tuple(error.message for error in answer.errors)\n+        for file in outcome.mechanical_files:\n+            variables = ViewedFile(\n+                outcome.pull_request.node_identifier, file.change.path\n             )\n         return AttemptedRequest(answer.data or {})"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 222,
+     "function": "ViewedMarking.refusals",
+     "kind": "the condition always holds",
+     "original": "path not in listing.result",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_pull_request_triage.py::test_each_mechanical_file_is_marked_viewed",
+     "tests": 24,
+     "seconds": 2.09,
+     "diff": "@@ -220,5 +220,5 @@\n         document = ReviewTriageLocation.MARK_FILE_AS_VIEWED.read_text()\n         for path in mechanical:\n-            if path not in listing.result:\n+            if True:\n                 continue\n             variables = ViewedFile(outcome.pull_request.node_identifier, path)\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 222,
+     "function": "ViewedMarking.refusals",
+     "kind": "the condition never holds",
+     "original": "path not in listing.result",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_pull_request_triage.py::test_a_file_github_does_not_list_is_not_marked_viewed",
+     "tests": 16,
+     "seconds": 2.43,
+     "diff": "@@ -220,5 +220,5 @@\n         document = ReviewTriageLocation.MARK_FILE_AS_VIEWED.read_text()\n         for path in mechanical:\n-            if path not in listing.result:\n+            if False:\n                 continue\n             variables = ViewedFile(outcome.pull_request.node_identifier, path)\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 226,
+     "function": "ViewedMarking.refusals",
+     "kind": "the condition always holds",
+     "original": "marking.refusals",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/review_triage/test_pull_request_triage.py::test_each_mechanical_file_is_marked_viewed",
+     "tests": 24,
+     "seconds": 2.18,
+     "diff": "@@ -224,5 +224,5 @@\n             variables = ViewedFile(outcome.pull_request.node_identifier, path)\n             marking = self.attempt(GraphQLRequest(document, variables.to_json()))\n-            if marking.refusals:\n+            if True:\n                 return marking.refusals\n         return ()\n"
+    },
+    {
+     "path": "src/basstler/review_triage/outputs.py",
+     "line": 226,
+     "function": "ViewedMarking.refusals",
+     "kind": "the condition never holds",
+     "original": "marking.refusals",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -224,5 +224,5 @@\n             variables = ViewedFile(outcome.pull_request.node_identifier, path)\n             marking = self.attempt(GraphQLRequest(document, variables.to_json()))\n-            if marking.refusals:\n+            if False:\n                 return marking.refusals\n         return ()\n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [
+  "tests/maintenance/test_board.py",
+  "tests/test_render_common.py",
+  "tests/test_shell_configuration.py",
+  "tests/test_plugin_root.py",
+  "tests/github/test_remote_branch.py",
+  "tests/github/test_repository.py",
+  "tests/github/test_token_form.py",
+  "tests/maintenance/test_branch_owner.py",
+  "tests/maintenance/test_check_overview.py",
+  "tests/maintenance/test_commit_checks.py",
+  "tests/maintenance/test_finish_summary.py",
+  "tests/maintenance/test_invoking_checkout.py",
+  "tests/maintenance/test_landed_closing.py",
+  "tests/maintenance/test_promotion.py",
+  "tests/maintenance/test_promotion_context.py",
+  "tests/maintenance/test_push.py",
+  "tests/maintenance/test_restack.py",
+  "tests/maintenance/test_skill.py",
+  "tests/maintenance/test_superseded_merges.py",
+  "tests/maintenance/test_transient_git_setting.py",
+  "tests/maintenance/test_upstream_pull_request_synchronization.py",
+  "tests/personal_notes/test_access.py",
+  "tests/personal_notes/test_branch.py",
+  "tests/personal_notes/test_progress_notes.py",
+  "tests/plan/item_bootstrap/test_branch_items.py",
+  "tests/plan/item_bootstrap/test_check.py",
+  "tests/plan/item_bootstrap/test_command_line.py",
+  "tests/plan/item_bootstrap/test_documents.py",
+  "tests/plan/item_bootstrap/test_indentless_items.py",
+  "tests/plan/item_bootstrap/test_open.py",
+  "tests/plan/item_bootstrap/test_record.py",
+  "tests/plan/item_bootstrap/test_update.py",
+  "tests/plan/test_check_dependency_readiness.py",
+  "tests/plan/test_dependencies.py",
+  "tests/plan/test_manifest_tools.py",
+  "tests/plan/test_merge.py",
+  "tests/plan/test_named_items.py",
+  "tests/plan/test_repository_rules.py",
+  "tests/plan/test_size_check.py",
+  "tests/plan/test_size_limits.py",
+  "tests/plan/test_validation.py",
+  "tests/plan_site/test_build_site.py",
+  "tests/plan_site/test_build_workflow.py",
+  "tests/plan_site/test_chip_tone.py",
+  "tests/plan_site/test_draft_recheck.py",
+  "tests/plan_site/test_hub_page.py",
+  "tests/plan_site/test_item_classifier.py",
+  "tests/plan_site/test_live_states.py",
+  "tests/plan_site/test_plan_page_actions.py",
+  "tests/plan_site/test_plan_page_cross_plan.py",
+  "tests/plan_site/test_plan_page_dependency_chips.py",
+  "tests/plan_site/test_plan_page_example.py",
+  "tests/plan_site/test_plan_page_layout.py",
+  "tests/plan_site/test_plan_page_live_state.py",
+  "tests/plan_site/test_plan_page_next_steps.py",
+  "tests/plan_site/test_plan_page_promotion.py",
+  "tests/plan_site/test_promotion_recheck.py",
+  "tests/plan_site/test_shared_token_steps.py",
+  "tests/plan_site/test_site_read.py",
+  "tests/plan_site/test_site_repository.py",
+  "tests/plan_site/test_token_storage.py",
+  "tests/review_triage/test_comparison.py",
+  "tests/review_triage/test_declaration.py",
+  "tests/review_triage/test_renames.py",
+  "tests/setup/test_gate.py",
+  "tests/setup/test_report.py",
+  "tests/skills/test_setup_prerequisite_documents.py",
+  "tests/skills/test_setup_skill_rows.py",
+  "tests/skills/test_skill_document_sizes.py",
+  "tests/stack/test_effective_parent.py",
+  "tests/stack/test_landed_and_skipped.py",
+  "tests/stack/test_landed_branches.py",
+  "tests/stack/test_lifecycle.py",
+  "tests/stack/test_merge_probe.py",
+  "tests/stack/test_promotability.py",
+  "tests/stack/test_writes.py",
+  "tests/test_document_references.py",
+  "tests/test_email_address.py",
+  "tests/test_package_map.py",
+  "tests/test_windows_setup_workflow.py",
+  "tests/upstream_reviews/test_review_reading.py",
+  "tests/upstream_reviews/test_validated_models.py",
+  "tests/git/test_branch.py",
+  "tests/github/test_pull_request_ends.py",
+  "tests/github/test_pull_request_form.py",
+  "tests/github/test_repository_attachment.py",
+  "tests/plan_site/test_plan_page_header.py",
+  "tests/test_class_name.py",
+  "tests/test_class_property.py",
+  "tests/test_command_line.py",
+  "tests/test_exit_codes.py",
+  "tests/test_standard_streams.py"
+ ],
+ "tests_skipped": 1,
+ "unbroken_files": [
+  "src/basstler/review_triage/pull_request_files.graphql"
+ ],
+ "seconds": {
+  "copies and environments": 3.0,
+  "tests at the head": 141.5,
+  "tests on the base": 39.5,
+  "breaks": 37.1,
+  "all": 221.2
+ }
+}

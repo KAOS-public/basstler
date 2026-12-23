@@ -1,0 +1,388 @@
+{
+ "title": "Pull request #256",
+ "base": "1d8e0471cf0e01295b301b1121595ee6000153a9",
+ "head": "f4d1178b03d0d70f6a62976117e7dbe273b69785",
+ "way": "chosen",
+ "tests": [],
+ "functions": [
+  {
+   "path": "src/basstler/plan_site/merge_workflow_refresh.py",
+   "function": "",
+   "is_new": true,
+   "first_line": 1,
+   "tests": [],
+   "lines_not_run": [
+    57
+   ],
+   "breaks": [
+    {
+     "path": "src/basstler/plan_site/merge_workflow_refresh.py",
+     "line": 24,
+     "function": "",
+     "kind": "a named argument is dropped",
+     "original": "App(help=__doc__)",
+     "replacement": "App()",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 15,
+     "seconds": 45.9,
+     "diff": "@@ -22,5 +22,5 @@\n \"\"\"\n \n-app = App(help=__doc__)\n+app = App()\n \"\"\"\n The command, which takes no arguments.\n"
+    },
+    {
+     "path": "src/basstler/plan_site/merge_workflow_refresh.py",
+     "line": 56,
+     "function": "",
+     "kind": "the condition always holds",
+     "original": "__name__ == \"__main__\"",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/hooks/test_session_start.py",
+     "tests": 15,
+     "seconds": 2.02,
+     "diff": "@@ -54,4 +54,4 @@\n \n \n-if __name__ == \"__main__\":\n+if True:\n     app()"
+    },
+    {
+     "path": "src/basstler/plan_site/merge_workflow_refresh.py",
+     "line": 56,
+     "function": "",
+     "kind": "the condition never holds",
+     "original": "__name__ == \"__main__\"",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -54,4 +54,4 @@\n \n \n-if __name__ == \"__main__\":\n+if False:\n     app()"
+    },
+    {
+     "path": "src/basstler/plan_site/merge_workflow_refresh.py",
+     "line": 57,
+     "function": "",
+     "kind": "the call is removed",
+     "original": "app()",
+     "replacement": "pass",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -55,3 +55,3 @@\n \n if __name__ == \"__main__\":\n-    app()+    pass"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/plan_site/merge_workflow_refresh.py",
+   "function": "refresh_merge_workflow",
+   "is_new": true,
+   "first_line": 30,
+   "tests": [],
+   "lines_not_run": [
+    40,
+    41,
+    42,
+    43,
+    46,
+    47,
+    48,
+    53
+   ],
+   "breaks": [
+    {
+     "path": "src/basstler/plan_site/merge_workflow_refresh.py",
+     "line": 41,
+     "function": "refresh_merge_workflow",
+     "kind": "the condition always holds",
+     "original": "site is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -39,5 +39,5 @@\n     \"\"\"\n     site = recorded_site()\n-    if site is None:\n+    if True:\n         return StackExitCode.SUCCESS\n     step = clone_publication(\n"
+    },
+    {
+     "path": "src/basstler/plan_site/merge_workflow_refresh.py",
+     "line": 41,
+     "function": "refresh_merge_workflow",
+     "kind": "the condition never holds",
+     "original": "site is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -39,5 +39,5 @@\n     \"\"\"\n     site = recorded_site()\n-    if site is None:\n+    if False:\n         return StackExitCode.SUCCESS\n     step = clone_publication(\n"
+    },
+    {
+     "path": "src/basstler/plan_site/merge_workflow_refresh.py",
+     "line": 46,
+     "function": "refresh_merge_workflow",
+     "kind": "the condition always holds",
+     "original": "step is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -44,5 +44,5 @@\n         BasstlerSource.LATEST_RELEASE.value, site.repository.full_name\n     ).refresh_merge_workflow()\n-    if step is None:\n+    if True:\n         return StackExitCode.SUCCESS\n     logger.info(\n"
+    },
+    {
+     "path": "src/basstler/plan_site/merge_workflow_refresh.py",
+     "line": 46,
+     "function": "refresh_merge_workflow",
+     "kind": "the condition never holds",
+     "original": "step is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -44,5 +44,5 @@\n         BasstlerSource.LATEST_RELEASE.value, site.repository.full_name\n     ).refresh_merge_workflow()\n-    if step is None:\n+    if False:\n         return StackExitCode.SUCCESS\n     logger.info(\n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/plan_site/publication.py",
+   "function": "PlanSitePublication.refresh_merge_workflow",
+   "is_new": true,
+   "first_line": 563,
+   "tests": [],
+   "lines_not_run": [
+    572,
+    573,
+    574,
+    575,
+    576,
+    577,
+    578,
+    581,
+    584
+   ],
+   "breaks": [
+    {
+     "path": "src/basstler/plan_site/publication.py",
+     "line": 575,
+     "function": "PlanSitePublication.refresh_merge_workflow",
+     "kind": "one part of the condition is dropped",
+     "original": "default_tip and self.git.file_at(default_tip, workflow.location)",
+     "replacement": "((self.git.file_at(default_tip, workflow.location)))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -573,5 +573,5 @@\n         default_tip = self.default_branch_of(self.notes_remote).fetch()\n         workflow = MergeWorkflow(self.dispatch_workflow)\n-        installed = default_tip and self.git.file_at(default_tip, workflow.location)\n+        installed = ((self.git.file_at(default_tip, workflow.location)))\n         if not installed:\n             return None\n"
+    },
+    {
+     "path": "src/basstler/plan_site/publication.py",
+     "line": 575,
+     "function": "PlanSitePublication.refresh_merge_workflow",
+     "kind": "one part of the condition is dropped",
+     "original": "default_tip and self.git.file_at(default_tip, workflow.location)",
+     "replacement": "((default_tip))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -573,5 +573,5 @@\n         default_tip = self.default_branch_of(self.notes_remote).fetch()\n         workflow = MergeWorkflow(self.dispatch_workflow)\n-        installed = default_tip and self.git.file_at(default_tip, workflow.location)\n+        installed = ((default_tip))\n         if not installed:\n             return None\n"
+    },
+    {
+     "path": "src/basstler/plan_site/publication.py",
+     "line": 576,
+     "function": "PlanSitePublication.refresh_merge_workflow",
+     "kind": "the condition always holds",
+     "original": "not installed",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -574,5 +574,5 @@\n         workflow = MergeWorkflow(self.dispatch_workflow)\n         installed = default_tip and self.git.file_at(default_tip, workflow.location)\n-        if not installed:\n+        if True:\n             return None\n         notes_details = RepositoryDetails.from_json(\n"
+    },
+    {
+     "path": "src/basstler/plan_site/publication.py",
+     "line": 576,
+     "function": "PlanSitePublication.refresh_merge_workflow",
+     "kind": "the condition never holds",
+     "original": "not installed",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -574,5 +574,5 @@\n         workflow = MergeWorkflow(self.dispatch_workflow)\n         installed = default_tip and self.git.file_at(default_tip, workflow.location)\n-        if not installed:\n+        if False:\n             return None\n         notes_details = RepositoryDetails.from_json(\n"
+    },
+    {
+     "path": "src/basstler/plan_site/publication.py",
+     "line": 584,
+     "function": "PlanSitePublication.refresh_merge_workflow",
+     "kind": "the condition always holds",
+     "original": "proposal",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -582,5 +582,5 @@\n             notes_details, PublicationReport(self.dispatch_workflow.site.site_url)\n         )\n-        return proposal.pending(self.github) if proposal else None\n+        return proposal.pending(self.github) if True else None\n \n     def register(self, registry: Repository, report: PublicationReport) -> PlanHub:\n"
+    },
+    {
+     "path": "src/basstler/plan_site/publication.py",
+     "line": 584,
+     "function": "PlanSitePublication.refresh_merge_workflow",
+     "kind": "the condition never holds",
+     "original": "proposal",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -582,5 +582,5 @@\n             notes_details, PublicationReport(self.dispatch_workflow.site.site_url)\n         )\n-        return proposal.pending(self.github) if proposal else None\n+        return proposal.pending(self.github) if False else None\n \n     def register(self, registry: Repository, report: PublicationReport) -> PlanHub:\n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/plan_site/publication.py",
+   "function": "clone_publication",
+   "is_new": true,
+   "first_line": 644,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/plan_site/publication.py",
+     "line": 644,
+     "function": "clone_publication",
+     "kind": "this part of the change is undone",
+     "original": "def clone_publication(\n    branch_or_tag: str, site_repository: str | None = None\n) -> PlanSitePublication:\n",
+     "replacement": "@app.default\ndef publish(\n    *,\n    branch_or_tag: Annotated[\n        str, Parameter(name=PublicationOption.BRANCH_OR_TAG)\n    ] = BasstlerSource.LATEST_RELEASE.value,\n    site_repository: Annotated[\n        str | None, Parameter(name=PublicationOption.SITE_REPOSITORY)\n    ] = None,\n) -> int:\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan_site/test_dispatch_check.py",
+     "tests": 48,
+     "seconds": 2.0,
+     "diff": "@@ -642,7 +642,14 @@\n \n \n-def clone_publication(\n-    branch_or_tag: str, site_repository: str | None = None\n-) -> PlanSitePublication:\n+@app.default\n+def publish(\n+    *,\n+    branch_or_tag: Annotated[\n+        str, Parameter(name=PublicationOption.BRANCH_OR_TAG)\n+    ] = BasstlerSource.LATEST_RELEASE.value,\n+    site_repository: Annotated[\n+        str | None, Parameter(name=PublicationOption.SITE_REPOSITORY)\n+    ] = None,\n+) -> int:\n     \"\"\"\n     :param branch_or_tag: The basstler branch or release tag the site's build runs.\n"
+    },
+    {
+     "path": "src/basstler/plan_site/publication.py",
+     "line": 670,
+     "function": "clone_publication",
+     "kind": "a named argument is dropped",
+     "original": "PlanSitePublication(\n        git,\n        notes_remote,\n        DispatchWorkflow(notes_repository, notes_branch.name, site),\n        SiteWorkflow(branch_or_tag, notes_repository),\n        GitHubRestClient(retry_policy=PlanSitePublication.github_retry_policy),\n        remote_root=GitHubAddress.clone_root_for(notes_branch.url),\n        in_cloud_session=ClaudeCodeVariable.REMOTE.is_true(),\n    )",
+     "replacement": "PlanSitePublication(git, notes_remote, DispatchWorkflow(notes_repository, notes_branch.name, site), SiteWorkflow(branch_or_tag, notes_repository), GitHubRestClient(retry_policy=PlanSitePublication.github_retry_policy), in_cloud_session=ClaudeCodeVariable.REMOTE.is_true())",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -668,13 +668,5 @@\n         else SiteRepository(Repository.parse(site_repository))\n     ) or SiteRepository.default_for(notes_repository)\n-    return PlanSitePublication(\n-        git,\n-        notes_remote,\n-        DispatchWorkflow(notes_repository, notes_branch.name, site),\n-        SiteWorkflow(branch_or_tag, notes_repository),\n-        GitHubRestClient(retry_policy=PlanSitePublication.github_retry_policy),\n-        remote_root=GitHubAddress.clone_root_for(notes_branch.url),\n-        in_cloud_session=ClaudeCodeVariable.REMOTE.is_true(),\n-    )\n+    return PlanSitePublication(git, notes_remote, DispatchWorkflow(notes_repository, notes_branch.name, site), SiteWorkflow(branch_or_tag, notes_repository), GitHubRestClient(retry_policy=PlanSitePublication.github_retry_policy), in_cloud_session=ClaudeCodeVariable.REMOTE.is_true())\n \n \n"
+    },
+    {
+     "path": "src/basstler/plan_site/publication.py",
+     "line": 670,
+     "function": "clone_publication",
+     "kind": "a named argument is dropped",
+     "original": "PlanSitePublication(\n        git,\n        notes_remote,\n        DispatchWorkflow(notes_repository, notes_branch.name, site),\n        SiteWorkflow(branch_or_tag, notes_repository),\n        GitHubRestClient(retry_policy=PlanSitePublication.github_retry_policy),\n        remote_root=GitHubAddress.clone_root_for(notes_branch.url),\n        in_cloud_session=ClaudeCodeVariable.REMOTE.is_true(),\n    )",
+     "replacement": "PlanSitePublication(git, notes_remote, DispatchWorkflow(notes_repository, notes_branch.name, site), SiteWorkflow(branch_or_tag, notes_repository), GitHubRestClient(retry_policy=PlanSitePublication.github_retry_policy), remote_root=GitHubAddress.clone_root_for(notes_branch.url))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -668,13 +668,5 @@\n         else SiteRepository(Repository.parse(site_repository))\n     ) or SiteRepository.default_for(notes_repository)\n-    return PlanSitePublication(\n-        git,\n-        notes_remote,\n-        DispatchWorkflow(notes_repository, notes_branch.name, site),\n-        SiteWorkflow(branch_or_tag, notes_repository),\n-        GitHubRestClient(retry_policy=PlanSitePublication.github_retry_policy),\n-        remote_root=GitHubAddress.clone_root_for(notes_branch.url),\n-        in_cloud_session=ClaudeCodeVariable.REMOTE.is_true(),\n-    )\n+    return PlanSitePublication(git, notes_remote, DispatchWorkflow(notes_repository, notes_branch.name, site), SiteWorkflow(branch_or_tag, notes_repository), GitHubRestClient(retry_policy=PlanSitePublication.github_retry_policy), remote_root=GitHubAddress.clone_root_for(notes_branch.url))\n \n \n"
+    },
+    {
+     "path": "src/basstler/plan_site/publication.py",
+     "line": 678,
+     "function": "clone_publication",
+     "kind": "this part of the change is undone",
+     "original": "    )\n\n\n@app.default\ndef publish(\n    *,\n    branch_or_tag: Annotated[\n        str, Parameter(name=PublicationOption.BRANCH_OR_TAG)\n    ] = BasstlerSource.LATEST_RELEASE.value,\n    site_repository: Annotated[\n        str | None, Parameter(name=PublicationOption.SITE_REPOSITORY)\n    ] = None,\n) -> int:\n    \"\"\"\n    Publish this clone's notes repository on the plan site. See the module docstring.\n\n    :param branch_or_tag: The basstler branch or release tag the site's build runs.\n    :param site_repository: The ``owner/name`` repository that builds and serves the\n        site, the one the notes branch records when not given.\n    :return: The status :meth:`PlanSitePublication.run` ends with.\n    :raises NotesRepositoryUnresolvedError: If the notes remote is not on GitHub.\n    \"\"\"\n    return clone_publication(branch_or_tag, site_repository).run()\n",
+     "replacement": "    ).run()\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 48,
+     "seconds": 47.79,
+     "diff": "@@ -676,27 +676,5 @@\n         remote_root=GitHubAddress.clone_root_for(notes_branch.url),\n         in_cloud_session=ClaudeCodeVariable.REMOTE.is_true(),\n-    )\n-\n-\n-@app.default\n-def publish(\n-    *,\n-    branch_or_tag: Annotated[\n-        str, Parameter(name=PublicationOption.BRANCH_OR_TAG)\n-    ] = BasstlerSource.LATEST_RELEASE.value,\n-    site_repository: Annotated[\n-        str | None, Parameter(name=PublicationOption.SITE_REPOSITORY)\n-    ] = None,\n-) -> int:\n-    \"\"\"\n-    Publish this clone's notes repository on the plan site. See the module docstring.\n-\n-    :param branch_or_tag: The basstler branch or release tag the site's build runs.\n-    :param site_repository: The ``owner/name`` repository that builds and serves the\n-        site, the one the notes branch records when not given.\n-    :return: The status :meth:`PlanSitePublication.run` ends with.\n-    :raises NotesRepositoryUnresolvedError: If the notes remote is not on GitHub.\n-    \"\"\"\n-    return clone_publication(branch_or_tag, site_repository).run()\n+    ).run()\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/plan_site/publication.py",
+   "function": "publish",
+   "is_new": false,
+   "first_line": 681,
+   "tests": [],
+   "lines_not_run": [
+    700
+   ],
+   "breaks": []
+  }
+ ],
+ "test_files_left_out": [
+  "tests/plan_site/test_merge_workflow_refresh.py",
+  "tests/hooks/test_check_setup.py",
+  "tests/plan_site/test_publication.py"
+ ],
+ "tests_skipped": 0,
+ "unbroken_files": [
+  "plugin/hooks/resolve-personal-notes-config.sh",
+  "plugin/hooks/session-rules.md",
+  "plugin/hooks/session-start-messages.sh",
+  "plugin/hooks/session-start.sh"
+ ],
+ "seconds": {
+  "copies and environments": 2.9,
+  "tests at the head": 137.7,
+  "tests on the base": 7.4,
+  "breaks": 48.0,
+  "all": 196.0
+ }
+}

@@ -1,0 +1,2426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the tests prove</title>
+<style>
+:root { --ground:#f6f7f5; --card:#fff; --ink:#1c2321; --quiet:#5b6663; --line:#dbe0dd;
+  --good:#1d6b45; --good-ground:#e3f1e9; --bad:#a3341c; --bad-ground:#fbe9e4;
+  --warn:#7d5600; --warn-ground:#faf0d7; --code:#eef1ef; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; } }
+:root[data-theme=dark] { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--ground); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+main { max-width:56rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
+h1 { font-size:1.6rem; line-height:1.25; margin:0 0 .25rem; text-wrap:balance; }
+h2 { font-size:1.2rem; margin:2.25rem 0 .25rem; }
+h3 { font-size:1rem; margin:1.25rem 0 .5rem; overflow-wrap:anywhere; }
+p { margin:.25rem 0 .75rem; max-width:44rem; }
+.quiet { color:var(--quiet); }
+.small { font-size:.875rem; }
+code,pre { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.8125rem; }
+code { overflow-wrap:anywhere; }
+pre { background:var(--code); padding:.6rem .75rem; margin:.4rem 0; border-radius:6px;
+  overflow-x:auto; max-height:22rem; }
+.answer { list-style:none; margin:1rem 0; padding:0; }
+.answer li { padding:.45rem 0; border-top:1px solid var(--line); display:flex; gap:.75rem; }
+.answer b { flex:0 0 3rem; text-align:right; font-variant-numeric:tabular-nums; }
+.item { background:var(--card); border:1px solid var(--line); border-radius:8px;
+  padding:.7rem .85rem; margin:.6rem 0; }
+.item p { margin:.25rem 0; }
+.word { font-weight:600; font-size:.8125rem; padding:.1rem .45rem; border-radius:4px;
+  background:var(--code); white-space:nowrap; }
+.good { color:var(--good); background:var(--good-ground); }
+.bad { color:var(--bad); background:var(--bad-ground); }
+.warn { color:var(--warn); background:var(--warn-ground); }
+.removed { color:var(--bad); } .added { color:var(--good); }
+summary { cursor:pointer; padding:.3rem 0; }
+summary:focus-visible { outline:2px solid var(--good); outline-offset:2px; }
+ul.plain { margin:.25rem 0; padding-left:1.1rem; }
+</style>
+</head>
+<body>
+<main id="page"></main>
+<script>
+const claims = {
+ "title": "Pull request #244",
+ "base": "1f716f7d5530f361edb791ebc8ed79b237a5967f",
+ "head": "260807747b96734d41d5a3acfcb947ad703eb0b6",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "tests/plan/test_named_items.py::TestRemovingANamedItem::test_a_save_refuses_removing_an_item_another_plan_depends_on",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.plan.exceptions.RemovedItemStillNamed` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/dependencies.py::PlanDirectory.items_naming",
+    "src/basstler/plan/exceptions.py::RemovedItemStillNamed.error_message",
+    "src/basstler/plan/exceptions.py::RemovedItemStillNamed.suggest_correction",
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_brief.py::test_a_repository_without_rules_is_briefed_with_none",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_brief.py::test_an_item_is_briefed_the_same_by_its_branch",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_brief.py::test_the_brief_holds_the_plan_header_and_the_item",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_brief.py::test_the_brief_holds_the_plans_standing_rules",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_brief.py::test_the_brief_holds_the_repositorys_rules",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_brief.py::test_the_brief_resolves_a_dependency_in_another_plan",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_brief.py::test_the_brief_says_which_dependencies_are_ready_to_build_on",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_item_brief.py::test_the_command_prints_the_brief",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_manifest_tools.py::test_a_save_accepts_items_the_saved_plan_already_holds",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_manifest_tools.py::test_a_save_of_a_new_plan_refuses_items_without_a_recommended_model",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_manifest_tools.py::test_a_save_refuses_a_new_item_without_a_recommended_model",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_manifest_tools.py::test_validate_accepts_a_manifest_the_plan_site_builds",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_manifest_tools.py::test_validate_accepts_a_plan_saved_from_its_own_repository",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_manifest_tools.py::test_validate_accepts_a_reference_the_plans_directory_resolves",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_manifest_tools.py::test_validate_refuses_a_manifest_the_plan_site_rejects_and_says_why",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_manifest_tools.py::test_validate_refuses_a_plan_for_another_repository",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_manifest_tools.py::test_validate_refuses_a_reference_to_a_plan_the_directory_lacks",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_manifest_tools.py::test_validate_without_an_origin_checks_no_repository",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_named_items.py::TestRemovingANamedItem::test_a_save_removes_an_item_nothing_names",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/dependencies.py::PlanDirectory.items_naming",
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_a_save_accepts_a_new_item_that_has_a_recommended_model",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_a_save_of_a_plan_not_saved_before_requires_a_model_on_every_item",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_a_save_requires_a_recommended_model_on_an_item_the_saved_plan_lacks",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_a_sibling_plan_that_is_no_mapping_does_not_stop_the_branch_check",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_plan_validation_error_message_joins_every_problem_description",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_problems_lists_what_validate_raises",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_problems_of_a_well_formed_manifest_is_empty",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_accepts_a_branch_the_saved_copy_of_the_same_plan_names",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_accepts_a_dependency_chain_without_a_cycle",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_accepts_a_landed_item_count",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_accepts_a_plan_saved_from_its_own_repository_in_any_letter_case",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_accepts_a_reference_into_another_plan",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_accepts_a_status_in_either_spelling",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_accepts_a_well_formed_manifest",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_accepts_an_item_with_no_recommended_model",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_accepts_every_alias",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 3,
+   "all_cases": 3,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_collects_every_problem_not_just_the_first",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_a_branch_an_item_of_another_plan_names",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_a_cross_plan_reference_with_no_plans_directory",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_a_cycle_that_runs_through_another_plan",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_a_landed_item_count_that_is_not_a_whole_number",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 4,
+   "all_cases": 4,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_a_malformed_reference",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_a_plan_saved_from_another_repositorys_checkout",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_a_recommended_model_that_is_no_alias",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_a_reference_to_the_plans_own_id",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_a_same_track_dependency_cycle",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_an_item_depending_on_itself",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_an_unknown_item_in_a_known_plan",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_an_unknown_plan",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_blockers_that_is_not_a_list",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_depends_on_that_is_not_a_list",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_duplicate_item_ids",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_two_items_of_one_plan_naming_one_branch",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_unknown_depends_on",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_unknown_status",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_unknown_track",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_unknown_wave",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_rejects_wrong_schema_version",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan/test_validation.py::test_validation_reports_a_cycle_from_its_earliest_listed_item",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_a_plan_card_counts_a_pull_request_out_of_draft_as_reviewed",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_a_plan_card_counts_every_item_with_a_pull_request_as_started",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_a_plan_page_lays_out_a_column_per_wave",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_a_plan_page_links_a_dependency_in_another_plan_to_its_card_there",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_a_plan_page_shows_the_build_time_as_its_last_refresh",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_a_plan_page_shows_the_ci_and_assignees_of_an_open_pull_request",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_a_plan_page_shows_when_its_plan_was_created_and_last_modified",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_an_item_on_a_repository_the_build_cannot_read_shows_how_to_let_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_an_item_s_pull_request_chip_names_its_api_address",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_build_counts_done_items_from_the_manifest",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_build_fails_when_a_repository_s_read_fails_other_than_by_refused_access",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_build_leaves_out_a_plan_whose_manifest_fails_validation",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_build_links_each_plan_to_its_page_on_the_site",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_build_links_the_tracking_issue_on_the_plan_page",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_build_looks_up_every_referenced_pull_request_in_its_own_repository",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_build_publishes_a_plan_whose_item_is_on_a_repository_it_cannot_read",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_build_reports_a_plan_whose_manifest_fails_validation",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_build_reports_a_repository_it_cannot_read",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_build_writes_the_index_and_a_page_per_valid_plan",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_builds_at_different_times_of_the_same_plans_have_the_same_digest",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_every_page_links_back_up_to_the_hub_and_its_index",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_every_page_links_the_site_stylesheet",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_every_plan_page_shows_the_repositorys_rules",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_the_digest_changes_when_a_page_changes",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_the_digest_changes_when_a_page_is_removed",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_the_digest_leaves_out_its_own_file",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_the_hub_links_every_repository_and_reports_one_it_cannot_fetch",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_the_hub_names_every_plan_and_repository_it_left_out",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_the_index_names_every_plan_it_left_out",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_the_repository_card_counts_every_plan",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_the_repository_card_counts_every_plan_s_started_and_reviewed_items",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_the_site_build_writes_its_digest",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_the_site_build_writes_the_stylesheet_its_pages_link",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_the_site_reports_every_plan_and_repository_it_left_out",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_build_site.py::test_two_builds_of_the_same_plans_have_the_same_digest",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_draft_recheck.py::test_a_chip_on_a_dependency_ready_for_review_names_no_pull_request",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_draft_recheck.py::test_a_chip_waiting_on_a_draft_names_that_pull_request_s_api_address",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_draft_recheck.py::test_an_item_held_back_by_a_dependency_without_a_draft_carries_no_start_action",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_draft_recheck.py::test_an_item_held_back_only_by_a_draft_carries_its_start_action_hidden",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_plan_page_example.py::test_example_plan_passes_the_same_validation_plan_create_must_satisfy",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_plan_page_example.py::test_example_plan_renders_the_counts_and_sections_the_walkthrough_describes",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_whole_site.py::test_the_hub_names_the_plan_and_the_repository_the_build_left_out",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/plan_site/test_whole_site.py::test_the_site_publishes_the_hub_every_index_and_every_valid_plan",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "src/basstler/plan/validation.py::PlanValidator.problems",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems",
+    "src/basstler/plan/validation.py::PlanValidator.shared_branch_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 8,
+   "all_cases": 8,
+   "functions": [
+    "src/basstler/plan/dependencies.py::PlanDirectory.items_naming",
+    "src/basstler/plan/exceptions.py::RemovedItemStillNamed",
+    "src/basstler/plan/exceptions.py::RemovedItemStillNamed.error_message",
+    "src/basstler/plan/exceptions.py::RemovedItemStillNamed.suggest_correction",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems"
+   ],
+   "details": []
+  },
+  {
+   "test": "tests/test_package_contract.py::test_every_module_imports_on_its_own",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 30,
+   "all_cases": 30,
+   "functions": [
+    "src/basstler/plan/dependencies.py::PlanDirectory.items_naming",
+    "src/basstler/plan/exceptions.py::RemovedItemStillNamed",
+    "src/basstler/plan/exceptions.py::RemovedItemStillNamed.error_message",
+    "src/basstler/plan/exceptions.py::RemovedItemStillNamed.suggest_correction",
+    "src/basstler/plan/validation.py::PlanValidator.removed_item_problems"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "src/basstler/plan/dependencies.py",
+   "function": "PlanDirectory.items_naming",
+   "is_new": true,
+   "first_line": 340,
+   "tests": [
+    "tests/plan/test_named_items.py::TestRemovingANamedItem::test_a_save_refuses_removing_an_item_another_plan_depends_on",
+    "tests/plan/test_named_items.py::TestRemovingANamedItem::test_a_save_removes_an_item_nothing_names",
+    "tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [
+    350
+   ],
+   "breaks": [
+    {
+     "path": "src/basstler/plan/dependencies.py",
+     "line": 349,
+     "function": "PlanDirectory.items_naming",
+     "kind": "the condition always holds",
+     "original": "not isinstance(manifest.content, dict)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_named_items.py::TestRemovingANamedItem::test_a_save_refuses_removing_an_item_another_plan_depends_on",
+     "tests": 2,
+     "seconds": 1.5,
+     "diff": "@@ -347,5 +347,5 @@\n         for manifest_path in sorted(self.directory.glob(f\"*/{PlanDocument.MANIFEST}\")):\n             manifest = PlanManifest.from_file(manifest_path)\n-            if not isinstance(manifest.content, dict):\n+            if True:\n                 continue\n             naming.extend(\n"
+    },
+    {
+     "path": "src/basstler/plan/dependencies.py",
+     "line": 349,
+     "function": "PlanDirectory.items_naming",
+     "kind": "the condition never holds",
+     "original": "not isinstance(manifest.content, dict)",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -347,5 +347,5 @@\n         for manifest_path in sorted(self.directory.glob(f\"*/{PlanDocument.MANIFEST}\")):\n             manifest = PlanManifest.from_file(manifest_path)\n-            if not isinstance(manifest.content, dict):\n+            if False:\n                 continue\n             naming.extend(\n"
+    },
+    {
+     "path": "src/basstler/plan/dependencies.py",
+     "line": 351,
+     "function": "PlanDirectory.items_naming",
+     "kind": "the call is removed",
+     "original": "naming.extend(\n                DependencyReference(item.identifier, manifest.identifier).text\n                for item in manifest.items\n                if reference_text in item.dependencies\n            )",
+     "replacement": "pass",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_named_items.py::TestRemovingANamedItem::test_a_save_refuses_removing_an_item_another_plan_depends_on",
+     "tests": 2,
+     "seconds": 1.53,
+     "diff": "@@ -349,9 +349,5 @@\n             if not isinstance(manifest.content, dict):\n                 continue\n-            naming.extend(\n-                DependencyReference(item.identifier, manifest.identifier).text\n-                for item in manifest.items\n-                if reference_text in item.dependencies\n-            )\n+            pass\n         return naming\n \n"
+    },
+    {
+     "path": "src/basstler/plan/dependencies.py",
+     "line": 354,
+     "function": "PlanDirectory.items_naming",
+     "kind": "the filter is dropped",
+     "original": "reference_text in item.dependencies",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_named_items.py::TestRemovingANamedItem::test_a_save_refuses_removing_an_item_another_plan_depends_on",
+     "tests": 2,
+     "seconds": 0.7,
+     "diff": "@@ -352,5 +352,5 @@\n                 DependencyReference(item.identifier, manifest.identifier).text\n                 for item in manifest.items\n-                if reference_text in item.dependencies\n+                if True\n             )\n         return naming\n"
+    }
+   ]
+  },
+  {
+   "path": "src/basstler/plan/exceptions.py",
+   "function": "RemovedItemStillNamed.error_message",
+   "is_new": true,
+   "first_line": 287,
+   "tests": [
+    "tests/plan/test_named_items.py::TestRemovingANamedItem::test_a_save_refuses_removing_an_item_another_plan_depends_on",
+    "tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "src/basstler/plan/exceptions.py",
+   "function": "RemovedItemStillNamed.suggest_correction",
+   "is_new": true,
+   "first_line": 290,
+   "tests": [
+    "tests/plan/test_named_items.py::TestRemovingANamedItem::test_a_save_refuses_removing_an_item_another_plan_depends_on",
+    "tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "src/basstler/plan/validation.py",
+   "function": "PlanValidator.problems",
+   "is_new": false,
+   "first_line": 270,
+   "tests": [
+    "tests/plan/test_item_brief.py::test_a_repository_without_rules_is_briefed_with_none",
+    "tests/plan/test_item_brief.py::test_an_item_is_briefed_the_same_by_its_branch",
+    "tests/plan/test_item_brief.py::test_the_brief_holds_the_plan_header_and_the_item",
+    "tests/plan/test_item_brief.py::test_the_brief_holds_the_plans_standing_rules",
+    "tests/plan/test_item_brief.py::test_the_brief_holds_the_repositorys_rules",
+    "tests/plan/test_item_brief.py::test_the_brief_resolves_a_dependency_in_another_plan",
+    "tests/plan/test_item_brief.py::test_the_brief_says_which_dependencies_are_ready_to_build_on",
+    "tests/plan/test_item_brief.py::test_the_command_prints_the_brief",
+    "tests/plan/test_manifest_tools.py::test_a_save_accepts_items_the_saved_plan_already_holds",
+    "tests/plan/test_manifest_tools.py::test_a_save_of_a_new_plan_refuses_items_without_a_recommended_model",
+    "tests/plan/test_manifest_tools.py::test_a_save_refuses_a_new_item_without_a_recommended_model",
+    "tests/plan/test_manifest_tools.py::test_validate_accepts_a_manifest_the_plan_site_builds",
+    "tests/plan/test_manifest_tools.py::test_validate_accepts_a_plan_saved_from_its_own_repository",
+    "tests/plan/test_manifest_tools.py::test_validate_accepts_a_reference_the_plans_directory_resolves",
+    "tests/plan/test_manifest_tools.py::test_validate_refuses_a_manifest_the_plan_site_rejects_and_says_why",
+    "tests/plan/test_manifest_tools.py::test_validate_refuses_a_plan_for_another_repository",
+    "tests/plan/test_manifest_tools.py::test_validate_refuses_a_reference_to_a_plan_the_directory_lacks",
+    "tests/plan/test_manifest_tools.py::test_validate_without_an_origin_checks_no_repository",
+    "tests/plan/test_named_items.py::TestRemovingANamedItem::test_a_save_refuses_removing_an_item_another_plan_depends_on",
+    "tests/plan/test_named_items.py::TestRemovingANamedItem::test_a_save_removes_an_item_nothing_names",
+    "tests/plan/test_validation.py::test_a_save_accepts_a_new_item_that_has_a_recommended_model",
+    "tests/plan/test_validation.py::test_a_save_of_a_plan_not_saved_before_requires_a_model_on_every_item",
+    "tests/plan/test_validation.py::test_a_save_requires_a_recommended_model_on_an_item_the_saved_plan_lacks",
+    "tests/plan/test_validation.py::test_a_sibling_plan_that_is_no_mapping_does_not_stop_the_branch_check",
+    "tests/plan/test_validation.py::test_plan_validation_error_message_joins_every_problem_description",
+    "tests/plan/test_validation.py::test_problems_lists_what_validate_raises",
+    "tests/plan/test_validation.py::test_problems_of_a_well_formed_manifest_is_empty",
+    "tests/plan/test_validation.py::test_validation_accepts_a_branch_the_saved_copy_of_the_same_plan_names",
+    "tests/plan/test_validation.py::test_validation_accepts_a_dependency_chain_without_a_cycle",
+    "tests/plan/test_validation.py::test_validation_accepts_a_landed_item_count",
+    "tests/plan/test_validation.py::test_validation_accepts_a_plan_saved_from_its_own_repository_in_any_letter_case",
+    "tests/plan/test_validation.py::test_validation_accepts_a_reference_into_another_plan",
+    "tests/plan/test_validation.py::test_validation_accepts_a_status_in_either_spelling",
+    "tests/plan/test_validation.py::test_validation_accepts_a_well_formed_manifest",
+    "tests/plan/test_validation.py::test_validation_accepts_an_item_with_no_recommended_model",
+    "tests/plan/test_validation.py::test_validation_accepts_every_alias",
+    "tests/plan/test_validation.py::test_validation_collects_every_problem_not_just_the_first",
+    "tests/plan/test_validation.py::test_validation_rejects_a_branch_an_item_of_another_plan_names",
+    "tests/plan/test_validation.py::test_validation_rejects_a_cross_plan_reference_with_no_plans_directory",
+    "tests/plan/test_validation.py::test_validation_rejects_a_cycle_that_runs_through_another_plan",
+    "tests/plan/test_validation.py::test_validation_rejects_a_landed_item_count_that_is_not_a_whole_number",
+    "tests/plan/test_validation.py::test_validation_rejects_a_malformed_reference",
+    "tests/plan/test_validation.py::test_validation_rejects_a_plan_saved_from_another_repositorys_checkout",
+    "tests/plan/test_validation.py::test_validation_rejects_a_recommended_model_that_is_no_alias",
+    "tests/plan/test_validation.py::test_validation_rejects_a_reference_to_the_plans_own_id",
+    "tests/plan/test_validation.py::test_validation_rejects_a_same_track_dependency_cycle",
+    "tests/plan/test_validation.py::test_validation_rejects_an_item_depending_on_itself",
+    "tests/plan/test_validation.py::test_validation_rejects_an_unknown_item_in_a_known_plan",
+    "tests/plan/test_validation.py::test_validation_rejects_an_unknown_plan",
+    "tests/plan/test_validation.py::test_validation_rejects_blockers_that_is_not_a_list",
+    "tests/plan/test_validation.py::test_validation_rejects_depends_on_that_is_not_a_list",
+    "tests/plan/test_validation.py::test_validation_rejects_duplicate_item_ids",
+    "tests/plan/test_validation.py::test_validation_rejects_two_items_of_one_plan_naming_one_branch",
+    "tests/plan/test_validation.py::test_validation_rejects_unknown_depends_on",
+    "tests/plan/test_validation.py::test_validation_rejects_unknown_status",
+    "tests/plan/test_validation.py::test_validation_rejects_unknown_track",
+    "tests/plan/test_validation.py::test_validation_rejects_unknown_wave",
+    "tests/plan/test_validation.py::test_validation_rejects_wrong_schema_version",
+    "tests/plan/test_validation.py::test_validation_reports_a_cycle_from_its_earliest_listed_item",
+    "tests/plan_site/test_build_site.py::test_a_plan_card_counts_a_pull_request_out_of_draft_as_reviewed",
+    "tests/plan_site/test_build_site.py::test_a_plan_card_counts_every_item_with_a_pull_request_as_started",
+    "tests/plan_site/test_build_site.py::test_a_plan_page_lays_out_a_column_per_wave",
+    "tests/plan_site/test_build_site.py::test_a_plan_page_links_a_dependency_in_another_plan_to_its_card_there",
+    "tests/plan_site/test_build_site.py::test_a_plan_page_shows_the_build_time_as_its_last_refresh",
+    "tests/plan_site/test_build_site.py::test_a_plan_page_shows_the_ci_and_assignees_of_an_open_pull_request",
+    "tests/plan_site/test_build_site.py::test_a_plan_page_shows_when_its_plan_was_created_and_last_modified",
+    "tests/plan_site/test_build_site.py::test_an_item_on_a_repository_the_build_cannot_read_shows_how_to_let_it",
+    "tests/plan_site/test_build_site.py::test_an_item_s_pull_request_chip_names_its_api_address",
+    "tests/plan_site/test_build_site.py::test_build_counts_done_items_from_the_manifest",
+    "tests/plan_site/test_build_site.py::test_build_fails_when_a_repository_s_read_fails_other_than_by_refused_access",
+    "tests/plan_site/test_build_site.py::test_build_leaves_out_a_plan_whose_manifest_fails_validation",
+    "tests/plan_site/test_build_site.py::test_build_links_each_plan_to_its_page_on_the_site",
+    "tests/plan_site/test_build_site.py::test_build_links_the_tracking_issue_on_the_plan_page",
+    "tests/plan_site/test_build_site.py::test_build_looks_up_every_referenced_pull_request_in_its_own_repository",
+    "tests/plan_site/test_build_site.py::test_build_publishes_a_plan_whose_item_is_on_a_repository_it_cannot_read",
+    "tests/plan_site/test_build_site.py::test_build_reports_a_plan_whose_manifest_fails_validation",
+    "tests/plan_site/test_build_site.py::test_build_reports_a_repository_it_cannot_read",
+    "tests/plan_site/test_build_site.py::test_build_writes_the_index_and_a_page_per_valid_plan",
+    "tests/plan_site/test_build_site.py::test_builds_at_different_times_of_the_same_plans_have_the_same_digest",
+    "tests/plan_site/test_build_site.py::test_every_page_links_back_up_to_the_hub_and_its_index",
+    "tests/plan_site/test_build_site.py::test_every_page_links_the_site_stylesheet",
+    "tests/plan_site/test_build_site.py::test_every_plan_page_shows_the_repositorys_rules",
+    "tests/plan_site/test_build_site.py::test_the_digest_changes_when_a_page_changes",
+    "tests/plan_site/test_build_site.py::test_the_digest_changes_when_a_page_is_removed",
+    "tests/plan_site/test_build_site.py::test_the_digest_leaves_out_its_own_file",
+    "tests/plan_site/test_build_site.py::test_the_hub_links_every_repository_and_reports_one_it_cannot_fetch",
+    "tests/plan_site/test_build_site.py::test_the_hub_names_every_plan_and_repository_it_left_out",
+    "tests/plan_site/test_build_site.py::test_the_index_names_every_plan_it_left_out",
+    "tests/plan_site/test_build_site.py::test_the_repository_card_counts_every_plan",
+    "tests/plan_site/test_build_site.py::test_the_repository_card_counts_every_plan_s_started_and_reviewed_items",
+    "tests/plan_site/test_build_site.py::test_the_site_build_writes_its_digest",
+    "tests/plan_site/test_build_site.py::test_the_site_build_writes_the_stylesheet_its_pages_link",
+    "tests/plan_site/test_build_site.py::test_the_site_reports_every_plan_and_repository_it_left_out",
+    "tests/plan_site/test_build_site.py::test_two_builds_of_the_same_plans_have_the_same_digest",
+    "tests/plan_site/test_draft_recheck.py::test_a_chip_on_a_dependency_ready_for_review_names_no_pull_request",
+    "tests/plan_site/test_draft_recheck.py::test_a_chip_waiting_on_a_draft_names_that_pull_request_s_api_address",
+    "tests/plan_site/test_draft_recheck.py::test_an_item_held_back_by_a_dependency_without_a_draft_carries_no_start_action",
+    "tests/plan_site/test_draft_recheck.py::test_an_item_held_back_only_by_a_draft_carries_its_start_action_hidden",
+    "tests/plan_site/test_plan_page_example.py::test_example_plan_passes_the_same_validation_plan_create_must_satisfy",
+    "tests/plan_site/test_plan_page_example.py::test_example_plan_renders_the_counts_and_sections_the_walkthrough_describes",
+    "tests/plan_site/test_whole_site.py::test_the_hub_names_the_plan_and_the_repository_the_build_left_out",
+    "tests/plan_site/test_whole_site.py::test_the_site_publishes_the_hub_every_index_and_every_valid_plan"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "src/basstler/plan/validation.py",
+   "function": "PlanValidator.removed_item_problems",
+   "is_new": true,
+   "first_line": 399,
+   "tests": [
+    "tests/plan/test_item_brief.py::test_a_repository_without_rules_is_briefed_with_none",
+    "tests/plan/test_item_brief.py::test_an_item_is_briefed_the_same_by_its_branch",
+    "tests/plan/test_item_brief.py::test_the_brief_holds_the_plan_header_and_the_item",
+    "tests/plan/test_item_brief.py::test_the_brief_holds_the_plans_standing_rules",
+    "tests/plan/test_item_brief.py::test_the_brief_holds_the_repositorys_rules",
+    "tests/plan/test_item_brief.py::test_the_brief_resolves_a_dependency_in_another_plan",
+    "tests/plan/test_item_brief.py::test_the_brief_says_which_dependencies_are_ready_to_build_on",
+    "tests/plan/test_item_brief.py::test_the_command_prints_the_brief",
+    "tests/plan/test_manifest_tools.py::test_a_save_accepts_items_the_saved_plan_already_holds",
+    "tests/plan/test_manifest_tools.py::test_a_save_of_a_new_plan_refuses_items_without_a_recommended_model",
+    "tests/plan/test_manifest_tools.py::test_a_save_refuses_a_new_item_without_a_recommended_model",
+    "tests/plan/test_manifest_tools.py::test_validate_accepts_a_manifest_the_plan_site_builds",
+    "tests/plan/test_manifest_tools.py::test_validate_accepts_a_plan_saved_from_its_own_repository",
+    "tests/plan/test_manifest_tools.py::test_validate_accepts_a_reference_the_plans_directory_resolves",
+    "tests/plan/test_manifest_tools.py::test_validate_refuses_a_manifest_the_plan_site_rejects_and_says_why",
+    "tests/plan/test_manifest_tools.py::test_validate_refuses_a_plan_for_another_repository",
+    "tests/plan/test_manifest_tools.py::test_validate_refuses_a_reference_to_a_plan_the_directory_lacks",
+    "tests/plan/test_manifest_tools.py::test_validate_without_an_origin_checks_no_repository",
+    "tests/plan/test_named_items.py::TestRemovingANamedItem::test_a_save_refuses_removing_an_item_another_plan_depends_on",
+    "tests/plan/test_named_items.py::TestRemovingANamedItem::test_a_save_removes_an_item_nothing_names",
+    "tests/plan/test_validation.py::test_a_save_accepts_a_new_item_that_has_a_recommended_model",
+    "tests/plan/test_validation.py::test_a_save_of_a_plan_not_saved_before_requires_a_model_on_every_item",
+    "tests/plan/test_validation.py::test_a_save_requires_a_recommended_model_on_an_item_the_saved_plan_lacks",
+    "tests/plan/test_validation.py::test_a_sibling_plan_that_is_no_mapping_does_not_stop_the_branch_check",
+    "tests/plan/test_validation.py::test_plan_validation_error_message_joins_every_problem_description",
+    "tests/plan/test_validation.py::test_problems_lists_what_validate_raises",
+    "tests/plan/test_validation.py::test_problems_of_a_well_formed_manifest_is_empty",
+    "tests/plan/test_validation.py::test_validation_accepts_a_branch_the_saved_copy_of_the_same_plan_names",
+    "tests/plan/test_validation.py::test_validation_accepts_a_dependency_chain_without_a_cycle",
+    "tests/plan/test_validation.py::test_validation_accepts_a_landed_item_count",
+    "tests/plan/test_validation.py::test_validation_accepts_a_plan_saved_from_its_own_repository_in_any_letter_case",
+    "tests/plan/test_validation.py::test_validation_accepts_a_reference_into_another_plan",
+    "tests/plan/test_validation.py::test_validation_accepts_a_status_in_either_spelling",
+    "tests/plan/test_validation.py::test_validation_accepts_a_well_formed_manifest",
+    "tests/plan/test_validation.py::test_validation_accepts_an_item_with_no_recommended_model",
+    "tests/plan/test_validation.py::test_validation_accepts_every_alias",
+    "tests/plan/test_validation.py::test_validation_collects_every_problem_not_just_the_first",
+    "tests/plan/test_validation.py::test_validation_rejects_a_branch_an_item_of_another_plan_names",
+    "tests/plan/test_validation.py::test_validation_rejects_a_cross_plan_reference_with_no_plans_directory",
+    "tests/plan/test_validation.py::test_validation_rejects_a_cycle_that_runs_through_another_plan",
+    "tests/plan/test_validation.py::test_validation_rejects_a_landed_item_count_that_is_not_a_whole_number",
+    "tests/plan/test_validation.py::test_validation_rejects_a_malformed_reference",
+    "tests/plan/test_validation.py::test_validation_rejects_a_plan_saved_from_another_repositorys_checkout",
+    "tests/plan/test_validation.py::test_validation_rejects_a_recommended_model_that_is_no_alias",
+    "tests/plan/test_validation.py::test_validation_rejects_a_reference_to_the_plans_own_id",
+    "tests/plan/test_validation.py::test_validation_rejects_a_same_track_dependency_cycle",
+    "tests/plan/test_validation.py::test_validation_rejects_an_item_depending_on_itself",
+    "tests/plan/test_validation.py::test_validation_rejects_an_unknown_item_in_a_known_plan",
+    "tests/plan/test_validation.py::test_validation_rejects_an_unknown_plan",
+    "tests/plan/test_validation.py::test_validation_rejects_blockers_that_is_not_a_list",
+    "tests/plan/test_validation.py::test_validation_rejects_depends_on_that_is_not_a_list",
+    "tests/plan/test_validation.py::test_validation_rejects_duplicate_item_ids",
+    "tests/plan/test_validation.py::test_validation_rejects_two_items_of_one_plan_naming_one_branch",
+    "tests/plan/test_validation.py::test_validation_rejects_unknown_depends_on",
+    "tests/plan/test_validation.py::test_validation_rejects_unknown_status",
+    "tests/plan/test_validation.py::test_validation_rejects_unknown_track",
+    "tests/plan/test_validation.py::test_validation_rejects_unknown_wave",
+    "tests/plan/test_validation.py::test_validation_rejects_wrong_schema_version",
+    "tests/plan/test_validation.py::test_validation_reports_a_cycle_from_its_earliest_listed_item",
+    "tests/plan_site/test_build_site.py::test_a_plan_card_counts_a_pull_request_out_of_draft_as_reviewed",
+    "tests/plan_site/test_build_site.py::test_a_plan_card_counts_every_item_with_a_pull_request_as_started",
+    "tests/plan_site/test_build_site.py::test_a_plan_page_lays_out_a_column_per_wave",
+    "tests/plan_site/test_build_site.py::test_a_plan_page_links_a_dependency_in_another_plan_to_its_card_there",
+    "tests/plan_site/test_build_site.py::test_a_plan_page_shows_the_build_time_as_its_last_refresh",
+    "tests/plan_site/test_build_site.py::test_a_plan_page_shows_the_ci_and_assignees_of_an_open_pull_request",
+    "tests/plan_site/test_build_site.py::test_a_plan_page_shows_when_its_plan_was_created_and_last_modified",
+    "tests/plan_site/test_build_site.py::test_an_item_on_a_repository_the_build_cannot_read_shows_how_to_let_it",
+    "tests/plan_site/test_build_site.py::test_an_item_s_pull_request_chip_names_its_api_address",
+    "tests/plan_site/test_build_site.py::test_build_counts_done_items_from_the_manifest",
+    "tests/plan_site/test_build_site.py::test_build_fails_when_a_repository_s_read_fails_other_than_by_refused_access",
+    "tests/plan_site/test_build_site.py::test_build_leaves_out_a_plan_whose_manifest_fails_validation",
+    "tests/plan_site/test_build_site.py::test_build_links_each_plan_to_its_page_on_the_site",
+    "tests/plan_site/test_build_site.py::test_build_links_the_tracking_issue_on_the_plan_page",
+    "tests/plan_site/test_build_site.py::test_build_looks_up_every_referenced_pull_request_in_its_own_repository",
+    "tests/plan_site/test_build_site.py::test_build_publishes_a_plan_whose_item_is_on_a_repository_it_cannot_read",
+    "tests/plan_site/test_build_site.py::test_build_reports_a_plan_whose_manifest_fails_validation",
+    "tests/plan_site/test_build_site.py::test_build_reports_a_repository_it_cannot_read",
+    "tests/plan_site/test_build_site.py::test_build_writes_the_index_and_a_page_per_valid_plan",
+    "tests/plan_site/test_build_site.py::test_builds_at_different_times_of_the_same_plans_have_the_same_digest",
+    "tests/plan_site/test_build_site.py::test_every_page_links_back_up_to_the_hub_and_its_index",
+    "tests/plan_site/test_build_site.py::test_every_page_links_the_site_stylesheet",
+    "tests/plan_site/test_build_site.py::test_every_plan_page_shows_the_repositorys_rules",
+    "tests/plan_site/test_build_site.py::test_the_digest_changes_when_a_page_changes",
+    "tests/plan_site/test_build_site.py::test_the_digest_changes_when_a_page_is_removed",
+    "tests/plan_site/test_build_site.py::test_the_digest_leaves_out_its_own_file",
+    "tests/plan_site/test_build_site.py::test_the_hub_links_every_repository_and_reports_one_it_cannot_fetch",
+    "tests/plan_site/test_build_site.py::test_the_hub_names_every_plan_and_repository_it_left_out",
+    "tests/plan_site/test_build_site.py::test_the_index_names_every_plan_it_left_out",
+    "tests/plan_site/test_build_site.py::test_the_repository_card_counts_every_plan",
+    "tests/plan_site/test_build_site.py::test_the_repository_card_counts_every_plan_s_started_and_reviewed_items",
+    "tests/plan_site/test_build_site.py::test_the_site_build_writes_its_digest",
+    "tests/plan_site/test_build_site.py::test_the_site_build_writes_the_stylesheet_its_pages_link",
+    "tests/plan_site/test_build_site.py::test_the_site_reports_every_plan_and_repository_it_left_out",
+    "tests/plan_site/test_build_site.py::test_two_builds_of_the_same_plans_have_the_same_digest",
+    "tests/plan_site/test_draft_recheck.py::test_a_chip_on_a_dependency_ready_for_review_names_no_pull_request",
+    "tests/plan_site/test_draft_recheck.py::test_a_chip_waiting_on_a_draft_names_that_pull_request_s_api_address",
+    "tests/plan_site/test_draft_recheck.py::test_an_item_held_back_by_a_dependency_without_a_draft_carries_no_start_action",
+    "tests/plan_site/test_draft_recheck.py::test_an_item_held_back_only_by_a_draft_carries_its_start_action_hidden",
+    "tests/plan_site/test_plan_page_example.py::test_example_plan_passes_the_same_validation_plan_create_must_satisfy",
+    "tests/plan_site/test_plan_page_example.py::test_example_plan_renders_the_counts_and_sections_the_walkthrough_describes",
+    "tests/plan_site/test_whole_site.py::test_the_hub_names_the_plan_and_the_repository_the_build_left_out",
+    "tests/plan_site/test_whole_site.py::test_the_site_publishes_the_hub_every_index_and_every_valid_plan",
+    "tests/test_package_contract.py::test_every_entry_point_answers_help_through_the_module_runner",
+    "tests/test_package_contract.py::test_every_module_imports_on_its_own"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "src/basstler/plan/validation.py",
+     "line": 404,
+     "function": "PlanValidator.removed_item_problems",
+     "kind": "the condition always holds",
+     "original": "self.saved_item_identifiers is None or self.plan_directory is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_named_items.py::TestRemovingANamedItem::test_a_save_refuses_removing_an_item_another_plan_depends_on",
+     "tests": 138,
+     "seconds": 1.97,
+     "diff": "@@ -402,5 +402,5 @@\n             still names; none when no save is being checked.\n         \"\"\"\n-        if self.saved_item_identifiers is None or self.plan_directory is None:\n+        if True:\n             return []\n         problems: list[ValidationProblem] = []\n"
+    },
+    {
+     "path": "src/basstler/plan/validation.py",
+     "line": 404,
+     "function": "PlanValidator.removed_item_problems",
+     "kind": "the condition never holds",
+     "original": "self.saved_item_identifiers is None or self.plan_directory is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_validation.py::test_validation_accepts_a_well_formed_manifest",
+     "tests": 138,
+     "seconds": 2.24,
+     "diff": "@@ -402,5 +402,5 @@\n             still names; none when no save is being checked.\n         \"\"\"\n-        if self.saved_item_identifiers is None or self.plan_directory is None:\n+        if False:\n             return []\n         problems: list[ValidationProblem] = []\n"
+    },
+    {
+     "path": "src/basstler/plan/validation.py",
+     "line": 404,
+     "function": "PlanValidator.removed_item_problems",
+     "kind": "one part of the condition is dropped",
+     "original": "self.saved_item_identifiers is None or self.plan_directory is None",
+     "replacement": "((self.plan_directory is None))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_validation.py::test_validation_accepts_a_reference_into_another_plan",
+     "tests": 138,
+     "seconds": 1.55,
+     "diff": "@@ -402,5 +402,5 @@\n             still names; none when no save is being checked.\n         \"\"\"\n-        if self.saved_item_identifiers is None or self.plan_directory is None:\n+        if ((self.plan_directory is None)):\n             return []\n         problems: list[ValidationProblem] = []\n"
+    },
+    {
+     "path": "src/basstler/plan/validation.py",
+     "line": 404,
+     "function": "PlanValidator.removed_item_problems",
+     "kind": "one part of the condition is dropped",
+     "original": "self.saved_item_identifiers is None or self.plan_directory is None",
+     "replacement": "((self.saved_item_identifiers is None))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 138,
+     "seconds": 16.02,
+     "diff": "@@ -402,5 +402,5 @@\n             still names; none when no save is being checked.\n         \"\"\"\n-        if self.saved_item_identifiers is None or self.plan_directory is None:\n+        if ((self.saved_item_identifiers is None)):\n             return []\n         problems: list[ValidationProblem] = []\n"
+    },
+    {
+     "path": "src/basstler/plan/validation.py",
+     "line": 412,
+     "function": "PlanValidator.removed_item_problems",
+     "kind": "the condition always holds",
+     "original": "named_by",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_named_items.py::TestRemovingANamedItem::test_a_save_removes_an_item_nothing_names",
+     "tests": 2,
+     "seconds": 1.55,
+     "diff": "@@ -410,5 +410,5 @@\n             reference = DependencyReference(identifier, self.plan_id).text\n             named_by = self.plan_directory.items_naming(reference)\n-            if named_by:\n+            if True:\n                 problems.append(RemovedItemStillNamed(reference, named_by))\n         return problems\n"
+    },
+    {
+     "path": "src/basstler/plan/validation.py",
+     "line": 412,
+     "function": "PlanValidator.removed_item_problems",
+     "kind": "the condition never holds",
+     "original": "named_by",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_named_items.py::TestRemovingANamedItem::test_a_save_refuses_removing_an_item_another_plan_depends_on",
+     "tests": 2,
+     "seconds": 0.83,
+     "diff": "@@ -410,5 +410,5 @@\n             reference = DependencyReference(identifier, self.plan_id).text\n             named_by = self.plan_directory.items_naming(reference)\n-            if named_by:\n+            if False:\n                 problems.append(RemovedItemStillNamed(reference, named_by))\n         return problems\n"
+    },
+    {
+     "path": "src/basstler/plan/validation.py",
+     "line": 413,
+     "function": "PlanValidator.removed_item_problems",
+     "kind": "the call is removed",
+     "original": "problems.append(RemovedItemStillNamed(reference, named_by))",
+     "replacement": "pass",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "tests/plan/test_named_items.py::TestRemovingANamedItem::test_a_save_refuses_removing_an_item_another_plan_depends_on",
+     "tests": 2,
+     "seconds": 0.64,
+     "diff": "@@ -411,5 +411,5 @@\n             named_by = self.plan_directory.items_naming(reference)\n             if named_by:\n-                problems.append(RemovedItemStillNamed(reference, named_by))\n+                pass\n         return problems\n \n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [
+  "tests/plan/item_bootstrap/test_record.py",
+  "tests/plan/item_bootstrap/test_update.py",
+  "tests/plan/item_bootstrap/test_documents.py",
+  "tests/maintenance/test_default_branch_sync.py",
+  "tests/plan/item_bootstrap/test_command_line.py",
+  "tests/plan/item_bootstrap/test_check.py",
+  "tests/plan/item_bootstrap/test_indentless_items.py",
+  "tests/plan/item_bootstrap/test_open.py",
+  "tests/plan/test_check_scope_overlap.py",
+  "tests/plan/test_merged_items.py",
+  "tests/plan_site/test_attach_approval.py",
+  "tests/plan_site/test_chip_tone.py",
+  "tests/plan_site/test_dispatch_check.py",
+  "tests/plan_site/test_plan_page_header.py",
+  "tests/plan_site/test_site_read.py",
+  "tests/plan_site/test_site_repository.py",
+  "tests/plan_site/test_token_storage.py",
+  "tests/review_triage/test_pull_request_triage.py",
+  "tests/setup/test_dependencies.py",
+  "tests/setup/test_report.py",
+  "tests/setup/test_steps.py",
+  "tests/skills/test_skill_document_sizes.py",
+  "tests/stack/test_command_line.py",
+  "tests/stack/test_merge_probe.py",
+  "tests/stack/test_settings.py",
+  "tests/test_plugin_root.py",
+  "tests/code_rules/test_checker.py",
+  "tests/code_rules/test_command_line.py",
+  "tests/code_rules/test_docstring_presence.py",
+  "tests/code_rules/test_instructions.py",
+  "tests/code_rules/test_package_boundaries.py",
+  "tests/code_rules/test_prose_length.py",
+  "tests/git/test_branch.py",
+  "tests/git/test_remote_branch.py",
+  "tests/github/test_actions_budget.py",
+  "tests/github/test_actions_usage.py",
+  "tests/github/test_main_failure.py",
+  "tests/github/test_pull_request_description.py",
+  "tests/github/test_remote_branch.py",
+  "tests/github/test_repository.py",
+  "tests/github/test_repository_attachment.py",
+  "tests/github/test_stack_configuration.py",
+  "tests/github/test_writes.py",
+  "tests/maintenance/test_board.py",
+  "tests/maintenance/test_branch_owner.py",
+  "tests/maintenance/test_check_overview.py",
+  "tests/maintenance/test_command_line.py",
+  "tests/maintenance/test_commit_checks.py",
+  "tests/maintenance/test_finish_summary.py",
+  "tests/maintenance/test_invoking_checkout.py",
+  "tests/maintenance/test_promotion.py",
+  "tests/maintenance/test_promotion_context.py",
+  "tests/maintenance/test_push.py",
+  "tests/maintenance/test_report.py",
+  "tests/maintenance/test_restack.py",
+  "tests/maintenance/test_skill.py",
+  "tests/maintenance/test_superseded_merges.py",
+  "tests/maintenance/test_upstream_pull_request_synchronization.py",
+  "tests/review_triage/test_comparison.py",
+  "tests/review_triage/test_declaration.py",
+  "tests/review_triage/test_renames.py",
+  "tests/setup/test_gate.py",
+  "tests/skills/test_setup_prerequisite_documents.py",
+  "tests/skills/test_setup_skill_rows.py",
+  "tests/skills/test_starter_notes_stay_generic.py",
+  "tests/stack/test_effective_parent.py",
+  "tests/stack/test_landed_and_skipped.py",
+  "tests/stack/test_landed_branches.py",
+  "tests/stack/test_lifecycle.py",
+  "tests/stack/test_model.py",
+  "tests/stack/test_promotability.py",
+  "tests/stack/test_writes.py",
+  "tests/test_basstler_command.py",
+  "tests/test_class_name.py",
+  "tests/test_class_property.py",
+  "tests/test_command_line.py",
+  "tests/test_email_address.py",
+  "tests/test_environment.py",
+  "tests/test_exit_codes.py",
+  "tests/test_license.py",
+  "tests/test_package_map.py",
+  "tests/test_shell_configuration.py",
+  "tests/test_standard_streams.py",
+  "tests/test_windows_setup_workflow.py",
+  "tests/upstream_reviews/test_action.py",
+  "tests/upstream_reviews/test_command_line.py",
+  "tests/upstream_reviews/test_open_pull_requests_action.py",
+  "tests/upstream_reviews/test_rest.py",
+  "tests/upstream_reviews/test_review_reading.py",
+  "tests/upstream_reviews/test_validated_models.py"
+ ],
+ "tests_skipped": 1,
+ "unbroken_files": [
+  "plugin/skills/plan-create/plan-schema.md"
+ ],
+ "seconds": {
+  "copies and environments": 3.3,
+  "tests at the head": 145.3,
+  "tests on the base": 18.3,
+  "breaks": 18.1,
+  "all": 185.0
+ }
+};
+
+// Builds one element; texts are always set as text, never as markup.
+function element(name, options = {}, ...children) {
+  const made = document.createElement(name);
+  if (options.class) made.className = options.class;
+  if (options.text !== undefined) made.textContent = options.text;
+  made.append(...children.filter(Boolean));
+  return made;
+}
+const shortName = (test) => test.split("::").slice(1).join("::");
+const fileName = (test) => test.split("::")[0];
+const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
+const TONES = { "Fixed": "good", "Weakened": "bad", "Failing": "bad", "Crashed before": "good",
+  "Unsettled": "warn", "Not held": "bad", "Not run": "warn", "Old code passes": "warn", "Held": "good" };
+const word = (text) => element("span", { class: `word ${TONES[text] || ""}`, text });
+
+function diff(text) {
+  const block = element("pre");
+  for (const line of text.split("\n")) {
+    const tone = line.startsWith("-") ? "removed" : line.startsWith("+") ? "added" : "";
+    block.append(element("span", { class: tone, text: line + "\n" }));
+  }
+  return block;
+}
+
+function testItem(claim) {
+  const cases = claim.all_cases > 1
+    ? ` ${claim.cases} of its ${claim.all_cases} cases.` : "";
+  return element("div", { class: "item" },
+    element("p", {}, word(claim.kind), " ", element("code", { text: shortName(claim.test) })),
+    element("p", { class: "small", text: claim.reason + cases }),
+    claim.assertion && element("pre", { text: claim.assertion }),
+    claim.failing_value && element("p", { class: "small quiet", text: "On the base it said:" }),
+    claim.failing_value && element("pre", { text: claim.failing_value }),
+    ...claim.details.map((detail) => element("pre", { text: detail })),
+    element("p", { class: "small quiet" }, `${claim.change} · `,
+      element("code", { text: fileName(claim.test) })));
+}
+
+function breakItem(one) {
+  return element("div", { class: "item" },
+    element("p", {}, word(one.verdict), " ", `line ${one.line}: ${one.kind}`),
+    diff(one.diff),
+    element("p", { class: "small quiet", text:
+      one.verdict === "Not held" ? `${count(one.tests, "test that could notice still passes",
+        "tests that could notice all still pass")}.`
+      : one.verdict === "Not run" ? "No test that ran reaches this line."
+      : one.verdict === "Held" ? `Noticed by ${one.noticed_by}` : "" }));
+}
+
+function folded(title, ...children) {
+  return element("details", {}, element("summary", { text: title }), ...children);
+}
+
+const page = document.getElementById("page");
+const tests = (kind) => claims.tests.filter((one) => one.kind === kind);
+const breaks = claims.functions.flatMap((one) => one.breaks);
+const broken = (verdict) => breaks.filter((one) => one.verdict === verdict);
+const tried = broken("Held").length + broken("Not held").length + broken("Unsettled").length;
+
+page.append(
+  element("h1", { text: `${claims.title}: what the tests prove` }),
+  element("p", { class: "quiet small", text: `Base ${claims.base.slice(0, 9)}, head ${claims.head.slice(0, 9)}. `
+    + `Every line below comes from running tests, ${Math.round(claims.seconds.all / 6) / 10} minutes in all.` }));
+
+const answer = element("ul", { class: "answer" });
+for (const [number, text] of [
+  [tests("Fixed").length, "tests fail on the base on their own assertion and pass now: something was fixed or changed"],
+  [tests("Crashed before").length, "tests met an error in the base's code and pass now"],
+  [tests("New").length, "tests cannot run on the base, as what they need is new: they prove no fix"],
+  [tests("Kept").length, "tests run changed lines and pass before and after"],
+  [tests("Weakened").length, "tests check less than before, or now expect something else"],
+  [broken("Not held").length, `of ${tried} deliberate breaks of the changed lines went unnoticed`],
+  [broken("Old code passes").length, "edits could be undone without a test noticing: right for a rewrite, a gap for a fix"],
+  [broken("Not run").length, "more breaks are on lines no test runs"],
+]) answer.append(element("li", {}, element("b", { text: number }), element("span", { text })));
+page.append(answer);
+
+const SECTIONS = [
+  ["Failing", "Failing", "These fail on the head where this ran."],
+  ["Weakened", "Weakened tests", "Read these first: a green result says less than it did."],
+  ["Fixed", "Fixed", "Run on the base's code, each of these fails on its own assertion; on the head it passes. Both were run twice."],
+  ["Crashed before", "Crashed before", "On the base the tested code raised an error before the test could check anything."],
+];
+for (const [kind, title, text] of SECTIONS) {
+  const found = tests(kind);
+  if (!found.length) continue;
+  page.append(element("h2", { text: `${title} (${found.length})` }),
+    element("p", { class: "quiet", text }), ...found.slice(0, 12).map(testItem));
+  if (found.length > 12) page.append(folded(`${found.length - 12} more`, ...found.slice(12).map(testItem)));
+}
+
+page.append(element("h2", { text: `Not held (${broken("Not held").length})` }),
+  element("p", { class: "quiet", text: "Each of these is a changed line broken on purpose, after which every test that runs it, and the other tests in the same files, still passed. Some breaks change nothing that matters; the rest are gaps." }));
+for (const claim of claims.functions) {
+  const missed = claim.breaks.filter((one) => one.verdict === "Not held");
+  if (!missed.length) continue;
+  page.append(element("h3", {}, element("code", { text: `${claim.path.split("/").pop()} ${claim.function}` })),
+    ...missed.map(breakItem));
+}
+
+const undone = broken("Old code passes");
+if (undone.length) page.append(element("h2", { text: `Old code passes too (${undone.length})` }),
+  element("p", { class: "quiet", text: "Each of these edits was undone, and every test that runs the line still passed. That is right for a rewrite meant to change nothing. For an edit that is part of a fix, it means no test holds that edit." }),
+  folded(count(undone.length, "edit", "edits"), ...undone.map(breakItem)));
+
+page.append(element("h2", { text: `Each changed function (${claims.functions.length})` }));
+for (const claim of claims.functions) {
+  const by = (verdict) => claim.breaks.filter((one) => one.verdict === verdict);
+  const tryable = by("Held").length + by("Not held").length + by("Unsettled").length;
+  const state = !claim.tests.length ? "Not run" : by("Not held").length ? "Not held" : tryable ? "Held" : "Kept";
+  page.append(element("div", { class: "item" },
+    element("p", {}, claim.tests.length && !tryable ? null : word(state), " ",
+      element("code", { text: claim.function || "code outside functions" })),
+    element("p", { class: "small", text: [
+      claim.is_new ? "New." : "Edited.",
+      claim.tests.length ? `${count(claim.tests.length, "test runs", "tests run")} its changed lines.` : "No test that ran reaches its changed lines, other than by loading the file.",
+      tryable ? `${by("Held").length} of ${count(tryable, "break", "breaks")} noticed.` : "",
+      by("Old code passes").length ? `${count(by("Old code passes").length, "edit", "edits")} could be undone unnoticed.` : "",
+      by("Unsettled").length ? `${by("Unsettled").length} not settled in time.` : "",
+      by("Not tried").length ? `${by("Not tried").length} not tried in time.` : "",
+      claim.lines_not_run.length ? `Lines no test runs: ${claim.lines_not_run.join(", ")}.` : "",
+    ].filter(Boolean).join(" ") }),
+    element("p", { class: "small quiet" }, element("code", { text: claim.path })),
+    claim.breaks.length ? folded("Every break", ...claim.breaks.map(breakItem)) : null));
+}
+
+page.append(element("h2", { text: "The other tests" }));
+for (const [kind, text] of [["New", "cannot run on the base, as what they need is new"],
+    ["Kept", "pass on both and run changed lines"], ["Not touched", "were edited, pass on both and run no changed line of Python"],
+    ["Unsettled", "did not end the same way twice"]]) {
+  const found = tests(kind);
+  if (found.length) page.append(folded(`${kind}: ${found.length} ${text}`, ...found.map(testItem)));
+}
+
+const notes = element("ul", { class: "plain small quiet" });
+for (const text of [
+  claims.unbroken_files.length && `Not broken, as they are not Python: ${claims.unbroken_files.join(", ")}.`,
+  claims.test_files_left_out.length && `${claims.test_files_left_out.length} test files import the changed code only from far away and were not run, as the time was up. One of them may notice a break shown as not held.`,
+  claims.tests_skipped && `${count(claims.tests_skipped, "test was", "tests were")} skipped on this machine and may notice more elsewhere.`,
+  "Nobody wrote these claims and no language model decided one.",
+]) if (text) notes.append(element("li", { text }));
+page.append(element("h2", { text: "What this does not say" }), notes);
+</script>
+</body>
+</html>
