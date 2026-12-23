@@ -1,0 +1,11 @@
+{
+ "note": "Written from reading the code, before the draw key was joined to the grader's verdicts. Packet 04 is not fully blind: the grades of its goal (pypdf-w13) had been seen while investigating that goal.",
+ "grades": {
+  "01": ["right", true], "02": ["right", true], "03": ["right", true], "04": ["part", true], "05": ["right", true],
+  "06": ["part", true], "07": ["right", true], "08": ["right", true], "09": ["part", true], "10": ["right", true],
+  "11": ["right", true], "12": ["right", true], "13": ["right", true], "14": ["right", true], "15": ["none", true],
+  "16": ["right", true], "17": ["nothing to reuse", true], "18": ["right", true], "19": ["right", true], "20": ["right", true],
+  "21": ["right", true], "22": ["part", true], "23": ["right", true], "24": ["nothing to reuse", true], "25": ["nothing to reuse", true],
+  "26": ["part", true], "27": ["right", true], "28": ["right", true], "29": ["right", true], "30": ["nothing to reuse", true]
+ }
+}

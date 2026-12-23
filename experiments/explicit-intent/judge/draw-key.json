@@ -1,0 +1,122 @@
+{
+ "01": {
+  "goal": "basstler-w49",
+  "run": "single/basstler-w49-c-1"
+ },
+ "02": {
+  "goal": "basstler-w11",
+  "run": "single/basstler-w11-c-1"
+ },
+ "03": {
+  "goal": "basstler-w31",
+  "run": "several/basstler-bundle2-c-1"
+ },
+ "04": {
+  "goal": "pypdf-w13",
+  "run": "several/pypdf-bundle2-a-3"
+ },
+ "05": {
+  "goal": "pypdf-w8",
+  "run": "several/pypdf-bundle2-a-3"
+ },
+ "06": {
+  "goal": "pypdf-w11",
+  "run": "several/pypdf-bundle2-b-1"
+ },
+ "07": {
+  "goal": "pypdf-w4",
+  "run": "single/pypdf-w4-b-1"
+ },
+ "08": {
+  "goal": "basstler-w65",
+  "run": "several/basstler-bundle3-b-1"
+ },
+ "09": {
+  "goal": "basstler-w31",
+  "run": "single/basstler-w31-c-1"
+ },
+ "10": {
+  "goal": "pypdf-w8",
+  "run": "several/pypdf-bundle2-b-2"
+ },
+ "11": {
+  "goal": "basstler-w3",
+  "run": "several/basstler-bundle2-a-1"
+ },
+ "12": {
+  "goal": "basstler-w9",
+  "run": "single/basstler-w9-b-1"
+ },
+ "13": {
+  "goal": "basstler-w4",
+  "run": "several/basstler-bundle0-b-2"
+ },
+ "14": {
+  "goal": "pypdf-w7",
+  "run": "several/pypdf-bundle1-a-2"
+ },
+ "15": {
+  "goal": "basstler-w41",
+  "run": "single/basstler-w41-c-1"
+ },
+ "16": {
+  "goal": "basstler-w24",
+  "run": "single/basstler-w24-b-1"
+ },
+ "17": {
+  "goal": "basstler-50",
+  "run": "single/basstler-50-c-1"
+ },
+ "18": {
+  "goal": "basstler-w55",
+  "run": "single/basstler-w55-a-1"
+ },
+ "19": {
+  "goal": "basstler-w23",
+  "run": "single/basstler-w23-a-1"
+ },
+ "20": {
+  "goal": "basstler-w4",
+  "run": "several/basstler-bundle0-b-3"
+ },
+ "21": {
+  "goal": "pypdf-w8",
+  "run": "several/pypdf-bundle2-b-1"
+ },
+ "22": {
+  "goal": "pypdf-w11",
+  "run": "several/pypdf-bundle2-c-3"
+ },
+ "23": {
+  "goal": "basstler-w3",
+  "run": "several/basstler-bundle2-b-2"
+ },
+ "24": {
+  "goal": "pypdf-29",
+  "run": "several/pypdf-bundle0-c-2"
+ },
+ "25": {
+  "goal": "pypdf-37",
+  "run": "several/pypdf-bundle1-a-3"
+ },
+ "26": {
+  "goal": "pypdf-w14",
+  "run": "single/pypdf-w14-a-1"
+ },
+ "27": {
+  "goal": "pypdf-w7",
+  "run": "single/pypdf-w7-b-1"
+ },
+ "28": {
+  "goal": "pypdf-w19",
+  "run": "several/pypdf-bundle2-b-2"
+ },
+ "29": {
+  "goal": "pypdf-w19",
+  "run": "several/pypdf-bundle2-a-2"
+ },
+ "30": {
+  "goal": "pypdf-30",
+  "run": "several/pypdf-bundle0-a-2"
+ }
+}
