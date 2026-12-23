@@ -6,6 +6,7 @@ prose.
 from __future__ import annotations
 
 import re
+from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -53,6 +54,83 @@ class Rename:
     """
     Whether both sides are file paths, which never occur inside code.
     """
+
+
+@dataclass(frozen=True, kw_only=True)
+class ModuleMember:
+    """
+    A name a module binds at its top level, such as a class it defines.
+    """
+
+    module: str
+    """
+    The module's dotted path.
+    """
+
+    member_name: str
+    """
+    The name the module binds.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class ClassAttribute:
+    """
+    A method or attribute a module's top-level class defines.
+    """
+
+    owner: ModuleMember
+    """
+    The class defining it.
+    """
+
+    attribute_name: str
+    """
+    The attribute's name.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class BindingRename(Rename, ABC):
+    """
+    A definition given a new name, by its qualified path: it renames only the
+    occurrences proven to refer to that definition, never its old name as a word.
+    """
+
+    @property
+    @abstractmethod
+    def definition(self) -> ModuleMember | ClassAttribute:
+        """
+        The definition renamed, as the base commit names it.
+        """
+
+    @property
+    def old_name(self) -> str:
+        """
+        The unqualified name the base commit gives the definition.
+        """
+        return self.old.rpartition(DOTTED_NAME_SEPARATOR)[2]
+
+    @property
+    def new_name(self) -> str:
+        """
+        The unqualified name the head commit gives the definition.
+        """
+        return self.new.rpartition(DOTTED_NAME_SEPARATOR)[2]
+
+    def is_rejected_by(self, *, rejected: str) -> bool:
+        """
+        :meth:`Rename.is_rejected_by`, also when the definition's old name is rejected.
+        """
+        return rejected in (self.old, self.old_name)
+
+    def is_repeated_in(self, *, renames: dict[str, Rename]) -> bool:
+        """
+        :meth:`Rename.is_repeated_in`: whether the definition's old name is renamed to
+        its new name everywhere.
+        """
+        word = renames.get(self.old_name)
+        return word is not None and word.new == self.new_name
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -178,6 +256,15 @@ class RenameMap:
         The renames of identifiers and module paths, those of file paths left out.
         """
         return tuple(rename for rename in self.renames if not rename.is_file_path)
+
+    @cached_property
+    def binding_renames(self) -> tuple[BindingRename, ...]:
+        """
+        The renames of definitions, which rename only what refers to them.
+        """
+        return tuple(
+            rename for rename in self.renames if isinstance(rename, BindingRename)
+        )
 
     @cached_property
     def replacements(self) -> dict[str, str]:
