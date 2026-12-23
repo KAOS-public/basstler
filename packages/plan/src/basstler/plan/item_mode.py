@@ -36,7 +36,7 @@ from basstler.locations import (
     PluginLocation,
     ProjectLocation,
 )
-from basstler.personal_notes.branch import PersonalNotesBranch
+from basstler.git.personal_notes import PersonalNotesBranch
 from basstler.plan.locations import PlanPackageLocation, PlanProjectLocation
 from basstler.plugin_root import PluginRoot
 from basstler.standard_streams import StandardStreamHandler

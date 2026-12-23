@@ -290,6 +290,41 @@ class PathReadOrWrite(CodePattern):
         )
 
 
+class PositionalEncoding(CodePattern):
+    """
+    A call that passes its encoding by position: the fourth argument of :func:`open`,
+    the third of :meth:`pathlib.Path.open`, the first of ``read_text`` and the second
+    of ``write_text``.
+
+        >>> source = "a.read_text('utf-8'); a.write_text('utf-8'); open(path, 'r', -1, 'utf-8')"
+        >>> PositionalEncoding.sources_in(source=source)
+        ["a.read_text('utf-8')", "open(path, 'r', -1, 'utf-8')"]
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.OneOf:
+        return matchers.OneOf(
+            *(
+                matchers.Call(
+                    func=function,
+                    args=[
+                        *[matchers.Arg(keyword=None, star="")] * encoding_position,
+                        matchers.ZeroOrMore(),
+                    ],
+                )
+                for function, encoding_position in (
+                    (matchers.Name(TextFunction.OPEN), 4),
+                    (matchers.Attribute(attr=matchers.Name(TextFunction.OPEN)), 3),
+                    (matchers.Attribute(attr=matchers.Name(TextFunction.READ_TEXT)), 1),
+                    (
+                        matchers.Attribute(attr=matchers.Name(TextFunction.WRITE_TEXT)),
+                        2,
+                    ),
+                )
+            )
+        )
+
+
 class LocaleTextCall(CodePattern):
     """
     A call that reads or writes text without naming its encoding.
@@ -334,7 +369,9 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
     ) -> Iterator[CallLackingKeywordArgument]:
         for occurrence in LocaleTextCall.found_in(module=module):
             call = libcst.ensure_type(occurrence.node, libcst.Call)
-            if BinaryOpen.matches(node=call, metadata=module.metadata):
+            if BinaryOpen.matches(
+                node=call, metadata=module.metadata
+            ) or PositionalEncoding.matches(node=call, metadata=module.metadata):
                 continue
             captured = LocaleTextCall.captures(node=call, metadata=module.metadata)
             yield CallLackingKeywordArgument(

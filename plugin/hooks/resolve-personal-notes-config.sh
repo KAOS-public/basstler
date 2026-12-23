@@ -8,8 +8,15 @@
 # file's own location on disk (${BASH_SOURCE[0]}, which - inside a sourced file -
 # is that file's own path, not the sourcing script's), so every script and
 # document path below is absolute, whichever project the plugin serves.
-HOOKS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PLUGIN_ROOT="$(cd "${HOOKS_DIR}/.." && pwd)"
+#
+# Every hook, skill and module sources this file, several at each session start, and Git
+# Bash starts a process slowly, so what runs on sourcing uses the shell's own expansions
+# rather than dirname, basename and cut, and asks git once where one answer serves twice.
+# A Windows path separates its parts with either slash; a bare file name has none.
+HOOKS_DIR="${BASH_SOURCE[0]%"${BASH_SOURCE[0]##*[/\\]}"}"
+HOOKS_DIR="$(cd "${HOOKS_DIR:-.}" && pwd)"
+PLUGIN_ROOT="${HOOKS_DIR%/*}"
+PLUGIN_ROOT="${PLUGIN_ROOT:-/}"
 # Exported so a module of the package run from here finds the plugin's scripts
 # too (see basstler.plugin_root.PluginRoot).
 export BASSTLER_PLUGIN_ROOT="${PLUGIN_ROOT}"
@@ -29,13 +36,19 @@ PROJECT_ROOT="$(cd "${PROJECT_ROOT}" && pwd)"
 # than reporting plausible rows about nothing. The status is
 # basstler.exit_codes.ShellConfigurationExitCode.NOT_IN_REPOSITORY. A hook, which sets
 # OUTSIDE_REPOSITORY_IS_NO_OP (see basstler.sh), has nothing to do there and exits 0 silently.
-if [ "$(git -C "${PROJECT_ROOT}" rev-parse --is-inside-work-tree 2>/dev/null)" != true ]; then
+#
+# Git's answer is whether PROJECT_ROOT is inside a work tree, then the repository's
+# common git directory, shared by its worktrees.
+REPOSITORY_ANSWER="$(git -C "${PROJECT_ROOT}" rev-parse --is-inside-work-tree \
+  --path-format=absolute --git-common-dir 2>/dev/null)" || true
+if [ "${REPOSITORY_ANSWER%%$'\n'*}" != true ]; then
   if [ "${OUTSIDE_REPOSITORY_IS_NO_OP:-false}" = true ]; then
     exit 0
   fi
   echo "basstler: ${PROJECT_ROOT} is not inside a git work tree, so nothing was checked - run this from the project's checkout" >&2
   exit 78
 fi
+REPOSITORY_COMMON_DIRECTORY="${REPOSITORY_ANSWER#*$'\n'}"
 CLAUDE_LOCAL_MD="${PROJECT_ROOT}/CLAUDE.local.md"
 # Whether Claude Code runs this in a cloud session (basstler.locations.ClaudeCodeVariable.REMOTE),
 # which setup-review-triage's skill reads; unset elsewhere, so it is "false" there.
@@ -62,16 +75,11 @@ NOTES_PATH="${NOTES_PATH:-${CLAUDE_PERSONAL_NOTES_PATH:-.claude/personal/notes.m
 # fork something else) - the URL form works without depending on that
 # session-specific remote name/alias existing at all.
 
-# repository_state_file: prints the path of the file named $1 in the directory under
-# the repository's common git directory that holds the per-clone scratch state
+# REPOSITORY_STATE_DIRECTORY: the directory under the repository's common git directory
+# that holds the per-clone scratch state
 # (basstler.locations.RepositoryStateLocation.DIRECTORY). Git never tracks that
 # directory, so nothing written there reaches a host project's working tree.
-repository_state_file() {
-  local common_directory
-  common_directory="$(git -C "${PROJECT_ROOT}" rev-parse --path-format=absolute --git-common-dir)" \
-    || return 1
-  printf '%s\n' "${common_directory}/basstler/$1"
-}
+REPOSITORY_STATE_DIRECTORY="${REPOSITORY_COMMON_DIRECTORY}/basstler"
 
 # NOTES_REPOSITORY_POINTER_PATH / NOTES_REPOSITORY_POINTER_KEY: the pointer origin's
 # notes branch holds when the notes live in a separate repository, naming it in git's
@@ -82,7 +90,7 @@ NOTES_REPOSITORY_POINTER_KEY="notes.repository"
 NOTES_REPOSITORY_POINTER_REFERENCE="refs/basstler/notes-repository-pointer"
 # NOTES_REPOSITORY_RECORD: the repository the pointer named when session start last
 # followed it (basstler.locations.RepositoryStateLocation.NOTES_REPOSITORY_RECORD).
-NOTES_REPOSITORY_RECORD="$(repository_state_file notes-repository)" || true
+NOTES_REPOSITORY_RECORD="${REPOSITORY_STATE_DIRECTORY}/notes-repository"
 
 # resolve_notes_remote: sets NOTES_REMOTE, the remote name or URL every read and write
 # of the notes branch goes to - git config > environment variable > the repository
@@ -161,7 +169,7 @@ LOCAL_SETTINGS_JSON="${PROJECT_ROOT}/${LOCAL_SETTINGS_RELATIVE_PATH}"
 # out of - LOCAL_SETTINGS_JSON, which is what makes "has this been edited since?"
 # answerable at all: without it, a session start cannot tell a file it wrote itself
 # last time from one Claude Code (or a human) has since added rules to.
-PERSONAL_SETTINGS_SYNC_STAMP="$(repository_state_file personal-settings-sync-hash)" || true
+PERSONAL_SETTINGS_SYNC_STAMP="${REPOSITORY_STATE_DIRECTORY}/personal-settings-sync-hash"
 
 # personal_settings_are_locally_modified: returns 0 if this clone's local settings
 # exist and differ from what was last synced or saved (so overwriting them would
@@ -263,6 +271,12 @@ fetch_personal_notes_branch() {
   fi
 
   return 1
+}
+
+# saved_notes_text <path>: prints the file at <path> on the fetched notes branch with its
+# last line ended, so a marker written after it stands on a line of its own.
+saved_notes_text() {
+  git cat-file blob "${PERSONAL_NOTES_REFERENCE}:$1" | awk 1
 }
 
 # commit_personal_notes <worktree> <message>: commits what is staged in a notes
@@ -795,21 +809,17 @@ BASSTLER_INSTALL_LOCKS_DIRECTORY="${BASSTLER_HOME}/install-locks"
 # basstler_project_directory: prints the main working tree of PROJECT_ROOT's
 # repository, so every worktree of a project names the same one.
 basstler_project_directory() {
-  local common_directory
-  common_directory="$(git -C "${PROJECT_ROOT}" rev-parse --path-format=absolute \
-    --git-common-dir)"
-  if [ "$(basename "${common_directory}")" = .git ]; then
-    dirname "${common_directory}"
-  else
-    printf '%s\n' "${common_directory}"
-  fi
+  local project="${REPOSITORY_COMMON_DIRECTORY%/.git}"
+  printf '%s\n' "${project:-/}"
 }
 
 # basstler_environment_name: prints the name of the environment of the project
 # directory $1 - its last component, then a checksum of the whole path, so two
 # projects of one name keep apart.
 basstler_environment_name() {
-  printf '%s-%s\n' "$(basename "$1")" "$(printf '%s' "$1" | cksum | cut -d ' ' -f 1)"
+  local checksum name="${1##*/}"
+  checksum="$(printf '%s' "$1" | cksum)"
+  printf '%s-%s\n' "${name:-/}" "${checksum%% *}"
 }
 
 # BASSTLER_ENVIRONMENT_DIRECTORY: the package's virtual environment of the
@@ -826,9 +836,13 @@ BASSTLER_PROJECT_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/${BASSTLER_PROJECT_FILE
 # basstler_install_lock_of: prints the install lock of the environment $1 - a
 # directory held while it is created or installed into, holding the holder's
 # process id, so a caller that finds the package missing waits for an install
-# already running - typically a session start's - rather than racing it.
+# already running - typically a session start's - rather than racing it. The path may be
+# a person's own spelling: ending in slashes, or with Windows' separators in Git Bash.
 basstler_install_lock_of() {
-  printf '%s/%s\n' "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" "$(basename "$1")"
+  local environment="$1"
+  case "${OSTYPE}" in msys* | cygwin*) environment="${environment//\\//}" ;; esac
+  while [ "${environment%/}" != "${environment}" ]; do environment="${environment%/}"; done
+  printf '%s/%s\n' "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" "${environment##*/}"
 }
 
 # basstler_install_marker_of: prints the file holding the process id of whoever
@@ -1390,7 +1404,7 @@ install_basstler_into_environment() {
 # around: a session that wants to know what changed since it last looked
 # diffs from this stamp instead of rereading whole files - see
 # ./plan-updates-since.sh, which is also what advances it.
-PLAN_STATE_SYNC_STAMP="$(repository_state_file plan-state-sync-sha)" || true
+PLAN_STATE_SYNC_STAMP="${REPOSITORY_STATE_DIRECTORY}/plan-state-sync-sha"
 
 # record_plan_state_sync_stamp: stamps PERSONAL_NOTES_REFERENCE as the notes-branch commit
 # this clone has now read plan state at. Caller must have already fetched
