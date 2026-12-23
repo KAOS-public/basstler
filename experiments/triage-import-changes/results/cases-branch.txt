@@ -46,3 +46,41 @@ one-file-shows-it: 19 of 22 mechanical
     mechanical: moved-to-the-other-branch
     mechanical: moved-below-a-call-of-the-function-using-it
     mechanical: moved-below-a-call-with-the-function-above-both
+second-judge-harmful: 36 of 43 mechanical
+    mechanical: scope: import moved from function f to g
+    mechanical: nested function: import moved from outer to inner
+    mechanical: local import added below read (UnboundLocalError)
+    mechanical: class body import removed, read as attribute
+    mechanical: class body import removed, read by self.
+    mechanical: import moved out of class body to module
+    mechanical: comprehension: import moved below
+    mechanical: global import moved below return
+    mechanical: try: availability probe import removed (unused name)
+    mechanical: try: probe import moved below its flag
+    mechanical: try: sorted imports, first now fails
+    mechanical: try: probe import moved out to the top
+    mechanical: try: import moved below a failing statement
+    mechanical: TYPE_CHECKING: used import moved in
+    mechanical: __all__ tuple: import removed
+    mechanical: submodule: from xml.dom import minidom removed, xml.dom.minidom read
+    mechanical: submodule: aliased a.b import removed, a.b read
+    mechanical: submodule: a.b removed, a aliased
+    mechanical: alias: from a import f as x -> import a.f as x
+    mechanical: alias dropped
+    mechanical: conditional: moved to a false branch
+    mechanical: string annotation read by get_type_hints
+    mechanical: match: value pattern import removed
+    mechanical: loop: import moved below break
+    mechanical: loop: import moved below continue
+    mechanical: future: import moved above from __future__
+    mechanical: docstring: import moved above the module's docstring
+    mechanical: docstring: import moved above a function's docstring
+    mechanical: star import removed
+    mechanical: function with early return, global import below
+    mechanical: lambda: import moved below its call
+    mechanical: finalizer: import moved below what triggers it
+    mechanical: sys.path line passed, function reads
+    mechanical: env set before import
+    mechanical: doctest-only import removed
+    mechanical: importorskip
+    probes that print something else: 43 of 43

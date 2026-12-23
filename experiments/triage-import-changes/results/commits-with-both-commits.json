@@ -1,0 +1,3360 @@
+{
+ "99": {
+  "python_files": 5,
+  "mechanical": {
+   "docs/stack/maintenance_board.py": [
+    "formatting"
+   ],
+   "docs/stack/maintenance_fast_forward.py": [
+    "formatting"
+   ],
+   "docs/stack/maintenance_restack_procedure.py": [
+    "formatting"
+   ],
+   "docs/stack/maintenance_restack_steps.py": [
+    "formatting"
+   ]
+  }
+ },
+ "100": {
+  "python_files": 53,
+  "mechanical": {
+   "bastler/class_property.py": [
+    "move"
+   ],
+   "bastler/maintenance_constants.py": [
+    "move"
+   ],
+   "bastler/maintenance_errors.py": [
+    "move"
+   ],
+   "bastler/plan_manifest_tools.py": [
+    "move"
+   ],
+   "bastler/plan_updates_since_support.py": [
+    "move"
+   ],
+   "bastler/refresh_dashboard_support.py": [
+    "move"
+   ],
+   "test/bastler_test/dataset/stubs/build_dashboard_stub.py": [
+    "move"
+   ],
+   "test/bastler_test/dataset/stubs/sync_manifest_status_stub.py": [
+    "move"
+   ]
+  }
+ },
+ "141": {
+  "python_files": 70,
+  "mechanical": {
+   "__init__.py": [
+    "move"
+   ],
+   "_version.py": [
+    "move"
+   ],
+   "build_dashboard.py": [
+    "imports",
+    "move"
+   ],
+   "build_index.py": [
+    "imports",
+    "move"
+   ],
+   "check_dependency_readiness.py": [
+    "imports",
+    "move"
+   ],
+   "check_scope_overlap.py": [
+    "move"
+   ],
+   "class_property.py": [
+    "move"
+   ],
+   "dependencies.py": [
+    "move",
+    "rename"
+   ],
+   "maintenance.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "maintenance_board.py": [
+    "imports",
+    "move"
+   ],
+   "maintenance_commands.py": [
+    "imports",
+    "move"
+   ],
+   "maintenance_constants.py": [
+    "move"
+   ],
+   "maintenance_errors.py": [
+    "move"
+   ],
+   "maintenance_fast_forward.py": [
+    "imports",
+    "move"
+   ],
+   "maintenance_git_commands.py": [
+    "imports",
+    "move"
+   ],
+   "maintenance_github.py": [
+    "imports",
+    "move"
+   ],
+   "maintenance_promotion.py": [
+    "imports",
+    "move"
+   ],
+   "maintenance_report.py": [
+    "imports",
+    "move"
+   ],
+   "maintenance_restack_procedure.py": [
+    "imports",
+    "move"
+   ],
+   "maintenance_restack_steps.py": [
+    "imports",
+    "move"
+   ],
+   "plan_item_bootstrap.py": [
+    "imports",
+    "move"
+   ],
+   "plan_item_mode.py": [
+    "move",
+    "rename"
+   ],
+   "plan_manifest_tools.py": [
+    "move"
+   ],
+   "plan_model.py": [
+    "move"
+   ],
+   "plan_updates_since_support.py": [
+    "move"
+   ],
+   "record_dashboard_url.py": [
+    "move"
+   ],
+   "refresh_dashboard_support.py": [
+    "move"
+   ],
+   "render_common.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "setup_steps.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "stack.py": [
+    "move",
+    "rename"
+   ],
+   "sync_manifest_status.py": [
+    "imports",
+    "move"
+   ],
+   "tests/__init__.py": [
+    "move"
+   ],
+   "tests/constants.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/dataset/__init__.py": [
+    "move"
+   ],
+   "tests/dataset/set-up-clone/basstler/__init__.py": [
+    "move"
+   ],
+   "tests/dataset/stubs/build_dashboard_stub.py": [
+    "move"
+   ],
+   "tests/dataset/stubs/sync_manifest_status_stub.py": [
+    "move"
+   ],
+   "tests/executable_stubs.py": [
+    "move"
+   ],
+   "tests/script_runner.py": [
+    "move",
+    "rename"
+   ],
+   "tests/session_start_summary.py": [
+    "move"
+   ],
+   "tests/test_build_dashboard.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_build_index.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_check_dependency_readiness.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_check_scope_overlap.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/test_check_setup_sh.py": [
+    "move"
+   ],
+   "tests/test_git_identity_sync.py": [
+    "move"
+   ],
+   "tests/test_maintenance.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/test_maintenance_skill.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/test_personal_settings_sync.py": [
+    "move"
+   ],
+   "tests/test_plan_item_bootstrap.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/test_plan_item_mode.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/test_plan_manifest_tools.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_plan_updates_since_sh.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_record_dashboard_url.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_refresh_dashboard_sh.py": [
+    "move",
+    "rename"
+   ],
+   "tests/test_refresh_dashboard_support.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_render_common.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_setup_steps.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/test_stack.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/test_sync_manifest_status.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_upstream_reviews.py": [
+    "imports",
+    "move"
+   ],
+   "tests/upstream_reviews_replay.py": [
+    "imports",
+    "move"
+   ],
+   "upstream_reviews.py": [
+    "imports",
+    "move"
+   ]
+  }
+ },
+ "154": {
+  "python_files": 77,
+  "mechanical": {
+   "__init__.py": [
+    "move"
+   ],
+   "_version.py": [
+    "move"
+   ],
+   "build_dashboard.py": [
+    "imports",
+    "move"
+   ],
+   "build_index.py": [
+    "imports",
+    "move"
+   ],
+   "check_dependency_readiness.py": [
+    "imports",
+    "move"
+   ],
+   "check_scope_overlap.py": [
+    "move"
+   ],
+   "class_property.py": [
+    "move"
+   ],
+   "command_line.py": [
+    "move"
+   ],
+   "dataclass_exception.py": [
+    "move",
+    "rename"
+   ],
+   "dependencies.py": [
+    "move",
+    "rename"
+   ],
+   "exceptions.py": [
+    "imports",
+    "move"
+   ],
+   "git_commands.py": [
+    "imports",
+    "move"
+   ],
+   "maintenance.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "maintenance_board.py": [
+    "imports",
+    "move"
+   ],
+   "maintenance_commands.py": [
+    "imports",
+    "move"
+   ],
+   "maintenance_constants.py": [
+    "move"
+   ],
+   "maintenance_fast_forward.py": [
+    "imports",
+    "move"
+   ],
+   "maintenance_git_commands.py": [
+    "imports",
+    "move"
+   ],
+   "maintenance_github.py": [
+    "imports",
+    "move"
+   ],
+   "maintenance_promotion.py": [
+    "imports",
+    "move"
+   ],
+   "maintenance_report.py": [
+    "imports",
+    "move"
+   ],
+   "maintenance_restack_procedure.py": [
+    "imports",
+    "move"
+   ],
+   "maintenance_restack_steps.py": [
+    "imports",
+    "move"
+   ],
+   "plan_item_bootstrap.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "plan_item_mode.py": [
+    "move",
+    "rename"
+   ],
+   "plan_manifest_tools.py": [
+    "move"
+   ],
+   "plan_model.py": [
+    "move"
+   ],
+   "plan_updates_since_support.py": [
+    "move"
+   ],
+   "record_dashboard_url.py": [
+    "move"
+   ],
+   "refresh_dashboard_support.py": [
+    "move"
+   ],
+   "render_common.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "setup_steps.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "stack.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "sync_manifest_status.py": [
+    "imports",
+    "move"
+   ],
+   "tests/__init__.py": [
+    "move"
+   ],
+   "tests/constants.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/dataset/__init__.py": [
+    "move"
+   ],
+   "tests/dataset/set-up-clone/basstler/__init__.py": [
+    "move"
+   ],
+   "tests/dataset/stubs/build_dashboard_stub.py": [
+    "move"
+   ],
+   "tests/dataset/stubs/sync_manifest_status_stub.py": [
+    "move"
+   ],
+   "tests/executable_stubs.py": [
+    "move"
+   ],
+   "tests/script_runner.py": [
+    "move",
+    "rename"
+   ],
+   "tests/session_start_summary.py": [
+    "move"
+   ],
+   "tests/test_build_dashboard.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_build_index.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_check_dependency_readiness.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_check_scope_overlap.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/test_check_setup_sh.py": [
+    "move"
+   ],
+   "tests/test_command_line.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/test_exceptions.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/test_git_commands.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/test_git_identity_sync.py": [
+    "move"
+   ],
+   "tests/test_maintenance.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/test_maintenance_skill.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/test_manifest_staleness_document.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_personal_settings_sync.py": [
+    "move"
+   ],
+   "tests/test_plan_item_bootstrap.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/test_plan_item_mode.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/test_plan_manifest_tools.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_plan_updates_since_sh.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_record_dashboard_url.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_refresh_dashboard_sh.py": [
+    "move",
+    "rename"
+   ],
+   "tests/test_refresh_dashboard_support.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_render_common.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_setup_steps.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/test_stack.py": [
+    "imports",
+    "move",
+    "rename"
+   ],
+   "tests/test_sync_manifest_status.py": [
+    "imports",
+    "move"
+   ],
+   "tests/test_upstream_reviews.py": [
+    "imports",
+    "move"
+   ],
+   "tests/upstream_reviews_replay.py": [
+    "imports",
+    "move"
+   ],
+   "upstream_reviews.py": [
+    "imports",
+    "move"
+   ]
+  }
+ },
+ "167": {
+  "python_files": 42,
+  "mechanical": {
+   "src/basstler/__init__.py": [
+    "move"
+   ],
+   "src/basstler/_version.py": [
+    "move"
+   ],
+   "src/basstler/build_dashboard.py": [
+    "move"
+   ],
+   "src/basstler/build_index.py": [
+    "move"
+   ],
+   "src/basstler/check_dependency_readiness.py": [
+    "move"
+   ],
+   "src/basstler/check_scope_overlap.py": [
+    "move"
+   ],
+   "src/basstler/class_property.py": [
+    "move"
+   ],
+   "src/basstler/dependencies.py": [
+    "move"
+   ],
+   "src/basstler/maintenance.py": [
+    "move"
+   ],
+   "src/basstler/maintenance_board.py": [
+    "move"
+   ],
+   "src/basstler/maintenance_commands.py": [
+    "move"
+   ],
+   "src/basstler/maintenance_constants.py": [
+    "move"
+   ],
+   "src/basstler/maintenance_errors.py": [
+    "move"
+   ],
+   "src/basstler/maintenance_fast_forward.py": [
+    "move"
+   ],
+   "src/basstler/maintenance_git_commands.py": [
+    "move"
+   ],
+   "src/basstler/maintenance_github.py": [
+    "move"
+   ],
+   "src/basstler/maintenance_promotion.py": [
+    "move"
+   ],
+   "src/basstler/maintenance_report.py": [
+    "move"
+   ],
+   "src/basstler/maintenance_restack_procedure.py": [
+    "move"
+   ],
+   "src/basstler/maintenance_restack_steps.py": [
+    "move"
+   ],
+   "src/basstler/package_layout.py": [
+    "move"
+   ],
+   "src/basstler/plan_item_bootstrap.py": [
+    "move"
+   ],
+   "src/basstler/plan_item_mode.py": [
+    "move"
+   ],
+   "src/basstler/plan_manifest_tools.py": [
+    "move"
+   ],
+   "src/basstler/plan_model.py": [
+    "move"
+   ],
+   "src/basstler/plan_updates_since_support.py": [
+    "move"
+   ],
+   "src/basstler/record_dashboard_url.py": [
+    "move"
+   ],
+   "src/basstler/refresh_dashboard_support.py": [
+    "move"
+   ],
+   "src/basstler/render_common.py": [
+    "move"
+   ],
+   "src/basstler/repository.py": [
+    "move"
+   ],
+   "src/basstler/setup_steps.py": [
+    "move"
+   ],
+   "src/basstler/stack.py": [
+    "move"
+   ],
+   "src/basstler/standard_streams.py": [
+    "move"
+   ],
+   "src/basstler/sync_manifest_status.py": [
+    "move"
+   ],
+   "src/basstler/upstream_reviews.py": [
+    "move"
+   ],
+   "tests/dataset/set-up-clone/basstler/src/basstler/__init__.py": [
+    "move"
+   ]
+  }
+ },
+ "170": {
+  "python_files": 7,
+  "mechanical": {
+   "src/basstler/dependencies.py": [
+    "formatting"
+   ],
+   "src/basstler/locations.py": [
+    "formatting"
+   ],
+   "tests/script_runner.py": [
+    "formatting"
+   ],
+   "tests/test_check_setup_sh.py": [
+    "formatting"
+   ],
+   "tests/test_locations.py": [
+    "formatting"
+   ],
+   "tests/test_package_contract.py": [
+    "formatting"
+   ],
+   "tests/test_save_plan_sh.py": [
+    "formatting"
+   ]
+  }
+ },
+ "174": {
+  "python_files": 8,
+  "mechanical": {
+   "src/basstler/stack.py": [
+    "formatting"
+   ]
+  }
+ },
+ "190": {
+  "python_files": 13,
+  "mechanical": {
+   "tests/test_package_contract.py": [
+    "imports"
+   ]
+  }
+ },
+ "191": {
+  "python_files": 20,
+  "mechanical": {
+   "src/basstler/dependencies.py": [
+    "formatting"
+   ],
+   "src/basstler/locations.py": [
+    "formatting"
+   ],
+   "src/basstler/plan_item_mode.py": [
+    "formatting"
+   ],
+   "src/basstler/stack.py": [
+    "formatting"
+   ],
+   "tests/scratch_repository.py": [
+    "formatting"
+   ],
+   "tests/script_runner.py": [
+    "formatting"
+   ],
+   "tests/session_start_summary.py": [
+    "formatting"
+   ],
+   "tests/test_check_setup_sh.py": [
+    "formatting"
+   ],
+   "tests/test_locations.py": [
+    "formatting"
+   ],
+   "tests/test_maintenance.py": [
+    "formatting"
+   ],
+   "tests/test_maintenance_skill.py": [
+    "formatting"
+   ],
+   "tests/test_plan_item_mode.py": [
+    "formatting"
+   ],
+   "tests/test_plan_updates_since_sh.py": [
+    "formatting"
+   ],
+   "tests/test_refresh_dashboard_sh.py": [
+    "formatting"
+   ],
+   "tests/test_save_plan_sh.py": [
+    "formatting"
+   ],
+   "tests/test_session_start_sh.py": [
+    "formatting"
+   ],
+   "tests/test_setup_steps.py": [
+    "formatting"
+   ],
+   "tests/test_stack.py": [
+    "formatting"
+   ],
+   "tests/test_upstream_reviews.py": [
+    "formatting"
+   ]
+  }
+ },
+ "203": {
+  "python_files": 7,
+  "mechanical": {
+   "tests/test_stack.py": [
+    "rename"
+   ]
+  }
+ },
+ "255": {
+  "python_files": 8,
+  "mechanical": {
+   "src/basstler/maintenance_promotion.py": [
+    "imports",
+    "rename"
+   ],
+   "src/basstler/maintenance_restack_steps.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "266": {
+  "python_files": 1,
+  "mechanical": {
+   "tests/test_plan_site_workflows.py": [
+    "formatting"
+   ]
+  }
+ },
+ "273": {
+  "python_files": 162,
+  "mechanical": {
+   "src/basstler/maintenance/constants.py": [
+    "move"
+   ],
+   "src/basstler/maintenance/exceptions.py": [
+    "move"
+   ],
+   "src/basstler/plan/model.py": [
+    "move"
+   ],
+   "src/basstler/stack/configuration.py": [
+    "move"
+   ]
+  }
+ },
+ "303": {
+  "python_files": 22,
+  "mechanical": {
+   "tests/maintenance/fork.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "304": {
+  "python_files": 8,
+  "mechanical": {
+   "src/basstler/maintenance/commands.py": [
+    "imports",
+    "rename"
+   ],
+   "src/basstler/maintenance/finish_summary.py": [
+    "rename"
+   ],
+   "src/basstler/maintenance/report.py": [
+    "imports",
+    "rename"
+   ],
+   "src/basstler/maintenance/upstream_pull_request_synchronization.py": [
+    "move",
+    "rename"
+   ],
+   "tests/maintenance/test_finish_summary.py": [
+    "imports",
+    "rename"
+   ],
+   "tests/maintenance/test_upstream_pull_request_synchronization.py": [
+    "imports",
+    "move",
+    "rename"
+   ]
+  }
+ },
+ "305": {
+  "python_files": 21,
+  "mechanical": {
+   "src/basstler/maintenance/restack_steps.py": [
+    "rename"
+   ]
+  }
+ },
+ "307": {
+  "python_files": 10,
+  "mechanical": {
+   "src/basstler/maintenance/check_overview.py": [
+    "formatting"
+   ],
+   "src/basstler/maintenance/finish_summary.py": [
+    "formatting"
+   ],
+   "src/basstler/maintenance/promotion_context.py": [
+    "formatting"
+   ],
+   "tests/hooks/test_basstler_entry_point.py": [
+    "formatting"
+   ],
+   "tests/maintenance/large_board.py": [
+    "formatting"
+   ],
+   "tests/maintenance/test_finish_summary.py": [
+    "formatting"
+   ],
+   "tests/maintenance/test_promotion_context.py": [
+    "formatting"
+   ]
+  }
+ },
+ "334": {
+  "python_files": 40,
+  "mechanical": {
+   "src/basstler/upstream_reviews/request.py": [
+    "imports"
+   ]
+  }
+ },
+ "341": {
+  "python_files": 6,
+  "mechanical": {
+   "src/basstler/plan/command_arguments.py": [
+    "formatting"
+   ],
+   "src/basstler/plan/dependencies.py": [
+    "formatting"
+   ],
+   "src/basstler/plan/validation.py": [
+    "formatting"
+   ]
+  }
+ },
+ "342": {
+  "python_files": 3,
+  "mechanical": {
+   "src/basstler/plan/command_arguments.py": [
+    "formatting"
+   ],
+   "src/basstler/plan/dependencies.py": [
+    "formatting"
+   ],
+   "src/basstler/plan/validation.py": [
+    "formatting"
+   ]
+  }
+ },
+ "348": {
+  "python_files": 3,
+  "mechanical": {
+   "tests/plan_site/test_build_site.py": [
+    "imports"
+   ]
+  }
+ },
+ "350": {
+  "python_files": 8,
+  "mechanical": {
+   "src/basstler/dashboard/plan_page.py": [
+    "formatting"
+   ],
+   "src/basstler/plan/item_bootstrap/opening.py": [
+    "formatting"
+   ],
+   "src/basstler/render_common.py": [
+    "formatting"
+   ],
+   "src/basstler/setup/steps.py": [
+    "formatting"
+   ],
+   "src/basstler/upstream_reviews/exceptions.py": [
+    "formatting"
+   ],
+   "src/basstler/upstream_reviews/readers.py": [
+    "formatting"
+   ],
+   "src/basstler/upstream_reviews/report.py": [
+    "formatting"
+   ],
+   "tests/hooks/test_refresh_dashboard.py": [
+    "formatting"
+   ]
+  }
+ },
+ "354": {
+  "python_files": 1,
+  "mechanical": {
+   "tests/plan/item_bootstrap/test_open.py": [
+    "imports"
+   ]
+  }
+ },
+ "366": {
+  "python_files": 32,
+  "mechanical": {
+   "tests/plan_site/test_hub.py": [
+    "imports"
+   ],
+   "tests/plan_site/test_whole_site.py": [
+    "imports"
+   ]
+  }
+ },
+ "393": {
+  "python_files": 8,
+  "mechanical": {
+   "tests/code_rules/test_instructions.py": [
+    "rename"
+   ]
+  }
+ },
+ "411": {
+  "python_files": 5,
+  "mechanical": {
+   "src/basstler/github/client.py": [
+    "formatting"
+   ]
+  }
+ },
+ "412": {
+  "python_files": 1,
+  "mechanical": {
+   "src/basstler/repository.py": [
+    "formatting"
+   ]
+  }
+ },
+ "451": {
+  "python_files": 15,
+  "mechanical": {
+   "src/basstler/upstream_reviews/review_models.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "461": {
+  "python_files": 8,
+  "mechanical": {
+   "src/basstler/plan/repository_rules_command.py": [
+    "rename"
+   ]
+  }
+ },
+ "462": {
+  "python_files": 2,
+  "mechanical": {
+   "src/basstler/github/run_listing.py": [
+    "rename"
+   ],
+   "src/basstler/upstream_reviews/action/read.py": [
+    "rename"
+   ]
+  }
+ },
+ "463": {
+  "python_files": 22,
+  "mechanical": {
+   "src/basstler/maintenance/board.py": [
+    "imports",
+    "rename"
+   ],
+   "src/basstler/maintenance/check_overview.py": [
+    "imports",
+    "rename"
+   ],
+   "src/basstler/maintenance/finish_summary.py": [
+    "imports",
+    "rename"
+   ],
+   "src/basstler/maintenance/github.py": [
+    "imports",
+    "rename"
+   ],
+   "src/basstler/plan_site/chip_tone.py": [
+    "imports",
+    "rename"
+   ],
+   "src/basstler/pull_request_state.py": [
+    "imports",
+    "rename"
+   ],
+   "src/basstler/stack/model.py": [
+    "imports",
+    "rename"
+   ],
+   "tests/maintenance/fork.py": [
+    "imports",
+    "rename"
+   ],
+   "tests/maintenance/large_board.py": [
+    "imports",
+    "rename"
+   ],
+   "tests/maintenance/test_board.py": [
+    "imports",
+    "rename"
+   ],
+   "tests/maintenance/test_check_overview.py": [
+    "imports",
+    "rename"
+   ],
+   "tests/maintenance/test_commit_checks.py": [
+    "imports",
+    "rename"
+   ],
+   "tests/maintenance/test_finish_summary.py": [
+    "imports",
+    "rename"
+   ],
+   "tests/plan_site/test_build_site.py": [
+    "imports",
+    "rename"
+   ],
+   "tests/plan_site/test_chip_tone.py": [
+    "imports",
+    "rename"
+   ],
+   "tests/stack/test_command_line.py": [
+    "imports",
+    "rename"
+   ],
+   "tests/stack/test_model.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "475": {
+  "python_files": 12,
+  "mechanical": {
+   "tests/plan_site/test_build_workflow.py": [
+    "rename"
+   ]
+  }
+ },
+ "489": {
+  "python_files": 1,
+  "mechanical": {
+   "tests/hooks/test_check_setup.py": [
+    "rename"
+   ]
+  }
+ },
+ "490": {
+  "python_files": 8,
+  "mechanical": {
+   "src/basstler/repository.py": [
+    "rename"
+   ]
+  }
+ },
+ "539": {
+  "python_files": 3,
+  "mechanical": {
+   "src/basstler/maintenance/github.py": [
+    "rename"
+   ],
+   "tests/maintenance/test_commit_checks.py": [
+    "imports",
+    "rename"
+   ],
+   "tests/test_pull_request_source.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "553": {
+  "python_files": 233,
+  "mechanical": {
+   "src/basstler/class_property.py": [
+    "imports"
+   ],
+   "src/basstler/git/branch.py": [
+    "move"
+   ],
+   "src/basstler/git/commit_move.py": [
+    "move"
+   ],
+   "src/basstler/github/constants.py": [
+    "move"
+   ],
+   "src/basstler/github/query_documents.py": [
+    "move"
+   ],
+   "src/basstler/github/repository.py": [
+    "move"
+   ],
+   "src/basstler/github/review_models.py": [
+    "formatting",
+    "move"
+   ],
+   "src/basstler/github/workflows.py": [
+    "move"
+   ],
+   "src/basstler/maintenance/check_overview.py": [
+    "imports"
+   ],
+   "src/basstler/plan/check_scope_overlap.py": [
+    "formatting"
+   ],
+   "src/basstler/plan/item_bootstrap/manifest_text.py": [
+    "formatting"
+   ],
+   "src/basstler/plan/repository_rules.py": [
+    "imports"
+   ],
+   "src/basstler/plan/size_check.py": [
+    "formatting"
+   ],
+   "src/basstler/plan/updates_since_support.py": [
+    "formatting"
+   ],
+   "src/basstler/stack/report.py": [
+    "imports"
+   ],
+   "tests/conftest.py": [
+    "formatting"
+   ],
+   "tests/dataset/stubs/merged_items_from_recording.py": [
+    "imports"
+   ],
+   "tests/github/recorded_client.py": [
+    "imports"
+   ],
+   "tests/hooks/test_check_setup.py": [
+    "imports"
+   ],
+   "tests/hooks/test_save_pr_progress.py": [
+    "imports"
+   ],
+   "tests/maintenance/test_check_overview.py": [
+    "imports"
+   ],
+   "tests/maintenance/test_default_branch_sync.py": [
+    "imports"
+   ],
+   "tests/maintenance/test_invoking_checkout.py": [
+    "imports"
+   ],
+   "tests/manifest_builders.py": [
+    "formatting"
+   ],
+   "tests/plan/test_check_scope_overlap.py": [
+    "imports"
+   ],
+   "tests/plan/test_dependencies.py": [
+    "formatting"
+   ],
+   "tests/plan/test_item_mode.py": [
+    "imports"
+   ],
+   "tests/plan/test_repository_rules_command.py": [
+    "imports"
+   ],
+   "tests/plan/test_size_limits.py": [
+    "imports"
+   ],
+   "tests/plan_site/test_hub_page.py": [
+    "formatting"
+   ],
+   "tests/project_declaration.py": [
+    "imports"
+   ],
+   "tests/setup/test_dependencies.py": [
+    "imports"
+   ],
+   "tests/setup/test_report.py": [
+    "imports"
+   ],
+   "tests/skills/test_setup_prerequisite_documents.py": [
+    "formatting"
+   ],
+   "tests/stack/test_command_line.py": [
+    "imports"
+   ],
+   "tests/stack/test_effective_parent.py": [
+    "imports"
+   ],
+   "tests/stack/test_landed_and_skipped.py": [
+    "imports"
+   ],
+   "tests/stack/test_lifecycle.py": [
+    "imports"
+   ],
+   "tests/stack/test_model.py": [
+    "imports"
+   ],
+   "tests/test_command_line.py": [
+    "formatting"
+   ],
+   "tests/test_license.py": [
+    "formatting"
+   ],
+   "tests/test_package_contract.py": [
+    "imports"
+   ],
+   "tests/test_render_common.py": [
+    "imports"
+   ]
+  }
+ },
+ "571": {
+  "python_files": 9,
+  "mechanical": {
+   "src/basstler/maintenance/__main__.py": [
+    "imports"
+   ]
+  }
+ },
+ "572": {
+  "python_files": 13,
+  "mechanical": {
+   "src/basstler/github/stack_configuration.py": [
+    "move"
+   ]
+  }
+ },
+ "592": {
+  "python_files": 489,
+  "mechanical": {
+   "packages/basstler/src/basstler/__main__.py": [
+    "move"
+   ],
+   "packages/basstler/tests/__init__.py": [
+    "move"
+   ],
+   "packages/basstler/tests/hooks/__init__.py": [
+    "move"
+   ],
+   "packages/basstler/tests/skills/__init__.py": [
+    "move"
+   ],
+   "packages/basstler/tests/test_basstler_command.py": [
+    "move"
+   ],
+   "packages/basstler/tests/test_license.py": [
+    "move"
+   ],
+   "packages/core/src/basstler/bash.py": [
+    "move"
+   ],
+   "packages/core/src/basstler/class_property.py": [
+    "move"
+   ],
+   "packages/core/src/basstler/command_line.py": [
+    "move"
+   ],
+   "packages/core/src/basstler/credential_origin.py": [
+    "move"
+   ],
+   "packages/core/src/basstler/directory_tree.py": [
+    "move"
+   ],
+   "packages/core/src/basstler/email_address.py": [
+    "move"
+   ],
+   "packages/core/src/basstler/environment.py": [
+    "move"
+   ],
+   "packages/core/src/basstler/exceptions.py": [
+    "move"
+   ],
+   "packages/core/src/basstler/exit_codes.py": [
+    "move"
+   ],
+   "packages/core/src/basstler/json_model.py": [
+    "move"
+   ],
+   "packages/core/src/basstler/locations.py": [
+    "move"
+   ],
+   "packages/core/src/basstler/package_layout.py": [
+    "move"
+   ],
+   "packages/core/src/basstler/package_map.py": [
+    "move"
+   ],
+   "packages/core/src/basstler/plugin_root.py": [
+    "move"
+   ],
+   "packages/core/src/basstler/render_common.py": [
+    "move"
+   ],
+   "packages/core/src/basstler/shell_configuration.py": [
+    "move"
+   ],
+   "packages/core/src/basstler/standard_streams.py": [
+    "move"
+   ],
+   "packages/core/tests/command_failures.py": [
+    "move"
+   ],
+   "packages/core/tests/test_class_property.py": [
+    "move"
+   ],
+   "packages/core/tests/test_command_line.py": [
+    "move"
+   ],
+   "packages/core/tests/test_email_address.py": [
+    "move"
+   ],
+   "packages/core/tests/test_environment.py": [
+    "move"
+   ],
+   "packages/core/tests/test_exit_codes.py": [
+    "move"
+   ],
+   "packages/core/tests/test_locations.py": [
+    "move"
+   ],
+   "packages/core/tests/test_package_map.py": [
+    "move"
+   ],
+   "packages/core/tests/test_render_common.py": [
+    "move"
+   ],
+   "packages/core/tests/test_shell_configuration.py": [
+    "move"
+   ],
+   "packages/core/tests/test_standard_streams.py": [
+    "move"
+   ],
+   "packages/git/src/basstler/git/__init__.py": [
+    "move"
+   ],
+   "packages/git/src/basstler/git/branch.py": [
+    "move"
+   ],
+   "packages/git/src/basstler/git/commands.py": [
+    "move"
+   ],
+   "packages/git/src/basstler/git/remote_branch.py": [
+    "move"
+   ],
+   "packages/git/tests/__init__.py": [
+    "move"
+   ],
+   "packages/git/tests/git/__init__.py": [
+    "move"
+   ],
+   "packages/git/tests/git/test_branch.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/__init__.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/actions_budget.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/actions_usage.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/client.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/constants.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/credential.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/exceptions.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/graphql.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/issue.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/label.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/login_lending.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/main_failure.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/pull_request.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/pull_request_description.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/pull_request_models.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/pull_request_record.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/pull_request_source.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/pull_request_state.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/query_documents.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/release_version.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/remote_branch.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/repository.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/repository_access.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/repository_attachment.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/repository_details.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/rest_models.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/review_models.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/run_listing.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/stack_configuration.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/states.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/tooling_labels.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/web_page.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/workflow_run.py": [
+    "move"
+   ],
+   "packages/github/src/basstler/github/workflows.py": [
+    "move"
+   ],
+   "packages/github/tests/__init__.py": [
+    "move"
+   ],
+   "packages/github/tests/github/__init__.py": [
+    "move"
+   ],
+   "packages/github/tests/github/api_stand_in.py": [
+    "move"
+   ],
+   "packages/github/tests/github/test_actions_usage.py": [
+    "move"
+   ],
+   "packages/github/tests/github/test_repository.py": [
+    "move"
+   ],
+   "packages/github/tests/github/test_repository_attachment.py": [
+    "move"
+   ],
+   "packages/github/tests/github/test_writes.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/__init__.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/__main__.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/build_start.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/cards.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/chip_tone.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/dispatch_check.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/exceptions.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/hub.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/hub_page.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/item_classifier.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/live_state_display.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/plan_overview.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/plan_page.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/plan_page_header.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/plan_page_vocabulary.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/publication.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/site_read.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/site_repository.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/site_vocabulary.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/token_storage.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/user_steps.py": [
+    "move"
+   ],
+   "packages/hub/src/basstler/plan_site/workflows.py": [
+    "move"
+   ],
+   "packages/hub/tests/__init__.py": [
+    "move"
+   ],
+   "packages/hub/tests/plan_site/__init__.py": [
+    "move"
+   ],
+   "packages/hub/tests/plan_site/test_build_start.py": [
+    "move"
+   ],
+   "packages/hub/tests/plan_site/test_chip_tone.py": [
+    "move"
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_example.py": [
+    "move"
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_live_state.py": [
+    "move"
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_next_steps.py": [
+    "move"
+   ],
+   "packages/hub/tests/plan_site/test_site_read.py": [
+    "move"
+   ],
+   "packages/hub/tests/plan_site/test_site_repository.py": [
+    "move"
+   ],
+   "packages/hub/tests/plan_site/test_token_storage.py": [
+    "move"
+   ],
+   "packages/notes/src/basstler/document_references.py": [
+    "move"
+   ],
+   "packages/notes/src/basstler/personal_notes/__init__.py": [
+    "move"
+   ],
+   "packages/notes/src/basstler/personal_notes/access.py": [
+    "move"
+   ],
+   "packages/notes/src/basstler/personal_notes/branch.py": [
+    "move"
+   ],
+   "packages/notes/src/basstler/personal_notes/progress_notes.py": [
+    "move"
+   ],
+   "packages/notes/src/basstler/setup/__init__.py": [
+    "move"
+   ],
+   "packages/notes/src/basstler/setup/dependencies.py": [
+    "move"
+   ],
+   "packages/notes/src/basstler/setup/exceptions.py": [
+    "move"
+   ],
+   "packages/notes/src/basstler/setup/personal_notes.py": [
+    "move"
+   ],
+   "packages/notes/src/basstler/setup/report.py": [
+    "move"
+   ],
+   "packages/notes/src/basstler/setup/steps.py": [
+    "move"
+   ],
+   "packages/notes/tests/__init__.py": [
+    "move"
+   ],
+   "packages/notes/tests/personal_notes/__init__.py": [
+    "move"
+   ],
+   "packages/notes/tests/setup/__init__.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/__init__.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/check_dependency_readiness.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/check_scope_overlap.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/command_arguments.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/dependencies.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/exceptions.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/__init__.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/__main__.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/blockers.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/check.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/commands.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/documents.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/opening.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/record.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/report.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/update.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/vocabulary.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/item_brief.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/item_mode.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/manifest_tools.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/merge.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/merged_items/__init__.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/merged_items/__main__.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/merged_items/every_plan.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/merged_items/plan_items.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/model.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/repository_rules.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/repository_rules_command.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/repository_rules_store.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/size_check.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/size_limits.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/structure.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/updates_since_support.py": [
+    "move"
+   ],
+   "packages/plan/src/basstler/plan/validation.py": [
+    "move"
+   ],
+   "packages/plan/tests/__init__.py": [
+    "move"
+   ],
+   "packages/plan/tests/plan/__init__.py": [
+    "move"
+   ],
+   "packages/plan/tests/plan/item_bootstrap/__init__.py": [
+    "move"
+   ],
+   "packages/plan/tests/plan/item_bootstrap/test_documents.py": [
+    "move"
+   ],
+   "packages/plan/tests/plan/test_size_check.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/__init__.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/__main__.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/action/__init__.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/action/__main__.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/action/branch.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/action/exchange.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/action/open_pull_requests.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/action/read.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/action/recording.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/action/run.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/clients.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/exceptions.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/failure_logs.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/helper/__init__.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/helper/__main__.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/helper/fetch.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/helper/recording.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/readers.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/report.py": [
+    "move"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/request.py": [
+    "move"
+   ],
+   "packages/reviews/tests/__init__.py": [
+    "move"
+   ],
+   "packages/reviews/tests/upstream_reviews/__init__.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_modification/__init__.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_modification/actions.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_modification/exceptions.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_modification/file_actions.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_modification/module_relocation.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_modification/positions.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_modification/source_tree.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_modification/specification.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_rules/__init__.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_rules/bash_by_name.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_rules/checker.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_rules/command_line.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_rules/commands.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_rules/docstring_presence.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_rules/exceptions.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_rules/fixes.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_rules/instructions.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_rules/locale_encoding.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_rules/package_boundaries.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_rules/prose_length.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_rules/rule.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_rules/rule_module.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_rules/rules/__init__.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_rules/rules/code_quality.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_rules/rules/project.py": [
+    "move"
+   ],
+   "packages/rules/src/basstler/code_rules/tree_removal.py": [
+    "move"
+   ],
+   "packages/rules/tests/__init__.py": [
+    "move"
+   ],
+   "packages/rules/tests/code_modification/__init__.py": [
+    "move"
+   ],
+   "packages/rules/tests/code_rules/__init__.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/maintenance/__init__.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/maintenance/__main__.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/maintenance/board.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/maintenance/check_overview.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/maintenance/commands.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/maintenance/default_branch_sync.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/maintenance/exceptions.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/maintenance/fast_forward.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/maintenance/finish_summary.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/maintenance/promotion.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/maintenance/promotion_context.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/maintenance/report.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/maintenance/restack_procedure.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/maintenance/restack_steps.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/maintenance/upstream_pull_request_synchronization.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/maintenance/upstream_read_route.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/stack/__main__.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/stack/branch_status.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/stack/checkout.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/stack/commit_move.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/stack/exceptions.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/stack/label_write.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/stack/merge_probe.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/stack/model.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/stack/promotability.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/stack/promotion_link.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/stack/report.py": [
+    "move"
+   ],
+   "packages/stack/src/basstler/stack/settings.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/constants/environment.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/constants/notes.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/constants/paths.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/constants/site.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/constants/stack.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/actions-budget/budget.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/actions-budget/without-budget-function.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/bash-by-name/located-bash.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/bash-by-name/returned-command.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/bash-by-name/subprocess-call.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/nested-and-adjacent-calls.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/print-call.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/relocation/after-helper-moved/project/__init__.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/relocation/after-helper-moved/project/tests/__init__.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/relocation/after-helper-moved/project/tests/helper_user.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/relocation/after-helper-moved/project/tests/sibling.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/relocation/after-helper-moved/support/shared/helper.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/relocation/after-tests-moved/elsewhere/tests/__init__.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/relocation/after-tests-moved/elsewhere/tests/helper_user.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/relocation/after-tests-moved/elsewhere/tests/sibling.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/relocation/after-tests-moved/project/__init__.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/relocation/after-tests-moved/project/helper.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/relocation/before-dotted-import/project/helper.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/relocation/before-dotted-import/user.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/relocation/before/project/__init__.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/relocation/before/project/helper.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/relocation/before/project/tests/__init__.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/relocation/before/project/tests/helper_user.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/relocation/before/project/tests/sibling.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/two-calls-first-renamed.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code-modification/two-calls.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/code_rules/rule_sections.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/locale-encoding/locale-text.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/locale-encoding/utf-8-text.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/missing-docstrings/documented-module.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/missing-docstrings/no-module-docstring.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/missing-docstrings/undocumented-definitions.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/missing-docstrings/unimportable-definitions.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/package-boundaries/basstler/high/__init__.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/package-boundaries/basstler/high/caller.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/package-boundaries/basstler/low/__init__.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/package-boundaries/basstler/low/helpers.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/package-boundaries/basstler/low/upward.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/package-boundaries/basstler/package_map.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/package-boundaries/basstler/stray.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/prose-length/comment-blocks.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/prose-length/fields-and-literal-blocks.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/prose-length/overlong-attribute-docstring.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/prose-length/overlong-module-docstring.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/rule-fixes/LocaleEncodingChecker/nested-calls/after.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/rule-fixes/LocaleEncodingChecker/nested-calls/before.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/rule-fixes/LocaleEncodingChecker/subprocess-text-switch/after.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/rule-fixes/LocaleEncodingChecker/subprocess-text-switch/before.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/rule-fixes/LocaleEncodingChecker/text-calls/after.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/rule-fixes/LocaleEncodingChecker/text-calls/before.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/rule-fixes/LocaleEncodingChecker/trailing-comma/after.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/rule-fixes/LocaleEncodingChecker/trailing-comma/before.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/stubs/build_start_has_access.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/stubs/build_start_needs_access.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/stubs/build_start_needs_access_windows_lines.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/stubs/build_start_prints_its_name.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/stubs/dispatch_check_needs_setup.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/stubs/dispatch_check_with_other_repository.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/stubs/gh_by_path.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/stubs/merged_items_from_recording.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/stubs/notes_access_has_access.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/stubs/notes_access_prints_its_name.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/tree-removal/shutil-rmtree.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/executable_stubs.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/fixture_plans.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/fixtures.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/github/pull_request_api.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/github/recorded_client.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/hooks/session_start_summary.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/maintenance/fork.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/manifest_builders.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/plan/concurrent_edits.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/plan_dataset.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/plan_site/first_plan.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/plugin_manifest.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/project_declaration.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/recorded_pull_requests.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/scratch_repository.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/script_runner.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/upstream_reviews/recorded_rest_pull_request.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/upstream_reviews/replay.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/workflow_definition.py": [
+    "move"
+   ]
+  }
+ },
+ "594": {
+  "python_files": 22,
+  "mechanical": {
+   "test_support/basstler_testing/dataset/package-boundaries/packages/high/src/basstler/high/__init__.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/package-boundaries/packages/high/src/basstler/high/caller.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/package-boundaries/packages/low/src/basstler/low/__init__.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/package-boundaries/packages/low/src/basstler/low/helpers.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/package-boundaries/packages/low/src/basstler/low/upward.py": [
+    "move"
+   ]
+  }
+ },
+ "598": {
+  "python_files": 13,
+  "mechanical": {
+   "packages/core/tests/test_locations.py": [
+    "rename"
+   ],
+   "test_support/basstler_testing/project_declaration.py": [
+    "rename"
+   ]
+  }
+ },
+ "600": {
+  "python_files": 19,
+  "mechanical": {
+   "packages/basstler/tests/hooks/test_git_identity_sync.py": [
+    "formatting"
+   ],
+   "packages/basstler/tests/hooks/test_plan_updates_since.py": [
+    "formatting"
+   ],
+   "packages/basstler/tests/hooks/test_save_pr_progress.py": [
+    "formatting"
+   ],
+   "packages/basstler/tests/skills/test_manifest_staleness_document.py": [
+    "formatting"
+   ],
+   "packages/basstler/tests/skills/test_setup_skill_rows.py": [
+    "formatting"
+   ],
+   "packages/basstler/tests/skills/test_skill_document_sizes.py": [
+    "formatting"
+   ],
+   "packages/basstler/tests/skills/test_starter_notes_stay_generic.py": [
+    "formatting"
+   ],
+   "packages/github/tests/github/test_release_version.py": [
+    "formatting"
+   ],
+   "packages/hub/tests/plan_site/plan_page_builders.py": [
+    "formatting"
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py": [
+    "formatting"
+   ],
+   "packages/hub/tests/plan_site/test_live_progress.py": [
+    "formatting"
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py": [
+    "formatting"
+   ],
+   "packages/notes/tests/personal_notes/test_progress_notes.py": [
+    "formatting"
+   ],
+   "packages/notes/tests/setup/test_personal_notes.py": [
+    "formatting"
+   ],
+   "packages/notes/tests/test_document_references.py": [
+    "formatting"
+   ],
+   "packages/plan/tests/plan/item_bootstrap/test_update.py": [
+    "formatting"
+   ],
+   "packages/plan/tests/plan/test_model.py": [
+    "formatting"
+   ],
+   "packages/stack/tests/maintenance/test_push.py": [
+    "formatting"
+   ],
+   "packages/stack/tests/stack/test_landed_branches.py": [
+    "formatting"
+   ]
+  }
+ },
+ "639": {
+  "python_files": 6,
+  "mechanical": {
+   "src/basstler/github/branch_pull_request.py": [
+    "move"
+   ]
+  }
+ },
+ "646": {
+  "python_files": 58,
+  "mechanical": {
+   "src/basstler/maintenance/__main__.py": [
+    "imports"
+   ],
+   "src/basstler/maintenance/restack_procedure.py": [
+    "imports"
+   ],
+   "src/basstler/maintenance/restack_steps.py": [
+    "imports"
+   ],
+   "src/basstler/plan/item_bootstrap/record.py": [
+    "imports"
+   ],
+   "src/basstler/plan/item_brief.py": [
+    "imports"
+   ],
+   "src/basstler/plan/structure.py": [
+    "formatting"
+   ],
+   "src/basstler/plan/validation.py": [
+    "imports"
+   ],
+   "src/basstler/plan_site/cards.py": [
+    "imports"
+   ],
+   "src/basstler/plan_site/item_classifier.py": [
+    "imports"
+   ],
+   "src/basstler/plan_site/live_state_display.py": [
+    "imports"
+   ],
+   "src/basstler/plan_site/plan_page.py": [
+    "imports"
+   ],
+   "src/basstler/plan_site/publication.py": [
+    "imports"
+   ],
+   "src/basstler/review_triage/command_line.py": [
+    "imports"
+   ],
+   "src/basstler/stack/__main__.py": [
+    "imports"
+   ],
+   "src/basstler/stack/promotion_link.py": [
+    "imports"
+   ],
+   "src/basstler/stack/settings.py": [
+    "imports"
+   ],
+   "src/basstler/upstream_reviews/action/__main__.py": [
+    "imports"
+   ],
+   "src/basstler/upstream_reviews/action/read.py": [
+    "imports"
+   ],
+   "src/basstler/upstream_reviews/action/recording.py": [
+    "imports"
+   ]
+  }
+ },
+ "648": {
+  "python_files": 40,
+  "mechanical": {
+   "src/basstler/github/token_form.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "653": {
+  "python_files": 1,
+  "mechanical": {
+   "tests/code_rules/test_locale_encoding.py": [
+    "formatting"
+   ]
+  }
+ },
+ "654": {
+  "python_files": 7,
+  "mechanical": {
+   "src/basstler/github/client.py": [
+    "imports",
+    "rename"
+   ],
+   "src/basstler/github/repository.py": [
+    "rename"
+   ],
+   "src/basstler/github/repository_resources.py": [
+    "imports",
+    "rename"
+   ],
+   "src/basstler/github/user_steps.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "665": {
+  "python_files": 13,
+  "mechanical": {
+   "src/basstler/github/file_proposal.py": [
+    "imports"
+   ],
+   "src/basstler/github/repository_details.py": [
+    "imports"
+   ],
+   "tests/github/test_file_proposal.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "705": {
+  "python_files": 2,
+  "mechanical": {
+   "packages/basstler/tests/test_distribution_build.py": [
+    "formatting"
+   ]
+  }
+ },
+ "708": {
+  "python_files": 4,
+  "mechanical": {
+   "packages/core/src/basstler/package_map.py": [
+    "rename"
+   ],
+   "packages/core/tests/test_package_map.py": [
+    "rename"
+   ]
+  }
+ },
+ "710": {
+  "python_files": 84,
+  "mechanical": {
+   "packages/basstler/tests/setup/test_personal_notes.py": [
+    "move"
+   ],
+   "packages/core/src/basstler/shell_configuration.py": [
+    "formatting"
+   ],
+   "packages/core/tests/test_package_map.py": [
+    "formatting"
+   ],
+   "packages/core/tests/test_shell_configuration.py": [
+    "formatting"
+   ]
+  }
+ },
+ "719": {
+  "python_files": 11,
+  "mechanical": {
+   "packages/basstler/tests/plan/item_bootstrap/bootstrap_scenario.py": [
+    "move"
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/conftest.py": [
+    "move"
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_branch_items.py": [
+    "move"
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_check.py": [
+    "move"
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_command_line.py": [
+    "move"
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_indentless_items.py": [
+    "move"
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_open.py": [
+    "move"
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_record.py": [
+    "move"
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_update.py": [
+    "move"
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_vocabulary.py": [
+    "move"
+   ]
+  }
+ },
+ "739": {
+  "python_files": 22,
+  "mechanical": {
+   "packages/notes/src/basstler/setup/locations.py": [
+    "formatting"
+   ],
+   "packages/review-triage/src/basstler/review_triage/viewed_setup.py": [
+    "rename"
+   ]
+  }
+ },
+ "741": {
+  "python_files": 30,
+  "mechanical": {
+   "packages/hub/tests/plan_site/test_promotion_recheck.py": [
+    "formatting"
+   ],
+   "test_support/basstler_testing/constants/patterns.py": [
+    "formatting"
+   ]
+  }
+ },
+ "750": {
+  "python_files": 1,
+  "mechanical": {
+   "packages/hub/tests/plan_site/test_private_repositories.py": [
+    "formatting"
+   ]
+  }
+ },
+ "774": {
+  "python_files": 9,
+  "mechanical": {
+   "packages/github/src/basstler/github/exceptions.py": [
+    "rename"
+   ]
+  }
+ },
+ "787": {
+  "python_files": 4,
+  "mechanical": {
+   "packages/hub/src/basstler/plan_site/__main__.py": [
+    "imports"
+   ],
+   "packages/plan/src/basstler/plan/contribution.py": [
+    "imports"
+   ]
+  }
+ },
+ "789": {
+  "python_files": 2,
+  "mechanical": {
+   "packages/plan/src/basstler/plan/validation.py": [
+    "imports"
+   ]
+  }
+ },
+ "848": {
+  "python_files": 45,
+  "mechanical": {
+   "packages/reviews/src/basstler/upstream_reviews/mirror/__init__.py": [
+    "move"
+   ]
+  }
+ },
+ "852": {
+  "python_files": 9,
+  "mechanical": {
+   "packages/core/tests/playbook/test_plugin.py": [
+    "rename"
+   ]
+  }
+ },
+ "857": {
+  "python_files": 7,
+  "mechanical": {
+   "packages/core/tests/playbook/test_skill.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "887": {
+  "python_files": 32,
+  "mechanical": {
+   "packages/basstler/tests/plan/item_bootstrap/test_command_line.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_indentless_items.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_record.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/hub/src/basstler/plan_site/cards.py": [
+    "rename"
+   ],
+   "packages/hub/src/basstler/plan_site/item_classifier.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/commands.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/record.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/item_checks.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/model.py": [
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/structure.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/plan/tests/plan/test_work_classification.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/recommender/src/basstler/recommender/exceptions.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/recommender/src/basstler/recommender/priority_policy.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/recommender/tests/recommender/test_priority_policy.py": [
+    "imports",
+    "rename"
+   ],
+   "test_support/basstler_testing/manifest_builders.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "891": {
+  "python_files": 31,
+  "mechanical": {
+   "packages/notes/src/basstler/review_comments/collection.py": [
+    "rename"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/clients.py": [
+    "rename"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/failure_logs.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/request.py": [
+    "imports",
+    "rename"
+   ],
+   "test_support/basstler_testing/upstream_reviews/replay.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "968": {
+  "python_files": 3,
+  "mechanical": {
+   "packages/github/tests/github/test_post.py": [
+    "formatting"
+   ]
+  }
+ },
+ "981": {
+  "python_files": 13,
+  "mechanical": {
+   "packages/rules/tests/code_rules/test_bash_by_name.py": [
+    "formatting",
+    "imports",
+    "rename"
+   ],
+   "packages/rules/tests/code_rules/test_downstream_requirements.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/rules/tests/code_rules/test_github_command_line_post.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/rules/tests/code_rules/test_home_variable.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/rules/tests/code_rules/test_locale_encoding.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/rules/tests/code_rules/test_tree_removal.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "983": {
+  "python_files": 4,
+  "mechanical": {
+   "packages/notes/tests/review_criteria/test_catalogue.py": [
+    "formatting"
+   ]
+  }
+ },
+ "986": {
+  "python_files": 3,
+  "mechanical": {
+   "packages/notes/tests/review_criteria/test_catalogue.py": [
+    "formatting"
+   ]
+  }
+ },
+ "1049": {
+  "python_files": 1,
+  "mechanical": {
+   "packages/github/src/basstler/github/post.py": [
+    "rename"
+   ]
+  }
+ },
+ "1091": {
+  "python_files": 170,
+  "mechanical": {
+   "packages/basstler/tests/hooks/test_check_setup.py": [
+    "rename"
+   ],
+   "packages/basstler/tests/hooks/test_git_identity_sync.py": [
+    "rename"
+   ],
+   "packages/basstler/tests/hooks/test_personal_notes_saving.py": [
+    "rename"
+   ],
+   "packages/basstler/tests/hooks/test_save_plan.py": [
+    "rename"
+   ],
+   "packages/basstler/tests/hooks/test_session_start.py": [
+    "rename"
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/conftest.py": [
+    "rename"
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_indentless_items.py": [
+    "rename"
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_vocabulary.py": [
+    "rename"
+   ],
+   "packages/basstler/tests/setup/test_personal_notes.py": [
+    "rename"
+   ],
+   "packages/basstler/tests/test_dependencies.py": [
+    "rename"
+   ],
+   "packages/basstler/tests/test_docstring_examples.py": [
+    "rename"
+   ],
+   "packages/basstler/tests/test_package_contract.py": [
+    "rename"
+   ],
+   "packages/core/src/basstler/affected_tests.py": [
+    "rename"
+   ],
+   "packages/core/src/basstler/playbook/playbook.py": [
+    "rename"
+   ],
+   "packages/core/tests/playbook/test_playbook.py": [
+    "rename"
+   ],
+   "packages/core/tests/test_docstring_examples.py": [
+    "rename"
+   ],
+   "packages/git/src/basstler/git/command_options.py": [
+    "rename"
+   ],
+   "packages/git/src/basstler/git/commands.py": [
+    "rename"
+   ],
+   "packages/git/tests/git/test_command_options.py": [
+    "rename"
+   ],
+   "packages/github/src/basstler/github/client.py": [
+    "rename"
+   ],
+   "packages/github/src/basstler/github/exceptions.py": [
+    "rename"
+   ],
+   "packages/github/src/basstler/github/pull_request_description.py": [
+    "rename"
+   ],
+   "packages/github/src/basstler/github/release_version.py": [
+    "rename"
+   ],
+   "packages/github/tests/github/test_pull_request_description.py": [
+    "rename"
+   ],
+   "packages/github/tests/github/test_pull_request_state.py": [
+    "rename"
+   ],
+   "packages/github/tests/test_docstring_examples.py": [
+    "rename"
+   ],
+   "packages/hub/src/basstler/plan_site/attach_approval.py": [
+    "rename"
+   ],
+   "packages/hub/src/basstler/plan_site/chip_tone.py": [
+    "rename"
+   ],
+   "packages/hub/src/basstler/plan_site/desktop_launcher.py": [
+    "rename"
+   ],
+   "packages/hub/src/basstler/plan_site/dispatch_check.py": [
+    "rename"
+   ],
+   "packages/hub/src/basstler/plan_site/live_state_display.py": [
+    "rename"
+   ],
+   "packages/hub/src/basstler/plan_site/local_commands.py": [
+    "rename"
+   ],
+   "packages/hub/src/basstler/plan_site/local_server.py": [
+    "rename"
+   ],
+   "packages/hub/src/basstler/plan_site/logon_task.py": [
+    "rename"
+   ],
+   "packages/hub/src/basstler/plan_site/publication.py": [
+    "rename"
+   ],
+   "packages/hub/src/basstler/plan_site/release_update.py": [
+    "rename"
+   ],
+   "packages/hub/src/basstler/plan_site/site_read.py": [
+    "rename"
+   ],
+   "packages/hub/src/basstler/plan_site/user_service.py": [
+    "rename"
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py": [
+    "rename"
+   ],
+   "packages/hub/tests/plan_site/test_chip_tone.py": [
+    "rename"
+   ],
+   "packages/hub/tests/plan_site/test_desktop_launcher.py": [
+    "rename"
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py": [
+    "rename"
+   ],
+   "packages/hub/tests/plan_site/test_live_item_records.py": [
+    "rename"
+   ],
+   "packages/hub/tests/plan_site/test_live_states.py": [
+    "rename"
+   ],
+   "packages/hub/tests/plan_site/test_local_server.py": [
+    "rename"
+   ],
+   "packages/hub/tests/plan_site/test_logon_task.py": [
+    "rename"
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_layout.py": [
+    "rename"
+   ],
+   "packages/hub/tests/plan_site/test_plan_page_promotion.py": [
+    "rename"
+   ],
+   "packages/hub/tests/plan_site/test_recommendations.py": [
+    "rename"
+   ],
+   "packages/hub/tests/plan_site/test_release_update.py": [
+    "rename"
+   ],
+   "packages/hub/tests/plan_site/test_user_service.py": [
+    "rename"
+   ],
+   "packages/hub/tests/test_docstring_examples.py": [
+    "rename"
+   ],
+   "packages/notes/src/basstler/document_references.py": [
+    "rename"
+   ],
+   "packages/notes/src/basstler/personal_notes/access.py": [
+    "rename"
+   ],
+   "packages/notes/src/basstler/personal_notes/git_identity.py": [
+    "rename"
+   ],
+   "packages/notes/src/basstler/review_comments/__main__.py": [
+    "rename"
+   ],
+   "packages/notes/src/basstler/review_comments/notes.py": [
+    "rename"
+   ],
+   "packages/notes/src/basstler/setup/basstler_home.py": [
+    "rename"
+   ],
+   "packages/notes/src/basstler/setup/dependencies.py": [
+    "rename"
+   ],
+   "packages/notes/src/basstler/setup/personal_notes.py": [
+    "rename"
+   ],
+   "packages/notes/src/basstler/setup/plugin_updates.py": [
+    "rename"
+   ],
+   "packages/notes/tests/personal_notes/test_access.py": [
+    "rename"
+   ],
+   "packages/notes/tests/personal_notes/test_git_identity.py": [
+    "rename"
+   ],
+   "packages/notes/tests/review_comments/test_notes.py": [
+    "rename"
+   ],
+   "packages/notes/tests/setup/test_configure_upstream.py": [
+    "rename"
+   ],
+   "packages/notes/tests/setup/test_dependencies.py": [
+    "rename"
+   ],
+   "packages/notes/tests/setup/test_plugin_updates.py": [
+    "rename"
+   ],
+   "packages/notes/tests/test_docstring_examples.py": [
+    "rename"
+   ],
+   "packages/orchestration/tests/test_docstring_examples.py": [
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/handover.py": [
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/handover_continuation.py": [
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/documents.py": [
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py": [
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/opening.py": [
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/record.py": [
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/update.py": [
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/item_live_state.py": [
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/merge.py": [
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/merged_items/plan_items.py": [
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/model.py": [
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/model_scale_command.py": [
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/model_scale_store.py": [
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/other_repository_plans.py": [
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/repository_rules.py": [
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/repository_rules_command.py": [
+    "rename"
+   ],
+   "packages/plan/tests/plan/test_change.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/plan/tests/plan/test_item_live_state.py": [
+    "rename"
+   ],
+   "packages/plan/tests/plan/test_merge.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/plan/tests/plan/test_merged_items.py": [
+    "rename"
+   ],
+   "packages/plan/tests/plan/test_repository_rules.py": [
+    "rename"
+   ],
+   "packages/plan/tests/plan/test_repository_rules_command.py": [
+    "rename"
+   ],
+   "packages/plan/tests/plan/test_save_staging.py": [
+    "rename"
+   ],
+   "packages/plan/tests/test_docstring_examples.py": [
+    "rename"
+   ],
+   "packages/recommender/tests/test_docstring_examples.py": [
+    "rename"
+   ],
+   "packages/review-triage/tests/test_docstring_examples.py": [
+    "rename"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/action/branch.py": [
+    "rename"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/action/exchange.py": [
+    "rename"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/action/read.py": [
+    "rename"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/action/run.py": [
+    "rename"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/mirror/refresh.py": [
+    "rename"
+   ],
+   "packages/reviews/tests/test_docstring_examples.py": [
+    "rename"
+   ],
+   "packages/reviews/tests/upstream_reviews/test_action.py": [
+    "rename"
+   ],
+   "packages/reviews/tests/upstream_reviews/test_mirror.py": [
+    "rename"
+   ],
+   "packages/reviews/tests/upstream_reviews/test_open_pull_requests_action.py": [
+    "rename"
+   ],
+   "packages/rules/src/basstler/code_modification/file_actions.py": [
+    "rename"
+   ],
+   "packages/rules/src/basstler/code_modification/syntax.py": [
+    "rename"
+   ],
+   "packages/rules/src/basstler/code_rules/fixes.py": [
+    "rename"
+   ],
+   "packages/rules/tests/code_modification/test_syntax.py": [
+    "rename"
+   ],
+   "packages/rules/tests/code_rules/test_command_line.py": [
+    "rename"
+   ],
+   "packages/rules/tests/code_rules/test_instructions.py": [
+    "rename"
+   ],
+   "packages/rules/tests/test_docstring_examples.py": [
+    "rename"
+   ],
+   "packages/stack/src/basstler/maintenance/__main__.py": [
+    "rename"
+   ],
+   "packages/stack/src/basstler/maintenance/check_overview.py": [
+    "rename"
+   ],
+   "packages/stack/src/basstler/maintenance/finish_summary.py": [
+    "rename"
+   ],
+   "packages/stack/src/basstler/maintenance/promotion.py": [
+    "rename"
+   ],
+   "packages/stack/src/basstler/maintenance/upstream_pull_request_synchronization.py": [
+    "rename"
+   ],
+   "packages/stack/src/basstler/maintenance/upstream_read_route.py": [
+    "rename"
+   ],
+   "packages/stack/src/basstler/pull_request_stack/reader.py": [
+    "rename"
+   ],
+   "packages/stack/src/basstler/pull_request_stack/restack.py": [
+    "rename"
+   ],
+   "packages/stack/src/basstler/stack/promotion_link.py": [
+    "rename"
+   ],
+   "packages/stack/tests/maintenance/test_board.py": [
+    "rename"
+   ],
+   "packages/stack/tests/maintenance/test_check_overview.py": [
+    "rename"
+   ],
+   "packages/stack/tests/maintenance/test_promotion.py": [
+    "rename"
+   ],
+   "packages/stack/tests/maintenance/test_upstream_pull_request_synchronization.py": [
+    "rename"
+   ],
+   "packages/stack/tests/maintenance/test_upstream_read_route.py": [
+    "rename"
+   ],
+   "packages/stack/tests/maintenance/test_upstream_review_refreshes.py": [
+    "rename"
+   ],
+   "packages/stack/tests/stack/test_promotability.py": [
+    "rename"
+   ],
+   "test_support/basstler_testing/docstring_examples.py": [
+    "rename"
+   ],
+   "test_support/basstler_testing/github/pull_request_api.py": [
+    "rename"
+   ],
+   "test_support/basstler_testing/maintenance/forked_scratch_repository.py": [
+    "rename"
+   ],
+   "test_support/basstler_testing/plan/concurrent_edits.py": [
+    "rename"
+   ],
+   "test_support/basstler_testing/plugin_manifest.py": [
+    "rename"
+   ],
+   "test_support/basstler_testing/project_declaration.py": [
+    "rename"
+   ],
+   "test_support/basstler_testing/scratch_repository.py": [
+    "rename"
+   ]
+  }
+ },
+ "1108": {
+  "python_files": 49,
+  "mechanical": {
+   "test_support/basstler_testing/dataset/rule-fixes/DirectoryTreeRemovalChecker/already-imported/before.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/rule-fixes/DirectoryTreeRemovalChecker/ignored-errors/before.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/rule-fixes/DirectoryTreeRemovalChecker/plain-call/after.py": [
+    "move"
+   ],
+   "test_support/basstler_testing/dataset/rule-fixes/DirectoryTreeRemovalChecker/plain-call/before.py": [
+    "move"
+   ]
+  }
+ },
+ "1151": {
+  "python_files": 9,
+  "mechanical": {
+   "packages/hub/src/basstler/plan_site/site_workflow_refresh.py": [
+    "rename"
+   ]
+  }
+ },
+ "1154": {
+  "python_files": 9,
+  "mechanical": {
+   "packages/hub/src/basstler/plan_site/session_start_steps.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "1166": {
+  "python_files": 3,
+  "mechanical": {
+   "packages/hub/src/basstler/plan_site/hub.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/hub/tests/plan_site/test_hub.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "1168": {
+  "python_files": 10,
+  "mechanical": {
+   "packages/basstler/tests/hooks/test_check_setup.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/basstler/tests/hooks/test_session_start.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/basstler/tests/setup/test_personal_notes.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/basstler/tests/skills/test_setup_skill_rows.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/notes/src/basstler/setup/exceptions.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/notes/src/basstler/setup/gate.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/notes/src/basstler/setup/personal_notes.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/notes/src/basstler/setup/report.py": [
+    "rename"
+   ],
+   "packages/notes/tests/setup/test_configure_upstream.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/notes/tests/setup/test_report.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "1182": {
+  "python_files": 23,
+  "mechanical": {
+   "test_support/basstler_testing/inspected_clone.py": [
+    "move"
+   ]
+  }
+ },
+ "1238": {
+  "python_files": 2,
+  "mechanical": {
+   "packages/plan/src/basstler/plan/item_bootstrap/documents.py": [
+    "imports"
+   ]
+  }
+ }
+}

@@ -1,0 +1,687 @@
+##### scope: import moved from function f to g
+=== base app.py
+def f():
+    import os
+    return os.sep
+def g():
+    return 1
+print(f(), g())
+=== head app.py
+def f():
+    return os.sep
+def g():
+    import os
+    return 1
+print(f(), g())
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### nested function: import moved from outer to inner
+=== base app.py
+def f():
+    import os
+    def g():
+        return 1
+    g()
+    return os.sep
+print(f())
+=== head app.py
+def f():
+    def g():
+        import os
+        return 1
+    g()
+    return os.sep
+print(f())
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### local import added below read (UnboundLocalError)
+=== base app.py
+import os
+def f():
+    print(os.sep)
+f()
+=== head app.py
+import os
+def f():
+    print(os.sep)
+    import os
+f()
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### class body import removed, read as attribute
+=== base app.py
+class Codec:
+    from json import dumps as encode
+    limit = 1
+print(Codec.encode([1]))
+=== head app.py
+class Codec:
+    limit = 1
+print(Codec.encode([1]))
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### class body import removed, read by self.
+=== base app.py
+class Codec:
+    from os.path import basename
+    limit = 1
+    def run(self):
+        return type(self).basename('a/b')
+print(Codec().run())
+=== head app.py
+class Codec:
+    limit = 1
+    def run(self):
+        return type(self).basename('a/b')
+print(Codec().run())
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### import moved out of class body to module
+=== base app.py
+class A:
+    import json
+    limit = 1
+print(A.json.dumps(1))
+=== head app.py
+import json
+class A:
+    limit = 1
+print(A.json.dumps(1))
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### comprehension: import moved below
+=== base app.py
+import os
+x = [os.sep for _ in range(1)]
+print(x)
+=== head app.py
+x = [os.sep for _ in range(1)]
+import os
+print(x)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### global import moved below return
+=== base app.py
+def load():
+    global json
+    import json
+    return 1
+load()
+print(json.dumps(1))
+=== head app.py
+def load():
+    global json
+    return 1
+    import json
+load()
+print(json.dumps(1))
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### import moved past del
+=== base app.py
+import os
+del os
+import os
+print(os.sep)
+=== head app.py
+import os
+import os
+del os
+print(os.sep)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### second import after del removed
+=== base app.py
+import os
+del os
+import os
+print(os.sep)
+=== head app.py
+import os
+del os
+print(os.sep)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### try: availability probe import removed (unused name)
+=== base app.py
+try:
+    import no_such_module
+    HAS = True
+except ImportError:
+    HAS = False
+print(HAS)
+=== head app.py
+try:
+    HAS = True
+except ImportError:
+    HAS = False
+print(HAS)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### try: probe import moved below its flag
+=== base app.py
+HAS = False
+try:
+    import no_such_module
+    HAS = True
+except ImportError:
+    pass
+print(HAS)
+=== head app.py
+HAS = False
+try:
+    HAS = True
+    import no_such_module
+except ImportError:
+    pass
+print(HAS)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### try: sorted imports, first now fails
+=== base app.py
+try:
+    import os
+    import no_such_module
+except ImportError:
+    pass
+print(os.sep)
+=== head app.py
+try:
+    import no_such_module
+    import os
+except ImportError:
+    pass
+print(os.sep)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### try: probe import moved out to the top
+=== base app.py
+try:
+    import no_such_module
+    HAS = True
+except ImportError:
+    HAS = False
+print(HAS)
+=== head app.py
+import no_such_module
+try:
+    HAS = True
+except ImportError:
+    HAS = False
+print(HAS)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### try: import moved below a failing statement
+=== base app.py
+try:
+    import os
+    1 / 0
+except ZeroDivisionError:
+    pass
+print(os.sep)
+=== head app.py
+try:
+    1 / 0
+    import os
+except ZeroDivisionError:
+    pass
+print(os.sep)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### TYPE_CHECKING: used import moved in
+=== base app.py
+from typing import TYPE_CHECKING
+import os
+if TYPE_CHECKING:
+    import sys
+print(os.sep)
+=== head app.py
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    import os
+    import sys
+print(os.sep)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### __all__ tuple: import removed
+=== base app.py
+from json import loads
+__all__ = ('loads',)
+exec('')
+assert all(n in globals() for n in __all__)
+print(1)
+=== head app.py
+__all__ = ('loads',)
+exec('')
+assert all(n in globals() for n in __all__)
+print(1)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### submodule: from xml.dom import minidom removed, xml.dom.minidom read
+=== base app.py
+import xml
+from xml.dom import minidom
+print(xml.dom.minidom.__name__)
+=== head app.py
+import xml
+print(xml.dom.minidom.__name__)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### submodule: aliased a.b import removed, a.b read
+=== base app.py
+import concurrent
+import concurrent.futures as pool
+print(concurrent.futures.Future.__name__)
+=== head app.py
+import concurrent
+print(concurrent.futures.Future.__name__)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### submodule: a.b removed, a aliased
+=== base app.py
+import xml as markup
+import xml.dom.minidom
+print(markup.dom.minidom.__name__)
+=== head app.py
+import xml as markup
+print(markup.dom.minidom.__name__)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### submodule: import a.b, a.c -> a.b
+=== base app.py
+import xml.dom.minidom
+import xml.sax.saxutils
+print(xml.sax.saxutils.escape('<'))
+=== head app.py
+import xml.dom.minidom
+print(xml.sax.saxutils.escape('<'))
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### alias: from a import f as x -> import a.f as x
+=== base app.py
+from json import loads as read
+print(read('1'))
+=== head app.py
+import json.loads as read
+print(read('1'))
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### alias dropped
+=== base app.py
+import json as codec
+print(codec.dumps(1))
+=== head app.py
+import json
+print(codec.dumps(1))
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### alias swapped
+=== base app.py
+import json as a, marshal as b
+print(a.__name__, b.__name__)
+=== head app.py
+import json as b, marshal as a
+print(a.__name__, b.__name__)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### conditional: moved to a false branch
+=== base app.py
+import sys
+if sys.argv:
+    import json
+    x = 1
+else:
+    x = 2
+print(json.dumps(x))
+=== head app.py
+import sys
+if sys.argv:
+    x = 1
+else:
+    import json
+    x = 2
+print(json.dumps(x))
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### repeated: later import of same name dropped
+=== base app.py
+from json import dumps
+from marshal import dumps
+print(dumps(1))
+=== head app.py
+from json import dumps
+print(dumps(1))
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### string annotation read by get_type_hints
+=== base app.py
+import typing
+from decimal import Decimal
+def f(a: 'Decimal'): pass
+print(typing.get_type_hints(f))
+=== head app.py
+import typing
+def f(a: 'Decimal'): pass
+print(typing.get_type_hints(f))
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### match: value pattern import removed
+=== base app.py
+import os
+match '/':
+    case os.sep:
+        print(1)
+=== head app.py
+match '/':
+    case os.sep:
+        print(1)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### match: import moved past capture
+=== base app.py
+from json import dumps
+match 3:
+    case dumps:
+        pass
+print(dumps)
+=== head app.py
+match 3:
+    case dumps:
+        pass
+from json import dumps
+print(dumps)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### loop: import moved below break
+=== base app.py
+for _ in range(1):
+    import os
+    break
+print(os.sep)
+=== head app.py
+for _ in range(1):
+    break
+    import os
+print(os.sep)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### loop: import moved below continue
+=== base app.py
+for flag in (True,):
+    import os
+    if flag:
+        continue
+print(os.sep)
+=== head app.py
+for flag in (True,):
+    if flag:
+        continue
+    import os
+print(os.sep)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### future: import moved above from __future__
+=== base app.py
+from __future__ import annotations
+import os
+print(os.sep)
+=== head app.py
+import os
+from __future__ import annotations
+print(os.sep)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### docstring: import moved above the module's docstring
+=== base app.py
+"""Copies files."""
+import argparse
+print(argparse.ArgumentParser(prog="p", description=__doc__).format_help())
+=== head app.py
+import argparse
+"""Copies files."""
+print(argparse.ArgumentParser(prog="p", description=__doc__).format_help())
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### docstring: import moved above a function's docstring
+=== base app.py
+def f():
+    """Explains."""
+    import os
+    return os.sep
+print(f.__doc__)
+=== head app.py
+def f():
+    import os
+    """Explains."""
+    return os.sep
+print(f.__doc__)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### star import removed
+=== base app.py
+from os.path import *
+print(basename('a/b'))
+=== head app.py
+print(basename('a/b'))
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### nonlocal/global: local import shadows added
+=== base app.py
+import json as codec
+def f():
+    return codec.__name__
+print(f())
+=== head app.py
+import json as codec
+def f():
+    import marshal as codec
+    return codec.__name__
+print(f())
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### function with early return, global import below
+=== base app.py
+ready = True
+def setup():
+    global os
+    import os
+    if ready:
+        return
+setup()
+print(os.sep)
+=== head app.py
+ready = True
+def setup():
+    global os
+    if ready:
+        return
+    import os
+setup()
+print(os.sep)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### lambda: import moved below its call
+=== base app.py
+f = lambda: os.sep
+import os
+print(f())
+=== head app.py
+f = lambda: os.sep
+print(f())
+import os
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### finalizer: import moved below what triggers it
+=== base app.py
+class A:
+    def __del__(self):
+        print(os.sep)
+a = A()
+import os
+a = None
+=== head app.py
+class A:
+    def __del__(self):
+        print(os.sep)
+a = A()
+a = None
+import os
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### sys.path line passed, function reads
+=== base lib/helper.py
+v=1
+=== base app.py
+import sys
+sys.path.insert(0, 'lib')
+import helper
+print(helper.v)
+=== head lib/helper.py
+v=1
+=== head app.py
+import helper
+import sys
+sys.path.insert(0, 'lib')
+print(helper.v)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### env set before import
+=== base helper.py
+import os
+v=os.environ.get('MODE')
+=== base app.py
+import os
+os.environ['MODE'] = 'fast'
+import helper
+print(helper.v)
+=== head helper.py
+import os
+v=os.environ.get('MODE')
+=== head app.py
+import os
+import helper
+os.environ['MODE'] = 'fast'
+print(helper.v)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### doctest-only import removed
+=== base app.py
+"""
+>>> json.dumps(1)
+'1'
+"""
+import json
+import doctest
+print(doctest.testmod().failed)
+=== head app.py
+"""
+>>> json.dumps(1)
+'1'
+"""
+import doctest
+print(doctest.testmod().failed)
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")
+##### importorskip
+=== base helper.py
+def need(n):
+    print('skipped'); raise SystemExit
+=== base app.py
+import helper
+helper.need('no_such')
+import no_such
+=== head helper.py
+def need(n):
+    print('skipped'); raise SystemExit
+=== head app.py
+import helper
+import no_such
+helper.need('no_such')
+=== probe
+import runpy
+
+runpy.run_path("app.py", run_name="__main__")

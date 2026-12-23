@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 from basstler.text_file import TextFile
 
-STATES = ("main", "branch", "with-the-commit")
+STATES = ("main", "branch", "with-the-commit", "with-both-commits")
 """
 The states measured, in the order they build on each other.
 """

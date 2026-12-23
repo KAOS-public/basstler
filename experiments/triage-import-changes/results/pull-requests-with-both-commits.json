@@ -1,0 +1,97 @@
+{
+ "407": {
+  "python_files": 68,
+  "mechanical": {
+   "packages/notes/src/basstler/review_comments/collection.py": [
+    "rename"
+   ],
+   "packages/reviews/src/basstler/upstream_reviews/mirror/__init__.py": [
+    "move"
+   ]
+  }
+ },
+ "419": {
+  "python_files": 48,
+  "mechanical": {
+   "packages/basstler/tests/plan/item_bootstrap/test_command_line.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_indentless_items.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_record.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/commands.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/plan/src/basstler/plan/item_bootstrap/record.py": [
+    "imports",
+    "rename"
+   ],
+   "test_support/basstler_testing/manifest_builders.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "422": {
+  "python_files": 25,
+  "mechanical": {
+   "packages/plan/src/basstler/plan/exceptions.py": [
+    "formatting"
+   ]
+  }
+ },
+ "478": {
+  "python_files": 11,
+  "mechanical": {
+   "packages/rules/tests/code_rules/test_bash_by_name.py": [
+    "formatting",
+    "imports",
+    "rename"
+   ],
+   "packages/rules/tests/code_rules/test_downstream_requirements.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/rules/tests/code_rules/test_github_command_line_post.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/rules/tests/code_rules/test_home_variable.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/rules/tests/code_rules/test_locale_encoding.py": [
+    "imports",
+    "rename"
+   ],
+   "packages/rules/tests/code_rules/test_tree_removal.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ },
+ "505": {
+  "python_files": 26,
+  "mechanical": {
+   "packages/hub/src/basstler/plan_site/local_commands.py": [
+    "formatting"
+   ]
+  }
+ },
+ "548": {
+  "python_files": 11,
+  "mechanical": {
+   "packages/hub/src/basstler/plan_site/session_start_steps.py": [
+    "imports",
+    "rename"
+   ]
+  }
+ }
+}

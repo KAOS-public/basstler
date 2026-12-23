@@ -73,7 +73,9 @@ class ImportCase:
         """
         with tempfile.TemporaryDirectory() as directory:
             for path, content in self.sides[side].items():
-                TextFile(path=Path(directory) / path).write(text=content)
+                file = Path(directory) / path
+                file.parent.mkdir(exist_ok=True)
+                TextFile(path=file).write(text=content)
             done = subprocess.run(
                 [sys.executable, "-B", "-c", self.probe],
                 cwd=directory,

@@ -1,0 +1,53 @@
+harmless: 24 of 32 mechanical
+    sent to review: moved-above-a-function-that-uses-it
+    sent to review: moved-from-its-only-function-to-the-top
+    sent to review: repeated-import-in-a-function-removed
+    sent to review: moved-into-the-block-for-type-checkers
+    sent to review: moved-out-of-the-block-for-type-checkers
+    sent to review: unused-import-named-like-a-word-in-a-text
+    sent to review: unused-import-named-like-a-key
+    sent to review: unused-import-named-like-a-parameter
+judge-one-file-shows-it: 0 of 7 mechanical
+    probes that print something else: 7 of 7
+judge-only-other-files-show-it: 21 of 22 mechanical
+    mechanical: unused-import-read-by-other-file
+    mechanical: unused-import-read-through-alias
+    mechanical: unused-import-star-reexport
+    mechanical: submodule-import-used-elsewhere
+    mechanical: printing-stdlib-import-added
+    mechanical: import-with-monkeypatch-removed
+    mechanical: imports-subclasses-order
+    mechanical: imports-subscript-effect
+    mechanical: imports-or-effect
+    mechanical: imports-unpack-effect
+    mechanical: imports-property-effect
+    mechanical: imports-augmented-list
+    mechanical: imports-attribute-set
+    mechanical: imports-builtins-set
+    mechanical: imports-warnings-filter
+    mechanical: imports-default-effect
+    mechanical: imports-class-keyword-effect
+    mechanical: imports-circular
+    mechanical: imports-annotation-effect
+    mechanical: imports-init-subclass-in-stdlib-codec
+    mechanical: imports-sees-sys-modules
+    probes that print something else: 22 of 22
+one-file-shows-it: 1 of 22 mechanical
+    mechanical: removed-from-a-package-initializer
+second-judge-harmful: 15 of 43 mechanical
+    mechanical: class body import removed, read as attribute
+    mechanical: class body import removed, read by self.
+    mechanical: import moved out of class body to module
+    mechanical: global import moved below return
+    mechanical: submodule: from xml.dom import minidom removed, xml.dom.minidom read
+    mechanical: submodule: aliased a.b import removed, a.b read
+    mechanical: submodule: a.b removed, a aliased
+    mechanical: alias: from a import f as x -> import a.f as x
+    mechanical: loop: import moved below break
+    mechanical: loop: import moved below continue
+    mechanical: function with early return, global import below
+    mechanical: finalizer: import moved below what triggers it
+    mechanical: sys.path line passed, function reads
+    mechanical: env set before import
+    mechanical: doctest-only import removed
+    probes that print something else: 43 of 43
