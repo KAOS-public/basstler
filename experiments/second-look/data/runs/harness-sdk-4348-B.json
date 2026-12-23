@@ -1,0 +1,205 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 9,
+  "duration_ms": 56677,
+  "total_cost_usd": 0.2425936,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 41913,
+   "cache_read_input_tokens": 166676,
+   "output_tokens": 5825,
+   "output_tokens_details": {
+    "thinking_tokens": 1966
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 41913,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1611,
+     "cache_read_input_tokens": 47359,
+     "cache_creation_input_tokens": 1490,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1490
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"findings\":[{\"file\":\"strands-py/src/strands/vended_tools/__init__.py\",\"line\":25,\"finding\":\"The docstring says make_handoff_to_user accepts a custom message length cap. No such parameter exists: the factory takes only name and description. Ask: remove 'message length cap'.\"},{\"file\":\"strands-py/src/strands/vended_tools/handoff_to_user/handoff_to_user.py\",\"line\":56,\"finding\":\"Resuming with response=None never completes. In a mocked agent run, the second call ended with stop_reason 'interrupt' again and no tool result, because _Interruptible.interrupt treats None as unanswered. A UI that sends null for no reply will keep re-interrupting. Ask: document that the response must not be None, here and in the docs section.\"},{\"file\":\"site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx\",\"line\":379,\"finding\":\"The example asks the agent to delete .tmp files but gives it only handoff_to_user, so it cannot delete anything. Ask: add a tool that can (with its safety caveat), or use a scenario that needs only a user reply.\"},{\"file\":\"site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx\",\"line\":386,\"finding\":\"The example indexes result.interrupts[0] without checking stop_reason. If the model does not call the tool, interrupts is None and this raises TypeError. It also answers only one interrupt, although two handoff calls in one turn produce two. Ask: loop while result.stop_reason == 'interrupt' and respond to every interrupt.\"},{\"file\":\"site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx\",\"line\":361,\"finding\":\"'Supported in: all platforms (Python)' is muddled, and the section does not say there is no TypeScript version. The page's Quick Start says each tool is imported from a TypeScript subpath. AGENTS.md also asks for cross-SDK parity in names and concepts. Ask: state that the tool is Python only, and either link a tracking issue for the TypeScript port or explain the gap in the PR description.\"},{\"file\":\"site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx\",\"line\":355,\"finding\":\"strands_tools already ships a handoff_to_user tool with the same name and different behaviour (interactive input and breakout_of_loop), and the community-tools page documents it. Readers cannot tell which to use, or how to migrate. Ask: add a short note contrasting the two and linking each way. Also link the Interrupts page from this section.\"},{\"file\":\"strands-py/src/strands/vended_tools/handoff_to_user/handoff_to_user.py\",\"line\":30,\"finding\":\"The docstrings have no Raises section, although raising is the contract: InterruptException on first call, ValueError for a bad message, and RuntimeError on a direct agent.tool call (confirmed: 'cannot raise interrupt in direct tool call'). strands-py/AGENTS.md requires it. Ask: add Raises and mention that direct calls are unsupported.\"},{\"file\":\"strands-py/src/strands/vended_tools/handoff_to_user/handoff_to_user.py\",\"line\":42,\"finding\":\"The return type is Any, which AGENTS.md says to avoid without good reason. The value is whatever the caller resumes with, and a dict shaped like a ToolResult (status and content) is passed through as the tool's result, including status 'error'. Ask: keep Any if that pass-through is intended, and document it; otherwise normalise the reply.\"},{\"file\":\"strands-py/tests/strands/vended_tools/test_handoff_to_user.py\",\"line\":40,\"finding\":\"No test runs the tool through an Agent. The resume test sets interrupt.response by hand on a directly built ToolContext, which the class docs call unsupported, so the documented interruptResponse flow is untested. Ask: add an interrupt-and-resume test using tests/fixtures/mocked_model_provider.MockedModelProvider, as strands-py/docs/TESTING.md expects for shared fixtures. Cover two calls in one turn and an empty-string reply.\"},{\"file\":\"strands-py/tests/strands/vended_tools/test_handoff_to_user.py\",\"line\":59,\"finding\":\"The custom-name test rebuilds ToolContext inline although _tool_context exists, and the assertions do not use the tru_/exp_ pairs or whole-object comparisons that the testing guide asks for. Ask: give the helper a name argument, reuse it, and follow the assertion convention.\"}]}",
+  "structured_output": {
+   "findings": [
+    {
+     "file": "strands-py/src/strands/vended_tools/__init__.py",
+     "line": 25,
+     "finding": "The docstring says make_handoff_to_user accepts a custom message length cap. No such parameter exists: the factory takes only name and description. Ask: remove 'message length cap'."
+    },
+    {
+     "file": "strands-py/src/strands/vended_tools/handoff_to_user/handoff_to_user.py",
+     "line": 56,
+     "finding": "Resuming with response=None never completes. In a mocked agent run, the second call ended with stop_reason 'interrupt' again and no tool result, because _Interruptible.interrupt treats None as unanswered. A UI that sends null for no reply will keep re-interrupting. Ask: document that the response must not be None, here and in the docs section."
+    },
+    {
+     "file": "site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx",
+     "line": 379,
+     "finding": "The example asks the agent to delete .tmp files but gives it only handoff_to_user, so it cannot delete anything. Ask: add a tool that can (with its safety caveat), or use a scenario that needs only a user reply."
+    },
+    {
+     "file": "site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx",
+     "line": 386,
+     "finding": "The example indexes result.interrupts[0] without checking stop_reason. If the model does not call the tool, interrupts is None and this raises TypeError. It also answers only one interrupt, although two handoff calls in one turn produce two. Ask: loop while result.stop_reason == 'interrupt' and respond to every interrupt."
+    },
+    {
+     "file": "site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx",
+     "line": 361,
+     "finding": "'Supported in: all platforms (Python)' is muddled, and the section does not say there is no TypeScript version. The page's Quick Start says each tool is imported from a TypeScript subpath. AGENTS.md also asks for cross-SDK parity in names and concepts. Ask: state that the tool is Python only, and either link a tracking issue for the TypeScript port or explain the gap in the PR description."
+    },
+    {
+     "file": "site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx",
+     "line": 355,
+     "finding": "strands_tools already ships a handoff_to_user tool with the same name and different behaviour (interactive input and breakout_of_loop), and the community-tools page documents it. Readers cannot tell which to use, or how to migrate. Ask: add a short note contrasting the two and linking each way. Also link the Interrupts page from this section."
+    },
+    {
+     "file": "strands-py/src/strands/vended_tools/handoff_to_user/handoff_to_user.py",
+     "line": 30,
+     "finding": "The docstrings have no Raises section, although raising is the contract: InterruptException on first call, ValueError for a bad message, and RuntimeError on a direct agent.tool call (confirmed: 'cannot raise interrupt in direct tool call'). strands-py/AGENTS.md requires it. Ask: add Raises and mention that direct calls are unsupported."
+    },
+    {
+     "file": "strands-py/src/strands/vended_tools/handoff_to_user/handoff_to_user.py",
+     "line": 42,
+     "finding": "The return type is Any, which AGENTS.md says to avoid without good reason. The value is whatever the caller resumes with, and a dict shaped like a ToolResult (status and content) is passed through as the tool's result, including status 'error'. Ask: keep Any if that pass-through is intended, and document it; otherwise normalise the reply."
+    },
+    {
+     "file": "strands-py/tests/strands/vended_tools/test_handoff_to_user.py",
+     "line": 40,
+     "finding": "No test runs the tool through an Agent. The resume test sets interrupt.response by hand on a directly built ToolContext, which the class docs call unsupported, so the documented interruptResponse flow is untested. Ask: add an interrupt-and-resume test using tests/fixtures/mocked_model_provider.MockedModelProvider, as strands-py/docs/TESTING.md expects for shared fixtures. Cover two calls in one turn and an empty-string reply."
+    },
+    {
+     "file": "strands-py/tests/strands/vended_tools/test_handoff_to_user.py",
+     "line": 59,
+     "finding": "The custom-name test rebuilds ToolContext inline although _tool_context exists, and the assertions do not use the tru_/exp_ pairs or whole-object comparisons that the testing guide asks for. Ask: give the helper a name argument, reuse it, and follow the assertion convention."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD && ls && cat AGENTS.md | head -150"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat strands-py/AGENTS.md; ls strands-py/src/strands/vended_tools strands-py/src/strands/vended_tools/sleep; cat strands-py/src/strands/vended_tools/sleep/*.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat strands-py/src/strands/interrupt.py strands-py/src/strands/types/interrupt.py; cat strands-py/src/strands/types/tools.py | sed -n 130,200p; ls strands-ts/src/vended-tools team; grep -rniE \"handoff_to_user|handoffToUser|handoff-to-user\" --include=*.py --include=*.ts --include=*.md --include=*.mdx . 2>/dev/null | grep -v node_modules | grep -v \"test_handoff_to_user\\|vended_tools/handoff\" | head -40"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/strands-py && python -m pytest tests/strands/vended_tools/test_handoff_to_user.py -q 2>&1 | tail -20; which ruff mypy; ruff check src/strands/vended_tools tests/strands/vended_tools; ruff format --check src/strands/vended_tools tests/strands/vended_tools; mypy src/strands/vended_tools 2>&1 | tail; python -m mypy src/strands/vended_tools 2>&1 | tail -5; ls tests/strands/vended_tools tests_integ; grep -n \"line-length\" pyproject.toml"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /tmp && d=$(mktemp -d) && cat > $d/e.py <<'EOF'\nimport sys; sys.path.insert(0,'/work/repository/strands-py')\nfrom strands import Agent\nfrom strands.vended_tools import handoff_to_user as h, make_handoff_to_user as mk\nfrom tests.fixtures.mocked_model_provider import MockedModelProvider as M\ndef model(inp={\"message\":\"ok?\"}, n=1, name=\"handoff_to_user\"):\n    return M([{\"role\":\"assistant\",\"content\":[{\"toolUse\":{\"name\":name,\"toolUseId\":f\"t{i}\",\"input\":inp}} for i in range(n)]},{\"role\":\"assistant\",\"content\":[{\"text\":\"done\"}]}])\nfor resp in [\"yes\",\"\",False,None,{\"a\":1},{\"status\":\"error\",\"content\":[{\"text\":\"x\"}]}]:\n    a=Agent(model=model(),tools=[h],callback_handler=None)\n    r=a(\"go\"); i=r.interrupts[0]\n    r2=a([{\"interruptResponse\":{\"interruptId\":i.id,\"response\":resp}}])\n    res=[c[\"toolResult\"] for m in a.messages for c in m[\"content\"] if \"toolResult\" in c]\n    print(repr(resp), r.stop_reason, \"->\", r2.stop_reason, res)\na=Agent(model=model(n=2),tools=[h],callback_handler=None); print(\"two\", a(\"go\").interrupts)\na=Agent(model=model({\"message\":\"\"}),tools=[h],callback_handler=None); r=a(\"go\"); print(r.stop_reason,r.interrupts, a.messages[2])\ntry: print(\"direct\", Agent(tools=[h],callback_handler=None).tool.handoff_to_user(message=\"hi\"))\nexcept BaseException as e: print(\"direct\", type(e).__name__, e)\nfor kw in [{\"name\":\"\"},{\"description\":\"\"}]:\n    t=mk(**kw); print(kw, t.tool_name, repr(t.tool_spec[\"description\"]))\nEOF\nPYTHONDONTWRITEBYTECODE=1 python $d/e.py 2>&1 | tail -30\ncd /work/repository; git status --short; sed -n 20,75p site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx; sed -n 325,352p site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx; sed -n 440,600p site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx; grep -rn \"vended_tools\\|vended tools\" README.md strands-py/README.md | head; grep -n -i \"vended\\|parity\" team/DECISIONS.md | head; grep -rln \"stop_reason.*interrupt\" site/src/content/docs/user-guide | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /tmp && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/work/repository/strands-py python -I -c \"\nimport sys; sys.path.insert(0,'/work/repository/strands-py/src')\nfrom strands import Agent\nfrom strands.vended_tools import handoff_to_user as h\na=Agent(tools=[h],callback_handler=None)\ntry: print(a.tool.handoff_to_user(message='hi'))\nexcept BaseException as e: print(type(e).__name__, e)\nprint(a._interrupt_state.activated, list(a._interrupt_state.interrupts))\n\"; cd /work/repository; sed -n 1,20p site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx; git status --short; grep -n \"\" strands-py/src/strands/vended_tools/__init__.py | sed -n 20,40p"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; grep -n \"\" strands-py/src/strands/vended_tools/handoff_to_user/handoff_to_user.py | sed -n 28,62p; grep -n \"handoff\\|Handoff\\|Supported in: all platforms (Python)\\|result.interrupts\\|Delete all\\|Before deleting\" site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx; grep -n \"def \\|class \" strands-py/tests/strands/vended_tools/test_handoff_to_user.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "findings": [
+     {
+      "file": "strands-py/src/strands/vended_tools/__init__.py",
+      "line": 25,
+      "finding": "The docstring says make_handoff_to_user accepts a custom message length cap. No such parameter exists: the factory takes only name and description. Ask: remove 'message length cap'."
+     },
+     {
+      "file": "strands-py/src/strands/vended_tools/handoff_to_user/handoff_to_user.py",
+      "line": 56,
+      "finding": "Resuming with response=None never completes. In a mocked agent run, the second call ended with stop_reason 'interrupt' again and no tool result, because _Interruptible.interrupt treats None as unanswered. A UI that sends null for no reply will keep re-interrupting. Ask: document that the response must not be None, here and in the docs section."
+     },
+     {
+      "file": "site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx",
+      "line": 379,
+      "finding": "The example asks the agent to delete .tmp files but gives it only handoff_to_user, so it cannot delete anything. Ask: add a tool that can (with its safety caveat), or use a scenario that needs only a user reply."
+     },
+     {
+      "file": "site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx",
+      "line": 386,
+      "finding": "The example indexes result.interrupts[0] without checking stop_reason. If the model does not call the tool, interrupts is None and this raises TypeError. It also answers only one interrupt, although two handoff calls in one turn produce two. Ask: loop while result.stop_reason == 'interrupt' and respond to every interrupt."
+     },
+     {
+      "file": "site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx",
+      "line": 361,
+      "finding": "'Supported in: all platforms (Python)' is muddled, and the section does not say there is no TypeScript version. The page's Quick Start says each tool is imported from a TypeScript subpath. AGENTS.md also asks for cross-SDK parity in names and concepts. Ask: state that the tool is Python only, and either link a tracking issue for the TypeScript port or explain the gap in the PR description."
+     },
+     {
+      "file": "site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx",
+      "line": 355,
+      "finding": "strands_tools already ships a handoff_to_user tool with the same name and different behaviour (interactive input and breakout_of_loop), and the community-tools page documents it. Readers cannot tell which to use, or how to migrate. Ask: add a short note contrasting the two and linking each way. Also link the Interrupts page from this section."
+     },
+     {
+      "file": "strands-py/src/strands/vended_tools/handoff_to_user/handoff_to_user.py",
+      "line": 30,
+      "finding": "The docstrings have no Raises section, although raising is the contract: InterruptException on first call, ValueError for a bad message, and RuntimeError on a direct agent.tool call (confirmed: 'cannot raise interrupt in direct tool call'). strands-py/AGENTS.md requires it. Ask: add Raises and mention that direct calls are unsupported."
+     },
+     {
+      "file": "strands-py/src/strands/vended_tools/handoff_to_user/handoff_to_user.py",
+      "line": 42,
+      "finding": "The return type is Any, which AGENTS.md says to avoid without good reason. The value is whatever the caller resumes with, and a dict shaped like a ToolResult (status and content) is passed through as the tool's result, including status 'error'. Ask: keep Any if that pass-through is intended, and document it; otherwise normalise the reply."
+     },
+     {
+      "file": "strands-py/tests/strands/vended_tools/test_handoff_to_user.py",
+      "line": 40,
+      "finding": "No test runs the tool through an Agent. The resume test sets interrupt.response by hand on a directly built ToolContext, which the class docs call unsupported, so the documented interruptResponse flow is untested. Ask: add an interrupt-and-resume test using tests/fixtures/mocked_model_provider.MockedModelProvider, as strands-py/docs/TESTING.md expects for shared fixtures. Cover two calls in one turn and an empty-string reply."
+     },
+     {
+      "file": "strands-py/tests/strands/vended_tools/test_handoff_to_user.py",
+      "line": 59,
+      "finding": "The custom-name test rebuilds ToolContext inline although _tool_context exists, and the assertions do not use the tru_/exp_ pairs or whole-object comparisons that the testing guide asks for. Ask: give the helper a name argument, reuse it, and follow the assertion convention."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 57.2,
+ "case": "harness-sdk-4348",
+ "arm": "B",
+ "edits": ""
+}
