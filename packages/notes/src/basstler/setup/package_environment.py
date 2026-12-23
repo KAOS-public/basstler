@@ -151,7 +151,11 @@ class PackageEnvironment:
         if not os.path.isfile(self.project_record):
             return False
         # Bash writes the path as the file system spells it, which need not be UTF-8.
-        project = Path(os.fsdecode(self.project_record.read_bytes()).rstrip("\n"))
+        # os.fsdecode raises on Windows where it is not.
+        record = self.project_record.read_bytes().decode(
+            encoding=sys.getfilesystemencoding(), errors="surrogateescape"
+        )
+        project = Path(record.rstrip("\n"))
         if not project.is_absolute() or os.path.isdir(project):
             return False
         nearest = next(filter(os.path.isdir, project.parents), None)

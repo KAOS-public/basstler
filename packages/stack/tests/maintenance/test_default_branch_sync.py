@@ -217,6 +217,25 @@ def test_leaves_a_session_branch_alone_when_its_uncommitted_changes_are_in_the_w
     assert report.checked_out_branch_behind == 1
 
 
+def test_uncommitted_changes_on_a_session_branch_stay_where_git_stashes_for_a_merge(
+    forked: ForkedScratchRepository,
+):
+    """
+    Put back on the new files, stashed changes would leave conflict markers.
+    """
+    forked.advance_upstream(commit_count=1)
+    forked.start_a_session_branch()
+    forked.repository.run_git("config", "merge.autostash", "true")
+    edited = TextFile(path=forked.repository.project_root / SHARED_FILE)
+    edited.write(text="an uncommitted edit\n")
+
+    report = sync(forked)
+
+    assert report.checked_out_branch_fast_forwarded == 0
+    assert report.checked_out_branch_behind == 1
+    assert edited.read() == "an uncommitted edit\n"
+
+
 def test_reports_a_base_that_already_matches(forked: ForkedScratchRepository):
     """
     Reports a base that already matches.
@@ -339,6 +358,29 @@ def test_a_base_with_uncommitted_changes_in_another_worktree_is_left_alone(
     """
     forked.advance_upstream(commit_count=1)
     starting_point = forked.local_default_branch_tip()
+    other_worktree = tmp_path / "other worktree"
+    forked.repository.run_git(
+        "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
+    )
+    edited = TextFile(path=other_worktree / SHARED_FILE)
+    edited.write(text="an uncommitted edit\n")
+
+    report = sync(forked)
+
+    assert report.outcome is BaseOutcome.LOCAL_UPDATE_REFUSED
+    assert forked.local_default_branch_tip() == starting_point
+    assert edited.read() == "an uncommitted edit\n"
+
+
+def test_uncommitted_changes_in_another_worktree_stay_where_git_stashes_for_a_merge(
+    forked: ForkedScratchRepository, tmp_path: Path
+):
+    """
+    Put back on the new files, stashed changes would leave conflict markers.
+    """
+    forked.advance_upstream(commit_count=1)
+    starting_point = forked.local_default_branch_tip()
+    forked.repository.run_git("config", "merge.autostash", "true")
     other_worktree = tmp_path / "other worktree"
     forked.repository.run_git(
         "worktree", "add", "--quiet", str(other_worktree), DEFAULT_BRANCH
