@@ -1,6 +1,6 @@
 # State
 
-- Done: the protocol; the four rules, each in Python and as an EQL query; the two fixers; the command line
-  (`basstler cross-file-rules survey` and `fix`); their tests. The commit adding this line freezes the rules.
-- Running: every test suite before and after each fixer.
-- Next: samples on basstler and litestar, blind readers, review comments, map of the rules, report, artifact.
+- Done: the protocol; the rules (frozen at `2aa65fe68`), their fixers, command line and tests; the readers' answers;
+  the review comments; the map of the rules; the draft of the report.
+- Running: every test suite after each fixer.
+- Next: the result of the test runs in the report, and the page.
