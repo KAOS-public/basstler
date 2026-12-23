@@ -113,3 +113,14 @@ together without a conflict, among 35 open pull requests. Nothing had been read 
 Expected: with the numbers in rising order the command leaves out 563 alone, naming that one file; the other 16 land;
 and its tree differs from the landed one only by what 563 brings. If more is left out, or the trees differ elsewhere,
 the expectation is wrong and is reported so. The tests are not run again for this case: only merging is compared.
+
+**23 December 2026, before the second real case was run.** Pull request 614, merge `47fd3dade` at 09:37 UTC, landed 17 more
+heads in the same hand-made way, on `30a3c5dad`. It is merged with the command in the same way as 597. Already seen: 614's
+description, which names one conflict, between 607 and `main` in `packages/hub/tests/conftest.py`. Expected, with the numbers in
+rising order: 607 alone is left out, naming that file.
+
+The hand-made batch branch, tested by the pull request's normal runs, is also added as the rival to compare with: it is the
+simplest way to land a batch, and it needs none of this code.
+
+The first batch of today's open pull requests whose tests had passed (454, 480, 486, 500, 543) failed two test files. Its culprits
+are searched for with those two files alone, as each halving would otherwise run a suite of an hour again.
