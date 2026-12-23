@@ -124,8 +124,12 @@ class SurveyPlan:
         """
         The test directory of each package holding a changed function.
         """
-        packages = sorted({PurePosixPath(*path.parts[:2]) for path in self.changed_paths})
-        return tuple(package / WorkspaceLocation.TESTS for package in map(Path, packages))
+        packages = sorted(
+            {PurePosixPath(*path.parts[:2]) for path in self.changed_paths}
+        )
+        return tuple(
+            package / WorkspaceLocation.TESTS for package in map(Path, packages)
+        )
 
     @cached_property
     def depending_suites(self) -> tuple[Path, ...]:
@@ -137,8 +141,7 @@ class SurveyPlan:
         return tuple(
             suite
             for directory in directories
-            if (suite := directory / WorkspaceLocation.TESTS)
-            not in self.owning_suites
+            if (suite := directory / WorkspaceLocation.TESTS) not in self.owning_suites
         )
 
     def files_of(self, *, suites: Iterable[Path]) -> dict[Path, list[str]]:

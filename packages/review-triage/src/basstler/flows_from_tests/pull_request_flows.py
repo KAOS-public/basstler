@@ -309,9 +309,7 @@ class PullRequestFlows(HasGitCommandRunner):
         """
         if not paths:
             return ()
-        plan = SurveyPlan(
-            workspace=copy.workspace, changed_paths=tuple(sorted(paths))
-        )
+        plan = SurveyPlan(workspace=copy.workspace, changed_paths=tuple(sorted(paths)))
         tests = copy.run(
             batches=plan.batches(),
             sampled_files=plan.sampled_files,

@@ -104,9 +104,7 @@ class FileFunctions:
         for name, node in self.definitions(statements=ast.parse(self.text).body):
             text = self.function_text(node=node, lines=lines)
             earlier = functions.get(name)
-            functions[name] = (
-                text if earlier is None else earlier.with_part(part=text)
-            )
+            functions[name] = text if earlier is None else earlier.with_part(part=text)
         return functions
 
     @classmethod
@@ -217,7 +215,9 @@ class ChangedFunction:
         base = self.base.source.splitlines() if self.base else []
         head = self.head.source.splitlines() if self.head else []
         lines = difflib.unified_diff(base, head, lineterm="", n=max(len(base), 3))
-        return tuple(line for line in lines if not line.startswith(("---", "+++", "@@")))
+        return tuple(
+            line for line in lines if not line.startswith(("---", "+++", "@@"))
+        )
 
 
 @dataclass(frozen=True, kw_only=True)

@@ -134,35 +134,45 @@ def test_a_changed_step_is_opened_the_first_time_only():
 
 
 @pytest.fixture
-def shop_document():
-    head = step(
-        "python",
+def shop_document_of():
+    def document_of(base, head):
+        base_tree, head_tree = (
+            None if entry is None else step("python", entry, kind=StepKind.PROGRAM)
+            for entry in (base, head)
+        )
+        survey = (
+            RecordedTest(
+                identifier="tests/test_shop.py::test_a_sale[two]",
+                outcome="passed",
+                seconds=0,
+                tree=head_tree,
+            ),
+        )
+        observation = Observation(
+            change=shop_change(),
+            head_survey=survey,
+            base_survey=(),
+            catalog=shop_catalog(HEAD),
+            base_catalog=shop_catalog(BASE),
+        )
+        flow = ComparedFlow(
+            test=survey[0].identifier,
+            base=base_tree,
+            head=head_tree,
+            comparison=COMPARISON.compared(base=base_tree, head=head_tree),
+        )
+        return DocumentWriter(observation=observation).document(
+            base="0" * 40, head="1" * 40, flows=(flow,)
+        )
+
+    return document_of
+
+
+@pytest.fixture
+def shop_document(shop_document_of):
+    return shop_document_of(
+        None,
         step(ShopFunction.SELL, step(ShopFunction.SUM_UP, step(ShopFunction.PRICE))),
-        kind=StepKind.PROGRAM,
-    )
-    survey = (
-        RecordedTest(
-            identifier="tests/test_shop.py::test_a_sale[two]",
-            outcome="passed",
-            seconds=0,
-            tree=head,
-        ),
-    )
-    observation = Observation(
-        change=shop_change(),
-        head_survey=survey,
-        base_survey=(),
-        catalog=shop_catalog(HEAD),
-        base_catalog=shop_catalog(BASE),
-    )
-    flow = ComparedFlow(
-        test=survey[0].identifier,
-        base=None,
-        head=head,
-        comparison=COMPARISON.compared(base=None, head=head),
-    )
-    return DocumentWriter(observation=observation).document(
-        base="0" * 40, head="1" * 40, flows=(flow,)
     )
 
 
@@ -187,6 +197,15 @@ def test_a_changed_step_says_what_was_seen_to_call_it(shop_document):
     price = shop_document.flows[0].lines[0].lines[0].lines[0]
 
     assert [caller.code_name for caller in price.change.callers] == ["Till.sum_up"]
+
+
+def test_a_removed_call_the_base_names_is_not_indirect(shop_document_of):
+    base = step(ShopFunction.SELL, step(ShopFunction.PRINT))
+    document = shop_document_of(base, step(ShopFunction.SELL))
+    removed = document.flows[0].lines[0].lines[0]
+
+    assert removed.marks == (StepMark.REMOVED,)
+    assert not removed.is_indirect
 
 
 def test_the_page_holds_every_changed_function(shop_document):

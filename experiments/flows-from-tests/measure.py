@@ -71,9 +71,7 @@ def shown_steps(
 
 
 if __name__ == "__main__":
-    records = [
-        read_record(path) for path in sorted(Path(sys.argv[1]).glob("*.pickle"))
-    ]
+    records = [read_record(path) for path in sorted(Path(sys.argv[1]).glob("*.pickle"))]
     rows, sizes = [], {}
     for record in records:
         changed = record.observation.change.functions

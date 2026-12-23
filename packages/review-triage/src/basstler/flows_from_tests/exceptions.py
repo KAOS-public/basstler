@@ -29,9 +29,7 @@ class EnvironmentDoesNotInstall(DataclassException):
     """
 
     def error_message(self) -> str:
-        return (
-            f"The packages in {self.directory.as_posix()} do not install:\n{self.output}"
-        )
+        return f"The packages in {self.directory.as_posix()} do not install:\n{self.output}"
 
     def suggest_correction(self) -> str:
         return "Run `uv sync --all-packages` at that commit and mend what it reports."

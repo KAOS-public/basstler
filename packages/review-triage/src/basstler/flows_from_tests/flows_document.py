@@ -467,18 +467,18 @@ class DocumentWriter:
 
     def is_indirect(self, *, called: str, caller: str) -> bool:
         """
-        :return: Whether the code of *caller* does not name *called*.
+        :return: Whether *caller* names *called* neither before nor after the change.
         """
-        if not caller:
-            return False
-        function = self.observation.catalog.function(
-            recorded_name=caller
-        ) or self.observation.base_catalog.function(recorded_name=caller)
+        versions = [
+            function
+            for catalog in (self.observation.catalog, self.observation.base_catalog)
+            if (function := catalog.function(recorded_name=caller)) is not None
+        ]
         code_name = self.words.code_name(recorded_name=called)
         owner, _, name = code_name.rpartition(".")
         if name == "__init__":
             name = owner.rpartition(".")[2]
-        return function is not None and name not in function.source
+        return bool(versions) and all(name not in each.source for each in versions)
 
     # %% changed functions
 
