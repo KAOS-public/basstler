@@ -1,0 +1,30 @@
+import functools
+
+_cache = {}
+
+
+def slow(n):
+    print("slow", n)
+    return n * 2
+
+
+def cached(n):
+    if n not in _cache:
+        _cache[n] = slow(n)
+    return _cache[n]
+
+
+@functools.cache
+def remembered(n):
+    return slow(n)
+
+
+@functools.lru_cache(maxsize=10)
+def settings():
+    import os
+    return os.environ.get("MODE", "dev")
+
+
+def clear():
+    _cache.clear()
+    remembered.cache_clear()

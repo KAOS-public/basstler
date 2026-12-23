@@ -1,0 +1,37 @@
+from abc import ABC, abstractmethod
+
+
+class Store(ABC):
+    @abstractmethod
+    def put(self, key, value): ...
+
+    def put_all(self, mapping):
+        for key, value in mapping.items():
+            self.put(key, value)
+
+
+class MemoryStore(Store):
+    def __init__(self):
+        self.data = {}
+
+    def put(self, key, value):
+        self.data[key] = value
+
+
+class FileStore(Store):
+    def __init__(self, path):
+        self.path = path
+
+    def put(self, key, value):
+        with open(self.path, "a") as handle:
+            handle.write(f"{key}={value}\n")
+
+
+def fill(store: Store):
+    store.put_all({"a": 1})
+
+
+def fill_memory():
+    store = MemoryStore()
+    store.put_all({"a": 1})
+    return store.data

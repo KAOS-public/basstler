@@ -1,0 +1,25 @@
+import weakref
+import gc
+
+
+class Temp:
+    def __init__(self, log):
+        self.log = log
+
+    def __del__(self):
+        self.log.append("gone")
+
+
+def use(log):
+    Temp(log)
+
+
+class Holder:
+    pass
+
+
+def watch(log):
+    holder = Holder()
+    weakref.finalize(holder, log.append, "dead")
+    del holder
+    gc.collect()

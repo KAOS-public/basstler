@@ -1,0 +1,126 @@
+import functools
+import itertools
+import logging
+import threading
+from dataclasses import dataclass, field
+
+
+def apply(callback, value):
+    callback(value)
+
+
+def map_print(items):
+    return list(map(print, items))
+
+
+def partial_print():
+    show = functools.partial(print, "x")
+    show()
+
+
+def partial_call():
+    apply(functools.partial(print, "x"), 1)
+
+
+def stored():
+    show = print
+    show(1)
+
+
+def table():
+    handlers = {"a": print}
+    handlers["a"](1)
+
+
+@dataclass
+class Job:
+    report: object = print
+
+    def run(self):
+        self.report("hi")
+
+
+def run_job():
+    Job().run()
+
+
+def stamp():
+    with open("log", "a") as handle:
+        handle.write("x")
+    return 1
+
+
+@dataclass
+class Entry:
+    number: int = field(default_factory=stamp)
+
+
+def make_entry():
+    return Entry()
+
+
+class Lazy:
+    def __getattr__(self, name):
+        print("missing", name)
+        return 1
+
+
+def read_lazy():
+    return Lazy().anything
+
+
+class Parent:
+    def __init__(self):
+        self.setup()
+
+    def setup(self):
+        pass
+
+
+class Child(Parent):
+    def setup(self):
+        print("child")
+
+
+def make_parent():
+    return Parent()
+
+
+def make_child():
+    return Child()
+
+
+def reraise():
+    try:
+        stamp()
+        raise KeyError("x")
+    except KeyError:
+        print("seen")
+        raise
+
+
+def grouped(items):
+    for key, group in itertools.groupby(sorted(items, key=print)):
+        pass
+
+
+def reduced(items):
+    return functools.reduce(print, items)
+
+
+def starred(items):
+    print(*items)
+
+
+def chained(items):
+    return sorted(filter(print, items))
+
+
+_lock = threading.Lock()
+_total = 0
+
+
+def locked(value):
+    global _total
+    with _lock:
+        _total += value

@@ -1,0 +1,23 @@
+import functools
+import time
+
+
+def timed(function):
+    @functools.wraps(function)
+    def wrapper(*args, **kwargs):
+        start = time.monotonic()
+        result = function(*args, **kwargs)
+        print(time.monotonic() - start)
+        return result
+
+    return wrapper
+
+
+@timed
+def add_item(items, item):
+    items.append(item)
+    return items
+
+
+def use():
+    return add_item([], 1)

@@ -1,0 +1,24 @@
+def assert_positive(value):
+    assert value > 0, "positive"
+    return value
+
+
+def divide(a: int, b: int):
+    return a / b
+
+
+def index_of(items: list, wanted):
+    return items.index(wanted)
+
+
+def lookup(table: dict, key):
+    return table[key]
+
+
+def parse(text: str):
+    return float(text)
+
+
+def checked(value):
+    if value < 0:
+        raise ExceptionGroup("bad", [ValueError(value)])

@@ -1,0 +1,30 @@
+import functools
+
+_calls = []
+
+
+def retry(times):
+    def decorate(function):
+        @functools.wraps(function)
+        def inner(*args):
+            for attempt in range(times - 1):
+                try:
+                    return function(*args)
+                except ConnectionError:
+                    _calls.append(attempt)
+            return function(*args)
+
+        return inner
+
+    return decorate
+
+
+@retry(3)
+def fetch(url):
+    if not url:
+        raise ValueError("no url")
+    raise ConnectionError(url)
+
+
+def main():
+    fetch("x")

@@ -1,0 +1,33 @@
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Order:
+    lines: list = field(default_factory=list)
+    paid: bool = False
+
+    def __post_init__(self):
+        if len(self.lines) > 100:
+            raise OverflowError("too many")
+
+    def add(self, line):
+        self.lines.append(line)
+
+    def pay(self):
+        self.paid = True
+
+
+def order_of(lines):
+    order = Order()
+    for line in lines:
+        order.add(line)
+    return order
+
+
+def settle(orders: list[Order]):
+    for order in orders:
+        order.pay()
+
+
+def big():
+    return Order(list(range(200)))

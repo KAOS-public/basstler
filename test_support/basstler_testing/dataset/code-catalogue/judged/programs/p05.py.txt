@@ -1,0 +1,22 @@
+import contextlib
+import os
+
+
+@contextlib.contextmanager
+def changed_directory(path):
+    before = os.getcwd()
+    os.chdir(path)
+    try:
+        yield
+    finally:
+        os.chdir(before)
+
+
+def list_in(path):
+    with changed_directory(path):
+        return os.listdir(".")
+
+
+def ignore_missing(path):
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(path)

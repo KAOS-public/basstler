@@ -1,0 +1,17 @@
+import subprocess
+
+
+def run(command):
+    return subprocess.run(command, check=True, capture_output=True, encoding="utf-8").stdout
+
+
+def branch():
+    return run(["git", "branch"]).strip()
+
+
+def is_repository():
+    try:
+        branch()
+    except subprocess.CalledProcessError:
+        return False
+    return True

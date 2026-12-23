@@ -1,0 +1,22 @@
+def add_tag(tag, tags=[]):
+    tags.append(tag)
+    return tags
+
+
+def configure(options=None):
+    options = options or {}
+    options["debug"] = True
+    return options
+
+
+def fresh(options=None):
+    if options is None:
+        options = {}
+    options.setdefault("x", 1)
+    return options
+
+
+def copy_and_change(options):
+    options = dict(options)
+    options["x"] = 2
+    return options

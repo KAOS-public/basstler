@@ -1,0 +1,21 @@
+import asyncio
+
+
+async def fetch(name, log):
+    await asyncio.sleep(0)
+    log.append(name)
+    return name
+
+
+async def fetch_both(log):
+    return await asyncio.gather(fetch("a", log), fetch("b", log))
+
+
+def main():
+    log = []
+    asyncio.run(fetch_both(log))
+    return log
+
+
+def forget(log):
+    fetch("c", log)

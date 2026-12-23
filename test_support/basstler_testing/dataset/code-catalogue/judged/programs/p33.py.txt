@@ -1,0 +1,27 @@
+def merge(into: dict, other):
+    into.update(other)
+
+
+def pop_first(queue: list):
+    if queue:
+        return queue.pop(0)
+    return None
+
+
+def swap(values, i, j):
+    values[i], values[j] = values[j], values[i]
+
+
+def reset(matrix: list[list[int]]):
+    for row in matrix:
+        for index in range(len(row)):
+            row[index] = 0
+
+
+def extend(a: list, b: list):
+    a += b
+
+
+def increase(n: int):
+    n += 1
+    return n

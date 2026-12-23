@@ -1,0 +1,24 @@
+_registry = {}
+
+
+def register(name):
+    def keep(function):
+        _registry[name] = function
+        return function
+
+    return keep
+
+
+@register("greet")
+def greet(who):
+    print("hi", who)
+
+
+@register("save")
+def save(who):
+    with open(who, "w") as handle:
+        handle.write(who)
+
+
+def dispatch(name, who):
+    return _registry[name](who)

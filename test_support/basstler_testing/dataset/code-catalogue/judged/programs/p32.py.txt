@@ -1,0 +1,16 @@
+import threading
+
+
+class Worker:
+    def __init__(self):
+        self.done = False
+
+    def work(self):
+        with open("out", "w") as handle:
+            handle.write("x")
+        self.done = True
+
+    def start(self):
+        thread = threading.Thread(target=self.work)
+        thread.start()
+        thread.join()

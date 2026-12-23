@@ -1,0 +1,24 @@
+class Shape:
+    def area(self):
+        raise NotImplementedError
+
+    def describe(self):
+        return f"area {self.area()}"
+
+
+class Square(Shape):
+    def __init__(self, side):
+        self.side = side
+
+    def area(self):
+        return self.side * self.side
+
+
+class Loud(Square):
+    def area(self):
+        print("computing")
+        return super().area()
+
+
+def total(shapes: list[Shape]):
+    return sum(shape.area() for shape in shapes)

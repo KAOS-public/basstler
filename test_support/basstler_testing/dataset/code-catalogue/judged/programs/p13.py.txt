@@ -1,0 +1,22 @@
+import logging
+import sys
+
+logger = logging.getLogger(__name__)
+
+
+def report(message):
+    logger.info(message)
+
+
+def fail(message):
+    logger.error(message)
+    sys.exit(2)
+
+
+def warn(message):
+    import warnings
+    warnings.warn(message)
+
+
+def write_err(message):
+    sys.stderr.write(message)

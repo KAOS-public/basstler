@@ -1,0 +1,22 @@
+import sqlite3
+import csv
+import io
+
+
+def query(path, name):
+    connection = sqlite3.connect(path)
+    try:
+        return connection.execute("select * from t where n = ?", (name,)).fetchall()
+    finally:
+        connection.close()
+
+
+def to_csv(rows):
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerows(rows)
+    return buffer.getvalue()
+
+
+def export(rows, stream):
+    csv.writer(stream).writerows(rows)

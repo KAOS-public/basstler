@@ -1,0 +1,12 @@
+from dataclasses import dataclass, replace
+
+
+@dataclass(frozen=True)
+class Box:
+    size: int
+
+    def __post_init__(self):
+        print("made")
+
+    def bigger(self):
+        return replace(self, size=self.size + 1)

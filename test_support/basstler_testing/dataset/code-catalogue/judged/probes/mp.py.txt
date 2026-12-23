@@ -1,0 +1,34 @@
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+
+class Missing(KeyError):
+    pass
+
+
+class Registry(Mapping[int, int]):
+    def __getitem__(self, key):
+        raise Missing(key)
+
+    def __iter__(self):
+        return iter(())
+
+    def __len__(self):
+        return 0
+
+
+def read_name(environment: Mapping[str, str]):
+    return environment.get("NAME")
+
+
+def read_dict(settings: dict[str, str]):
+    return settings.get("NAME")
+
+
+@dataclass
+class Response:
+    failure: Exception | None = None
+
+    def check(self):
+        if self.failure is not None:
+            raise self.failure

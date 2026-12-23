@@ -1,0 +1,30 @@
+import json
+
+
+class ConfigError(Exception):
+    pass
+
+
+def load(path):
+    try:
+        with open(path) as handle:
+            return json.load(handle)
+    except FileNotFoundError as error:
+        raise ConfigError(path) from error
+    except json.JSONDecodeError:
+        raise
+
+
+def load_or_default(path):
+    try:
+        return load(path)
+    except ConfigError:
+        return {}
+
+
+def load_logged(path):
+    try:
+        return load(path)
+    except Exception as error:
+        print(error)
+        raise

@@ -1,0 +1,24 @@
+import random
+import datetime
+import uuid
+
+
+def token():
+    return uuid.uuid4().hex
+
+
+def pick(items):
+    return random.choice(items)
+
+
+def shuffle_all(items: list):
+    random.shuffle(items)
+
+
+def today():
+    return datetime.date.today()
+
+
+def seeded(seed):
+    generator = random.Random(seed)
+    return generator.random()

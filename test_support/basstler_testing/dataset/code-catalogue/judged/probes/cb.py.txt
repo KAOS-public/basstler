@@ -1,0 +1,68 @@
+import os
+import shutil
+import sys
+
+
+def apply(items, callback):
+    for item in items:
+        callback(item)
+
+
+def one(callback, value):
+    callback(value)
+
+
+def printing(items):
+    apply(items, print)
+
+
+def removing(paths):
+    apply(paths, os.remove)
+
+
+def wiping(path):
+    one(shutil.rmtree, path)
+
+
+def leaving():
+    one(sys.exit, 3)
+
+
+def writing(text):
+    one(sys.stdout.write, text)
+
+
+def appending(found: list):
+    one(found.append, 1)
+
+
+def mapped(paths):
+    return list(map(os.remove, paths))
+
+
+def keyed(paths: list):
+    paths.sort(key=os.remove)
+
+
+def helper(value):
+    print(value)
+
+
+def own_function(items):
+    apply(items, helper)
+
+
+def lambda_print(items):
+    apply(items, lambda x: print(x))
+
+
+def with_default(value, show=print):
+    show(value)
+
+
+def defaulted():
+    with_default(1)
+
+
+def passing_print():
+    with_default(1, print)

@@ -1,0 +1,41 @@
+class Missing(Exception):
+    pass
+
+
+class Missing2(Missing):
+    pass
+
+
+def find(table, key):
+    try:
+        return table[key]
+    except KeyError:
+        raise Missing2(key)
+
+
+def find_or_none(table, key):
+    try:
+        return find(table, key)
+    except Missing:
+        return None
+
+
+def always_fails():
+    try:
+        raise OSError("x")
+    finally:
+        print("done")
+
+
+def swallow_all(table):
+    try:
+        find(table, 1)
+    except BaseException:
+        pass
+
+
+def finally_return(table):
+    try:
+        find(table, 1)
+    finally:
+        return 0

@@ -1,0 +1,20 @@
+class Event:
+    def __init__(self):
+        self.listeners = []
+
+    def subscribe(self, listener):
+        self.listeners.append(listener)
+
+    def emit(self, value):
+        for listener in self.listeners:
+            listener(value)
+
+
+def print_value(value):
+    print(value)
+
+
+def wire():
+    event = Event()
+    event.subscribe(print_value)
+    event.emit(3)

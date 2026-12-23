@@ -1,0 +1,29 @@
+import copy
+
+
+class Box:
+    def __init__(self, items):
+        self.items = items
+
+    def add(self, item):
+        self.items.append(item)
+
+
+def wrap(items: list):
+    box = Box(items)
+    box.add(1)
+
+
+def wrap_copy(items: list):
+    box = Box(list(items))
+    box.add(1)
+
+
+def deep(boxes: list):
+    other = copy.deepcopy(boxes)
+    other[0].add(2)
+
+
+def shallow(boxes: list[Box]):
+    other = copy.copy(boxes)
+    other[0].add(2)

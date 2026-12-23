@@ -1,0 +1,33 @@
+import heapq
+import bisect
+from collections import defaultdict, deque
+
+
+def group(pairs):
+    groups = defaultdict(list)
+    for key, value in pairs:
+        groups[key].append(value)
+    return groups
+
+
+def schedule(queue: list, job):
+    heapq.heappush(queue, job)
+
+
+def insert(ordered: list, value):
+    bisect.insort(ordered, value)
+
+
+def walk(graph, start):
+    seen = set()
+    todo = deque([start])
+    while todo:
+        node = todo.popleft()
+        if node not in seen:
+            seen.add(node)
+            todo.extend(graph[node])
+    return seen
+
+
+def add_to(groups: dict[str, list], key: str):
+    groups.setdefault(key, []).append(1)

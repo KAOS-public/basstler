@@ -1,0 +1,22 @@
+import signal
+import sys
+import atexit
+
+
+def on_stop(number, frame):
+    print("stop")
+    sys.exit(0)
+
+
+def install():
+    signal.signal(signal.SIGTERM, on_stop)
+    atexit.register(cleanup)
+
+
+def cleanup():
+    import os
+    os.remove("lock")
+
+
+def extend_path(folder):
+    sys.path.insert(0, folder)

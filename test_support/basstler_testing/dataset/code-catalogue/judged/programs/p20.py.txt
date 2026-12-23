@@ -1,0 +1,27 @@
+_level = 0
+
+
+def raise_level():
+    global _level
+    _level += 1
+
+
+def current():
+    return _level
+
+
+class Settings:
+    defaults = {}
+
+    @classmethod
+    def set(cls, key, value):
+        cls.defaults[key] = value
+
+    @staticmethod
+    def wipe():
+        Settings.defaults = {}
+
+
+def configure():
+    Settings.set("a", 1)
+    raise_level()

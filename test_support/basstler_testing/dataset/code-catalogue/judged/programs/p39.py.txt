@@ -1,0 +1,23 @@
+import importlib
+import pickle
+
+
+def load_plugin(name):
+    module = importlib.import_module(name)
+    return module.run()
+
+
+def restore(data):
+    return pickle.loads(data)
+
+
+def evaluate(text):
+    return eval(text)
+
+
+def set_any(target, name, value):
+    setattr(target, name, value)
+
+
+def call_method(target, name):
+    return getattr(target, name)()

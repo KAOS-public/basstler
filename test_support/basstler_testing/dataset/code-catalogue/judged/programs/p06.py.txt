@@ -1,0 +1,29 @@
+def numbers(path):
+    with open(path) as handle:
+        for line in handle:
+            yield int(line)
+
+
+def make(path):
+    return numbers(path)
+
+
+def total(path):
+    return sum(numbers(path))
+
+
+def first(path):
+    return next(numbers(path))
+
+
+def count_up(log):
+    value = 0
+    while True:
+        log.append(value)
+        yield value
+        value += 1
+
+
+def three(log: list):
+    generator = count_up(log)
+    return [next(generator) for _ in range(3)]

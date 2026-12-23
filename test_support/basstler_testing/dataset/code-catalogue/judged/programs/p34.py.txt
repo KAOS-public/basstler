@@ -1,0 +1,31 @@
+from enum import Enum
+import os
+
+
+class Mode(Enum):
+    READ = "r"
+    WRITE = "w"
+
+    def open(self, path):
+        return open(path, self.value)
+
+
+def reader(path):
+    return Mode.READ.open(path)
+
+
+HANDLERS = {"delete": os.remove, "size": os.path.getsize}
+
+
+def act(name, path):
+    HANDLERS[name](path)
+
+
+def match_it(command, items: list):
+    match command:
+        case "add":
+            items.append(1)
+        case "drop":
+            items.clear()
+        case _:
+            raise LookupError(command)

@@ -1,0 +1,35 @@
+class Lock:
+    def __init__(self):
+        self.held = False
+
+    def __enter__(self):
+        self.held = True
+        return self
+
+    def __exit__(self, kind, value, trace):
+        self.held = False
+        return False
+
+
+class Quiet:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, value, trace):
+        return kind is KeyError
+
+
+def guarded(lock: Lock, data, key):
+    with lock:
+        del data[key]
+
+
+def quiet_get(data):
+    with Quiet():
+        raise KeyError("a")
+    return data
+
+
+def quiet_value():
+    with Quiet():
+        raise ValueError("b")

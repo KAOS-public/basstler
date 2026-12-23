@@ -12,6 +12,45 @@ basstler code-questions functions "<condition>" --commit <commit>
 for. The functions are read again for each question, which takes between 4 and 66
 seconds for every 10,000 lines of the commit: about six minutes on basstler itself.
 
+## How far to trust it
+
+An independent judge wrote 40 small programs with the expected facts first, then checked
+30 functions of basstler and ten questions. The verdict is *not trustworthy yet as
+stated*. No fact told as proved was false. Three claims fell:
+
+- **An assumed fact can be false.** `get` on a mapping of texts is taken for the method
+  of an unrelated mapping class of basstler, so 2,853 functions are said to raise
+  `UndeclaredDistribution`. `if self.failure is not None: raise self.failure` is said to
+  raise `NoneType`, in 649 functions.
+- **"Does not change" can be false without a warning.** `apply(items, print)` is said to
+  change no streams, and nothing is said to be open.
+- **The table of real runs counted some things several times.** It is corrected below.
+
+A method of a parent class is also told as doing what only another child's method does,
+and a call of `dataclasses.replace` can be missing from the calls. The answer for a large
+function can be thousands of lines long.
+
+The judge also compared ten questions about basstler with a text search and reading of
+less than two minutes:
+
+| Question | Better answer from |
+|---|---|
+| Who can post to GitHub? | the catalogue |
+| Who reaches `GitCommandRunner.abandon`? | the catalogue, slightly |
+| Which functions write files? | the catalogue for indirect writers, the search for direct ones |
+| Which functions change nothing? | the catalogue, except for the `print` fault above |
+| What raises `GitCommandFailed`? | the catalogue, with much noise; not verified |
+| What changes `CommitKnowledge.used_as_values`? | the search |
+| What uses the network? | the search |
+| What raises `UndeclaredDistribution`? | the search; the catalogue is wrong |
+| What reads the environment? | the search |
+| What can `PlanSitePublication.run` change? | neither |
+
+The judge did not check the comparison with other tools, the five libraries named below,
+the tests said to have failed, whether the missed files and processes are real, and most
+of the 26 proved calls no run showed. The programs, their expected facts and the report are in
+`test_support/basstler_testing/dataset/code-catalogue/judged/`.
+
 ## What is told of a function
 
 | Part | What it lists |
@@ -158,6 +197,13 @@ Every call told as proved was looked for in the runs too. Of 14,880 such calls i
 functions that ran, 26 were not seen, and of 47 exceptions told as proved, one. In each
 case a test had replaced something, or an earlier step raised.
 
+Being told is far from being seen for assumed facts. The runs showed 18,986 of 24,563
+calls told as assumed in functions that ran, but only 943 of 29,461 exceptions. A run not
+showing one does not make it false; the judge found that many of them are.
+
+Of 13,041 uses of files, the environment and processes, 2 were missed and 12 broke the
+assumption.
+
 The price is silence. Something is left open in 60 to 80 of 100 functions, and in 99 of
 100 in idna. On basstler most open steps come from five libraries: pydantic, PyYAML,
 jinja2, rustworkx and `urllib.request` of the standard library.
@@ -179,5 +225,5 @@ some, and tells nothing of changes and exceptions.
 
 ## Next step
 
-Describe the libraries that leave the most steps open, starting with pydantic, in
-`library.toml`.
+Correct the faults the judge found, then give a short summary before a long answer. The
+libraries that leave the most steps open, starting with pydantic, come after that.

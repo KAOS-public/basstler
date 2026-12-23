@@ -1,0 +1,31 @@
+class Money:
+    def __init__(self, cents):
+        self.cents = cents
+
+    def __add__(self, other):
+        if not isinstance(other, Money):
+            raise TypeError("money only")
+        return Money(self.cents + other.cents)
+
+    def __eq__(self, other):
+        print("compare")
+        return self.cents == other.cents
+
+    def __str__(self):
+        print("str")
+        return str(self.cents)
+
+
+def add_all(values):
+    result = Money(0)
+    for value in values:
+        result = result + value
+    return result
+
+
+def contains(values: list[Money], wanted: Money):
+    return wanted in values
+
+
+def show(value: Money):
+    return f"{value}"

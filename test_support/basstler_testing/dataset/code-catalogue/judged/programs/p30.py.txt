@@ -1,0 +1,27 @@
+class Field:
+    def __set_name__(self, owner, name):
+        self.name = "_" + name
+
+    def __get__(self, instance, owner):
+        print("get")
+        return getattr(instance, self.name)
+
+    def __set__(self, instance, value):
+        if value is None:
+            raise ValueError("required")
+        setattr(instance, self.name, value)
+
+
+class Person:
+    name = Field()
+
+    def __init__(self, name):
+        self.name = name
+
+
+def greet(person: Person):
+    return "hi " + person.name
+
+
+def make():
+    return Person(None)

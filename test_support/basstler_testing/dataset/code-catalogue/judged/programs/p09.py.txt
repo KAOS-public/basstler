@@ -1,0 +1,29 @@
+def apply(items, callback):
+    for item in items:
+        callback(item)
+
+
+def collect(items):
+    found = []
+    apply(items, found.append)
+    return found
+
+
+def shout(items):
+    apply(items, print)
+
+
+class Counter:
+    def __init__(self):
+        self.count = 0
+
+    def bump(self, item):
+        self.count += 1
+
+    def run(self, items):
+        apply(items, self.bump)
+
+
+def sort_by_size(paths: list):
+    import os
+    paths.sort(key=lambda path: os.path.getsize(path))

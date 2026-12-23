@@ -1,0 +1,28 @@
+class Stack:
+    def __init__(self):
+        self._items = []
+
+    def push(self, item):
+        self._items.append(item)
+
+    def pop(self):
+        return self._items.pop()
+
+    def __len__(self):
+        return len(self._items)
+
+    def __iter__(self):
+        while self._items:
+            yield self.pop()
+
+
+def drain(stack: Stack):
+    return list(stack)
+
+
+def is_empty(stack: Stack):
+    return not stack
+
+
+def size(stack: Stack):
+    return len(stack)

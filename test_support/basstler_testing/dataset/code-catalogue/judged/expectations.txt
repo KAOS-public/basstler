@@ -1,0 +1,41 @@
+# C=calls (of app + outside), Ch=changes, R=raises, Rd=outside reads. Written before asking.
+p01 Shape.area R NotImplementedError. describe C *.area; R NotImpl; Ch stdout possible (Loud). total: Ch streams (Loud prints), R NotImpl. Square.__init__ Ch self.side. Loud.area Ch streams, C Square.area
+p02 timed.wrapper: C time.monotonic, print, function; Ch streams; Rd clock. use: Ch streams (nothing outside else; local list); Rd clock; C add_item/wrapper. add_item: Ch argument items
+p03 fetch: R ValueError, ConnectionError. retry.decorate.inner: Ch module _calls; R ConnectionError, ValueError. main: C fetch(wrapper); Ch _calls; R ConnectionError (url "x")
+p04 guarded: Ch lock.held, data; R KeyError. quiet_get: no R. quiet_value: R ValueError. __enter__ Ch self.held
+p05 changed_directory: Ch interpreter/cwd; list_in: Ch cwd(interpreter); Rd files; R OSError. ignore_missing: Ch files; R OSError (not FileNotFoundError only: PermissionError etc), no FNF
+p06 numbers: Rd files, R OSError, ValueError. make: nothing raised, nothing read (only creates generator). total: Rd files, R OSError ValueError. first: + StopIteration. count_up: Ch arg log. three: Ch arg log; C count_up
+p07 balance setter R ValueError Ch _balance history. deposit: Ch account._balance, history; R ValueError. peek: nothing changed/raised
+p08 add_tag: Ch arg tags AND the default value (module-level-ish). configure: Ch arg options. fresh: Ch arg options. copy_and_change: Ch nothing
+p09 apply: Ch arg/open callback. collect: Ch nothing outside (found local) ; items untouched. shout: Ch streams. Counter.run: Ch self.count. sort_by_size: Ch arg paths; Rd files; R OSError
+p10 __post_init__ R OverflowError. Order.add Ch self.lines; pay Ch self.paid. order_of: Ch nothing (new object), R none. settle: Ch orders elements paid. big: R OverflowError
+p11 load: R ConfigError, JSONDecodeError, other OSError (PermissionError), UnicodeDecodeError. load_or_default: JSONDecodeError, OSError, no ConfigError. load_logged: Ch streams; R ConfigError, JSONDecodeError, OSError
+p12 cached Ch _cache, streams. remembered: C slow; Ch streams. settings Rd environment. clear Ch _cache (and remembered's cache)
+p13 report: Ch streams (logging) . fail: R SystemExit, Ch streams. warn: Ch streams/interpreter; may raise UserWarning (if -W error). write_err Ch streams
+p14 run: Ch processes; R CalledProcessError, OSError. branch same. is_repository: R OSError (not CalledProcessError)
+p15 save Ch files R OSError. read Rd files R OSError. scratch: Ch files. wipe Ch files R OSError. has Rd files
+p16 token Rd randomness. pick Rd randomness R IndexError. shuffle_all Ch items, Rd randomness. today Rd clock. seeded: nothing outside
+p17 Store.put_all: C put, items. MemoryStore.put Ch self.data. FileStore.put Ch files. fill: Ch store (data) , files; R OSError. fill_memory: no changes outside, no files; result from nothing outside
+p18 add Ch self.children; total no change. build: no changes outside. rename: Ch node.children[0].value; R IndexError
+p19 register.keep Ch _registry. greet Ch streams. save Ch files. dispatch: C greet or save (unknown/assumed); Ch streams, files; R KeyError, OSError
+p20 raise_level Ch _level. current reads _level. Settings.set Ch Settings.defaults contents. wipe Ch Settings.defaults. configure: Ch defaults, _level
+p21 pop R IndexError Ch self._items. __iter__ Ch self._items. drain Ch stack._items. is_empty: C Stack.__len__, no change. size: C __len__
+p22 __add__ R TypeError. add_all: C __add__; R TypeError, AttributeError. contains: C __eq__; Ch streams. show: C __str__ Ch streams
+p23 fetch Ch log. fetch_both Ch log. main: C fetch_both; no change outside. forget: nothing (coroutine never run)
+p24 find R Missing2 (and TypeError). find_or_none: none (no Missing2). always_fails R OSError, Ch streams. swallow_all: none. finally_return: none
+p25 token Rd environment R KeyError. get: Ch network; Rd environment; R KeyError, URLError/OSError, ValueError. set_debug Ch environment. port Rd environment R ValueError
+p26 on_stop: Ch streams R SystemExit. install: Ch interpreter; cleanup runs later (atexit)-> files; extend_path Ch interpreter. cleanup Ch files R OSError
+p27 text: Ch self.reads, cache; Rd files. words: C text; Ch self.reads; R OSError. count: Rd files, Ch nothing outside (new object); R OSError
+p28 group none. schedule Ch queue. insert Ch ordered. walk: no change; R KeyError. add_to Ch groups
+p29 Box.add Ch self.items. wrap: Ch arg items. wrap_copy: Ch nothing. deep: Ch nothing outside; shallow: Ch boxes[0].items (argument)
+p30 __get__ Ch streams. greet: C __get__; Ch streams. Person.__init__: C __set__; R ValueError. make: R ValueError. __set__ Ch instance
+p31 Meta.__call__ Ch streams. make: C Meta.__call__; Ch streams. __init_subclass__ Ch Base.registry. define: Ch Base.registry
+p32 work Ch files, self.done. start: Ch self.done, files (via thread), processes? ; C Thread
+p33 merge Ch into. pop_first Ch queue. swap Ch values. reset Ch matrix (rows). extend Ch a. increase nothing
+p34 Mode.open C open; Ch/Rd files (mode write possible). reader: Rd files; R OSError. act: may call os.remove / getsize: Ch files; R KeyError, OSError. match_it Ch items; R LookupError
+p35 query Ch/Rd files (sqlite); R sqlite3.Error. to_csv: no change outside. export Ch stream arg
+p36 subscribe Ch self.listeners. emit: C listener (open). wire: C print_value; Ch streams
+p37 assert_positive R AssertionError. divide R ZeroDivisionError. index_of R ValueError. lookup R KeyError. parse R ValueError. checked R ExceptionGroup
+p38 Temp.__del__ Ch self.log. use: Ch arg log (via del). watch: Ch log (finalize append) ; C gc.collect
+p39 all open: load_plugin, restore, evaluate, set_any, call_method
+p40 install Ch files, self.installed; R FileNotFoundError OSError BadZipFile. rollback Ch files self.installed. upgrade: Ch files, installer.installed; R RuntimeError, BadZipFile (not OSError)

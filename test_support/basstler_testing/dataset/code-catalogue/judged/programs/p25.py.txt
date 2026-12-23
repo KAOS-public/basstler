@@ -1,0 +1,20 @@
+import os
+import urllib.request
+
+
+def token():
+    return os.environ["API_TOKEN"]
+
+
+def get(url):
+    request = urllib.request.Request(url, headers={"Authorization": token()})
+    with urllib.request.urlopen(request) as response:
+        return response.read()
+
+
+def set_debug():
+    os.environ["DEBUG"] = "1"
+
+
+def port():
+    return int(os.getenv("PORT", "80"))

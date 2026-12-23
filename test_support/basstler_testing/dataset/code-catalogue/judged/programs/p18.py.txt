@@ -1,0 +1,20 @@
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.children = []
+
+    def add(self, child):
+        self.children.append(child)
+
+    def total(self):
+        return self.value + sum(child.total() for child in self.children)
+
+
+def build():
+    root = Node(1)
+    root.add(Node(2))
+    return root.total()
+
+
+def rename(node: Node, value):
+    node.children[0].value = value
