@@ -1,7 +1,7 @@
 """
-Draws the mixed list the readers judge: the loop's kept changes, the rival's commits and
-real merged pull requests of similar size, all in one form, and the key saying which is
-which.
+Draws the mixed list the readers judge: the repairs of the known bugs, the loop's kept
+changes, the rival's commits and real merged pull requests of similar size, all in one
+form, and the key saying which is which.
 """
 
 from __future__ import annotations
@@ -39,6 +39,7 @@ class Origin(StrEnum):
     Where a change came from.
     """
 
+    KNOWN = "known"
     LOOP = "loop"
     RIVAL = "rival"
     REAL = "real"
@@ -114,7 +115,7 @@ class ListedChange:
 
 def commits_of(*, git: GitCommandRunner, name: str) -> list[ListedChange]:
     """
-    :param name: The data file naming each commit of the loop or the rival.
+    :param name: The data file naming each commit of that origin.
     :return: Those changes, each beside its own parent.
     """
     commits = json.loads(TextFile(path=DATA / f"{name}_commits.json").read())
@@ -160,7 +161,11 @@ def draw() -> None:
     loop = commits_of(git=git, name=Origin.LOOP)
     pool = merged_pull_requests(git=git, listing=Path(sys.argv[1]))
     sizes = {change.name: change.changed_lines(git=git) for change in pool}
-    listed = [*loop, *commits_of(git=git, name=Origin.RIVAL)]
+    listed = [
+        *loop,
+        *commits_of(git=git, name=Origin.KNOWN),
+        *commits_of(git=git, name=Origin.RIVAL),
+    ]
     for change in loop:
         size = change.changed_lines(git=git)
         nearest = min(pool, key=lambda real: abs(sizes[real.name] - size))
