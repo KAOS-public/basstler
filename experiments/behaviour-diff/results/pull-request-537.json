@@ -1,0 +1,22 @@
+{
+ "title": "Behaviour diff of #537",
+ "base": "737f7362a2b00855fc20077497bbb01327ef66a5",
+ "head": "8c282eb96c6d285bac9696f0e696b270381a4756",
+ "seconds": {},
+ "tests": [],
+ "lines_run": {},
+ "unchanged": [],
+ "functions": [],
+ "total_seconds": 0.0,
+ "load_before": [
+  8.49755859375,
+  8.54833984375,
+  8.41845703125
+ ],
+ "load_after": [
+  8.49755859375,
+  8.54833984375,
+  8.41845703125
+ ],
+ "processes": 2
+}

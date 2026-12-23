@@ -818,7 +818,7 @@
       "refused: subprocess.Popen": 2,
       "the input cannot be given: AttributeError: CheckoutChange": 1,
       "it holds a value whose content cannot be read: _thread:lock": 1,
-      "the input cannot be given: ImportError: cannot import name 'CheckoutChangingStep' from 'basstler.playbook.session_start' (/tmp/claude-0/s/723104223920/scratchpad/behaviour-diff-work/tmp/behaviour-diff-81rbjura/checkout-base2/packages/core/src/basstler/playbook/session_start.py)": 6
+      "the input cannot be given: ImportError: cannot import name 'CheckoutChangingStep' from 'basstler.playbook.session_start' (<work>/checkout-base2/packages/core/src/basstler/playbook/session_start.py)": 6
      }
     },
     {
