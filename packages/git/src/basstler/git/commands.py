@@ -872,7 +872,13 @@ class GitCommandRunner:
         :return: The finished merge, whose failure is a conflict only when it left
             unmerged paths behind."""
         return self.attempt(
-            "merge", GitOption.NO_EDIT, GitOption.MESSAGE, message, reference
+            "merge",
+            GitOption.FAST_FORWARD,
+            GitOption.NO_LOG,
+            GitOption.NO_EDIT,
+            GitOption.MESSAGE,
+            message,
+            reference,
         )
 
     def trailer_value(self, *, commit: str, trailer: CommitTrailer) -> str:
