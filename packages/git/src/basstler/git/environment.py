@@ -18,6 +18,11 @@ class GitVariable(EnvironmentVariable):
     The index git stages into, in place of the clone's own.
     """
 
+    GLOBAL_CONFIGURATION = "GIT_CONFIG_GLOBAL"
+    """
+    The file git reads in place of the user's own settings.
+    """
+
     CONFIGURATION_COUNT = "GIT_CONFIG_COUNT"
     """
     How many configuration entries the environment passes to git.

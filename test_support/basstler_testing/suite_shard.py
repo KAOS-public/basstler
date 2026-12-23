@@ -90,9 +90,10 @@ class SuiteShard:
         :return: Whether it, or the group it is marked with, falls in this shard.
         """
         group = item.get_closest_marker(GROUP_MARKER)
-        return self.holds(
-            test_identifier=item.nodeid if group is None else group.args[0]
-        )
+        if group is None:
+            return self.holds(test_identifier=item.nodeid)
+        (group_name,) = (*group.args, *group.kwargs.values())
+        return self.holds(test_identifier=group_name)
 
 
 # %% the shard of the suite this run takes
