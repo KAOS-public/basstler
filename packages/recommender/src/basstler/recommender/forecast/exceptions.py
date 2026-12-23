@@ -12,12 +12,12 @@ from krrood.exceptions import DataclassException
 @dataclass
 class NothingLeftToForecast(DataclassException, LookupError):
     """
-    Raised when none of the named plans and items holds open work.
+    Raised when a named plan or item holds no open work.
     """
 
     names: tuple[str, ...]
     """
-    What was asked for, as ``<plan-id>`` or ``<plan-id>/<item-id>``.
+    Those that hold none, as ``<plan-id>`` or ``<plan-id>/<item-id>``.
     """
 
     def error_message(self) -> str:

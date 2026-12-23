@@ -14,6 +14,11 @@ import numpy
 from basstler.recommender.forecast.known_work import KnownWork
 from basstler.recommender.forecast.pace import DailyChance, Pace, WorkHistory
 
+WHOLE_PAST_DAY_COUNT = 10_000
+"""
+More days than any history has: a run remembering this many copies from all of it.
+"""
+
 # %% the days played
 
 
@@ -37,7 +42,7 @@ class FutureDays:
         run_count: int,
         day_count: int,
         stretch_day_count: int = 3,
-        memory_day_counts: tuple[int, ...] = (14, 28, 10_000),
+        memory_day_counts: tuple[int, ...] = (14, 28, WHOLE_PAST_DAY_COUNT),
     ) -> FutureDays:
         """
         :param random: The source of chance.

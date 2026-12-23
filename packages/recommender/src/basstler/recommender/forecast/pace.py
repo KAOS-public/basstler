@@ -48,22 +48,29 @@ class DailyChance:
 
     @classmethod
     def from_counts(
-        cls, *, first_days: tuple[int, ...], events: Counter[int], waiting: Counter[int]
+        cls,
+        *,
+        first_days: tuple[int, ...],
+        events: Counter[int],
+        waiting: Counter[int],
+        average_weight: float = 5.0,
     ) -> DailyChance:
         """
         :param first_days: The fewest days of each group.
         :param events: How many steps it happened to, by their number of days.
         :param waiting: How many steps it could have happened to, a step counted once
             for every day, by their number of days.
+        :param average_weight: How many steps' worth the average of all groups counts in
+            each group.
         :return: The chances; a group seen on few days leans on the average of all.
         """
         event_totals = cls._totals(first_days=first_days, counts=events)
         waiting_totals = cls._totals(first_days=first_days, counts=waiting)
         average = event_totals.sum() / max(waiting_totals.sum(), 1)
-        leaning = 5.0
         return cls(
             first_days=first_days,
-            rates=(event_totals + leaning * average) / (waiting_totals + leaning),
+            rates=(event_totals + average_weight * average)
+            / (waiting_totals + average_weight),
         )
 
     @staticmethod
@@ -181,6 +188,11 @@ class WorkHistory:
     Over how many of the latest days the chances of a step are counted.
     """
 
+    first_days_of_groups: tuple[int, ...] = (0, 1, 3, 8)
+    """
+    The fewest days a step has waited in each group that shares a chance.
+    """
+
     fewest_day_count: int = 14
     """
     The fewest past days a pace is read from.
@@ -237,12 +249,12 @@ class WorkHistory:
         ]
         recent = moved[-self.chance_day_count :]
         merge_chance = DailyChance.from_counts(
-            first_days=(0, 1, 3, 8),
+            first_days=self.first_days_of_groups,
             events=self._summed(past_day.merged_after for past_day in recent),
             waiting=self._summed(past_day.mergeable_after for past_day in recent),
         )
         start_chance = DailyChance.from_counts(
-            first_days=(0, 1, 3, 8),
+            first_days=self.first_days_of_groups,
             events=self._summed(past_day.started_after for past_day in recent),
             waiting=self._summed(past_day.startable_after for past_day in recent),
         )

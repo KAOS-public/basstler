@@ -11,6 +11,11 @@ import numpy
 from basstler.recommender.forecast.known_work import WorkStep
 from basstler.recommender.forecast.played_future import PlayedFuture
 
+PLAYED_DAY_COUNT = 28
+"""
+How many coming days are played to see what merging a pull request moves earlier.
+"""
+
 # %% one pull request's worth
 
 

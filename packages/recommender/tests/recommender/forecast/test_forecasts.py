@@ -8,8 +8,14 @@ from datetime import timedelta
 
 import numpy
 import pytest
+from cyclopts import ValidationError
 
-from basstler.recommender.forecast.command import ForecastReport, ReviewReport
+from basstler.recommender.forecast.command import (
+    CheckoutHistory,
+    ForecastReport,
+    ReviewReport,
+    plan_app,
+)
 from basstler.recommender.forecast.completion import CompletionForecast, RunShare
 from basstler.recommender.forecast.exceptions import (
     HistoryTooShort,
@@ -24,11 +30,13 @@ from basstler.recommender.forecast.track_record import (
     TrackRecord,
 )
 from basstler_testing.fixture_plans import PLAN_UNDER_TEST_ID
+from basstler_testing.github.recorded_client import RecordedGitHubClient
 from basstler_testing.manifest_builders import manifest_item
 
 from .history_builders import (
     FIRST_DAY,
     FORECAST_DAY,
+    REPOSITORY,
     daily_merges,
     pull_request,
     saved_plan,
@@ -350,3 +358,48 @@ def test_a_review_line_says_what_waits_and_what_it_costs(future):
     gain = ReviewOrder(future=future).pick(count=1)[0]
     line = ReviewReport(gain=gain).line
     assert line.startswith("#1 Pull request 1: 100 lines; 2 steps wait on it")
+
+
+def test_one_waiting_step_is_written_in_the_singular(future):
+    """
+    Once the first of the chain is picked, only the third waits on the second.
+    """
+    gain = ReviewOrder(future=future).pick(count=2)[1]
+    assert "; 1 step waits on it and lands " in ReviewReport(gain=gain).line
+
+
+# %% what the commands refuse
+
+
+@pytest.mark.parametrize("count", ["0", "-1"])
+def test_printing_no_pull_request_is_refused(count):
+    """
+    Before anything is read.
+    """
+    with pytest.raises(ValidationError):
+        plan_app(["review-next", "--count", count], exit_on_error=False)
+
+
+@pytest.mark.parametrize("is_recorded", [True, False])
+def test_a_repository_github_refuses_is_not_readable(is_recorded, tmp_path):
+    """
+    A recorded client refuses every path it holds no answer for.
+    """
+    answers = {f"/{REPOSITORY.api_path}": {}} if is_recorded else {}
+    checkout = CheckoutHistory(
+        project_root=tmp_path,
+        repository=REPOSITORY,
+        client=RecordedGitHubClient(responses=answers),
+    )
+    assert checkout.is_readable() is is_recorded
+
+
+def test_one_unknown_name_among_known_ones_is_refused(future):
+    """
+    Only the unknown one is named.
+    """
+    with pytest.raises(NothingLeftToForecast) as refusal:
+        CompletionForecast.of_named_work(
+            future=future, names=(PLAN_UNDER_TEST_ID, "no-such-plan")
+        )
+    assert refusal.value.names == ("no-such-plan",)

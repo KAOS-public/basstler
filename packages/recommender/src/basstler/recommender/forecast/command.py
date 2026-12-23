@@ -5,27 +5,32 @@ review next.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Annotated
 
-from cyclopts import App, Parameter
+from cyclopts import App, Parameter, validators
 
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
-from basstler.github.client import GitHubRestClient
+from basstler.github.client import GitHubClient, GitHubRestClient
 from basstler.github.repository import Repository
 from basstler.github.repository_option import RepositoryOption
 from basstler.plan.item_bootstrap.documents import ProjectCheckout
 from basstler.recommender.forecast.completion import CompletionForecast, RunShare
+from basstler.recommender.forecast.exceptions import NothingLeftToForecast
 from basstler.recommender.forecast.pace import ONE_DAY, WorkHistory
 from basstler.recommender.forecast.plan_history import (
     PlanHistory,
     SavedManifestReader,
 )
 from basstler.recommender.forecast.pull_request_history import PullRequestHistory
-from basstler.recommender.forecast.review_order import ReviewGain, ReviewOrder
+from basstler.recommender.forecast.review_order import (
+    PLAYED_DAY_COUNT,
+    ReviewGain,
+    ReviewOrder,
+)
 from basstler.recommender.forecast.track_record import Forecaster, TrackRecord
 from basstler.shell_configuration import FetchedBranchReference
 from basstler.standard_streams import StandardStreamHandler
@@ -53,6 +58,16 @@ class PlanForecastExitCode(ExitCode):
     Earlier forecasts did not come true often enough for a new one to be printed.
     """
 
+    REPOSITORY_UNREADABLE = 3
+    """
+    GitHub does not let this session read the repository.
+    """
+
+    UNKNOWN_WORK = 4
+    """
+    A name given is no plan or item with open work.
+    """
+
 
 # %% what the commands read
 
@@ -73,6 +88,11 @@ class CheckoutHistory:
     The repository whose work is forecast.
     """
 
+    client: GitHubClient = field(default_factory=GitHubRestClient)
+    """
+    The client its pull requests are read with.
+    """
+
     @classmethod
     def of_working_directory(cls, *, repository: Repository | None) -> CheckoutHistory:
         """
@@ -88,6 +108,21 @@ class CheckoutHistory:
                 git=GitCommandRunner(working_directory=project_root)
             ),
         )
+
+    def is_readable(self) -> bool:
+        """
+        Print why when it is not.
+
+        :return: Whether GitHub answers for the repository.
+        """
+        failure = self.client.attempt_get(path=f"/{self.repository.api_path}").failure
+        if failure is None:
+            return True
+        logger.error(
+            f"{self.repository.full_name} cannot be read. Check its name, and that "
+            f"this session's GitHub token may read it.\n{failure.error_message()}"
+        )
+        return False
 
     @staticmethod
     def forecast_day() -> date:
@@ -105,13 +140,12 @@ class CheckoutHistory:
         :return: The work on every day up to :meth:`forecast_day`.
         """
         ProjectCheckout(project_root=self.project_root).fetch_notes_branch()
-        client = GitHubRestClient()
         pull_requests = PullRequestHistory.read(
-            client=client, repository=self.repository
+            client=self.client, repository=self.repository
         )
         if counts_lines:
             pull_requests = pull_requests.with_open_lines_counted(
-                client=client, repository=self.repository
+                client=self.client, repository=self.repository
             )
         return WorkHistory(
             plan_history=PlanHistory(
@@ -245,11 +279,15 @@ class ReviewReport:
         pull_request = self.gain.step.pull_request
         size = f"{self.gain.changed_line_count} lines"
         subject = f"#{pull_request.number} {pull_request.title}"
-        if not self.gain.waiting_steps:
+        waiting_count = len(self.gain.waiting_steps)
+        if not waiting_count:
             return f"{subject}: {size}, and nothing waits on it."
+        saved = f"{self.gain.days_saved:.1f} days earlier"
+        if waiting_count == 1:
+            return f"{subject}: {size}; 1 step waits on it and lands {saved}."
         return (
-            f"{subject}: {size}; {len(self.gain.waiting_steps)} steps wait on it and "
-            f"land {self.gain.days_saved:.0f} days earlier added together."
+            f"{subject}: {size}; {waiting_count} steps wait on it and land {saved} "
+            "added together."
         )
 
 
@@ -280,12 +318,18 @@ def forecast_work(
     :param target: The day it should be done by.
     :param repository: The repository the work lands in, by default the one the checkout
         was cloned from.
-    :raises NothingLeftToForecast: If none of them holds open work.
     :raises HistoryTooShort: If the plans are too young to forecast from.
     """
     checkout = CheckoutHistory.of_working_directory(repository=repository)
+    if not checkout.is_readable():
+        return PlanForecastExitCode.REPOSITORY_UNREADABLE
     day = checkout.forecast_day()
     forecaster = Forecaster(history=checkout.read())
+    known_names = forecaster.history.work_on(day=day).positions_by_name
+    unknown = tuple(name for name in names if name not in known_names)
+    if unknown:
+        logger.error(NothingLeftToForecast(names=unknown))
+        return PlanForecastExitCode.UNKNOWN_WORK
     report = ForecastReport(
         names=names,
         forecast=CompletionForecast.of_named_work(
@@ -303,22 +347,26 @@ def forecast_work(
 
 @plan_app.command(name="review-next")
 def review_next(
-    *, count: int = 5, repository: RepositoryOption = None
+    *,
+    count: Annotated[int, Parameter(validator=validators.Number(gte=1))] = 5,
+    repository: RepositoryOption = None,
 ) -> PlanForecastExitCode:
     """
     Print the open pull requests to review first: those that let the most waiting work
     land earlier for each line read.
 
-    :param count: How many to print.
+    :param count: How many to print, at least one.
     :param repository: The repository they are open on, by default the one the checkout
         was cloned from.
     :raises HistoryTooShort: If the plans are too young to forecast from.
     """
     checkout = CheckoutHistory.of_working_directory(repository=repository)
+    if not checkout.is_readable():
+        return PlanForecastExitCode.REPOSITORY_UNREADABLE
     day = checkout.forecast_day()
     forecaster = Forecaster(
         history=checkout.read(counts_lines=True),
-        day_count=28,
+        day_count=PLAYED_DAY_COUNT,
     )
     gains = ReviewOrder(future=forecaster.future_from(day=day)).pick(count=count)
     for rank, gain in enumerate(gains, start=1):

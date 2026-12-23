@@ -145,6 +145,16 @@ class KnownWork:
         return {plan_id: tuple(found) for plan_id, found in positions.items()}
 
     @cached_property
+    def positions_by_name(self) -> dict[str, tuple[int, ...]]:
+        """
+        Where the open steps of each plan and item stand, by ``<plan-id>`` and by
+        ``<plan-id>/<item-id>``.
+        """
+        return self.positions_by_plan | {
+            item.text: (position,) for item, position in self.positions_by_item.items()
+        }
+
+    @cached_property
     def waited_on_by(self) -> tuple[tuple[int, ...], ...]:
         """
         For each step, the positions of the steps waiting on it, directly or through

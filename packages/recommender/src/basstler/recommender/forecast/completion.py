@@ -78,19 +78,19 @@ class CompletionForecast:
         """
         :param future: The runs.
         :param names: Plans and items, as ``<plan-id>`` or ``<plan-id>/<item-id>``.
-        :raises NothingLeftToForecast: If none of them holds open work.
+        :raises NothingLeftToForecast: If one of them holds no open work.
         :return: When all of their open steps are done.
         """
-        positions_by_name = future.work.positions_by_plan | {
-            item.text: (position,)
-            for item, position in future.work.positions_by_item.items()
-        }
-        positions = {
-            position for name in names for position in positions_by_name.get(name, ())
-        }
-        if not positions:
-            raise NothingLeftToForecast(names=names)
-        return cls(future=future, positions=tuple(sorted(positions)))
+        positions_by_name = future.work.positions_by_name
+        unknown = tuple(name for name in names if name not in positions_by_name)
+        if unknown:
+            raise NothingLeftToForecast(names=unknown)
+        return cls(
+            future=future,
+            positions=tuple(
+                sorted({at for name in names for at in positions_by_name[name]})
+            ),
+        )
 
     @property
     def steps(self) -> tuple[WorkStep, ...]:
