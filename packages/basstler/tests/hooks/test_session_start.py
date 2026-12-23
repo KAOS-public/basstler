@@ -2129,7 +2129,10 @@ def tagged_release_repository(session_start_repository: ScratchRepository) -> st
 
 
 def run_as_a_colleague(
-    repository: ScratchRepository, checked_file: Path, stub_bin: ExecutableStubDirectory
+    repository: ScratchRepository,
+    checked_file: Path,
+    stub_bin: ExecutableStubDirectory,
+    module_stub: DatasetLocation = DatasetLocation.GIT_IDENTITY_AFTER_AN_INSTALL_STUB,
 ) -> subprocess.CompletedProcess[str]:
     """
     Run the hook in a clone without an identity, whose notes record the owner's and a
@@ -2138,11 +2141,12 @@ def run_as_a_colleague(
     :param repository: The fixture-built scratch repository.
     :param checked_file: What the package needs to tell whose session it is.
     :param stub_bin: Holds the ``uv`` that installs *checked_file*.
+    :param module_stub: What stands in for the module telling whose session it is.
     :return: The finished session-start.sh process.
     """
     repository.replace_package_module(
         module=git_identity,
-        stand_in=DatasetLocation.GIT_IDENTITY_AFTER_AN_INSTALL_STUB,
+        stand_in=module_stub,
     )
     repository.record_complete_package()
     repository.clear_local_git_identity()
@@ -2184,6 +2188,26 @@ def test_a_colleague_s_identity_is_written_once_the_package_is_complete(
         COLLEAGUE_IDENTITY_PATH.as_posix(),
         f"{COLLEAGUE_IDENTITY.name} <{COLLEAGUE_IDENTITY.email}>",
     )
+
+
+def test_a_colleague_s_identity_is_written_once_another_session_completes_the_package(
+    session_start_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    Nothing is left to install by the time the steps look, so this session installs
+    nothing itself.
+    """
+    result = run_as_a_colleague(
+        session_start_repository,
+        tmp_path / "completed",
+        stub_bin,
+        module_stub=DatasetLocation.GIT_IDENTITY_FROM_ITS_SECOND_RUN_STUB,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert session_start_repository.local_git_identity() == COLLEAGUE_IDENTITY
 
 
 def test_no_identity_is_written_while_the_package_cannot_tell_whose_session_it_is(

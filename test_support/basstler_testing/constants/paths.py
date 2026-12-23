@@ -606,6 +606,13 @@ class DatasetLocation(PathEnumeration):
     :attr:`GIT_IDENTITY_OF_A_COLLEAGUE_STUB`, failing until a file is there.
     """
 
+    GIT_IDENTITY_FROM_ITS_SECOND_RUN_STUB = (
+        STUBS / "git_identity_of_a_colleague_from_its_second_run.py"
+    )
+    """
+    :attr:`GIT_IDENTITY_OF_A_COLLEAGUE_STUB`, failing the first time it runs.
+    """
+
     BUILD_START_NEEDS_ACCESS_STUB = STUBS / "build_start_needs_access.py"
     """
     A module standing in for :mod:`basstler.plan_site.build_start`, saying this session

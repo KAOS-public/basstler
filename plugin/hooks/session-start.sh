@@ -456,14 +456,17 @@ DEPENDENCIES_ROW="$(session_start_rows_labelled "dependencies" "${SESSION_START_
 # The record was wrong, or no step looked: ready the package as if there were none, then
 # do what could not be done without it. The run of the steps is continued where something
 # was installed, and where it failed: another session may have installed what it lacked.
+READIED_PACKAGE=""
 if [ -z "${SUMMARY_DEPENDENCIES}${DEPENDENCIES_ROW}" ]; then
   ensure_basstler_environment
-  [ -n "${GIT_IDENTITY_PATH}" ] || fill_in_git_identity
-  case "${BASSTLER_PACKAGE_STATE}${STEPS_RUN_FAILED:+ after a failed run}" in
-    installed* | created* | "current after a failed run")
-      run_session_start_steps --continues-earlier-run ;;
-  esac
+  READIED_PACKAGE="${BASSTLER_PACKAGE_STATE}${STEPS_RUN_FAILED:+ after a failed run}"
 fi
+# Also where nothing was installed here: another session may have completed the package.
+[ -n "${GIT_IDENTITY_PATH}" ] || fill_in_git_identity
+case "${READIED_PACKAGE}" in
+  installed* | created* | "current after a failed run")
+    run_session_start_steps --continues-earlier-run ;;
+esac
 if [ -n "${SUMMARY_DEPENDENCIES}" ]; then
   DEPENDENCIES_ROW="  dependencies:    ${SUMMARY_DEPENDENCIES}"
 fi
