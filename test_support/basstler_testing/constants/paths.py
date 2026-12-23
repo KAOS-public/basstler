@@ -1608,6 +1608,12 @@ class LocaleEncodingSnippet(PathEnumeration):
     under other names, marked as violations.
     """
 
+    COMPRESSED_FILES = DIRECTORY / "compressed-files.py"
+    """
+    Compressed files opened for text and for bytes, those in the locale encoding marked
+    as violations.
+    """
+
 
 class PosixPathTextSnippet(PathEnumeration):
     """
