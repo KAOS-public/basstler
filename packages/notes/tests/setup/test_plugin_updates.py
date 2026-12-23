@@ -15,6 +15,7 @@ from basstler.github.basstler_project import BasstlerProject
 from basstler.github.release_version import ReleaseVersion
 from basstler.locations import (
     ClaudeCodeStateLocation,
+    ClaudeCodeVariable,
     ProjectLocation,
     WorkspaceLocation,
 )
@@ -389,6 +390,7 @@ def test_printing_the_status_with_record_keeps_the_plugin_for_the_site(
     """
     The session start's call records the running plugin's release and source.
     """
+    monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
     monkeypatch.setenv(SetupBasstlerVariable.HOME, str(tmp_path / "home"))
     plugin_root = tmp_path / "elsewhere" / "plugin"
 
