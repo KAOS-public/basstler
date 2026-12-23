@@ -901,6 +901,7 @@ class GitCommandRunner:
             none."""
         return self.run(
             "log",
+            GitOption.NO_SHOW_SIGNATURE,
             GitOption.ONE_COMMIT,
             GitOption.FORMAT.join_value(value=f"%(trailers:key={trailer},valueonly)"),
             commit,

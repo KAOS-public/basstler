@@ -293,6 +293,12 @@ class GitOption(StrEnum):
     Leaves out peeled tags and pseudo-references.
     """
 
+    NO_SHOW_SIGNATURE = "--no-show-signature"
+    """
+    Leaves out what checking a commit's signature said, whatever the configuration says
+    about showing it.
+    """
+
     NO_SUBMODULES = "--recurse-submodules=no"
     """
     Leaves submodules unfetched.

@@ -137,6 +137,25 @@ def test_a_child_replaces_its_merge_of_a_parent_whose_own_merge_was_replaced(
     assert merges_between(fork_checkout, "a-parent", "a-child") == 1
 
 
+def test_a_second_restack_replaces_a_signed_merge_where_git_shows_signatures(
+    fork_checkout: ForkCheckout, signed_commits_shown: None
+):
+    """
+    What git says about a merge's signature is not read as part of its message.
+    """
+    a_parent_and_child(fork_checkout)
+    for content in ("the parent moved\n", "moved again\n"):
+        fork_checkout.commit_on(
+            branch=StackBranch.PARENT,
+            name=fork_checkout.own_file(branch=StackBranch.PARENT),
+            content=content,
+        )
+        child = restack_once(fork_checkout)[StackBranch.CHILD]
+        assert child.outcome is RestackOutcome.PUSHED
+
+    assert merges_between(fork_checkout, StackBranch.PARENT, StackBranch.CHILD) == 1
+
+
 def test_a_merge_carrying_a_change_of_its_own_is_kept(fork_checkout: ForkCheckout):
     """
     A merge whose content differs from what merging its parents produces holds somebody's
