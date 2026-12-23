@@ -113,28 +113,76 @@ resolve_notes_remote() {
 }
 resolve_notes_remote
 
-# NETWORK_LIMIT_SECONDS: how long one fetch of the notes may take, empty for no limit -
-# a script a person runs may have to wait for an answer to a prompt.
+# NETWORK_LIMIT_SECONDS: how long a remote may send nothing while the notes are fetched
+# from it, empty for no limit - a script a person runs may wait for an answer to a prompt.
 NETWORK_LIMIT_SECONDS=""
+# SILENT_NOTES_REMOTE: the remote a fetch was stopped for, which is not asked again.
+SILENT_NOTES_REMOTE=""
 
-# limit_notes_fetches <seconds>: gives every later fetch of the notes that limit, where
-# the machine has a "timeout" that runs a command (macOS has none, and Windows' own
-# waits for a key).
-limit_notes_fetches() {
-  if timeout 5 true < /dev/null > /dev/null 2>&1; then
-    NETWORK_LIMIT_SECONDS="$1"
-  fi
+# stop_silent_fetch <process> <directory>: stops the git process once its remote has sent
+# nothing for NETWORK_LIMIT_SECONDS, leaving a file "stopped" in the directory, where git
+# notes what it receives. As basstler.git.remote_traffic.RemoteTraffic does.
+stop_silent_fetch() {
+  local last_received="${SECONDS}"
+  while kill -0 "$1"; do
+    if [ -s "$2/received" ]; then
+      : > "$2/received"
+      last_received="${SECONDS}"
+    # SECONDS counts whole seconds, so a silence of one more is at least the limit.
+    elif [ $((SECONDS - last_received)) -gt "${NETWORK_LIMIT_SECONDS}" ]; then
+      : > "$2/stopped"
+      kill "$1"
+      return
+    fi
+    sleep 0.2
+  done
 }
 
-# fetch_quietly <remote> <refspec>: fetches within NETWORK_LIMIT_SECONDS, leaving
-# FETCH_HEAD to whoever else fetches.
+# remove_unfinished_pack <directory>: deletes the pack a stopped fetch left half written.
+# Git does not name it, so one is deleted only where the fetch had begun a pack and it is
+# the only one begun since: another fetch may still be writing any other.
+remove_unfinished_pack() {
+  local begun
+  grep -q "index-pack" "$1/commands" || return 0
+  begun="$(unfinished_packs | comm -13 "$1/unfinished-before" -)"
+  case "${begun}" in
+    "" | *$'\n'*) ;;
+    *) rm -f "${begun}" ;;
+  esac
+}
+
+# unfinished_packs: prints the sorted paths of the packs git has begun and not finished.
+unfinished_packs() {
+  find "${REPOSITORY_COMMON_DIRECTORY}/objects/pack" -name "tmp_pack_*" | sort
+}
+
+# fetch_quietly <remote> <refspec>: fetches, leaving FETCH_HEAD to whoever else fetches,
+# and gives up on a remote that is silent for NETWORK_LIMIT_SECONDS.
 fetch_quietly() {
-  if [ -n "${NETWORK_LIMIT_SECONDS}" ]; then
-    timeout "${NETWORK_LIMIT_SECONDS}" git fetch --quiet --no-write-fetch-head "$@" 2>/dev/null
-  else
-    git fetch --quiet --no-write-fetch-head "$@" 2>/dev/null
+  if [ -z "${NETWORK_LIMIT_SECONDS}" ]; then
+    git fetch --quiet --no-write-fetch-head "$@"
+    return
   fi
-}
+  [ "$1" != "${SILENT_NOTES_REMOTE}" ] || return 1
+  local watched fetching watching fetched=0
+  watched="$(mktemp -d)"
+  unfinished_packs > "${watched}/unfinished-before"
+  GIT_TRACE="${watched}/commands" GIT_TRACE_PACKET="${watched}/received" \
+    GIT_TRACE_PACKFILE="${watched}/received" \
+    git fetch --quiet --no-write-fetch-head "$@" &
+  fetching=$!
+  stop_silent_fetch "${fetching}" "${watched}" > /dev/null &
+  watching=$!
+  wait "${fetching}" || fetched=$?
+  kill "${watching}" || true
+  wait "${watching}" || true
+  if [ "${fetched}" != 0 ] && [ -e "${watched}/stopped" ]; then
+    SILENT_NOTES_REMOTE="$1"
+    remove_unfinished_pack "${watched}"
+  fi
+  rm -rf "${watched}"
+  return "${fetched}"
+} 2>/dev/null
 
 # follow_notes_repository_pointer: reads the pointer on origin's notes branch, records
 # the repository it names in NOTES_REPOSITORY_RECORD, and resolves NOTES_REMOTE again.
@@ -243,8 +291,9 @@ CONFIGURED_NOTES_SOURCE="refs/basstler/personal-notes-source/configured"
 UPSTREAM_NOTES_SOURCES="refs/basstler/personal-notes-source/upstream"
 
 # fetch_personal_notes_branch_from: fetches NOTES_BRANCH from the remote $1 into
-# PERSONAL_NOTES_REFERENCE, then keeps the commit in that remote's own ref $2. The notes are read even where that ref cannot be
-# written; it then differs from PERSONAL_NOTES_REFERENCE and does not count.
+# PERSONAL_NOTES_REFERENCE, then keeps the commit in that remote's own ref $2. The notes
+# are read even where that ref cannot be written; it then differs from
+# PERSONAL_NOTES_REFERENCE and does not count.
 fetch_personal_notes_branch_from() {
   fetch_quietly "$1" \
     "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" || return 1
