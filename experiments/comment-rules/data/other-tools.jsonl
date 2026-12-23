@@ -1,0 +1,252 @@
+{"identifier": "mechanism-word-name-1-01", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in class docstring"}
+{"identifier": "mechanism-word-name-1-02", "tool": "ruff", "code": "D101", "text": "Missing docstring in public class"}
+{"identifier": "mechanism-word-name-1-02", "tool": "pylint", "code": "missing-class-docstring", "text": "Missing class docstring"}
+{"identifier": "mechanism-word-name-1-03", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "mechanism-word-name-1-04", "tool": "ruff", "code": "N805", "text": "First argument of a method should be named `self`"}
+{"identifier": "mechanism-word-name-1-04", "tool": "pylint", "code": "no-self-argument", "text": "Method 'wrapped_hyphen' should have \"self\" as first argument"}
+{"identifier": "mechanism-word-name-1-04", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "mechanism-word-name-1-04", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "mechanism-word-name-1-05", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in class docstring"}
+{"identifier": "mechanism-word-name-1-06", "tool": "ruff", "code": "D101", "text": "Missing docstring in public class"}
+{"identifier": "mechanism-word-name-1-06", "tool": "pylint", "code": "missing-class-docstring", "text": "Missing class docstring"}
+{"identifier": "mechanism-word-name-1-07", "tool": "ruff", "code": "N805", "text": "First argument of a method should be named `self`"}
+{"identifier": "mechanism-word-name-1-07", "tool": "pylint", "code": "no-self-argument", "text": "Method 'credential_helper' should have \"self\" as first argument"}
+{"identifier": "mechanism-word-name-1-07", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "mechanism-word-name-1-07", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-01", "tool": "ruff", "code": "PLR6301", "text": "Method `perform` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-01", "tool": "pylint", "code": "too-many-locals", "text": "Too many local variables (17/15)"}
+{"identifier": "method-ignores-self-1-01", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "method-ignores-self-1-01", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-02", "tool": "ruff", "code": "PLR6301", "text": "Method `_argparse_kwargs` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-02", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-03", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "method-ignores-self-1-03", "tool": "ruff", "code": "PLR6301", "text": "Method `expand_command` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-03", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "method-ignores-self-1-03", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "value-stored-twice-1-04", "tool": "ruff", "code": "D107", "text": "Missing docstring in `__init__`"}
+{"identifier": "value-stored-twice-1-11", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "value-stored-twice-1-11", "tool": "ruff", "code": "PLR6301", "text": "Method `get_runner` could be a function, class method, or static method"}
+{"identifier": "value-stored-twice-1-11", "tool": "ruff", "code": "E501", "text": "Line too long (106 > 88)"}
+{"identifier": "value-stored-twice-1-11", "tool": "pylint", "code": "line-too-long", "text": "Line too long (106/100)"}
+{"identifier": "value-stored-twice-1-11", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "value-stored-twice-1-11", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "nested-main-branch-1-10", "tool": "pylint", "code": "no-else-return", "text": "Unnecessary \"else\" after \"return\", remove the \"else\" and de-indent the code inside it"}
+{"identifier": "nested-main-branch-1-10", "tool": "pylint", "code": "consider-using-assignment-expr", "text": "Use 'if (task := self.get_task(command)) is not None:' instead"}
+{"identifier": "method-ignores-self-1-04", "tool": "ruff", "code": "PLR6301", "text": "Method `_key_func` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-04", "tool": "ruff", "code": "RUF102", "text": "Invalid rule code in suppression: unused-self"}
+{"identifier": "method-ignores-self-1-04", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "primitive-for-concept-1-13", "tool": "ruff", "code": "E501", "text": "Line too long (98 > 88)"}
+{"identifier": "method-ignores-self-1-05", "tool": "ruff", "code": "PLR6301", "text": "Method `_format_applied_fix` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-05", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-26", "tool": "ruff", "code": "PLR6301", "text": "Method `_format_skipped_dep` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-26", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-06", "tool": "ruff", "code": "ANN201", "text": "Missing return type annotation for public function `response`"}
+{"identifier": "method-ignores-self-1-06", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "method-ignores-self-1-06", "tool": "ruff", "code": "PLR6301", "text": "Method `response` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-06", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "method-ignores-self-1-06", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-07", "tool": "ruff", "code": "PLR6301", "text": "Method `build_gui_context` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-07", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-08", "tool": "ruff", "code": "PLR6301", "text": "Method `call_outliving_service` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-08", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "method-ignores-self-1-08", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-09", "tool": "ruff", "code": "C901", "text": "`make_package` is too complex (20 > 10)"}
+{"identifier": "method-ignores-self-1-09", "tool": "ruff", "code": "PLR0912", "text": "Too many branches (22 > 12)"}
+{"identifier": "method-ignores-self-1-09", "tool": "ruff", "code": "PLR0915", "text": "Too many statements (51 > 50)"}
+{"identifier": "method-ignores-self-1-09", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "method-ignores-self-1-09", "tool": "ruff", "code": "PLR6301", "text": "Method `make_package` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-09", "tool": "pylint", "code": "too-complex", "text": "'make_package' is too complex. The McCabe rating is 20"}
+{"identifier": "method-ignores-self-1-09", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "method-ignores-self-1-09", "tool": "pylint", "code": "too-many-branches", "text": "Too many branches (22/12)"}
+{"identifier": "method-ignores-self-1-09", "tool": "pylint", "code": "too-many-statements", "text": "Too many statements (52/50)"}
+{"identifier": "method-ignores-self-1-09", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-10", "tool": "ruff", "code": "PLR6301", "text": "Method `_format_skipped_dep` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-10", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-15", "tool": "ruff", "code": "PLR6301", "text": "Method `_format_applied_fix` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-15", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "abbreviated-name-1-24", "tool": "ruff", "code": "PLR6301", "text": "Method `_format_skipped_dep` could be a function, class method, or static method"}
+{"identifier": "abbreviated-name-1-24", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-11", "tool": "ruff", "code": "ANN201", "text": "Missing return type annotation for public function `load`"}
+{"identifier": "method-ignores-self-1-11", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "method-ignores-self-1-11", "tool": "ruff", "code": "PLR6301", "text": "Method `load` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-11", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "method-ignores-self-1-11", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-12", "tool": "ruff", "code": "ANN202", "text": "Missing return type annotation for private function `_append_pyscript_insert`"}
+{"identifier": "method-ignores-self-1-12", "tool": "ruff", "code": "PLR6301", "text": "Method `_append_pyscript_insert` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-12", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-13", "tool": "ruff", "code": "PLR6301", "text": "Method `stage_due_on` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-13", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "method-ignores-self-1-13", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-14", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "method-ignores-self-1-14", "tool": "ruff", "code": "PLR6301", "text": "Method `handle_list` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-14", "tool": "pylint", "code": "too-complex", "text": "'handle_list' is too complex. The McCabe rating is 11"}
+{"identifier": "method-ignores-self-1-14", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "method-ignores-self-1-14", "tool": "pylint", "code": "too-many-locals", "text": "Too many local variables (17/15)"}
+{"identifier": "method-ignores-self-1-14", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-16", "tool": "ruff", "code": "ANN201", "text": "Missing return type annotation for public function `dns_response`"}
+{"identifier": "method-ignores-self-1-16", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "method-ignores-self-1-16", "tool": "ruff", "code": "PLR6301", "text": "Method `dns_response` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-16", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "method-ignores-self-1-16", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-17", "tool": "ruff", "code": "PLR6301", "text": "Method `call_outliving_service` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-17", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "method-ignores-self-1-17", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-18", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "method-ignores-self-1-18", "tool": "ruff", "code": "PLR6301", "text": "Method `install_plugins` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-18", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "method-ignores-self-1-18", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-19", "tool": "ruff", "code": "PLR6301", "text": "Method `_fix_file` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-19", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "abbreviated-name-1-15", "tool": "ruff", "code": "C901", "text": "`_collect_preresolved_deps` is too complex (11 > 10)"}
+{"identifier": "abbreviated-name-1-15", "tool": "pylint", "code": "too-complex", "text": "'_collect_preresolved_deps' is too complex. The McCabe rating is 11"}
+{"identifier": "abbreviated-name-1-15", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "method-ignores-self-1-20", "tool": "ruff", "code": "C901", "text": "`_parse_setval` is too complex (14 > 10)"}
+{"identifier": "method-ignores-self-1-20", "tool": "ruff", "code": "PLR0911", "text": "Too many return statements (7 > 6)"}
+{"identifier": "method-ignores-self-1-20", "tool": "ruff", "code": "PLR0912", "text": "Too many branches (16 > 12)"}
+{"identifier": "method-ignores-self-1-20", "tool": "ruff", "code": "PLR6301", "text": "Method `_parse_setval` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-20", "tool": "ruff", "code": "ANN401", "text": "Dynamically typed expressions (typing.Any) are disallowed in `_parse_setval`"}
+{"identifier": "method-ignores-self-1-20", "tool": "pylint", "code": "too-complex", "text": "'_parse_setval' is too complex. The McCabe rating is 15"}
+{"identifier": "method-ignores-self-1-20", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "method-ignores-self-1-20", "tool": "pylint", "code": "too-many-return-statements", "text": "Too many return statements (7/6)"}
+{"identifier": "method-ignores-self-1-20", "tool": "pylint", "code": "too-many-branches", "text": "Too many branches (16/12)"}
+{"identifier": "method-ignores-self-1-20", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "primitive-for-concept-1-20", "tool": "ruff", "code": "FBT001", "text": "Boolean-typed positional argument in function definition"}
+{"identifier": "primitive-for-concept-1-20", "tool": "ruff", "code": "FBT002", "text": "Boolean default positional argument in function definition"}
+{"identifier": "primitive-for-concept-1-20", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "method-ignores-self-1-21", "tool": "ruff", "code": "PLR6301", "text": "Method `_render_thread` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-21", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "method-ignores-self-1-21", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-22", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "method-ignores-self-1-22", "tool": "ruff", "code": "PLR6301", "text": "Method `del_all_venvs` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-22", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "method-ignores-self-1-22", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-23", "tool": "ruff", "code": "PLR6301", "text": "Method `_format_fix` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-23", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "abbreviated-name-2-17", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "method-ignores-self-1-24", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "method-ignores-self-1-24", "tool": "ruff", "code": "PLR6301", "text": "Method `load` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-24", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "method-ignores-self-1-24", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-25", "tool": "ruff", "code": "PLR6301", "text": "Method `initialize_git` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-25", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "value-stored-twice-1-23", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "value-stored-twice-1-23", "tool": "ruff", "code": "E501", "text": "Line too long (91 > 88)"}
+{"identifier": "value-stored-twice-1-23", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "method-ignores-self-1-27", "tool": "ruff", "code": "ANN201", "text": "Missing return type annotation for public function `load`"}
+{"identifier": "method-ignores-self-1-27", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "method-ignores-self-1-27", "tool": "ruff", "code": "PLR6301", "text": "Method `load` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-27", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "method-ignores-self-1-27", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-28", "tool": "ruff", "code": "PLR6301", "text": "Method `_sig_view_remove` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-28", "tool": "ruff", "code": "ARG002", "text": "Unused method argument: `index`"}
+{"identifier": "method-ignores-self-1-28", "tool": "pylint", "code": "redefined-outer-name", "text": "Redefining name 'flow' from outer scope (line 9)"}
+{"identifier": "method-ignores-self-1-28", "tool": "pylint", "code": "unused-argument", "text": "Unused argument 'index'"}
+{"identifier": "method-ignores-self-1-28", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-29", "tool": "ruff", "code": "PLR6301", "text": "Method `format_response_cookies` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-29", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "method-ignores-self-1-30", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "method-ignores-self-1-30", "tool": "ruff", "code": "PLR6301", "text": "Method `response` could be a function, class method, or static method"}
+{"identifier": "method-ignores-self-1-30", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "method-ignores-self-1-30", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "primitive-for-concept-1-03", "tool": "ruff", "code": "D103", "text": "Missing docstring in public function"}
+{"identifier": "primitive-for-concept-1-03", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "abbreviated-name-1-29", "tool": "ruff", "code": "S310", "text": "Audit URL open for permitted schemes. Allowing use of `file:` or custom schemes is often unexpected."}
+{"identifier": "forwarding-method-1-03", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in function docstring"}
+{"identifier": "primitive-for-concept-1-05", "tool": "ruff", "code": "E501", "text": "Line too long (90 > 88)"}
+{"identifier": "primitive-for-concept-1-06", "tool": "ruff", "code": "ANN401", "text": "Dynamically typed expressions (typing.Any) are disallowed in `_load_external_data`"}
+{"identifier": "primitive-for-concept-1-07", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "primitive-for-concept-1-08", "tool": "ruff", "code": "ANN204", "text": "Missing return type annotation for special method `__init__`"}
+{"identifier": "primitive-for-concept-1-08", "tool": "ruff", "code": "D107", "text": "Missing docstring in `__init__`"}
+{"identifier": "primitive-for-concept-1-09", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "forwarding-method-1-18", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "value-stored-twice-1-09", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "primitive-for-concept-1-11", "tool": "ruff", "code": "RUF067", "text": "`__init__` module should only contain docstrings and re-exports"}
+{"identifier": "primitive-for-concept-1-11", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in function docstring"}
+{"identifier": "primitive-for-concept-1-15", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "hand-written-conversion-1-14", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "primitive-for-concept-1-21", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "primitive-for-concept-1-23", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "primitive-for-concept-1-23", "tool": "ruff", "code": "E501", "text": "Line too long (89 > 88)"}
+{"identifier": "primitive-for-concept-1-23", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "primitive-for-concept-1-30", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "primitive-for-concept-1-30", "tool": "pylint", "code": "redefined-outer-name", "text": "Redefining name 'connection' from outer scope (line 3)"}
+{"identifier": "abbreviated-name-1-01", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in class docstring"}
+{"identifier": "abbreviated-name-1-03", "tool": "ruff", "code": "ANN001", "text": "Missing type annotation for function argument `type`"}
+{"identifier": "abbreviated-name-1-03", "tool": "pylint", "code": "redefined-builtin", "text": "Redefining built-in 'type'"}
+{"identifier": "abbreviated-name-1-05", "tool": "ruff", "code": "E501", "text": "Line too long (102 > 88)"}
+{"identifier": "abbreviated-name-1-05", "tool": "pylint", "code": "line-too-long", "text": "Line too long (102/100)"}
+{"identifier": "hand-written-conversion-1-12", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-1-12", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "abbreviated-name-1-12", "tool": "ruff", "code": "ARG002", "text": "Unused method argument: `config`"}
+{"identifier": "abbreviated-name-1-12", "tool": "ruff", "code": "ARG002", "text": "Unused method argument: `files`"}
+{"identifier": "abbreviated-name-1-12", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "abbreviated-name-1-12", "tool": "pylint", "code": "unused-argument", "text": "Unused argument 'config'"}
+{"identifier": "abbreviated-name-1-12", "tool": "pylint", "code": "unused-argument", "text": "Unused argument 'files'"}
+{"identifier": "value-stored-twice-1-03", "tool": "ruff", "code": "ARG002", "text": "Unused method argument: `page`"}
+{"identifier": "value-stored-twice-1-03", "tool": "ruff", "code": "ARG002", "text": "Unused method argument: `config`"}
+{"identifier": "value-stored-twice-1-03", "tool": "ruff", "code": "ARG002", "text": "Unused method argument: `nav`"}
+{"identifier": "value-stored-twice-1-03", "tool": "ruff", "code": "E501", "text": "Line too long (95 > 88)"}
+{"identifier": "value-stored-twice-1-03", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "value-stored-twice-1-03", "tool": "pylint", "code": "unused-argument", "text": "Unused argument 'page'"}
+{"identifier": "value-stored-twice-1-03", "tool": "pylint", "code": "unused-argument", "text": "Unused argument 'config'"}
+{"identifier": "value-stored-twice-1-03", "tool": "pylint", "code": "unused-argument", "text": "Unused argument 'nav'"}
+{"identifier": "value-stored-twice-1-10", "tool": "ruff", "code": "ARG002", "text": "Unused method argument: `page`"}
+{"identifier": "value-stored-twice-1-10", "tool": "ruff", "code": "ARG002", "text": "Unused method argument: `config`"}
+{"identifier": "value-stored-twice-1-10", "tool": "ruff", "code": "ARG002", "text": "Unused method argument: `nav`"}
+{"identifier": "value-stored-twice-1-10", "tool": "ruff", "code": "E501", "text": "Line too long (95 > 88)"}
+{"identifier": "value-stored-twice-1-10", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "value-stored-twice-1-10", "tool": "pylint", "code": "unused-argument", "text": "Unused argument 'page'"}
+{"identifier": "value-stored-twice-1-10", "tool": "pylint", "code": "unused-argument", "text": "Unused argument 'config'"}
+{"identifier": "value-stored-twice-1-10", "tool": "pylint", "code": "unused-argument", "text": "Unused argument 'nav'"}
+{"identifier": "value-stored-twice-1-15", "tool": "ruff", "code": "ARG002", "text": "Unused method argument: `page`"}
+{"identifier": "value-stored-twice-1-15", "tool": "ruff", "code": "ARG002", "text": "Unused method argument: `config`"}
+{"identifier": "value-stored-twice-1-15", "tool": "ruff", "code": "ARG002", "text": "Unused method argument: `nav`"}
+{"identifier": "value-stored-twice-1-15", "tool": "ruff", "code": "E501", "text": "Line too long (95 > 88)"}
+{"identifier": "value-stored-twice-1-15", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "value-stored-twice-1-15", "tool": "pylint", "code": "unused-argument", "text": "Unused argument 'page'"}
+{"identifier": "value-stored-twice-1-15", "tool": "pylint", "code": "unused-argument", "text": "Unused argument 'config'"}
+{"identifier": "value-stored-twice-1-15", "tool": "pylint", "code": "unused-argument", "text": "Unused argument 'nav'"}
+{"identifier": "value-stored-twice-1-19", "tool": "ruff", "code": "ARG002", "text": "Unused method argument: `template_name`"}
+{"identifier": "value-stored-twice-1-19", "tool": "ruff", "code": "ARG002", "text": "Unused method argument: `config`"}
+{"identifier": "value-stored-twice-1-19", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "value-stored-twice-1-19", "tool": "pylint", "code": "unused-argument", "text": "Unused argument 'template_name'"}
+{"identifier": "value-stored-twice-1-19", "tool": "pylint", "code": "unused-argument", "text": "Unused argument 'config'"}
+{"identifier": "abbreviated-name-1-13", "tool": "ruff", "code": "ARG001", "text": "Unused function argument: `req`"}
+{"identifier": "abbreviated-name-1-13", "tool": "pylint", "code": "unused-argument", "text": "Unused argument 'req'"}
+{"identifier": "abbreviated-name-1-20", "tool": "ruff", "code": "PTH118", "text": "`os.path.join()` should be replaced by `Path` with `/` operator"}
+{"identifier": "abbreviated-name-1-21", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "abbreviated-name-1-21", "tool": "pylint", "code": "deprecated-typing-alias", "text": "'typing.Sequence' is deprecated, use 'collections.abc.Sequence' instead"}
+{"identifier": "abbreviated-name-2-03", "tool": "ruff", "code": "S603", "text": "`subprocess` call: check for execution of untrusted input"}
+{"identifier": "abbreviated-name-2-03", "tool": "ruff", "code": "PLW1510", "text": "`subprocess.run` without explicit `check` argument"}
+{"identifier": "abbreviated-name-2-03", "tool": "ruff", "code": "E501", "text": "Line too long (92 > 88)"}
+{"identifier": "abbreviated-name-2-03", "tool": "pylint", "code": "subprocess-run-check", "text": "'subprocess.run' used without explicitly defining the value for 'check'."}
+{"identifier": "abbreviated-name-1-27", "tool": "ruff", "code": "ANN202", "text": "Missing return type annotation for private function `float_green`"}
+{"identifier": "abbreviated-name-1-27", "tool": "ruff", "code": "ANN001", "text": "Missing type annotation for function argument `obj`"}
+{"identifier": "abbreviated-name-2-08", "tool": "ruff", "code": "ANN202", "text": "Missing return type annotation for private function `escape_toml`"}
+{"identifier": "abbreviated-name-2-08", "tool": "ruff", "code": "ANN001", "text": "Missing type annotation for function argument `obj`"}
+{"identifier": "abbreviated-name-1-28", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}
+{"identifier": "hand-written-conversion-1-01", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "hand-written-conversion-1-06", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-1-06", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "forwarding-method-1-26", "tool": "ruff", "code": "PLR6301", "text": "Method `debug` could be a function, class method, or static method"}
+{"identifier": "forwarding-method-1-26", "tool": "ruff", "code": "ANN401", "text": "Dynamically typed expressions (typing.Any) are disallowed in `*args`"}
+{"identifier": "forwarding-method-1-26", "tool": "ruff", "code": "ANN401", "text": "Dynamically typed expressions (typing.Any) are disallowed in `**kwargs`"}
+{"identifier": "forwarding-method-1-26", "tool": "pylint", "code": "no-self-use", "text": "Method could be a function"}
+{"identifier": "hand-written-conversion-1-03", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-1-03", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "hand-written-conversion-1-04", "tool": "ruff", "code": "ANN401", "text": "Dynamically typed expressions (typing.Any) are disallowed in `data`"}
+{"identifier": "hand-written-conversion-1-07", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-1-07", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "hand-written-conversion-1-09", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-1-10", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "hand-written-conversion-1-13", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "hand-written-conversion-1-16", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "hand-written-conversion-1-17", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-1-17", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "hand-written-conversion-1-05", "tool": "ruff", "code": "ANN201", "text": "Missing return type annotation for public function `output_format_template_context`"}
+{"identifier": "hand-written-conversion-1-08", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-1-11", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "hand-written-conversion-1-11", "tool": "pylint", "code": "missing-function-docstring", "text": "Missing function or method docstring"}
+{"identifier": "hand-written-conversion-1-15", "tool": "ruff", "code": "D102", "text": "Missing docstring in public method"}
+{"identifier": "value-stored-twice-1-01", "tool": "pylint", "code": "docstring-first-line-empty", "text": "First line empty in method docstring"}
+{"identifier": "value-stored-twice-1-05", "tool": "ruff", "code": "COM812", "text": "Trailing comma missing"}

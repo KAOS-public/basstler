@@ -1,0 +1,7 @@
+{"number": 408, "rule": "primitive-for-concept", "path": "packages/git/src/basstler/git/worktree.py", "first_line": 32}
+{"number": 408, "rule": "primitive-for-concept", "path": "packages/github/src/basstler/github/repository.py", "first_line": 492}
+{"number": 408, "rule": "primitive-for-concept", "path": "packages/stack/src/basstler/pull_request_stack/command_line.py", "first_line": 50}
+{"number": 423, "rule": "primitive-for-concept", "path": "packages/plan/src/basstler/plan/dependencies.py", "first_line": 335}
+{"number": 426, "rule": "primitive-for-concept", "path": "packages/hub/src/basstler/plan_site/logon_task.py", "first_line": 110}
+{"number": 439, "rule": "primitive-for-concept", "path": "packages/plan/src/basstler/plan/other_repository_plans.py", "first_line": 41}
+{"number": 407, "rule": "primitive-for-concept", "path": "packages/reviews/src/basstler/upstream_reviews/mirror/target.py", "first_line": 28}

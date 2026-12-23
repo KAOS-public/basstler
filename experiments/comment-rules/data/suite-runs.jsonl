@@ -1,0 +1,3 @@
+{"project": "nox", "before": "2 failed, 1157 passed, 51 skipped, 1 xpassed", "after": "2 failed, 1157 passed, 51 skipped, 1 xpassed", "newly_failing": []}
+{"project": "pip-audit", "before": "1 failed, 240 passed, 4 warnings", "after": "1 failed, 240 passed, 4 warnings", "newly_failing": []}
+{"project": "mkdocs", "before": "2 failed, 721 passed, 4 skipped, 1 error, 361 subtests passed", "after": "2 failed, 721 passed, 4 skipped, 1 error, 361 subtests passed", "newly_failing": []}
