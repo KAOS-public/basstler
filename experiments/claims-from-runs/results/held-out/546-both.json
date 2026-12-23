@@ -1,0 +1,33 @@
+{
+ "title": "Pull request #546",
+ "base": "02261e2b8f40cd409d52d82a3f9d602523d75c6a",
+ "head": "f21948c51da24e08cfa3afae3e2ecd08bbb18687",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/basstler/tests/hooks/test_check_setup.py::test_an_access_check_that_fails_is_reported_unverified_with_its_error",
+   "kind": "Fixed",
+   "reason": "Fails on the base on its own assertion, passes on the head.",
+   "change": "added",
+   "assertion": "assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE",
+   "failing_value": "assert <SetupCheckExitCode.SUCCESS: 0> is <SetupCheckExitCode.SETUP_INCOMPLETE: 1>\n +  where <SetupCheckExitCode.SUCCESS: 0> = SetupReport(exit_code=<SetupCheckExitCode.SUCCESS: 0>, results={<SetupCheck.TOOLING_FILES: 'tooling_files'>: CheckResu... /tmp/basstler-claims-2ex2o5n5/tests/test_an_access_check_that_fail0/project/CLAUDE.local.md')}, repository_results=[]).exit_code\n +  and   <SetupCheckExitCode.SETUP_INCOMPLETE: 1> = SetupCheckExitCode.SETUP_INCOMPLETE",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [],
+   "details": []
+  }
+ ],
+ "functions": [],
+ "test_files_left_out": [],
+ "tests_skipped": 0,
+ "unbroken_files": [
+  "plugin/hooks/check-setup.sh"
+ ],
+ "seconds": {
+  "copies and environments": 14.3,
+  "tests at the head": 132.7,
+  "tests on the base": 12.9,
+  "breaks": 0.0,
+  "all": 160.0
+ }
+}

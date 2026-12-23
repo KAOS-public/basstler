@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the tests prove</title>
+<style>
+:root { --ground:#f6f7f5; --card:#fff; --ink:#1c2321; --quiet:#5b6663; --line:#dbe0dd;
+  --good:#1d6b45; --good-ground:#e3f1e9; --bad:#a3341c; --bad-ground:#fbe9e4;
+  --warn:#7d5600; --warn-ground:#faf0d7; --code:#eef1ef; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; } }
+:root[data-theme=dark] { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--ground); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+main { max-width:56rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
+h1 { font-size:1.6rem; line-height:1.25; margin:0 0 .25rem; text-wrap:balance; }
+h2 { font-size:1.2rem; margin:2.25rem 0 .25rem; }
+h3 { font-size:1rem; margin:1.25rem 0 .5rem; overflow-wrap:anywhere; }
+p { margin:.25rem 0 .75rem; max-width:44rem; }
+.quiet { color:var(--quiet); }
+.small { font-size:.875rem; }
+code,pre { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.8125rem; }
+code { overflow-wrap:anywhere; }
+pre { background:var(--code); padding:.6rem .75rem; margin:.4rem 0; border-radius:6px;
+  overflow-x:auto; max-height:22rem; }
+.answer { list-style:none; margin:1rem 0; padding:0; }
+.answer li { padding:.45rem 0; border-top:1px solid var(--line); display:flex; gap:.75rem; }
+.answer b { flex:0 0 3rem; text-align:right; font-variant-numeric:tabular-nums; }
+.item { background:var(--card); border:1px solid var(--line); border-radius:8px;
+  padding:.7rem .85rem; margin:.6rem 0; }
+.item p { margin:.25rem 0; }
+.word { font-weight:600; font-size:.8125rem; padding:.1rem .45rem; border-radius:4px;
+  background:var(--code); white-space:nowrap; }
+.good { color:var(--good); background:var(--good-ground); }
+.bad { color:var(--bad); background:var(--bad-ground); }
+.warn { color:var(--warn); background:var(--warn-ground); }
+.removed { color:var(--bad); } .added { color:var(--good); }
+summary { cursor:pointer; padding:.3rem 0; }
+summary:focus-visible { outline:2px solid var(--good); outline-offset:2px; }
+ul.plain { margin:.25rem 0; padding-left:1.1rem; }
+</style>
+</head>
+<body>
+<main id="page"></main>
+<script>
+const claims = {
+ "title": "Pull request #552",
+ "base": "115745a898c9b294724b542403634949186251e3",
+ "head": "d0c1ed7d8a9882220600dc5ffe9c7e581bf15068",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/notes/tests/setup/test_inspection.py::test_a_check_that_raises_costs_its_own_finding_only",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.setup.inspection.SetupInspection` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/notes/src/basstler/setup/inspection.py::SetupFinding.from_answer",
+    "packages/notes/src/basstler/setup/inspection.py::SetupFinding.from_failure",
+    "packages/notes/src/basstler/setup/inspection.py::SetupInspection.findings",
+    "packages/notes/src/basstler/setup/report.py::SetupCheckScript.report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/notes/tests/setup/test_inspection.py::test_a_finding_is_listed_with_a_status_other_than_needing_setup",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.setup.inspection.SetupFinding` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 3,
+   "all_cases": 3,
+   "functions": [
+    "packages/notes/src/basstler/setup/inspection.py::SetupFinding.summary_line"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/notes/tests/setup/test_inspection.py::test_a_script_that_fails_leaves_what_this_process_found",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.setup.inspection.SetupInspection` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/setup/inspection.py::SetupFinding.from_answer",
+    "packages/notes/src/basstler/setup/inspection.py::SetupFinding.from_failure",
+    "packages/notes/src/basstler/setup/inspection.py::SetupInspection.findings",
+    "packages/notes/src/basstler/setup/report.py::SetupCheckScript.report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.setup.inspection.SetupInspection` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/setup/inspection.py::SetupFinding.from_answer",
+    "packages/notes/src/basstler/setup/inspection.py::SetupInspection.findings",
+    "packages/notes/src/basstler/setup/report.py::SetupCheckScript.report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/hooks/test_check_setup.py::test_a_gate_reports_exactly_the_checks_its_skill_needs",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 6,
+   "all_cases": 6,
+   "functions": [
+    "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.gate",
+    "packages/notes/src/basstler/setup/report.py::SetupCheckScript.report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/hooks/test_check_setup.py::test_a_plan_site_needing_setup_does_not_stop_a_planning_skill",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 5,
+   "all_cases": 5,
+   "functions": [
+    "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.gate",
+    "packages/notes/src/basstler/setup/report.py::SetupCheckScript.report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/hooks/test_check_setup.py::test_a_plan_site_needing_setup_does_not_stop_reading_upstream_reviews",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.gate",
+    "packages/notes/src/basstler/setup/report.py::SetupCheckScript.report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/hooks/test_check_setup.py::test_a_planning_skill_needs_no_named_upstream",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.gate",
+    "packages/notes/src/basstler/setup/report.py::SetupCheckScript.report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/hooks/test_check_setup.py::test_reading_upstream_reviews_stops_without_a_named_upstream",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.gate",
+    "packages/notes/src/basstler/setup/report.py::SetupCheckScript.report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_messages_without_credentials.py::test_every_error_naming_a_remote_leaves_its_credential_out",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/setup/gate.py::",
+    "packages/notes/src/basstler/setup/gate.py::BasstlerSkill.gate"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_live_item_records.py::test_the_build_writes_each_plan_s_records_as_its_manifest_states_them",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_local_build.py::test_every_page_of_the_local_build_reads_github_through_the_server",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_local_build.py::test_the_local_build_renders_every_valid_plan_of_the_selected_repositories",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/setup/report.py::",
+    "packages/notes/src/basstler/setup/report.py::CheckSetupOption",
+    "packages/notes/src/basstler/setup/report.py::CheckStatus.incomplete",
+    "packages/notes/src/basstler/setup/report.py::CheckStatus.left_to_the_user",
+    "packages/notes/src/basstler/setup/report.py::SetupCheckScript.report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_a_build_without_a_policy_publishes_no_ranking",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_a_plan_items_task_links_its_card_and_gives_the_cards_command",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_a_pull_requests_task_links_its_pull_request",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_a_stage_of_an_item_whose_status_still_says_not_started_gives_the_resolve_command",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_a_task_is_published_with_the_source_that_drew_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_a_task_links_the_page_its_plan_is_published_under",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_a_task_says_whether_it_starts_new_work",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_a_task_without_a_pull_request_links_none",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_an_issue_assigned_to_someone_else_is_published_as_waiting",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_an_issues_task_links_the_issue_and_gives_no_command",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_an_item_of_another_plan_waiting_on_a_task_counts_as_its_leverage",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_builds_at_different_times_of_the_same_ranking_have_the_same_digest",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_each_task_is_published_with_its_place_in_the_ranking",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_only_pull_requests_waiting_for_review_count_against_the_limit",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_only_tasks_with_a_finding_are_listed_to_fix",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_the_build_publishes_every_task_first_ranked_first",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_the_days_point_budget_is_the_policys",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_the_days_queue_is_published_in_the_order_of_the_policys_slots",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_the_diverse_day_is_offered_first",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_the_hub_lists_the_waiting_work_with_what_it_waits_on",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_the_hub_reads_the_ranking_from_its_file_on_the_site",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_the_hub_shows_a_finding_with_how_to_fix_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_the_hub_shows_every_task_with_why_it_is_actionable_and_its_command",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_the_limit_is_exceeded_once_more_wait_than_it_allows",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 3,
+   "all_cases": 3,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_the_local_site_ranks_the_work_of_private_repositories",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_the_public_site_never_ranks_the_work_of_a_private_repository",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_the_queue_of_each_choice_of_day_is_published",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_the_ranking_carries_the_policys_awaiting_review_limit",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_the_ranking_carries_the_time_the_site_was_built",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_the_ranking_has_no_page_of_its_own",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_recommendations.py::test_the_tasks_are_grouped_by_kind_in_rank_order",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_survives_the_session_start_that_began_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/setup/report.py::",
+    "packages/notes/src/basstler/setup/report.py::CheckSetupOption",
+    "packages/notes/src/basstler/setup/report.py::CheckStatus.incomplete",
+    "packages/notes/src/basstler/setup/report.py::CheckStatus.left_to_the_user",
+    "packages/notes/src/basstler/setup/report.py::SetupCheckScript.report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_that_outlasts_the_deadline_still_ends",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/setup/report.py::",
+    "packages/notes/src/basstler/setup/report.py::CheckSetupOption",
+    "packages/notes/src/basstler/setup/report.py::CheckStatus.incomplete",
+    "packages/notes/src/basstler/setup/report.py::CheckStatus.left_to_the_user",
+    "packages/notes/src/basstler/setup/report.py::SetupCheckScript.report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_starting_during_a_move_leaves_the_service_to_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/notes/src/basstler/setup/report.py::",
+    "packages/notes/src/basstler/setup/report.py::CheckSetupOption",
+    "packages/notes/src/basstler/setup/report.py::CheckStatus.incomplete",
+    "packages/notes/src/basstler/setup/report.py::CheckStatus.left_to_the_user",
+    "packages/notes/src/basstler/setup/report.py::SetupCheckScript.report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_starting_while_the_old_server_stops_does_not_find_its_port_taken",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/setup/report.py::",
+    "packages/notes/src/basstler/setup/report.py::CheckSetupOption",
+    "packages/notes/src/basstler/setup/report.py::CheckStatus.incomplete",
+    "packages/notes/src/basstler/setup/report.py::CheckStatus.left_to_the_user",
+    "packages/notes/src/basstler/setup/report.py::SetupCheckScript.report"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/notes/tests/review_comments/test_session_start.py::test_a_session_start_collects_the_review_comments",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/notes/tests/setup/test_checks.py::test_every_check_is_in_the_default_playbook",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/notes/tests/setup/test_session_start_steps.py::test_the_report_is_in_the_default_playbook",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/notes/src/basstler/personal_notes/contribution.py::NotesContribution.playbook_components"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "packages/notes/src/basstler/personal_notes/contribution.py",
+   "function": "NotesContribution.playbook_components",
+   "is_new": false,
+   "first_line": 86,
+   "tests": [
+    "packages/hub/tests/plan_site/test_live_item_records.py::test_the_build_writes_each_plan_s_records_as_its_manifest_states_them",
+    "packages/hub/tests/plan_site/test_local_build.py::test_every_page_of_the_local_build_reads_github_through_the_server",
+    "packages/hub/tests/plan_site/test_local_build.py::test_the_local_build_renders_every_valid_plan_of_the_selected_repositories",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_a_build_without_a_policy_publishes_no_ranking",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_a_plan_items_task_links_its_card_and_gives_the_cards_command",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_a_pull_requests_task_links_its_pull_request",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_a_stage_of_an_item_whose_status_still_says_not_started_gives_the_resolve_command",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_a_task_is_published_with_the_source_that_drew_it",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_a_task_links_the_page_its_plan_is_published_under",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_a_task_says_whether_it_starts_new_work",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_a_task_without_a_pull_request_links_none",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_an_issue_assigned_to_someone_else_is_published_as_waiting",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_an_issues_task_links_the_issue_and_gives_no_command",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_an_item_of_another_plan_waiting_on_a_task_counts_as_its_leverage",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_builds_at_different_times_of_the_same_ranking_have_the_same_digest",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_each_task_is_published_with_its_place_in_the_ranking",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_only_pull_requests_waiting_for_review_count_against_the_limit",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_only_tasks_with_a_finding_are_listed_to_fix",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_the_build_publishes_every_task_first_ranked_first",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_the_days_point_budget_is_the_policys",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_the_days_queue_is_published_in_the_order_of_the_policys_slots",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_the_diverse_day_is_offered_first",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_the_hub_lists_the_waiting_work_with_what_it_waits_on",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_the_hub_reads_the_ranking_from_its_file_on_the_site",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_the_hub_shows_a_finding_with_how_to_fix_it",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_the_hub_shows_every_task_with_why_it_is_actionable_and_its_command",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_the_limit_is_exceeded_once_more_wait_than_it_allows",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_the_local_site_ranks_the_work_of_private_repositories",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_the_public_site_never_ranks_the_work_of_a_private_repository",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_the_queue_of_each_choice_of_day_is_published",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_the_ranking_carries_the_policys_awaiting_review_limit",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_the_ranking_carries_the_time_the_site_was_built",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_the_ranking_has_no_page_of_its_own",
+    "packages/hub/tests/plan_site/test_recommendations.py::test_the_tasks_are_grouped_by_kind_in_rank_order",
+    "packages/notes/tests/review_comments/test_session_start.py::test_a_session_start_collects_the_review_comments",
+    "packages/notes/tests/setup/test_checks.py::test_every_check_is_in_the_default_playbook",
+    "packages/notes/tests/setup/test_session_start_steps.py::test_the_report_is_in_the_default_playbook"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/notes/src/basstler/personal_notes/contribution.py",
+     "line": 106,
+     "function": "NotesContribution.playbook_components",
+     "kind": "a named argument is dropped",
+     "original": "CommandGroup(app=setup_app)",
+     "replacement": "CommandGroup()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_checks.py",
+     "tests": 81,
+     "seconds": 0.75,
+     "diff": "@@ -104,5 +104,5 @@\n             PackageDependenciesCheck(),\n             FeatureTipsCheck(),\n-            CommandGroup(app=setup_app),\n+            CommandGroup(),\n             ForkSetupSteps(),\n         )"
+    }
+   ]
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/gate.py",
+   "function": "BasstlerSkill.gate",
+   "is_new": false,
+   "first_line": 92,
+   "tests": [
+    "packages/basstler/tests/hooks/test_check_setup.py::test_a_gate_reports_exactly_the_checks_its_skill_needs",
+    "packages/basstler/tests/hooks/test_check_setup.py::test_a_plan_site_needing_setup_does_not_stop_a_planning_skill",
+    "packages/basstler/tests/hooks/test_check_setup.py::test_a_plan_site_needing_setup_does_not_stop_reading_upstream_reviews",
+    "packages/basstler/tests/hooks/test_check_setup.py::test_a_planning_skill_needs_no_named_upstream",
+    "packages/basstler/tests/hooks/test_check_setup.py::test_reading_upstream_reviews_stops_without_a_named_upstream",
+    "packages/basstler/tests/test_messages_without_credentials.py::test_every_error_naming_a_remote_leaves_its_credential_out"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/notes/src/basstler/setup/gate.py",
+     "line": 93,
+     "function": "BasstlerSkill.gate",
+     "kind": "this part of the change is undone",
+     "original": "",
+     "replacement": "    def check_setup_arguments(cls) -> list[str]:\n        \"\"\"\n        :return: The flags that make check-setup.sh report exactly :attr:`required_checks`,\n            requiring an upstream when :attr:`SetupCheckName.STACK_UPSTREAM` is among them.\n        \"\"\"\n        upstream = (\n            [CheckSetupOption.REQUIRE_UPSTREAM]\n            if SetupCheckName.STACK_UPSTREAM in cls.required_checks\n            else []\n        )\n        return [\n            *upstream,\n            *(\n                argument\n                for check in SetupCheckName\n                if check in cls.required_checks\n                for argument in (CheckSetupOption.ONLY, check)\n            ),\n        ]\n\n    @classmethod\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Old code passes",
+     "noticed_by": "",
+     "tests": 18,
+     "seconds": 3.96,
+     "diff": "@@ -91,4 +91,25 @@\n \n     @classmethod\n+    def check_setup_arguments(cls) -> list[str]:\n+        \"\"\"\n+        :return: The flags that make check-setup.sh report exactly :attr:`required_checks`,\n+            requiring an upstream when :attr:`SetupCheckName.STACK_UPSTREAM` is among them.\n+        \"\"\"\n+        upstream = (\n+            [CheckSetupOption.REQUIRE_UPSTREAM]\n+            if SetupCheckName.STACK_UPSTREAM in cls.required_checks\n+            else []\n+        )\n+        return [\n+            *upstream,\n+            *(\n+                argument\n+                for check in SetupCheckName\n+                if check in cls.required_checks\n+                for argument in (CheckSetupOption.ONLY, check)\n+            ),\n+        ]\n+\n+    @classmethod\n     def gate(cls, *, script: SetupCheckScript) -> SetupReport:\n         \"\"\"\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/gate.py",
+     "line": 101,
+     "function": "BasstlerSkill.gate",
+     "kind": "a named argument is dropped",
+     "original": "script.report(\n            requested_checks=cls.required_checks,\n            requires_upstream=SetupCheckName.STACK_UPSTREAM in cls.required_checks,\n        )",
+     "replacement": "script.report(requires_upstream=SetupCheckName.STACK_UPSTREAM in cls.required_checks)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/basstler/tests/hooks/test_check_setup.py::test_a_gate_reports_exactly_the_checks_its_skill_needs[PlanCreate]",
+     "tests": 54,
+     "seconds": 33.14,
+     "diff": "@@ -99,8 +99,5 @@\n             or its report lacks one of those checks or holds an unreadable row.\n         \"\"\"\n-        return script.report(\n-            requested_checks=cls.required_checks,\n-            requires_upstream=SetupCheckName.STACK_UPSTREAM in cls.required_checks,\n-        )\n+        return script.report(requires_upstream=SetupCheckName.STACK_UPSTREAM in cls.required_checks)\n \n     @classmethod\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/gate.py",
+     "line": 101,
+     "function": "BasstlerSkill.gate",
+     "kind": "a named argument is dropped",
+     "original": "script.report(\n            requested_checks=cls.required_checks,\n            requires_upstream=SetupCheckName.STACK_UPSTREAM in cls.required_checks,\n        )",
+     "replacement": "script.report(requested_checks=cls.required_checks)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/basstler/tests/hooks/test_check_setup.py::test_reading_upstream_reviews_stops_without_a_named_upstream",
+     "tests": 54,
+     "seconds": 53.5,
+     "diff": "@@ -99,8 +99,5 @@\n             or its report lacks one of those checks or holds an unreadable row.\n         \"\"\"\n-        return script.report(\n-            requested_checks=cls.required_checks,\n-            requires_upstream=SetupCheckName.STACK_UPSTREAM in cls.required_checks,\n-        )\n+        return script.report(requested_checks=cls.required_checks)\n \n     @classmethod\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/gate.py",
+     "line": 101,
+     "function": "BasstlerSkill.gate",
+     "kind": "this part of the change is undone",
+     "original": "        return script.report(\n",
+     "replacement": "        return SetupReport.from_completed_process(\n            process=script.run(*cls.check_setup_arguments()),\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/basstler/tests/hooks/test_check_setup.py::test_a_gate_reports_exactly_the_checks_its_skill_needs[PlanCreate]",
+     "tests": 54,
+     "seconds": 28.48,
+     "diff": "@@ -99,5 +99,6 @@\n             or its report lacks one of those checks or holds an unreadable row.\n         \"\"\"\n-        return script.report(\n+        return SetupReport.from_completed_process(\n+            process=script.run(*cls.check_setup_arguments()),\n             requested_checks=cls.required_checks,\n             requires_upstream=SetupCheckName.STACK_UPSTREAM in cls.required_checks,\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/gate.py",
+   "function": "check_skill_setup",
+   "is_new": false,
+   "first_line": 226,
+   "tests": [],
+   "lines_not_run": [
+    250
+   ],
+   "breaks": [
+    {
+     "path": "packages/notes/src/basstler/setup/gate.py",
+     "line": 250,
+     "function": "check_skill_setup",
+     "kind": "this part of the change is undone",
+     "original": "        logger.info(SetupFinding(subject=check, result=result).report_row)\n",
+     "replacement": "        logger.info(f\"{check}{ReportRowField.SEPARATOR}{result.fields}\")\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -248,5 +248,5 @@\n     )\n     for check, result in report.results.items():\n-        logger.info(SetupFinding(subject=check, result=result).report_row)\n+        logger.info(f\"{check}{ReportRowField.SEPARATOR}{result.fields}\")\n     return report.exit_code\n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/inspection.py",
+   "function": "",
+   "is_new": true,
+   "first_line": 1,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 34,
+     "function": "",
+     "kind": "a named argument is dropped",
+     "original": "StandardStreamHandler.logger_for(module_name=__name__)",
+     "replacement": "StandardStreamHandler.logger_for()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py",
+     "tests": 55,
+     "seconds": 1.08,
+     "diff": "@@ -32,5 +32,5 @@\n from basstler.standard_streams import StandardStreamHandler\n \n-logger = StandardStreamHandler.logger_for(module_name=__name__)\n+logger = StandardStreamHandler.logger_for()\n \"\"\"\n This module's logger, which is also what its command prints through.\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 209,
+     "function": "",
+     "kind": "a named argument is dropped",
+     "original": "App(name=\"setup\", help=\"Check what a clone still needs to be set up.\")",
+     "replacement": "App(help='Check what a clone still needs to be set up.')",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 55,
+     "seconds": 53.23,
+     "diff": "@@ -207,5 +207,5 @@\n # %% the command line\n \n-setup_app = App(name=\"setup\", help=\"Check what a clone still needs to be set up.\")\n+setup_app = App(help='Check what a clone still needs to be set up.')\n \"\"\"\n The ``basstler setup`` command group.\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 209,
+     "function": "",
+     "kind": "a named argument is dropped",
+     "original": "App(name=\"setup\", help=\"Check what a clone still needs to be set up.\")",
+     "replacement": "App(name='setup')",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Unsettled",
+     "noticed_by": "",
+     "tests": 55,
+     "seconds": 51.99,
+     "diff": "@@ -207,5 +207,5 @@\n # %% the command line\n \n-setup_app = App(name=\"setup\", help=\"Check what a clone still needs to be set up.\")\n+setup_app = App(name='setup')\n \"\"\"\n The ``basstler setup`` command group.\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/inspection.py",
+   "function": "SetupFinding.from_answer",
+   "is_new": true,
+   "first_line": 75,
+   "tests": [
+    "packages/notes/tests/setup/test_inspection.py::test_a_check_that_raises_costs_its_own_finding_only",
+    "packages/notes/tests/setup/test_inspection.py::test_a_script_that_fails_leaves_what_this_process_found",
+    "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 86,
+     "function": "SetupFinding.from_answer",
+     "kind": "the condition always holds",
+     "original": "error is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+     "tests": 7,
+     "seconds": 1.57,
+     "diff": "@@ -84,5 +84,5 @@\n         \"\"\"\n         error = answer.exception()\n-        if error is not None:\n+        if True:\n             return cls.from_failure(\n                 subject=check.check_name,\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 86,
+     "function": "SetupFinding.from_answer",
+     "kind": "the condition never holds",
+     "original": "error is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_a_check_that_raises_costs_its_own_finding_only[needed]",
+     "tests": 7,
+     "seconds": 0.54,
+     "diff": "@@ -84,5 +84,5 @@\n         \"\"\"\n         error = answer.exception()\n-        if error is not None:\n+        if False:\n             return cls.from_failure(\n                 subject=check.check_name,\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 87,
+     "function": "SetupFinding.from_answer",
+     "kind": "a named argument is dropped",
+     "original": "cls.from_failure(\n                subject=check.check_name,\n                error=error,\n                status=check.status_when_unreadable,\n            )",
+     "replacement": "cls.from_failure(error=error, status=check.status_when_unreadable)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_a_check_that_raises_costs_its_own_finding_only[needed]",
+     "tests": 7,
+     "seconds": 0.54,
+     "diff": "@@ -85,9 +85,5 @@\n         error = answer.exception()\n         if error is not None:\n-            return cls.from_failure(\n-                subject=check.check_name,\n-                error=error,\n-                status=check.status_when_unreadable,\n-            )\n+            return cls.from_failure(error=error, status=check.status_when_unreadable)\n         result = answer.result()\n         if result is None:\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 87,
+     "function": "SetupFinding.from_answer",
+     "kind": "a named argument is dropped",
+     "original": "cls.from_failure(\n                subject=check.check_name,\n                error=error,\n                status=check.status_when_unreadable,\n            )",
+     "replacement": "cls.from_failure(subject=check.check_name, status=check.status_when_unreadable)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_a_check_that_raises_costs_its_own_finding_only[needed]",
+     "tests": 7,
+     "seconds": 0.62,
+     "diff": "@@ -85,9 +85,5 @@\n         error = answer.exception()\n         if error is not None:\n-            return cls.from_failure(\n-                subject=check.check_name,\n-                error=error,\n-                status=check.status_when_unreadable,\n-            )\n+            return cls.from_failure(subject=check.check_name, status=check.status_when_unreadable)\n         result = answer.result()\n         if result is None:\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 87,
+     "function": "SetupFinding.from_answer",
+     "kind": "a named argument is dropped",
+     "original": "cls.from_failure(\n                subject=check.check_name,\n                error=error,\n                status=check.status_when_unreadable,\n            )",
+     "replacement": "cls.from_failure(subject=check.check_name, error=error)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_a_check_that_raises_costs_its_own_finding_only[optional]",
+     "tests": 7,
+     "seconds": 1.25,
+     "diff": "@@ -85,9 +85,5 @@\n         error = answer.exception()\n         if error is not None:\n-            return cls.from_failure(\n-                subject=check.check_name,\n-                error=error,\n-                status=check.status_when_unreadable,\n-            )\n+            return cls.from_failure(subject=check.check_name, error=error)\n         result = answer.result()\n         if result is None:\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 93,
+     "function": "SetupFinding.from_answer",
+     "kind": "the condition always holds",
+     "original": "result is None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+     "tests": 7,
+     "seconds": 0.58,
+     "diff": "@@ -91,5 +91,5 @@\n             )\n         result = answer.result()\n-        if result is None:\n+        if True:\n             return None\n         return cls(subject=check.check_name, result=result)\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 93,
+     "function": "SetupFinding.from_answer",
+     "kind": "the condition never holds",
+     "original": "result is None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+     "tests": 7,
+     "seconds": 0.74,
+     "diff": "@@ -91,5 +91,5 @@\n             )\n         result = answer.result()\n-        if result is None:\n+        if False:\n             return None\n         return cls(subject=check.check_name, result=result)\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 95,
+     "function": "SetupFinding.from_answer",
+     "kind": "a named argument is dropped",
+     "original": "cls(subject=check.check_name, result=result)",
+     "replacement": "cls(result=result)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+     "tests": 7,
+     "seconds": 0.59,
+     "diff": "@@ -93,5 +93,5 @@\n         if result is None:\n             return None\n-        return cls(subject=check.check_name, result=result)\n+        return cls(result=result)\n \n     @property\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 95,
+     "function": "SetupFinding.from_answer",
+     "kind": "a named argument is dropped",
+     "original": "cls(subject=check.check_name, result=result)",
+     "replacement": "cls(subject=check.check_name)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+     "tests": 7,
+     "seconds": 0.69,
+     "diff": "@@ -93,5 +93,5 @@\n         if result is None:\n             return None\n-        return cls(subject=check.check_name, result=result)\n+        return cls(subject=check.check_name)\n \n     @property\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/inspection.py",
+   "function": "SetupFinding.from_failure",
+   "is_new": true,
+   "first_line": 58,
+   "tests": [
+    "packages/notes/tests/setup/test_inspection.py::test_a_check_that_raises_costs_its_own_finding_only",
+    "packages/notes/tests/setup/test_inspection.py::test_a_script_that_fails_leaves_what_this_process_found"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 72,
+     "function": "SetupFinding.from_failure",
+     "kind": "a named argument is dropped",
+     "original": "SummaryRow.from_failure(summary_label=subject, error=error)",
+     "replacement": "SummaryRow.from_failure(error=error)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_a_check_that_raises_costs_its_own_finding_only[needed]",
+     "tests": 7,
+     "seconds": 1.56,
+     "diff": "@@ -70,5 +70,5 @@\n         :return: The finding that the subject was not checked, and why.\n         \"\"\"\n-        row = SummaryRow.from_failure(summary_label=subject, error=error)\n+        row = SummaryRow.from_failure(error=error)\n         return cls(subject=subject, result=CheckResult(status=status, detail=row.line))\n \n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 72,
+     "function": "SetupFinding.from_failure",
+     "kind": "a named argument is dropped",
+     "original": "SummaryRow.from_failure(summary_label=subject, error=error)",
+     "replacement": "SummaryRow.from_failure(summary_label=subject)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_a_check_that_raises_costs_its_own_finding_only[needed]",
+     "tests": 7,
+     "seconds": 0.53,
+     "diff": "@@ -70,5 +70,5 @@\n         :return: The finding that the subject was not checked, and why.\n         \"\"\"\n-        row = SummaryRow.from_failure(summary_label=subject, error=error)\n+        row = SummaryRow.from_failure(summary_label=subject)\n         return cls(subject=subject, result=CheckResult(status=status, detail=row.line))\n \n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 73,
+     "function": "SetupFinding.from_failure",
+     "kind": "a named argument is dropped",
+     "original": "cls(subject=subject, result=CheckResult(status=status, detail=row.line))",
+     "replacement": "cls(result=CheckResult(status=status, detail=row.line))",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_a_check_that_raises_costs_its_own_finding_only[needed]",
+     "tests": 7,
+     "seconds": 0.49,
+     "diff": "@@ -71,5 +71,5 @@\n         \"\"\"\n         row = SummaryRow.from_failure(summary_label=subject, error=error)\n-        return cls(subject=subject, result=CheckResult(status=status, detail=row.line))\n+        return cls(result=CheckResult(status=status, detail=row.line))\n \n     @classmethod\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 73,
+     "function": "SetupFinding.from_failure",
+     "kind": "a named argument is dropped",
+     "original": "cls(subject=subject, result=CheckResult(status=status, detail=row.line))",
+     "replacement": "cls(subject=subject)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_a_check_that_raises_costs_its_own_finding_only[needed]",
+     "tests": 7,
+     "seconds": 0.58,
+     "diff": "@@ -71,5 +71,5 @@\n         \"\"\"\n         row = SummaryRow.from_failure(summary_label=subject, error=error)\n-        return cls(subject=subject, result=CheckResult(status=status, detail=row.line))\n+        return cls(subject=subject)\n \n     @classmethod\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 73,
+     "function": "SetupFinding.from_failure",
+     "kind": "a named argument is dropped",
+     "original": "CheckResult(status=status, detail=row.line)",
+     "replacement": "CheckResult(detail=row.line)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_a_check_that_raises_costs_its_own_finding_only[needed]",
+     "tests": 7,
+     "seconds": 0.53,
+     "diff": "@@ -71,5 +71,5 @@\n         \"\"\"\n         row = SummaryRow.from_failure(summary_label=subject, error=error)\n-        return cls(subject=subject, result=CheckResult(status=status, detail=row.line))\n+        return cls(subject=subject, result=CheckResult(detail=row.line))\n \n     @classmethod\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 73,
+     "function": "SetupFinding.from_failure",
+     "kind": "a named argument is dropped",
+     "original": "CheckResult(status=status, detail=row.line)",
+     "replacement": "CheckResult(status=status)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_a_check_that_raises_costs_its_own_finding_only[needed]",
+     "tests": 7,
+     "seconds": 0.55,
+     "diff": "@@ -71,5 +71,5 @@\n         \"\"\"\n         row = SummaryRow.from_failure(summary_label=subject, error=error)\n-        return cls(subject=subject, result=CheckResult(status=status, detail=row.line))\n+        return cls(subject=subject, result=CheckResult(status=status))\n \n     @classmethod\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/inspection.py",
+   "function": "SetupFinding.report_row",
+   "is_new": true,
+   "first_line": 97,
+   "tests": [],
+   "lines_not_run": [
+    102
+   ],
+   "breaks": []
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/inspection.py",
+   "function": "SetupFinding.summary_line",
+   "is_new": true,
+   "first_line": 104,
+   "tests": [
+    "packages/notes/tests/setup/test_inspection.py::test_a_finding_is_listed_with_a_status_other_than_needing_setup"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 110,
+     "function": "SetupFinding.summary_line",
+     "kind": "the condition always holds",
+     "original": "self.result.status is CheckStatus.NEEDS_SETUP",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_a_finding_is_listed_with_a_status_other_than_needing_setup[unverified-plan_site (unverified): why]",
+     "tests": 7,
+     "seconds": 0.92,
+     "diff": "@@ -108,5 +108,5 @@\n         that something needs setup.\n         \"\"\"\n-        if self.result.status is CheckStatus.NEEDS_SETUP:\n+        if True:\n             return f\"{self.subject}: {self.result.detail}\"\n         return f\"{self.subject} ({self.result.status}): {self.result.detail}\"\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 110,
+     "function": "SetupFinding.summary_line",
+     "kind": "the condition never holds",
+     "original": "self.result.status is CheckStatus.NEEDS_SETUP",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_a_finding_is_listed_with_a_status_other_than_needing_setup[needs-setup-plan_site: why]",
+     "tests": 7,
+     "seconds": 1.11,
+     "diff": "@@ -108,5 +108,5 @@\n         that something needs setup.\n         \"\"\"\n-        if self.result.status is CheckStatus.NEEDS_SETUP:\n+        if False:\n             return f\"{self.subject}: {self.result.detail}\"\n         return f\"{self.subject} ({self.result.status}): {self.result.detail}\"\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/inspection.py",
+   "function": "SetupInspection.findings",
+   "is_new": true,
+   "first_line": 153,
+   "tests": [
+    "packages/notes/tests/setup/test_inspection.py::test_a_check_that_raises_costs_its_own_finding_only",
+    "packages/notes/tests/setup/test_inspection.py::test_a_script_that_fails_leaves_what_this_process_found",
+    "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 161,
+     "function": "SetupInspection.findings",
+     "kind": "a named argument is dropped",
+     "original": "executor.submit(check.result, clone=self.script.clone)",
+     "replacement": "executor.submit(check.result)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+     "tests": 7,
+     "seconds": 0.52,
+     "diff": "@@ -159,5 +159,5 @@\n         with ThreadPoolExecutor() as executor:\n             answers = [\n-                (check, executor.submit(check.result, clone=self.script.clone))\n+                (check, executor.submit(check.result))\n                 for check in self.checks\n             ]\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 167,
+     "function": "SetupInspection.findings",
+     "kind": "the filter is dropped",
+     "original": "finding := SetupFinding.from_answer(check=check, answer=answer)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+     "tests": 7,
+     "seconds": 0.54,
+     "diff": "@@ -165,5 +165,5 @@\n                 finding\n                 for check, answer in answers\n-                if (finding := SetupFinding.from_answer(check=check, answer=answer))\n+                if (True)\n             ]\n             unanswered = frozenset(SetupCheckName) - {\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 167,
+     "function": "SetupInspection.findings",
+     "kind": "a named argument is dropped",
+     "original": "SetupFinding.from_answer(check=check, answer=answer)",
+     "replacement": "SetupFinding.from_answer(answer=answer)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+     "tests": 7,
+     "seconds": 0.57,
+     "diff": "@@ -165,5 +165,5 @@\n                 finding\n                 for check, answer in answers\n-                if (finding := SetupFinding.from_answer(check=check, answer=answer))\n+                if (finding := SetupFinding.from_answer(answer=answer))\n             ]\n             unanswered = frozenset(SetupCheckName) - {\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 167,
+     "function": "SetupInspection.findings",
+     "kind": "a named argument is dropped",
+     "original": "SetupFinding.from_answer(check=check, answer=answer)",
+     "replacement": "SetupFinding.from_answer(check=check)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+     "tests": 7,
+     "seconds": 0.53,
+     "diff": "@@ -165,5 +165,5 @@\n                 finding\n                 for check, answer in answers\n-                if (finding := SetupFinding.from_answer(check=check, answer=answer))\n+                if (finding := SetupFinding.from_answer(check=check))\n             ]\n             unanswered = frozenset(SetupCheckName) - {\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 172,
+     "function": "SetupInspection.findings",
+     "kind": "a named argument is dropped",
+     "original": "executor.submit(self.script.report, requested_checks=unanswered)",
+     "replacement": "executor.submit(self.script.report)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+     "tests": 7,
+     "seconds": 0.66,
+     "diff": "@@ -170,5 +170,5 @@\n                 finding.subject for finding in found\n             }\n-            scripted = executor.submit(self.script.report, requested_checks=unanswered)\n+            scripted = executor.submit(self.script.report)\n             error = scripted.exception()\n         script_failures = []\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 175,
+     "function": "SetupInspection.findings",
+     "kind": "the condition always holds",
+     "original": "error is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+     "tests": 7,
+     "seconds": 0.66,
+     "diff": "@@ -173,5 +173,5 @@\n             error = scripted.exception()\n         script_failures = []\n-        if error is not None:\n+        if True:\n             script_failures.append(\n                 SetupFinding.from_failure(\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 175,
+     "function": "SetupInspection.findings",
+     "kind": "the condition never holds",
+     "original": "error is not None",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_a_script_that_fails_leaves_what_this_process_found",
+     "tests": 7,
+     "seconds": 1.08,
+     "diff": "@@ -173,5 +173,5 @@\n             error = scripted.exception()\n         script_failures = []\n-        if error is not None:\n+        if False:\n             script_failures.append(\n                 SetupFinding.from_failure(\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 176,
+     "function": "SetupInspection.findings",
+     "kind": "the call is removed",
+     "original": "script_failures.append(\n                SetupFinding.from_failure(\n                    subject=SetupPluginLocation.SETUP_CHECK_SCRIPT.name, error=error\n                )\n            )",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_a_script_that_fails_leaves_what_this_process_found",
+     "tests": 7,
+     "seconds": 0.64,
+     "diff": "@@ -174,9 +174,5 @@\n         script_failures = []\n         if error is not None:\n-            script_failures.append(\n-                SetupFinding.from_failure(\n-                    subject=SetupPluginLocation.SETUP_CHECK_SCRIPT.name, error=error\n-                )\n-            )\n+            pass\n         else:\n             report = scripted.result()\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 177,
+     "function": "SetupInspection.findings",
+     "kind": "a named argument is dropped",
+     "original": "SetupFinding.from_failure(\n                    subject=SetupPluginLocation.SETUP_CHECK_SCRIPT.name, error=error\n                )",
+     "replacement": "SetupFinding.from_failure(error=error)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_a_script_that_fails_leaves_what_this_process_found",
+     "tests": 7,
+     "seconds": 0.67,
+     "diff": "@@ -175,7 +175,5 @@\n         if error is not None:\n             script_failures.append(\n-                SetupFinding.from_failure(\n-                    subject=SetupPluginLocation.SETUP_CHECK_SCRIPT.name, error=error\n-                )\n+                SetupFinding.from_failure(error=error)\n             )\n         else:\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 177,
+     "function": "SetupInspection.findings",
+     "kind": "a named argument is dropped",
+     "original": "SetupFinding.from_failure(\n                    subject=SetupPluginLocation.SETUP_CHECK_SCRIPT.name, error=error\n                )",
+     "replacement": "SetupFinding.from_failure(subject=SetupPluginLocation.SETUP_CHECK_SCRIPT.name)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_a_script_that_fails_leaves_what_this_process_found",
+     "tests": 7,
+     "seconds": 0.57,
+     "diff": "@@ -175,7 +175,5 @@\n         if error is not None:\n             script_failures.append(\n-                SetupFinding.from_failure(\n-                    subject=SetupPluginLocation.SETUP_CHECK_SCRIPT.name, error=error\n-                )\n+                SetupFinding.from_failure(subject=SetupPluginLocation.SETUP_CHECK_SCRIPT.name)\n             )\n         else:\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 184,
+     "function": "SetupInspection.findings",
+     "kind": "a named argument is dropped",
+     "original": "SetupFinding(subject=check, result=result)",
+     "replacement": "SetupFinding(result=result)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+     "tests": 7,
+     "seconds": 0.52,
+     "diff": "@@ -182,5 +182,5 @@\n             report = scripted.result()\n             found += [\n-                SetupFinding(subject=check, result=result)\n+                SetupFinding(result=result)\n                 for check, result in report.results.items()\n             ]\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 184,
+     "function": "SetupInspection.findings",
+     "kind": "a named argument is dropped",
+     "original": "SetupFinding(subject=check, result=result)",
+     "replacement": "SetupFinding(subject=check)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+     "tests": 7,
+     "seconds": 0.74,
+     "diff": "@@ -182,5 +182,5 @@\n             report = scripted.result()\n             found += [\n-                SetupFinding(subject=check, result=result)\n+                SetupFinding(subject=check)\n                 for check, result in report.results.items()\n             ]\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 188,
+     "function": "SetupInspection.findings",
+     "kind": "a named argument is dropped",
+     "original": "SetupFinding(\n                    subject=RepositoryCheck.PLAN_SITE_REPOSITORY, result=result\n                )",
+     "replacement": "SetupFinding(result=result)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 7,
+     "seconds": 0.61,
+     "diff": "@@ -186,7 +186,5 @@\n             ]\n             found += [\n-                SetupFinding(\n-                    subject=RepositoryCheck.PLAN_SITE_REPOSITORY, result=result\n-                )\n+                SetupFinding(result=result)\n                 for result in report.repository_results\n             ]\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 188,
+     "function": "SetupInspection.findings",
+     "kind": "a named argument is dropped",
+     "original": "SetupFinding(\n                    subject=RepositoryCheck.PLAN_SITE_REPOSITORY, result=result\n                )",
+     "replacement": "SetupFinding(subject=RepositoryCheck.PLAN_SITE_REPOSITORY)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 7,
+     "seconds": 0.66,
+     "diff": "@@ -186,7 +186,5 @@\n             ]\n             found += [\n-                SetupFinding(\n-                    subject=RepositoryCheck.PLAN_SITE_REPOSITORY, result=result\n-                )\n+                SetupFinding(subject=RepositoryCheck.PLAN_SITE_REPOSITORY)\n                 for result in report.repository_results\n             ]\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 195,
+     "function": "SetupInspection.findings",
+     "kind": "a named argument is dropped",
+     "original": "sorted(\n                found,\n                key=lambda finding: order.index(\n                    SetupCheckName.PLAN_SITE\n                    if finding.subject in RepositoryCheck\n                    else finding.subject\n                ),\n            )",
+     "replacement": "sorted(found)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+     "tests": 7,
+     "seconds": 0.59,
+     "diff": "@@ -193,12 +193,5 @@\n         order = list(SetupCheckName)\n         return (\n-            *sorted(\n-                found,\n-                key=lambda finding: order.index(\n-                    SetupCheckName.PLAN_SITE\n-                    if finding.subject in RepositoryCheck\n-                    else finding.subject\n-                ),\n-            ),\n+            *sorted(found),\n             *script_failures,\n         )\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 199,
+     "function": "SetupInspection.findings",
+     "kind": "the condition always holds",
+     "original": "finding.subject in RepositoryCheck",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+     "tests": 7,
+     "seconds": 0.63,
+     "diff": "@@ -197,5 +197,5 @@\n                 key=lambda finding: order.index(\n                     SetupCheckName.PLAN_SITE\n-                    if finding.subject in RepositoryCheck\n+                    if True\n                     else finding.subject\n                 ),\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 199,
+     "function": "SetupInspection.findings",
+     "kind": "the condition never holds",
+     "original": "finding.subject in RepositoryCheck",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 7,
+     "seconds": 0.53,
+     "diff": "@@ -197,5 +197,5 @@\n                 key=lambda finding: order.index(\n                     SetupCheckName.PLAN_SITE\n-                    if finding.subject in RepositoryCheck\n+                    if False\n                     else finding.subject\n                 ),\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/inspection.py",
+   "function": "SetupInspection.from_project",
+   "is_new": true,
+   "first_line": 134,
+   "tests": [],
+   "lines_not_run": [
+    140
+   ],
+   "breaks": [
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 140,
+     "function": "SetupInspection.from_project",
+     "kind": "a named argument is dropped",
+     "original": "cls(\n            checks=PlaybookFile(project_root=project_root)\n            .read()\n            .components_of(kind=SetupCheck),\n            script=SetupCheckScript(\n                clone=InspectedClone(\n                    project_root=project_root,\n                    plugin_root=PluginRoot.locate(environment=os.environ),\n                ),\n                environment=os.environ,\n            ),\n        )",
+     "replacement": "cls(script=SetupCheckScript(clone=InspectedClone(project_root=project_root, plugin_root=PluginRoot.locate(environment=os.environ)), environment=os.environ))",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -138,16 +138,5 @@\n         :return: The inspection with the checks the project's playbook holds.\n         \"\"\"\n-        return cls(\n-            checks=PlaybookFile(project_root=project_root)\n-            .read()\n-            .components_of(kind=SetupCheck),\n-            script=SetupCheckScript(\n-                clone=InspectedClone(\n-                    project_root=project_root,\n-                    plugin_root=PluginRoot.locate(environment=os.environ),\n-                ),\n-                environment=os.environ,\n-            ),\n-        )\n+        return cls(script=SetupCheckScript(clone=InspectedClone(project_root=project_root, plugin_root=PluginRoot.locate(environment=os.environ)), environment=os.environ))\n \n     def findings(self) -> tuple[SetupFinding, ...]:\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 140,
+     "function": "SetupInspection.from_project",
+     "kind": "a named argument is dropped",
+     "original": "cls(\n            checks=PlaybookFile(project_root=project_root)\n            .read()\n            .components_of(kind=SetupCheck),\n            script=SetupCheckScript(\n                clone=InspectedClone(\n                    project_root=project_root,\n                    plugin_root=PluginRoot.locate(environment=os.environ),\n                ),\n                environment=os.environ,\n            ),\n        )",
+     "replacement": "cls(checks=PlaybookFile(project_root=project_root).read().components_of(kind=SetupCheck))",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -138,16 +138,5 @@\n         :return: The inspection with the checks the project's playbook holds.\n         \"\"\"\n-        return cls(\n-            checks=PlaybookFile(project_root=project_root)\n-            .read()\n-            .components_of(kind=SetupCheck),\n-            script=SetupCheckScript(\n-                clone=InspectedClone(\n-                    project_root=project_root,\n-                    plugin_root=PluginRoot.locate(environment=os.environ),\n-                ),\n-                environment=os.environ,\n-            ),\n-        )\n+        return cls(checks=PlaybookFile(project_root=project_root).read().components_of(kind=SetupCheck))\n \n     def findings(self) -> tuple[SetupFinding, ...]:\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 141,
+     "function": "SetupInspection.from_project",
+     "kind": "a named argument is dropped",
+     "original": "PlaybookFile(project_root=project_root)\n            .read()\n            .components_of(kind=SetupCheck)",
+     "replacement": "PlaybookFile(project_root=project_root).read().components_of()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -139,7 +139,5 @@\n         \"\"\"\n         return cls(\n-            checks=PlaybookFile(project_root=project_root)\n-            .read()\n-            .components_of(kind=SetupCheck),\n+            checks=PlaybookFile(project_root=project_root).read().components_of(),\n             script=SetupCheckScript(\n                 clone=InspectedClone(\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 141,
+     "function": "SetupInspection.from_project",
+     "kind": "a named argument is dropped",
+     "original": "PlaybookFile(project_root=project_root)",
+     "replacement": "PlaybookFile()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -139,5 +139,5 @@\n         \"\"\"\n         return cls(\n-            checks=PlaybookFile(project_root=project_root)\n+            checks=PlaybookFile()\n             .read()\n             .components_of(kind=SetupCheck),\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 144,
+     "function": "SetupInspection.from_project",
+     "kind": "a named argument is dropped",
+     "original": "SetupCheckScript(\n                clone=InspectedClone(\n                    project_root=project_root,\n                    plugin_root=PluginRoot.locate(environment=os.environ),\n                ),\n                environment=os.environ,\n            )",
+     "replacement": "SetupCheckScript(environment=os.environ)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -142,11 +142,5 @@\n             .read()\n             .components_of(kind=SetupCheck),\n-            script=SetupCheckScript(\n-                clone=InspectedClone(\n-                    project_root=project_root,\n-                    plugin_root=PluginRoot.locate(environment=os.environ),\n-                ),\n-                environment=os.environ,\n-            ),\n+            script=SetupCheckScript(environment=os.environ),\n         )\n \n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 144,
+     "function": "SetupInspection.from_project",
+     "kind": "a named argument is dropped",
+     "original": "SetupCheckScript(\n                clone=InspectedClone(\n                    project_root=project_root,\n                    plugin_root=PluginRoot.locate(environment=os.environ),\n                ),\n                environment=os.environ,\n            )",
+     "replacement": "SetupCheckScript(clone=InspectedClone(project_root=project_root, plugin_root=PluginRoot.locate(environment=os.environ)))",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -142,11 +142,5 @@\n             .read()\n             .components_of(kind=SetupCheck),\n-            script=SetupCheckScript(\n-                clone=InspectedClone(\n-                    project_root=project_root,\n-                    plugin_root=PluginRoot.locate(environment=os.environ),\n-                ),\n-                environment=os.environ,\n-            ),\n+            script=SetupCheckScript(clone=InspectedClone(project_root=project_root, plugin_root=PluginRoot.locate(environment=os.environ))),\n         )\n \n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 145,
+     "function": "SetupInspection.from_project",
+     "kind": "a named argument is dropped",
+     "original": "InspectedClone(\n                    project_root=project_root,\n                    plugin_root=PluginRoot.locate(environment=os.environ),\n                )",
+     "replacement": "InspectedClone(plugin_root=PluginRoot.locate(environment=os.environ))",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -143,8 +143,5 @@\n             .components_of(kind=SetupCheck),\n             script=SetupCheckScript(\n-                clone=InspectedClone(\n-                    project_root=project_root,\n-                    plugin_root=PluginRoot.locate(environment=os.environ),\n-                ),\n+                clone=InspectedClone(plugin_root=PluginRoot.locate(environment=os.environ)),\n                 environment=os.environ,\n             ),\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 145,
+     "function": "SetupInspection.from_project",
+     "kind": "a named argument is dropped",
+     "original": "InspectedClone(\n                    project_root=project_root,\n                    plugin_root=PluginRoot.locate(environment=os.environ),\n                )",
+     "replacement": "InspectedClone(project_root=project_root)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -143,8 +143,5 @@\n             .components_of(kind=SetupCheck),\n             script=SetupCheckScript(\n-                clone=InspectedClone(\n-                    project_root=project_root,\n-                    plugin_root=PluginRoot.locate(environment=os.environ),\n-                ),\n+                clone=InspectedClone(project_root=project_root),\n                 environment=os.environ,\n             ),\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 147,
+     "function": "SetupInspection.from_project",
+     "kind": "a named argument is dropped",
+     "original": "PluginRoot.locate(environment=os.environ)",
+     "replacement": "PluginRoot.locate()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -145,5 +145,5 @@\n                 clone=InspectedClone(\n                     project_root=project_root,\n-                    plugin_root=PluginRoot.locate(environment=os.environ),\n+                    plugin_root=PluginRoot.locate(),\n                 ),\n                 environment=os.environ,\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/inspection.py",
+   "function": "check",
+   "is_new": true,
+   "first_line": 215,
+   "tests": [],
+   "lines_not_run": [
+    222,
+    223,
+    224,
+    227,
+    228,
+    232,
+    233,
+    236,
+    237,
+    238,
+    239,
+    240
+   ],
+   "breaks": [
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 223,
+     "function": "check",
+     "kind": "one part of the condition is dropped",
+     "original": "project_directory or Path.cwd()",
+     "replacement": "((Path.cwd()))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -221,5 +221,5 @@\n     \"\"\"\n     project_directory = ClaudeCodeVariable.PROJECT_DIRECTORY.read()\n-    directory = Path(project_directory or Path.cwd())\n+    directory = Path(((Path.cwd())))\n     work_tree = GitCommandRunner(working_directory=directory).attempt(\n         \"rev-parse\", \"--show-toplevel\"\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 223,
+     "function": "check",
+     "kind": "one part of the condition is dropped",
+     "original": "project_directory or Path.cwd()",
+     "replacement": "((project_directory))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -221,5 +221,5 @@\n     \"\"\"\n     project_directory = ClaudeCodeVariable.PROJECT_DIRECTORY.read()\n-    directory = Path(project_directory or Path.cwd())\n+    directory = Path(((project_directory)))\n     work_tree = GitCommandRunner(working_directory=directory).attempt(\n         \"rev-parse\", \"--show-toplevel\"\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 224,
+     "function": "check",
+     "kind": "a named argument is dropped",
+     "original": "GitCommandRunner(working_directory=directory)",
+     "replacement": "GitCommandRunner()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -222,5 +222,5 @@\n     project_directory = ClaudeCodeVariable.PROJECT_DIRECTORY.read()\n     directory = Path(project_directory or Path.cwd())\n-    work_tree = GitCommandRunner(working_directory=directory).attempt(\n+    work_tree = GitCommandRunner().attempt(\n         \"rev-parse\", \"--show-toplevel\"\n     )\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 227,
+     "function": "check",
+     "kind": "the condition always holds",
+     "original": "not work_tree.succeeded",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -225,5 +225,5 @@\n         \"rev-parse\", \"--show-toplevel\"\n     )\n-    if not work_tree.succeeded:\n+    if True:\n         logger.error(\n             f\"basstler: {directory.as_posix()} is not inside a git work tree, so \"\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 227,
+     "function": "check",
+     "kind": "the condition never holds",
+     "original": "not work_tree.succeeded",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -225,5 +225,5 @@\n         \"rev-parse\", \"--show-toplevel\"\n     )\n-    if not work_tree.succeeded:\n+    if False:\n         logger.error(\n             f\"basstler: {directory.as_posix()} is not inside a git work tree, so \"\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 233,
+     "function": "check",
+     "kind": "a named argument is dropped",
+     "original": "SetupInspection.from_project(\n        project_root=Path(project_directory or work_tree.output)\n    )",
+     "replacement": "SetupInspection.from_project()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -231,7 +231,5 @@\n         )\n         return SetupCheckExitCode.NOT_IN_REPOSITORY\n-    findings = SetupInspection.from_project(\n-        project_root=Path(project_directory or work_tree.output)\n-    ).findings()\n+    findings = SetupInspection.from_project().findings()\n     for finding in findings:\n         logger.info(finding.report_row)\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 234,
+     "function": "check",
+     "kind": "one part of the condition is dropped",
+     "original": "project_directory or work_tree.output",
+     "replacement": "((work_tree.output))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -232,5 +232,5 @@\n         return SetupCheckExitCode.NOT_IN_REPOSITORY\n     findings = SetupInspection.from_project(\n-        project_root=Path(project_directory or work_tree.output)\n+        project_root=Path(((work_tree.output)))\n     ).findings()\n     for finding in findings:\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 234,
+     "function": "check",
+     "kind": "one part of the condition is dropped",
+     "original": "project_directory or work_tree.output",
+     "replacement": "((project_directory))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -232,5 +232,5 @@\n         return SetupCheckExitCode.NOT_IN_REPOSITORY\n     findings = SetupInspection.from_project(\n-        project_root=Path(project_directory or work_tree.output)\n+        project_root=Path(((project_directory)))\n     ).findings()\n     for finding in findings:\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 238,
+     "function": "check",
+     "kind": "the condition always holds",
+     "original": "any(finding.result.status in CheckStatus.incomplete for finding in findings)",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -236,5 +236,5 @@\n     for finding in findings:\n         logger.info(finding.report_row)\n-    if any(finding.result.status in CheckStatus.incomplete for finding in findings):\n+    if True:\n         return SetupCheckExitCode.SETUP_INCOMPLETE\n     return SetupCheckExitCode.SUCCESS"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/inspection.py",
+     "line": 238,
+     "function": "check",
+     "kind": "the condition never holds",
+     "original": "any(finding.result.status in CheckStatus.incomplete for finding in findings)",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -236,5 +236,5 @@\n     for finding in findings:\n         logger.info(finding.report_row)\n-    if any(finding.result.status in CheckStatus.incomplete for finding in findings):\n+    if False:\n         return SetupCheckExitCode.SETUP_INCOMPLETE\n     return SetupCheckExitCode.SUCCESS"
+    }
+   ]
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/report.py",
+   "function": "CheckSetupOption",
+   "is_new": true,
+   "first_line": 344,
+   "tests": [
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_survives_the_session_start_that_began_it",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_that_outlasts_the_deadline_still_ends",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_starting_during_a_move_leaves_the_service_to_it",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_starting_while_the_old_server_stops_does_not_find_its_port_taken"
+   ],
+   "lines_not_run": [],
+   "breaks": []
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/report.py",
+   "function": "CheckStatus.incomplete",
+   "is_new": true,
+   "first_line": 187,
+   "tests": [
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_survives_the_session_start_that_began_it",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_that_outlasts_the_deadline_still_ends",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_starting_during_a_move_leaves_the_service_to_it",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_starting_while_the_old_server_stops_does_not_find_its_port_taken"
+   ],
+   "lines_not_run": [
+    192
+   ],
+   "breaks": []
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/report.py",
+   "function": "CheckStatus.left_to_the_user",
+   "is_new": true,
+   "first_line": 180,
+   "tests": [
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_survives_the_session_start_that_began_it",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_that_outlasts_the_deadline_still_ends",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_starting_during_a_move_leaves_the_service_to_it",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_starting_while_the_old_server_stops_does_not_find_its_port_taken"
+   ],
+   "lines_not_run": [
+    185
+   ],
+   "breaks": []
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/report.py",
+   "function": "SetupCheckScript.report",
+   "is_new": true,
+   "first_line": 412,
+   "tests": [
+    "packages/basstler/tests/hooks/test_check_setup.py::test_a_gate_reports_exactly_the_checks_its_skill_needs",
+    "packages/basstler/tests/hooks/test_check_setup.py::test_a_plan_site_needing_setup_does_not_stop_a_planning_skill",
+    "packages/basstler/tests/hooks/test_check_setup.py::test_a_plan_site_needing_setup_does_not_stop_reading_upstream_reviews",
+    "packages/basstler/tests/hooks/test_check_setup.py::test_a_planning_skill_needs_no_named_upstream",
+    "packages/basstler/tests/hooks/test_check_setup.py::test_reading_upstream_reviews_stops_without_a_named_upstream",
+    "packages/hub/tests/plan_site/test_local_commands.py::test_installing_by_running_the_module_installs_a_service_running_the_module",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_survives_the_session_start_that_began_it",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_that_outlasts_the_deadline_still_ends",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_starting_during_a_move_leaves_the_service_to_it",
+    "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_session_starting_while_the_old_server_stops_does_not_find_its_port_taken",
+    "packages/notes/tests/setup/test_inspection.py::test_a_check_that_raises_costs_its_own_finding_only",
+    "packages/notes/tests/setup/test_inspection.py::test_a_script_that_fails_leaves_what_this_process_found",
+    "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/notes/src/basstler/setup/report.py",
+     "line": 416,
+     "function": "SetupCheckScript.report",
+     "kind": "a flag is flipped",
+     "original": "False",
+     "replacement": "True",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "the tests no longer end",
+     "tests": 42,
+     "seconds": 68.18,
+     "diff": "@@ -414,5 +414,5 @@\n         *,\n         requested_checks: frozenset[SetupCheckName],\n-        requires_upstream: bool = False,\n+        requires_upstream: bool = True,\n     ) -> SetupReport:\n         \"\"\"\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/report.py",
+     "line": 425,
+     "function": "SetupCheckScript.report",
+     "kind": "a named argument is dropped",
+     "original": "SetupReport.from_completed_process(\n            process=self.run(\n                *([CheckSetupOption.REQUIRE_UPSTREAM] if requires_upstream else []),\n                *(\n                    argument\n                    for check in SetupCheckName\n                    if check in requested_checks\n                    for argument in (CheckSetupOption.ONLY, check)\n                ),\n            ),\n            requested_checks=requested_checks,\n        )",
+     "replacement": "SetupReport.from_completed_process(requested_checks=requested_checks)",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+     "tests": 54,
+     "seconds": 0.61,
+     "diff": "@@ -423,14 +423,3 @@\n             or its report lacks one of those checks or holds an unreadable row.\n         \"\"\"\n-        return SetupReport.from_completed_process(\n-            process=self.run(\n-                *([CheckSetupOption.REQUIRE_UPSTREAM] if requires_upstream else []),\n-                *(\n-                    argument\n-                    for check in SetupCheckName\n-                    if check in requested_checks\n-                    for argument in (CheckSetupOption.ONLY, check)\n-                ),\n-            ),\n-            requested_checks=requested_checks,\n-        )+        return SetupReport.from_completed_process(requested_checks=requested_checks)"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/report.py",
+     "line": 425,
+     "function": "SetupCheckScript.report",
+     "kind": "a named argument is dropped",
+     "original": "SetupReport.from_completed_process(\n            process=self.run(\n                *([CheckSetupOption.REQUIRE_UPSTREAM] if requires_upstream else []),\n                *(\n                    argument\n                    for check in SetupCheckName\n                    if check in requested_checks\n                    for argument in (CheckSetupOption.ONLY, check)\n                ),\n            ),\n            requested_checks=requested_checks,\n        )",
+     "replacement": "SetupReport.from_completed_process(process=self.run(*([CheckSetupOption.REQUIRE_UPSTREAM] if requires_upstream else []), *(argument for check in SetupCheckName if check in requested_checks for argument in (CheckSetupOption.ONLY, check))))",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+     "tests": 54,
+     "seconds": 0.54,
+     "diff": "@@ -423,14 +423,3 @@\n             or its report lacks one of those checks or holds an unreadable row.\n         \"\"\"\n-        return SetupReport.from_completed_process(\n-            process=self.run(\n-                *([CheckSetupOption.REQUIRE_UPSTREAM] if requires_upstream else []),\n-                *(\n-                    argument\n-                    for check in SetupCheckName\n-                    if check in requested_checks\n-                    for argument in (CheckSetupOption.ONLY, check)\n-                ),\n-            ),\n-            requested_checks=requested_checks,\n-        )+        return SetupReport.from_completed_process(process=self.run(*([CheckSetupOption.REQUIRE_UPSTREAM] if requires_upstream else []), *(argument for check in SetupCheckName if check in requested_checks for argument in (CheckSetupOption.ONLY, check))))"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/report.py",
+     "line": 427,
+     "function": "SetupCheckScript.report",
+     "kind": "the condition always holds",
+     "original": "requires_upstream",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "the tests no longer end",
+     "tests": 54,
+     "seconds": 151.08,
+     "diff": "@@ -425,5 +425,5 @@\n         return SetupReport.from_completed_process(\n             process=self.run(\n-                *([CheckSetupOption.REQUIRE_UPSTREAM] if requires_upstream else []),\n+                *([CheckSetupOption.REQUIRE_UPSTREAM] if True else []),\n                 *(\n                     argument\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/report.py",
+     "line": 427,
+     "function": "SetupCheckScript.report",
+     "kind": "the condition never holds",
+     "original": "requires_upstream",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/basstler/tests/hooks/test_check_setup.py::test_reading_upstream_reviews_stops_without_a_named_upstream",
+     "tests": 54,
+     "seconds": 53.49,
+     "diff": "@@ -425,5 +425,5 @@\n         return SetupReport.from_completed_process(\n             process=self.run(\n-                *([CheckSetupOption.REQUIRE_UPSTREAM] if requires_upstream else []),\n+                *([CheckSetupOption.REQUIRE_UPSTREAM] if False else []),\n                 *(\n                     argument\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/report.py",
+     "line": 431,
+     "function": "SetupCheckScript.report",
+     "kind": "the filter is dropped",
+     "original": "check in requested_checks",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/notes/tests/setup/test_inspection.py::test_every_check_is_found_once_in_its_declared_order",
+     "tests": 54,
+     "seconds": 0.58,
+     "diff": "@@ -429,5 +429,5 @@\n                     argument\n                     for check in SetupCheckName\n-                    if check in requested_checks\n+                    if True\n                     for argument in (CheckSetupOption.ONLY, check)\n                 ),\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/report.py",
+   "function": "SetupCheckScript.run",
+   "is_new": false,
+   "first_line": 393,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/notes/src/basstler/setup/report.py",
+     "line": 399,
+     "function": "SetupCheckScript.run",
+     "kind": "a named argument is dropped",
+     "original": "subprocess.run(\n            Bash.locate(environment=self.environment).command(\n                self.clone.plugin_root.path_of(\n                    location=SetupPluginLocation.SETUP_CHECK_SCRIPT\n                ),\n                *arguments,\n            ),\n            cwd=self.clone.project_root,\n            env=dict(self.environment),\n            capture_output=True,\n            encoding=\"utf-8\",\n        )",
+     "replacement": "subprocess.run(Bash.locate(environment=self.environment).command(self.clone.plugin_root.path_of(location=SetupPluginLocation.SETUP_CHECK_SCRIPT), *arguments), env=dict(self.environment), capture_output=True, encoding='utf-8')",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/basstler/tests/hooks/test_check_setup.py::test_a_plan_site_needing_setup_does_not_stop_a_planning_skill[PlanCreate]",
+     "tests": 54,
+     "seconds": 55.57,
+     "diff": "@@ -397,16 +397,5 @@\n             status means only that something still needs setting up.\n         \"\"\"\n-        return subprocess.run(\n-            Bash.locate(environment=self.environment).command(\n-                self.clone.plugin_root.path_of(\n-                    location=SetupPluginLocation.SETUP_CHECK_SCRIPT\n-                ),\n-                *arguments,\n-            ),\n-            cwd=self.clone.project_root,\n-            env=dict(self.environment),\n-            capture_output=True,\n-            encoding=\"utf-8\",\n-        )\n+        return subprocess.run(Bash.locate(environment=self.environment).command(self.clone.plugin_root.path_of(location=SetupPluginLocation.SETUP_CHECK_SCRIPT), *arguments), env=dict(self.environment), capture_output=True, encoding='utf-8')\n \n     def report(\n"
+    },
+    {
+     "path": "packages/notes/src/basstler/setup/report.py",
+     "line": 399,
+     "function": "SetupCheckScript.run",
+     "kind": "a named argument is dropped",
+     "original": "subprocess.run(\n            Bash.locate(environment=self.environment).command(\n                self.clone.plugin_root.path_of(\n                    location=SetupPluginLocation.SETUP_CHECK_SCRIPT\n                ),\n                *arguments,\n            ),\n            cwd=self.clone.project_root,\n            env=dict(self.environment),\n            capture_output=True,\n            encoding=\"utf-8\",\n        )",
+     "replacement": "subprocess.run(Bash.locate(environment=self.environment).command(self.clone.plugin_root.path_of(location=SetupPluginLocation.SETUP_CHECK_SCRIPT), *arguments), cwd=self.clone.project_root, capture_output=True, encoding='utf-8')",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 54,
+     "seconds": 55.05,
+     "diff": "@@ -397,16 +397,5 @@\n             status means only that something still needs setting up.\n         \"\"\"\n-        return subprocess.run(\n-            Bash.locate(environment=self.environment).command(\n-                self.clone.plugin_root.path_of(\n-                    location=SetupPluginLocation.SETUP_CHECK_SCRIPT\n-                ),\n-                *arguments,\n-            ),\n-            cwd=self.clone.project_root,\n-            env=dict(self.environment),\n-            capture_output=True,\n-            encoding=\"utf-8\",\n-        )\n+        return subprocess.run(Bash.locate(environment=self.environment).command(self.clone.plugin_root.path_of(location=SetupPluginLocation.SETUP_CHECK_SCRIPT), *arguments), cwd=self.clone.project_root, capture_output=True, encoding='utf-8')\n \n     def report(\n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [
+  "packages/basstler/tests/skills/test_setup_prerequisite_documents.py",
+  "packages/basstler/tests/hooks/test_session_start.py",
+  "packages/basstler/tests/setup/test_personal_notes.py"
+ ],
+ "tests_skipped": 0,
+ "unbroken_files": [
+  "plugin/hooks/README.md"
+ ],
+ "seconds": {
+  "copies and environments": 15.7,
+  "tests at the head": 142.1,
+  "tests on the base": 24.6,
+  "breaks": 207.3,
+  "all": 389.7
+ }
+};
+
+// Builds one element; texts are always set as text, never as markup.
+function element(name, options = {}, ...children) {
+  const made = document.createElement(name);
+  if (options.class) made.className = options.class;
+  if (options.text !== undefined) made.textContent = options.text;
+  made.append(...children.filter(Boolean));
+  return made;
+}
+const shortName = (test) => test.split("::").slice(1).join("::");
+const fileName = (test) => test.split("::")[0];
+const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
+const TONES = { "Fixed": "good", "Weakened": "bad", "Failing": "bad", "Crashed before": "good",
+  "Unsettled": "warn", "Not held": "bad", "Not run": "warn", "Old code passes": "warn", "Held": "good" };
+const word = (text) => element("span", { class: `word ${TONES[text] || ""}`, text });
+
+function diff(text) {
+  const block = element("pre");
+  for (const line of text.split("\n")) {
+    const tone = line.startsWith("-") ? "removed" : line.startsWith("+") ? "added" : "";
+    block.append(element("span", { class: tone, text: line + "\n" }));
+  }
+  return block;
+}
+
+function testItem(claim) {
+  const cases = claim.all_cases > 1
+    ? ` ${claim.cases} of its ${claim.all_cases} cases.` : "";
+  return element("div", { class: "item" },
+    element("p", {}, word(claim.kind), " ", element("code", { text: shortName(claim.test) })),
+    element("p", { class: "small", text: claim.reason + cases }),
+    claim.assertion && element("pre", { text: claim.assertion }),
+    claim.failing_value && element("p", { class: "small quiet", text: "On the base it said:" }),
+    claim.failing_value && element("pre", { text: claim.failing_value }),
+    ...claim.details.map((detail) => element("pre", { text: detail })),
+    element("p", { class: "small quiet" }, `${claim.change} · `,
+      element("code", { text: fileName(claim.test) })));
+}
+
+function breakItem(one) {
+  return element("div", { class: "item" },
+    element("p", {}, word(one.verdict), " ", `line ${one.line}: ${one.kind}`),
+    diff(one.diff),
+    element("p", { class: "small quiet", text:
+      one.verdict === "Not held" ? `${count(one.tests, "test that could notice still passes",
+        "tests that could notice all still pass")}.`
+      : one.verdict === "Not run" ? "No test that ran reaches this line."
+      : one.verdict === "Held" ? `Noticed by ${one.noticed_by}` : "" }));
+}
+
+function folded(title, ...children) {
+  return element("details", {}, element("summary", { text: title }), ...children);
+}
+
+const page = document.getElementById("page");
+const tests = (kind) => claims.tests.filter((one) => one.kind === kind);
+const breaks = claims.functions.flatMap((one) => one.breaks);
+const broken = (verdict) => breaks.filter((one) => one.verdict === verdict);
+const tried = broken("Held").length + broken("Not held").length + broken("Unsettled").length;
+
+page.append(
+  element("h1", { text: `${claims.title}: what the tests prove` }),
+  element("p", { class: "quiet small", text: `Base ${claims.base.slice(0, 9)}, head ${claims.head.slice(0, 9)}. `
+    + `Every line below comes from running tests, ${Math.round(claims.seconds.all / 6) / 10} minutes in all.` }));
+
+const answer = element("ul", { class: "answer" });
+for (const [number, text] of [
+  [tests("Fixed").length, "tests fail on the base on their own assertion and pass now: something was fixed or changed"],
+  [tests("Crashed before").length, "tests met an error in the base's code and pass now"],
+  [tests("New").length, "tests cannot run on the base, as what they need is new: they prove no fix"],
+  [tests("Kept").length, "tests run changed lines and pass before and after"],
+  [tests("Weakened").length, "tests check less than before, or now expect something else"],
+  [broken("Not held").length, `of ${tried} deliberate breaks of the changed lines went unnoticed`],
+  [broken("Old code passes").length, "edits could be undone without a test noticing: right for a rewrite, a gap for a fix"],
+  [broken("Not run").length, "more breaks are on lines no test runs"],
+]) answer.append(element("li", {}, element("b", { text: number }), element("span", { text })));
+page.append(answer);
+
+const SECTIONS = [
+  ["Failing", "Failing", "These fail on the head where this ran."],
+  ["Weakened", "Weakened tests", "Read these first: a green result says less than it did."],
+  ["Fixed", "Fixed", "Run on the base's code, each of these fails on its own assertion; on the head it passes. Both were run twice."],
+  ["Crashed before", "Crashed before", "On the base the tested code raised an error before the test could check anything."],
+];
+for (const [kind, title, text] of SECTIONS) {
+  const found = tests(kind);
+  if (!found.length) continue;
+  page.append(element("h2", { text: `${title} (${found.length})` }),
+    element("p", { class: "quiet", text }), ...found.slice(0, 12).map(testItem));
+  if (found.length > 12) page.append(folded(`${found.length - 12} more`, ...found.slice(12).map(testItem)));
+}
+
+page.append(element("h2", { text: `Not held (${broken("Not held").length})` }),
+  element("p", { class: "quiet", text: "Each of these is a changed line broken on purpose, after which every test that runs it, and the other tests in the same files, still passed. Some breaks change nothing that matters; the rest are gaps." }));
+for (const claim of claims.functions) {
+  const missed = claim.breaks.filter((one) => one.verdict === "Not held");
+  if (!missed.length) continue;
+  page.append(element("h3", {}, element("code", { text: `${claim.path.split("/").pop()} ${claim.function}` })),
+    ...missed.map(breakItem));
+}
+
+const undone = broken("Old code passes");
+if (undone.length) page.append(element("h2", { text: `Old code passes too (${undone.length})` }),
+  element("p", { class: "quiet", text: "Each of these edits was undone, and every test that runs the line still passed. That is right for a rewrite meant to change nothing. For an edit that is part of a fix, it means no test holds that edit." }),
+  folded(count(undone.length, "edit", "edits"), ...undone.map(breakItem)));
+
+page.append(element("h2", { text: `Each changed function (${claims.functions.length})` }));
+for (const claim of claims.functions) {
+  const by = (verdict) => claim.breaks.filter((one) => one.verdict === verdict);
+  const tryable = by("Held").length + by("Not held").length + by("Unsettled").length;
+  const state = !claim.tests.length ? "Not run" : by("Not held").length ? "Not held" : tryable ? "Held" : "Kept";
+  page.append(element("div", { class: "item" },
+    element("p", {}, claim.tests.length && !tryable ? null : word(state), " ",
+      element("code", { text: claim.function || "code outside functions" })),
+    element("p", { class: "small", text: [
+      claim.is_new ? "New." : "Edited.",
+      claim.tests.length ? `${count(claim.tests.length, "test runs", "tests run")} its changed lines.` : "No test that ran reaches its changed lines, other than by loading the file.",
+      tryable ? `${by("Held").length} of ${count(tryable, "break", "breaks")} noticed.` : "",
+      by("Old code passes").length ? `${count(by("Old code passes").length, "edit", "edits")} could be undone unnoticed.` : "",
+      by("Unsettled").length ? `${by("Unsettled").length} not settled in time.` : "",
+      by("Not tried").length ? `${by("Not tried").length} not tried in time.` : "",
+      claim.lines_not_run.length ? `Lines no test runs: ${claim.lines_not_run.join(", ")}.` : "",
+    ].filter(Boolean).join(" ") }),
+    element("p", { class: "small quiet" }, element("code", { text: claim.path })),
+    claim.breaks.length ? folded("Every break", ...claim.breaks.map(breakItem)) : null));
+}
+
+page.append(element("h2", { text: "The other tests" }));
+for (const [kind, text] of [["New", "cannot run on the base, as what they need is new"],
+    ["Kept", "pass on both and run changed lines"], ["Not touched", "were edited, pass on both and run no changed line of Python"],
+    ["Unsettled", "did not end the same way twice"]]) {
+  const found = tests(kind);
+  if (found.length) page.append(folded(`${kind}: ${found.length} ${text}`, ...found.map(testItem)));
+}
+
+const notes = element("ul", { class: "plain small quiet" });
+for (const text of [
+  claims.unbroken_files.length && `Not broken, as they are not Python: ${claims.unbroken_files.join(", ")}.`,
+  claims.test_files_left_out.length && `${claims.test_files_left_out.length} test files import the changed code only from far away and were not run, as the time was up. One of them may notice a break shown as not held.`,
+  claims.tests_skipped && `${count(claims.tests_skipped, "test was", "tests were")} skipped on this machine and may notice more elsewhere.`,
+  "Nobody wrote these claims and no language model decided one.",
+]) if (text) notes.append(element("li", { text }));
+page.append(element("h2", { text: "What this does not say" }), notes);
+</script>
+</body>
+</html>

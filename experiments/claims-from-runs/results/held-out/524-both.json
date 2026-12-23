@@ -1,0 +1,46 @@
+{
+ "title": "Pull request #524",
+ "base": "e59fc87a6ddad98be296d782f044fcce54637df2",
+ "head": "395ba59d846bbbf04af783b747614a509694fb1b",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/basstler/tests/test_windows_tests_workflow.py::test_a_pull_request_chooses_its_windows_suites_as_its_linux_ones",
+   "kind": "New",
+   "reason": "Cannot run on the base: it stops before its check.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/basstler/tests/test_windows_tests_workflow.py::test_a_push_to_main_chooses_no_windows_suites",
+   "kind": "Not touched",
+   "reason": "Passes on both, and runs no changed line of Python.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  }
+ ],
+ "functions": [],
+ "test_files_left_out": [],
+ "tests_skipped": 0,
+ "unbroken_files": [
+  ".github/workflows/windows-pull-request-tests.yml",
+  "README.md"
+ ],
+ "seconds": {
+  "copies and environments": 14.3,
+  "tests at the head": 1.3,
+  "tests on the base": 2.7,
+  "breaks": 0.0,
+  "all": 18.4
+ }
+}

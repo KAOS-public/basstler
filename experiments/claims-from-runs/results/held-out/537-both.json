@@ -1,0 +1,31 @@
+{
+ "title": "Pull request #537",
+ "base": "737f7362a2b00855fc20077497bbb01327ef66a5",
+ "head": "8c282eb96c6d285bac9696f0e696b270381a4756",
+ "way": "chosen",
+ "tests": [
+  {
+   "test": "packages/basstler/tests/hooks/test_basstler_entry_point.py::test_an_install_still_running_is_waited_for_rather_than_repeated",
+   "kind": "Not touched",
+   "reason": "Passes on both, and runs no changed line of Python.",
+   "change": "edited",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  }
+ ],
+ "functions": [],
+ "test_files_left_out": [],
+ "tests_skipped": 0,
+ "unbroken_files": [],
+ "seconds": {
+  "copies and environments": 14.1,
+  "tests at the head": 16.1,
+  "tests on the base": 9.4,
+  "breaks": 0.0,
+  "all": 39.5
+ }
+}
