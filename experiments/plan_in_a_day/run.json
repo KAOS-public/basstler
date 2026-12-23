@@ -67,6 +67,12 @@
           "at": "2026-12-23T12:56:28.159966Z",
           "commit": "fda1a8b9aa365975fbbe94a5b0f64cccd0ceb116",
           "note": "the judge's conditions are met, which only the builder checked"
+        },
+        {
+          "stage": "merged",
+          "at": "2026-12-23T13:19:31.926901Z",
+          "commit": null,
+          "note": "093af2e82; every package's tests pass on the merged tree 00111f653"
         }
       ]
     },
@@ -140,6 +146,12 @@
           "at": "2026-12-23T12:56:28.494745Z",
           "commit": "aa1d563525a10ab604e877e18575e1b570244081",
           "note": "the judge's conditions are met, which only the builder checked"
+        },
+        {
+          "stage": "merged",
+          "at": "2026-12-23T13:19:31.654682Z",
+          "commit": null,
+          "note": "e11c7bf78; every package's tests pass on the merged tree 00111f653"
         }
       ]
     },
@@ -229,6 +241,12 @@
           "at": "2026-12-23T12:56:28.773731Z",
           "commit": "dec000b1717e420d54244e3b7398e9440f159d43",
           "note": "the judge's conditions are met, which only the builder checked"
+        },
+        {
+          "stage": "merged",
+          "at": "2026-12-23T13:19:32.201350Z",
+          "commit": null,
+          "note": "3d840627b; every package's tests pass on the merged tree 00111f653"
         }
       ]
     },
