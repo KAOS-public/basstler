@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path
 
@@ -529,24 +529,30 @@ class DefaultBranchSync:
         """
         Fast-forward this clone's base onto the upstream's tip.
 
-        Two ways to move the same ref, because git refuses to fetch into the branch that is
-        checked out: a fast-forward merge when the session is sitting on the base, and a
-        ref update guarded by the old tip otherwise, which needs no working-tree change.
+        Two ways to move the same ref: a fast-forward merge in the worktree that has the
+        base checked out, so its files move too, and a ref update guarded by the old tip
+        when none has.
 
         :param local_tip: Where the base points now, ``None`` if this clone has none.
         :param upstream_tip: Where it is to point.
         :return: Whether it moved.
         """
-        if (
-            self.git.attempt("branch", GitOption.SHOW_CURRENT).output
-            == self.base_branch
-        ):
+        worktree = self.git.worktree_holding(branch=self.base_branch)
+        if worktree is None:
             return self.git.attempt(
-                "merge", GitOption.FAST_FORWARD_ONLY, GitOption.QUIET, upstream_tip
+                "update-ref", self.local_reference, upstream_tip, local_tip or ""
             ).succeeded
-        return self.git.attempt(
-            "update-ref", self.local_reference, upstream_tip, local_tip or ""
-        ).succeeded
+        return (
+            replace(self.git, working_directory=worktree)
+            .attempt(
+                "merge",
+                GitOption.FAST_FORWARD_ONLY,
+                GitOption.NO_OVERWRITE_IGNORED,
+                GitOption.QUIET,
+                upstream_tip,
+            )
+            .succeeded
+        )
 
     def publish_to_fork(self) -> FastForwardOutcome | None:
         """

@@ -13,7 +13,7 @@ import signal
 import subprocess
 import tempfile
 from collections.abc import Collection, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import timedelta
 from enum import IntEnum, StrEnum
 from pathlib import Path, PurePath, PurePosixPath
@@ -741,6 +741,43 @@ class GitCommandRunner:
     def checked_out_branch(self) -> str:
         """:return: The branch whose content a push would move."""
         return self.run("branch", GitOption.SHOW_CURRENT)
+
+    def worktree_holding(self, *, branch: str) -> Path | None:
+        """
+        :param branch: A branch name.
+        :return: The directory of the worktree, this checkout included, that has the
+            branch checked out, ``None`` when none that is still there has.
+        """
+        for worktree in self.run("worktree", "list", GitOption.PORCELAIN).split("\n\n"):
+            location, *attributes = worktree.splitlines()
+            directory = Path(location.removeprefix("worktree "))
+            if f"branch refs/heads/{branch}" in attributes and self.is_worktree(
+                directory=directory
+            ):
+                return directory
+        return None
+
+    def is_worktree(self, *, directory: Path) -> bool:
+        """
+        :param directory: A directory git lists as a worktree.
+        :return: Whether git commands run in it work on it, rather than on a checkout
+            around it or another repository, as they do once its link to this one is
+            gone.
+        """
+        if not directory.is_dir():
+            return False
+        found = replace(self, working_directory=directory).attempt(
+            "rev-parse",
+            GitOption.ABSOLUTE_PATHS,
+            GitOption.TOP_LEVEL,
+            GitOption.COMMON_GIT_DIRECTORY,
+        )
+        common_directory = self.run(
+            "rev-parse", GitOption.ABSOLUTE_PATHS, GitOption.COMMON_GIT_DIRECTORY
+        )
+        return found.succeeded and [
+            Path(line).resolve() for line in found.output.splitlines()
+        ] == [directory.resolve(), Path(common_directory).resolve()]
 
     def merge(self, *, reference: str, message: str) -> GitCommandResult:
         """:param reference: The reference to merge in.
