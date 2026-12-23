@@ -1,0 +1,767 @@
+{
+ "title": "Behaviour diff of #544",
+ "base": "d243c9b7595552da21db810eac115882984b6d20",
+ "head": "51f7974c262bc1186f051b8ac265ec699b3ac81a",
+ "seconds": {
+  "making four copies": 20.2,
+  "finding tests": 129.2,
+  "running the tests on both commits": 112.4,
+  "comparing and replaying": 10.3
+ },
+ "tests": [
+  "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_an_item_address",
+  "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_the_repository_page_without_a_plan",
+  "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_fails_when_the_hub_names_no_site",
+  "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_a_plan_page_address",
+  "packages/git/tests/git/test_commands.py::test_a_file_is_found_from_a_subdirectory_of_the_checkout",
+  "packages/git/tests/git/test_commands.py::test_a_file_the_commit_lacks_is_told_from_one_that_cannot_be_read",
+  "packages/git/tests/git/test_remote_branch.py::test_listing_the_paths_of_a_missing_commit_fails",
+  "packages/notes/tests/personal_notes/test_branch.py::test_fetching_a_missing_branch_names_every_remote_tried",
+  "packages/git/tests/git/test_remote_branch.py::test_a_commit_s_paths_under_a_directory_leave_out_the_rest",
+  "packages/git/tests/git/test_remote_branch.py::test_a_commit_s_paths_are_every_file_it_holds_in_path_order",
+  "packages/notes/tests/personal_notes/test_branch.py::test_fetching_reports_the_configured_remote",
+  "packages/notes/tests/personal_notes/test_branch.py::test_writing_unchanged_content_pushes_nothing",
+  "packages/notes/tests/personal_notes/test_branch.py::test_a_remote_refusing_the_connection_after_the_fetch_still_served_the_branch",
+  "packages/git/tests/git/test_remote_branch.py::test_every_latest_file_of_a_name_under_a_directory_is_read_in_path_order",
+  "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_clone_configures_not_git_s_rewrite_of_it",
+  "packages/notes/tests/personal_notes/test_branch.py::test_fetching_falls_back_to_the_current_branchs_upstream",
+  "packages/notes/tests/personal_notes/test_branch.py::test_the_serving_remote_is_the_one_the_branch_was_fetched_from[True]",
+  "packages/notes/tests/personal_notes/test_branch.py::test_writing_leaves_no_worktree_behind",
+  "packages/notes/tests/personal_notes/test_branch.py::test_the_serving_remote_is_the_one_the_branch_was_fetched_from[False]",
+  "packages/notes/tests/personal_notes/test_branch.py::test_the_serving_remote_stays_known_on_a_branch_with_another_upstream",
+  "packages/notes/tests/personal_notes/test_branch.py::test_the_upstream_serves_the_branch_where_the_configured_remote_does_not_exist",
+  "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page[index]",
+  "packages/hub/tests/plan_site/test_session_page.py::test_links_a_tracked_branch_to_its_plan_on_the_site[a-branch-without-an-item-test-plan-None]",
+  "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page[manifest]",
+  "packages/basstler/tests/plan/item_bootstrap/test_tracking_issue.py::test_a_plan_without_a_page_links_its_manifest_on_the_notes_branch",
+  "packages/basstler/tests/plan/item_bootstrap/test_tracking_issue.py::test_opening_sends_the_issue_linking_the_plan_page"
+ ],
+ "lines_run": {
+  "packages/hub/src/basstler/plan_site/hub.py::print_page_url": {
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_an_item_address": [
+    568,
+    569,
+    572,
+    573,
+    574,
+    575,
+    576,
+    579
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_the_repository_page_without_a_plan": [
+    568,
+    569,
+    572,
+    573,
+    574,
+    575,
+    576,
+    579
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_fails_when_the_hub_names_no_site": [
+    568,
+    569,
+    570,
+    571
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_a_plan_page_address": [
+    568,
+    569,
+    572,
+    573,
+    574,
+    575,
+    576,
+    579
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_tracking_issue.py::test_a_plan_without_a_page_links_its_manifest_on_the_notes_branch": [
+    568,
+    569,
+    570,
+    571
+   ],
+   "packages/basstler/tests/plan/item_bootstrap/test_tracking_issue.py::test_opening_sends_the_issue_linking_the_plan_page": [
+    568,
+    569,
+    572,
+    573,
+    574,
+    575,
+    576,
+    579
+   ]
+  },
+  "packages/git/src/basstler/git/commands.py::GitCommandRunner.paths_at": {
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_clone_configures_not_git_s_rewrite_of_it": [
+    568,
+    569,
+    570,
+    571,
+    572,
+    573,
+    574,
+    575,
+    577
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page[index]": [
+    568,
+    569,
+    570,
+    571,
+    572,
+    573,
+    574,
+    575,
+    577
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_a_tracked_branch_to_its_plan_on_the_site[a-branch-without-an-item-test-plan-None]": [
+    568,
+    569,
+    570,
+    571,
+    572,
+    573,
+    574,
+    575,
+    577
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page[manifest]": [
+    568,
+    569,
+    570,
+    571,
+    572,
+    573,
+    574,
+    575,
+    577
+   ],
+   "packages/git/tests/git/test_commands.py::test_a_file_is_found_from_a_subdirectory_of_the_checkout": [
+    568,
+    569,
+    570,
+    571,
+    572,
+    573,
+    574,
+    575,
+    577
+   ],
+   "packages/git/tests/git/test_commands.py::test_a_file_the_commit_lacks_is_told_from_one_that_cannot_be_read": [
+    568,
+    569,
+    570,
+    571,
+    572,
+    573,
+    574,
+    575,
+    577
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_listing_the_paths_of_a_missing_commit_fails": [
+    568,
+    569,
+    570,
+    571,
+    572,
+    573,
+    574,
+    575
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_commit_s_paths_under_a_directory_leave_out_the_rest": [
+    568,
+    569,
+    570,
+    571,
+    572,
+    573,
+    574,
+    575,
+    577
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_a_commit_s_paths_are_every_file_it_holds_in_path_order": [
+    568,
+    569,
+    570,
+    571,
+    572,
+    573,
+    574,
+    575,
+    577
+   ],
+   "packages/git/tests/git/test_remote_branch.py::test_every_latest_file_of_a_name_under_a_directory_is_read_in_path_order": [
+    568,
+    569,
+    570,
+    571,
+    572,
+    573,
+    574,
+    575,
+    577
+   ]
+  },
+  "packages/notes/src/basstler/personal_notes/branch.py::PersonalNotesBranch.fetch_if_present": {
+   "packages/notes/tests/personal_notes/test_branch.py::test_fetching_a_missing_branch_names_every_remote_tried": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    144
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_fetching_reports_the_configured_remote": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    138,
+    139,
+    140,
+    141,
+    143
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_writing_unchanged_content_pushes_nothing": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    138,
+    139,
+    140,
+    141,
+    143
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_a_remote_refusing_the_connection_after_the_fetch_still_served_the_branch": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    138,
+    139,
+    140,
+    141,
+    143
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_fetching_falls_back_to_the_current_branchs_upstream": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    143
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_the_serving_remote_is_the_one_the_branch_was_fetched_from[True]": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    138,
+    139,
+    140,
+    141,
+    143
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_writing_leaves_no_worktree_behind": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    138,
+    139,
+    140,
+    141,
+    143
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_the_serving_remote_is_the_one_the_branch_was_fetched_from[False]": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    143
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_the_serving_remote_stays_known_on_a_branch_with_another_upstream": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    143
+   ],
+   "packages/notes/tests/personal_notes/test_branch.py::test_the_upstream_serves_the_branch_where_the_configured_remote_does_not_exist": [
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    143
+   ]
+  }
+ },
+ "unchanged": [],
+ "functions": [
+  {
+   "name": "packages/git/src/basstler/git/commands.py::GitCommandRunner.paths_at",
+   "verdict": "does something else",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/git/tests/git/test_remote_branch.py::test_a_commit_s_paths_are_every_file_it_holds_in_path_order",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "GitCommandRunner(working_directory=<temporary folder>/test_a_commit_s_paths_are_ever0/project, network_timeout=None)"
+      },
+      {
+       "name": "commit",
+       "text": "\"959a1a7508b473d6825f513bb607ddccf8eab29c\""
+      },
+      {
+       "name": "*paths",
+       "text": "()"
+      }
+     ],
+     "differences": [
+      {
+       "part": "what it did besides returning",
+       "before": "nothing",
+       "after": "\"--full-tree\""
+      }
+     ],
+     "alike": 3
+    },
+    {
+     "source": "A",
+     "test": "packages/git/tests/git/test_remote_branch.py::test_listing_the_paths_of_a_missing_commit_fails",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "GitCommandRunner(working_directory=<temporary folder>/test_listing_the_paths_of_a_mi0/project, network_timeout=None)"
+      },
+      {
+       "name": "commit",
+       "text": "\"no-such-commit\""
+      },
+      {
+       "name": "*paths",
+       "text": "()"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result args[0], lines",
+       "before": "git ls-tree -r --name-only no-such-commit -- failed with 128: fatal: Not a valid object name no-such-commit\nSuggestion: run `git ls-tree -r --name-only no-such-commit --` in the checkout to see why git refused it",
+       "after": "git ls-tree --full-tree -r --name-only no-such-commit -- failed with 128: fatal: Not a valid object name no-such-commit\nSuggestion: run `git ls-tree --full-tree -r --name-only no-such-commit --` in the checkout to see why git refused it"
+      },
+      {
+       "part": "result arguments, an item",
+       "before": "nothing",
+       "after": "\"--full-tree\""
+      },
+      {
+       "part": "what it did besides returning",
+       "before": "nothing",
+       "after": "\"--full-tree\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 2,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 4,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 4,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 16
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -4,4 +4,5 @@",
+    "         listed = self.run(",
+    "             \"ls-tree\",",
+    "+            GitOption.FULL_TREE,",
+    "             GitOption.RECURSIVE,",
+    "             GitOption.NAME_ONLY,"
+   ]
+  },
+  {
+   "name": "packages/notes/src/basstler/personal_notes/branch.py::PersonalNotesBranch.fetch_if_present",
+   "verdict": "does something else",
+   "same_calls": 1,
+   "same_calls_running_the_change": 1,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/notes/tests/personal_notes/test_branch.py::test_fetching_reports_the_configured_remote",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "PersonalNotesBranch(location=PersonalNotesLocation(remote=\"<temporary folder>/test_fetching_reports_the_conf0/personal-notes.git\", branch=\"claude/personal-notes\", notes_path=\".claude/personal/notes.md\"), git=GitCommandRunner(working_directory=<temporary folder\u2026 (65 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "what it did besides returning",
+       "before": "nothing",
+       "after": "started program: {\"command\": [\"git\", \"update-ref\", \"refs/basstler/personal-notes-source/configured\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_fetching_reports_the_conf0/project}"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "A",
+     "test": "packages/notes/tests/personal_notes/test_branch.py::test_writing_unchanged_content_pushes_nothing",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "PersonalNotesBranch(location=PersonalNotesLocation(remote=\"<temporary folder>/test_writing_unchanged_content0/personal-notes.git\", branch=\"claude/personal-notes\", notes_path=\".claude/personal/notes.md\"), git=GitCommandRunner(working_directory=<temporary folder\u2026 (65 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "what it did besides returning",
+       "before": "nothing",
+       "after": "started program: {\"command\": [\"git\", \"update-ref\", \"refs/basstler/personal-notes-source/configured\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_writing_unchanged_content0/project}"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "A",
+     "test": "packages/notes/tests/personal_notes/test_branch.py::test_a_remote_refusing_the_connection_after_the_fetch_still_served_the_branch",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "PersonalNotesBranch(location=PersonalNotesLocation(remote=\"<temporary folder>/test_a_remote_refusing_the_con0/personal-notes.git\", branch=\"claude/personal-notes\", notes_path=\".claude/personal/notes.md\"), git=GitCommandRunner(working_directory=<temporary folder\u2026 (65 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "what it did besides returning",
+       "before": "nothing",
+       "after": "started program: {\"command\": [\"git\", \"update-ref\", \"refs/basstler/personal-notes-source/configured\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_a_remote_refusing_the_con0/project}"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "A",
+     "test": "packages/notes/tests/personal_notes/test_branch.py::test_fetching_falls_back_to_the_current_branchs_upstream",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "PersonalNotesBranch(location=PersonalNotesLocation(remote=\"<temporary folder>/test_fetching_falls_back_to_th0/empty.git\", branch=\"claude/personal-notes\", notes_path=\".claude/personal/notes.md\"), git=GitCommandRunner(working_directory=<temporary folder>/test_fe\u2026 (56 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "what it did besides returning",
+       "before": "nothing",
+       "after": "started program: {\"command\": [\"git\", \"update-ref\", \"refs/basstler/personal-notes-source/upstream/fork\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_fetching_falls_back_to_th0/project}"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "A",
+     "test": "packages/notes/tests/personal_notes/test_branch.py::test_the_serving_remote_is_the_one_the_branch_was_fetched_from[True]",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "PersonalNotesBranch(location=PersonalNotesLocation(remote=\"<temporary folder>/test_the_serving_remote_is_the0/personal-notes.git\", branch=\"claude/personal-notes\", notes_path=\".claude/personal/notes.md\"), git=GitCommandRunner(working_directory=<temporary folder\u2026 (65 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "what it did besides returning",
+       "before": "nothing",
+       "after": "started program: {\"command\": [\"git\", \"update-ref\", \"refs/basstler/personal-notes-source/configured\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_the_serving_remote_is_the0/project}"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "A",
+     "test": "packages/notes/tests/personal_notes/test_branch.py::test_writing_leaves_no_worktree_behind",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "PersonalNotesBranch(location=PersonalNotesLocation(remote=\"<temporary folder>/test_writing_leaves_no_worktre0/personal-notes.git\", branch=\"claude/personal-notes\", notes_path=\".claude/personal/notes.md\"), git=GitCommandRunner(working_directory=<temporary folder\u2026 (65 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "what it did besides returning",
+       "before": "nothing",
+       "after": "started program: {\"command\": [\"git\", \"update-ref\", \"refs/basstler/personal-notes-source/configured\", \"refs/basstler/personal-notes\"], \"directory\": <temporary folder>/test_writing_leaves_no_worktre0/project}"
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 9,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 1,
+      "different": 9,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 1,
+     "running_the_change": 10,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 11
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,5 +1,5 @@",
+    "     def fetch_if_present(self) -> str | None:",
+    "         for remote in self.candidate_remotes():",
+    "-            if self.git.attempt(",
+    "+            if not self.git.attempt(",
+    "                 \"fetch\",",
+    "                 GitOption.QUIET,",
+    "@@ -9,4 +9,10 @@",
+    "                 f\"{FetchedBranchReference.PERSONAL_NOTES}\",",
+    "             ).succeeded:",
+    "-                return remote",
+    "+                continue",
+    "+            self.git.attempt(",
+    "+                \"update-ref\",",
+    "+                self.source_reference(remote=remote),",
+    "+                FetchedBranchReference.PERSONAL_NOTES,",
+    "+            )",
+    "+            return remote",
+    "         return None"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/hub.py::print_page_url",
+   "verdict": "same on every call",
+   "same_calls": 7,
+   "same_calls_running_the_change": 5,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 7,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 7,
+     "running_the_change": 5,
+     "hidden_as_noise": 1,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 6,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 6,
+     "running_the_change": 3,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "does something else outside its test": 4
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 60,
+     "running_the_change": 26,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -4,20 +4,10 @@",
+    "         logger.error(f\"{arguments.hub} names no plan site.\")",
+    "         return 1",
+    "-    site = SiteAddress(site_url=hub.site_url)",
+    "-    if arguments.plan is None:",
+    "-        logger.info(site.repository_url(repository=arguments.repository))",
+    "-    elif arguments.item is None:",
+    "-        logger.info(",
+    "-            site.plan_url(",
+    "-                repository=arguments.repository, plan_identifier=arguments.plan",
+    "-            )",
+    "+    logger.info(",
+    "+        SiteAddress(site_url=hub.site_url).page_url(",
+    "+            repository=arguments.repository,",
+    "+            plan_identifier=arguments.plan,",
+    "+            item_identifier=arguments.item,",
+    "         )",
+    "-    else:",
+    "-        logger.info(",
+    "-            site.item_url(",
+    "-                repository=arguments.repository,",
+    "-                plan_identifier=arguments.plan,",
+    "-                item_identifier=arguments.item,",
+    "-            )",
+    "-        )",
+    "+    )",
+    "     return 0"
+   ]
+  }
+ ],
+ "total_seconds": 384.0,
+ "load_before": [
+  10.46728515625,
+  10.375,
+  9.78466796875
+ ],
+ "load_after": [
+  8.560546875,
+  10.02392578125,
+  9.92138671875
+ ],
+ "processes": 2
+}

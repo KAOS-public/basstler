@@ -1,0 +1,168 @@
+{
+ "title": "Behaviour diff of #539",
+ "base": "467ce613716772a0dcd5f677a9c65fe313f01818",
+ "head": "732881a2a4505a261a5069a02031f6e59db8302d",
+ "seconds": {
+  "making four copies": 48.2,
+  "finding tests": 47.9,
+  "running the tests on both commits": 20.7,
+  "comparing and replaying": 6.5
+ },
+ "tests": [
+  "packages/core/tests/playbook/test_session_start.py::test_the_rows_before_the_checks_are_answered_before_a_check_starts",
+  "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+  "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks",
+  "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+  "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing",
+  "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time",
+  "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked",
+  "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line",
+  "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing[Actions usage]",
+  "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing[main tests]"
+ ],
+ "lines_run": {
+  "packages/core/src/basstler/playbook/session_start.py::StepRun.row": {
+   "packages/core/tests/playbook/test_session_start.py::test_the_rows_before_the_checks_are_answered_before_a_check_starts": [
+    299,
+    301,
+    302,
+    304,
+    305
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked": [
+    299,
+    301,
+    302,
+    303
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks": [
+    299,
+    301,
+    302,
+    304,
+    305
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on": [
+    299,
+    301,
+    302,
+    303,
+    304,
+    305
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing": [
+    299,
+    301,
+    302,
+    303
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time": [
+    299,
+    301,
+    302,
+    304,
+    305
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked": [
+    299,
+    301,
+    302,
+    303
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line": [
+    299,
+    301,
+    302,
+    304,
+    305
+   ],
+   "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing[Actions usage]": [
+    299,
+    301,
+    302,
+    303
+   ],
+   "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing[main tests]": [
+    299,
+    301,
+    302,
+    303
+   ]
+  }
+ },
+ "unchanged": [],
+ "functions": [
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+   "verdict": "same on every call",
+   "same_calls": 14,
+   "same_calls_running_the_change": 14,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 14,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 11,
+     "running_the_change": 14,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "it holds a value whose content cannot be read: _thread:RLock": 9,
+      "it holds a value whose content cannot be read: _thread:lock": 2
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,4 +1,4 @@",
+    "     def row(self, deadline_seconds: float) -> SummaryRow:",
+    "-        if not self.answer.done():",
+    "+        if not self.answer.done() or self.answer.cancelled():",
+    "             return SummaryRow.from_lateness(self.step.summary_label, deadline_seconds)",
+    "         error = self.answer.exception()"
+   ]
+  }
+ ],
+ "total_seconds": 160.3,
+ "load_before": [
+  9.529296875,
+  9.21240234375,
+  8.7021484375
+ ],
+ "load_after": [
+  9.8857421875,
+  9.875,
+  9.06884765625
+ ],
+ "processes": 2
+}

@@ -1,0 +1,289 @@
+{
+ "title": "Behaviour diff of #540",
+ "base": "ddc3c9f39ad92299445848587565d4ec6e7e63fe",
+ "head": "6acb183c08aeaabe926395aca750c382c588fe21",
+ "seconds": {
+  "making four copies": 36.1,
+  "finding tests": 59.9,
+  "running the tests on both commits": 54.9,
+  "comparing and replaying": 13.7
+ },
+ "tests": [
+  "packages/core/tests/playbook/test_session_start.py::test_a_failure_s_row_shows_no_credential",
+  "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+  "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+  "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked",
+  "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing",
+  "packages/hub/tests/plan_site/test_recommender_command.py::test_the_hub_adds_the_recommender_commands_to_the_default_playbook",
+  "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing[Actions usage]",
+  "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing[main tests]",
+  "packages/github/tests/github/test_session_start_checks.py::test_a_remote_s_credential_never_reaches_the_row[main tests]",
+  "packages/github/tests/github/test_session_start_checks.py::test_a_remote_s_credential_never_reaches_the_row[Actions usage]",
+  "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows"
+ ],
+ "lines_run": {
+  "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure": {
+   "packages/core/tests/playbook/test_session_start.py::test_a_failure_s_row_shows_no_credential": [
+    275,
+    276,
+    277,
+    279
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on": [
+    275,
+    276,
+    277,
+    279
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked": [
+    275,
+    276,
+    277,
+    279
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked": [
+    275,
+    276,
+    277,
+    279
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing": [
+    275,
+    276,
+    277,
+    279
+   ],
+   "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing[Actions usage]": [
+    275,
+    276,
+    277,
+    279
+   ],
+   "packages/github/tests/github/test_session_start_checks.py::test_a_repository_that_is_unknown_is_never_reported_as_passing[main tests]": [
+    275,
+    276,
+    277,
+    279
+   ],
+   "packages/github/tests/github/test_session_start_checks.py::test_a_remote_s_credential_never_reaches_the_row[main tests]": [
+    275,
+    276,
+    277,
+    279
+   ],
+   "packages/github/tests/github/test_session_start_checks.py::test_a_remote_s_credential_never_reaches_the_row[Actions usage]": [
+    275,
+    276,
+    277,
+    279
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components": {
+   "": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    39,
+    40,
+    41,
+    43,
+    45,
+    46
+   ],
+   "packages/hub/tests/plan_site/test_recommender_command.py::test_the_hub_adds_the_recommender_commands_to_the_default_playbook": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    39,
+    40,
+    41,
+    43,
+    45,
+    46
+   ],
+   "packages/github/tests/github/test_session_start_checks.py::test_the_checks_are_in_the_default_playbook_in_the_order_of_their_rows": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    39,
+    40,
+    41,
+    43,
+    45,
+    46
+   ]
+  }
+ },
+ "unchanged": [],
+ "functions": [
+  {
+   "name": "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components",
+   "verdict": "does something else",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [
+    {
+     "source": "A",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "HubContribution"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result, an item",
+       "before": "nothing",
+       "after": "\u2026"
+      }
+     ],
+     "alike": 3
+    }
+   ],
+   "ways": 1,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 3,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 3,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the function cannot be found: ValueNotRebuilt(obstacle=<RebuildObstacle.LOCAL_CLASS: 'its class or function is defined inside a function'>, type_name=\"<class 'basstler.class_property.classproperty'>\")": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -5,4 +5,5 @@",
+    "             CommandGroup(app=recommender_app),",
+    "             LocalServiceUpdate(),",
+    "+            SiteAccessCheck(),",
+    "             PreToolUseHook(",
+    "                 command=PackageModuleCommand(module=basstler.plan_site.attach_approval),"
+   ]
+  },
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure",
+   "verdict": "same on every call",
+   "same_calls": 14,
+   "same_calls_running_the_change": 14,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 14,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 9,
+     "running_the_change": 14,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 9,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 9,
+     "running_the_change": 9,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 59,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -2,9 +2,6 @@",
+    "     def from_failure(cls, *, summary_label: str, error: BaseException) -> SummaryRow:",
+    "         message = CredentialRedaction.from_environment().redacted(text=str(error))",
+    "-        reason = \" \".join(message.split()) or type(error).__name__",
+    "-        printable_reason = \"\".join(",
+    "-            character for character in reason if character.isprintable()",
+    "+        reason = (",
+    "+            \" \".join(StepReport.printable(text=message).split()) or type(error).__name__",
+    "         )",
+    "-        return cls(",
+    "-            summary_label=summary_label, line=f\"{NOT_CHECKED_PREFIX}{printable_reason}\"",
+    "-        )",
+    "+        return cls(summary_label=summary_label, line=f\"{NOT_CHECKED_PREFIX}{reason}\")"
+   ]
+  }
+ ],
+ "total_seconds": 204.3,
+ "load_before": [
+  9.8857421875,
+  9.875,
+  9.06884765625
+ ],
+ "load_after": [
+  9.57763671875,
+  10.27197265625,
+  9.439453125
+ ],
+ "processes": 2
+}
