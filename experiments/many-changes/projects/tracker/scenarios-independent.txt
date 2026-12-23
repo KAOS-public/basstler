@@ -1,0 +1,302 @@
+1 1 create show and list
+create "Paint the door"; create "Fix the lamp"; show 1; show 2; list
+1 1 title trimmed and empty title takes no number
+create "  Paint the door  "; create "   "; create ""; create Lamp; show 1; show 2; list
+1 1 close and reopen only from the right state
+create Door; reopen 1; close 1; show 1; close 1; reopen 1; show 1; reopen 1; list
+1 1 unknown item and unknown command
+fly; show 1; create Door; close 2; reopen 2; show 0; fly; list
+2 2 start only from open
+create Door; start 1; show 1; start 1; close 1; start 1; show 1; reopen 1; start 1; show 1
+2 2 list by state
+create Door; create Lamp; create Roof; start 2; close 3; list open; list doing; list done; list
+2 1 bad state and unknown item change nothing
+create Door; list closed; start 2; list ""; start 1; reopen 1; show 1; list
+3 3 sorted by priority and number
+create Door; create Lamp; create Roof; create Wall; set_priority 3 1; set_priority 1 5; set_priority 4 1; list; show 3
+3 3 priority outside of one to five
+create Door; set_priority 1 0; set_priority 1 6; set_priority 1 -1; show 1; set_priority 1 5; show 1; set_priority 1 1; show 1
+3 1 bad value before unknown item
+create Door; set_priority 7 9; set_priority 7 2; set_priority 1 9; show 1; list
+3 2 filtered list has priority and order
+create Door; create Lamp; create Roof; start 1; start 3; set_priority 3 2; set_priority 2 1; list doing; list open; list done
+4 4 entries oldest first
+create Door; journal 1; start 1; set_priority 1 1; close 1; reopen 1; journal 1
+4 4 same value and refused commands write nothing
+create Door; set_priority 1 3; set_priority 1 8; reopen 1; journal 1; set_priority 1 4; set_priority 1 4; journal 1
+5 5 labels trimmed lower case and sorted
+create Door; add_label 1 " Outside "; add_label 1 Blue; add_label 1 "Old wood"; show 1; remove_label 1 "BLUE "; show 1
+5 5 edit trims and refuses empty titles
+create Door; edit 1 "  Both doors "; show 1; edit 1 "  "; edit 1 ""; show 1; list
+5 4 journal of titles and labels
+create Door; edit 1 Gate; edit 1 " Gate "; add_label 1 Red; add_label 1 " red"; add_label 1 blue; remove_label 1 green; remove_label 1 RED; journal 1
+6 6 assign and take back
+create Door; add_user ann; add_user bob; assign 1 ann; show 1; assign 1 bob; show 1; assign 1 null; show 1
+6 6 name in use and unknown user
+add_user ann; add_user ann; create Door; assign 1 bob; show 1; add_user bob; assign 1 bob; show 1
+6 1 unknown item before unknown user
+create Door; add_user ann; assign 2 bob; assign 2 ann; assign 1 bob; show 1; list
+6 4 journal of the assignee
+create Door; add_user ann; add_user bob; assign 1 null; assign 1 ann; assign 1 ann; assign 1 cid; assign 1 bob; assign 1 null; journal 1
+7 7 waiting items cannot start or close
+create Door; create Paint; block 1 2; start 1; close 1; show 1; close 2; start 1; show 1; close 1; list
+7 7 block twice and unblock
+create Door; create Paint; create Brush; block 1 3; block 1 2; block 1 3; show 1; unblock 1 3; unblock 1 3; unblock 2 3; show 1; show 2
+7 7 cycles direct and over others
+create A; create B; create C; block 1 1; block 1 2; block 2 1; block 2 3; block 3 1; show 1; show 2; show 3
+7 7 reopened blocker blocks again
+create Door; create Paint; block 1 2; close 2; start 1; reopen 2; close 1; show 1; close 2; close 1; show 1
+7 1 order of errors
+create A; create B; close 1; block 1 1; block 1 9; block 9 1; block 1 2; close 1; show 1; list
+7 2 start of a waiting item in the wrong state
+create A; create B; start 1; block 1 2; start 1; show 1; close 1; unblock 1 2; close 1; show 1; list done
+7 4 journal of blocked_by
+create A; create B; create C; block 1 3; block 1 2; block 1 2; block 3 1; unblock 1 3; unblock 1 3; start 1; journal 1; journal 3
+8 8 open parts hold the closing
+create House; create Door 1; create Lamp 1; close 1; close 2; close 1; start 3; close 1; close 3; close 1; show 1
+8 8 reopening a part opens all above
+create City; create House 1; create Door 2; close 3; close 2; close 1; list; reopen 3; list; show 1; show 2
+8 8 new part of a done item opens it
+create House; close 1; create Door 1; show 1; close 2; close 1; create Lamp; set_parent 3 1; show 1; show 3
+8 8 no part of itself
+create A; create B 1; create C 2; set_parent 1 1; set_parent 1 3; set_parent 1 2; show 1; set_parent 2 null; set_parent 1 3; show 1; show 2; show 3
+8 1 create with a bad parent takes no number
+create Door 1; create " " 5; create Door; create Lamp 7; set_parent 1 4; set_parent 4 1; create Lamp 1; show 2; list
+8 4 journal of parents and reopening
+create City; create House 1; create Door; close 2; close 1; set_parent 3 2; set_parent 3 2; journal 1; journal 2; journal 3
+8 7 blocked before open parts
+create House; create Door 1; create Paint; block 1 3; close 1; unblock 1 3; close 1; close 2; close 1; show 1
+9 9 text without regard to case
+create "Paint the DOOR"; create "Doorbell"; create Lamp; {"do":"search","text":"door"}; {"do":"search","text":"T THE d"}; {"do":"search","text":"roof"}; {"do":"search"}
+9 9 all conditions together
+create "Red door"; create "Blue door"; create "Old door"; add_user ann; assign 1 ann; assign 2 ann; add_label 1 outside; add_label 2 outside; add_label 3 outside; start 2; {"do":"search","text":"door","label":"outside","state":"open","assignee":"ann"}; {"do":"search","label":"outside","assignee":"ann"}; {"do":"search","state":"open","label":"outside"}
+9 1 bad state before unknown user
+create Door; add_user ann; {"do":"search","state":"new","assignee":"bob"}; {"do":"search","state":"open","assignee":"bob"}; {"do":"search","state":"open","assignee":"ann"}; {"do":"search","state":"open"}
+9 2 state follows list
+create Door; create Lamp; create Roof; start 1; close 2; {"do":"search","state":"doing"}; {"do":"search","state":"done"}; {"do":"search","state":"open"}; {"do":"search","state":"closed"}
+9 3 result sorted by priority
+create "Door a"; create "Door b"; create "Door c"; create Lamp; set_priority 3 1; set_priority 1 4; set_priority 4 1; {"do":"search","text":"door"}; {"do":"search"}
+9 5 label of a search is cleaned
+create Door; create Lamp; add_label 1 " Outside"; {"do":"search","label":" OUTSIDE "}; {"do":"search","label":"  "}; {"do":"search","label":"out"}; {"do":"search","label":"inside"}
+10 10 archive only done items
+create Door; archive 1; unarchive 1; close 1; archive 1; show 1; unarchive 1; show 1; unarchive 1; reopen 1; show 1
+10 10 archived item refuses commands
+create Door; add_user ann; close 1; archive 1; edit 1 Gate; set_priority 1 1; add_label 1 blue; assign 1 ann; reopen 1; archive 1; start 1; close 1; show 1; journal 1
+10 10 archived item in both places of a command
+create A; create B; close 2; archive 2; block 1 2; unblock 1 2; set_parent 1 2; create C 2; show 1; list; unarchive 2; create C 2; show 3
+10 10 part of an archived item cannot reopen it
+create House; create Door 1; close 2; close 1; archive 1; reopen 2; show 2; show 1; unarchive 1; reopen 2; show 1; show 2
+10 1 order of errors
+create Door; close 1; archive 1; set_priority 1 9; edit 1 " "; assign 1 ann; block 1 5; close 1; archive 5; unarchive 5; show 1
+10 2 list leaves archived items out
+create Door; create Lamp; close 1; close 2; archive 1; list done; list; unarchive 1; list done
+10 4 journal of archive and unarchive
+create Door; close 1; archive 1; archive 1; journal 1; unarchive 1; unarchive 1; journal 1
+10 7 archived blocker counts as done
+create Door; create Paint; block 1 2; start 1; close 2; archive 2; start 1; show 1; close 1; show 1
+10 8 archived part counts as done
+create City; create House 1; create Door 2; close 3; archive 3; close 2; close 1; list; unarchive 3; reopen 3; list
+10 9 search leaves archived items out
+create "Old door"; create "New door"; add_label 1 blue; add_label 2 blue; close 1; archive 1; {"do":"search","text":"door"}; {"do":"search","label":"blue"}; {"do":"search","state":"done"}; {"do":"search","assignee":null}; unarchive 1; {"do":"search","text":"door"}
+11 11 load of a user
+create A; create B; create C; add_user ann; load ann; assign 1 ann; assign 2 ann; set_estimate 1 5; set_estimate 2 3; set_estimate 3 7; start 2; load ann; close 1; load ann
+11 11 estimate of at least zero
+create Door; show 1; set_estimate 1 -1; set_estimate 1 4; show 1; set_estimate 1 0; show 1
+11 4 journal of the estimate
+create Door; set_estimate 1 0; set_estimate 1 5; set_estimate 1 5; set_estimate 1 -2; set_estimate 1 8; journal 1
+11 6 load of an unknown user
+load ann; add_user ann; load ann; create Door; assign 1 ann; load ann; assign 1 null; load ann; load bob
+11 10 no estimate for archived items
+create Door; add_user ann; assign 1 ann; set_estimate 1 4; close 1; archive 1; set_estimate 1 9; load ann; unarchive 1; reopen 1; load ann; show 1
+12 12 members and guests
+add_user ann; add_user bob; set_role bob guest; protect true; create Door; create Door @bob; close 1 @bob; close 1; close 1 @cid; close 1 @ann; show 1; list
+12 12 protection off again
+add_user ann; create Door; protect true; protect false; start 1; protect false @ann; start 1; show 1; set_role ann guest; show 1
+12 1 not allowed in the order of errors
+add_user ann; create Door; protect true; fly; edit 1 " "; close 9; edit 1 " " @ann; close 9 @ann; set_role bob boss @ann; show 1
+12 4 journal names who did it
+add_user ann; add_user bob; create Door; start 1 @ann; set_priority 1 2; assign 1 bob @bob; journal 1
+12 6 unknown and doubled users
+add_user ann; create A; set_role bob guest; protect true; add_user ann; add_user ann @ann; add_user bob @ann; set_role bob guest @ann; add_user cid @bob; assign 1 cid @ann; assign 1 bob @ann; show 1
+12 8 guest creates a part of a done item
+add_user ann; add_user bob; set_role bob guest; create House; close 1; protect true; create Door 1 @bob; show 1; journal 1; set_parent 2 null @bob; show 2
+12 7 block names its giver
+add_user ann; create A; create B; protect true; block 1 2; block 1 2 @ann; start 1 @ann; unblock 1 2; show 1; unblock 1 2 @ann; start 1 @ann; journal 1
+12 10 archive under protection
+add_user ann; create Door; close 1; protect true; archive 1; archive 1 @ann; unarchive 1; edit 1 Gate; edit 1 Gate @ann; show 1; unarchive 1 @ann; journal 1
+12 9 reading needs no name
+add_user ann; create Door; assign 1 ann; set_estimate 1 4; protect true; {"do":"search","text":"door"}; load ann; journal 1; list open; show 1; set_estimate 1 5; show 1
+13 13 limit holds the start
+add_user ann; create A; create B; assign 1 ann; assign 2 ann; set_limit ann 1; start 1; start 2; show 2; close 1; start 2; show 2; list doing
+13 13 limit holds the assigning
+add_user ann; create A; create B; start 1; start 2; set_limit ann 1; assign 1 ann; assign 2 ann; assign 1 ann; show 2; set_limit ann null; assign 2 ann; show 2
+13 13 limit below the present number
+add_user ann; create A; create B; create C; assign 1 ann; assign 2 ann; assign 3 ann; start 1; start 2; set_limit ann 1; start 3; close 1; start 3; list doing; show 3
+13 7 blocked before too much work
+add_user ann; create A; create B; assign 1 ann; set_limit ann 0; block 1 2; start 1; unblock 1 2; start 1; set_limit ann null; start 1; show 1
+13 12 limit under protection
+add_user ann; add_user bob; set_role bob guest; protect true; set_limit ann 0; set_limit ann 0 @bob; set_limit cid -1 @bob; create A @bob; assign 1 ann @ann; start 1 @ann; set_limit ann 1 @ann; start 1 @ann; journal 1
+14 14 labels parts and waiting items
+create A; create B; create C 1; create D; block 4 1; add_label 1 red; add_label 1 blue; add_label 2 green; merge 1 2; show 1; show 2; show 3; show 4
+14 14 waits for both
+create A; create B; create C; block 3 1; block 3 2; merge 1 2; show 3; start 3; close 2; start 3; show 3
+14 1 order of errors
+create A; create B; merge 5 5; merge 1 5; merge 5 1; close 2; merge 1 2; merge 2 2; show 1; show 2
+14 4 journal of a merge
+add_user ann; create A; create B; create C 1; create D; create E; close 5; block 1 5; block 4 1; add_label 1 red; merge 1 2 @ann; journal 1; journal 2; journal 3; journal 4
+14 5 labels stay sorted and single
+create A; create B; add_label 1 Zinc; add_label 1 " blue"; add_label 2 BLUE; add_label 2 red; merge 1 2; show 2; journal 2; {"do":"search","label":"Zinc "}
+14 7 no waiting for itself after a merge
+create A; create B; create C; block 2 3; block 3 1; add_label 1 red; merge 1 2; show 1; show 2; show 3; unblock 3 1; block 2 1; merge 1 2; show 2; journal 1
+14 8 no part of itself after a merge
+create A; create B 1; create C 1; merge 1 2; show 1; show 3; set_parent 2 3; merge 1 2; show 2; merge 2 1; show 2; list
+14 10 archived part of a merged item
+create A; create B; create C 1; create D; block 4 1; close 3; archive 3; merge 1 2; show 1; show 3; unarchive 3; merge 1 2; show 3; show 4
+14 10 archived waiting item of a merged item
+create A; create B; create C; add_label 1 red; block 3 1; close 1; close 3; archive 3; reopen 1; merge 1 2; show 1; show 2; show 3; journal 3
+14 10 archived item cannot be merged
+create A; create B; close 1; archive 1; merge 1 2; merge 2 1; show 2; unarchive 1; merge 2 1; reopen 1; merge 2 1; show 2; list
+14 11 load after a merge
+add_user ann; create A; create B; assign 1 ann; assign 2 ann; set_estimate 1 3; set_estimate 2 4; load ann; merge 1 2; load ann; show 2
+14 12 merge under protection
+add_user ann; add_user bob; set_role bob guest; create A; create B; protect true; merge 1 1; merge 1 2; merge 1 2 @bob; list; merge 1 2 @ann; list; journal 1
+14 13 a merge makes room for work
+add_user ann; set_limit ann 1; create A; create B; create C; assign 1 ann; assign 3 ann; start 1; start 3; merge 1 2; start 3; list doing; show 1
+15 15 one command for several items
+create A; create B; create C; {"do":"bulk","items":[3,1],"change":{"do":"set_priority","priority":1}}; list; {"do":"bulk","items":[1,2],"change":{"do":"start"}}; list doing; show 3
+15 15 one refusal refuses all
+create A; create B; create C; close 2; {"do":"bulk","items":[1,2,3],"change":{"do":"close"}}; list; {"do":"bulk","items":[3,9],"change":{"do":"close"}}; list; journal 1; journal 3
+15 15 what cannot be changed in bulk
+create A; {"do":"bulk","items":[1],"change":{"do":"show"}}; {"do":"bulk","items":[1],"change":{"do":"journal"}}; {"do":"bulk","items":[1],"change":{"do":"add_user","user":"ann"}}; {"do":"bulk","items":[1],"change":{"do":"create","title":"B"}}; {"do":"bulk","items":[1],"change":{"do":"list"}}; list
+15 15 the same item twice
+create A; create B; {"do":"bulk","items":[2,1,2],"change":{"do":"close"}}; list; {"do":"bulk","items":[2,1,2],"change":{"do":"set_priority","priority":2}}; list; journal 2
+15 1 bad value of the first item
+create A; create B; {"do":"bulk","items":[2,1],"change":{"do":"set_priority","priority":8}}; {"do":"bulk","items":[2,1],"change":{"do":"edit","title":"  "}}; {"do":"bulk","items":[2,1],"change":{"do":"edit","title":" C "}}; list
+15 4 one entry for the whole command
+add_user ann; create A; create B; create C; create D; add_label 1 red; add_label 2 blue; block 4 1; block 4 2; {"do":"bulk","items":[1,2],"change":{"do":"merge","into":3},"by":"ann"}; journal 3; journal 4; journal 1; show 4
+15 5 labels in bulk
+create A; create B; add_label 2 blue; {"do":"bulk","items":[1,2],"change":{"do":"add_label","label":" BLUE "}}; show 1; show 2; journal 2; {"do":"bulk","items":[1,2],"change":{"do":"add_label","label":" "}}; {"do":"bulk","items":[2],"change":{"do":"remove_label","label":"Blue"}}; {"do":"search","label":"blue"}
+15 7 blocker and waiting item in order
+create A; create B; block 1 2; {"do":"bulk","items":[1,2],"change":{"do":"close"}}; list; {"do":"bulk","items":[2,1],"change":{"do":"close"}}; list; journal 1
+15 7 cycle by a bulk block
+create A; create B; create C; block 3 1; {"do":"bulk","items":[2,1],"change":{"do":"block","blocker":3}}; show 2; show 1; {"do":"bulk","items":[2],"change":{"do":"block","blocker":3}}; show 2
+15 8 part and whole in order
+create House; create Door 1; {"do":"bulk","items":[1,2],"change":{"do":"close"}}; {"do":"bulk","items":[2,1],"change":{"do":"close"}}; list; {"do":"bulk","items":[2,1],"change":{"do":"reopen"}}; list; {"do":"bulk","items":[1,2],"change":{"do":"reopen"}}; list; journal 1
+15 8 new parts in bulk open the whole
+create City; create House 1; create Door; create Lamp; close 2; close 1; {"do":"bulk","items":[3,4,1],"change":{"do":"set_parent","parent":2}}; list; {"do":"bulk","items":[3,4],"change":{"do":"set_parent","parent":2}}; list; show 4; journal 1
+15 10 archive in bulk
+create A; create B; create C; close 1; close 2; {"do":"bulk","items":[1,3],"change":{"do":"archive"}}; list; {"do":"bulk","items":[1,2],"change":{"do":"archive"}}; list; {"do":"bulk","items":[3,2],"change":{"do":"set_priority","priority":1}}; show 3; {"do":"bulk","items":[2,1],"change":{"do":"unarchive"}}; list
+15 11 estimates in bulk
+add_user ann; create A; create B; assign 1 ann; assign 2 ann; {"do":"bulk","items":[1,2],"change":{"do":"set_estimate","hours":6}}; load ann; {"do":"bulk","items":[1,2],"change":{"do":"set_estimate","hours":-6}}; load ann; {"do":"bulk","items":[2],"change":{"do":"close"}}; load ann
+15 12 bulk under protection
+add_user ann; add_user bob; set_role bob guest; create A; create B; protect true; {"do":"bulk","items":[1,2],"change":{"do":"start"}}; {"do":"bulk","items":[1,2],"change":{"do":"start"},"by":"bob"}; list; {"do":"bulk","items":[1,2],"change":{"do":"start"},"by":"ann"}; list; journal 2
+15 13 limit in bulk
+add_user ann; create A; create B; assign 1 ann; assign 2 ann; set_limit ann 1; {"do":"bulk","items":[2,1],"change":{"do":"start"}}; list; set_limit ann 2; {"do":"bulk","items":[2,1],"change":{"do":"start"}}; list
+15 13 bulk assigning above the limit
+add_user ann; set_limit ann 1; create A; create B; create C; start 1; start 3; {"do":"bulk","items":[1,2,3],"change":{"do":"assign","user":"ann"}}; show 1; load ann; {"do":"bulk","items":[1,2],"change":{"do":"assign","user":"ann"}}; load ann; show 3
+15 14 merge in bulk refused as a whole
+create A; create B; create C; add_label 1 red; {"do":"bulk","items":[1,2],"change":{"do":"merge","into":2}}; list; show 2; {"do":"bulk","items":[1,1],"change":{"do":"merge","into":3}}; show 3; {"do":"bulk","items":[1,2],"change":{"do":"merge","into":3}}; list; show 3
+16 16 plan and sum
+add_sprint may 10; create A; create B; set_estimate 1 4; set_estimate 2 6; plan 1 may; sprint may; plan 2 may; sprint may; plan 1 null; sprint may; show 1; show 2
+16 16 full sprint
+add_sprint may 5; create A; create B; set_estimate 1 3; set_estimate 2 3; plan 1 may; plan 2 may; set_estimate 1 6; set_estimate 1 5; sprint may; set_estimate 2 0; plan 2 may; set_estimate 2 1; sprint may
+16 16 names and capacities of sprints
+add_sprint may -1; sprint may; add_sprint may 0; add_sprint may 5; create A; plan 1 june; plan 1 may; set_estimate 1 1; sprint may; sprint june; show 1
+16 1 order of errors
+add_sprint may 3; add_sprint may -3; create A; plan 2 june; plan 1 june; plan 2 may; set_estimate 1 4; plan 1 may; show 1; sprint may
+16 3 items of a sprint sorted
+add_sprint may 9; create A; create B; create C; plan 3 may; plan 1 may; plan 2 may; set_priority 2 1; set_priority 1 4; start 3; close 1; sprint may; list
+16 4 journal of the sprint
+add_user ann; add_sprint may 3; add_sprint june 3; create A; plan 1 null; plan 1 may @ann; plan 1 may; plan 1 july; plan 1 june; plan 1 null; journal 1
+16 10 archived items leave the sum
+add_sprint may 5; create A; create B; set_estimate 1 4; set_estimate 2 4; plan 1 may; close 1; plan 2 may; archive 1; sprint may; plan 1 null; plan 2 may; sprint may; show 1
+16 10 no room to come back from the archive
+add_sprint may 5; create A; create B; set_estimate 1 4; set_estimate 2 4; plan 1 may; close 1; archive 1; plan 2 may; unarchive 1; show 1; sprint may; set_estimate 2 1; unarchive 1; sprint may
+16 12 sprints under protection
+add_user ann; add_user bob; set_role bob guest; create A; protect true; add_sprint may 5; add_sprint may 5 @bob; add_sprint may 5 @ann; plan 1 may; plan 1 may @bob; sprint may; plan 1 may @ann; sprint may; journal 1
+16 14 merged item stays in the sprint
+add_sprint may 5; create A; create B; set_estimate 1 3; set_estimate 2 3; plan 1 may; merge 1 2; sprint may; plan 2 may; show 1; show 2
+16 15 planning in bulk
+add_sprint may 5; create A; create B; create C; {"do":"bulk","items":[1,2,3],"change":{"do":"set_estimate","hours":2}}; {"do":"bulk","items":[1,3,2],"change":{"do":"plan","sprint":"may"}}; sprint may; {"do":"bulk","items":[1],"change":{"do":"plan","sprint":"june"}}; {"do":"bulk","items":[3,1],"change":{"do":"plan","sprint":"may"}}; sprint may; {"do":"bulk","items":[1,3],"change":{"do":"set_estimate","hours":3}}; sprint may
+17 17 open items move on
+add_sprint may 9; add_sprint june 9; create A; create B; create C; set_estimate 1 2; set_estimate 2 3; plan 1 may; plan 2 may; plan 3 june; close 1; start 2; close_sprint may june; sprint may; sprint june
+17 17 closed sprint is unknown
+add_sprint may 9; add_sprint june 9; create A; close_sprint may null; plan 1 may; close_sprint may june; close_sprint june may; add_sprint may 3; sprint may; show 1; plan 1 june; sprint june
+17 1 same sprint and unknown sprints
+add_sprint may 9; create A; plan 1 may; close_sprint may may; close_sprint july july; close_sprint july may; close_sprint may july; sprint may; plan 1 null; show 1
+17 3 moved items sorted
+add_sprint may 9; add_sprint june 9; create A; create B; create C; plan 1 may; plan 3 june; plan 2 may; set_priority 2 1; set_priority 1 5; close_sprint may june; sprint june; sprint may
+17 4 journal of a closed sprint
+add_user ann; add_sprint may 9; add_sprint june 9; create A; create B; plan 1 may; plan 2 may; close 2; close_sprint may june @ann; journal 1; journal 2
+17 10 archived items stay in the closed sprint
+add_sprint may 9; add_sprint june 9; create A; create B; plan 1 may; plan 2 may; close 1; archive 1; close_sprint may june; show 1; journal 1; sprint may; sprint june
+17 12 closing sprints under protection
+add_user ann; add_user bob; set_role bob guest; add_sprint may 9; create A; plan 1 may; protect true; close_sprint may null; close_sprint may may @bob; close_sprint may null @bob; sprint may; close_sprint may null @ann; sprint may; journal 1
+17 15 closed sprint in bulk
+add_sprint may 9; add_sprint june 9; create A; create B; close_sprint may null; {"do":"bulk","items":[2,1],"change":{"do":"plan","sprint":"may"}}; {"do":"bulk","items":[1],"change":{"do":"close_sprint","sprint":"june","into":null}}; {"do":"bulk","items":[2,1],"change":{"do":"plan","sprint":"june"}}; sprint june; show 1
+17 16 no room in the next sprint
+add_sprint may 9; add_sprint june 5; create A; create B; set_estimate 1 4; set_estimate 2 3; plan 1 may; plan 2 june; close_sprint may june; sprint may; sprint june; set_estimate 2 1; close_sprint may june; sprint may; sprint june
+18 18 notices of others only
+add_user ann; add_user bob; create A; watch 1 ann; start 1 @bob; set_priority 1 1 @ann; edit 1 B; inbox ann; inbox bob
+18 18 start and stop watching
+add_user ann; create A; close 1; watch 1 ann; watch 1 ann; reopen 1; unwatch 1 ann; unwatch 1 ann; start 1; inbox ann; watch 1 ann; edit 1 B; inbox ann; show 1
+18 1 order of errors
+add_user ann; create A; watch 2 bob; watch 1 bob; watch 2 ann; unwatch 2 bob; unwatch 1 bob; start 1; inbox ann; show 1
+18 4 several fields in alphabetical order
+add_user ann; create A; create B; create C; close 3; block 1 3; watch 1 ann; merge 1 2; inbox ann; journal 1
+18 6 inbox of an unknown user
+inbox ann; add_user ann; inbox ann; create A; watch 1 ann; assign 1 bob; add_user bob; assign 1 bob; inbox ann; inbox bob
+18 8 notices of what opens above
+add_user ann; add_user bob; create City; create House 1; create Door 2; close 3; close 2; close 1; watch 2 ann; watch 1 ann; watch 1 bob; reopen 3 @bob; inbox ann; inbox bob; list
+18 10 no watching of archived items
+add_user ann; create A; close 1; archive 1; watch 1 ann; unwatch 1 ann; unarchive 1; reopen 1; inbox ann; watch 1 ann; start 1; inbox ann
+18 12 watching under protection
+add_user ann; add_user bob; set_role bob guest; create A; protect true; watch 1 bob; watch 1 bob @bob; watch 1 bob @ann; start 1 @ann; unwatch 1 bob; inbox bob; unwatch 1 bob @ann; close 1 @ann; inbox bob
+18 14 notices of a merge
+add_user ann; create A; create B; create C 1; create D; block 4 1; add_label 1 red; watch 4 ann; watch 3 ann; watch 2 ann; merge 1 2; inbox ann; set_priority 1 1; inbox ann
+18 15 bulk notices in the order of numbers
+add_user ann; create A; create B; create C; {"do":"bulk","items":[3,1],"change":{"do":"watch","user":"ann"}}; {"do":"bulk","items":[3,2,1],"change":{"do":"start"}}; inbox ann; {"do":"bulk","items":[1,2],"change":{"do":"watch","user":"bob"}}; {"do":"bulk","items":[3,1],"change":{"do":"close"},"by":"ann"}; inbox ann; list
+18 17 notices of a closed sprint
+add_user ann; add_sprint may 5; create A; create B; create C; plan 3 may; plan 1 may; plan 2 may; close 2; {"do":"bulk","items":[1,2,3],"change":{"do":"watch","user":"ann"}}; close_sprint may null; inbox ann; plan 2 may; inbox ann
+19 19 items of a removed user
+add_user ann; add_user bob; create A; create B; create C; assign 1 ann; assign 2 bob; assign 3 ann; close 3; remove_user ann; show 1; show 2; show 3; load ann
+19 19 new user has nothing of the old one
+add_user ann; create A; create B; assign 2 ann; watch 1 ann; start 1; inbox ann; remove_user ann; add_user ann; inbox ann; close 1; inbox ann; load ann
+19 19 role and limit are gone
+add_user ann; set_role ann guest; set_limit ann 0; remove_user ann; add_user ann; create A; protect true; assign 1 ann @ann; start 1 @ann; show 1
+19 4 journal of a removal
+add_user ann; add_user bob; create A; create B; assign 1 ann @ann; assign 2 bob; remove_user ann @bob; journal 1; journal 2
+19 6 removed user is unknown
+add_user ann; create A; remove_user bob; remove_user ann; remove_user ann; assign 1 ann; set_role ann guest; set_limit ann 1; watch 1 ann; inbox ann; add_user ann; add_user ann; assign 1 ann; show 1
+19 9 search after a removal
+add_user ann; create A; create B; assign 1 ann; {"do":"search","assignee":null}; remove_user ann; {"do":"search","assignee":"ann"}; {"do":"search","assignee":null}
+19 10 archived items keep the removed user
+add_user ann; create A; create B; assign 1 ann; assign 2 ann; close 1; archive 1; remove_user ann; show 1; show 2; journal 1; list
+19 12 removing under protection
+add_user ann; add_user bob; add_user cid; set_role bob guest; create A; assign 1 cid; protect true; remove_user cid; remove_user cid @bob; remove_user zoe @bob; load cid; remove_user cid @ann; close 1 @cid; show 1; journal 1
+19 13 doing items of a removed user
+add_user ann; add_user bob; set_limit bob 0; create A; assign 1 ann; start 1; remove_user ann; show 1; assign 1 bob; add_user ann; assign 1 ann; list doing; load ann
+19 18 notices of a removal
+add_user ann; add_user bob; create A; create B; create C; assign 3 ann; assign 1 ann; watch 3 bob; watch 2 bob; watch 1 bob; remove_user ann; inbox bob; inbox ann
+20 20 label replaced everywhere
+create A; create B; create C; add_label 1 outside; add_label 1 zinc; add_label 2 outside; add_label 3 blue; rename_label outside garden; show 1; show 2; show 3
+20 20 item that has the new label already
+create A; add_label 1 outside; add_label 1 garden; add_label 1 house; rename_label outside garden; show 1; journal 1
+20 1 empty labels change nothing
+create A; add_label 1 blue; rename_label blue " "; rename_label "" red; show 1; rename_label blue red; show 1; list
+20 4 journal of renamed labels
+add_user ann; create A; create B; add_label 1 blue; add_label 1 red; add_label 2 green; rename_label red alt @ann; rename_label blue blue; journal 1; journal 2; show 1
+20 5 renamed labels are cleaned
+create A; add_label 1 Outside; rename_label " OUTSIDE " " Garden "; show 1; {"do":"search","label":"garden"}; {"do":"search","label":"outside"}; remove_label 1 GARDEN; show 1
+20 9 search finds the new label
+create A; create B; add_label 1 blue; add_label 2 red; set_priority 2 1; rename_label blue red; {"do":"search","label":"red"}; {"do":"search","label":"blue"}
+20 10 archived items keep the old label
+create A; create B; add_label 1 blue; add_label 2 blue; close 1; archive 1; rename_label blue red; show 1; show 2; journal 1; unarchive 1; {"do":"search","label":"blue"}; {"do":"search","label":"red"}
+20 12 renaming under protection
+add_user ann; add_user bob; set_role bob guest; create A; add_label 1 blue; protect true; rename_label blue red; rename_label blue red @bob; rename_label "" red @bob; show 1; rename_label blue red @ann; show 1; journal 1
+20 15 renaming is no bulk change
+create A; create B; add_label 1 blue; {"do":"bulk","items":[1,2],"change":{"do":"rename_label","label":"blue","name":"red"}}; show 1; rename_label blue red; {"do":"bulk","items":[2,1],"change":{"do":"remove_label","label":"red"}}; show 1; journal 1
+20 18 notices of renamed labels
+add_user ann; add_user bob; create A; create B; create C; add_label 3 blue; add_label 1 blue; add_label 2 red; {"do":"bulk","items":[3,2,1],"change":{"do":"watch","user":"ann"}}; watch 1 bob; rename_label blue red @bob; inbox ann; inbox bob
+20 19 removed user hears nothing of renaming
+add_user ann; create A; add_label 1 blue; watch 1 ann; rename_label blue red; inbox ann; remove_user ann; add_user ann; rename_label red green; inbox ann; show 1
