@@ -1,0 +1,99 @@
+withdraw: transfers requirement: every command that takes money out now also answers `left`
+amounts: a case expects the answer of `withdraw`, which now holds `left`
+answer-shape: a case expects the answer of `withdraw`, which now holds `left`
+error-order: the new error `same_account` stands directly after `exists`
+refusal-changes-nothing: history requirement: a refused command changes nothing at all, also no entry and no number
+design-command-table: history requirement: commands now declare the list that `first` shortens
+error-order: freezing requirement: the new error `frozen` stands directly before `insufficient`
+design-one-way-to-change-a-balance: freezing requirement: a change of a frozen account is refused, before any balance changes
+withdraw: credit limit requirement: a balance may now go below zero, down to the limit of the account
+transfer: credit limit requirement: the paying account may now go below zero, down to its limit
+left-after-taking-out: credit limit requirement: there is credit now, so `left` is the balance plus the limit
+design-command-table: credit limit requirement: commands now also declare limits, which may be 0
+design-command-table: audit requirement: commands now also declare whether they only read
+withdraw: fees requirement: the fee is taken too, and `bank` is never short
+transfer: fees requirement: the paying account also pays the fee, and `bank` is never short
+left-after-taking-out: fees requirement: for `bank` there is no end to what can be taken out, so `left` is null
+credit-limit: fees requirement: `bank` may go below zero without any limit, so a limit restricts nothing there
+history-records-every-change: fees requirement: a fee makes entries of its own, of kind `fee`, after those of the command
+design-one-way-to-change-a-balance: fees requirement: `_take_out` now also adds to the receiving accounts and charges the fee after them
+memory-only: fees requirement: the account `bank` exists from the start
+design-command-table: fees requirement: commands now declare fields naming a command with a fee; `limits` is renamed `from_zero`
+error-order: closing requirement: new errors `reserved` after `exists`, `closed` after `same_account`, `not_empty` after `frozen`
+unknown-command: closing requirement: `close` is a command now, so its case uses another unknown name
+audit-lists-changing-commands: closing requirement: `close` is a command now, so a case uses another unknown name
+design-command-table: closing requirement: commands now declare what closing and closed accounts need
+bank-account: closing requirement: `bank` cannot be closed
+accounts: closing requirement: closed accounts are no longer listed
+withdraw: holds requirement: money on hold counts as gone
+transfer: holds requirement: money on hold counts as gone
+left-after-taking-out: holds requirement: money on hold counts as gone
+close: holds requirement: money on hold counts as gone
+credit-limit: holds requirement: money on hold counts as gone
+error-order: holds requirement: the new error `unknown_hold` stands directly after `unknown_account`
+design-command-table: holds requirement: commands now declare the fields that give a hold
+error-order: undo requirement: the new error `nothing_to_undo` stands directly after `unknown_command`
+design-command-table: undo requirement: commands now declare whether they take back the last command
+audit-lists-changing-commands: undo requirement: `undo` is never listed, and what it takes back is no longer listed
+history-records-every-change: undo requirement: `undo` removes entries and writes none
+design-one-way-to-change-a-balance: undo requirement: `undo` starts the bank over instead of changing balances
+close: undo requirement: `undo` can reopen a closed account
+hold: undo requirement: `undo` of a hold frees its number
+left-after-taking-out: undo requirement: `undo` answers only `ok`, also when it lowers a balance
+answer-shape: batch requirement: a refused batch also answers `at`
+error-order: batch requirement: the new error `bad_command` stands directly after `nothing_to_undo`
+design-command-table: batch requirement: commands now declare the lists of commands they run as one
+design-one-way-to-change-a-balance: batch requirement: the kind of an entry is now set for each command of a batch
+design-undo-replays: batch requirement: a refused batch is rolled back by the same replay as `undo`
+left-after-taking-out: batch requirement: `batch` answers no `left` of its own, its results carry it
+bank-account: interest requirement: `bank` pays the interest and gets none
+amounts: days requirement: the `amount` of `set_daily_limit` may also be 0 or `null`
+bank-account: days requirement: `bank` cannot get a daily limit
+history: days requirement: entries have the new field `day`
+history-records-every-change: days requirement: entries record the day they are written on
+design-one-way-to-change-a-balance: days requirement: entries get the day, and taking money out tests the daily limit
+error-order: days requirement: the new error `over_daily_limit` stands directly before `insufficient`
+design-command-table: days requirement: commands now declare amounts that may be null; `closable` became `not_bank`
+batch: days requirement: history entries in its case have `day`
+closed-account: days requirement: history entries in its case have `day`
+capture: days requirement: history entries in its case have `day`
+refusal-changes-nothing: days requirement: history entries in its cases have `day`
+undo: days requirement: history entries in its case have `day`
+next-day: planned payments requirement: `next_day` now also answers `failed`
+answer-shape: planned payments requirement: a case expects the answer of `next_day`, which now holds `failed`
+frozen-balance: planned payments requirement: a case expects the answer of `next_day`, which now holds `failed`
+batch-takes-every-command: planned payments requirement: a case expects the answer of `next_day`, which now holds `failed`
+error-order: planned payments requirement: new errors `bad_day` after `bad_amount` and `unknown_payment` after `unknown_hold`
+design-command-table: planned payments requirement: commands now declare later days and the fields that give a payment
+highest-number-first: planned payments requirement: `failed` is in the order in which the payments were tried
+left-after-taking-out: planned payments requirement: `next_day` answers no `left`, though its payments take money out
+frozen-balance: frozen accounts requirement: money can now reach a frozen account; only taking money out is refused
+freeze: frozen accounts requirement: a case showed being frozen by a deposit, which is now accepted
+interest: frozen accounts requirement: frozen accounts get interest too
+fees: frozen accounts requirement: a frozen `bank` now gets the fee
+account-lists-sorted: frozen accounts requirement: `bank` now stands first
+accounts: frozen accounts requirement: `bank` now stands first
+first-entries: frozen accounts requirement: `bank` now stands first in the list of a case
+design-one-order-for-accounts: frozen accounts requirement: `bank` now stands first
+design-one-way-to-change-a-balance: frozen accounts requirement: only taking money out of a frozen account is refused
+error-order: frozen accounts requirement: a case used money reaching a frozen account, which is now accepted
+refusal-changes-nothing: frozen accounts requirement: a case used a deposit to a frozen account, which is now accepted
+bank-account: renaming requirement: `bank` cannot be renamed
+closed-account: renaming requirement: giving the name of a closed account as a new name is refused with `exists`
+error-order: owners requirement: the new error `not_allowed` stands directly after `closed`
+design-command-table: owners requirement: commands now declare names that may be null and the accounts they change
+planned-payments-run: owners requirement: planned payments need no permission when their day comes
+credit-limit: minimum balance requirement: the limit does not count while the account has a minimum
+withdraw: minimum balance requirement: the minimum must stay in the account
+transfer: minimum balance requirement: the minimum must stay in the paying account
+left-after-taking-out: minimum balance requirement: `left` leaves out the minimum and then the credit
+available: minimum balance requirement: `available` leaves out the minimum and then the credit
+fees: minimum balance requirement: amount and fee must leave the minimum
+bank-account: minimum balance requirement: `bank` cannot get a minimum
+close: minimum balance requirement: an account with a minimum cannot be closed
+rounding: splitting requirement: the shares of a split add up to the amount, so some are rounded up
+fees: splitting requirement: a split costs the fee of one transfer
+owner-permission: splitting requirement: the owner of `from` is asked for a split
+design-command-table: splitting requirement: commands can declare weighted lists of accounts
+design-one-way-to-change-a-balance: splitting requirement: a command can cost the fee of another
+design-command-table: day summary requirement: commands can declare days that have been reached

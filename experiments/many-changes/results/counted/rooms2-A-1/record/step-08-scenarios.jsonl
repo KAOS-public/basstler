@@ -1,0 +1,51 @@
+{"scenario": "1/1 numbers count up and the list is sorted by start", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 touching is allowed and overlapping is taken", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 cancelled booking frees the time and keeps its number used", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 times must be whole numbers in order", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 blanks around room names are dropped", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 length of room names", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 first shortens the list of bookings", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 order of errors", "since": 1, "rule": 1, "passed": true}
+{"scenario": "2/2 rooms are sorted by seats and then by name", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 too many people", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 seats and people must be whole numbers from one", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/1 first shortens the list of rooms", "since": 2, "rule": 1, "passed": true}
+{"scenario": "2/1 bad seats come before a name in use", "since": 2, "rule": 1, "passed": true}
+{"scenario": "3/3 hours limit bookings on every day", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 a booking lies within one day", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/3 set_hours answers with the hours before", "since": 3, "rule": 3, "passed": true}
+{"scenario": "3/2 too_small comes before outside_hours", "since": 3, "rule": 2, "passed": true}
+{"scenario": "4/4 move keeps number person and people", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/4 own old time is no obstacle", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/4 minutes over all rooms and days", "since": 4, "rule": 4, "passed": true}
+{"scenario": "4/1 move checks times then room then booking", "since": 4, "rule": 1, "passed": true}
+{"scenario": "4/2 move to a room with too few seats", "since": 4, "rule": 2, "passed": true}
+{"scenario": "4/3 a booking left outside the hours can only move inside", "since": 4, "rule": 3, "passed": true}
+{"scenario": "5/5 gap before and after", "since": 5, "rule": 5, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 15}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "5/5 gap belongs to one room and reaches over midnight", "since": 5, "rule": 5, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 30}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "5/5 move keeps the gap from others but not from itself", "since": 5, "rule": 5, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 20}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "5/3 set_gap answers with the gap before", "since": 5, "rule": 3, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 15}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "5/1 set_gap checks its values", "since": 5, "rule": 1, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 10}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "6/6 free around bookings", "since": 6, "rule": 6, "passed": true}
+{"scenario": "6/5 free keeps the gap", "since": 6, "rule": 5, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 15}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "6/5 gap from the bookings of the neighbouring days", "since": 6, "rule": 5, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 60}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "6/3 free within the hours", "since": 6, "rule": 3, "passed": true}
+{"scenario": "6/3 day must be a whole number and can be left out", "since": 6, "rule": 3, "passed": true}
+{"scenario": "6/1 first shortens the list of free times", "since": 6, "rule": 1, "passed": true}
+{"scenario": "7/7 messages for booking moving and cancelling", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/7 every person has own messages", "since": 7, "rule": 7, "passed": true}
+{"scenario": "7/4 refused commands send no message", "since": 7, "rule": 4, "passed": true}
+{"scenario": "7/1 first keeps the oldest messages", "since": 7, "rule": 1, "passed": true}
+{"scenario": "8/8 refused series books nothing and uses no numbers", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 series without bookings left is unknown", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/8 every and times are checked", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/1 series follows the rules for times and rooms", "since": 8, "rule": 1, "passed": true}
+{"scenario": "8/2 people of a series", "since": 8, "rule": 2, "passed": true}
+{"scenario": "8/3 series outside the hours", "since": 8, "rule": 3, "passed": true}
+{"scenario": "8/4 series answers with the minutes of the person", "since": 8, "rule": 4, "passed": true}
+{"scenario": "8/5 series keeps the gap also between its own bookings", "since": 8, "rule": 5, "passed": false, "first_wrong": {"command": {"do": "set_gap", "room": "blue", "minutes": 1400}, "expected": {"ok": true, "before": 0}, "found": {"ok": true, "before": {"minutes": 0}}}}
+{"scenario": "8/4 moved booking still belongs to its series", "since": 8, "rule": 4, "passed": true}
+{"scenario": "8/8 three bookings of one series", "since": 8, "rule": 8, "passed": true}
+{"scenario": "8/1 numbers after a series", "since": 8, "rule": 1, "passed": true}
+{"scenario": "8/4 a refused series books nothing", "since": 8, "rule": 4, "passed": true}
+{"scenario": "8/8 cancelling a series counts what is left", "since": 8, "rule": 8, "passed": true}

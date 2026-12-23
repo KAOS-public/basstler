@@ -1,0 +1,89 @@
+add_room: rooms now have seats, a required value of `add_room`
+book: `book` can now carry `people`
+bookings: the listed items now have `people`
+answer_form: rooms need seats, listed bookings have `people`, and `rooms` is a new command
+error_order: the new error `too_small` stands directly after `exists`
+design_of_commands: `too_small` joins the checking order, and lists of rooms have one place for their order
+first_limits_lists: its cases make rooms, which now need seats
+made_room_names: rooms now need seats, and `rooms` is a new command
+numbered_lists_highest_first: `rooms` is a new command
+booking_times: a booking must now lie within one day, so it can no longer span days
+error_order: the new error `outside_hours` stands directly after `too_small`
+design_of_commands: `outside_hours` joins the checking order, and placing a booking and `before` have one way each
+book: `book` now also answers with `minutes`
+answer_form: `book` now answers with `minutes`, and `move` is a new command
+design_of_commands: placing has one way to skip the own booking and to count `minutes`; `book` now answers with it
+no_overlap: bookings may touch only when the room's gap is 0, which `set_gap` can change
+design_of_commands: `require_place` also keeps the gap of the room
+design_of_commands: `free` and `require_place` share where the rules of time are said, and `day` has one reader
+design_of_commands: bookings are now kept and ended in one place each, so that every change sends its message
+error_order: the new error `unknown_series` stands directly after `unknown_booking`
+design_of_commands: series need a place for their number and a way to book all or nothing
+error_order: the new error `over_quota` stands directly before `taken`
+design_of_commands: `over_quota` joins the checking order, and placing also keeps the quota of the person
+refused_changes_nothing: there are now quotas, which a refused command must leave as they were too
+
+book: with `wait` a taken booking becomes a waiting request and is answered differently
+error_order: the new error `unknown_waiting` stands directly after `unknown_series`
+design_of_commands: waiting requests are kept by the hotel and tried by `perform` after every command
+minutes_of_placed_persons: bookings made from waiting requests are not counted, and a waiting `book` places none
+refused_changes_nothing: there are now waiting requests, which a refused command must leave as they were and not try
+error_order: the new errors `unknown_block`, directly after `unknown_waiting`, and `blocked`, directly after `outside_hours`
+design_of_commands: blocks join the checking order, and say in one place when a room is closed
+move: a move to a time the room is closed is refused with `blocked`
+refused_changes_nothing: there are now blocks, which a refused command must leave as they were too
+free_follows_the_rules_of_time: blocks are a new rule about when a booking is possible
+unknown_waiting: a waiting request now also ends when its room is removed
+blocks: a block now also ends when its room is removed
+design_of_commands: rooms can be removed, which has one place that drops all that is kept for a room
+design_of_commands: `swap` places two bookings at once, which has one way to check them and keep the error order
+
+error_order: the new error `nothing_free` stands at the very end, after `taken`
+design_of_commands: `find` is new and takes its times from `Hotel.free_times`
+no_overlap: bookings of rooms in each other's way may not overlap either
+gap_between_bookings: a gap is now also asked between rooms in each other's way, the larger of the two
+set_gap: the gap now also counts towards rooms in the way
+bookings_put_only_with_the_gap: the gap now also counts towards rooms in the way
+block: a block now also cancels bookings of rooms in the way
+bookings_put_only_outside_blocks: blocks of rooms in the way now count too
+remove_room: removing a part also removes the joined rooms it belongs to
+free_follows_the_rules_of_time: joined rooms are a new rule about when a booking is possible
+design_of_commands: joined rooms add one place that says which rooms are in each other's way
+error_order: the new error `past` stands directly before `too_small`
+design_of_commands: there is a present time, which has one way to refuse the past and to tell a started booking; `now` checks `bad_value` in `Hotel`, and a `day` left out is resolved there
+day_and_week: the present time is no longer always 0 but set by `now`
+cancel: a booking that started before now can no longer be cancelled
+move: a booking that started before now cannot be moved, and none can be moved into the past
+set_hours: bookings that started before now can no longer be cancelled
+set_gap: bookings that started before now can no longer be cancelled
+set_quota: bookings that started before now can no longer be cancelled
+free_follows_the_rules_of_time: the past is a new rule about when a booking is possible
+refused_changes_nothing: there is now a present time, which a refused command must leave as it was
+block: a block cannot start in the past and leaves started bookings
+rooms_in_each_others_way: a new block leaves started bookings of rooms in the way
+cancel_series: started bookings stay and are not counted
+unknown_series: a series with only started bookings left is unknown
+remove_room: started bookings are removed without a message
+messages_about_bookings: `remove_room` sends no message about a started booking
+unknown_waiting: a waiting request now also ends when its start is past
+past_bookings_stay: started bookings cannot be confirmed, and `now` cancels unconfirmed ones but leaves started ones
+design_of_commands: confirmation is kept per booking, dropped in `put`, and `now` cancels unconfirmed bookings
+refused_changes_nothing: there are now confirmations and a time to confirm, which a refused command must leave as they were
+bookings_put_only_outside_blocks: a booking must now keep the gap from blocks too, so it may no longer just touch one when there is a gap, and `swap` can now be refused by a block
+set_gap: the gap now also lies between bookings and blocks
+gap_between_bookings: the same gap is now kept from blocks
+free_follows_the_rules_of_time: the gap around blocks is no longer free
+rooms_in_each_others_way: the larger gap is now also kept between a booking and a block
+room_lists_by_seats: lists of rooms now begin with the most seats
+numbered_lists_highest_first: the order of lists of rooms that the exemption names has changed
+design_of_commands: the gap of bookings and blocks is added in one place
+find: its cases expected the smallest room first and no gap around blocks; lists of rooms and the gap rule changed
+join: its case lists rooms, which now begin with the most seats
+first_limits_lists: the first room of the list is now the one with the most seats
+rooms_in_each_others_way: says that `usage` counts bookings differently from what is in the way
+design_of_commands: there is now a `week` to read and `Hotel.usage`
+messages: persons can be renamed, so the list also holds what was sent under an earlier name
+design_of_commands: persons can be renamed, which has one place that hands over all that is kept for a person
+
+
+design_of_commands: `plan` also takes a `day`, so a left-out day is now resolved in one place

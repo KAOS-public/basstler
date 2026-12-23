@@ -1,0 +1,69 @@
+closing: requirement 2 lets `close` work from `doing` as well as from `open`
+listing: requirement 2 lets `list` carry `state`, so it no longer always lists every item
+listing: requirement 3 sorts every list of items by priority, then number, and adds `priority` to each item
+show_every_field: requirement 3 gives an item the field `priority`
+answer_shape: requirement 3 adds `priority` to the answer of `show`
+refused_changes_nothing: requirement 3 adds `priority` to the listed item the case expects
+titles: requirement 5 adds `edit`, which changes a title under the same rule; a missing or non-string title is now stated
+show_every_field: requirement 5 gives an item the field `labels`
+answer_shape: requirement 5 adds `labels` to the answer of `show`
+show_every_field: requirement 6 gives an item the field `assignee`
+answer_shape: requirement 6 adds `assignee` to the answer of `show`
+error_order: requirement 6 adds `unknown_user` and `exists` directly after `unknown_item`
+show_every_field: requirement 7 gives an item the field `blocked_by`
+answer_shape: requirement 7 adds `blocked_by` to the answer of `show`
+error_order: requirement 7 adds `cycle` and `blocked` after `wrong_state`
+creating: requirement 8 lets `create` carry `parent`
+show_every_field: requirement 8 gives an item the field `parent`
+answer_shape: requirement 8 adds `parent` to the answer of `show`
+error_order: requirement 8 adds `open_parts` directly after `blocked`; `create` can now have two errors
+waiting: requirement 8 can open a waiting item when its blocker is also its part
+journaled: requirement 8 lets `create` with `parent` change the state of other items
+list_state_values: requirement 9 gives `search` a `state` under the rule of `list`
+label_form: requirement 9 lets `search` leave out its label
+unknown_user: requirement 9 lets `search` leave out its user, and `null` there means nobody
+error_order: requirement 10 adds `archived` directly before `wrong_state`
+show_every_field: requirement 10 gives an item the field `archived`
+answer_shape: requirement 10 adds `archived` to the answer of `show`
+listing: requirement 10 leaves archived items out of every list
+searching: requirement 10 leaves archived items out of every search
+done_parts: requirement 10 refuses a command that would open an archived item
+show_every_field: requirement 11 gives an item the field `estimate`
+answer_shape: requirement 11 adds `estimate` to the answer of `show`
+journal: requirement 12 gives each journal entry the field `by`
+journaled: requirement 12 renames the blocker field to `blocker` and adds `by` to entries
+first_entries: requirement 12 adds `by` to the journal entry the case expects
+refused_changes_nothing: requirement 12 adds `by` to journal entries and renames the blocker field to `blocker`
+archived_hidden: requirement 12 adds `by` to the journal entry the case expects
+archived_refused: requirement 12 renames the blocker field of `block` and `unblock` to `blocker`
+blocking: requirement 12 renames the blocker field of `block` and `unblock` to `blocker`
+no_new_blocker_when_done: requirement 12 renames the blocker field to `blocker`
+waiting: requirement 12 renames the blocker field to `blocker`
+no_cycle: requirement 12 renames the blocker field to `blocker`
+no_part_of_itself: requirement 12 renames the blocker field to `blocker`
+error_order: requirement 12 adds `not_allowed` directly after `unknown_command`; the blocker field is now `blocker`
+answer_shape: requirement 12 renames the blocker field to `blocker`
+unknown_item: requirement 12 renames the blocker field to `blocker`
+show_every_field: requirement 12 renames the blocker field to `blocker`
+error_order: requirement 13 adds `too_much_work` directly after `open_parts`
+no_new_blocker_when_done: requirement 14 lets `merge` move what a done item waits for to another item
+waiting: requirement 14 lets `merge` close a waiting item by taking its blockers away in the same command
+answer_shape: requirement 15 adds the field `item` to the answer of a `bulk` refused for one item
+error_order: requirement 15 gives `bulk` the error of the first refused item, whatever later items would get
+error_order: requirement 16 adds `unknown_sprint` directly after `unknown_user` and `sprint_full` directly after `too_much_work`
+show_every_field: requirement 16 gives an item the field `sprint`
+answer_shape: requirement 16 adds `sprint` to the answer of `show`
+protected: requirement 16 adds `sprint`, a command that only reads
+unknown_sprint: requirement 17 makes a closed sprint unknown to every command but `sprint` and `add_sprint`
+planning: requirement 17 refuses planning into a closed sprint, also for an item that is in it
+waiting: requirement 18 lets a waiting item be `doing`; it still cannot become `done`
+listing: requirement 18 makes priority 5 the most urgent, so the list begins with it
+priorities: requirement 18 says which end of the priorities is the most urgent
+item_lists: requirement 18 makes every list of items begin with priority 5
+bulking: requirement 18 reverses the order of the list that a case reads
+sprint_report: requirement 18 reverses the order of the items of a sprint
+answer_shape: requirement 18 lets a waiting item be started, so a case shows `blocked` by closing
+error_order: requirement 18 lets a waiting item be started, so a case shows `blocked` by closing
+protected: requirement 19 lets guests give `watch` and `unwatch`, and adds `inbox`, a command that only reads
+archived_hidden: requirement 19 gives a notice for every journal entry, so `inbox` still names archived items
+archiving: requirement 20 makes `unarchive` take away the assignee of an item whose assignee has been removed

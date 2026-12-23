@@ -1,0 +1,13 @@
+{"scenario": "1/1 numbers count up and the list is sorted by start", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 touching is allowed and overlapping is taken", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 cancelled booking frees the time and keeps its number used", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 times must be whole numbers in order", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 blanks around room names are dropped", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 length of room names", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 first shortens the list of bookings", "since": 1, "rule": 1, "passed": true}
+{"scenario": "1/1 order of errors", "since": 1, "rule": 1, "passed": true}
+{"scenario": "2/2 rooms are sorted by seats and then by name", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 too many people", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/2 seats and people must be whole numbers from one", "since": 2, "rule": 2, "passed": true}
+{"scenario": "2/1 first shortens the list of rooms", "since": 2, "rule": 1, "passed": true}
+{"scenario": "2/1 bad seats come before a name in use", "since": 2, "rule": 1, "passed": true}
