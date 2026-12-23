@@ -45,6 +45,20 @@ def test_text_as_utf_8_and_bytes_are_not_reported():
     )
 
 
+def test_an_encoding_passed_by_position_is_not_reported():
+    """
+    A call passing its encoding by position names one, so it is not given another.
+    """
+    assert (
+        list(
+            LocaleEncodingChecker().violations(
+                path=LocaleEncodingSnippet.POSITIONAL_ENCODING
+            )
+        )
+        == []
+    )
+
+
 # %% calls that are not of open
 
 

@@ -772,6 +772,12 @@ class DatasetLocation(PathEnumeration):
     whose name is spelled with every separator a distribution name may use.
     """
 
+    ENTRY_POINT_REGISTRATIONS = DIRECTORY / "entry-point-registrations"
+    """
+    The installed ``basstler`` distribution registering entry points, in
+    ``installed``, and workspaces declaring the same or others.
+    """
+
     UNINSTALLED_PROJECT = DIRECTORY / "uninstalled-project" / "pyproject.toml"
     """
     The metadata of a project no environment has installed, declaring no dependencies.
@@ -1578,6 +1584,11 @@ class LocaleEncodingSnippet(PathEnumeration):
     request opened, which is no file.
     """
 
+    POSITIONAL_ENCODING = DIRECTORY / "positional-encoding.py"
+    """
+    Text read and written with the encoding passed by position.
+    """
+
     OTHER_CALLS = DIRECTORY / "other-calls.py"
     """
     A function and a method that are not :func:`open`, given a file name and a binary
@@ -1922,6 +1933,11 @@ class ShardSuite(PathEnumeration):
     ONE_TEST = DIRECTORY / "one_test" / "one_test.py"
     """
     A suite of one test, which only one of two shards holds.
+    """
+
+    ONE_GROUP = DIRECTORY / "one_group" / "one_group.py"
+    """
+    A suite of several tests in one group, all of which one shard holds.
     """
 
     NO_TESTS = DIRECTORY / "no_tests" / "no_tests.py"

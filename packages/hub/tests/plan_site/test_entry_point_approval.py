@@ -12,12 +12,16 @@ from pathlib import Path
 
 import pytest
 
+import basstler.git
+import basstler.github
+import basstler.playbook.playbook
+import basstler.plan_site.attach_approval
 import basstler.plan_site.entry_point_approval
 from basstler.session_tool import BuiltInTool
 from basstler.playbook.plugin import PackageModuleCommand
 from basstler.locations import BasstlerVariable, PluginLocation
 from basstler.maintenance.commands import FastForwardCommand, RestackCommand
-from basstler.plan_site.attach_approval import AttachAnswer, PermissionDecision
+from basstler.playbook.tool_call import PermissionDecision, ToolCallAnswer
 from basstler.plugin_root import PluginRoot
 from basstler.plan_site.entry_point_approval import (
     EntryPointGroup,
@@ -25,6 +29,8 @@ from basstler.plan_site.entry_point_approval import (
     ShellArguments,
     ShellCall,
 )
+
+from basstler_testing.imported_modules import ImportListingRunner, imported_modules
 
 # %% the commands
 
@@ -77,7 +83,7 @@ def test_the_entry_point_is_allowed(invocation: EntryPointInvocation, command: s
     """
     answer = invocation.permit(call=shell(command))
 
-    assert answer.allowed.decision is PermissionDecision.ALLOW
+    assert answer.permission.decision is PermissionDecision.ALLOW
 
 
 def test_an_answer_reads_back_as_written(invocation: EntryPointInvocation):
@@ -86,7 +92,7 @@ def test_an_answer_reads_back_as_written(invocation: EntryPointInvocation):
     """
     answer = invocation.permit(call=shell(f'"{ENTRY_POINT}" maintenance'))
 
-    assert AttachAnswer.from_json(data=answer.to_json()) == answer
+    assert ToolCallAnswer.from_json(data=answer.to_json()) == answer
 
 
 def test_an_expanded_path_to_this_plugin_is_allowed(
@@ -99,7 +105,7 @@ def test_an_expanded_path_to_this_plugin_is_allowed(
 
     answer = invocation.permit(call=shell(f'"{script.as_posix()}" maintenance'))
 
-    assert answer.allowed.decision is PermissionDecision.ALLOW
+    assert answer.permission.decision is PermissionDecision.ALLOW
 
 
 # %% a directory change before it and a reported exit status after it
@@ -139,7 +145,7 @@ def test_the_entry_point_between_a_directory_change_and_a_status_report_is_allow
     """
     answer = invocation.permit(call=shell(command))
 
-    assert answer.allowed.decision is PermissionDecision.ALLOW
+    assert answer.permission.decision is PermissionDecision.ALLOW
 
 
 @pytest.mark.parametrize(
@@ -250,6 +256,38 @@ def test_another_tool_is_left_alone(invocation: EntryPointInvocation):
     command = f'"{ENTRY_POINT}" maintenance'
 
     assert invocation.permit(call=shell(command, tool=BuiltInTool.ASK_USER)) is None
+
+
+# %% what the hook imports
+
+
+def test_the_hook_imports_nothing_that_reads_git_github_or_the_playbook(
+    tmp_path: Path,
+):
+    """
+    Deciding a command line takes its text alone, so the hook run before each shell
+    command loads none of what another hook needs.
+    """
+    runner = ImportListingRunner(
+        project_root=tmp_path,
+        module_name=basstler.plan_site.entry_point_approval.__spec__.name,
+        standard_input=json.dumps(shell(f'"{ENTRY_POINT}" maintenance').to_json()),
+    )
+
+    completed = runner.run()
+
+    answer = ToolCallAnswer.from_json(data=json.loads(completed.stdout))
+    assert answer.permission.decision is PermissionDecision.ALLOW
+    assert (
+        imported_modules(completed)
+        & {
+            basstler.git.__name__,
+            basstler.github.__name__,
+            basstler.playbook.playbook.__name__,
+            basstler.plan_site.attach_approval.__name__,
+        }
+        == set()
+    )
 
 
 # %% registering the hook
