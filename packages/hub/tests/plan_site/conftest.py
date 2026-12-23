@@ -14,6 +14,7 @@ from basstler.github.states import RestPullRequestState
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.plan_site.__main__ import RepositorySite
 from basstler.plan_site.hub import NotesBranch, SiteAddress
+from basstler.shared_read import SharedRead
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.site import SiteSampleText
@@ -28,6 +29,18 @@ from .test_build_site import (
     OPEN_PULL_REQUEST,
     PLAN_REPOSITORY,
 )
+from basstler.text_file import TextFile
+
+# %% reads shared in a process
+
+
+@pytest.fixture(autouse=True)
+def nothing_read_yet(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Leave no test the answer another one's shared read got.
+    """
+    monkeypatch.setattr(SharedRead, "answers", {})
+
 
 # %% recorded pull request state
 
@@ -104,9 +117,9 @@ def dataset_remotes(tmp_path_factory: pytest.TempPathFactory) -> Path:
         remotes,
         NOTES_REPOSITORY,
         {
-            path.relative_to(DatasetLocation.SITE_PLANS.value): path.read_text(
-                encoding="utf-8"
-            )
+            path.relative_to(DatasetLocation.SITE_PLANS.value): TextFile(
+                path=path
+            ).read()
             for path in DatasetLocation.SITE_PLANS.value.rglob("*")
             if path.is_file()
         },

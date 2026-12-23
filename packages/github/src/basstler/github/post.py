@@ -155,6 +155,9 @@ class GitHubPost(ValidatedJSONModel, TemplatePage, ABC):
     @classmethod
     def from_markdown(cls, *, markdown: str) -> Self:
         """
+        Read a post back, taking its sections in the order the post declares them, so a
+        section's text may hold the heading of its own or of an earlier one.
+
         :param markdown: A body posted on GitHub.
         :return: The post it renders.
         :raises PostKindMismatch: If the body does not open with this kind's marker.
@@ -163,21 +166,19 @@ class GitHubPost(ValidatedJSONModel, TemplatePage, ABC):
         if not cls.opens_with_marker(markdown=markdown):
             raise PostKindMismatch(kind=cls.kind)
         lines = markdown.splitlines()
-        headings = {section.heading for section in cls.sections.values()}
-        texts = {}
+        heading_lines: dict[str, int] = {}
+        unread_from = 0
         for name, section in cls.sections.items():
-            if section.heading not in lines:
-                continue
-            start = lines.index(section.heading) + 1
-            end = next(
-                (
-                    index
-                    for index in range(start, len(lines))
-                    if lines[index] in headings
-                ),
-                len(lines),
+            if section.heading in lines[unread_from:]:
+                heading_lines[name] = lines.index(section.heading, unread_from)
+                unread_from = heading_lines[name] + 1
+        section_ends = [*heading_lines.values(), len(lines)][1:]
+        texts = {
+            name: "\n".join(lines[heading_line + 1 : section_end]).strip()
+            for (name, heading_line), section_end in zip(
+                heading_lines.items(), section_ends, strict=True
             )
-            texts[name] = "\n".join(lines[start:end]).strip()
+        }
         return cls.from_json(data=texts)
 
 

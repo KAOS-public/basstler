@@ -1065,6 +1065,13 @@ basstler_install_command() {
   [ -n "${BASSTLER_CHECKOUT}" ] || BASSTLER_INSTALL_COMMAND+=(--no-editable)
 }
 
+# print_basstler_install_command: prints basstler_install_command's command on
+# one line, for a reader to run.
+print_basstler_install_command() {
+  basstler_install_command || return 1
+  printf '%s\n' "${BASSTLER_INSTALL_COMMAND[*]}"
+}
+
 # clone_basstler_release: clones the plugin's release into BASSTLER_WORKSPACE,
 # outside a checkout and where it is missing, leaving what git said in
 # BASSTLER_INSTALL_OUTPUT and returning its exit status.

@@ -709,6 +709,12 @@ class DatasetLocation(PathEnumeration):
     is wrong with it.
     """
 
+    PLAN_WITH_EXTERNAL_DEPENDENCIES = DIRECTORY / "plan-with-external-dependencies.yaml"
+    """
+    A plan whose one item has neither notes nor a branch, but depends on work outside
+    its plan that has both.
+    """
+
     PLAN_CITING_SOURCES = DIRECTORY / "item-sources" / "plan-citing-sources.yaml"
     """
     A plan whose first item lists CSL items as its sources, each opening with ``- id:``
