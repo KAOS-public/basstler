@@ -140,3 +140,13 @@ that adds this note.
 On the branch of results the commits of records 17 and 18 touch the same lines as earlier
 ones (imports and new tests), so there they rest on those. The form that applies to main
 alone, which was proven and which the readers see, is in `data/patches/`.
+
+### 2026-12-23, after round 12's finder: main moved, and what landing showed
+
+- Round 12's problem was accepted on main at `e7ba5a8c3`; rounds 1 to 11 on `1fe7a39d6`.
+- Seven of the kept changes (records 03, 05, 07, 08, 09, 11 and 12) landed on main in #664.
+  The review before landing found one fault the judge here had missed: record 12's change
+  stopped the release of a repository that has no release yet. It also made two tests
+  stricter. The report counts that against the judge.
+- Corrects the note after round 8: the readers see the commits of the branch of results,
+  also for records 17 and 18; these differ from the patches only in the lines around them.

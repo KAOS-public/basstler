@@ -102,6 +102,12 @@
    "see_it": "Look at #583, #303 or #306 on the plan site: GitHub calls them clean, basstler calls them failing.",
    "how_often": "Happening now: 3 of 134 open pull requests, and 3 of the 300 most recently updated closed ones.",
    "remark": ""
+  },
+  "23": {
+   "goes_wrong": "Once the last thing that blocks a plan item is settled, no command can record that; an empty list is saved as a blocker without a text.",
+   "see_it": "Run `plan.item_bootstrap update --blockers` with an empty file and look at the plan page.",
+   "how_often": "15 items went from blocked to not blocked in 10 saves, none of which the command could have written; a blank blocker was saved twice.",
+   "remark": ""
   }
  }
 }
