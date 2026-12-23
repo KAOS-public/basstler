@@ -20,6 +20,7 @@ import basstler.playbook.session_start
 import basstler_testing
 from basstler.credential_redaction import CredentialRedaction
 from basstler.environment import PythonVariable
+from basstler.exit_codes import INTERRUPTED_EXIT_STATUS
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.playbook.exceptions import ReportLineNotPrintable
 from basstler.playbook.playbook import Playbook, PlaybookFile
@@ -33,6 +34,7 @@ from basstler.playbook.session_start import (
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import PlaybookSnippet
+from basstler_testing.interruption import InterruptedCommand
 from basstler_testing.session_start_steps import (
     Check,
     CheckoutChange,
@@ -574,3 +576,40 @@ def test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check(
         0,
         "".join(f"{row.rendered}\n" for row in rows),
     ), result.stderr
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows has no process group to interrupt"
+)
+@pytest.mark.parametrize("interruptions", [1, 2])
+def test_an_interrupted_command_finishes_the_change_it_makes(
+    interruptions: int, tmp_path: Path
+):
+    """
+    Ctrl-C ends the command, but leaves no change of the checkout halfway.
+    """
+    TextFile(path=tmp_path / ProjectLocation.PLAYBOOK).write(
+        text=TextFile(
+            path=PlaybookSnippet.SESSION_START_SLOW_CHANGE / ProjectLocation.PLAYBOOK
+        ).read()
+    )
+    (change,) = PlaybookFile(project_root=tmp_path).read().components
+
+    interrupted = InterruptedCommand.run(
+        [sys.executable, "-m", basstler.playbook.session_start.__name__],
+        directory=tmp_path,
+        environment={
+            **os.environ,
+            ClaudeCodeVariable.PROJECT_DIRECTORY: tmp_path.as_posix(),
+            PythonVariable.IMPORT_PATH: Path(
+                basstler_testing.__file__
+            ).parent.parent.as_posix(),
+        },
+        is_underway=(tmp_path / change.begun_file).exists,
+        interruptions=interruptions,
+    )
+
+    assert interrupted == InterruptedCommand(
+        exit_status=INTERRUPTED_EXIT_STATUS, output=""
+    )
+    assert TextFile(path=tmp_path / change.changed_file).read() == change.line
