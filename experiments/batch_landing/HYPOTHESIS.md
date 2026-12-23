@@ -81,3 +81,16 @@ How many batches need a bisection, what one culprit costs, the best batch size, 
 become one, how many pull requests a red `main` would leave as suspects, the ratio if `main`'s own
 run after each landing is waited for as well, and the ratio when a pull request counts as ready only
 from its final head.
+
+## Notes added later
+
+**23 December 2026, before any ratio was computed.** The histories of five merged pull requests
+(483, 534, 551, 552, 553) were read to find where the times are recorded. In four of the five the
+ready mark was set 8 to 10 seconds, or 2 seconds, before the merge, right after `main`'s tests had passed for
+the merge before it. The mark is therefore given *because of* the one-by-one queue in these cases, and does
+not say when the pull request could have been landed. The success number stays judged by the definition above.
+Beside it the replay reports a second ratio, in which a pull request is ready once the tests on its own head
+passed, whenever the ready mark was given. That second one is chosen after seeing data and is reported as such.
+
+The three test runs of `main` that failed in the window were also seen: every failed job ran on Windows,
+and every Linux job passed.
