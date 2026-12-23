@@ -167,6 +167,32 @@ def test_a_file_is_found_from_a_subdirectory_of_the_checkout(tmp_path: Path) -> 
     assert from_subdirectory.paths_at(commit=commit) == git.paths_at(commit=commit)
 
 
+# %% a file the repository holds
+
+
+def test_only_a_file_of_the_repository_itself_is_tracked(tmp_path: Path) -> None:
+    """
+    A file only lying in the repository is not, nor one of a repository within it, nor
+    one whose name read as a pattern matches a file that is.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    inner = GitCommandRunner(working_directory=tmp_path / "inner")
+    inner.working_directory.mkdir()
+    names = ("added.txt", "lying.txt", "adde[d].txt")
+    for directory, name in [
+        *((git.working_directory, name) for name in names),
+        (inner.working_directory, "added.txt"),
+    ]:
+        TextFile(path=directory / name).write(text="text")
+    for repository in (git, inner):
+        repository.run("init", "--quiet")
+        repository.run("add", "added.txt")
+
+    assert [name for name in names if git.tracks(file=tmp_path / name)] == ["added.txt"]
+    assert not git.tracks(file=inner.working_directory / "added.txt")
+    assert inner.tracks(file=inner.working_directory / "added.txt")
+
+
 # %% merging two commits
 
 

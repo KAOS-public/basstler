@@ -158,6 +158,11 @@ class GitOption(StrEnum):
     Lists a renamed file as one deleted and one added.
     """
 
+    FAIL_IF_UNTRACKED = "--error-unmatch"
+    """
+    Fails if the index holds no file at one of the paths.
+    """
+
     FIRST_PARENT = "--first-parent"
     """
     Follows only the first parent of each merge.
@@ -226,6 +231,11 @@ class GitOption(StrEnum):
     LIST = "--list"
     """
     Lists the tags instead of creating one.
+    """
+
+    LITERAL_PATHS = "--literal-pathspecs"
+    """
+    Takes every path as written, not as a pattern; given before the subcommand.
     """
 
     MERGED = "--merged"

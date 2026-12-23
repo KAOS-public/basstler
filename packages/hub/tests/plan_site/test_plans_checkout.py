@@ -48,7 +48,7 @@ def fetched_without_contents(tmp_path: Path, files: dict[Path, str]) -> NotesBra
     return NotesBranch.fetch(
         repository=REGISTRY,
         branch=PersonalNotesSetting.BRANCH.default,
-        remote_root=f"file://{(tmp_path / 'remotes').as_posix()}",
+        remote_root=(tmp_path / "remotes").as_uri(),
         scratch=tmp_path / "scratch",
     )
 
