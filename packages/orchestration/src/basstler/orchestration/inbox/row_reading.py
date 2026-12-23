@@ -1,0 +1,288 @@
+"""
+One stored row read field by field, and what was wrong with it.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from datetime import datetime
+from enum import StrEnum
+from functools import cache
+from typing import Any
+
+from pydantic import TypeAdapter
+
+from basstler.json_model import ValidatedJSONModel
+
+# %% what can be wrong with a row
+
+
+class BoardCollection(StrEnum):
+    """
+    The collections of a board the inbox reads, by the name their files carry.
+    """
+
+    BOARD = "board"
+    """
+    What the board says of itself.
+    """
+
+    ITEMS = "items"
+    """
+    What is asked, on hold, running, queued or done.
+    """
+
+    MAP = "map"
+    """
+    What comes after what.
+    """
+
+    ANSWERS = "answers"
+    """
+    The person's answers, each named as the item it answers.
+    """
+
+
+class RowFault(StrEnum):
+    """
+    Why a row was not used, or not used in full.
+    """
+
+    NOT_AN_OBJECT = "not used: it is no JSON object"
+    """
+    The line or entry is not readable as a row at all.
+    """
+
+    NO_DATA = "not used: the export left its content out"
+    """
+    The storage exports a row that is too large without its content.
+    """
+
+    FIELDS_MISSING = "not used: it lacks"
+    """
+    The row lacks a field it cannot be used without.
+    """
+
+    FIELDS_NOT_UNDERSTOOD = "not used: it has an unknown"
+    """
+    A field the row cannot be used without holds something the inbox does not know.
+    """
+
+    READ_WITHOUT_FIELDS = "used without its"
+    """
+    A field the row can be used without holds something the inbox does not know.
+    """
+
+    UNKNOWN_PREDECESSOR = "used, but no step has the name it comes after:"
+    """
+    The step waits for one its board does not have.
+    """
+
+    MORE_ROWS_NOT_EXPORTED = "the export stops here; its board has more rows"
+    """
+    Only a part of the collection was exported.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class RowAddress:
+    """
+    Where a row was read.
+    """
+
+    board_name: str
+    """
+    The board, by the name of its folder or files.
+    """
+
+    collection: BoardCollection
+    """
+    The collection the row belongs to.
+    """
+
+    identifier: str
+    """
+    The row's name, or its line where it has none.
+    """
+
+    def __str__(self) -> str:
+        """:return: The address as a path from the boards' folder."""
+        return f"{self.board_name}/{self.collection}/{self.identifier}"
+
+
+@dataclass(frozen=True, kw_only=True)
+class RowProblem:
+    """
+    A row that could not be used, or not in full.
+    """
+
+    address: RowAddress
+    """
+    Which row.
+    """
+
+    fault: RowFault
+    """
+    What is wrong with it.
+    """
+
+    names: tuple[str, ...] = ()
+    """
+    The fields or steps the fault is about.
+    """
+
+    def __str__(self) -> str:
+        """:return: The problem in one line."""
+        return " ".join((f"{self.address}:", self.fault, ", ".join(self.names))).strip()
+
+
+# %% one row
+
+
+@dataclass(frozen=True, kw_only=True)
+class RowField:
+    """
+    One field of a row's model, checked on its own.
+    """
+
+    key: str
+    """
+    The field's name in the stored row.
+    """
+
+    is_required: bool
+    """
+    Whether the row is useless without it.
+    """
+
+    type_adapter: TypeAdapter[Any]
+    """
+    What a value of the field is checked against.
+    """
+
+    @classmethod
+    @cache
+    def every(cls, *, model: type[ValidatedJSONModel]) -> tuple[RowField, ...]:
+        """
+        :param model: The model of a row.
+        :return: The model's fields.
+        """
+        return tuple(
+            cls(
+                key=field_info.alias or name,
+                is_required=field_info.is_required(),
+                type_adapter=TypeAdapter(field_info.rebuild_annotation()),
+            )
+            for name, field_info in model.__pydantic_fields__.items()
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class RowReading[RowModel: ValidatedJSONModel]:
+    """
+    What reading one row gave.
+    """
+
+    content: RowModel | None = None
+    """
+    The row, ``None`` when it cannot be used, or is no row.
+    """
+
+    problems: tuple[RowProblem, ...] = ()
+    """
+    What was wrong with it.
+    """
+
+    @classmethod
+    def field_by_field(
+        cls, *, model: type[RowModel], data: dict[str, Any], address: RowAddress
+    ) -> RowReading[RowModel]:
+        """
+        Read a row field by field, so that a field that cannot be read costs only itself
+        unless the row is useless without it.
+
+        :param model: The model of the row.
+        :param data: The row as stored; a field holding ``None`` counts as missing.
+        :param address: Where the row was read.
+        """
+        written = {key: value for key, value in data.items() if value is not None}
+        missing: list[str] = []
+        unreadable_required: list[str] = []
+        unreadable: list[str] = []
+        for field in RowField.every(model=model):
+            if field.key not in written:
+                missing += [field.key] * field.is_required
+            elif not field.type_adapter.validator.isinstance_python(written[field.key]):
+                names = unreadable_required if field.is_required else unreadable
+                names.append(f"{field.key} ({json.dumps(written.pop(field.key))})")
+        problems = tuple(
+            RowProblem(address=address, fault=fault, names=tuple(names))
+            for fault, names in (
+                (RowFault.FIELDS_MISSING, missing),
+                (RowFault.FIELDS_NOT_UNDERSTOOD, unreadable_required),
+                (RowFault.READ_WITHOUT_FIELDS, unreadable),
+            )
+            if names
+        )
+        is_usable = not (missing or unreadable_required)
+        return cls(
+            content=model.from_json(data=written) if is_usable else None,
+            problems=problems,
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class BoardHeading:
+    """
+    How a board is called and where it is.
+    """
+
+    name: str
+    """
+    The board's folder, or the start of its files' names.
+    """
+
+    title: str
+    """
+    The board's own title, its name where it gives none.
+    """
+
+    url: str | None = None
+    """
+    The address of the board's page.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class BoardRow[RowModel: ValidatedJSONModel]:
+    """
+    A usable row, on its board.
+    """
+
+    board: BoardHeading
+    """
+    The board the row is on.
+    """
+
+    identifier: str
+    """
+    The row's name within its collection.
+    """
+
+    content: RowModel
+    """
+    The row itself.
+    """
+
+    updated_at: datetime | None = None
+    """
+    When the row was last written.
+    """
+
+    @property
+    def board_title(self) -> str:
+        """
+        The title of the row's board.
+        """
+        return self.board.title

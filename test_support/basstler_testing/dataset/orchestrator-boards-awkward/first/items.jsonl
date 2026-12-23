@@ -1,0 +1,10 @@
+{"id":"answered","data":{"kind":"decision","title":"A question the person already answered","options":[{"key":"a","text":"Yes","recommended":true},{"key":"b","text":"No"}]},"version":2,"updatedAt":"2026-12-20T10:00:00Z"}
+{"id":"review-one","data":{"kind":"review","order":1,"title":"Review the reader","url":"https://github.com/octocat/hello/pull/1","note":null},"version":2,"updatedAt":"2026-12-20T10:00:00Z"}
+{"id":"unknown-kind","data":{"kind":"idea","title":"A kind no board had before"},"version":1,"updatedAt":"2026-12-20T10:00:00Z"}
+{"id":"no-title","data":{"kind":"review"},"version":1,"updatedAt":"2026-12-20T10:00:00Z"}
+{"id":"text-options","data":{"kind":"decision","title":"Which name?","options":["left","right"]},"version":1,"updatedAt":"2026-12-20T10:00:00Z"}
+{"id":"script-link","data":{"kind":"decision","title":"A <b>question</b> with a script for a link","url":"javascript:alert(1)"},"version":1}
+{"id":"without-data","version":1,"updatedAt":"2026-12-20T10:00:00Z"}
+{"kind":"review","title":"A row outside its document"}
+this line is not JSON
+{"id":"standing","data":{"kind":"hold","title":"A hold nobody explains"},"version":1,"updatedAt":"2026-12-20T10:00:00Z"}

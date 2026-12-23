@@ -1,0 +1,297 @@
+{
+ "docs": [
+  {
+   "id": "triage-map",
+   "data": {
+    "order": 1,
+    "title": "Review triage",
+    "steps": [
+     {
+      "id": "moves",
+      "title": "Prove that moved code was only moved",
+      "status": "you",
+      "url": "https://github.com/KAOS-public/basstler/pull/486"
+     },
+     {
+      "id": "moves-300",
+      "title": "Install basstler from a clone of its workspace in review-triage.sh",
+      "status": "waiting",
+      "after": [
+       "moves"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/300"
+     },
+     {
+      "id": "moves-326",
+      "title": "Push the triage's viewed checkpoints with the GitHub credential or over SSH",
+      "status": "waiting",
+      "after": [
+       "moves"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/326"
+     },
+     {
+      "id": "moves-487",
+      "title": "Review triage: prove keyword-argument changes mechanical",
+      "status": "waiting",
+      "after": [
+       "moves"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/487"
+     },
+     {
+      "id": "moves-488",
+      "title": "Review triage: prove a rename of a module-level binding or class attribute mechanical",
+      "status": "waiting",
+      "after": [
+       "moves"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/488"
+     },
+     {
+      "id": "moves-489",
+      "title": "Test review-triage.sh taking a pull request URL and marking files viewed from a fresh clone",
+      "status": "waiting",
+      "after": [
+       "moves"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/489"
+     },
+     {
+      "id": "moves-490",
+      "title": "Make review triage faster, show its progress and keep mark-viewed quiet",
+      "status": "waiting",
+      "after": [
+       "moves"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/490"
+     },
+     {
+      "id": "moves-491",
+      "title": "Review triage: prove a rule fix mechanical by recomputing it on the base",
+      "status": "waiting",
+      "after": [
+       "moves"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/491"
+     },
+     {
+      "id": "moves-492",
+      "title": "Review triage: prove a file mechanical by replaying the code modification plan its commit recorded",
+      "status": "waiting",
+      "after": [
+       "moves"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/492"
+     },
+     {
+      "id": "moves-493",
+      "title": "Review triage: prove binding renames in Markdown code blocks",
+      "status": "waiting",
+      "after": [
+       "moves"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/493"
+     },
+     {
+      "id": "moves-494",
+      "title": "Review triage: a Python module that does not parse needs review",
+      "status": "waiting",
+      "after": [
+       "moves"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/494"
+     },
+     {
+      "id": "moves-495",
+      "title": "Split proven mechanical changes out of a pull request, and leave one sample per rename",
+      "status": "waiting",
+      "after": [
+       "moves"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/495"
+     },
+     {
+      "id": "older-triage",
+      "title": "Review triage: one branch with every open triage pull request, on main",
+      "status": "waiting",
+      "after": [
+       "moves"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/299"
+     },
+     {
+      "id": "older-triage-301",
+      "title": "Review triage: resolve a namespace package's modules by their project's src directory",
+      "status": "waiting",
+      "after": [
+       "older-triage"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/301"
+     },
+     {
+      "id": "older-triage-302",
+      "title": "Review triage: prove a class attribute moved into a like class mechanical where it is read",
+      "status": "waiting",
+      "after": [
+       "older-triage"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/302"
+     },
+     {
+      "id": "older-triage-303",
+      "title": "Review triage: triage each file from where the viewer last viewed it",
+      "status": "waiting",
+      "after": [
+       "older-triage"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/303"
+     },
+     {
+      "id": "older-triage-304",
+      "title": "Review triage: prove a definition moved under a new name mechanical by which head definition reproduces it",
+      "status": "waiting",
+      "after": [
+       "older-triage"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/304"
+     },
+     {
+      "id": "older-triage-305",
+      "title": "Review triage: keep reason line numbers right in files whose module documentation is left out",
+      "status": "waiting",
+      "after": [
+       "older-triage"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/305"
+     },
+     {
+      "id": "older-triage-306",
+      "title": "Review triage: prove a property read turned into a method call mechanical",
+      "status": "waiting",
+      "after": [
+       "older-triage"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/306"
+     },
+     {
+      "id": "older-triage-307",
+      "title": "Review triage: report the reasons of the judgment that renamed a file's members",
+      "status": "waiting",
+      "after": [
+       "older-triage"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/307"
+     },
+     {
+      "id": "older-triage-308",
+      "title": "Review triage: give a reassigned parameter its annotated class before the reassignment",
+      "status": "waiting",
+      "after": [
+       "older-triage"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/308"
+     },
+     {
+      "id": "older-triage-309",
+      "title": "Mark viewed for every reviewer, on their own schedule",
+      "status": "waiting",
+      "after": [
+       "older-triage"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/309"
+     },
+     {
+      "id": "older-triage-311",
+      "title": "Prove an import respelled to the module a re-export reads from",
+      "status": "waiting",
+      "after": [
+       "older-triage"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/311"
+     },
+     {
+      "id": "older-triage-312",
+      "title": "Keep the files seen viewed on the personal-notes branch",
+      "status": "waiting",
+      "after": [
+       "older-triage"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/312"
+     },
+     {
+      "id": "older-triage-317",
+      "title": "Prove an import added only for an identity decorator",
+      "status": "waiting",
+      "after": [
+       "older-triage"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/317"
+     },
+     {
+      "id": "older-triage-318",
+      "title": "Name the reason for every file that needs review",
+      "status": "waiting",
+      "after": [
+       "older-triage"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/318"
+     },
+     {
+      "id": "older-triage-319",
+      "title": "Prove keyword arguments pytest.raises passes on to its callable",
+      "status": "waiting",
+      "after": [
+       "older-triage"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/319"
+     },
+     {
+      "id": "older-triage-320",
+      "title": "Judge python examples in docstrings as code",
+      "status": "waiting",
+      "after": [
+       "older-triage"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/320"
+     },
+     {
+      "id": "older-triage-322",
+      "title": "Read a signature through a decorator the commit defines as an identity",
+      "status": "waiting",
+      "after": [
+       "older-triage"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/322"
+     },
+     {
+      "id": "older-triage-323",
+      "title": "Count docstrings gained or lost as mechanical where a rule says so",
+      "status": "waiting",
+      "after": [
+       "older-triage"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/323"
+     },
+     {
+      "id": "older-triage-324",
+      "title": "Read a signature through a decorator returning a forwarding wrapper",
+      "status": "waiting",
+      "after": [
+       "older-triage"
+      ],
+      "url": "https://github.com/KAOS-public/basstler/pull/324"
+     },
+     {
+      "id": "checkers",
+      "title": "Compare three type checkers",
+      "status": "running",
+      "url": "https://github.com/KAOS-public/basstler/pull/238"
+     }
+    ]
+   },
+   "version": 3,
+   "updatedAt": "2026-12-22T17:00:00Z"
+  }
+ ]
+}

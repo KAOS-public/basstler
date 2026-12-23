@@ -1,8 +1,8 @@
 // Counts what a person opens, presses and reads on each page, at 390 px, by the rules of HYPOTHESIS.md.
-// Run: NODE_PATH=$(npm root -g) CHROME=<path to chrome> node experiments/one_inbox/measure.js
+// Run: NODE_PATH=$(npm root -g) CHROME=<path to chrome> node experiments/one_inbox/measure.js [<page the command wrote>]
 const path = require('path');
 const { chromium } = require('playwright');
-const page = name => `file://${path.join(__dirname, 'mockups', name)}.html`;
+const page = name => `file://${name === 'inbox' ? path.resolve(process.argv[2]) : `${path.join(__dirname, 'mockups', name)}.html`}`;
 const RUNS = ['issues', 'triage', 'start', 'hooks', 'orchestration', 'plans', 'goals'];
 
 // Visible text lines from the top down to the end of `until`; with `only`, just those inside that selector.
@@ -31,6 +31,7 @@ class Reader {
   get result() { return { opened: this.opened, pressed: this.pressed, words: this.words, minutes: +(this.words / 230 + this.pressed * 2 / 60 + this.opened * 8 / 60).toFixed(1) }; }
 }
 const TOP = ['move-goals', 'item-problem', 'started-session'], BOARD = { 'move-goals': 'goals', 'item-problem': 'plans', 'started-session': 'orchestration' };
+const SHOWN = '[data-card]:not([hidden])';
 const PAGES = {
   boards: {
     async know(r) { for (const run of RUNS) { await r.open('boards', '#' + run); await r.read(); } },
@@ -64,6 +65,17 @@ const PAGES = {
     async stuck(r) { await r.open('letter'); await r.read({ until: '#stuck' }); },
     async all(r) { await r.open('letter'); await r.read({ until: '#stuck' }); for (const id of TOP) await r.press(`#pick-${id}-0`); await r.press('#send'); },
   },
+  // The page of `basstler orchestration inbox`. The recommended answer is the first press on each card.
+  ...(process.argv[2] && { inbox: {
+    async know(r) { await r.open('inbox'); await r.press('#all summary'); await r.read({ until: '#all' }); },
+    async answer(r) { await r.open('inbox'); for (const _ of TOP) { await r.read({ until: SHOWN }); await r.press(`${SHOWN} .best`); } },
+    async stuck(r) { await r.open('inbox'); await r.press('[data-view=stuck]'); await r.read({ until: '#stuck' }); },
+    async all(r) {
+      await r.open('inbox'); await r.press('#all summary'); await r.read({ until: '#all' });
+      for (const _ of TOP) { await r.read({ until: SHOWN }); await r.press(`${SHOWN} .best`); }
+      await r.press('[data-view=stuck]'); await r.read({ until: '#stuck' });
+    },
+  } }),
 };
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME });

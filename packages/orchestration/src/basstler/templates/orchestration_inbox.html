@@ -1,0 +1,141 @@
+{% macro counted(number, one, many) %}{{ number }} {{ one if number == 1 else many }}{% endmacro %}
+{% macro titled(title, url) %}{% if web_address(url) %}<a href="{{ url }}" target="_blank" rel="noopener">{{ title }}</a>{% else %}{{ title }}{% endif %}{% endmacro %}
+{% macro waited(asked) -%}
+  {% if asked is none %}when it was asked is not known
+  {%- else %}
+    {%- set days = asked.days_until(today=inbox.today) %}
+    {%- if days == 0 %}asked today{{ "" if asked.is_known else " or earlier" }}
+    {%- else %}asked {{ "" if asked.is_known else "at least " }}{{ counted(days, "day", "days") }} ago
+    {%- endif %}
+  {%- endif %}
+{%- endmacro %}
+{% macro blocks(count) %}<span class="blocks" aria-hidden="true">{{ "<i></i>"|safe * count }}</span>{% endmacro %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inbox: {{ inbox.matters|length }} need you</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+{% include "orchestration_inbox.css" %}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="What to look at">
+  <a href="#needs-you" data-view="needs-you"><b class="left">{{ inbox.matters|length }}</b> need you</a>
+  <a href="#stuck" data-view="stuck"><b>{{ inbox.standing|length }}</b> otherwise stuck</a>
+</nav>
+
+<section id="needs-you">
+  <div id="time" class="scripted" role="group" aria-label="How much time you have"><span>I have</span>
+    {% for minutes in page.sitting_minutes %}
+    <button data-budget="{{ minutes }}" aria-pressed="{{ "true" if minutes == page.first_sitting_minutes else "false" }}">{{ minutes }}{{ " min" if loop.last }}</button>
+    {% endfor %}
+  </div>
+  <div class="columns">
+  <div id="cards" aria-live="polite">
+    {% for card in page.cards %}
+    {% set matter = card.matter %}
+    {% set held = matter.held|sort(attribute="address") if matter.held is not none else none %}
+    <article class="card" data-card="{{ loop.index0 }}" data-minutes="{{ card.minutes }}" data-review="{{ "yes" if card.is_review else "" }}" data-held="{{ (held or [])|map(attribute="address")|list|tojson|forceescape }}">
+      <p class="soft">{% for row in matter.rows %}<span data-board="{{ row.board_title }}" data-row="{{ row.identifier }}">{{ titled(row.board_title, row.board_url) }}</span>{{ "" if loop.last else " and " if loop.revindex == 2 else ", " }}{% endfor %}, {{ waited(matter.asked) }}, {{ "about " ~ card.time_to_answer if card.is_time_known else "length not known" }}</p>
+      <h1{{ ' class="long"'|safe if matter.title|length > 90 }}>{{ titled(matter.title, matter.url) }}</h1>
+      {% if matter.kind is none %}<p class="soft">Only the board’s map says that this waits for you.</p>{% endif %}
+      {% if matter.note %}<p class="note">{{ matter.note }}</p>{% endif %}
+      {% if held is none %}
+      <p class="held soft">What waits for this is not known.</p>
+      {% elif not held %}
+      <p class="held">Nothing else waits for this.</p>
+      {% elif card.is_review and held|length == 1 %}
+      <p class="held">Only this review waits for you.</p>
+      {% else %}
+      <details class="held"><summary>{{ counted(held|length, "thing waits", "things wait") }} for this{{ blocks(held|length) }}</summary>
+        <ul>{% for piece in held %}<li>{{ piece.title }}</li>{% endfor %}</ul>
+      </details>
+      {% endif %}
+      <div class="answers">
+        {% for option in matter.options %}
+        <button class="scripted{{ " best" if option.recommended }}" data-answer="{{ option.text }}">{{ option.text }}{% if option.recommended %} <span>recommended</span>{% endif %}</button>
+        {% endfor %}
+        {% if card.is_too_long_for_one_sitting %}
+        <button class="scripted best" data-answer="Split this into smaller pull requests; it is too long for one sitting.">Ask for smaller pieces <span>recommended, too long for one sitting</span></button>
+        {% endif %}
+        {% if card.is_review and web_address(matter.url) %}
+        <a class="{{ "" if card.is_too_long_for_one_sitting else "best" }}" href="{{ matter.url }}" target="_blank" rel="noopener" data-opened>Open the review{% if matter.changed_lines is not none %} <span>{{ counted(matter.changed_lines, "changed line", "changed lines") }}</span>{% endif %}</a>
+        {% elif not matter.options %}
+        {% set board_url = matter.rows|map(attribute="board_url")|select|first|default(none) %}
+        {% if web_address(board_url) %}
+        <a class="best" href="{{ board_url }}" target="_blank" rel="noopener" data-opened>Answer on the board</a>
+        {% else %}
+        <p class="soft">The board offers no answers to choose from.</p>
+        {% endif %}
+        {% endif %}
+      </div>
+      <button class="plain scripted" data-later>Not now</button>
+    </article>
+    {% endfor %}
+    <article class="card" id="nothing"{{ " hidden" if inbox.matters }}><h1>Nothing needs you.</h1></article>
+    <p id="said" class="scripted" role="status"></p>
+    <p id="fits" class="scripted"></p>
+    <details id="yours" class="scripted" hidden><summary></summary>
+      <p>Your answers are only on this page. Copy them, and paste them to the orchestrators or into their boards.</p>
+      <button id="copy" class="plain">Copy</button>
+      <pre id="answers" tabindex="0"></pre>
+    </details>
+  </div>
+  <details id="all"><summary>All <span class="left">{{ inbox.matters|length }}</span> that need you</summary>
+    <ol>
+      {% for card in page.cards %}
+      <li><button data-open="{{ loop.index0 }}">{{ card.matter.title }}<span>{{ card.time_to_answer if card.is_time_known else "?" }}</span></button></li>
+      {% endfor %}
+    </ol>
+  </details>
+  </div>
+</section>
+
+<section id="stuck">
+  {% for next_to_act, works in page.standing_groups.items() %}
+  <h2>{{ next_to_act }}</h2>
+  <ul class="works">
+    {% for work in works %}
+    <li><h3>{{ titled(work.title, work.url) }}</h3>
+      {% if work.note %}<p>{{ work.note }}</p>{% endif %}
+      <p class="soft">{{ work.board_titles|join(", ") }}{% if work.held %}, {{ counted(work.held|length, "thing waits", "things wait") }} behind it{{ blocks(work.held|length) }}{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <h2>Nothing is stuck for another reason.</h2>
+  {% endfor %}
+</section>
+
+<footer>
+  {% if inbox.problems or inbox.unread_files %}
+  <details id="unused"><summary>{{ counted(inbox.problems|length + inbox.unread_files|length, "row or file", "rows and files") }} not read, or not in full</summary>
+    <ul>
+      {% for problem in inbox.problems %}<li>{{ problem }}</li>{% endfor %}
+      {% for path in inbox.unread_files %}<li>{{ path.as_posix() }}: not read, it names none of the collections</li>{% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+  {% if inbox.answered %}
+  <details><summary>{{ counted(inbox.answered|length, "answer", "answers") }} not taken up by the boards yet</summary>
+    <ul>{% for matter in inbox.answered %}<li>{{ matter.title }}</li>{% endfor %}</ul>
+  </details>
+  {% endif %}
+  <details><summary>{{ inbox.moving|length }} moving{% if inbox.queued %}, {{ inbox.queued|length }} not started{% endif %}</summary>
+    <ul>{% for piece in inbox.moving %}<li>{{ piece.title }}</li>{% endfor %}{% for piece in inbox.queued %}<li>{{ piece.title }} (not started)</li>{% endfor %}</ul>
+  </details>
+  <details><summary>How this order is made</summary>
+    <p>First comes the answer that lets the most work go on for each minute it takes you, and one that has waited {{ inbox.rule.days_doubling_urgency }} days counts twice.</p>
+    <p>A review is counted at {{ inbox.rule.changed_lines_per_minute|round(1) }} changed lines a minute, which is an assumption. One whose length the board does not say counts as {{ inbox.rule.assumed_review_minutes }} minutes. A day that is not known counts as today, and unknown waiting work as one thing.</p>
+    <p>Made on {{ inbox.today.isoformat() }} from {{ inbox.board_titles|join(", ") }}.</p>
+  </details>
+</footer>
+</main>
+<script>
+{% include "orchestration_inbox.js" %}
+</script>
+</body>
+</html>

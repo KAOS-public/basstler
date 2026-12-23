@@ -152,6 +152,17 @@ class DatasetLocation(PathEnumeration):
     A workflow that runs the package's own entry point.
     """
 
+    ORCHESTRATOR_BOARDS = DIRECTORY / "orchestrator-boards"
+    """
+    Seven orchestrators' boards, a folder each, whose rows carry every field the inbox
+    reads; two matters are on two of them each.
+    """
+
+    AWKWARD_ORCHESTRATOR_BOARDS = DIRECTORY / "orchestrator-boards-awkward"
+    """
+    Two boards holding rows the inbox can use only in part or not at all.
+    """
+
     NON_ASCII_TEXT = DIRECTORY / "git-commands" / "non-ascii-text.txt"
     """
     Text whose UTF-8 encoding the Windows locale encoding cannot decode.

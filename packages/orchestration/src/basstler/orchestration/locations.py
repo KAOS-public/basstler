@@ -19,3 +19,10 @@ class OrchestrationLocation(PathEnumeration):
     The user's delegation to an orchestrator session, as a child session's system prompt
     carries it.
     """
+
+    INBOX_TEMPLATE = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "orchestration_inbox.html"
+    )
+    """
+    The page a person answers the matters of several boards from.
+    """

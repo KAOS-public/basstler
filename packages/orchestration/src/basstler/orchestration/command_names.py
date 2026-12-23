@@ -23,3 +23,7 @@ class OrchestrationCommand(BasstlerCommand):
     """
     Print the delegation a child session of an orchestrator session is started with.
     """
+    INBOX = "inbox"
+    """
+    Write the page showing what several orchestrators' boards ask of the person.
+    """

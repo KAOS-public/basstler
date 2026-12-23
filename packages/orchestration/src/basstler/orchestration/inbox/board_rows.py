@@ -1,0 +1,341 @@
+"""
+The rows an orchestrator's board stores, as its page writes them.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from enum import StrEnum
+from typing import Annotated, Any
+
+from pydantic import Field
+
+from basstler.json_model import RawValueReader, ValidatedJSONModel
+from basstler.regular_expression import Separator
+
+# %% the board itself
+
+
+class BoardLink(ValidatedJSONModel):
+    """
+    A board, as another board links to it.
+    """
+
+    title: str
+    """
+    The board's title.
+    """
+
+    url: str
+    """
+    The address of the board's page.
+    """
+
+
+class BoardDescription(ValidatedJSONModel):
+    """
+    What a board says of itself and of the boards beside it.
+    """
+
+    title: str
+    """
+    The board's title.
+    """
+
+    boards: tuple[BoardLink, ...] = ()
+    """
+    Every board of the same person, the board itself included.
+    """
+
+
+# %% the items
+
+
+class ItemKind(StrEnum):
+    """
+    What an item of a board is to the person.
+    """
+
+    REVIEW = "review"
+    """
+    A pull request ready for the person's review.
+    """
+
+    DECISION = "decision"
+    """
+    A question only the person answers.
+    """
+
+    HOLD = "hold"
+    """
+    Work that cannot go on for a reason its note gives.
+    """
+
+    RUNNING = "running"
+    """
+    Work a session is doing.
+    """
+
+    QUEUE = "queue"
+    """
+    Work not started yet.
+    """
+
+    DONE = "done"
+    """
+    Finished work.
+    """
+
+    @property
+    def needs_the_person(self) -> bool:
+        """
+        Whether the item waits for the person's answer.
+        """
+        return self in (ItemKind.REVIEW, ItemKind.DECISION)
+
+
+class AnswerOption(ValidatedJSONModel):
+    """
+    One answer a question offers.
+    """
+
+    text: str
+    """
+    The answer in words.
+    """
+
+    key: str = ""
+    """
+    What an orchestrator reads the answer by.
+    """
+
+    recommended: bool = False
+    """
+    Whether the orchestrator recommends it.
+    """
+
+
+class BoardItem(ValidatedJSONModel):
+    """
+    One item of a board.
+
+    The fields from :attr:`asked` on are ones today's boards do not write yet.
+    """
+
+    kind: ItemKind
+    """
+    What the item is to the person.
+    """
+
+    title: str
+    """
+    The item in one line.
+    """
+
+    order: float = 0
+    """
+    The item's place on its own board, the lowest first.
+    """
+
+    url: str | None = None
+    """
+    The pull request, issue or page the item is about.
+    """
+
+    note: str | None = None
+    """
+    What the person has to know to act on the item.
+    """
+
+    options: tuple[AnswerOption, ...] = ()
+    """
+    The answers a question offers.
+    """
+
+    asked: datetime | None = None
+    """
+    When the item first waited for the person.
+    """
+
+    lines: int | None = Field(default=None, ge=0)
+    """
+    How many lines a pull request changes.
+    """
+
+    minutes: float = Field(default=0, ge=0)
+    """
+    How many minutes the person needs to try something out before answering.
+    """
+
+    matter: str | None = None
+    """
+    A name two boards give the same question, so it is asked once.
+    """
+
+    worked_on: bool | None = None
+    """
+    Whether a session works on an item on hold.
+    """
+
+
+# %% the map
+
+
+class StepStatus(StrEnum):
+    """
+    Where a step of a map stands.
+    """
+
+    DONE = "done"
+    """
+    Finished.
+    """
+
+    RUNNING = "running"
+    """
+    A session is doing it.
+    """
+
+    YOU = "you"
+    """
+    It waits for the person.
+    """
+
+    NEXT = "next"
+    """
+    It is the next to start.
+    """
+
+    WAITING = "waiting"
+    """
+    It cannot start yet.
+    """
+
+    DROPPED = "dropped"
+    """
+    It will not be done.
+    """
+
+    @property
+    def is_held_by_what_comes_before(self) -> bool:
+        """
+        Whether the step cannot go on before the steps it comes after.
+        """
+        return self in (StepStatus.YOU, StepStatus.NEXT, StepStatus.WAITING)
+
+
+class OneOrSeveralNames(RawValueReader):
+    """
+    Reads names written as a list, or as one text with commas between them.
+    """
+
+    def read(self, *, value: Any) -> Any:
+        if not isinstance(value, str):
+            return value
+        names = (name.strip() for name in value.split(Separator.COMMA.value))
+        return tuple(name for name in names if name)
+
+
+class MapStep(ValidatedJSONModel):
+    """
+    One step of a map: a piece of work and what it comes after.
+    """
+
+    identifier: Annotated[str, Field(alias="id")]
+    """
+    The step's name within its map.
+    """
+
+    title: str
+    """
+    The step in one line.
+    """
+
+    status: StepStatus
+    """
+    Where the step stands.
+    """
+
+    after: Annotated[tuple[str, ...], OneOrSeveralNames()] = ()
+    """
+    The names of the steps that have to be finished first.
+    """
+
+    note: str | None = None
+    """
+    What there is to know of the step.
+    """
+
+    url: str | None = None
+    """
+    The pull request, issue or page the step is about.
+    """
+
+
+class BoardMap(ValidatedJSONModel):
+    """
+    One map of a board: the steps on the way to one end.
+    """
+
+    steps: tuple[dict[str, Any], ...] = ()
+    """
+    The steps as written, each read as a :class:`MapStep` on its own.
+    """
+
+
+# %% the document a row is stored in
+
+
+class StoredDocument(ValidatedJSONModel):
+    """
+    A row as a board's storage exports it.
+    """
+
+    identifier: Annotated[str, Field(alias="id")]
+    """
+    The row's name within its collection, or its path from the storage's root.
+    """
+
+    data: dict[str, Any] | None = None
+    """
+    The row itself, ``None`` where the export left it out.
+    """
+
+    updated_at: datetime | None = Field(default=None, alias="updatedAt")
+    """
+    When the row was last written.
+    """
+
+    @property
+    def name(self) -> str:
+        """
+        The row's name within its collection.
+        """
+        return self.identifier.rpartition("/")[2]
+
+
+class ExportSummary(ValidatedJSONModel):
+    """
+    What an export says of the rows it holds, beside or before them.
+    """
+
+    next_cursor: Annotated[str, Field(alias="nextCursor")]
+    """
+    Where the rows not exported yet start, empty when these are all.
+    """
+
+
+class ExportPage(ValidatedJSONModel):
+    """
+    An export whose rows are all in one document.
+    """
+
+    docs: tuple[Any, ...]
+    """
+    The exported rows.
+    """
+
+    next_cursor: str = Field(default="", alias="nextCursor")
+    """
+    Where the rows not exported yet start, empty when these are all.
+    """

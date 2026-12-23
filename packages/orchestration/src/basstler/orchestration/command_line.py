@@ -4,6 +4,9 @@ The ``basstler orchestration`` commands.
 
 from __future__ import annotations
 
+from datetime import date
+from pathlib import Path
+
 from cyclopts import App
 
 from basstler.exit_codes import ExitCode
@@ -13,7 +16,12 @@ from basstler.orchestration.delegation import (
     Delegation,
     OrchestrationMode,
 )
+from basstler.orchestration.inbox.board_reading import BoardExport
+from basstler.orchestration.inbox.inbox import Inbox
+from basstler.orchestration.inbox.page import InboxPage
+from basstler.orchestration.inbox.urgency import UrgencyRule
 from basstler.standard_streams import StandardStreamHandler
+from basstler.text_file import TextFile
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -38,7 +46,7 @@ class OrchestrationExitCode(ExitCode):
 
 orchestration_app = App(
     name=OrchestrationCommand.group,
-    help="Print the delegation an orchestrator session's children carry.",
+    help="Start an orchestrator's sessions, and read what several orchestrators ask.",
 )
 """
 The ``orchestration`` command group.
@@ -69,4 +77,42 @@ def print_delegation(
             mode=mode,
         ).system_prompt_text
     )
+    return OrchestrationExitCode.SUCCESS
+
+
+@orchestration_app.command(name=OrchestrationCommand.INBOX)
+def print_inbox(
+    folder: Path,
+    *more_folders: Path,
+    output: Path = Path("inbox.html"),
+    today: date | None = None,
+    lines_per_minute: float = UrgencyRule.changed_lines_per_minute,
+) -> OrchestrationExitCode:
+    """
+    Write one page with everything several orchestrators' boards ask of you, the most
+    urgent first, and print which of their rows could not be used.
+
+    :param folder: A folder of exported boards, one folder a board, holding its
+        collections as board, items, map and answers with .jsonl or .json.
+    :param more_folders: More such folders.
+    :param output: The page to write.
+    :param today: The day waiting times are counted to, today by default.
+    :param lines_per_minute: How many changed lines you review in a minute.
+    :return: :attr:`OrchestrationExitCode.SUCCESS`; a failure raises instead.
+    """
+    inbox = Inbox.from_boards(
+        boards=BoardExport(folders=(folder, *more_folders)).boards(),
+        rule=UrgencyRule(changed_lines_per_minute=lines_per_minute),
+        today=today or date.today(),
+    )
+    TextFile(path=output).write(text=InboxPage(inbox=inbox).html)
+    for problem in inbox.problems:
+        logger.info(str(problem))
+    for path in inbox.unread_files:
+        logger.info(f"{path.as_posix()}: not read, it names none of the collections")
+    logger.info(
+        f"need you: {len(inbox.matters)}, stuck for another reason: "
+        f"{len(inbox.standing)}, answered already: {len(inbox.answered)}"
+    )
+    logger.info(output.as_posix())
     return OrchestrationExitCode.SUCCESS
