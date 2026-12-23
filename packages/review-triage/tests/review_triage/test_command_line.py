@@ -71,3 +71,22 @@ def test_conflicting_or_empty_starts_are_refused(command, options):
         review_triage_app.parse_args(
             [command, "7", *options], exit_on_error=False, print_error=False
         )
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        ("--since", "abc123", "--last", "2"),
+        ("--since", "abc123", "--from-merge-base"),
+    ],
+)
+def test_the_split_refuses_conflicting_starts(options):
+    """
+    The split refuses conflicting starts.
+    """
+    with pytest.raises(CycloptsError):
+        review_triage_app.parse_args(
+            [ReviewTriageCommand.SPLIT_MECHANICAL, "7", *options],
+            exit_on_error=False,
+            print_error=False,
+        )

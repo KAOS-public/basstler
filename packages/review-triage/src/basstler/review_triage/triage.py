@@ -35,6 +35,7 @@ from basstler.review_triage.definition_moves import (
 from basstler.review_triage.file_moves import FileMoveDetection
 from basstler.review_triage.module_moves import ModuleMoveDetection
 from basstler.review_triage.rename_sources import RenameSource
+from basstler.review_triage.review_samples import ReviewSampling
 from basstler.review_triage.subclass_substitutions import SubclassSubstitutionDetection
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.rules import TriageRule
@@ -117,6 +118,11 @@ class PullRequestTriager:
     rules: frozenset[TriageRule] = frozenset()
     """
     The opt-in rules in force.
+    """
+
+    sampling: ReviewSampling | None = None
+    """
+    Picks the mechanical files left for review to show a rename, ``None`` to leave none.
     """
 
     def triage(self, *, changes: PullRequestChanges) -> TriageOutcome:

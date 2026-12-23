@@ -4,6 +4,7 @@ The names of the ``basstler review-triage`` commands.
 
 from __future__ import annotations
 
+
 from basstler.basstler_command import BasstlerCommand
 from basstler.class_property import classproperty
 
@@ -38,4 +39,9 @@ class ReviewTriageCommand(BasstlerCommand):
     SET_UP_MARK_VIEWED = "set-up-mark-viewed"
     """
     Set a repository's Actions up to mark files viewed, listing the steps left.
+    """
+    SPLIT_MECHANICAL = "split-mechanical"
+    """
+    Replace a pull request's commits with one making its mechanical changes and one
+    making every other change.
     """
