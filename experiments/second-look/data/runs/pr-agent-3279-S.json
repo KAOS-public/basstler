@@ -1,0 +1,118 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 11,
+  "duration_ms": 773223,
+  "total_cost_usd": 0.2479271,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 38265,
+   "cache_read_input_tokens": 311271,
+   "output_tokens": 6370,
+   "output_tokens_details": {
+    "thinking_tokens": 2231
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 38265,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 40,
+     "cache_read_input_tokens": 44684,
+     "cache_creation_input_tokens": 335,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 335
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "The full unit suite is still running in the background. I'll report when it finishes.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git log --oneline -4 && git show HEAD --stat && git show HEAD -- . ':!tests' | head -700; ls; cat AGENTS.md CONTRIBUTING.md 2>/dev/null | head -120"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat tests/unittest/test_config_dead_keys.py tests/unittest/test_config_reference.py; cat CONTRIBUTING.md | sed -n 10,100p; ls scripts; git show HEAD -- tests/unittest/test_config_reference.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "for k in use_bullet_points auto_extended_mode final_clip_factor pr_custom_prompt custom_prompt pr_analyze pr_test pr_improve_component pr_find_similar_component similar_component 'pr_help\\b' 'pr_help\\.' force_local_db num_retrieved best_practices bot_user push_trigger_wait publish_inline_comments_fallback docs_style class_name improve_component test_component '/analyze' '/test\\b'; do echo \"=== $k\"; grep -rnIE -- \"$k\" . --exclude-dir=.git --exclude=uv.lock --exclude=CHANGELOG.md --exclude=RELEASE_NOTES.md --exclude=test_config_dead_keys.py | cut -c1-170 | head -15; done"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat pr_agent/tools/pr_add_docs.py | sed -n 25,75p; cat docs/docs/tools/add_docs.md; sed -n 150,200p pr_agent/tools/pr_help_message.py; grep -rln \"PRHelpMessage\" tests\ncat > /tmp/probe.py <<'E'\nimport tomllib, tests.unittest.test_config_dead_keys as t\nsrc = t._read_sources()\nd = tomllib.load(open(t.CONFIG_TOML,'rb'))\nprint(\"sections where ANY bogus key counts as read:\", [s for s,v in d.items() if t._key_is_read(s,\"zz_bogus\",src)])\nE\nPYTHONPATH=. python /tmp/probe.py\ngrep -rnE \"(settings\\(\\)|settings)\\.get\\(['\\\"][A-Za-z_]+['\\\"]\" pr_agent --include=*.py | grep -iE \"get\\(['\\\"](config|github|github_app|pr_[a-z_]+|gitlab|litellm|skills|artifacts)['\\\"]\" | head -20\npython -m pytest -q tests/unittest/test_config_dead_keys.py tests/unittest/test_config_reference.py 2>&1 | tail -3"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -i '/^| `file` | string | `\"\"` | Specific file to document/d; /^| `class_name` | string | `\"\"` | Specific class name to target/d' docs/docs/tools/add_docs.md\ncat > /tmp/probe2.py <<'E'\nimport re, tomllib, tests.unittest.test_config_dead_keys as t\nd = tomllib.load(open(t.CONFIG_TOML,'rb'))\nfiles = [p.read_text() for p in t.PR_AGENT_SOURCE.rglob(\"*.py\")]\nsrc = t._read_sources()\nP = r\"(?:get_settings\\s*\\(\\s*\\)|global_settings|self\\s*\\.\\s*settings|settings)\"\n# current rules minus the whole-section one\nimport inspect\ncode = inspect.getsource(t._key_is_read)\na, b = code.index(\"    # 5.\"), code.index(\"    # 6.\")\nns = dict(re=re); exec(code[:a]+code[b:], ns)\nfor s, v in d.items():\n    getters = [f for f in files if re.search(P+r\"\\s*\\.\\s*get\\s*\\(\\s*['\\\"]\"+s+r\"['\\\"]\", f, re.I)]\n    for k in v:\n        if ns['_key_is_read'](s,k,src): continue\n        near = any(re.search(r\"\\.\\s*%s\\b|['\\\"]%s['\\\"]\"%(k,k), f) for f in getters)\n        if not near:\n            hits = [str(p) for p in t.PR_AGENT_SOURCE.rglob(\"*.py\") if re.search(r\"\\b%s\\b\"%k, p.read_text())]\n            print(s,k,hits[:3])\nE\nPYTHONPATH=. timeout 200 python /tmp/probe2.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -rnE \"reaction_on_failure|enable_claude_extended|extended_thinking_budget|extended_thinking_max|enable_claude_adaptive\" pr_agent --include=*.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/edit.py <<'E'\np='tests/unittest/test_config_dead_keys.py'\ns=open(p).read()\ndef rep(a,b):\n    global s\n    assert s.count(a)==1,a\n    s=s.replace(a,b)\nrep('''def _read_sources() -> str:\n    return \"\\\\n\".join(\n        p.read_text(encoding=\"utf-8\") for p in sorted(PR_AGENT_SOURCE.rglob(\"*.py\"))\n    )\n''','''def _read_sources() -> list[str]:\n    return [p.read_text(encoding=\"utf-8\") for p in sorted(PR_AGENT_SOURCE.rglob(\"*.py\"))]\n''')\nrep('''def _key_is_read(section: str, key: str, sources: str) -> bool:\n''','''def _key_is_read(section: str, key: str, files: list[str]) -> bool:\n    sources = \"\\\\n\".join(files)\n''')\na=s.index(\"    # 5. whole-section\"); b=s.index(\"    # 6. helper\")\ns=s[:a]+'''    # 5. whole-section retrieval: settings.get(\"SECTION\", ...) - the key must\n    #    also be named (quoted or as an attribute) in the file that retrieves it.\n    section_get = settings_prefix + r\"\\\\s*\\\\.\\\\s*get\\\\s*\\\\(\\\\s*['\\\\\"]\" + re.escape(section) + r\"['\\\\\"]\"\n    key_use = r\"\\\\.\\\\s*\" + key_name + r\"\\\\b|['\\\\\"]\" + key_name + r\"['\\\\\"]\"\n    if any(re.search(section_get, text, re.IGNORECASE) and re.search(key_use, text) for text in files):\n        return True\n'''+s[b:]\nentries=''.join(f'''    (\n        \"config\",\n        \"{k}\",\n    ): \"{why} in {f}\",\n''' for k,why,f in [\n (\"reaction_on_failure\",\"name chosen by a conditional, then passed to get_reaction_setting\",\"pr_agent/git_providers/git_provider.py\"),\n *[(k,\"listed by name and read in a loop into _claude_thinking_controls\",\"pr_agent/algo/ai_handlers/litellm_ai_handler.py\") for k in [\"enable_claude_adaptive_thinking\",\"enable_claude_extended_thinking\",\"extended_thinking_budget_tokens\",\"extended_thinking_max_output_tokens\"]]])\nrep('_ALLOWLIST = {\\n','_ALLOWLIST = {\\n'+entries)\nrep('# Keys read through a settings section stored in a local variable, so the\\n# static dotted-path scan cannot see them.','# Keys read through variable indirection (a section stored in a local variable,\\n# or a key name held in a variable), so the static scan cannot see them.')\ns+='''\n\ndef test_guard_reports_a_key_nothing_reads_in_every_section():\n    files = _read_sources()\n    with open(CONFIG_TOML, \"rb\") as f:\n        sections = tomllib.load(f)\n\n    undetected = [section for section in sections if _key_is_read(section, \"key_with_no_reader\", files)]\n\n    assert undetected == []\n'''\nopen(p,'w').write(s)\nE\npython /tmp/edit.py && python -m pytest -q tests/unittest/test_config_dead_keys.py tests/unittest/test_config_reference.py -p no:cacheprovider 2>&1 | tail -3\ncp pr_agent/tools/pr_help_message.py /tmp/h.bak\nsed -i 's/dict(get_settings().get(\"pr_help\", {}))/dict(get_settings().pr_help)/' pr_agent/tools/pr_help_message.py\necho \"--- mutation: old pr_help line\"; timeout 200 python -m pytest -q tests/unittest/test_pr_help_message_*.py tests/unittest/test_command_descriptions.py -p no:cacheprovider 2>&1 | tail -8\ncp /tmp/h.bak pr_agent/tools/pr_help_message.py; cat tests/unittest/test_pr_help_message_rendering.py | head -80; git status --short",
+    "timeout": 500000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/ex.py <<'E'\nimport shlex, tomllib\nfrom pr_agent.algo.utils import update_settings_from_args\nfrom pr_agent.config_loader import get_settings\ntomllib.loads('[pr_add_docs]\\ndocs_style = \"Google Style with Args, Returns, Attributes...etc\"\\nextra_instructions = \"x\"')\nargs = shlex.split('/add_docs --pr_add_docs.docs_style=\"Numpy Style\"')[1:]\nupdate_settings_from_args(args); print(get_settings().pr_add_docs.docs_style)\nE\nPYTHONPATH=. python /tmp/ex.py; python scripts/generate_config_reference.py && git status --short; ruff check tests/unittest/test_config_dead_keys.py pr_agent/tools/pr_help_message.py; timeout 450 python -m pytest tests/unittest -q -p no:cacheprovider -n 4 2>&1 | tail -8; git status --short",
+    "timeout": 500000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "timeout 590 python -m pytest tests/unittest -q -p no:cacheprovider 2>&1 | tail -12; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python -m pytest tests/unittest -q -p no:cacheprovider --color=no > /tmp/full.log 2>&1; tail -15 /tmp/full.log; git status --short",
+    "timeout": 2400000,
+    "run_in_background": true
+   }
+  }
+ ],
+ "seconds": 1500.5,
+ "case": "pr-agent-3279",
+ "arm": "S",
+ "edits": "diff --git a/docs/docs/tools/add_docs.md b/docs/docs/tools/add_docs.md\nindex d5b926e..22b3605 100644\n--- a/docs/docs/tools/add_docs.md\n+++ b/docs/docs/tools/add_docs.md\n@@ -36,8 +36,6 @@ Under the section `[pr_add_docs]`, the following options are available:\n |--------|------|---------|-------------|\n | `extra_instructions` | string | `\"\"` | Additional instructions for the AI model |\n | `docs_style` | string | `\"Sphinx\"` | Documentation style for Python. Options: `\"Sphinx\"`, `\"Google Style with Args, Returns, Attributes...etc\"`, `\"Numpy Style\"`, `\"PEP257\"`, `\"reStructuredText\"` |\n-| `file` | string | `\"\"` | Specific file to document (useful when multiple components have the same name) |\n-| `class_name` | string | `\"\"` | Specific class name to target (useful when methods have the same name in the same file) |\n \n ### Example configuration\n \ndiff --git a/tests/unittest/test_config_dead_keys.py b/tests/unittest/test_config_dead_keys.py\nindex ca37aba..1e96d73 100644\n--- a/tests/unittest/test_config_dead_keys.py\n+++ b/tests/unittest/test_config_dead_keys.py\n@@ -19,9 +19,29 @@ ROOT = Path(__file__).resolve().parents[2]\n CONFIG_TOML = ROOT / \"pr_agent/settings/configuration.toml\"\n PR_AGENT_SOURCE = ROOT / \"pr_agent\"\n \n-# Keys read through a settings section stored in a local variable, so the\n-# static dotted-path scan cannot see them. Each entry documents the reader.\n+# Keys read through variable indirection (a section stored in a local variable,\n+# or a key name held in a variable), so the static scan cannot see them. Each entry documents the reader.\n _ALLOWLIST = {\n+    (\n+        \"config\",\n+        \"reaction_on_failure\",\n+    ): \"name chosen by a conditional, then passed to get_reaction_setting in pr_agent/git_providers/git_provider.py\",\n+    (\n+        \"config\",\n+        \"enable_claude_adaptive_thinking\",\n+    ): \"listed by name and read in a loop into _claude_thinking_controls in pr_agent/algo/ai_handlers/litellm_ai_handler.py\",\n+    (\n+        \"config\",\n+        \"enable_claude_extended_thinking\",\n+    ): \"listed by name and read in a loop into _claude_thinking_controls in pr_agent/algo/ai_handlers/litellm_ai_handler.py\",\n+    (\n+        \"config\",\n+        \"extended_thinking_budget_tokens\",\n+    ): \"listed by name and read in a loop into _claude_thinking_controls in pr_agent/algo/ai_handlers/litellm_ai_handler.py\",\n+    (\n+        \"config\",\n+        \"extended_thinking_max_output_tokens\",\n+    ): \"listed by name and read in a loop into _claude_thinking_controls in pr_agent/algo/ai_handlers/litellm_ai_handler.py\",\n     (\n         \"github\",\n         \"api_retries\",\n@@ -47,13 +67,12 @@ _ALLOWLIST = {\n }\n \n \n-def _read_sources() -> str:\n-    return \"\\n\".join(\n-        p.read_text(encoding=\"utf-8\") for p in sorted(PR_AGENT_SOURCE.rglob(\"*.py\"))\n-    )\n+def _read_sources() -> list[str]:\n+    return [p.read_text(encoding=\"utf-8\") for p in sorted(PR_AGENT_SOURCE.rglob(\"*.py\"))]\n \n \n-def _key_is_read(section: str, key: str, sources: str) -> bool:\n+def _key_is_read(section: str, key: str, files: list[str]) -> bool:\n+    sources = \"\\n\".join(files)\n     section_name = re.escape(section)\n     key_name = re.escape(key)\n     settings_prefix = (\n@@ -86,13 +105,11 @@ def _key_is_read(section: str, key: str, sources: str) -> bool:\n         re.IGNORECASE,\n     ):\n         return True\n-    # 5. whole-section retrieval: settings.get(\"SECTION\", ...) - every key in\n-    # the section is consumed through the returned dict.\n-    if re.search(\n-        settings_prefix + r\"\\s*\\.\\s*get\\s*\\(\\s*['\\\"]\" + re.escape(section) + r\"['\\\"]\",\n-        sources,\n-        re.IGNORECASE,\n-    ):\n+    # 5. whole-section retrieval: settings.get(\"SECTION\", ...) - the key must\n+    #    also be named (quoted or as an attribute) in the file that retrieves it.\n+    section_get = settings_prefix + r\"\\s*\\.\\s*get\\s*\\(\\s*['\\\"]\" + re.escape(section) + r\"['\\\"]\"\n+    key_use = r\"\\.\\s*\" + key_name + r\"\\b|['\\\"]\" + key_name + r\"['\\\"]\"\n+    if any(re.search(section_get, text, re.IGNORECASE) and re.search(key_use, text) for text in files):\n         return True\n     # 6. helper indirection for the [config] section: _read_bool_setting(\"key\")\n     #    and get_reaction_setting(\"key\") both read get_settings().config.get(key).\n@@ -128,3 +145,13 @@ def test_every_config_key_has_a_reader_or_is_allowlisted():\n         allowlisted - unread == set()\n     ), \"allowlist has stale entries (those keys are now detected as read or no longer present): \" \\\n        f\"{sorted(allowlisted - unread)}\"\n+\n+\n+def test_guard_reports_a_key_nothing_reads_in_every_section():\n+    files = _read_sources()\n+    with open(CONFIG_TOML, \"rb\") as f:\n+        sections = tomllib.load(f)\n+\n+    undetected = [section for section in sections if _key_is_read(section, \"key_with_no_reader\", files)]\n+\n+    assert undetected == []\n"
+}
