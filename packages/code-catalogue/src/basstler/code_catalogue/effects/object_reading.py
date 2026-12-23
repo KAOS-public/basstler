@@ -323,11 +323,13 @@ class ObjectReading(UnitState, ABC):
         :return: What it holds.
         """
         self.assume(*value.assumptions)
-        found = [
-            self.attribute_of(shape, value, name, node)
-            or self.unknown_attribute(shape, value, name, node)
-            for shape in list(self.exact_shapes(value)) or value.shapes
-        ]
+        found = self.follow_each(
+            list(self.exact_shapes(value)) or value.shapes,
+            lambda shape: (
+                self.attribute_of(shape, value, name, node)
+                or self.unknown_attribute(shape, value, name, node)
+            ),
+        )
         if not found:
             return NOTHING
         joined = found[0].joined(*found[1:])

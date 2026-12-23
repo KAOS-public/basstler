@@ -94,13 +94,107 @@ Something a unit does or leaves open.
 """
 
 
+@dataclass(frozen=True, eq=False)
+class SharedFact:
+    """
+    A fact held once for all units it is true of, so that it is compared by identity.
+    """
+
+    fact: Fact
+    """
+    The fact.
+    """
+
+    is_same_for_callers: bool
+    """
+    Whether it means the same for every caller, as it names nothing of the unit's own.
+    """
+
+    @classmethod
+    def from_fact(cls, fact: Fact) -> SharedFact:
+        """
+        :param fact: A fact.
+        :return: The object to hold for it.
+        """
+        match fact:
+            case Gap():
+                is_same = (
+                    fact.argument is None and fact.reason is not OpenReason.THROWN_IN
+                )
+            case ObjectChange():
+                is_same = cls.is_known_everywhere(fact.changed)
+            case SourceRead():
+                is_same = not isinstance(fact.source, EnclosingVariableSource) and (
+                    fact.holder is None or cls.is_known_everywhere(fact.holder)
+                )
+            case _:
+                is_same = not isinstance(fact, VariableChange)
+        return cls(fact, is_same)
+
+    @staticmethod
+    def is_known_everywhere(reference: ObjectReference) -> bool:
+        """
+        :param reference: An object.
+        :return: Whether callers know it as the same.
+        """
+        return not isinstance(
+            reference.origin, (ArgumentOrigin, CreatedOrigin, EnclosingVariableOrigin)
+        )
+
+
+@dataclass
+class SharedFacts:
+    """
+    Gives out the one object that stands for each fact.
+    """
+
+    by_fact: dict[Fact, SharedFact] = field(default_factory=dict)
+    """
+    The object of each fact so far.
+    """
+
+    by_object: dict[tuple[SharedFact, ObjectReference], SharedFact] = field(
+        default_factory=dict
+    )
+    """
+    The answers of :meth:`about_object` so far.
+    """
+
+    def shared(self, fact: Fact) -> SharedFact:
+        """
+        :param fact: A fact.
+        :return: The object standing for it.
+        """
+        if fact not in self.by_fact:
+            self.by_fact[fact] = SharedFact.from_fact(fact)
+        return self.by_fact[fact]
+
+    def about_object(
+        self, shared: SharedFact, reference: ObjectReference
+    ) -> SharedFact:
+        """
+        :param shared: A change of an object, or a reading of its field.
+        :param reference: Another object.
+        :return: The same fact about the other object.
+        """
+        key = (shared, reference)
+        if key not in self.by_object:
+            fact = shared.fact
+            self.by_object[key] = self.shared(
+                replace(fact, changed=reference)
+                if isinstance(fact, ObjectChange)
+                else replace(fact, holder=reference)
+            )
+        return self.by_object[key]
+
+
 @dataclass
 class UnitFacts:
     """
     Everything a unit does itself and through what it calls.
     """
 
-    found: dict[Fact, Evidence] = field(default_factory=dict)
+    found: dict[SharedFact, Evidence] = field(default_factory=dict)
     """
     The best evidence for each effect and gap.
     """
@@ -110,7 +204,7 @@ class UnitFacts:
     What must hold for there to be nothing else.
     """
 
-    def improved(self, fact: Fact, evidence: Evidence) -> bool:
+    def improved(self, fact: SharedFact, evidence: Evidence) -> bool:
         """
         Keep better evidence for a fact.
 
@@ -119,7 +213,10 @@ class UnitFacts:
         :return: Whether it is better than what was known.
         """
         known = self.found.get(fact)
-        if known is not None and known.rank <= evidence.rank:
+        if known is not None and (
+            known.certainty.rank < evidence.certainty.rank
+            or known.rank <= evidence.rank
+        ):
             return False
         self.found[fact] = evidence
         return True
@@ -231,6 +328,11 @@ class CalledFrom:
     What decides which exceptions get out.
     """
 
+    shared_facts: SharedFacts
+    """
+    What gives out the object of each fact.
+    """
+
     arguments: Mapping[str, PassedValue]
     """
     What each parameter receives.
@@ -264,39 +366,42 @@ class CalledFrom:
         for one in passed.held if reference.is_within else passed.references:
             yield one, certainty
 
-    def translated(self, fact: Fact) -> Iterator[tuple[Fact, Certainty]]:
+    def translated(self, shared: SharedFact) -> Iterator[tuple[SharedFact, Certainty]]:
         """
-        :param fact: Something the called unit does.
+        :param shared: Something the called unit does, which means something else for the
+            caller.
         :return: What the caller does by calling it, and how certain that makes it.
         """
+        fact = shared.fact
         if isinstance(fact, Gap):
             for gap in self.translated_gap(fact):
-                yield gap, PROVED
+                yield self.shared_facts.shared(gap), PROVED
         elif isinstance(fact, ObjectChange):
             for reference, certainty in self.references(fact.changed):
                 if not isinstance(reference.origin, CreatedOrigin):
-                    yield replace(fact, changed=reference), certainty
+                    yield self.shared_facts.about_object(shared, reference), certainty
         elif isinstance(fact, SourceRead):
-            yield from self.translated_read(fact)
+            yield from self.translated_read(shared, fact)
         elif not (
             isinstance(fact, VariableChange)
             and isinstance(fact.variable, EnclosingVariableOrigin)
             and fact.variable.unit == self.caller
         ):
-            yield fact, PROVED
+            yield shared, PROVED
 
     def translated_read(
-        self, fact: SourceRead
-    ) -> Iterator[tuple[SourceRead, Certainty]]:
+        self, shared: SharedFact, fact: SourceRead
+    ) -> Iterator[tuple[SharedFact, Certainty]]:
         """
-        :param fact: Something the called unit reads.
+        :param shared: Something the called unit reads.
+        :param fact: The same.
         :return: As :meth:`translated`.
         """
         source = fact.source
         if isinstance(source, EnclosingVariableSource) and source.unit == self.caller:
             return
         if fact.holder is None:
-            yield fact, PROVED
+            yield shared, PROVED
             return
         for reference, certainty in self.references(fact.holder):
             holder = (
@@ -304,7 +409,7 @@ class CalledFrom:
                 if isinstance(reference.origin, CreatedOrigin)
                 else reference
             )
-            yield replace(fact, holder=holder), certainty
+            yield self.shared_facts.about_object(shared, holder), certainty
 
     def translated_gap(self, gap: Gap) -> Iterator[Gap]:
         """
@@ -322,12 +427,15 @@ class CalledFrom:
         if passed.is_open:
             yield replace(gap, argument=None)
 
-    def facts(self, fact: Fact, evidence: Evidence) -> Iterator[tuple[Fact, Evidence]]:
+    def facts(
+        self, shared: SharedFact, evidence: Evidence
+    ) -> Iterator[tuple[SharedFact, Evidence]]:
         """
-        :param fact: Something the called unit does.
+        :param shared: Something the called unit does.
         :param evidence: The evidence for it.
         :return: What the caller does by calling it, with the evidence.
         """
+        fact = shared.fact
         certainty = evidence.certainty.combined_with(self.occurrence.certainty)
         guards = self.occurrence.guards
         if isinstance(fact, ExceptionRaised) and guards:
@@ -338,12 +446,16 @@ class CalledFrom:
             fact = self.leaving.gap_leaving(fact, guards)
             if fact is None:
                 return
-        for one, added in self.translated(fact):
+            shared = self.shared_facts.shared(fact)
+        if shared.is_same_for_callers:
+            yield shared, Evidence(self.occurrence.spot, certainty, self.edge.callee)
+            return
+        for one, added in self.translated(shared):
             yield (
                 one,
                 Evidence(
                     self.occurrence.spot,
-                    certainty if added is PROVED else certainty.combined_with(added),
+                    certainty.combined_with(added),
                     self.edge.callee,
                 ),
             )
@@ -361,6 +473,11 @@ class CommitFacts:
     reading: CommitReading
     """
     What each unit does alone.
+    """
+
+    shared_facts: SharedFacts = field(default_factory=SharedFacts)
+    """
+    What gives out the object of each fact.
     """
 
     facts: dict[UnitKey, UnitFacts] = field(default_factory=dict)
@@ -393,6 +510,7 @@ class CommitFacts:
                         edge,
                         occurrence,
                         leaving,
+                        self.shared_facts,
                         dict(edge.arguments),
                         dict(edge.variables),
                     )
@@ -446,8 +564,7 @@ class CommitFacts:
                     if edge.callee not in done
                 )
 
-    @staticmethod
-    def own_facts(observed: Observations, leaving: GuardedExit) -> UnitFacts:
+    def own_facts(self, observed: Observations, leaving: GuardedExit) -> UnitFacts:
         """
         :param observed: What reading a unit alone found.
         :param leaving: What decides which exceptions get out.
@@ -462,9 +579,15 @@ class CommitFacts:
                 effect.changed.origin, CreatedOrigin
             )
             if certainty is not None and not is_own:
-                facts.improved(effect, Evidence(occurrence.spot, certainty))
+                facts.improved(
+                    self.shared_facts.shared(effect),
+                    Evidence(occurrence.spot, certainty),
+                )
         for (gap, guards), occurrence in observed.gaps.items():
             left = leaving.gap_leaving(gap, guards)
             if left is not None:
-                facts.improved(left, Evidence(occurrence.spot, occurrence.certainty))
+                facts.improved(
+                    self.shared_facts.shared(left),
+                    Evidence(occurrence.spot, occurrence.certainty),
+                )
         return facts

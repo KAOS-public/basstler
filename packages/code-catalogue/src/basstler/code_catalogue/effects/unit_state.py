@@ -6,7 +6,7 @@ seen to do.
 from __future__ import annotations
 
 import ast
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 
@@ -368,6 +368,34 @@ class UnitState:
         )
 
     # %%% objects
+
+    def follow_each(
+        self, shapes: Iterable[Shape], follow: Callable[[Shape], Value | None]
+    ) -> list[Value]:
+        """
+        Follow a step for each thing its object may be; the step ends for one of them
+        only, and what comes after it is reached when it finishes for any.
+
+        :param shapes: What the object may be.
+        :param follow: Follows the step for one of them, giving ``None`` when nothing is
+            seen to run.
+        :return: What it gave.
+        """
+        before = self.path
+        ends: list[Path] = []
+        given: list[Value] = []
+        for shape in shapes:
+            self.path = replace(before, variables=before.variables)
+            one = follow(shape)
+            if one is not None:
+                given.append(one)
+            ends.append(self.path)
+        self.path = replace(
+            before,
+            is_reached=before.is_reached
+            and (not ends or any(path.is_reached for path in ends)),
+        )
+        return given
 
     def created(self, node: ast.AST, purpose: str = "") -> ObjectReference:
         """

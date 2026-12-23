@@ -381,7 +381,7 @@ element_operators = ["__lt__", "__gt__"]
 [[functions]]
 names = ["builtins.next"]
 returns_element_of = ["0"]
-iterates = ["0"]
+advances = ["0"]
 changes = ["0"]
 raises = ["StopIteration"]
 

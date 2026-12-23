@@ -433,6 +433,11 @@ class ArgumentUse(StrEnum):
     Iterates over it.
     """
 
+    ADVANCE = "advance"
+    """
+    Asks it for its next element.
+    """
+
     ENTER = "enter"
     """
     Uses it in a ``with`` statement.

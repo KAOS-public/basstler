@@ -240,18 +240,12 @@ class CallReading(ObjectReading, ABC):
         :return: What the call gives.
         """
         self.assume(*called.assumptions)
-        before = self.path
-        ends = []
-        results = []
-        for shape in called.shapes:
-            self.path = replace(before, variables=before.variables)
-            results.append(self.call_shape(shape, called, arguments, node, called_name))
-            ends.append(self.path)
+        results = self.follow_each(
+            called.shapes,
+            lambda shape: self.call_shape(shape, called, arguments, node, called_name),
+        )
         if not results:
             return NOTHING
-        self.path = replace(
-            before, is_reached=before.is_reached and any(p.is_reached for p in ends)
-        )
         return self.settled(results[0].joined(*results[1:]).decided_by(called.sources))
 
     def call_shape(
@@ -734,6 +728,16 @@ class CallReading(ObjectReading, ABC):
         """
         self.iterate(value, node)
 
+    def use_by_advancing(self, value: Value, name: str | None, node: ast.AST) -> None:
+        """
+        Follow a called unit asking its argument for the next element.
+
+        :param value: The argument.
+        :param name: Not used.
+        :param node: The step passing it.
+        """
+        self.iterate(value, node, ArgumentUse.ADVANCE)
+
     def use_by_entering(self, value: Value, name: str | None, node: ast.AST) -> None:
         """
         Follow a called unit using its argument in a ``with`` statement.
@@ -1200,7 +1204,13 @@ class CallReading(ObjectReading, ABC):
             self.use_as_key(value, node)
         for value in selected(described.writes):
             self.operate(value, ("__repr__",), CallArguments(), node)
-        items = [self.iterate(value, node) for value in selected(described.iterates)]
+        items = [
+            *(self.iterate(value, node) for value in selected(described.iterates)),
+            *(
+                self.iterate(value, node, ArgumentUse.ADVANCE)
+                for value in selected(described.advances)
+            ),
+        ]
         given = CallArguments(
             unpacked=items[0].joined(*items[1:]) if items else arguments.unpacked
         )
@@ -1617,27 +1627,46 @@ class CallReading(ObjectReading, ABC):
             seen to run.
         """
         self.assume(*value.assumptions)
-        found: list[Value] = []
-        for shape in value.shapes:
-            if isinstance(shape, ArgumentShape):
-                self.assume(Assumption.OPERATIONS_ARE_PLAIN)
-                self.deferred |= {
-                    DeferredUse(shape.name, ArgumentUse.OPERATOR, name)
-                    for name in names
-                }
-            elif isinstance(shape, UnknownShape) or self.is_open(shape):
-                self.assume(Assumption.OPERATIONS_ARE_PLAIN)
-            elif isinstance(shape, InstanceShape):
-                if self.is_library_collection(shape) and names[0] in HELD_OPERATIONS:
-                    self.compare_held(
-                        self.instance(shape, value), HELD_OPERATIONS[names[0]], node
-                    )
-                method = self.special_method(shape, value, names, node)
-                if method is not None and not self.is_effectless(method):
-                    found.append(self.call(method, arguments, node, names[0]))
-                elif method is not None:
-                    found.append(self.described_result(method))
+        found = self.follow_each(
+            value.shapes,
+            lambda shape: self.operate_on(shape, value, names, arguments, node),
+        )
         return found[0].joined(*found[1:]) if found else None
+
+    def operate_on(
+        self,
+        shape: Shape,
+        value: Value,
+        names: tuple[str, ...],
+        arguments: CallArguments,
+        node: ast.AST,
+    ) -> Value | None:
+        """
+        As :meth:`operate`.
+
+        :param shape: One thing the operand may be.
+        """
+        if isinstance(shape, ArgumentShape):
+            self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+            self.deferred |= {
+                DeferredUse(shape.name, ArgumentUse.OPERATOR, name) for name in names
+            }
+            return None
+        if isinstance(shape, UnknownShape) or self.is_open(shape):
+            self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+            return None
+        if not isinstance(shape, InstanceShape):
+            return None
+        if self.is_library_collection(shape) and names[0] in HELD_OPERATIONS:
+            self.compare_held(
+                self.instance(shape, value), HELD_OPERATIONS[names[0]], node
+            )
+        method = self.special_method(shape, value, names, node)
+        if method is None:
+            return None
+        if self.is_effectless(method):
+            return self.described_result(method)
+        return self.call(method, arguments, node, names[0])
 
     def is_library_collection(self, shape: InstanceShape) -> bool:
         """
@@ -1777,49 +1806,63 @@ class CallReading(ObjectReading, ABC):
                     )
         return None
 
-    def iterate(self, value: Value, node: ast.AST) -> Value:
+    def iterate(
+        self, value: Value, node: ast.AST, use: ArgumentUse = ArgumentUse.ITERATE
+    ) -> Value:
         """
         Follow an iteration.
 
         :param value: What is iterated over.
         :param node: The step iterating over it.
+        :param use: Whether it is iterated over or only asked for its next element.
         :return: What it gives.
         """
         self.assume(*value.assumptions)
-        plain: set[Shape] = set()
-        found: list[Value] = []
-        for shape in list(self.exact_shapes(value)) or value.shapes:
-            if isinstance(shape, SuspendedShape):
-                found.append(self.resume(shape, value, node, gives_elements=True))
-                continue
-            if isinstance(shape, ArgumentShape):
-                self.deferred.add(DeferredUse(shape.name, ArgumentUse.ITERATE))
-            if isinstance(shape, (ArgumentShape, UnknownShape)) or self.is_open(shape):
-                self.assume(Assumption.OPERATIONS_ARE_PLAIN)
-            is_own = (
-                isinstance(shape, InstanceShape)
-                and shape.class_place in self.knowledge.classes.entries
-            )
-            is_library = isinstance(shape, InstanceShape) and (
-                shape.class_place.qualified_name in ITERATED_IN_THE_WORLD
-            )
-            if is_own or is_library:
-                given = self.iterate_instance(shape, value, node)
-                if given is not None:
-                    found.append(given)
-                    continue
-            if self.is_abstract_collection(shape):
-                self.assume(Assumption.OPERATIONS_ARE_PLAIN)
-                self.deferred |= {
-                    DeferredUse(reference.origin.name, ArgumentUse.ITERATE)
-                    for reference in value.references
-                    if isinstance(reference.origin, ArgumentOrigin)
-                    and not reference.is_within
-                }
-            plain.add(shape)
-        if plain:
-            found.append(self.element(replace(value, shapes=frozenset(plain))))
+        found = self.follow_each(
+            list(self.exact_shapes(value)) or value.shapes,
+            lambda shape: self.iterate_shape(shape, value, node, use),
+        )
         return found[0].joined(*found[1:]) if found else NOTHING
+
+    def iterate_shape(
+        self, shape: Shape, value: Value, node: ast.AST, use: ArgumentUse
+    ) -> Value:
+        """
+        As :meth:`iterate`.
+
+        :param shape: One thing that is iterated over.
+        """
+        if isinstance(shape, SuspendedShape):
+            return self.resume(shape, value, node, gives_elements=True)
+        if isinstance(shape, ArgumentShape):
+            self.deferred.add(DeferredUse(shape.name, use))
+        if isinstance(shape, (ArgumentShape, UnknownShape)) or self.is_open(shape):
+            self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+        if isinstance(shape, InstanceShape) and (
+            shape.class_place in self.knowledge.classes.entries
+            or shape.class_place.qualified_name in ITERATED_IN_THE_WORLD
+        ):
+            given = (
+                self.iterate_instance(shape, value, node)
+                if use is ArgumentUse.ITERATE
+                else self.operate(
+                    self.instance(shape, value),
+                    ("__next__", "__anext__"),
+                    CallArguments(),
+                    node,
+                )
+            )
+            if given is not None:
+                return given
+        if self.is_abstract_collection(shape):
+            self.assume(Assumption.OPERATIONS_ARE_PLAIN)
+            self.deferred |= {
+                DeferredUse(reference.origin.name, use)
+                for reference in value.references
+                if isinstance(reference.origin, ArgumentOrigin)
+                and not reference.is_within
+            }
+        return self.element(replace(value, shapes=frozenset((shape,))))
 
     @staticmethod
     def is_abstract_collection(shape: Shape) -> bool:
@@ -2038,6 +2081,7 @@ USES = MappingProxyType(
         ArgumentUse.OPERATOR: CallReading.use_operator,
         ArgumentUse.ATTRIBUTE: CallReading.use_attribute,
         ArgumentUse.ITERATE: CallReading.use_by_iterating,
+        ArgumentUse.ADVANCE: CallReading.use_by_advancing,
         ArgumentUse.ENTER: CallReading.use_by_entering,
         ArgumentUse.AWAIT: CallReading.use_by_awaiting,
         ArgumentUse.CHANGE_IN_PLACE: CallReading.use_by_changing,

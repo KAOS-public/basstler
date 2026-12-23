@@ -186,6 +186,11 @@ class LibraryFunction(LibraryResult):
     The arguments it iterates over, then or once the result is iterated over.
     """
 
+    advances: tuple[str, ...] = ()
+    """
+    The arguments it asks for their next element.
+    """
+
     calls: tuple[str, ...] = ()
     """
     The arguments it calls, with elements of the others.
@@ -225,6 +230,7 @@ class LibraryFunction(LibraryResult):
             or self.always_raises
             or self.calls
             or self.iterates
+            or self.advances
         )
 
 

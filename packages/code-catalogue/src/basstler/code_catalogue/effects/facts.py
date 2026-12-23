@@ -228,9 +228,9 @@ class FunctionFacts:
         Everything it reads, changes and raises.
         """
         return {
-            fact: evidence
-            for fact, evidence in self.known.found.items()
-            if isinstance(fact, Effect)
+            shared.fact: evidence
+            for shared, evidence in self.known.found.items()
+            if isinstance(shared.fact, Effect)
         }
 
     @cached_property
@@ -239,9 +239,9 @@ class FunctionFacts:
         Everything the source leaves open.
         """
         return {
-            fact: evidence
-            for fact, evidence in self.known.found.items()
-            if isinstance(fact, Gap)
+            shared.fact: evidence
+            for shared, evidence in self.known.found.items()
+            if isinstance(shared.fact, Gap)
         }
 
     def is_complete(self, aspect: Aspect) -> bool:

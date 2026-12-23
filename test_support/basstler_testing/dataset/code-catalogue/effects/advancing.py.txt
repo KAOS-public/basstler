@@ -1,0 +1,164 @@
+"""
+Functions that ask an iterator for its next value, and steps some objects never finish.
+"""
+
+COUNT = []
+
+
+def counts():
+    """
+    calls: builtins.list.append
+    reads: advancing.COUNT
+    changes: advancing.COUNT
+    """
+    COUNT.append(1)
+
+
+class Counting:
+    """
+    An iterator that changes something as it advances.
+    """
+
+    def __iter__(self):
+        """
+        raises: builtins.ValueError
+        """
+        raise ValueError
+
+    def __next__(self):
+        """
+        calls: advancing.counts
+        reads: advancing.COUNT
+        changes: advancing.COUNT
+        """
+        counts()
+
+
+class Refusing:
+    """
+    An iterator, container and field that always refuse.
+    """
+
+    def __next__(self):
+        """
+        raises: builtins.StopIteration
+        """
+        raise StopIteration
+
+    def __iter__(self):
+        """
+        raises: builtins.ValueError
+        """
+        raise ValueError
+
+    def __len__(self):
+        """
+        raises: builtins.ValueError
+        """
+        raise ValueError
+
+    @property
+    def size(self):
+        """
+        raises: builtins.ValueError
+        """
+        raise ValueError
+
+
+class Stream:
+    """
+    An iterator whose loops another iterator runs.
+    """
+
+    size = 1
+
+    def __iter__(self):
+        """ """
+        return Refusing()
+
+    def __next__(self):
+        """ """
+        return 1
+
+    def __len__(self):
+        """ """
+        return 1
+
+
+def asks_for_the_next(stream: Stream):
+    """
+    calls: advancing.Stream.__next__, advancing.counts, builtins.next
+    reads: advancing.COUNT
+    changes: advancing.COUNT, argument stream
+    raises: builtins.StopIteration or a subclass?
+    """
+    next(stream)
+    counts()
+
+
+def asks_an_argument(stream):
+    """
+    calls: builtins.next
+    changes: argument stream
+    raises: builtins.StopIteration or a subclass?
+    """
+    return next(stream)
+
+
+def passes_an_iterator():
+    """
+    calls: advancing.asks_an_argument
+    reads: advancing.COUNT
+    changes: advancing.COUNT
+    raises: builtins.StopIteration or a subclass?
+    """
+    return asks_an_argument(Counting())
+
+
+def goes_on_after_a_next(is_open):
+    """
+    calls: advancing.Refusing.__next__, advancing.Stream.__next__, advancing.counts, builtins.next
+    reads: advancing.COUNT
+    changes: advancing.COUNT
+    raises: builtins.StopIteration, builtins.StopIteration or a subclass?
+    """
+    stream = Stream() if is_open else Refusing()
+    next(stream)
+    counts()
+
+
+def goes_on_after_a_length(is_open):
+    """
+    calls: advancing.Refusing.__len__, advancing.Stream.__len__, advancing.counts, builtins.len
+    reads: advancing.COUNT
+    changes: advancing.COUNT
+    raises: builtins.ValueError
+    """
+    stream = Stream() if is_open else Refusing()
+    len(stream)
+    counts()
+
+
+def goes_on_after_a_loop(is_open):
+    """
+    calls: advancing.Refusing.__iter__, advancing.counts
+    reads: advancing.COUNT
+    changes: advancing.COUNT
+    raises: builtins.ValueError
+    """
+    stream = [] if is_open else Refusing()
+    for _ in stream:
+        pass
+    counts()
+
+
+def goes_on_after_a_field(is_open):
+    """
+    calls: advancing.Refusing.size, advancing.counts
+    reads: advancing.COUNT, field advancing.Stream.size of an object it creates
+    changes: advancing.COUNT
+    raises: builtins.ValueError
+    """
+    stream = Stream() if is_open else Refusing()
+    stream.size
+    counts()

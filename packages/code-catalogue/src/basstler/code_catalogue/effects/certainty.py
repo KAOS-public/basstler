@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from enum import StrEnum
+from functools import cache, cached_property
 
 from basstler.json_model import ValidatedJSONModel
 
@@ -204,10 +205,17 @@ class Certainty(ValidatedJSONModel):
         :param reasons: What keeps the source from deciding it.
         :return: The certainty that leaves.
         """
-        assumed, undecided = (
-            tuple(sorted(set(assumptions))),
-            tuple(sorted(set(reasons))),
-        )
+        return cls.of_sets(frozenset(assumptions), frozenset(reasons))
+
+    @classmethod
+    @cache
+    def of_sets(
+        cls, assumptions: frozenset[Assumption], reasons: frozenset[OpenReason]
+    ) -> Certainty:
+        """
+        As :meth:`resting_on`, always the same object for the same certainty.
+        """
+        assumed, undecided = tuple(sorted(assumptions)), tuple(sorted(reasons))
         if undecided:
             return cls(CertaintyLevel.UNKNOWN, assumed, undecided)
         return cls(
@@ -219,13 +227,34 @@ class Certainty(ValidatedJSONModel):
         :param others: The certainty of other facts.
         :return: The certainty of a fact that follows from this one and them.
         """
-        every = (self, *others)
-        return Certainty.resting_on(
+        return self.of_all((self, *others))
+
+    @classmethod
+    @cache
+    def of_all(cls, every: tuple[Certainty, ...]) -> Certainty:
+        """
+        :param every: The certainty of some facts.
+        :return: The certainty of a fact that follows from all of them.
+        """
+        return cls.resting_on(
             (one for certainty in every for one in certainty.assumptions),
             (one for certainty in every for one in certainty.reasons),
         )
 
-    @property
+    @cached_property
+    def hashed(self) -> int:
+        """
+        The hash, worked out once.
+        """
+        return hash((self.level, self.assumptions, self.reasons))
+
+    def __hash__(self) -> int:
+        """
+        :return: The hash of what it holds.
+        """
+        return self.hashed
+
+    @cached_property
     def rank(self) -> tuple[int, int, int]:
         """
         Its place among certainties of one fact, the strongest first.
