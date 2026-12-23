@@ -7,6 +7,7 @@ from __future__ import annotations
 import os
 import signal
 import subprocess
+import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -39,6 +40,7 @@ class InterruptedCommand:
         directory: Path,
         environment: dict[str, str],
         is_underway: Callable[[], bool],
+        interruptions: int = 1,
     ) -> InterruptedCommand:
         """
         Start a command, interrupt its process group, and wait for all it started.
@@ -47,6 +49,7 @@ class InterruptedCommand:
         :param directory: Where it runs.
         :param environment: Every variable set for it.
         :param is_underway: Whether it does what it is to be interrupted in.
+        :param interruptions: How often it is interrupted, within one second.
         :return: How it ended.
         """
         ended, held_while_running = os.pipe()
@@ -63,7 +66,9 @@ class InterruptedCommand:
         )
         os.close(held_while_running)
         wait_until(is_underway)
-        os.killpg(process.pid, signal.SIGINT)
+        for _ in range(interruptions):
+            os.killpg(process.pid, signal.SIGINT)
+            time.sleep(0.5 / interruptions)
         output, _ = process.communicate(timeout=PATIENCE_SECONDS)
         os.read(ended, 1)
         os.close(ended)

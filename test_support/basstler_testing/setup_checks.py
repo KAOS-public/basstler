@@ -15,6 +15,7 @@ from basstler.setup.report import (
     InspectedClone,
     SetupCheckName,
 )
+from basstler.text_file import TextFile
 
 from basstler_testing.session_start_steps import SlowUpdate
 
@@ -37,6 +38,32 @@ class HangingCheck(SetupCheck):
     def result(self, *, clone: InspectedClone) -> CheckResult:
         sleep(self.seconds)
         return CheckResult(status=CheckStatus.OK, detail="answered after all")
+
+
+@dataclass(frozen=True, kw_only=True)
+class AnnouncedHangingCheck(HangingCheck):
+    """
+    A check that hangs, and shows from outside its process that it does.
+    """
+
+    announcement_file: str = "hanging-check.txt"
+    """
+    The file it writes before it hangs, relative to the clone's root.
+    """
+
+    seconds_before_announcement: float = 1.0
+    """
+    How long it waits before it writes the file, by when the main thread has started
+    every check: Python notices a Ctrl-C late that arrives while it starts a thread.
+    """
+
+    def result(self, *, clone: InspectedClone) -> CheckResult:
+        """
+        :meth:`HangingCheck.result`, after writing :attr:`announcement_file`.
+        """
+        sleep(self.seconds_before_announcement)
+        TextFile(path=clone.project_root / self.announcement_file).write(text="")
+        return super().result(clone=clone)
 
 
 @dataclass(frozen=True, kw_only=True)

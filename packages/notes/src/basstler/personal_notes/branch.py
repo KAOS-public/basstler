@@ -179,6 +179,8 @@ class PersonalNotesBranch:
         :return: The fetch of the branch from it, into the references
             :meth:`fetch_if_present` names, whether or not it succeeded.
         """
+        reference = FetchedBranchReference.PERSONAL_NOTES
+        before = self.git.commit_or_none(reference=reference)
         fetched = self.git.attempt(
             "fetch",
             GitOption.QUIET,
@@ -187,6 +189,12 @@ class PersonalNotesBranch:
             f"+refs/heads/{self.location.branch}:"
             f"{FetchedBranchReference.PERSONAL_NOTES}",
         )
+        # Git refuses to move a reference another session of the clone moved meanwhile.
+        if (
+            not fetched.succeeded
+            and self.git.commit_or_none(reference=reference) != before
+        ):
+            return self.fetch_attempt(remote=remote)
         if fetched.succeeded:
             self.git.attempt(
                 "update-ref",
