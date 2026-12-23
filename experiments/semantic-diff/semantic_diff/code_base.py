@@ -84,6 +84,46 @@ class BlockPlace(ValidatedJSONModel):
         return DefinitionPlace(self.file, self.address)
 
 
+class WrittenPlace(ValidatedJSONModel):
+    """
+    Some characters of a file.
+    """
+
+    file: PurePosixPath
+    """
+    The file.
+    """
+
+    start: int
+    """
+    The index of the first character.
+    """
+
+    end: int
+    """
+    The index right after the last one.
+    """
+
+    address: str
+    """
+    The address of the innermost definition holding them, empty for the module.
+    """
+
+    @property
+    def holder(self) -> DefinitionPlace:
+        """
+        The definition holding them.
+        """
+        return DefinitionPlace(self.file, self.address)
+
+    @property
+    def span(self) -> CharacterSpan:
+        """
+        The characters.
+        """
+        return CharacterSpan(self.start, self.end)
+
+
 # %% the files
 
 
@@ -190,6 +230,23 @@ class CodeBase:
                 if changed.files.get(path) is self.files[path]:
                     other[path] = table
         return changed
+
+    def replaced(self, before: str, after: dict[WrittenPlace, str]) -> CodeBase | None:
+        """
+        :param before: A text.
+        :param after: What replaces it at each place that must hold it, white space
+            aside.
+        :return: The code with all of them replaced, ``None`` when one place holds
+            something else or a file no longer parses.
+        """
+        edits: dict[PurePosixPath, list[CharacterEdit]] = {}
+        for place, text in after.items():
+            source = self.files.get(place.file)
+            held = source.text[place.start : place.end] if source else None
+            if held is None or held.split() != before.split():
+                return None
+            edits.setdefault(place.file, []).append(CharacterEdit(place.span, text))
+        return self.edited(edits)
 
     # %%% blocks
 

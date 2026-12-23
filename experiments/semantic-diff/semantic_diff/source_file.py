@@ -10,6 +10,7 @@ import io
 import re
 import tokenize
 import warnings
+from bisect import bisect_left
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from functools import cached_property
@@ -75,6 +76,23 @@ class CharacterEdit:
     text: str
     """
     The text put there.
+    """
+
+
+@dataclass(frozen=True)
+class WrittenToken:
+    """
+    A word or sign of a file with its place.
+    """
+
+    text: str
+    """
+    The word or sign; a whole string is one.
+    """
+
+    span: CharacterSpan
+    """
+    Where it is.
     """
 
 
@@ -232,6 +250,41 @@ class SourceFile:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             return tuple(tokenize.generate_tokens(io.StringIO(self.text, "").readline))
+
+    @cached_property
+    def signs(self) -> tuple[WrittenToken, ...]:
+        """
+        The tokens that are code, with their places.
+        """
+        layout = {
+            tokenize.COMMENT,
+            tokenize.NL,
+            tokenize.NEWLINE,
+            tokenize.INDENT,
+            tokenize.DEDENT,
+            tokenize.ENDMARKER,
+        }
+        return tuple(
+            WrittenToken(
+                token.string,
+                CharacterSpan(
+                    self.line_starts[token.start[0] - 1] + token.start[1],
+                    self.line_starts[token.end[0] - 1] + token.end[1],
+                ),
+            )
+            for token in self.tokens
+            if token.type not in layout
+        )
+
+    def signs_in(self, start: int, end: int) -> tuple[WrittenToken, ...]:
+        """
+        :param start: The index of a character.
+        :param end: The index of a later one.
+        :return: The tokens that are code and lie between the two.
+        """
+        first = bisect_left(self.signs, start, key=lambda sign: sign.span.start)
+        last = bisect_left(self.signs, end, key=lambda sign: sign.span.start)
+        return self.signs[first:last]
 
     @cached_property
     def comment_lines(self) -> dict[int, str]:
