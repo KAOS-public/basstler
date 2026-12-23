@@ -1,0 +1,28 @@
+[
+ {
+  "method": "forecast from descriptions",
+  "weights": {
+   "named": 0.9,
+   "changed_with_named": 0.4,
+   "similar": 0.9,
+   "same_plan": 0.0,
+   "often_changed": 0.0
+  },
+  "highest_risk": 0.900639689211229,
+  "seats_kept": 0.8096385542168675,
+  "collisions_left": 0.6834170854271356
+ },
+ {
+  "method": "forecast with branches",
+  "weights": {
+   "named": 0.3,
+   "changed_with_named": 0.0,
+   "similar": 0.3,
+   "same_plan": 0.0,
+   "often_changed": 0.5
+  },
+  "highest_risk": 0.8845467883321767,
+  "seats_kept": 0.8349514563106796,
+  "collisions_left": 0.7341772151898734
+ }
+]

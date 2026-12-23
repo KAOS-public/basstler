@@ -122,6 +122,11 @@ class DatasetLocation(PathEnumeration):
     The dataset directory itself.
     """
 
+    COLLISION_FORECAST_MODULE = DIRECTORY / "collision-forecast" / "model.py"
+    """
+    A module defining one class, for a scratch repository a forecast reads.
+    """
+
     NOTES_CITING_RETIRED_NAMES = (
         DIRECTORY / "document-references" / "notes-citing-retired-names.md"
     )

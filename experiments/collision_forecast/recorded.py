@@ -79,6 +79,22 @@ class ItemBeforeStart(ValidatedJSONModel):
     """
 
 
+class DatedChange(ValidatedJSONModel):
+    """
+    What one pull request's own commits written at one moment change.
+    """
+
+    written_at: datetime
+    """
+    When the commits were written.
+    """
+
+    paths: tuple[str, ...]
+    """
+    The files they change.
+    """
+
+
 class ForecastPullRequest(ValidatedJSONModel):
     """
     A pull request whose item existed before it, with what it went on to change.
@@ -114,6 +130,23 @@ class ForecastPullRequest(ValidatedJSONModel):
     The files its own commits change in the end.
     """
 
+    dated_changes: tuple[DatedChange, ...]
+    """
+    What its own commits changed when, oldest first.
+    """
+
+    def paths_changed_before(self, *, moment: datetime) -> set[str]:
+        """
+        :param moment: When other work started.
+        :return: The files its commits written until then change.
+        """
+        return {
+            path
+            for change in self.dated_changes
+            if change.written_at < moment
+            for path in change.paths
+        }
+
 
 class ConcurrentPair(ValidatedJSONModel):
     """
@@ -128,11 +161,6 @@ class ConcurrentPair(ValidatedJSONModel):
     later_number: int
     """
     The one that started while the first was running.
-    """
-
-    paths_changed_at_later_start: tuple[str, ...]
-    """
-    The files the earlier one's own commits had changed when the later one started.
     """
 
     has_text_conflict: bool | None

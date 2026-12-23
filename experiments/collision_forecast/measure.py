@@ -28,7 +28,6 @@ from basstler.plan.collision_forecast.change_forecast import (
 from basstler.plan.collision_forecast.repository_files import RepositoryFiles
 from basstler.plan.collision_forecast.start_set import StartSetChooser
 from basstler.plan.collision_forecast.wording import Wording
-from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
 from experiments.collision_forecast.recorded import (
@@ -37,11 +36,6 @@ from experiments.collision_forecast.recorded import (
     RecordedFile,
     RecordedHistory,
 )
-
-logger = StandardStreamHandler.logger_for(module_name=__name__)
-"""
-What this script prints through.
-"""
 
 TUNING_SHARE = 0.7
 """
@@ -443,7 +437,12 @@ class ForecastWithBranches(Forecast):
         return (
             super()
             .earlier_forecast(pair=pair, earlier=earlier, later=later)
-            .with_changed(paths=map(PurePosixPath, pair.paths_changed_at_later_start))
+            .with_changed(
+                paths=map(
+                    PurePosixPath,
+                    earlier.recorded.paths_changed_before(moment=later.recorded.start),
+                )
+            )
         )
 
 
@@ -904,4 +903,4 @@ if __name__ == "__main__":
             path=RecordedFile.RESULTS, content=[result.to_json() for result in results]
         )
     for result in results:
-        logger.info(result.summary)
+        print(result.summary)

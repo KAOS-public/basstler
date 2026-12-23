@@ -27,21 +27,16 @@ from basstler.git.commands import GitCommandRunner, GitMergeTreeExitCode
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import ProjectLocation
 from basstler.plan.model import PlanDocument, PlanItem, PlanManifest
-from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 from pydantic import BeforeValidator
 from experiments.collision_forecast.recorded import (
     ConcurrentPair,
+    DatedChange,
     ForecastPullRequest,
     ItemBeforeStart,
     RecordedFile,
     RecordedHistory,
 )
-
-logger = StandardStreamHandler.logger_for(module_name=__name__)
-"""
-What this script prints through.
-"""
 
 
 class RecordedReference(StrEnum):
@@ -255,7 +250,7 @@ class Work:
         )
 
     @cached_property
-    def paths_by_commit_date(self) -> dict[datetime, set[str]]:
+    def dated_changes(self) -> tuple[DatedChange, ...]:
         """
         The files its own commits change, by when each commit was written.
         """
@@ -276,19 +271,10 @@ class Work:
                 written_at = datetime.fromisoformat(line.removeprefix(COMMIT_DATE_MARK))
             elif line:
                 paths[written_at].add(line)
-        return paths
-
-    def paths_changed_before(self, *, moment: datetime) -> set[str]:
-        """
-        :param moment: When other work started.
-        :return: The files its commits written until then change.
-        """
-        return {
-            path
-            for written_at, paths in self.paths_by_commit_date.items()
-            if written_at < moment
-            for path in paths
-        }
+        return tuple(
+            DatedChange(written_at=date, paths=tuple(sorted(paths[date])))
+            for date in sorted(paths)
+        )
 
     @cached_property
     def changed_definitions(self) -> frozenset[str]:
@@ -681,9 +667,6 @@ class HistoryRecorder:
         return ConcurrentPair(
             earlier_number=earlier.listed.number,
             later_number=later.listed.number,
-            paths_changed_at_later_start=tuple(
-                sorted(earlier.paths_changed_before(moment=later.start))
-            ),
             has_text_conflict=None if conflicting is None else bool(shared),
             conflicting_paths=shared,
             paths_conflicting_by_the_pair_alone=tuple(
@@ -754,6 +737,7 @@ class HistoryRecorder:
                     start=work.start,
                     end=work.end,
                     changed_paths=tuple(sorted(work.changed_paths)),
+                    dated_changes=work.dated_changes,
                 )
                 for work, item in described
             ),
@@ -773,6 +757,4 @@ if __name__ == "__main__":
     TextFile(path=RecordedFile.HISTORY).write(
         text=json.dumps(history.to_json(), indent=1, ensure_ascii=False) + "\n"
     )
-    logger.info(
-        f"{len(history.pull_requests)} pull requests, {len(history.pairs)} pairs"
-    )
+    print(f"{len(history.pull_requests)} pull requests, {len(history.pairs)} pairs")

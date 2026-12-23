@@ -16,12 +16,13 @@ from basstler.locations import ProjectLocation
 from basstler.plan.collision_forecast.repository_files import RepositoryFiles
 from basstler.plan.collision_forecast.wording import WordRarity, Wording
 
-RECORD_START = "\x1e"
+RECORD_START = "\x02"
 """
-What each commit's record is made to start with, which no message or path holds.
+What each commit's record is made to start with, which no message or path holds and which
+does not count as white space.
 """
 
-FIELD_END = "\x1f"
+FIELD_END = "\x03"
 """
 What each commit's message is made to end with, which no message or path holds.
 """
