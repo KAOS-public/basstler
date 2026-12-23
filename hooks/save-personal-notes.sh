@@ -21,9 +21,9 @@ set -euo pipefail
 # same-branch-upstream fallback - see fetch_personal_notes_branch in
 # ./resolve-personal-notes-config.sh), so it always writes back to wherever
 # the notes were actually read from, even when that was the fallback remote
-# rather than the resolved one - except that where a remote other than origin is
-# named for the notes, they are saved nowhere else (see fetch_notes_to_save there). The remote may be a configured remote's name
-# or a raw git URL - see ./README.md.
+# rather than the resolved one. Where a remote other than origin is named for the
+# notes, they are saved nowhere else (see fetch_notes_to_save there). The remote may
+# be a configured remote's name or a raw git URL - see ./README.md.
 #
 # Extracts only the content between the BEGIN-PERSONAL-NOTES/END-PERSONAL-NOTES
 # markers before pushing - never the header above them, and never the separate

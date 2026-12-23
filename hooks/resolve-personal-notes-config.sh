@@ -115,7 +115,8 @@ resolve_notes_remote() {
 resolve_notes_remote
 
 # follow_notes_repository_pointer: reads the pointer on the notes branch of remote $1,
-# origin where none is given, records the repository it names in NOTES_REPOSITORY_RECORD, and resolves NOTES_REMOTE again.
+# origin where none is given, records the repository it names in NOTES_REPOSITORY_RECORD,
+# and resolves NOTES_REMOTE again.
 # Sets NOTES_REPOSITORY_POINTER_STATE - overridden (a setting names the remote, so the
 # pointer is not read), not-read (origin's notes branch could not be fetched, the record
 # kept), none, followed, names-origin or unreadable (the last two refused) - and
