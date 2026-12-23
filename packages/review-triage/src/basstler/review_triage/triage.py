@@ -5,18 +5,21 @@ A whole pull request triaged: its renames and the verdict on each file it change
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import PurePosixPath
 
 from basstler.github.pull_request_changes import (
     PullRequestChanges,
     RestPullRequest,
     StartCommit,
 )
+from basstler.review_triage.base_branch_merges import BaseBranchMergeDetection
 from basstler.review_triage.comparison import (
     FileJudgment,
     FileNeedingReview,
     FileTriager,
     FileVerdict,
     JudgmentContext,
+    MechanicalChange,
     MechanicalFile,
     ProseComparison,
     PythonComparison,
@@ -95,11 +98,14 @@ class PullRequestTriager:
     def triage(self, *, changes: PullRequestChanges) -> TriageOutcome:
         """
         :param changes: A pull request and the files it changes.
-        :return: The verdict on each of its files.
+        :return: The verdict on each of its files, a file only merges of the base branch
+            changed mechanical without being judged.
         """
+        separated = BaseBranchMergeDetection().separate(changes=changes)
+        own_changes = separated.own
         renames = RenameMap.from_decisions(
             decisions=(
-                source.decisions(changes=changes) for source in self.rename_sources
+                source.decisions(changes=own_changes) for source in self.rename_sources
             )
         )
         triager = FileTriager(
@@ -108,9 +114,15 @@ class PullRequestTriager:
             ),
             judgments=self.judgments,
         )
+        verdicts: dict[PurePosixPath, FileVerdict] = {
+            change.path: MechanicalFile(
+                change=change, kinds=frozenset({MechanicalChange.BASE_BRANCH_MERGE})
+            )
+            for change in separated.merged
+        } | {change.path: triager.triage(change=change) for change in own_changes.files}
         return TriageOutcome(
             pull_request=changes.pull_request,
             renames=renames,
-            files=tuple(triager.triage(change=change) for change in changes.files),
+            files=tuple(verdicts[change.path] for change in changes.files),
             start=changes.start,
         )

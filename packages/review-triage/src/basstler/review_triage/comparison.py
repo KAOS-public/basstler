@@ -65,6 +65,12 @@ class MechanicalChange(ChangeKind):
     Only the layout of code, docstrings or comments changed.
     """
 
+    BASE_BRANCH_MERGE = "base branch merge"
+    """
+    Only merges of the base branch changed the file since the commit the triage starts
+    from.
+    """
+
 
 @dataclass(frozen=True, kw_only=True)
 class FileVerdict(ABC):
