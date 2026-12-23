@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from basstler.environment import UserDirectoryVariable
+from basstler.github.basstler_project import BasstlerProject
 from basstler.github.release_version import ReleaseVersion
 from basstler.locations import (
     ClaudeCodeStateLocation,
@@ -116,6 +117,24 @@ def test_a_plugin_synced_from_the_account_is_the_account_copy(
     )
 
     assert (installation.marketplace, installation.is_account_copy) == (None, True)
+
+
+# %% where its releases are published
+
+
+def test_without_an_address_set_releases_are_read_from_the_project_s_repository(
+    state_directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    With no other address set, the releases compared with are basstler's own.
+    """
+    monkeypatch.delenv(SetupBasstlerVariable.REPOSITORY_URL, raising=False)
+
+    releases = installed_from_marketplace(
+        state_directory, tmp_path
+    ).published_releases()
+
+    assert releases.remote == BasstlerProject.repository.clone_url
 
 
 # %% whether it updates itself
