@@ -1,0 +1,58 @@
+{
+ "case": "basstler-216",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "The prerequisite check now treats a gate run that prints no rows, whatever its exit status, as undecided, overriding the other cases, so a package that cannot run is not mistaken for missing setup.",
+   "place": "plugin/skills/setup-personal-notes/prerequisite-check.md, closing paragraph of 'The procedure'",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "basstler.sh runs ready_basstler_python, which exits 1 with only a stderr line when the package cannot run. The old text sent that exit 1 into 'something the skill needs is missing' and ran the setup with no rows to report."
+  },
+  {
+   "edit": "A new test runs the gate command through main() and checks that it prints the skill's rows and returns the script's exit status.",
+   "place": "tests/hooks/test_check_setup.py, test_the_gate_command_prints_its_rows_and_exits_as_the_script_does",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The first round tested only GatedSkill.gate and argument parsing, so nothing covered check_skill_setup's row printing, project and plugin root wiring or returned status. The unsorted `import sys` is not flagged, since ruff selects I002 but not I001."
+  },
+  {
+   "edit": "The two subset tests on gate names are replaced by one that requires each skill directory to run exactly its own skill's gate, catching a document that runs another skill's gate.",
+   "place": "tests/skills/test_setup_prerequisite_documents.py, gates_by_skill_directory and test_every_gated_skill_runs_its_own_gate_and_no_other",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The old set checks would pass if two documents swapped skill names. The new equality holds for the current documents, because the `<skill>` placeholder does not match the regex and each of the five skill directories runs its own name."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4579536289,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "None of the edits turn the module-level check sets into classes with a common base class."
+  },
+  {
+   "comment_id": 4485713259,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes BuildStart.attempt or how the client is passed to it."
+  },
+  {
+   "comment_id": 4579544076,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The GatedSkill enum remains, and the new tests use it without introducing dataclasses or an action base class."
+  },
+  {
+   "comment_id": 4512949992,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the local session's build-start message or the test about only telling it; the prerequisite-check change concerns the gate being undecided."
+  }
+ ],
+ "dollars": 0.2072
+}

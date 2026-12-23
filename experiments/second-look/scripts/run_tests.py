@@ -64,6 +64,10 @@ def outcomes(
         if word in ("PASSED", "FAILED", "ERROR", "XFAIL", "XPASS") and rest:
             name = rest.split(" - ")[0].strip()
             found[name] = "PASSED" if word in ("PASSED", "XFAIL", "XPASS") and found.get(name) != "ERROR" else word  # fmt: skip
+    if not found and len(present) > 1:
+        # Test files of the same name in several packages stop pytest before it runs any.
+        for test in present:
+            found |= outcomes(folder, [test], libraries, hidden)
     return found
 
 

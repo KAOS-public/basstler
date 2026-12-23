@@ -1,0 +1,67 @@
+{
+ "case": "harness-sdk-4348",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "The docs example now loops while the stop reason is `interrupt`, answering every interrupt with real user input, instead of indexing `interrupts[0]` and replying with a hard-coded \"confirmed\".",
+   "place": "site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx, Handoff to User example",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The old example fails if the model finishes without calling the tool, ignores further interrupts, and auto-approves a deletion. The new loop matches the pattern in interrupts.mdx."
+  },
+  {
+   "edit": "The module docstring no longer says `make_handoff_to_user` can customise a message length cap.",
+   "place": "strands-py/src/strands/vended_tools/__init__.py, module docstring",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "`make_handoff_to_user` accepts only `name` and `description`, so the old text was false."
+  },
+  {
+   "edit": "Adds an end-to-end test where a real Agent with a mocked model interrupts, resumes, and records the user's reply as the tool result.",
+   "place": "strands-py/tests/strands/vended_tools/test_handoff_to_user.py, test_agent_interrupts_then_returns_reply_as_tool_result",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The existing tests call the tool directly and set `interrupt.response` by hand. None checks the tool through the agent loop's interrupt and resume path or the resulting toolResult message."
+  },
+  {
+   "edit": "Adds a test that both handoff names are listed in `vended_tools.__all__` and that the package's factory is the subpackage's.",
+   "place": "strands-py/tests/strands/vended_tools/test_handoff_to_user.py, test_exported_from_vended_tools",
+   "kind": "test",
+   "verdict": "needless",
+   "reason": "It only restates the static import and `__all__` lines, and the agent test already uses `vended_tools.handoff_to_user`. The other vended tool tests I searched have no such `__all__` check."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4027307221,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches `_openai_bedrock.py` or its Raises section."
+  },
+  {
+   "comment_id": 4018835274,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes the interrupt name or adds an exported constant; the docs loop and new tests only handle or exercise interrupts by id."
+  },
+  {
+   "comment_id": 4027286771,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit trims the `_resolve_base_url` docstring in `_openai_bedrock.py`."
+  },
+  {
+   "comment_id": 4018835296,
+   "own": true,
+   "met": "yes",
+   "by": [
+    2
+   ],
+   "reason": "The module docstring now says the factory customises only a tool name or description, dropping the nonexistent message length cap."
+  }
+ ],
+ "dollars": 0.1258
+}

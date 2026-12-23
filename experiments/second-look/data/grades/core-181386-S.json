@@ -1,0 +1,102 @@
+{
+ "case": "core-181386",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Adds a coordinator command lock around send_command, with a concurrency test, so that overlapping commands don't revert each other's speed or flows.",
+   "place": "coordinator.py FlowItCoordinator.__init__; entity.py _async_send_command; test_switch.py test_concurrent_commands_keep_each_other",
+   "kind": "code",
+   "verdict": "wrong",
+   "reason": "The lock is released before `coordinator.async_refresh()`, so a waiting command can read the old mode; in the repository, data changes only via refresh or websocket. The test passes because its fake send_command mutates the state itself, an assumption I could not check because the library source is not in the folder."
+  },
+  {
+   "edit": "Moves command sending and error translation into one base-entity helper that keeps any unset speed or flow, and makes the fan and switch use it, removing the duplicated code.",
+   "place": "entity.py FlowItVmcEntity._async_send_command; fan.py command methods; switch.py _async_set_flow",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "fan.py and switch.py had identical try/except blocks and each rebuilt the unchanged values from the current mode; there is now a single implementation with the same behaviour."
+  },
+  {
+   "edit": "Drops FlowItCommandError from the except clause, catching only its base FlowItError.",
+   "place": "entity.py FlowItVmcEntity._async_send_command",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "This is a small tidy-up with no change in behaviour, provided FlowItCommandError subclasses FlowItError, as the switch exception test expects; the library source is not available to confirm it."
+  },
+  {
+   "edit": "Introduces a switch entity description with is_on_fn, replacing the key-based branch in is_on and narrowing its return type to bool.",
+   "place": "switch.py FlowItSwitchEntityDescription, SWITCHES, FlowItVmcFlowSwitch.is_on",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "It restructures working code for two switches and adds a dataclass, while the write path in _async_set_flow still branches on the key."
+  },
+  {
+   "edit": "Removes the switch's __init__, which only passed its arguments to the parent.",
+   "place": "switch.py FlowItVmcFlowSwitch.__init__",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "FlowItVmcEntity.__init__ takes the same coordinator, vmc and description, so the override was dead boilerplate."
+  },
+  {
+   "edit": "Changes the switch name 'Air Intake' to 'Air intake' to use sentence case.",
+   "place": "strings.json entity.switch.flow_in.name",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "Home Assistant requires sentence case for entity names, and the sibling 'Air exhaust' already follows it."
+  },
+  {
+   "edit": "Asserts that a switch command triggers a state refresh.",
+   "place": "test_switch.py test_switch_turn_on_off",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "It directly checks the post-command refresh, which the original switch and fan tests never verified; only the concurrency test would otherwise notice it indirectly."
+  },
+  {
+   "edit": "Adds a test with differing flow values to check that each switch reports its own flow.",
+   "place": "test_switch.py test_flows_are_independent (switch state assertions)",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The fixture has both flows true, so swapped is_on mappings would pass every other setup assertion."
+  },
+  {
+   "edit": "Checks that a fan command preserves differing intake and exhaust values.",
+   "place": "test_switch.py test_flows_are_independent (fan turn_off assertion)",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "All fan tests use flow_in=True and flow_out=True, so swapping the two in the shared helper would go unnoticed by them."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3993911897,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the motionEye media proxy or adds streaming or Range/status header handling."
+  },
+  {
+   "comment_id": 3993912333,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit adds a config entry domain check to the motionEye proxy; all changes are in the Flow-it integration."
+  },
+  {
+   "comment_id": 3941829804,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The switch tests gain assertions and new test cases, but test_switch_setup is not converted to the snapshot platform helper."
+  },
+  {
+   "comment_id": 3941828043,
+   "own": true,
+   "met": "yes",
+   "by": [
+    2
+   ],
+   "reason": "The if/else assigning `flow_in` is removed, and `_async_set_flow` now passes `flow_in` as a ternary expression, with the fallback to the current value handled by the shared helper."
+  }
+ ],
+ "dollars": 0.1999
+}

@@ -1,0 +1,93 @@
+{
+ "case": "superset-44091",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Moves the duplicated 409 'save in progress' response into a `_response_save_in_progress` helper used by both lock-contention handlers.",
+   "place": "superset/datasets/api.py, DatasetRestApi._response_save_in_progress and put",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The same status and translated message were written out twice in `put`. Both call sites now use the helper, and the msgid still matches the entry in messages.pot."
+  },
+  {
+   "edit": "Documents the new 409 response of the dataset PUT in the endpoint's OpenAPI docstring and the generated openapi.json.",
+   "place": "superset/datasets/api.py, DatasetRestApi.put docstring; docs/static/resources/openapi.json",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The first round made PUT return 409 without declaring it. The description matches both handlers, which require a conditional save and lock contention."
+  },
+  {
+   "edit": "Makes the message fallback read only the driver's text (`str(orig)`), so SQL or parameters containing 'deadlock' are not classed as contention, with its docstring and tests updated.",
+   "place": "superset/versioning/db_errors.py, is_lock_contention_error; tests/unit_tests/versioning/test_db_errors.py",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "SQLAlchemy's `str(exc)` includes the statement and parameters, so a saved description mentioning 'deadlock' would turn an unrelated failure on a conditional save into a 409 'retry'."
+  },
+  {
+   "edit": "Adds an `isinstance(exc, DBAPIError)` guard so that anything other than a database driver error is never contention, with a test.",
+   "place": "superset/versioning/db_errors.py, is_lock_contention_error; test_lock_contention_ignores_non_database_errors",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "Once the fallback reads `str(orig)`, an exception without `orig` already yields False ('none' matches nothing). The guard only restates that for a case that changes no outcome."
+  },
+  {
+   "edit": "Asserts in the stale If-Match test that a conditional PUT takes the entity lock.",
+   "place": "tests/unit_tests/datasets/api_tests.py, test_put_dataset_rejects_stale_if_match",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The only other unit assertion on `lock_entity_for_update` is `assert_not_called` for unconditional PUTs, so dropping the lock on the conditional path would not have been noticed there."
+  },
+  {
+   "edit": "Adds a parametrized test that contention raised inside the update command gives 409 only for conditional saves, and 422 otherwise.",
+   "place": "tests/unit_tests/datasets/api_tests.py, test_put_dataset_lock_contention_inside_the_command",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "No earlier test reached the `DatasetUpdateFailedError` contention branch in `put`. The three cases cover the mapping and both of its conditions."
+  },
+  {
+   "edit": "Adds a test that unconditional or non-contention failures at the version-info read are not turned into 409.",
+   "place": "tests/unit_tests/datasets/api_tests.py, test_put_dataset_other_read_failures_are_not_409",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The earlier 409 test covers only the positive case, so removing the `conditional and is_lock_contention_error` re-raise guard at the read would have gone unnoticed."
+  },
+  {
+   "edit": "Adds a database-backed unit test that the locked query picks the right live row across closed, deleted, multiple-open and other-entity rows.",
+   "place": "tests/unit_tests/versioning/test_version_info_locking.py, test_locked_read_picks_the_live_row",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The existing unit test uses mocks that do not check filters or ordering, and the integration tests cover only the quiet and no-row paths."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3995812465,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes the queries.py docstring or the api.py read-point comment that claim 422; the OpenAPI 409 documentation and the new status test leave those stale statements in place."
+  },
+  {
+   "comment_id": 3995812463,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit moves or wraps lock_entity_for_update in contention handling; the 409 helper is used only by the existing handlers, and the new lock assertion only checks that the lock is taken."
+  },
+  {
+   "comment_id": 3976777046,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the dashboard data tool, its Chart permission or token scope checks, or tests for them."
+  },
+  {
+   "comment_id": 4020985095,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the versioning listener, its test-only wrapper or the first-state-retention test."
+  }
+ ],
+ "dollars": 0.2384
+}

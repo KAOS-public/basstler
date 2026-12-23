@@ -1,0 +1,67 @@
+{
+ "case": "NVFlare-5255",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "For local (sim and POC), non-export CIFAR-10 runs, `main` now resolves `--data_root` to an absolute path and validates the cache before launch, with a parametrized test and a README sentence.",
+   "place": "examples/advanced/hello-pt-environments/job.py, main (plus test_main_resolves_and_validates_only_a_local_cifar10_cache and the README CIFAR-10 section)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "Without it a relative path reaches clients that run in their own directories, and missing data fails only after launch. The guard mirrors the beginner `hello-pt/job.py` (including `_peek_recipe_args`) and correctly skips production and export."
+  },
+  {
+   "edit": "`SUCCESS_STATUS` is now taken from `RunStatus.FINISHED_COMPLETED.value` instead of a string literal.",
+   "place": "examples/advanced/hello-pt-environments/job.py, module constants",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "The enum value is the same \"FINISHED:COMPLETED\" string (nvflare/apis/job_def.py), so behaviour does not change. It is a minor tidy-up that adds an import to an example."
+  },
+  {
+   "edit": "The missing-result error now tells the user to see the messages above for the cause, instead of reviewing the execution-environment logs.",
+   "place": "examples/advanced/hello-pt-environments/job.py, main",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "On POC this error leads to `env.stop(clean_up=True)`, which removes the workspace and the logs the old message pointed to. `Run.get_result` logs a warning with the exception above the error when fetching the result fails."
+  },
+  {
+   "edit": "Adds a test that a KeyboardInterrupt during result monitoring still stops and cleans up the POC environment.",
+   "place": "tests/unit_test/examples/hello_pt_environments_job_test.py, test_main_cleans_up_poc_when_monitoring_is_interrupted",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The existing KeyboardInterrupt test covers only deployment failure, and the monitoring failure test uses RuntimeError. Dropping `KeyboardInterrupt` from the `except` clause in `main` would be caught only by this test."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4011543606,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "None of the edits touches remote log retrieval, unavailable responses, a log.txt fallback or a notice about missing logs; edit 3 only rewords the missing-result error."
+  },
+  {
+   "comment_id": 3983343537,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes the login deadline or the streamed request waits, or adds a test for them."
+  },
+  {
+   "comment_id": 3993594849,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The hello-pt job script is unchanged, and edit 1 goes the other way by adding dataset validation to the advanced example's job.py."
+  },
+  {
+   "comment_id": 3982079933,
+   "own": true,
+   "met": "partly",
+   "by": [
+    2
+   ],
+   "reason": "Edit 2 replaces one status literal with the RunStatus value, but no public success or export-requested check is added, the legacy literal remains, and edit 1 adds the private _peek_recipe_args import."
+  }
+ ],
+ "dollars": 0.2476
+}

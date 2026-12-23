@@ -1,0 +1,93 @@
+{
+ "case": "basstler-478",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "`StagedLines.files` now lists staged files with `git diff --cached --name-only --diff-filter=d --relative -z` instead of the keys parsed from diff headers, so files with quoted (non-ASCII) names are no longer skipped, with the command-line test parametrized and renamed to cover this.",
+   "place": "packages/rules/src/basstler/code_rules/checker.py, StagedLines.files; packages/rules/tests/code_rules/test_command_line.py, test_every_staged_file_is_checked_whatever_its_name",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The `diff_header` regex needs a literal ` b/`, which git's quoted `\"b/m\\303\\263...\"` form lacks, so the old `files` omitted such a file and the check passed; `-z` gives unquoted names. `lines_by_file` still has the quoting problem for line-based checkers, but this repair is correct."
+  },
+  {
+   "edit": "The `CodeRulesCheck.staged` docstring now says that checkers which check whole files are not limited to the staged lines.",
+   "place": "packages/rules/src/basstler/code_rules/checker.py, CodeRulesCheck.staged",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The pull request made the old text (\"whose code alone is checked\") false, since `violations` skips the line filter when `checker.checks_whole_file` is true."
+  },
+  {
+   "edit": "Marks `HandWrittenPatternChecker.checks_whole_file` with `@override`.",
+   "place": "packages/rules/src/basstler/code_rules/pattern_building.py, HandWrittenPatternChecker.checks_whole_file",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "It overrides the base classproperty, and the project consistently marks overrides this way, including classproperties (`@classproperty` then `@override` in rules/code_quality.py). `override` was already imported."
+  },
+  {
+   "edit": "Rewords the override's docstring to say it checks every line where the base keeps to the staged ones, dropping the reason about the exempt module.",
+   "place": "packages/rules/src/basstler/code_rules/pattern_building.py, HandWrittenPatternChecker.checks_whole_file docstring",
+   "kind": "text",
+   "verdict": "needless",
+   "reason": "The old docstring was already true and stated the difference from the base. The rewrite is mostly rephrasing and loses the \"since no module but the exempt one holds a pattern\" rationale."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4485491538,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches `build_start.py` or replaces `print` with a logger."
+  },
+  {
+   "comment_id": 4579544076,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes the skills enum or adds a shared action base class or skill dataclasses."
+  },
+  {
+   "comment_id": 4990037938,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 1 adds another string-argument `git.run` call and no edit introduces a typed git API."
+  },
+  {
+   "comment_id": 4485546019,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the dispatch path or a GitHub URL builder."
+  },
+  {
+   "comment_id": 4990037989,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes the test helper's string-based `subprocess` git calls or adds structured command classes."
+  },
+  {
+   "comment_id": 4990037948,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit adds a test of a changed-lines checker on an unchanged moved file; entry 1 only covers that a whole-file check reaches staged files with any name."
+  },
+  {
+   "comment_id": 4905304974,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches `item_records.py` or its serialization."
+  },
+  {
+   "comment_id": 4990037952,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entries 2 to 4 only add `@override` and reword docstrings, leaving `checks_whole_file` a constant class property."
+  }
+ ],
+ "dollars": 0.1706
+}

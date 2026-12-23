@@ -1,0 +1,242 @@
+{
+ "case": "basstler-139",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "A save that removes a fully landed plan now also starts the site build, skipping only the page link, and the removed-plan test is extended to check it.",
+   "place": "plugin/hooks/save-plan.sh, after the push loop; tests/hooks/test_save_plan.py, test_a_plan_with_every_item_landed_is_removed",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The first round did `exit 0` on removal before the build start, although the removal is pushed and the PR says the build runs after every saved plan, so the site would keep showing the removed plan."
+  },
+  {
+   "edit": "The session rule's trigger is reworded from \"the build did not start\" to \"it could not start the plan site build\" to follow the printed message.",
+   "place": "plugin/hooks/session-rules.md, plan site section",
+   "kind": "text",
+   "verdict": "needless",
+   "reason": "The printed line is \"Could not start the plan site build in ...\", and a session reading the old paraphrase would have recognised it just as well."
+  },
+  {
+   "edit": "The setup skill now says the token needs access to the site repository alone, so an existing token works if it lists that one.",
+   "place": "plugin/skills/setup-personal-notes/SKILL.md, token step",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The old text required the token to list every published repository, which contradicts the narrowed step in user_steps.py (\"select {site.full_name} alone\"). The secret is still stored in every repository, as the surrounding text still says."
+  },
+  {
+   "edit": "The refusal message now gives the explicit build_start command to rerun instead of \"run this command again\", with a test assertion for it.",
+   "place": "src/basstler/plan_site/build_start.py, BuildStart.describe; tests/plan_site/test_build_start.py, cloud-session test",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The message is printed inside save-plan.sh output, where \"this command\" reads as the save. A repeated save finds no changes and exits before starting any build."
+  },
+  {
+   "edit": "Adds a save test with a crashing build-start stub to check that the save still succeeds.",
+   "place": "tests/hooks/test_save_plan.py, test_a_failed_build_start_does_not_fail_the_save (with build_start_fails.py, FAILING_BUILD_START_STUB and install_build_start)",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "save-plan.sh runs under `set -e`, so dropping the `||` fallback would fail the save. No other test makes build_start exit non-zero, and the PR promises a failure never fails the save."
+  },
+  {
+   "edit": "Adds a save test checking that no build is started when no plan site lists the repository.",
+   "place": "tests/hooks/test_save_plan.py, test_a_save_without_a_plan_site_starts_no_build",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The second round restructured this branch to use `exit 0`, and no other test asserts that the build start is skipped without a site."
+  },
+  {
+   "edit": "Adds a test that the description of a started build does not tell the session to attach a repository.",
+   "place": "tests/plan_site/test_build_start.py, test_a_started_build_tells_the_session_to_do_nothing_more",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "No other test calls describe() on a successful attempt, so a broken started branch would otherwise go unnoticed, for example falling through to read `failure.error_message()` on None."
+  },
+  {
+   "edit": "Adds a parametrized test of the start_build command for a recorded site in cloud and local sessions.",
+   "place": "tests/plan_site/test_build_start.py, test_the_command_starts_the_recorded_site_s_build",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The shell tests replace the whole module with a stub, so nothing else runs start_build or checks how CLAUDE_CODE_REMOTE maps to in_cloud_session."
+  },
+  {
+   "edit": "Adds a test that the command creates no GitHub client when no site is recorded.",
+   "place": "tests/plan_site/test_build_start.py, test_the_command_calls_nothing_when_no_site_is_recorded",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "Nothing else runs the `site is None` path of start_build. Removing that guard would call the None client and fail this test."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4905304974,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the item records or their serialization."
+  },
+  {
+   "comment_id": 4579536289,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes how the check groups in gate.py are expressed."
+  },
+  {
+   "comment_id": 4485680812,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The comparison with the literal \"true\" is unchanged, and the new command test also passes a literal string."
+  },
+  {
+   "comment_id": 4485713259,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "BuildStart.attempt still takes the client twice, including in the new tests."
+  },
+  {
+   "comment_id": 4990037948,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit adds or changes a checker test for a moved file."
+  },
+  {
+   "comment_id": 4485715121,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The expected dispatch path in the test is still assembled by hand."
+  },
+  {
+   "comment_id": 4515552047,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the read_failures field."
+  },
+  {
+   "comment_id": 4990037989,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes how the test helper runs git."
+  },
+  {
+   "comment_id": 4515539560,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit moves the repeated field to a shared base."
+  },
+  {
+   "comment_id": 4512949992,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The local-session message and the check-setup test are unchanged, and entry 4 changes only the cloud-session text."
+  },
+  {
+   "comment_id": 4485585594,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 4 spells out the rerun command for cloud sessions, but it shows no GitHub login command and adds no shared action or fallback model."
+  },
+  {
+   "comment_id": 4990037952,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes the whole-file class property."
+  },
+  {
+   "comment_id": 4990037938,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit introduces a typed git command API."
+  },
+  {
+   "comment_id": 4485543979,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The workflow dispatch path is still assembled inline."
+  },
+  {
+   "comment_id": 4905304006,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes the item record's serialization."
+  },
+  {
+   "comment_id": 4485734015,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 8 only compares the command's output with describe() and neither changes the local message nor asserts what a local session is told to do."
+  },
+  {
+   "comment_id": 4485546019,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The dispatch path, including the workflow part, is still not built by a URL builder."
+  },
+  {
+   "comment_id": 4485702554,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes or shows how the default branch is discovered."
+  },
+  {
+   "comment_id": 4579544076,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit replaces the skill enum with classes under a shared base."
+  },
+  {
+   "comment_id": 4485724885,
+   "own": true,
+   "met": "partly",
+   "by": [
+    8
+   ],
+   "reason": "The new command test uses a refused site and checks that the refusal description is printed, but it compares against describe() itself and does not explicitly assert detection or the error text."
+  },
+  {
+   "comment_id": 4485491538,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The description is still output with print."
+  },
+  {
+   "comment_id": 4485715922,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The expected path in the test is still not taken from a shared URL builder."
+  },
+  {
+   "comment_id": 4485490807,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The command still uses print rather than a logger."
+  },
+  {
+   "comment_id": 4512954069,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "Entries 6 and 9 add no-site tests for saving and building, but the check-setup test the point questions is neither justified nor removed."
+  }
+ ],
+ "dollars": 0.275
+}

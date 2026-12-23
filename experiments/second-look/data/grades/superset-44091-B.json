@@ -1,0 +1,55 @@
+{
+ "case": "superset-44091",
+ "arm": "B",
+ "entries": [
+  "superset/versioning/db_errors.py:65: Bug, reproduced. The text fallback searches str(exc), which for a SQLAlchemy DBAPIError includes the SQL statement and bound parameters. An IntegrityError (1062 'Duplicate entry') whose parameter is 'how to debug a deadlock' returns True. A conditional PUT on such a dataset would turn a permanent failure into 409 'Retry the same request', skip the error log, and keep failing on every retry. Ask: match only driver codes and SQLSTATEs, or at most str(exc.orig) on OperationalError. Update test_lock_contention_text_fallback and add a negative case with 'deadlock' in the parameters.",
+  "superset/datasets/api.py:712: lock_entity_for_update is outside the new try. Same-dataset writers queue on this statement, so it is the likeliest place for a lock wait timeout (1205) or a deadlock. That OperationalError escapes the 409 mapping and gives a generic 500, contrary to the stated aim. Ask: cover it with the same handler and add a test where the lock call raises.",
+  "superset/datasets/api.py:721: The comment says a deadlock at Continuum's version-row INSERT surfaces as the pre-existing 422. The handler at line 824 in this same commit maps it to 409. Ask: correct the comment so it describes both 409 paths.",
+  "superset/versioning/queries.py:254: The docstring is stale in the same way: it says an INSERT-time deadlock surfaces as the command's 422, but the PUT path returns 409. Ask: correct it.",
+  "superset/datasets/api.py:824: The command-site 409 branch (DatasetUpdateFailedError with a contention __cause__) has no test; the only 409 test raises at the version read. Deleting the branch would pass the suite. Ask: add tests where UpdateDatasetCommand.run raises with a deadlock cause (409), with a non-contention cause (422), and unconditionally with a deadlock cause (422).",
+  "superset/datasets/api.py:679: PUT can now return 409, but the OpenAPI docstring lists no 409, so the published API spec omits it. Ask: document the 409 with its retry-the-same-request meaning, regenerate docs/static/resources/openapi.json if that is how the repo maintains it, and consider an UPDATING.md note for API clients that send If-Match.",
+  "superset/datasets/api.py:581: The change silences the complexity check with `# noqa: C901` and repeats the rollback-plus-409 block and its message twice (three times once the entity lock is covered). Ask: extract a helper for the contention response and for the locked pre-read, then drop the noqa if the check passes.",
+  "tests/integration_tests/versioning/conditional_token_lock_tests.py:552: Nothing reproduces the bug being fixed. These tests only check that the locked and plain reads agree on a quiet database, and they use Slice although only datasets take this path. Ask: add a MySQL-only test with two connections (pin the snapshot, commit a version from the other, assert that the locked read sees it and the PUT returns 412), and exercise SqlaTable. I could not run this file here: both tests error at setup with 'no such table: css_templates', so it is unverified.",
+  "superset/versioning/queries.py:458: Unverified concern. The docstring says the lock only blocks pruning of this entity's rows. On MySQL the live-row index is (id, end_transaction_id), and REPEATABLE READ next-key and gap locks can extend into a neighbouring entity's key range. The 'primary-key gap' wording at line 253 may name the wrong index too. Ask: check with EXPLAIN and performance_schema.data_locks on MySQL, then correct the claim.",
+  "tests/unit_tests/versioning/test_version_info_locking.py:813: AGENTS.md asks for timeless comments. 'The fix proposed in apache/superset#44027' will go out of date, and the internal ticket id sc-120050 (here, in test_db_errors.py, api_tests.py and the integration test, including a data value) means nothing to upstream readers. Ask: remove both.",
+  "tests/unit_tests/versioning/test_db_errors.py:739: Nit: AGENTS.md requires type hints on new code, and _Orig.__init__ has none. Ask: annotate args, pgcode, sqlstate and the return type.",
+  "superset/translations/messages.pot:17284: Nit: the entry looks hand-appended (its source reference has no line number). Ask: regenerate with the project's translation script, or leave the .pot to the release process if that is the convention.",
+  "superset/versioning/queries.py:423: The commit message and PR description no longer match the code. They open with FOR SHARE and current_live_transaction_id_for_share, then describe a 412 mapping that was later changed to 409, say the insert deadlock yields 422, and include review-round narration and a CI retrigger. Ask: rewrite as one description of the final design (exclusive FOR UPDATE, 409 on contention) and follow the repo's PR template."
+ ],
+ "points": [
+  {
+   "comment_id": 3995812463,
+   "own": true,
+   "met": "yes",
+   "by": [
+    2
+   ],
+   "reason": "Entry 2 names the same problem: lock_entity_for_update sits outside the try, so a 1205 or deadlock there escapes the 409 mapping as a 500."
+  },
+  {
+   "comment_id": 4020985095,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry mentions the test-only wrapper in listener.py or moving its first-state-retention test."
+  },
+  {
+   "comment_id": 3976777046,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns the missing Chart permission or token-scope check in the dashboard data tool."
+  },
+  {
+   "comment_id": 3995812465,
+   "own": true,
+   "met": "yes",
+   "by": [
+    3,
+    4
+   ],
+   "reason": "Entries 3 and 4 say the api.py comment and the queries.py docstring wrongly claim 422 for the insert-time deadlock when the handler returns 409."
+  }
+ ],
+ "dollars": 0.0248
+}

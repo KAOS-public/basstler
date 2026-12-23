@@ -1,0 +1,83 @@
+{
+ "case": "superset-44091",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Moves the entity row lock inside the `try`, so a deadlock or lock-wait timeout there returns the retryable 409 instead of an unhandled error, with a parametrized test case and the comment updated to say 'either lock'.",
+   "place": "superset/datasets/api.py, DatasetRestApi.put; tests/unit_tests/datasets/api_tests.py, test_put_dataset_maps_contention_outside_the_read_to_409 (lock_entity_for_update case)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "`lock_entity_for_update` runs a `SELECT ... FOR UPDATE`, which concurrent saves of the same dataset can time out on, and before this it sat outside the handler. The new test case would fail on the old placement."
+  },
+  {
+   "edit": "Adds a test that contention raised inside `UpdateDatasetCommand`, chained as the cause of `DatasetUpdateFailedError`, returns 409.",
+   "place": "tests/unit_tests/datasets/api_tests.py, test_put_dataset_maps_contention_outside_the_read_to_409 (UpdateDatasetCommand case)",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "No first-round test covered the `ex.__cause__` branch, and deleting it would turn this response into a 422. The mocked chaining matches `on_error`'s `raise reraise() from ex`."
+  },
+  {
+   "edit": "Documents the new 409 response of the dataset PUT in its OpenAPI docstring.",
+   "place": "superset/datasets/api.py, DatasetRestApi.put docstring",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The endpoint returns 409 for conditional writes that hit lock contention, and the spec listed 412 and 422 but not 409."
+  },
+  {
+   "edit": "Removes the outdated claims that a deadlock at Continuum's version-row INSERT surfaces as a 422, and says it maps to a 409 like one at the locked read.",
+   "place": "superset/versioning/queries.py, current_live_transaction_id_locked docstring; superset/datasets/api.py, DatasetRestApi.put comment",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The `except DatasetUpdateFailedError` branch returns 409 when the cause is lock contention on a conditional write, so the old 422 statements were false."
+  },
+  {
+   "edit": "Rewords the rollback comment so it no longer says the transaction is already dead from a deadlock rollback.",
+   "place": "superset/datasets/api.py, DatasetRestApi.put, `except OperationalError` block",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The handler also catches lock-wait timeouts (1205, 55P03). On MySQL's default settings a 1205 rolls back only the statement, not the transaction, so the old text was not true of every case."
+  },
+  {
+   "edit": "Narrows the contention classifier to `DBAPIError`s and matches the fallback text against only the driver's message, so SQL parameters or non-database errors containing 'deadlock' are not classified as contention; the tests are added or adjusted to match.",
+   "place": "superset/versioning/db_errors.py, is_lock_contention_error; tests/unit_tests/versioning/test_db_errors.py",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "`str(exc)` on a SQLAlchemy error includes the statement and parameters, so a description containing 'deadlock' on any failed save would have produced a false 409. The new parameters test would fail on the old code."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3995812463,
+   "own": true,
+   "met": "yes",
+   "by": [
+    1
+   ],
+   "reason": "Entry 1 moves `lock_entity_for_update` inside the `try`, so lock contention there returns a retryable 409, with a test case for it."
+  },
+  {
+   "comment_id": 3995812465,
+   "own": true,
+   "met": "yes",
+   "by": [
+    4
+   ],
+   "reason": "Entry 4 removes the stale 422 claims from both the docstring and the api.py comment and says a version-row insert deadlock maps to 409."
+  },
+  {
+   "comment_id": 4020985095,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the listener wrapper in `listener.py` or moves its first-state-retention test."
+  },
+  {
+   "comment_id": 3976777046,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the dashboard data tool or adds a Chart permission or token-scope check."
+  }
+ ],
+ "dollars": 0.2014
+}

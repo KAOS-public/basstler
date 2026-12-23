@@ -1,0 +1,54 @@
+{
+ "case": "basstler-185",
+ "arm": "B",
+ "entries": [
+  "src/basstler/pull_request_source.py:189: Blocker: the bug this PR names is not fixed. The test commit says a refused pull request *listing* fails every plan, but only the repository details (`GET /repos/o/r`) are probed. A public repository, or a token with Metadata but no Pull requests permission, answers the details with 200 and the listing with 403. `list_pull_requests_of` then still raises; I reproduced this with the recorded client. `check_state` (line 173) and the issue read can raise the same way. Ask: record a refusal of the listing (and decide for the checks and issue reads) as the repository's read failure, using attempt-style reads. Add a test where the details succeed and the listing is refused.",
+  "src/basstler/plan/merged_items/__init__.py:53: Blocker, regression: `pull_request()` now returns None for an unreadable repository, so `plan.merged_items` exits SUCCESS when the network is down, the token is rejected or access is refused. `record` promises to end with the failed read's status, and `items` documents `:raises CommandFailure:`. The only trace is a log warning. The existing failure test uses a source that raises, so it does not catch this, and the new test checks only stderr. Ask: return a failing exit status (raise the kept failure here) and assert the status and the unchanged manifest.",
+  "src/basstler/pull_request_source.py:160: Every failure counts as 'unreadable', including 401, 429, a rate-limit 403, 5xx after retries and no network. The build now succeeds and can deploy a site with all live state blank over a good one, where before it failed loudly. The failure is also cached for the whole run. Ask: degrade only for access refusals (404, and a 403 that is not a rate limit) and let the others raise. If degrading on all of them is intended, that needs the maintainer's agreement and should be stated in the PR.",
+  "src/basstler/plan_site/item_classifier.py:193: `failure.error_message()` is printed on the published, public card. It includes the API path, which credential was used and GitHub's raw response body (or the socket error). GitHub's rate-limit body, for example, can name the token owner's user ID. Ask: show only the repository, the status and the fix on the page, and keep the full message in the build log.",
+  "src/basstler/plan_site/item_classifier.py:188: Any 403 is treated as 'repository not granted', so a rate-limit 403 tells the user to store PLAN_SITE_READ_TOKEN. 429 and 5xx get no correction at all (`ExternalCallFailed.suggest_correction` returns an empty string), although the commit message says every other failure gets its own. The probe output also shows an empty detail leaving ': ;' in the text. Ask: distinguish rate limiting, give the other statuses a correction or correct the claim, and tidy the punctuation.",
+  "src/basstler/plan_site/item_classifier.py:177: HTTP status policy and error wording sit in a static method of `ItemClassifier`, and `__main__` calls it to build a log line. That breaks single responsibility. Ask: move `READ_ACCESS_STATUSES` and the warning onto a type that owns a repository read failure (repository plus failure), used by both the card and the log.",
+  "src/basstler/plan_site/__main__.py:384: The log reuses the card text: '<plan>: ... so this item shows no live state', but names no item. It also fires for repositories that only foreign dependency items are on. Each failure is logged once by the source and again for every plan, against the commit's 'logs it once'. Ask: word the plan-level line for the log (naming the affected items), or drop one of the two.",
+  "src/basstler/plan/item_brief.py:178: The new item_brief behaviour is untested: no test drives `ItemBrief.read` with an unreadable repository. `RecordedPullRequestSource.read_failures` (tests/recorded_pull_requests.py:34) was added and no test ever sets it. Ask: add the item_brief test using that field, or remove the field.",
+  "src/basstler/plan/check_dependency_readiness.py:67: The pull request records and the unreadable repositories now travel together through `of_item`, `classify_live_states`, `classify_live_state`, `ItemClassifier` and `PlanPage`. The defaulted `frozenset()` lets a caller forget the second, which silently turns unreadable into NOT_FOUND. AGENTS.md asks for a dataclass for values that travel together and for interfaces that are hard to misuse. Ask: return one dataclass from the source and pass that.",
+  "src/basstler/pull_request_source.py:68: `read_failures_of` repeats the loop, the None-number skip and the `Repository.parse` of `pull_requests_of`, which breaks 'Never duplicate code'. Ask: extract the shared iteration over the dependencies' pull request references.",
+  "src/basstler/templates/site_plan.html:35: The card still carries `pull_request_api_url`, so the page script rechecks it in the browser. For a public repository, or after a passing build failure, the chip updates to Merged or Open while the warning under it still says the item shows no live state. Ask: hide the warning when the recheck succeeds, or word it as 'at build time'.",
+  "plugin/skills/plan-item-kickoff/plan-item-gathering.md:41: item_brief can now report `live_state: repository_unreadable` with `is_ready: false`, and the skill text does not mention it. An agent would read it as a dependency that is not ready rather than as unknown. Ask: say what it means and what to do (read the pull request another way, or fix access).",
+  "src/basstler/pull_request_source.py:1: PR description: CONTRIBUTING.md and AGENTS.md require it to say which release label applies and why, and neither the commit messages nor the title do. Ask: state it. I suggest `release:minor` for the new live state and card warning, or a stated reason for leaving it unlabelled as a patch. (This finding is about the description, not this line.)"
+ ],
+ "points": [
+  {
+   "comment_id": 4515552047,
+   "own": true,
+   "met": "partly",
+   "by": [
+    9
+   ],
+   "reason": "Entry 9 notes that the unreadable repositories are carried alongside the records through several classes and asks for one dataclass, which covers part of the repetition, but it does not name the read-failures field being redeclared in the source class."
+  },
+  {
+   "comment_id": 4990037952,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry mentions the whole-file class property or making it a configurable field with a default."
+  },
+  {
+   "comment_id": 4515539560,
+   "own": true,
+   "met": "partly",
+   "by": [
+    9
+   ],
+   "reason": "Entry 9 names PlanPage among the places the unreadable-repositories value is threaded through and asks to bundle it in one dataclass, but does not ask for the repeated field to be declared once in a shared base or place."
+  },
+  {
+   "comment_id": 4512954069,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry questions whether the case of a clone on no plan site can happen or mentions that test."
+  }
+ ],
+ "dollars": 0.0256
+}

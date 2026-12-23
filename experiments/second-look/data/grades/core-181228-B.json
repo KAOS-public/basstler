@@ -1,0 +1,46 @@
+{
+ "case": "core-181228",
+ "arm": "B",
+ "entries": [
+  "homeassistant/components/xbox/config_flow.py:91: Reauth still leaves the entry dead if the auth failure happened during setup. The update listener is only registered after a successful setup, and async_update_and_abort does not reload. Reproduced: a SETUP_ERROR entry stays SETUP_ERROR after a new token is written. The behaviour predates this commit, but the commit sets out to make reauth recover. Ask: in the reauth step, call async_schedule_reload after updating (at least when the entry is not LOADED, ideally always), and add an end-to-end reauth test. Reloading always from the flow would also let has_auth_failure and the auth_implementation check be removed.",
+  "homeassistant/components/xbox/__init__.py:68: A subentry added or removed during setup can be lost for good. The snapshot is taken after the first refreshes, and the listener is only registered after the platforms are forwarded. Reproduced: a friend added during the status refresh is in the snapshot but was not in the presence fetch, and a later token write causes 0 reloads. Before this commit, the next write would have reloaded and fixed it. Ask: take the snapshot before the first refresh, then compare it once right after registering the listener and schedule a reload if it differs.",
+  "homeassistant/components/xbox/__init__.py:113: has_auth_failure() cannot tell a reauth write from any other write. While one coordinator is auth-failed, an hourly token refresh made by another coordinator, or a title or options change, also reloads. If Xbox Live still rejects the account, setup ends in SETUP_ERROR with no listener, so the later reauth is not picked up (see the config_flow finding). This is from reading the code, not reproduced. Ask: trigger the reload from the reauth flow instead of inferring it here.",
+  "homeassistant/components/xbox/api.py:55: Re-reading the OAuth token does not clear the cached user_token and xsts_token, which the library keeps until they expire. After a reauth with no reload (no coordinator had failed yet), Xbox Live calls can keep using tokens from the old grant. If those were revoked, a 401 from a data call becomes UpdateFailed. The commit message also overstates the old loop: a rejected user-token request raises HTTPStatusError (ConfigEntryNotReady), not a reauth. Ask: clear user_token and xsts_token when the access token changes and test it, or reload on every reauth, and correct the message.",
+  "homeassistant/components/xbox/coordinator.py:69: The OAuth2TokenRequestReauthError arm looks unreachable and has no test. Coordinator requests go through AsyncConfigEntryAuth.refresh_tokens, which converts that error to ConfigEntryAuthFailed. Ask: drop it, or add a test showing the path that raises it.",
+  "homeassistant/components/xbox/__init__.py:94: The listener docstring is far longer than AGENTS.md allows ('Keep comments concise'). It repeats what the commit message and has_auth_failure already say. Ask: cut it to one or two lines on the non-obvious constraint.",
+  "homeassistant/components/xbox/api.py:51: The four-line comment is too long, and 'instead of continuing to use the one captured when this object was created' justifies the change by reference to the old code, which AGENTS.md forbids. Ask: use one line, such as 'Reauth can replace the token without a reload'.",
+  "tests/components/xbox/test_init.py:285: The new listener tests repeat the same setup, patch and assert body about ten times, although AGENTS.md says to merge such tests with pytest.mark.parametrize and pytest.param ids. Ask: one parametrized test for the entry and subentry writes (action plus expected reload count), and one for the two coordinator-failure cases.",
+  "homeassistant/components/xbox/__init__.py:93: The PR title, 'Reload Xbox only on subentry change', no longer matches the behaviour: the entry also reloads on an auth_implementation change and after a coordinator auth failure. The second commit-message section still says 'a coordinator is not updating successfully', which the last section replaces. Ask: retitle, for example 'Don't reload Xbox on routine token refresh', and describe only the final behaviour in the PR description."
+ ],
+ "points": [
+  {
+   "comment_id": 4352039249,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns the tplink button or how its presets dictionary is stored."
+  },
+  {
+   "comment_id": 3993830717,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 2 is about when the subentry snapshot is taken, not about it returning ConfigSubentry objects instead of serialized copies."
+  },
+  {
+   "comment_id": 3993828401,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 6 asks to shorten the update listener's docstring, not the docstring of the _subentry_snapshot helper."
+  },
+  {
+   "comment_id": 3941828043,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns the flow_it switch or using a ternary for flow_in."
+  }
+ ],
+ "dollars": 0.0204
+}

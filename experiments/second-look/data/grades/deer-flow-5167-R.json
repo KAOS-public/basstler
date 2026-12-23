@@ -1,0 +1,61 @@
+{
+ "case": "deer-flow-5167",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "The lead agent's automatic summarization now skips the pre-summarization memory flush when the Custom Agent has memory disabled, with a test and a sentence in the memory AGENTS.md.",
+   "place": "backend/packages/harness/deerflow/agents/lead_agent/agent.py: _create_summarization_middleware and build_middlewares",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "create_summarization_middleware attaches memory_flush_hook whenever memory.enabled unless skip_memory_flush is set, so an opted-out agent was still writing memory on summarization."
+  },
+  {
+   "edit": "Manual /compact now loads the agent's config and skips the memory flush for an opted-out agent, even when the request names a model, with a test.",
+   "place": "backend/packages/harness/deerflow/runtime/context_compaction.py: compact_thread_context and _create_compaction_middleware",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The compact route passes agent_name into compact_thread_context, which builds the same summarization factory and previously attached the flush hook regardless of the agent's memory_enabled."
+  },
+  {
+   "edit": "The embedded DeerFlowClient now reads the Custom Agent's memory_enabled and passes it to the middleware chain and system prompt, with a test.",
+   "place": "backend/packages/harness/deerflow/client.py: DeerFlowClient._ensure_agent and _resolve_memory_enabled",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The client calls build_middlewares and apply_prompt_template itself, both defaulting to memory_enabled=True, so opted-out agents run through it still had memory injected and captured. A missing agent config falls back to enabled."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3985371583,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches tool_progress_middleware.py or where the phase transition is recorded relative to the lock."
+  },
+  {
+   "comment_id": 3929779560,
+   "own": true,
+   "met": "yes",
+   "by": [
+    1,
+    2
+   ],
+   "reason": "Automatic summarization and manual /compact now both pass skip_memory_flush for opted-out agents, with regression tests for each path under memory_enabled=False, though they check the flag rather than running a real summarization."
+  },
+  {
+   "comment_id": 3929780535,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The edits stop the pre-summarization flush and pass the flag through the client, but none removes or filters previously injected memory messages from state."
+  },
+  {
+   "comment_id": 3944704914,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes the hard-coded hook name in the tool progress middleware or tests its async path."
+  }
+ ],
+ "dollars": 0.2383
+}

@@ -1,0 +1,58 @@
+{
+ "case": "xagent-4097",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Adds an Alembic migration, with its test, that creates the `xinference_widget_bindings` table (guarded and reversible), so existing databases get the new model's table through the project's migration path.",
+   "place": "src/xagent/migrations/versions/20261223_xinference_widget_bindings.py (upgrade/downgrade); tests/migrations/test_20261223_xinference_widget_bindings.py",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The first round added the model with no migration. The new revision chains onto `20261201_user_oauth_account_prefs`, the only revision that named it as parent is this one, its columns and cascading foreign key match the model, and the test checks them."
+  },
+  {
+   "edit": "Bounds the `agent_id` path parameter of the binding route to 1 through 2**31-1, matching the bounds on the request body IDs.",
+   "place": "src/xagent/web/xinference_integration.py, bind_widget",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "An out-of-range ID matches no owned Agent and already gets 404; PostgreSQL through psycopg2 compares larger integers without error. Only an administrator sending an absurd value beyond 64 bits on SQLite could cause a server error."
+  },
+  {
+   "edit": "Documents in `example.env` that administrators can bind their own agents through the PUT endpoint instead of setting the environment variables.",
+   "place": "example.env, Xinference Assistant integration section",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The statement matches `bind_widget`, which needs an admin who owns the Agent and reads none of those settings to create a binding. The router has `include_in_schema=False`, so the API docs would not show operators this route."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3931158344,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "None of the edits rename or otherwise touch `build_isolated_ssl_context`."
+  },
+  {
+   "comment_id": 4766333687,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No DELETE binding endpoint is added; the migration's downgrade drops the whole table and the documentation only mentions PUT."
+  },
+  {
+   "comment_id": 3931158352,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "None of the edits change how the MCP OAuth proxy or its SSL context is configured."
+  },
+  {
+   "comment_id": 4766564210,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The header resolver is not modified, so no early return on the URL path is added before the database query."
+  }
+ ],
+ "dollars": 0.2246
+}

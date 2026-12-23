@@ -1,0 +1,51 @@
+{
+ "case": "pennylane-10099",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Adds a changelog entry announcing the new Pauli-product-measurement decomposition of SemiAdder, with its compiler and work-wire requirements.",
+   "place": "doc/releases/changelog-dev.md, Improvements section",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The first round added a user-visible decomposition with no changelog entry. The claims match the code: the condition requires compiler.active(), and len(y_wires) + 1 work wires are used, with missing ones allocated."
+  },
+  {
+   "edit": "Updates the work_wires docstring to say the measurement-based decomposition needs len(y_wires) + 1 work wires rather than len(y_wires) - 1, and that missing ones are allocated.",
+   "place": "pennylane/templates/subroutines/arithmetic/semi_adder.py, SemiAdder class docstring",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The old sentence said the addition uses len(y_wires) - 1 work wires, which is untrue for _semi_adder_ppm: its work-wire spec is len(y_wires) + 1 and its body allocates any shortfall."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3937647807,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The edits only add a changelog entry and update the SemiAdder docstring, leaving the MidMeasure fixed-signature branch untouched."
+  },
+  {
+   "comment_id": 3949733421,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No test code is changed, so the hard-coded random seed remains."
+  },
+  {
+   "comment_id": 3937621906,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "Neither edit touches MidMeasure's constructor or its wires argument."
+  },
+  {
+   "comment_id": 3949740992,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Neither edit adds test inputs or register sizes; they are documentation only."
+  }
+ ],
+ "dollars": 0.1205
+}

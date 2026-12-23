@@ -1,0 +1,58 @@
+{
+ "case": "xagent-2104",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Replaces the `isinstance(context, ssl.SSLContext)` test with one that generates a private CA, points SSL_CERT_FILE at it and asserts the built context loaded exactly that certificate, so the CA-bundle repair is checked by behaviour.",
+   "place": "tests/core/utils/test_security.py, TestBuildIsolatedSslContext.test_loads_ca_bundle_from_ssl_cert_file",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The other tests only check that `verify` is an SSLContext or that `trust_env=True` is passed to a mocked httpx, so none would notice if httpx (allowed as >=0.27.2) stopped loading SSL_CERT_FILE. `cryptography` is a declared dependency in pyproject.toml, so the new imports are sound."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4766564210,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The only edit is to a test for the SSL context builder and does not touch the Xinference header resolver or its database query."
+  },
+  {
+   "comment_id": 4012286225,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "Nothing in the edit changes the jieba dictionary's already-installed check."
+  },
+  {
+   "comment_id": 3931158335,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The edit changes only a test, not the docstring's explanation of trust_env and proxy bypass."
+  },
+  {
+   "comment_id": 3931158344,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The test checks that SSL_CERT_FILE is honoured, but the helper keeps the name build_isolated_ssl_context."
+  },
+  {
+   "comment_id": 3931158352,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The test covers CA loading in the builder but does not pass that context to the HTTPS proxy configuration."
+  },
+  {
+   "comment_id": 4279661398,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The edit does not touch the browser tool's handling of a caller-supplied workspace root."
+  }
+ ],
+ "dollars": 0.0764
+}

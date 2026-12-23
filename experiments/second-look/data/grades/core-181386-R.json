@@ -1,0 +1,72 @@
+{
+ "case": "core-181386",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Adds a coordinator-wide command lock so that switch and fan commands read the mode, send it and refresh without overlapping (the fan now reads the mode inside its send helper), with a concurrency test.",
+   "place": "coordinator.py FlowItCoordinator.__init__; fan.py _async_send_command and callers; switch.py _async_set_flow; test_switch.py test_concurrent_commands",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "Every command sends speed, flow_in and flow_out together, and nothing serialised them (no PARALLEL_UPDATES, two platforms), so concurrent calls could undo each other. The lock is not nested, and the test's expected modes would not result if both calls read the old mode."
+  },
+  {
+   "edit": "Rewrites how the switch picks flow_in and flow_out, reading both from the current mode and then overriding one in a single if/else, instead of an if/else plus a ternary.",
+   "place": "switch.py FlowItVmcFlowSwitch._async_set_flow",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "The old expressions produced the same values for both keys, so this only changes readability and is not needed for the lock."
+  },
+  {
+   "edit": "Changes the switch name \"Air Intake\" to \"Air intake\" to use sentence case.",
+   "place": "strings.json entity.switch.flow_in.name",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "Home Assistant names use sentence case, and the sibling name is already \"Air exhaust\". The entity ID used in tests is unaffected."
+  },
+  {
+   "edit": "Removes the switch's __init__ that only called super with the same arguments, along with the imports it alone needed.",
+   "place": "switch.py FlowItVmcFlowSwitch.__init__",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "FlowItVmcEntity.__init__ already takes (coordinator, vmc, description), so the override was redundant code."
+  },
+  {
+   "edit": "Requests the mock_flow_it fixture through usefixtures instead of an unused test argument.",
+   "place": "test_switch.py test_switch_setup",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The test body never uses the mock, and AGENTS.md and copilot-instructions.md say to prefer @pytest.mark.usefixtures in that case."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3941828043,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 2 restructures the flow selection but still sets `flow_in` through an if/else and even drops the existing `flow_out` ternary, so the requested ternary form is not adopted."
+  },
+  {
+   "comment_id": 3993911897,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The point concerns streaming in the motionEye media proxy, and none of the edits, which are all in Flow-it, touch it."
+  },
+  {
+   "comment_id": 3993912333,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The point asks for a config entry domain check in the motionEye proxy, which none of the edits add."
+  },
+  {
+   "comment_id": 3941829804,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 5 only changes how `test_switch_setup` requests its fixture, leaving the manual assertions in place without introducing the snapshot platform helper."
+  }
+ ],
+ "dollars": 0.161
+}

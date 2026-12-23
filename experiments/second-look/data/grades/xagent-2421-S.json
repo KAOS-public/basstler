@@ -1,0 +1,93 @@
+{
+ "case": "xagent-2421",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Looks for lance's language-model home in the platform's data directory (macOS Application Support, Windows LocalAppData, an absolute XDG_DATA_HOME, else ~/.local/share), so the dictionary lands where lance looks, with tests for each.",
+   "place": "LanceDB/jieba_dictionary.py: _language_model_home / _platform_data_dir; test_jieba_dictionary.py",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The old hard-coded ~/.local/share default misses lance's per-platform local data directory, so on Linux with XDG_DATA_HOME set, indexing and querying would fail. The new paths follow that convention."
+  },
+  {
+   "edit": "Replaces the fixed separator regex with a Unicode-category split, so ASCII and other punctuation separates terms except +#&._%-, and updates the docstring and tests to match.",
+   "place": "utils/lancedb_query_utils.py: build_fts_query; test_lancedb_query_utils.py",
+   "kind": "code",
+   "verdict": "wrong",
+   "reason": "The code checks only category \"P\", yet the docstring says symbols also separate and the new case \"a=b|c\u2192d\" expects four terms; =, | and \u2192 are category Sm, so that test would fail (from reading the code, not run). \uff5e (U+FF5E, Sm), which the old regex split on, is no longer a separator."
+  },
+  {
+   "edit": "Trims leading and trailing ._&- from each query term, so that a sentence-ending period as in \"resolved.\" is not searched as a token of its own.",
+   "place": "utils/lancedb_query_utils.py: build_fts_query",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "These characters are exempt from splitting, so without trimming, ordinary sentence punctuation stays in the term and its token can match any chunk that contains it."
+  },
+  {
+   "edit": "Corrects the test comment that claimed a leftover staging file would be read by lance as another dictionary.",
+   "place": "test_jieba_dictionary.py: test_ensure_jieba_dictionary_copies_the_package_dictionary",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "Lance loads dict.txt (plus any configured user dictionaries), not arbitrary .tmp files in the directory, so the old comment was misleading."
+  },
+  {
+   "edit": "Adds a test that ensure_jieba_dictionary_once does not reinstall the file on a second call.",
+   "place": "test_jieba_dictionary.py: test_ensure_jieba_dictionary_once_runs_once",
+   "kind": "test",
+   "verdict": "needless",
+   "reason": "Breaking the once-guard would cost only an extra exists() check per connection, because ensure_jieba_dictionary already returns early when the file is there."
+  },
+  {
+   "edit": "Makes the no-terms search test pass a filter and assert success, so it covers the guard against calling .where on a missing search query.",
+   "place": "test_collection_handle_search.py: _sparse_handle_with_rows / test_search_sparse_skips_fts_when_query_has_no_terms",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "Previously the filter expression was None, so removing the `search_query is not None` check in collection_handle.py would have gone unnoticed."
+  },
+  {
+   "edit": "Passes a non-default text column to the async FTS test and asserts that the built query targets it.",
+   "place": "test_lancedb_stores.py: test_search_fts_async_basic",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "search_fts_async forwards text_column_name to build_fts_query, and with the default \"text\" column a dropped argument would not be detected."
+  },
+  {
+   "edit": "Adds a test that opening an async connection installs the jieba dictionary.",
+   "place": "tests/providers/vector_store/test_lancedb.py: test_get_async_connection_installs_the_jieba_dictionary",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "get_async_connection_from_env calls the installer on its own path without opening a sync connection, and the existing test covers only the sync path."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4012286221,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit adds cleanup of the staging file when the copy fails; entry 4 only rewords a test comment about the successful path."
+  },
+  {
+   "comment_id": 4012286225,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The edits change where the dictionary is installed and add tests, but none changes the bare `target.exists()` check to validate size or content."
+  },
+  {
+   "comment_id": 3931158352,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches `mcp_oauth.py` or the SSL context used for an HTTPS proxy."
+  },
+  {
+   "comment_id": 4766564210,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches `xinference_integration.py` or adds an early return before its database query."
+  }
+ ],
+ "dollars": 0.209
+}

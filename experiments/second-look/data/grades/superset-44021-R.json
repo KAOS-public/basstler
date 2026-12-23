@@ -1,0 +1,81 @@
+{
+ "case": "superset-44021",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Removes the duplicated bullet in the upgrade notes, keeping the one version that also states guests are refused.",
+   "place": "UPDATING.md, \"Next\" section",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The first round added two near-identical bullets, the second a superset of the first; only one paragraph remains at UPDATING.md:75."
+  },
+  {
+   "edit": "Moves the version-history note into its own \"(breaking)\" heading so it no longer reads as part of the Tagging entry.",
+   "place": "UPDATING.md, new \"Version history and activity endpoints require editorship (breaking)\" section",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The bullets sat directly under the \"Tagging is on by default\" section, and other entries such as the GAQ one use their own `###` heading marked \"(breaking)\"."
+  },
+  {
+   "edit": "Replaces \"owner/editor/admin\" with editors or Admins to describe who passes the gate.",
+   "place": "UPDATING.md note and the gate comment in superset/versioning/api_helpers.py resolve_endpoint_path_entity",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "`raise_for_editorship` admits Admins and, through `is_editor`, holders of an editor subject; it checks no separate owner relation, so naming \"owner\" was misleading."
+  },
+  {
+   "edit": "Removes internal review labels (\"M10\", \"the cross-model round's M10 case\") from comments and docstrings.",
+   "place": "api_helpers.py resolve_endpoint_path_entity; test_endpoint_gate.py test_preflight_denies_guest_principals_outright; versions_api_tests.py test_versions_refuse_guest_even_when_guest_role_is_editor",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "A search of the project's .py and .md files finds no remaining definition of \"M10\", so these labels meant nothing to a reader; the technical explanation is kept."
+  },
+  {
+   "edit": "Deletes the direct-gate guest test, which called `raise_for_editorship` on a guest whose role had no editorship.",
+   "place": "tests/integration_tests/versioning/versions_api_tests.py, test_editorship_gate_refuses_guest_principal",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "Its docstring claimed the gate refuses guests outright, but `is_editor` maps guest role subjects into the editor set. The endpoint's guest refusal is covered by the HTTP test and the unit test."
+  },
+  {
+   "edit": "Tightens the guest HTTP test to require 403 rather than accept 401 or 403, and drops the docstring text that justified the looser check.",
+   "place": "tests/integration_tests/versioning/versions_api_tests.py, test_versions_refuse_guest_even_when_guest_role_is_editor",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "`request_loader` binds guest header tokens on any route when EMBEDDED_SUPERSET is on, so a 401 would mean the guest never reached the gate and the test proved nothing about the deny."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3995783844,
+   "own": true,
+   "met": "yes",
+   "by": [
+    6
+   ],
+   "reason": "The guest HTTP test now requires exactly 403 instead of accepting 401 or 403, and the docstring text justifying the looser check is gone, which is the first of the reviewer's two accepted remedies."
+  },
+  {
+   "comment_id": 4020985095,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches superset/versioning/changes/listener.py, its unused wrapper or the first-state-retention test."
+  },
+  {
+   "comment_id": 3995783842,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The edits to api_helpers.py only reword comments and do not memoize or otherwise change how the version endpoint model allowlist is built."
+  },
+  {
+   "comment_id": 3976777046,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the MCP dashboard data tool, its Chart permission or token scope checks, or adds a regression test for them."
+  }
+ ],
+ "dollars": 0.214
+}

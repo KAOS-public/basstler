@@ -1,0 +1,58 @@
+{
+ "case": "core-181228",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Drops `OAuth2TokenRequestReauthError` from the `isinstance` check and its import because it already subclasses `ConfigEntryAuthFailed`, and parametrizes the reload test over both exception types to show both still trigger a reload.",
+   "place": "homeassistant/components/xbox/coordinator.py, XboxCoordinators.has_auth_failure (test in tests/components/xbox/test_init.py, test_reload_on_token_change_after_auth_failure)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "`exceptions.py:331` declares `OAuth2TokenRequestReauthError(OAuth2TokenRequestError, ConfigEntryAuthFailed)`, so the tuple was redundant and behaviour is unchanged."
+  },
+  {
+   "edit": "Parametrizes the auth-failure reload test over the consoles, status and presence coordinators, triggering each failure with `async_refresh`, so that every coordinator checked by `has_auth_failure` is covered.",
+   "place": "tests/components/xbox/test_init.py, test_reload_on_token_change_after_auth_failure",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "Previously only the status coordinator was made to fail, so dropping `consoles` or `presence` from the tuple in `has_auth_failure` would have gone unnoticed."
+  },
+  {
+   "edit": "Adds a test that a token write does not reload the entry after a coordinator has recovered from an earlier auth failure.",
+   "place": "tests/components/xbox/test_init.py, test_no_reload_on_token_change_after_auth_recovery",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "`DataUpdateCoordinator` never clears `last_exception` on success, so only the `not last_update_success` condition prevents a reload here, and no other test would fail if it were removed."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4352039249,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the tplink button or how its presets are stored."
+  },
+  {
+   "comment_id": 3993828401,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The edits change the Xbox coordinator's auth-failure check and tests, not the `_subentry_snapshot` docstring."
+  },
+  {
+   "comment_id": 3993830717,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes what `_subentry_snapshot` returns or how its return value is typed."
+  },
+  {
+   "comment_id": 3941828043,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the flow_it switch or its `flow_in` assignment."
+  }
+ ],
+ "dollars": 0.1935
+}

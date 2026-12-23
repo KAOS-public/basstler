@@ -1,0 +1,107 @@
+{
+ "case": "basstler-185",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Makes merged_items raise a repository's read failure instead of skipping its items, so the command ends with the failure's status and leaves the manifest unchanged (with a test).",
+   "place": "src/basstler/plan/merged_items/__init__.py, MergedItems.items; tests/plan/test_merged_items.py",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "Skipped items made `record` exit successfully with no output, so session-start.sh reported that every merged pull request was recorded done. `record` already catches CommandFailure, which restores the failing status."
+  },
+  {
+   "edit": "Checks readability by requesting one entry of the pull request listing instead of the repository's details, with the docstrings, test helper and tests adjusted to match.",
+   "place": "src/basstler/pull_request_source.py, GitHubPullRequestSource.read_failure_of and class docstring; tests/plan_site/test_build_site.py",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "A token can read a repository's details yet be refused its pulls listing, and `all_pull_requests` would then raise and fail the whole build, which is the bug the PR targets. The new listing-refused test would fail under the details probe."
+  },
+  {
+   "edit": "Rewords the access warning and its return docstring so it speaks of the repository's live state rather than \"this item\".",
+   "place": "src/basstler/plan_site/item_classifier.py, ItemClassifier.access_warning_of",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The same string is also logged by the build in plan_site/__main__.py, prefixed by repository and plan directory, where \"this item\" refers to nothing."
+  },
+  {
+   "edit": "Documents that PullRequestSource.pull_request also returns None when the repository cannot be read.",
+   "place": "src/basstler/pull_request_source.py, PullRequestSource.pull_request",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "GitHubPullRequestSource.listed_or_read returns None for an unreadable repository, so the old contract (None only for a missing pull request) was untrue."
+  },
+  {
+   "edit": "Adds a test that item_brief reports a dependency on an unreadable repository as REPOSITORY_UNREADABLE.",
+   "place": "tests/plan/test_item_brief.py, test_the_brief_says_which_dependencies_are_on_a_repository_it_cannot_read",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "No other test covers ItemBrief passing `read_failures_of` into DependencyReadiness.of_item, so dropping that argument would otherwise go unnoticed."
+  },
+  {
+   "edit": "Adds a test that the source checks each repository's readability only once.",
+   "place": "tests/plan_site/test_build_site.py, test_github_source_checks_each_repository_once",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "It clears the recorded responses after the first check, so losing the `read_failures` cache would fail it; the other new tests would still pass without the cache."
+  },
+  {
+   "edit": "Adds a test that a repository on which no item has a pull request is not reported unreadable.",
+   "place": "tests/plan_site/test_build_site.py, test_a_repository_no_item_has_a_pull_request_on_is_not_reported_unreadable",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "It guards the `pull_request_number is None` skip in `read_failures_of`; without it the build would probe and warn about repositories that have nothing to read, and no other test targets this."
+  },
+  {
+   "edit": "Adds a test that a warning for a failure with no suggested fix ends with the failure message.",
+   "place": "tests/plan_site/test_build_site.py, test_an_access_warning_for_a_failure_without_a_fix_ends_with_the_failure",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "A 500 has an empty correction from ExternalCallFailed, so this is the only test of the `if not correction` branch and would catch a trailing \"; \"."
+  },
+  {
+   "edit": "Adds a test that a warning for an unanswered call gives that failure's own fix.",
+   "place": "tests/plan_site/test_build_site.py, test_an_access_warning_for_a_call_with_no_answer_gives_its_fix",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "GitHubUnreachableError has no `status`, so this is the only test that would notice losing the `isinstance(failure, GitHubRequestFailed)` guard in access_warning_of."
+  },
+  {
+   "edit": "Adds a test that the unreadable-repository live state gets the warning chip tone.",
+   "place": "tests/plan_site/test_chip_tone.py, test_an_unreadable_repository_is_a_warning",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The existing all-states test only checks that each state has some tone, so a change of this one to another tone would go unnoticed."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4512954069,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches tests/hooks/test_check_setup.py or shows whether a clone on no plan site can happen; entry 7 tests a different case, a repository on which no item has a pull request."
+  },
+  {
+   "comment_id": 4990037952,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches HandWrittenPatternChecker or makes checks_whole_file a configurable field with a default."
+  },
+  {
+   "comment_id": 4515552047,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 2 changes how read_failure_of checks readability and its docstrings, but the source class still declares its own read_failures field with no shared definition."
+  },
+  {
+   "comment_id": 4515539560,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches PlanPage or moves the repeated read_failures field into a common base or other shared place."
+  }
+ ],
+ "dollars": 0.38
+}

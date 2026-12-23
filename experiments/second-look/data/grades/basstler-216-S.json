@@ -1,0 +1,72 @@
+{
+ "case": "basstler-216",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Adds an 'Exit 1, no rows' case telling the skill to treat a gate that did not run as missing setup, report its error, and pass --require-upstream for upstream-reviews.",
+   "place": "plugin/skills/setup-personal-notes/prerequisite-check.md, The procedure",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "basstler.sh exits 1 with only a stderr line when the package cannot run; with no rows, the 'every row that is not ok or info is in-progress' branch would match vacuously. With no stack_upstream row, the flag rule for upstream-reviews also needs stating."
+  },
+  {
+   "edit": "Adds an end-to-end test, with its run_gate_command helper, that the gate command run from outside the project prints the skill's rows and exits with their status.",
+   "place": "tests/hooks/test_check_setup.py, test_the_command_prints_its_skills_rows_and_exits_as_they_say",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The only other command-line test just parses arguments, so nothing else would notice a break in check_skill_setup's project-directory lookup, row printing or returned exit code."
+  },
+  {
+   "edit": "Adds a test that the command ends with CheckSetupFailedError's own status, not 'setup incomplete', when check-setup.sh cannot run.",
+   "place": "tests/hooks/test_check_setup.py, test_the_command_ends_with_its_own_status_when_the_check_fails",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "Nothing else exercises main()'s CommandFailure handling, and the prerequisite document relies on a status other than 1 to mean the gate could not decide."
+  },
+  {
+   "edit": "Adds a test that a gate raises when check-setup.sh succeeds without reporting the checks the skill asked for.",
+   "place": "tests/hooks/test_check_setup.py, test_a_gate_refuses_a_report_without_its_skills_checks",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "GatedSkill.gate passes required_checks to from_completed_process; if it passed an empty set, an empty successful report would pass the gate and the other gate tests would still succeed."
+  },
+  {
+   "edit": "Adds a test listing which checks each gated skill does without, so a check dropped from a gate by mistake is noticed.",
+   "place": "tests/setup/test_gate.py, test_a_skill_does_without_only_the_checks_its_steps_never_use",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The existing exactness test compares the report against required_checks itself, so removing, say, GIT_IDENTITY from PLAN_SAVING_CHECKS would go unnoticed without this independent list."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4512949992,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the local-session build-start test or message; entry 1's instruction to report an error concerns a setup gate that did not run, not a build that cannot start."
+  },
+  {
+   "comment_id": 4579536289,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit turns the module-level check sets into classes with a common base; entry 5 only tests which checks each skill leaves out."
+  },
+  {
+   "comment_id": 4579544076,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The `GatedSkill` enum and global constants remain, and the added tests use them as they are without introducing any dataclass or base class."
+  },
+  {
+   "comment_id": 4485713259,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes `BuildStart.attempt` or its two client arguments."
+  }
+ ],
+ "dollars": 0.2636
+}

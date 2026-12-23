@@ -1,0 +1,65 @@
+{
+ "case": "core-181228",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Shortens the update listener's long docstring to the essentials: token rewrites must not reload, except after an auth failure, and OAuth2Session caches the auth implementation.",
+   "place": "homeassistant/components/xbox/__init__.py, _async_update_listener",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The shorter text matches the code (auth implementation, subentry snapshot, has_auth_failure). It removes a lengthy explanation that largely repeated the pull request description and the has_auth_failure docstring."
+  },
+  {
+   "edit": "Condenses the four-line comment on re-reading the OAuth token into one line saying reauth can replace the token without a reload.",
+   "place": "homeassistant/components/xbox/api.py, AsyncConfigEntryAuth.refresh_tokens",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The one line is true, since the listener does not reload on a token-only write to a healthy entry. It keeps the reason for the unconditional re-read and drops wording that only restated the code."
+  },
+  {
+   "edit": "Merges the separate reload and no-reload tests for entry and subentry updates into one parametrized test with a small helper per kind of update, removing repeated setup code.",
+   "place": "tests/components/xbox/test_init.py, test_reload_on_entry_update and its helpers",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "All eight former cases are kept, and comparing call_args_list with [call(entry_id)] * reload_count checks the same as assert_not_called and assert_called_once_with. About the same coverage comes with far less duplicated code."
+  },
+  {
+   "edit": "Merges the auth-failure and transient-failure token update tests into one parametrized test.",
+   "place": "tests/components/xbox/test_init.py, test_reload_on_token_update_after_failure",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "Both exceptions and their expected reload counts are kept, and the test still asserts that the status coordinator failed. The dropped has_auth_failure assertions are exercised through the reload outcome."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3993828401,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 1 shortens the docstring of _async_update_listener, not that of _subentry_snapshot, which the edits leave unchanged."
+  },
+  {
+   "comment_id": 3941828043,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the flow_it switch or the flow_in assignment."
+  },
+  {
+   "comment_id": 3993830717,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes what _subentry_snapshot returns or its type annotation."
+  },
+  {
+   "comment_id": 4352039249,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the tplink button or how its presets are stored."
+  }
+ ],
+ "dollars": 0.2007
+}

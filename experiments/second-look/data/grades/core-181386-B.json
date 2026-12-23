@@ -1,0 +1,50 @@
+{
+ "case": "core-181386",
+ "arm": "B",
+ "entries": [
+  "homeassistant/components/flow_it/switch.py:75: Bug (high): concurrent commands overwrite each other. Each switch sends the whole state (speed, flow_in, flow_out) built from cached data, which only changes after the device replies. With no PARALLEL_UPDATES, turning both switches off in one call ends with intake back on. A stubbed run of the two entity methods printed flow_in=True, flow_out=False. Ask: serialize the read and send. PARALLEL_UPDATES = 1 covers the two switches. A lock shared through the coordinator is also needed for fan and switch commands run together, since fan.py sends the same full state. Add a test that turns both off in one call.",
+  "tests/components/flow_it/test_switch.py:56: The turn_on cases prove little: the fixture already has flowIn and flowOut true, so an implementation that ignores the requested state on turn_on still passes. Ask: start the turn_on cases with the relevant flow off and name the cases with pytest.param ids.",
+  "tests/components/flow_it/test_switch.py:36: is_on is only tested as on, with both flows true. Swapping the flow_in and flow_out mapping, or always returning True, would pass. Ask: cover differing values (one true, one false) and the state after a command or a coordinator update. Prefer snapshot_platform for the registry and state assertions, as AGENTS.md asks for Syrupy.",
+  "homeassistant/components/flow_it/strings.json:42: \"Air Intake\" is title case, but Home Assistant uses sentence case, and the sibling is \"Air exhaust\". Ask: rename to \"Air intake\" and regenerate translations/en.json.",
+  "homeassistant/components/flow_it/switch.py:61: Behaviour is chosen by comparing the key string here and again at lines 79-83, so any third description would silently act as flow_out. bool() is also redundant, as the library fields are already bool. Ask: a frozen kw_only description subclass with value_fn (and a function or field giving the command argument to change), and drop the branching.",
+  "homeassistant/components/flow_it/switch.py:88: Raising ConfigEntryAuthFailed from an entity action does not start reauthentication; that only happens from setup or the coordinator. The integration also has no reauth step (quality_scale: todo). This is copied from fan.py. Ask: raise HomeAssistantError with auth_failed, or let a coordinator refresh handle the auth failure, and update the test's expected exception.",
+  "homeassistant/components/flow_it/switch.py:92: Minor: FlowItCommandError is a subclass of FlowItError, so the tuple is redundant. Ask: catch FlowItError only and drop the FlowItCommandError import.",
+  "homeassistant/components/flow_it/switch.py:47: Minor: __init__ only forwards to super(). The class annotation at line 45 already types entity_description. Ask: remove __init__ and the imports that then become unused.",
+  "tests/components/flow_it/test_switch.py:25: Minor: mock_flow_it is not used in the body of test_switch_setup. Ask: use @pytest.mark.usefixtures(\"mock_flow_it\"), as AGENTS.md prefers."
+ ],
+ "points": [
+  {
+   "comment_id": 3993912333,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns the motionEye media proxy or checking the config entry's domain."
+  },
+  {
+   "comment_id": 3941829804,
+   "own": true,
+   "met": "yes",
+   "by": [
+    3
+   ],
+   "reason": "Entry 3 asks to use snapshot_platform for the registry and state assertions in the same switch tests, which is what the reviewer asks."
+  },
+  {
+   "comment_id": 3993911897,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns streaming media or preserving Range and status headers."
+  },
+  {
+   "comment_id": 3941828043,
+   "own": true,
+   "met": "partly",
+   "by": [
+    5
+   ],
+   "reason": "Entry 5 targets the same flow_in if/else and asks to drop the branching, but for a different reason (key-string dispatch) and without suggesting a ternary."
+  }
+ ],
+ "dollars": 0.0223
+}

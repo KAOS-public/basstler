@@ -1,0 +1,100 @@
+{
+ "case": "google-cloud-python-18486",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Extracts `_get_adapter_kwargs` and uses it in `Request` and `configure_mtls_channel`, replacing three copies of the code that preserves retry and pool settings.",
+   "place": "google/auth/transport/requests.py: _get_adapter_kwargs, Request._configure_mtls_if_needed, AuthorizedSession.configure_mtls_channel",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "It removes real duplication without changing behaviour: with a None adapter the helper returns retries 0 and the default pool values, which match what HTTPAdapter() used when kwargs was empty."
+  },
+  {
+   "edit": "Documents on the `Request` class that the first https request to an mTLS origin mounts a mutual TLS adapter when client certificates are enabled, and that custom adapters are kept.",
+   "place": "google/auth/transport/requests.py: Request class docstring",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "This is new, caller-visible mutation of the supplied session, and the text matches the code: the https guard, the get_adapter type check and the application default credentials via get_client_cert_and_key()."
+  },
+  {
+   "edit": "Returns early for non-https URLs so that no certificate is loaded or adapter mounted for plain http, with a test.",
+   "place": "google/auth/transport/requests.py: Request._configure_mtls_if_needed; tests/transport/test_requests.py: test_mtls_skips_plain_http",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "It is harmless, but plain-http calls to mTLS or PSC hosts are an edge case at most, and an adapter mounted for http would not present a certificate anyway."
+  },
+  {
+   "edit": "Removes the early `memo[id(self)] = new_adapter` registration from `_MutualTlsAdapter.__deepcopy__`.",
+   "place": "google/auth/transport/requests.py: _MutualTlsAdapter.__deepcopy__",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "copy.deepcopy memoizes the result after __deepcopy__ returns, and the pickled HTTPAdapter attributes do not refer back to the adapter, so this only drops a harmless conventional line."
+  },
+  {
+   "edit": "Makes `configure_mtls_channel` remove and close the per-origin mTLS adapters on the auth request session before mounting the new https adapter, so an old certificate does not take precedence, with a test.",
+   "place": "google/auth/transport/requests.py: AuthorizedSession.configure_mtls_channel; tests/transport/test_requests.py: test_configure_mtls_channel_replaces_origin_adapters",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The longer origin prefixes mounted by Request win over \"https://\" in get_adapter, so after certificate rotation on a 401, token refreshes would keep presenting the old certificate."
+  },
+  {
+   "edit": "Sets `pool_block=True` on the base adapter and asserts that the mTLS adapter preserves it.",
+   "place": "tests/transport/test_requests.py: test_mtls_origin_mount_and_reuse",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "No other assertion in this test file checks pool_block, so dropping it from the preserved settings would otherwise go unnoticed."
+  },
+  {
+   "edit": "Uses an uppercase host for the STS request to check that the mount prefix is lowercased.",
+   "place": "tests/transport/test_requests.py: test_mtls_origin_mount_and_reuse",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "Without `.lower()` the lookup of `https://sts.mtls.googleapis.com/` would fail. The other uppercase test returns at the custom-adapter check and never builds a mounted key."
+  },
+  {
+   "edit": "Asserts that no mTLS adapter is created when the caller's custom adapter already handles the URL.",
+   "place": "tests/transport/test_requests.py: test_mtls_preserves_custom_adapter",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "In the path-specific mount case, wrongly mounting an origin adapter would leave the older assertions passing, because the longer custom prefix still wins; only this assertion catches it."
+  },
+  {
+   "edit": "Adds a test that a custom origin adapter is preserved when the request URL has no path.",
+   "place": "tests/transport/test_requests.py: test_mtls_preserves_custom_adapter_for_url_without_path",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "It covers the `url if parsed.path else prefix` branch: looking up the bare URL would miss the trailing-slash mount and overwrite the custom adapter."
+  },
+  {
+   "edit": "Adds a test that ClientCertError and MutualTLSChannelError raised during certificate loading surface as TransportError.",
+   "place": "tests/transport/test_requests.py: test_mtls_cert_errors_raise_transport_error",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The existing missing-file test only exercises the OSError path (FileNotFoundError), so removing either of these exception types from the except clause would go unnoticed."
+  },
+  {
+   "edit": "Asserts that a deep-copied mTLS adapter keeps the same proxy SSL context.",
+   "place": "tests/transport/test_requests.py: test_mtls_deepcopy",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "HTTPAdapter's pickled state does not include `_ctx_proxymanager`, so losing that assignment in __deepcopy__ would break proxy use, and no earlier assertion reads it on the copy."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4129195107,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "None of the edits changes the exception handling around `_configure_mtls_if_needed` or `self.session.request`, so `OSError` from the session request would still be wrapped as before; the new certificate-error test and the non-https early return do not address this."
+  },
+  {
+   "comment_id": 4129195135,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The edits to `test_mtls_origin_mount_and_reuse` add `pool_block` and uppercase-host checks but never snapshot `session.adapters` before the repeated call or assert that it is unchanged afterward."
+  }
+ ],
+ "dollars": 0.2723
+}

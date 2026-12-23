@@ -1,0 +1,48 @@
+{
+ "case": "superset-44021",
+ "arm": "B",
+ "entries": [
+  "UPDATING.md:72: Must fix: the breaking-change bullet appears twice (lines 72 and 73). Line 72 is the older draft without the guest sentence. Both also sit directly after the tagging section's closing paragraph, with no heading, so they read as part of the TAGGING_SYSTEM change. Ask: delete line 72 and give line 73 its own `###` heading marked (breaking). Also say \"users who are not editors\" rather than \"Read-only users\", since write-capable roles such as Alpha now get 403 too.",
+  "superset/versioning/api_helpers.py:320: Scope gap to decide and document: editorship is checked only on the path entity. Dashboard and chart activity still return field-level diffs and authors for related charts and datasets that the caller can read but not edit (the AV-008 filter is read-based). So a user who gets 403 on a chart's own history can see related records for it through a dashboard they edit. This conflicts with the stated aim that write-capable or read-capable users cannot read history of entities they don't own. Ask: confirm this is intended and say so explicitly in the PR description and UPDATING.md, or redact related records for non-editors.",
+  "superset/versioning/api_helpers.py:307: Follow-up: the guest deny exists only on the read preflight. The restore command still relies on `raise_for_editorship`, which by the reasoning in this comment admits a guest whose role subject is an editor, provided the guest role also holds the resource's write permission. I inferred this from the code and did not reproduce it. The comment at line 313 and UPDATING.md also call this \"the restore command's gate\", which is no longer exactly true. Ask: deny guests in restore too (or in `raise_for_editorship`), or file a follow-up and adjust the wording.",
+  "tests/integration_tests/versioning/versions_api_tests.py:348: The assertion `in (401, 403)` is looser than the behaviour. In a scratch copy with the guest deny disabled, this request returned 200 with the full change log, so guest header auth does bind on this route. The docstring's \"401 if guest header auth doesn't bind\" hedge is therefore wrong, and accepting 401 would let the test pass vacuously if guest auth stopped working. Ask: assert `== 403` and remove the \"layered refusal\" text.",
+  "tests/integration_tests/versioning/versions_api_tests.py:261: `test_editorship_gate_refuses_guest_principal` calls `raise_for_editorship` directly, which this PR does not change, so it pins nothing in the change. Its docstring says a guest \"is never an editor\", which contradicts the comment in api_helpers.py and the HTTP test below it (a guest is an editor if its role subject is). It is refused here only because the fixture grants no role editorship. Ask: delete it, since the unit test and the HTTP regression cover the deny.",
+  "tests/integration_tests/versioning/versions_api_tests.py:234: The only new non-admin allow case is chart `/versions/` with a user-type subject. Nothing shows that a non-admin editor gets 200 on dashboard or dataset, on get-one or on `/activity/`, or that editorship through a role or group subject is admitted. A gate that over-refused there would pass the added tests. Ask: add a non-admin editor 200 case for dashboard and dataset, including one `/activity/` request and one role-subject grant.",
+  "superset/dashboards/api.py:2774: The OpenAPI docstrings of the nine read endpoints (versions, get-one and activity in the charts, dashboards and datasets `api.py`) list a bare 403 and never say that editorship is now required or that guests are refused. API consumers see these, not the helper's comments. Ask: add one sentence to each `description` and regenerate the spec if it is checked in.",
+  "superset/versioning/api_helpers.py:301: Nit: the new comments and test docstrings cite private tracker and review IDs (M10, sc-120001, sc-103156, AV-008, and QA TC-062/TC-066 at versions_api_tests.py:206) that upstream readers cannot resolve. The \"Reverted-gate control\" notes are also review narration. Ask: keep the rationale and drop the IDs and narration.",
+  "UPDATING.md:73: PR hygiene (commit messages, not this file's content): the squashed message carries review-process chatter (\"Three-lens round\", \"Cross-model review round (Codex committer...)\", \"MagicMock mystery\", \"constitution\" docstring fixes) and a \"chore: retrigger CI\" entry. Its first section also describes a matrix that later sections extend. Ask: rewrite it as one description of the final change before merge."
+ ],
+ "points": [
+  {
+   "comment_id": 3976777046,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns the MCP get_dashboard_data tool or its missing Chart read permission and token scope check."
+  },
+  {
+   "comment_id": 3995783844,
+   "own": true,
+   "met": "yes",
+   "by": [
+    4
+   ],
+   "reason": "Entry 4 asks to assert exactly 403 in the same guest HTTP test because accepting 401 would let it pass without exercising the deny."
+  },
+  {
+   "comment_id": 3995783842,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No entry mentions memoizing or rebuilding the version endpoint model allowlist."
+  },
+  {
+   "comment_id": 4020985095,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns the test-only wrapper in the change listener or moving its test."
+  }
+ ],
+ "dollars": 0.0224
+}

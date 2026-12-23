@@ -1,0 +1,65 @@
+{
+ "case": "mteb-5386",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Rewords the cache-location paragraph to say the `<prompt_type>` subfolder applies whenever a task passes a prompt type, and tells readers to use that folder for direct access.",
+   "place": "docs/get_started/advanced_usage/cache_embeddings.md, 'Caching Embeddings To Re-Use Them' section",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "`_get_or_create_cache` adds the subfolder exactly when `prompt_type` is not None, and the direct-access example below opens `<dir>/<task_name>`, which would be the wrong folder for retrieval. The classification example stays valid because classification passes no prompt type."
+  },
+  {
+   "edit": "Documents that embeddings previously cached in `<task_name>` are not reused for tasks with prompt types and will be recomputed, to warn users upgrading.",
+   "place": "docs/get_started/advanced_usage/cache_embeddings.md, 'Caching Embeddings To Re-Use Them' section",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The new code loads only from `<task_name>/<prompt_type>` when a prompt type is set, with no fallback or migration, so existing retrieval caches are silently recomputed."
+  },
+  {
+   "edit": "Makes `close()` iterate over the cache objects directly instead of copying the key list and indexing with a variable named `task`.",
+   "place": "mteb/models/cache_wrappers/cache_wrapper.py, CachedEmbeddingWrapper.close",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "The old loop already worked with tuple keys and behaviour is unchanged; this only tidies a now-misnamed variable and a redundant list copy."
+  },
+  {
+   "edit": "Replaces the task-name result assertion with a check that evaluation leaves three cache files in both the `query` and `document` subfolders.",
+   "place": "tests/test_models/test_cached_embedding_wrapper.py, test_wrapper_mock_tasks",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "Both mocks are `AbsTaskRetrieval` subclasses, which pass query and document prompt types, and NumpyCache writes `vectors.npy`, `index.json` and `dimension`. This restores the end-to-end on-disk check for the new layout, which the replaced assertion did not cover."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3940513570,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit adds an assertion that document and query embeddings differ; entry 4 only counts cache files in a different test, `test_wrapper_mock_tasks`."
+  },
+  {
+   "comment_id": 3939811698,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches `colqwen_models.py` or updates any model revision."
+  },
+  {
+   "comment_id": 3939816129,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes how `revision` is passed to the model loader in `colqwen_models.py`."
+  },
+  {
+   "comment_id": 3940518669,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit moves the prompt-type-dependent behaviour into the dummy model class or removes the mock patch of `encode`."
+  }
+ ],
+ "dollars": 0.1444
+}

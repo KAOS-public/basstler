@@ -1,0 +1,45 @@
+{
+ "case": "basstler-216",
+ "arm": "B",
+ "entries": [
+  "plugin/skills/setup-personal-notes/prerequisite-check.md:24: High. Exit 1 no longer always means check-setup rows. The gate now runs through basstler.sh, where ready_basstler_python exits 1 with one stderr line and no rows when the package cannot run (install failed, lock timeout, no release named). An uncaught Python exception also exits 1. With no rows, 'every row that is not ok or info is in-progress' is vacuously true, so the agent waits and retries. Read the other way, line 35 runs setup with no <detail> to quote. The old bare check-setup.sh ran without the package and reported a package_dependencies row. basstler.sh also waits for a running install, so this in-progress branch is now close to unreachable. Ask: handle 'exit 1 with no rows' explicitly (relay stderr, do what it says, rerun; setup-personal-notes step 5 already words this), or give the gate a path that works without the package. Add a test for it.",
+  "plugin/skills/setup-personal-notes/prerequisite-check.md:32: Medium. 'Run its command, check again': the notes_repository_access row's command is a bare check-setup.sh (check-setup.sh:301, --retry). Following it after attaching the repository runs every check again, so plan_site and other unneeded rows can send the skill into setup, which is the bug this PR fixes. Ask: say to rerun the gate in place of that row's check-setup command, or have the gate supply its own retry command.",
+  "src/basstler/setup/gate.py:59: Medium. PLAN_SAVING_CHECKS includes NOTES_FILE with the reason 'the notes file beside it', but save-plan.sh and the plan modules I grepped never read NOTES_PATH. A missing notes.md would still stop all four planning skills over a row they appear not to use, against the PR's own premise. Ask: name the step that needs it, or drop it. Do not keep a reason that cannot be backed (AGENTS.md, Ask the developer).",
+  "src/basstler/setup/gate.py:67: Low to medium. upstream-reviews omits GIT_IDENTITY, but its Action read creates a commit (upstream_reviews/action/read.py send, which uses git commit-tree). With no identity at all, that fails after the gate has passed; the old bare check caught it. Ask: confirm and either add the check or state that an identity is always present. A recorded-identity mismatch alone need not block, so weigh that before adding the whole row.",
+  "src/basstler/setup/gate.py:189: Medium. check_skill_setup and main() have no test. test_gate.py only parses arguments and the hook tests call GatedSkill.gate directly. Nothing covers the printed rows (prerequisite-check.md parses them), the returned exit status, the CLAUDE_PROJECT_DIR fallback or the CommandFailure path, e.g. outside a repository giving exit 5. CONTRIBUTING says every change is covered. Ask: add tests that run the command against a scratch repository.",
+  "tests/skills/test_setup_prerequisite_documents.py:191: Low to medium. Both new document tests compare only the union of skill names across all documents. add-plan-item/SKILL.md could run '--skill upstream-reviews', or two documents could swap names, and both tests would pass. Ask: assert that each skill's own SKILL.md runs the gate with that skill's name.",
+  "tests/hooks/test_check_setup.py:1013: Low. The docstring 'The row that sent every skill into the setup no longer gates a planning skill' records change history, which DocumentationRules forbids. Ask: state the behaviour only, e.g. 'A plan site needing setup does not stop a planning skill.'",
+  "src/basstler/setup/gate.py:1: Low (release and description). The change adds a command (setup.gate), but neither the commit nor the description says which release label applies or why, as AGENTS.md Releases and CONTRIBUTING require. The commit body also repeats its title and 'Made with AI assistance', and carries a stray 'Bootstrap per-skill-setup-gates' line. Ask: state the label (release:minor looks right) with its reason, and clean up the message."
+ ],
+ "points": [
+  {
+   "comment_id": 4512949992,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns what a local session is told when it cannot start the plan site build; entry 1 is about the prerequisite gate exiting 1 with no rows."
+  },
+  {
+   "comment_id": 4485713259,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry mentions the build attempt taking the same client twice as separate arguments."
+  },
+  {
+   "comment_id": 4579544076,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entries about gate.py concern missing checks, tests and release labels, not replacing the GatedSkill enum with dataclasses under a shared action base class."
+  },
+  {
+   "comment_id": 4579536289,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entries 3 and 4 question which checks belong in the groups, but none asks to express the check groups as classes inheriting from a common base."
+  }
+ ],
+ "dollars": 0.0196
+}

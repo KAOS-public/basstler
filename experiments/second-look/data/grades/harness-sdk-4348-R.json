@@ -1,0 +1,74 @@
+{
+ "case": "harness-sdk-4348",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Adds a note that the model decides when to call handoff_to_user, so it does not enforce approval, and points to hook interrupts for mandatory approval.",
+   "place": "site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx, Handoff to User section",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The tool only interrupts when the model calls it, and the example relies on a system prompt for confirmation before deletion, so the warning closes a real safety misunderstanding. The `../interrupts.mdx` link resolves to concepts/interrupts.mdx."
+  },
+  {
+   "edit": "Adds the `shell` tool to the documentation example so the agent can actually carry out the file deletion it is asked to confirm.",
+   "place": "site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx, Handoff to User example",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The original example gave the agent only handoff_to_user, so it could not delete any `.tmp` files. `shell` is exported from strands.vended_tools."
+  },
+  {
+   "edit": "Replaces the single hard-coded resume in the example with a loop that answers every interrupt with the user's input until the agent stops interrupting.",
+   "place": "site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx, Handoff to User example",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The old code indexed `result.interrupts[0]` unconditionally, which fails if the model never calls the tool, ignored later interrupts, and always replied \"confirmed\" without asking the user. The new response format matches the interrupt resume protocol."
+  },
+  {
+   "edit": "Removes the false claim that make_handoff_to_user can customize a message length cap.",
+   "place": "strands-py/src/strands/vended_tools/__init__.py, module docstring",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "make_handoff_to_user accepts only `name` and `description`, so the old text was untrue. The odd line wrap left behind is cosmetic."
+  },
+  {
+   "edit": "Adds a test that runs the tool in a real Agent loop with a mocked model, checking that it interrupts and that the reply becomes the tool result on resume.",
+   "place": "strands-py/tests/strands/vended_tools/test_handoff_to_user.py, TestAgentLoop.test_interrupt_and_resume",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The other tests call the function directly with a hand-built ToolContext and set the response by hand, so none covers context injection, the loop halting or resume through the Agent. `messages[2]` is correctly the tool-result message."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4027307221,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches `_openai_bedrock.py` or its Raises section."
+  },
+  {
+   "comment_id": 4018835274,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes the interrupt name or adds an exported constant; the documentation loop and the new test only handle interrupts by id and reason."
+  },
+  {
+   "comment_id": 4027286771,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the `_resolve_base_url` docstring."
+  },
+  {
+   "comment_id": 4018835296,
+   "own": true,
+   "met": "yes",
+   "by": [
+    4
+   ],
+   "reason": "Entry 4 removes the message length cap claim, so the module docstring now lists only tool name and description."
+  }
+ ],
+ "dollars": 0.1265
+}

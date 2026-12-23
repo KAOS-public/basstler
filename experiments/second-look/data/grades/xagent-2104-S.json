@@ -1,0 +1,65 @@
+{
+ "case": "xagent-2104",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Replaces the helper's two tests (an isinstance check and a mock asserting `trust_env=True`) with a behavioural test that sets `SSL_CERT_FILE` and checks that only that one CA is loaded.",
+   "place": "tests/core/utils/test_security.py, test_isolated_ssl_context_loads_ssl_cert_file (build_isolated_ssl_context case)",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The old mock test only checked the argument passed, so it would miss an httpx change that stopped loading the env bundle (pyproject allows any httpx >= 0.27.2). The new case checks the loaded certificates, which is the behaviour this fix restores."
+  },
+  {
+   "edit": "Adds cases that build the real A2A and OAuth transports and check that the SSL context in their connection pool loaded the `SSL_CERT_FILE` bundle.",
+   "place": "tests/core/utils/test_security.py, _a2a_context and _oauth_context cases",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The existing transport tests only assert that `verify` is an `SSLContext`, so passing a default context that ignores `SSL_CERT_FILE` would pass them. These cases would fail, at the cost of reading private httpx/httpcore attributes."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4279661398,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The edits only change tests in test_security.py and do not touch how `_workspace_root` is handled in browser_use.py."
+  },
+  {
+   "comment_id": 4766564210,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "Neither edit adds a path-suffix short-circuit before the database query in the Xinference header resolver."
+  },
+  {
+   "comment_id": 3931158352,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The new transport cases check only the connection pool's SSL context with no HTTPS proxy, and do not give the proxy leg that context."
+  },
+  {
+   "comment_id": 3931158344,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The helper is not renamed, and the new test still imports `build_isolated_ssl_context`."
+  },
+  {
+   "comment_id": 4012286225,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "Nothing in the edits changes the dictionary's already-installed check in jieba_dictionary.py."
+  },
+  {
+   "comment_id": 3931158335,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Removing the test class docstring, which made a similar claim, leaves the `build_isolated_ssl_context` docstring in security.py that the point is about uncorrected."
+  }
+ ],
+ "dollars": 0.1028
+}

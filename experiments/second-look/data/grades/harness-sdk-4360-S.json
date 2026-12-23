@@ -1,0 +1,44 @@
+{
+ "case": "harness-sdk-4360",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Parametrizes the runtime-only missing-region test over both `mantle` and `runtime`, checking that each error links its own Region docs page, with the test renamed and the model id changed to one that fits both.",
+   "place": "strands-py/tests/strands/models/test_openai.py and test_openai_responses.py, test_bedrock_mantle_config_endpoint_requires_region",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The older `test_bedrock_mantle_config_requires_region` only matches \"Could not resolve an AWS region\", so nothing else would notice if the mantle case linked the runtime page. The new `mantle` case covers that branch of `_resolve_region`."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3996764033,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The only edit parametrizes missing-region tests and does not touch the A2A client's error message."
+  },
+  {
+   "comment_id": 4027286771,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The edit changes tests only and does not trim the `_resolve_base_url` docstring."
+  },
+  {
+   "comment_id": 4018835274,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "Nothing in the edit changes the handoff tool's interrupt name."
+  },
+  {
+   "comment_id": 4027307221,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The edit changes tests only and leaves the Raises section of the docstring as it was."
+  }
+ ],
+ "dollars": 0.115
+}

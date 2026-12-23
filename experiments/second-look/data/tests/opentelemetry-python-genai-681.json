@@ -5,17 +5,17 @@
   "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py"
  ],
  "before": {
-  "passed": 0,
-  "not passed": 0
+  "passed": 40,
+  "not passed": 2
  },
  "S": {
-  "passed": 0,
+  "passed": 40,
   "broken": [],
   "gone": [],
   "new and failing": []
  },
  "R": {
-  "passed": 0,
+  "passed": 40,
   "broken": [],
   "gone": [],
   "new and failing": []

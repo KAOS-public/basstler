@@ -1,0 +1,65 @@
+{
+ "case": "pennylane-10115",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Adds `test_abstractify_type`, checking that `abstractify(MidMeasure)` (the type used as a resource-dictionary key) gives an abstract MidMeasure on one wire with default settings.",
+   "place": "tests/ops/test_mid_measure.py, TestMidMeasure.test_abstractify_type (plus the `abstractify` import)",
+   "kind": "test",
+   "verdict": "needless",
+   "reason": "Resource dictionaries with the `MidMeasure` type as key already go through this path (test_decomposition_rule.py, test_decomposition_graph.py, test_assert_valid.py), so breaking the new branch would be noticed there."
+  },
+  {
+   "edit": "Adds `test_abstractify_instance`, checking that abstractifying an instance keeps `reset` and `postselect`, drops the wire and `meas_uid`, and queues nothing.",
+   "place": "tests/ops/test_mid_measure.py, TestMidMeasure.test_abstractify_instance",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "It directly pins the new `_abstractify_mid_measure` registration; no other test found checks that `postselect` survives or that nothing is queued. The added import sits out of isort order (after `pennylane.exceptions`), a minor blemish."
+  },
+  {
+   "edit": "Adds `test_diagonalizing_gates`, checking that a MidMeasure returns an empty list of diagonalizing gates.",
+   "place": "tests/ops/test_mid_measure.py, TestMidMeasure.test_diagonalizing_gates",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The PR rewrote the `compute_diagonalizing_gates` override, and `Operator2`'s default raises `DiagGatesUndefinedError`. The only other diagonalizing-gate tests for mid-measurements cover the parametric subclasses, which override it and are now marked pl2do."
+  },
+  {
+   "edit": "Adds a test that the Adjoint(TemporaryAND) MCM rule declares its mid-circuit measurement with `reset=True` in its resources.",
+   "place": "tests/templates/subroutines/arithmetic/test_temporary_and.py, TestTemporaryAND.test_adjoint_temporary_and_resources_reset",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "It covers the PR's resource fix: the old type key abstractifies to `reset=False`, so the lookup would fail. No existing test in this file runs `_test_decomposition_rule` on the adjoint rule to check its declared resources."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3937647807,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 1 only tests that abstractifying the MidMeasure type works; it does not route MidMeasure through the fixed-signature path or make has_fixed_sig true."
+  },
+  {
+   "comment_id": 3937621906,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The edits only add tests and an import, and none changes the MidMeasure signature to make wires required."
+  },
+  {
+   "comment_id": 3983107927,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the SelectPauliRot phase-gradient test or the expected decomposition rule name."
+  },
+  {
+   "comment_id": 3992434041,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit renames the _subcircuit helper or adds a return type."
+  }
+ ],
+ "dollars": 0.2714
+}

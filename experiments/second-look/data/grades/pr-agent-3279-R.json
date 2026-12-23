@@ -1,0 +1,46 @@
+{
+ "case": "pr-agent-3279",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Removes the `file` and `class_name` rows from the `/add_docs` options table, because the pull request deleted those keys from `[pr_add_docs]`.",
+   "place": "docs/docs/tools/add_docs.md, `[pr_add_docs]` options table",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "configuration.toml no longer has these keys and pr_add_docs.py reads only `extra_instructions` and `docs_style`, so the table was advertising options that do nothing."
+  },
+  {
+   "edit": "Drops the `pr_help` entry from the /help walkthrough's debug log instead of logging an empty fallback for the removed section.",
+   "place": "pr_agent/tools/pr_help_message.py, PRHelpMessage (the method that builds the help walkthrough)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The pull request removed `[pr_help]` and a search finds no other reference to it or its two keys, so the lookup only logged an empty dict."
+  },
+  {
+   "edit": "Tightens the dead-key guard so that fetching a whole section counts as reading a key only if the same file also names that key, and allowlists the helper or indirect reads this exposes (with the allowlist comment updated to match).",
+   "place": "tests/unittest/test_config_dead_keys.py, _key_is_read, _read_sources and _ALLOWLIST",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The old rule passed every key of a section fetched anywhere, including `config` through `get_settings().get('config', {})`, so new dead keys there went unnoticed. The sampled allowlist readers exist (litellm_ai_handler.py, git_provider.py:796, utils.py:1752-1758); I did not run the test."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3986314241,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 3 changes how sources are returned and searched, but it neither lower-cases the source once nor drops the case-insensitive flags, and nothing in it is aimed at speeding up the test."
+  },
+  {
+   "comment_id": 3986314244,
+   "own": true,
+   "met": "yes",
+   "by": [
+    3
+   ],
+   "reason": "Entry 3 replaces the blanket whole-section rule with one that also requires the same file to name the key, so a lookup naming one key no longer exempts every key in the section."
+  }
+ ],
+ "dollars": 0.1445
+}

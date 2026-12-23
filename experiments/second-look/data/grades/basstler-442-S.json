@@ -1,0 +1,107 @@
+{
+ "case": "basstler-442",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "The local server is now given the repository selection with its registry, and reads item records from the notes branch the registry's hub names instead of the default one, with tests of both.",
+   "place": "local_server.py LocalSiteServer.notes_branch_name; local_commands.py serve; local_repositories.py RepositorySelection.registry_hub/notes_branch_of",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The build takes notes_branch from the registry's hub (RepositorySelection.hub), while the server always used PersonalNotesSetting.BRANCH.default, so a hub naming another branch had records read from the wrong one."
+  },
+  {
+   "edit": "The plan directory name is percent-encoded before it goes into the manifest's REST path, so a decoded `?` or `#` cannot alter the address read, with a test.",
+   "place": "local_server.py PlanItemRecordsRead.manifest_path",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "from_request unquotes the whole path and contents_path interpolates it raw before `?ref=`, so `%3F` or `%23` in a request could change the query or cut off the path."
+  },
+  {
+   "edit": "A retargeted item now has its card status reset to the manifest's even when the manifest status did not change, with a test.",
+   "place": "site_plan_item_records.js planPageApplyItemRecords",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "planPageShowLiveState marks a card done when its pull request merges without changing the shown records, so after retargeting the card would have stayed done."
+  },
+  {
+   "edit": "The build's promotion button, reason and checks override are removed when a card's pull request changes, with a test.",
+   "place": "site_plan_item_records.js planPageShowPullRequest",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "Those controls carry the previous pull request's form URL and blockers, and planPageShowPromotion would have re-applied the new one's draft state to them; it returns safely once the button is gone."
+  },
+  {
+   "edit": "Adds a test that a record naming no pull request removes the card's pull request chip.",
+   "place": "test_live_item_records.py test_an_item_whose_pull_request_is_dropped_loses_its_chip",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "No earlier test exercises the null branch of planPageShowPullRequest that removes an existing chip."
+  },
+  {
+   "edit": "Adds a test that a retargeted chip loses the old live-state tone and label and opens in a new tab.",
+   "place": "test_live_item_records.py test_a_retargeted_chip_drops_the_previous_live_state_s_look",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The `chip.className = \"chip\"` reset on an existing chip was untested, and dropping it would leave the previous pull request's tone."
+  },
+  {
+   "edit": "Adds a test that re-read records are compared with the ones last shown rather than the build's.",
+   "place": "test_live_item_records.py test_records_are_compared_with_the_ones_last_shown",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "Without `planPageShownItemRecords = records`, applying the as-built record would change nothing and only this test would notice."
+  },
+  {
+   "edit": "Adds a test that an item unknown to the build is skipped and later items are still updated.",
+   "place": "test_live_item_records.py test_an_item_the_build_did_not_know_is_passed_over",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "New items can appear in the live manifest; removing the `!card || !shown` guard would throw and stop later updates, which no other test covers."
+  },
+  {
+   "edit": "Adds a test that a refused records request changes nothing on the page.",
+   "place": "test_live_item_records.py test_a_refused_read_of_records_changes_nothing",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "It serves a 404 whose body parses as records, so it fails if the `response.ok` check is removed, and no other test covers that check."
+  },
+  {
+   "edit": "Adds a test that a page with no records address makes no request.",
+   "place": "test_live_item_records.py test_a_page_without_a_records_address_reads_nothing",
+   "kind": "test",
+   "verdict": "needless",
+   "reason": "The only production caller of PlanPage (__main__.py) always passes item_records_url, so the None case the test forces by hand does not occur on a served or published site."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4905304974,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit makes PlanItemRecords implement an existing JSON serializer contract; the tests only call its existing to_json and to_json_text methods."
+  },
+  {
+   "comment_id": 4515539560,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the read_failures field or introduces a shared base for it."
+  },
+  {
+   "comment_id": 4905304006,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes how ItemRecord is serialized or has it implement a JSON serializer contract."
+  },
+  {
+   "comment_id": 4515552047,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes pull_request_source.py or consolidates the repeated read_failures declaration."
+  }
+ ],
+ "dollars": 0.3089
+}

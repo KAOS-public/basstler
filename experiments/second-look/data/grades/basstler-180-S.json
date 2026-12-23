@@ -1,0 +1,93 @@
+{
+ "case": "basstler-180",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Rewords the script's header so it no longer says GitHub API access is unchecked, only that the access needed for live pull request state and labels is not.",
+   "place": "plugin/hooks/check-setup.sh, header comment",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The script now checks repository access through the notes_access and plan_site_access rows, so the old 'the one thing it deliberately does not check is GitHub API access' was false."
+  },
+  {
+   "edit": "Adds a notes_access row, built on a shared report_access helper, so a cloud session that cannot reach the notes repository is told to attach it before the branch is read, with the enum, check list, skill instructions and tests to match.",
+   "place": "plugin/hooks/check-setup.sh, report_access and the notes_access call; SetupCheck.NOTES_ACCESS; prerequisite-check.md; tests/hooks/test_check_setup.py",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The pull request's title covers the notes repository, and without this row an unattached repository only showed as a missing notes branch, which sends the skill into setup. basstler.personal_notes.access already prints the attach instruction, and nothing when not in a cloud session."
+  },
+  {
+   "edit": "Makes an access check that fails to run print a 'not verified' row instead of being read as having access, with a test that expects the unverified status.",
+   "place": "plugin/hooks/check-setup.sh, report_access failure branch; tests/hooks/test_check_setup.py::test_an_access_check_that_cannot_run_is_not_a_pass",
+   "kind": "code",
+   "verdict": "wrong",
+   "reason": "Line 205 reports status `ok`, not `unverified`, so a check that crashed passes and does not set the exit code. The new test asserts CheckStatus.UNVERIFIED for that row and so contradicts the code."
+  },
+  {
+   "edit": "Reports an access check that fails while the package is being installed as in-progress, with a test.",
+   "place": "plugin/hooks/check-setup.sh, report_access; tests/hooks/test_check_setup.py::test_an_access_check_during_an_install_is_in_progress",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "A module can fail to run while a session start is still installing the package, and prerequisite-check.md handles in-progress rows by waiting for the install."
+  },
+  {
+   "edit": "Skips running an access check that --only did not request, with a test that traces whether it ran.",
+   "place": "plugin/hooks/check-setup.sh, report_access `requested` guard; tests/hooks/test_check_setup.py::test_an_access_check_that_is_not_requested_is_not_run",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The script header promises that an unrequested check that reads GitHub is not run. notes_access is called unconditionally at top level, so this guard is what keeps that promise."
+  },
+  {
+   "edit": "Treats a hub file that records no site URL as having no plan site, instead of testing only whether the hub file exists, with a test.",
+   "place": "plugin/hooks/check-setup.sh, report_plan_site_access; tests/hooks/test_check_setup.py::test_a_hub_file_naming_no_site_has_no_access_to_need",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "recorded_site_url exits 0 with empty output for `site_url: null`, so the old code went on to check access for a site that does not exist and could report that the session can start its build."
+  },
+  {
+   "edit": "Prints an informational plan_site_access row when the notes branch cannot be read.",
+   "place": "plugin/hooks/check-setup.sh, else branch of fetch_personal_notes_branch",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The row was silently missing on that path, while neighbouring checks such as plan_site report 'not checked' there."
+  },
+  {
+   "edit": "Tells the skill what to do when attaching a repository is refused: ask the user to allow it, and do not start the real work if they decline.",
+   "place": "plugin/skills/setup-personal-notes/prerequisite-check.md, access-row paragraph",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The previous paragraph had no refusal path. Asking with AskUserQuestion matches RepositoryAttachment.instruction and session-rules.md, and stopping on a decline fits the pull request's aim of blocking the skill."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4512949992,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The shared report_access helper still gives a local session the same informational row with the command's detail as before, and no edit changes that test's name, assertions or the guidance given."
+  },
+  {
+   "comment_id": 4905304974,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches item_records.py or how plan item records are serialized."
+  },
+  {
+   "comment_id": 4512954069,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 6 handles and tests a different case (a hub file that names no site), but neither shows that the existing no-plan-site test's case can happen nor removes that test."
+  },
+  {
+   "comment_id": 4485543979,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches build_start.py or moves the workflow dispatch path into the GitHub URL-building class."
+  }
+ ],
+ "dollars": 0.3573
+}

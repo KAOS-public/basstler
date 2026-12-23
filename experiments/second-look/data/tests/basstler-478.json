@@ -12,19 +12,21 @@
   "packages/stack/tests/stack/test_command_line.py"
  ],
  "before": {
-  "passed": 0,
-  "not passed": 0
+  "passed": 177,
+  "not passed": 5
  },
  "S": {
-  "passed": 0,
+  "passed": 180,
   "broken": [],
   "gone": [],
   "new and failing": []
  },
  "R": {
-  "passed": 0,
+  "passed": 178,
   "broken": [],
-  "gone": [],
+  "gone": [
+   "packages/rules/tests/code_rules/test_command_line.py::test_checking_without_paths_checks_the_staged_files"
+  ],
   "new and failing": []
  }
 }

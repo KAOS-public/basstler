@@ -1,0 +1,116 @@
+{
+ "case": "pennylane-10126",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Raises a clear TypeError, with a test, when the function passed to subcircuit has no registered resources.",
+   "place": "pennylane/ops/functions/subcircuit.py, _subcircuit (test: TestDecorator.test_error_without_registered_resources)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "Without the check, a plain function fails at `qfunc._impl` with an unhelpful AttributeError. This is an easy user mistake, and the message correctly says to apply register_resources below subcircuit."
+  },
+  {
+   "edit": "Sets the new class's __qualname__ from the wrapped function so locally or nested defined operators keep their qualified name, with a test.",
+   "place": "pennylane/ops/functions/subcircuit.py, _subcircuit (test: TestDecorator.test_local_qualname)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "`type(name, ...)` otherwise sets __qualname__ to the bare name, while __module__ and __doc__ are already copied from the function. The new test would catch the loss."
+  },
+  {
+   "edit": "Copies the decomposition rule before appending `_decomp` to its name, so the caller's rule object is not renamed, with a test.",
+   "place": "pennylane/ops/functions/subcircuit.py, _subcircuit (test: TestDecorator.test_input_rule_not_mutated)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "`register_resources(ops, fn)` returns a rule the caller keeps, and `qfunc.name += \"_decomp\"` renamed it in place, stacking suffixes on reuse. A shallow copy is enough because only `name` is reassigned."
+  },
+  {
+   "edit": "Makes the configuration arguments of subcircuit keyword-only.",
+   "place": "pennylane/ops/functions/subcircuit.py, subcircuit signature",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The docstring already lists these as \"Keyword Args\", and every use in the repository passes them by keyword. The function is new in this PR, so no existing caller breaks, and positional misuse such as passing argnames as qfunc's neighbours is prevented."
+  },
+  {
+   "edit": "Moves the too-many-arguments pylint disable from the closing line of the signature to the def line.",
+   "place": "pennylane/ops/functions/subcircuit.py, subcircuit",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "pylint reports this message on the def line, so a trailing pragma on the `):` line does not suppress it. .pylintrc does not disable too-many-arguments globally."
+  },
+  {
+   "edit": "Changes the AttrOp test function to apply RZ instead of H so its body matches its declared resources.",
+   "place": "tests/ops/functions/test_subcircuit.py, TestClassCreation.test_extra_class_attributes",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The rule declared `{qp.RZ: 1}` but applied only `qp.H`, so the fixture registered a false resource declaration. The assertion on custom_attr is unaffected."
+  },
+  {
+   "edit": "Fixes the garbled wording \"containing of an instance\" in a test docstring.",
+   "place": "tests/ops/functions/test_subcircuit.py, TestDecomposition.test_decomposition_with_control_flow_matches_qfunc",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The original sentence was ungrammatical, and the new one correctly describes what the test checks."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3937647807,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches operator2.py or the handling of MidMeasure and has_fixed_sig."
+  },
+  {
+   "comment_id": 3983107927,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the select_pauli_rot phase gradient decomposition or its expected rule name."
+  },
+  {
+   "comment_id": 4144360828,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the basis-change function in parametric_ops_multi_qubit.py."
+  },
+  {
+   "comment_id": 3992434041,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The helper is still named _subcircuit and has no return type annotation."
+  },
+  {
+   "comment_id": 3992608414,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The signature edits make arguments keyword-only and move the pylint disable, but add no return type annotation."
+  },
+  {
+   "comment_id": 3992696351,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The new and changed tests do not call assert_valid on generated operators."
+  },
+  {
+   "comment_id": 3949740992,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the semi-adder test or adds input values or register sizes."
+  },
+  {
+   "comment_id": 3992613145,
+   "own": true,
+   "met": "yes",
+   "by": [
+    3
+   ],
+   "reason": "The rule is now copied before `_decomp` is appended to its name, so the caller's object is not mutated."
+  }
+ ],
+ "dollars": 0.2034
+}

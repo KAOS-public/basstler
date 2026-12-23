@@ -1,0 +1,51 @@
+{
+ "case": "xagent-2421",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Resolves the default dictionary directory per platform (XDG_DATA_HOME or ~/.local/share, macOS Application Support, Windows LOCALAPPDATA) so it is installed where lance looks, and adds an XDG test.",
+   "place": "src/xagent/core/tools/core/RAG_tools/LanceDB/jieba_dictionary.py: _language_model_home / _local_data_dir (test in test_jieba_dictionary.py)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The old code hard-coded ~/.local/share, while lance, as far as I know its source (not available here to check), uses dirs::data_local_dir(). With XDG_DATA_HOME set, or on Windows, the file would land where lance never reads it; the new test would fail on the old code."
+  },
+  {
+   "edit": "Also splits query terms on ASCII sentence punctuation and trims periods and apostrophes from term ends, so punctuation tokens no longer match unrelated chunks, with the docstring and a test updated.",
+   "place": "src/xagent/core/tools/core/RAG_tools/utils/lancedb_query_utils.py: _FTS_TERM_SEPARATORS / build_fts_query (test in test_lancedb_query_utils.py)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "Before, 'Hello, world.' produced terms carrying ',' and '.', which the function's own premise says are indexed tokens that match any chunk containing them. The new pattern still keeps COVID-19, C++, 3.5 and it's intact, and the new test would fail on the old code."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4012286225,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 1 changes only where the dictionary directory is resolved, and the bare `target.exists()` check gets no size or validity test."
+  },
+  {
+   "comment_id": 3931158352,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "Neither edit touches the MCP OAuth proxy or its SSL context."
+  },
+  {
+   "comment_id": 4012286221,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 1 does not change the copy or staging logic, so no cleanup of the temporary file is added."
+  },
+  {
+   "comment_id": 4766564210,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "Neither edit touches the Xinference header resolver or adds an early return before the database query."
+  }
+ ],
+ "dollars": 0.1754
+}

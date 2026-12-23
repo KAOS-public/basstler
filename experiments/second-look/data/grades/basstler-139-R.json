@@ -1,0 +1,205 @@
+{
+ "case": "basstler-139",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Gives the advice on getting access only when GitHub refused with 403, not after other failures such as a server error or no answer, with the docstring, session rule and test updated to match.",
+   "place": "src/basstler/plan_site/build_start.py, BuildStart.describe (with plugin/hooks/session-rules.md and tests/plan_site/test_build_start.py)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "Before, a 500 or an unreachable API told a cloud session to attach the repository and ask the user, which would not help; SKILL.md confirms an unattached repository is refused with 403, and the new test fails without the guard. A local 404 for a hidden private repository now gets no access hint, a minor gap."
+  },
+  {
+   "edit": "Changes the local-session advice from logging gh in to using a credential that has access to the site repository.",
+   "place": "src/basstler/plan_site/build_start.py, BuildStart.describe",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "GitHubRestClient takes the first token variable that is set and only then gh's login (client.py, `token` docstring), so logging gh in would not help when GH_TOKEN or GITHUB_TOKEN is set."
+  },
+  {
+   "edit": "Updates save-plan.sh's header to say that a save starts the plan site's build and prints the plan's page, instead of saying the push rebuilds it.",
+   "place": "plugin/hooks/save-plan.sh, header comment",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The pull request made the script run plan_site.build_start itself and dropped the \"push rebuilds\" output, so the old header no longer described what the script does."
+  },
+  {
+   "edit": "Corrects the setup skill to say the token needs access only to the site repository, so an existing plan site token also works for a repository joining the site.",
+   "place": "plugin/skills/setup-personal-notes/SKILL.md, section 8 (plan_site)",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The old text required a reused token to list every published repository, which contradicts the pull request's user_steps.py change to select the site repository alone."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4990037938,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit introduces a structured, typed API for git commands."
+  },
+  {
+   "comment_id": 4485702554,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes or demonstrates how the site's default branch is discovered."
+  },
+  {
+   "comment_id": 4485724885,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The new test covers a server error and checks only that the message ends without access advice, not that a refused site repository is detected and its error reported."
+  },
+  {
+   "comment_id": 4485585594,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The edits narrow when access advice appears and reword it without showing a login command or adding a shared class model for attempts and actions."
+  },
+  {
+   "comment_id": 4485715121,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The expected GitHub path in the test is not changed to come from a URL builder."
+  },
+  {
+   "comment_id": 4485491538,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The description is still printed rather than logged."
+  },
+  {
+   "comment_id": 4515539560,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit moves the repeated read-failures field into a shared base."
+  },
+  {
+   "comment_id": 4485546019,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The dispatch path is still assembled inline."
+  },
+  {
+   "comment_id": 4990037989,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The test helper's string-based git calls are not touched."
+  },
+  {
+   "comment_id": 4512954069,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit justifies or removes the test for a clone on no plan site."
+  },
+  {
+   "comment_id": 4512949992,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The edits change the build-start message, not the setup check for a local session or its test."
+  },
+  {
+   "comment_id": 4485734015,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The local advice is only reworded and limited to 403 refusals, and no test is added showing what a local session is told to do."
+  },
+  {
+   "comment_id": 4485715922,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The test still assembles the expected dispatch path itself."
+  },
+  {
+   "comment_id": 4485713259,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The build attempt still takes the client twice, including in the new test."
+  },
+  {
+   "comment_id": 4485490807,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The command still uses print instead of a logger."
+  },
+  {
+   "comment_id": 4515552047,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit removes the duplicated read-failures field from the source class."
+  },
+  {
+   "comment_id": 4485680812,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The environment flag is still compared against the literal string."
+  },
+  {
+   "comment_id": 4485543979,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The workflow dispatch path is not moved to the GitHub URL builder."
+  },
+  {
+   "comment_id": 4579536289,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The check groups remain module-level sets."
+  },
+  {
+   "comment_id": 4905304974,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit makes the plan item records implement a JSON serializer contract."
+  },
+  {
+   "comment_id": 4990037948,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No test is added for a changed-lines checker on an unchanged moved file."
+  },
+  {
+   "comment_id": 4905304006,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit makes the item record implement a JSON serializer contract."
+  },
+  {
+   "comment_id": 4579544076,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit models skills as dataclasses under a shared action base class."
+  },
+  {
+   "comment_id": 4990037952,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The whole-file setting is not turned into a configurable field."
+  }
+ ],
+ "dollars": 0.1908
+}

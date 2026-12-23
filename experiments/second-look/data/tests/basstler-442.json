@@ -11,19 +11,30 @@
   "packages/hub/tests/plan_site/test_whole_site.py"
  ],
  "before": {
-  "passed": 0,
-  "not passed": 0
+  "passed": 172,
+  "not passed": 4
  },
  "S": {
-  "passed": 0,
+  "passed": 174,
   "broken": [],
   "gone": [],
-  "new and failing": []
+  "new and failing": [
+   "packages/hub/tests/plan_site/test_live_item_records.py::test_a_page_without_a_records_address_reads_nothing",
+   "packages/hub/tests/plan_site/test_live_item_records.py::test_a_refused_read_of_records_changes_nothing",
+   "packages/hub/tests/plan_site/test_live_item_records.py::test_a_retargeted_chip_drops_the_previous_live_state_s_look",
+   "packages/hub/tests/plan_site/test_live_item_records.py::test_a_retargeted_item_drops_what_its_previous_pull_request_showed",
+   "packages/hub/tests/plan_site/test_live_item_records.py::test_an_item_the_build_did_not_know_is_passed_over",
+   "packages/hub/tests/plan_site/test_live_item_records.py::test_an_item_whose_pull_request_is_dropped_loses_its_chip",
+   "packages/hub/tests/plan_site/test_live_item_records.py::test_records_are_compared_with_the_ones_last_shown",
+   "packages/hub/tests/plan_site/test_local_commands.py::test_the_server_is_given_the_registry_it_serves"
+  ]
  },
  "R": {
-  "passed": 0,
+  "passed": 175,
   "broken": [],
   "gone": [],
-  "new and failing": []
+  "new and failing": [
+   "packages/hub/tests/plan_site/test_live_item_records.py::test_a_changed_pull_request_drops_what_the_build_read_of_the_old_one"
+  ]
  }
 }

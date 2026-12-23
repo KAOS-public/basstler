@@ -1,0 +1,130 @@
+{
+ "case": "core-181994",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Moves the proxy view, MIME map and URL building/signing into a new views.py with one async_sign_media_url helper used by event data, resolve and thumbnails, removing the duplicated URL construction.",
+   "place": "views.py async_sign_media_url; __init__.py _get_media_event_data; media_source.py async_resolve_media and browse",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "__init__.py had hand-built the proxy path and signing that media_source.py also implemented. All three callers now share one definition, and the test patch target follows it."
+  },
+  {
+   "edit": "Registers the media proxy view in the integration's async_setup (adding CONFIG_SCHEMA) instead of in async_get_media_source, so signed URLs work without the media_source platform being loaded.",
+   "place": "__init__.py async_setup; media_source.py async_get_media_source",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "Webhook events carry proxy URLs, but media_source is only an after_dependency, so without it the view was never registered and those URLs returned 404."
+  },
+  {
+   "edit": "Returns 404 when the config entry ID in the proxy URL belongs to another integration.",
+   "place": "views.py MotionEyeMediaProxyView.get",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "async_get_entry returns entries of any domain, so a loaded foreign entry would have reached runtime_data.client and failed with a server error."
+  },
+  {
+   "edit": "Rejects decoded media paths containing '..' so the authenticated motionEye client cannot be steered to other endpoints, with a traversal test case.",
+   "place": "views.py MotionEyeMediaProxyView.get; test_media_source.py test_media_proxy_failure",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The path comes from the URL, which any authenticated Home Assistant user can request directly, and was previously passed to the client unchecked."
+  },
+  {
+   "edit": "Returns 502 when fetching saved media raises MotionEyeClientError, with a test case.",
+   "place": "views.py MotionEyeMediaProxyView.get; test_media_source.py test_media_proxy_failure",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "Without the catch, an upstream motionEye failure surfaced as an unhandled exception and a 500."
+  },
+  {
+   "edit": "Serves previews as image/jpeg, including movie previews, and parametrizes the proxy test over image, movie and movie preview.",
+   "place": "views.py MotionEyeMediaProxyView.get; test_media_source.py test_media_proxy",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "Movie thumbnails request preview=1 with kind 'movies' and were labelled video/mp4, although motionEye previews are still images."
+  },
+  {
+   "edit": "Adds a proxy test case showing that a path that is not valid base64 returns 400.",
+   "place": "test_media_source.py test_media_proxy_failure",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "'abc' has bad padding and raises a ValueError subclass, and no other test exercises the decode error branch."
+  },
+  {
+   "edit": "Catches MotionEyeClientError in the snapshot fetch and returns None.",
+   "place": "camera.py MotionEyeMjpegCamera.async_camera_image",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The client call was unguarded, so a motionEye failure escaped as a raw library exception instead of the camera component's normal 'unable to get image' handling."
+  },
+  {
+   "edit": "Falls back to the surveillance credentials when the per-camera streaming username or password is present but empty, using 'or' instead of a .get default.",
+   "place": "camera.py MotionEyeMjpegCamera stream properties",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "Harmless and correctly parenthesised by precedence, but nothing in the repository shows motionEye returning these keys at all, let alone empty, and no test covers the empty case."
+  },
+  {
+   "edit": "Replaces numeric status codes in the view and its test with HTTPStatus constants.",
+   "place": "views.py MotionEyeMediaProxyView.get; test_media_source.py test_media_proxy",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "The values are identical, so this is style only."
+  },
+  {
+   "edit": "Removes the explicit requires_auth = True from the view.",
+   "place": "views.py MotionEyeMediaProxyView",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "HomeAssistantView already defaults requires_auth to True, so behaviour is unchanged and the explicit line did no harm."
+  },
+  {
+   "edit": "Simplifies the exception clause to ValueError alone, dropping UnicodeDecodeError.",
+   "place": "views.py MotionEyeMediaProxyView.get",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "UnicodeDecodeError is a subclass of ValueError, so behaviour is the same and this is only tidying."
+  },
+  {
+   "edit": "Passes the path string straight to urlsafe_b64decode without first encoding it to ASCII.",
+   "place": "views.py MotionEyeMediaProxyView.get",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "urlsafe_b64decode accepts ASCII strings and raises ValueError for non-ASCII ones, so nothing observable changes."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3993828401,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the xbox integration or the snapshot helper's docstring."
+  },
+  {
+   "comment_id": 3993911897,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The moved proxy view still buffers the bytes from async_get_media, with no streaming and no Range or status header preservation."
+  },
+  {
+   "comment_id": 3993912333,
+   "own": true,
+   "met": "yes",
+   "by": [
+    3
+   ],
+   "reason": "The view now returns 404 when entry.domain is not motionEye, before it accesses runtime_data.client."
+  },
+  {
+   "comment_id": 3931259649,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the weheat diagnostics test or its heat pump fixture."
+  }
+ ],
+ "dollars": 0.2142
+}

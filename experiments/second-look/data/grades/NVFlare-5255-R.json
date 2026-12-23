@@ -1,0 +1,65 @@
+{
+ "case": "NVFlare-5255",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "When a submitted POC job or its monitoring fails, the script now stops the services but keeps the per-run workspace and prints its path, so the service logs can be read; the README and tests are updated to match.",
+   "place": "examples/advanced/hello-pt-environments/job.py, main (with the README POC section and two failure-path unit tests)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The old handler called env.stop(clean_up=True), which deleted the logs that the error message told the user to review. Deployment failures happen in recipe.execute, outside this try, so PocEnv still cleans those up as the new README says."
+  },
+  {
+   "edit": "Simulation and POC CIFAR-10 runs now resolve the cache path to an absolute path and fail before launch if the cache is incomplete, skipping production and export runs; a unit test covers the failure.",
+   "place": "examples/advanced/hello-pt-environments/job.py, main (with test_local_cifar10_run_requires_a_prepared_cache)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "This matches the beginner job.py, and otherwise a relative or incomplete path fails only inside the client processes after launch. The test fails if validation is removed, because create_recipe is stubbed to fail."
+  },
+  {
+   "edit": "The README drops the hard-coded 75% and 77% per-site accuracies and says only that simulation and POC report the same accuracy for each site.",
+   "place": "examples/advanced/hello-pt-environments/README.md, Compare the three environments",
+   "kind": "text",
+   "verdict": "needless",
+   "reason": "The integration test compares POC with simulation and never checks those numbers, so the new wording is accurate. Nothing I read shows the old numbers were wrong, so this mainly guards against them going stale."
+  },
+  {
+   "edit": "The README restates CI coverage as the simulation/POC equivalence check plus unit tests of production environment construction, with no live production submission.",
+   "place": "examples/advanced/hello-pt-environments/README.md, Compare the three environments",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The old text claimed CI enforces production construction/export, but the export test uses parse_args([]), which selects SimEnv. Only test_environment_selection_uses_the_same_client_count builds a ProdEnv."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4011543606,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches server log retrieval, the unavailable response, or a log.txt fallback; keeping the POC workspace in the example is a different matter."
+  },
+  {
+   "comment_id": 3983343537,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes login deadline handling or the streamed request waits."
+  },
+  {
+   "comment_id": 3982079933,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No public success or export-requested check is added, and edit 2 instead adds another import of the private `_peek_recipe_args`."
+  },
+  {
+   "comment_id": 3993594849,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Edit 2 goes the opposite way by adding dataset validation to a job script (the environments example), and nothing removes it from hello-pt's job.py."
+  }
+ ],
+ "dollars": 0.2604
+}

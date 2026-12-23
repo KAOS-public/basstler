@@ -1,0 +1,50 @@
+{
+ "case": "pennylane-10099",
+ "arm": "B",
+ "entries": [
+  "doc/releases/changelog-dev.md:426: No changelog entry, although AGENTS.md requires one. Add a bullet under Improvements for the PPM decomposition of SemiAdder (the Pauli-measurement rule, len(y_wires)+1 work wires, needs a compiler). Add one under Bug fixes for the dynamically allocated wires that _semi_adder and _controlled_semi_adder never deallocated. End each with [(#10099)](https://github.com/PennyLaneAI/pennylane/pull/10099).",
+  "tests/templates/subroutines/arithmetic/test_semi_adder.py:431: The two behavioural tests of the new rule are unverified. All 6 cases fail here with CompileError because Catalyst is not installed. They also execute pauli_measure on lightning.qubit, while the pauli_measure docstring says such circuits are not executable on any backend. Ask: run them in a Catalyst environment before merge and show the output. If lightning cannot run PPMs, replace them with a simulation that can. My own throwaway statevector emulation of _ppm_ladder (random inputs and outcomes, global phase included, 9 size pairs) matched |x>|y+x> with clean work wires, but it is not part of the PR and does not exercise Catalyst.",
+  "tests/templates/subroutines/arithmetic/test_semi_adder.py:396: _semi_adder_ppm_resources is never tested. _test_decomposition_rule silently skips the rule because its condition is false without a compiler. The nested measurement inside cond also raises ConditionalTransformError when the ladder is queued without a compiler. Ask: add a test comparing the declared gate types and counts with what the ladder emits (patch or compile as needed), for y=1, y>1, x shorter than y and x longer than y.",
+  "tests/templates/subroutines/arithmetic/test_semi_adder.py:399: Only the False branch of the applicability condition is tested, and nothing tests graph selection. Ask: with compiler.active patched to True and a PauliRot/PauliMeasure gate set, assert the solver picks _semi_adder_ppm, and that it falls back to _semi_adder without a compiler. I checked both by hand and they behave this way.",
+  "tests/templates/subroutines/arithmetic/test_semi_adder.py:429: Correctness coverage is thin: no case has x wider than y (truncation) or y=4, and each case samples only two random outcome branches. Add (3,2) and a 4-bit case, and repeat or postselect enough to hit both values of the right-block readout.",
+  "pennylane/templates/subroutines/arithmetic/semi_adder.py:321: The allocation fix in _semi_adder and _controlled_semi_adder (line 647) changes existing behaviour, but no test asserts that these two rules now deallocate. Only the PPM rule has such a test (test line 414). Parametrize that test over all three rules.",
+  "pennylane/templates/subroutines/arithmetic/semi_adder.py:194: The public SemiAdder docstring still says the addition uses len(y_wires) - 1 work wires. The new rule needs len(y_wires) + 1. Document the measurement-based decomposition, when it applies (under qjit with a PPM-capable gate set) and its work-wire count.",
+  "pennylane/templates/subroutines/arithmetic/semi_adder.py:495: The rule's docstring cites only arXiv:1709.06648 for the ladder. It gives the gadget's projector identity but no source for the three-measurement construction or the merged right-block gadget. Add the reference or a short derivation so a reviewer can check the corrections and phases.",
+  "pennylane/templates/subroutines/arithmetic/semi_adder.py:529: An extra |0> wire is spent only to keep the first block uniform, and x padding reuses it. For len(y_wires)=1 the rule takes 2 work wires and a full gadget to perform one CNOT. Either special-case the first block and y=1, or state why the extra wire is worth it.",
+  "pennylane/templates/subroutines/arithmetic/semi_adder.py:451: Nit: y_wires=None and x_wires=None defaults (lines 451, 456, 463) are never usable, since len(None) raises. Drop the defaults. The len(...) > 0 checks at line 460 are also untested extra validation (AGENTS.md asks to keep it minimal).",
+  "pennylane/templates/subroutines/arithmetic/semi_adder.py:1: Process: AGENTS.md requires AI-assisted work to be disclosed in commits and in the PR description, and the commit message has no disclosure. Add it, assuming AI was used. The message is also a list of review-round notes; rewrite it to describe the new rule and the allocation fix."
+ ],
+ "points": [
+  {
+   "comment_id": 3937621906,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 10 concerns unusable None defaults in the semi_adder rule, not the `wires` argument of `MidMeasure`."
+  },
+  {
+   "comment_id": 3937647807,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry mentions `MidMeasure`, `has_fixed_sig` or the special-case branch in operator2.py."
+  },
+  {
+   "comment_id": 3949733421,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No entry asks for the `seed` fixture in place of the hard-coded seed."
+  },
+  {
+   "comment_id": 3949740992,
+   "own": true,
+   "met": "yes",
+   "by": [
+    5
+   ],
+   "reason": "Entry 5 says the correctness coverage of these tests is thin and asks for more register sizes, such as (3,2) and a 4-bit case."
+  }
+ ],
+ "dollars": 0.0246
+}

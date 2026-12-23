@@ -1,0 +1,46 @@
+{
+ "case": "mteb-5378",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "`ColQwen3_5Wrapper` now checks whether the repo is a PEFT adapter and passes `revision` to the model's `from_pretrained` only for full checkpoints, so an adapter-repo commit is not requested from the base model; the test is parametrized to cover both cases.",
+   "place": "mteb/models/model_implementations/colqwen_models.py, ColQwen3_5Wrapper.__init__ (and tests/test_models/test_colqwen_models.py, test_colqwen3_5_wrapper_forwards_revision)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The first round passed `revision=` to `from_pretrained` unconditionally. From my knowledge of transformers (its source is outside the readable folder), an adapter repo redirects loading to the base model, where that commit hash does not exist, while `adapter_kwargs` still pins the adapter. The function-local import means the test's monkeypatch takes effect, and both branches are asserted."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3940518669,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches test_cached_embedding_wrapper.py or its dummy model, so the mock of encode is not addressed."
+  },
+  {
+   "comment_id": 3940513570,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit adds an assertion that document embeddings differ from query embeddings."
+  },
+  {
+   "comment_id": 3939816129,
+   "own": true,
+   "met": "partly",
+   "by": [
+    1
+   ],
+   "reason": "For adapter repos the revision now goes only through `adapter_kwargs`, but for full checkpoints it is still passed both explicitly and in `adapter_kwargs`."
+  },
+  {
+   "comment_id": 3939811698,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes the pinned revisions of any model entry; the change only affects how a revision is forwarded at load time."
+  }
+ ],
+ "dollars": 0.0713
+}

@@ -1,0 +1,100 @@
+{
+ "case": "deer-flow-5214",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Drops the redundant `not meta.recoverable_by_model` test from the block-threshold expression and adds a comment saying why `stop` alone means an immediate block.",
+   "place": "backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py, ToolProgressMiddleware._record_phase_transition",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "It is correct, because both paths to `blocked` in `_assess_and_transition` require a non-recoverable result. It changes no behaviour and only trades a mirrored condition for a comment."
+  },
+  {
+   "edit": "Removes the conditional `recorder_kwargs` workaround and passes `tool_progress_recorder` straight to `SubagentExecutor`, like the other recorders.",
+   "place": "backend/tests/test_subagent_executor.py, TestSubagentGuardrailAttribution._make_executor",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The constructor accepts `tool_progress_recorder=None` by default, so the conditional kwargs and their pre-feature explanation were pointless indirection."
+  },
+  {
+   "edit": "Adds a test that a list or dict in the producer's error type or next action is recorded as `unknown` on recovery and does not lose the event.",
+   "place": "backend/tests/test_tool_progress_middleware.py, TestToolProgressRunEvents.test_unhashable_producer_values_still_record_the_recovery",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "Without the `type(value) is str` check, set membership would raise inside the try block and silently drop the event. The existing projection test uses only strings, so it would not notice."
+  },
+  {
+   "edit": "Adds a parametrized test that a runtime with no context, or with no recorder, is skipped without an error or a failure warning.",
+   "place": "backend/tests/test_tool_progress_middleware.py, TestToolProgressRunEvents.test_runtime_without_a_recorder_is_silently_skipped",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "Removing the dict guard would raise on a None context. Removing the `recorder is None` return would only log a swallowed warning, which this test checks for."
+  },
+  {
+   "edit": "Adds a test that a lead run's event has a null `agent_id` even when its context carries one.",
+   "place": "backend/tests/test_tool_progress_middleware.py, TestToolProgressRunEvents.test_lead_events_are_not_attributed_to_a_subagent",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The other lead tests have no `agent_id` in context, so dropping the `if is_subagent` condition on `agent_id` would pass them all. Only this test would catch it."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3985371586,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit exports canonical vocabularies or a progress-guard error type constant; the new unhashable-value test only exercises the existing `unknown` projection."
+  },
+  {
+   "comment_id": 3985371583,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit moves the transition recording outside the state lock or changes the lock comment."
+  },
+  {
+   "comment_id": 3944704913,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 5 only tests that `agent_id` is null when `is_subagent` is absent, and attribution still comes from caller-supplied context, so forging both fields remains possible."
+  },
+  {
+   "comment_id": 3944704914,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The hook name is still not passed in by the wrappers, and none of the new tests drives the async path."
+  },
+  {
+   "comment_id": 3943450741,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the channel manager or adds URL validation for WeCom media."
+  },
+  {
+   "comment_id": 3929780535,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the dynamic context middleware or removes frozen memory messages."
+  },
+  {
+   "comment_id": 3987351940,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches `detect_uv_extras.py` or its indentation tracking."
+  },
+  {
+   "comment_id": 3945911501,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the summarization middleware's trimming strategy or comments on it."
+  }
+ ],
+ "dollars": 0.2269
+}

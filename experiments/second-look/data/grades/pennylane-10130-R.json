@@ -1,0 +1,62 @@
+{
+ "case": "pennylane-10130",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Passes an explicit `name=` to `register_resources` in all three phase gradient factories, so the rules are named `rz_phase_gradient`, `crz_phase_gradient` and `select_pauli_rot_phase_gradient`, and adds the matching name test for the RZ factory.",
+   "place": "pennylane/transforms/decompositions/{rz,crz,select_pauli_rot}_phase_gradient.py, the three make_*_to_phase_gradient_decomp factories; tests/transforms/decompositions/test_rz_phase_gradient.py::test_decomp_has_name",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "`DecompositionRule` sets `self.name = name or func.__name__`, so without this the names would be `_..._decomp`, and the first-round CRZ and SelectPauliRot name tests would fail. The new RZ test covers the one factory that had no name check."
+  },
+  {
+   "edit": "Shrinks the existing CRZ and SelectPauliRot name tests to a single factory call and assertion, dropping unneeded fixtures and wire setup and replacing the SelectPauliRot test's name and docstring.",
+   "place": "tests/transforms/decompositions/test_crz_phase_gradient.py::test_decomp_has_name and test_select_pauli_rot_phase_gradient.py::test_decomp_has_name (was test_decomp_has_a_name)",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The name is fixed when the rule is built, so the graph and capture fixtures and the wire-count arithmetic were needless. The old SelectPauliRot docstring falsely claimed to check behaviour as a fixed decomposition and its resources, but the test only compared the name."
+  },
+  {
+   "edit": "Adds a changelog entry saying the three phase gradient rules now have distinct names instead of all being `_decomp_fn`.",
+   "place": "doc/releases/changelog-dev.md, Bug fixes section",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The diff shows all three inner functions were previously `_decomp_fn`, and the new names match the `name=` arguments. The user-visible change had no entry for #10130."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3983107030,
+   "own": true,
+   "met": "yes",
+   "by": [
+    1
+   ],
+   "reason": "The suggestion addresses a mismatch between the asserted name and the rule's actual name, and entry 1 removes that cause by explicitly naming the rule `crz_phase_gradient`, so the existing assertion holds."
+  },
+  {
+   "comment_id": 3992434041,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches `subcircuit.py` or renames or annotates the `_subcircuit` helper."
+  },
+  {
+   "comment_id": 3983107927,
+   "own": true,
+   "met": "yes",
+   "by": [
+    1
+   ],
+   "reason": "Entry 1 explicitly names the rule `select_pauli_rot_phase_gradient`, so the test's expected name is now correct and the mismatch behind the suggestion is gone."
+  },
+  {
+   "comment_id": 3949733421,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches `test_semi_adder.py` or its random seeding."
+  }
+ ],
+ "dollars": 0.1575
+}

@@ -1,0 +1,51 @@
+{
+ "case": "basstler-185",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "`GitHubPullRequestSource` now raises the stored read failure from `pull_request` instead of returning `None`, so `merged_items` fails on an unreadable repository. `pull_requests_of` skips such repositories, and the docstrings, log message and tests are updated to match.",
+   "place": "src/basstler/pull_request_source.py: GitHubPullRequestSource.listed_or_read and PullRequestSource.pull_requests_of (tests in tests/plan/test_merged_items.py and tests/plan_site/test_build_site.py)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "`MergedItems.items` documents that it raises when a pull request cannot be read, and `record` returns that failure's status, but returning `None` made it report success as if nothing had merged. The only other caller of `pull_request` is `pull_requests_of`, which now skips unreadable repositories, so the site build and item brief still work."
+  },
+  {
+   "edit": "The readability check now requests one item of the repository's pull request listing instead of the repository's details, so a repository that shows its details but refuses the listing is marked unreadable. The docstrings, test helper and tests follow.",
+   "place": "src/basstler/pull_request_source.py: GitHubPullRequestSource.read_failure_of (tests in tests/plan_site/test_build_site.py)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The pull request's stated failure is a refused pull request listing. With the details probe such a repository passed the check, and `list_pull_requests_of` then raised and failed the whole site; the new test with readable details and a refused listing would catch a return to that."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4512954069,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "Neither edit touches `tests/hooks/test_check_setup.py` or the case of a clone on no plan site."
+  },
+  {
+   "comment_id": 4515539560,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The edits change how read failures are raised and checked, but leave the field repeated in `PlanPage` and add no shared base."
+  },
+  {
+   "comment_id": 4990037952,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "Neither edit touches `pattern_building.py` or the `checks_whole_file` property."
+  },
+  {
+   "comment_id": 4515552047,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "`GitHubPullRequestSource` still declares and fills its own `read_failures` field, and the edits only change what is stored in it and how it is used."
+  }
+ ],
+ "dollars": 0.2393
+}

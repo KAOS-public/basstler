@@ -1,0 +1,86 @@
+{
+ "case": "pennylane-10099",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Adds a changelog entry announcing the new Pauli-product-measurement decomposition of SemiAdder, available under qjit.",
+   "place": "doc/releases/changelog-dev.md, Improvements section",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The PR adds a user-facing decomposition and had no entry. The claim matches the condition, which requires compiler.active(), and the PR number is correct."
+  },
+  {
+   "edit": "Updates the work_wires docstring to say the measurement-based decomposition uses len(y_wires) + 1 work wires rather than len(y_wires) - 1.",
+   "place": "semi_adder.py, SemiAdder class docstring",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The old text became false with this PR: _semi_adder_ppm_work_wires requests len(y_wires) + 1 and allocates any that are missing."
+  },
+  {
+   "edit": "Adds a test that takes every conditional's true branch and compares the queued gate counts with the PPM rule's declared resources, with the Counter and abstractify imports it needs.",
+   "place": "test_semi_adder.py, TestSemiAdderPPM.test_resources",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The rule is registered with exact=False and no other test checks its counts. Hand-counting the all-true branch gives the declared numbers; the new abstractify import is, however, placed out of isort order."
+  },
+  {
+   "edit": "Adds a test that, with the compiler patched to be active, the PPM condition is true for non-empty registers and false for empty ones.",
+   "place": "test_semi_adder.py, TestSemiAdderPPM.test_condition_with_compiler",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The only earlier condition test covers the no-compiler False case, and the catalyst tests call the rule directly. A condition that always returned False would otherwise go unnoticed."
+  },
+  {
+   "edit": "Adds a test that _semi_adder_ppm is registered as a decomposition of SemiAdder.",
+   "place": "test_semi_adder.py, TestSemiAdderPPM.test_registered",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The other PPM tests use the rule object directly, so dropping it from add_decomps would not make them fail."
+  },
+  {
+   "edit": "Adds the (3, 2) case to the correctness test so that an x register longer than y is checked.",
+   "place": "test_semi_adder.py, TestSemiAdderPPM.test_ppm_correctness parametrization",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The earlier correctness and arithmetic cases all had len(x) <= len(y), so the PPM ladder's truncation of x was never run for correctness. The lengthened line appears to exceed 100 characters and would need reformatting."
+  },
+  {
+   "edit": "Raises the number of repeated PPM runs in the correctness test from 2 to 20, with a comment, so that random measurement branches are reached.",
+   "place": "test_semi_adder.py, TestSemiAdderPPM.test_ppm_correctness loop",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "Corrections depend on random outcomes, and with 2 runs a given branch is missed about a quarter of the time per case. The compiled QNode is reused, so the extra runs add coverage without recompiling."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3949740992,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The comment is on the arithmetic test parametrized over input values (x, y), while entry 6 adds a register size only to the separate test_ppm_correctness and adds no input values or sizes to the arithmetic test."
+  },
+  {
+   "comment_id": 3937647807,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches operator2.py, the MidMeasure special-case branch or has_fixed_sig."
+  },
+  {
+   "comment_id": 3937621906,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches mid_measure.py or the signature of MidMeasure's wires argument."
+  },
+  {
+   "comment_id": 3949733421,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit replaces the hard-coded default_rng(11) with the seed fixture; entries 6 and 7 change only the parametrization and repeat count of that test."
+  }
+ ],
+ "dollars": 0.2445
+}

@@ -1,0 +1,60 @@
+{
+ "case": "deer-flow-5248",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "When the human-anchored trimmer rejects a multi-message window, the over-budget formatted text now keeps both its oldest and newest content instead of only its head, with a new test and a matching statement of this in the docs.",
+   "place": "backend/packages/harness/deerflow/agents/middlewares/summarization_middleware.py: _trim_summary_section_ends (new), _build_summary_input_text, _build_summary_prompt; backend/tests/test_summarization_summary_text.py: test_over_budget_tool_only_window_keeps_oldest_and_newest; middlewares/AGENTS.md item 18",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The first round sent the whole AI/Tool window into a strategy=\"first\" cut, which drops the newest tool results once over budget. The new test asserts that both OLDEST and NEWEST survive within the limit, which head-only trimming would fail."
+  },
+  {
+   "edit": "Moves the summarization-fallback and None-passthrough note from a free-standing paragraph at the top of the file into the SummarizationMiddleware entry of the middleware list.",
+   "place": "backend/packages/harness/deerflow/agents/middlewares/AGENTS.md: '### Middleware Chain' intro and item 18",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The paragraph sat between the '### Middleware Chain' heading and the chain's own introduction, although it concerns only one middleware. Item 18 already documents that middleware's compaction invariants."
+  },
+  {
+   "edit": "Moves the new paragraph about compaction's trim limit below the paragraph that introduces /compact.",
+   "place": "README.md: 'Manual Context Compaction' section",
+   "kind": "text",
+   "verdict": "needless",
+   "reason": "The wording is unchanged and was accurate in either position, so this only changes the reading order."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3929779560,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the memory flush hook, the per-agent memory opt-out or either compaction path's handling of it."
+  },
+  {
+   "comment_id": 3945911501,
+   "own": true,
+   "met": "yes",
+   "by": [
+    1
+   ],
+   "reason": "The over-budget AI/Tool-only fallback for multi-message windows now keeps the newest content along with the oldest, which removes the head-only bias the reviewer objected to, and a test and docs cover it."
+  },
+  {
+   "comment_id": 3944704913,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes how subagent attribution is derived or which context keys are server-owned."
+  },
+  {
+   "comment_id": 3945911502,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The new test uses no escapable characters, and the README paragraph was only moved, so nothing states or tests that the budget applies before escaping."
+  }
+ ],
+ "dollars": 0.1494
+}

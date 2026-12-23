@@ -1,0 +1,67 @@
+{
+ "case": "xagent-2125",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Whitespace that comes before the first text chunk is now held back and prefixed to that chunk (or emitted alone if the input is all whitespace), so the metadata wrapper no longer drops it; the now-redundant empty-chunk `continue` goes with it.",
+   "place": "chunk_strategies.py, _split_by_separators_core",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "Before this, a whitespace-only leading unit was appended on its own and then removed by the `if unit.strip()` filter in _split_by_separators_with_metadata, so characters were lost. In character windowing, which joins units with \"\", that can fuse adjacent paragraphs."
+  },
+  {
+   "edit": "Whitespace-only stretches before, between and after protected blocks are now attached to a neighbouring unit instead of being discarded, with a parametrized test that checks the records rejoin to the input.",
+   "place": "chunk_strategies.py, _split_by_separators_with_metadata_and_protection (test: test_whitespace_survives_around_protected_blocks)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "Previously such gaps went to the metadata splitter, which filters out blank units, so the newlines between two code blocks or after a block were deleted. This is the same character loss the pull request sets out to stop, and the test would catch it."
+  },
+  {
+   "edit": "The comment above the regex is shortened to say that exactly one capturing group is needed because the loop reads (text, delimiter) pairs, dropping the account of the old bug.",
+   "place": "chunk_strategies.py, _split_by_separators_core (comment above `pattern`)",
+   "kind": "text",
+   "verdict": "needless",
+   "reason": "The shorter comment still states the constraint correctly, but it is only a rewording of a comment that was already accurate. The regression tests' docstrings still describe the old bug."
+  },
+  {
+   "edit": "The comment on the whitespace-only branch is shortened, removing the explanation that such runs come from adjacent separators.",
+   "place": "chunk_strategies.py, _split_by_separators_core (comment in the `elif chunks` branch)",
+   "kind": "text",
+   "verdict": "wrong",
+   "reason": "It now reads `Whitespace-only runs (e.g. \"\u3002 \")`, but \"\u3002 \" is not whitespace-only because \u3002 is visible punctuation. Only the space left between the two adjacent separators is, and the removed words \"adjacent separators\" were what made the example make sense."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4012286221,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches jieba_dictionary.py or cleans up the temporary staging file."
+  },
+  {
+   "comment_id": 3941164479,
+   "own": true,
+   "met": "yes",
+   "by": [
+    1
+   ],
+   "reason": "The else branch now does `leading += chunk`, and the new `leading` comment says it holds whitespace seen before the first chunk with text, so it is clear without tracing the loop that the branch only runs before any chunk exists."
+  },
+  {
+   "comment_id": 3990588849,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit adds a PostgreSQL row-lock test or changes the path lists in the migration test workflow."
+  },
+  {
+   "comment_id": 3941164487,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The redundant word-spacing test is neither removed nor folded into the lossless test, and the new parametrized test covers protected blocks instead."
+  }
+ ],
+ "dollars": 0.14
+}

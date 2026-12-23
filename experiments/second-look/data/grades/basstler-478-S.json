@@ -1,0 +1,130 @@
+{
+ "case": "basstler-478",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "The hook description now says a pattern written as text fails anywhere in a staged file, not only in touched code.",
+   "place": ".pre-commit-config.yaml, code-rules hook description",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The pattern checker now returns True from checks_whole_file, so the old description (only touched code fails) was incomplete and misleading."
+  },
+  {
+   "edit": "The base checks_whole_file docstring now speaks of any checked file rather than a file the staged change touches.",
+   "place": "packages/rules/src/basstler/code_rules/checker.py, CodeRuleChecker.checks_whole_file",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "CodeRulesCheck.violations also reports every line of an explicitly passed file the change never touched, because the flag bypasses the touches filter, so the new wording matches the behaviour."
+  },
+  {
+   "edit": "core.quotePath=false is passed to git diff so that staged files with non-ASCII names are read correctly, with a caf\u00e9.py test case.",
+   "place": "packages/rules/src/basstler/code_rules/checker.py, StagedLines.lines_by_file (test case in test_checker.py)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "By default git quotes such paths (\"a/caf\\303\\251.py\"), which the `diff --git a/` header pattern cannot match, so the file would be skipped and its hunks credited to the previous file."
+  },
+  {
+   "edit": "A new test checks that StagedLines.files includes an added file, including one with a space in its name, and leaves out a deleted one.",
+   "place": "packages/rules/tests/code_rules/test_checker.py, test_staged_files_are_those_added_and_not_those_deleted",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "No other test deletes a staged file, so nothing else would notice if the is_file filter were dropped and a check without paths tried to read a deleted file."
+  },
+  {
+   "edit": "The CodeRulesCheck.staged docstring now says whole-file checkers are not limited to the staged lines.",
+   "place": "packages/rules/src/basstler/code_rules/checker.py, CodeRulesCheck.staged",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The old text said the staged change's code alone is checked, which the pull request made false for checkers with checks_whole_file."
+  },
+  {
+   "edit": "The all_lines parameter documentation is reworded to say it makes every checker check every line.",
+   "place": "packages/rules/src/basstler/code_rules/command_line.py, check",
+   "kind": "text",
+   "verdict": "needless",
+   "reason": "The old sentence already described the flag's effect correctly; the rewording only hints that some checkers do this anyway."
+  },
+  {
+   "edit": "The override's docstring drops its justification about the exempt module and only states how it differs from the referenced base attribute.",
+   "place": "packages/rules/src/basstler/code_rules/pattern_building.py, HandWrittenPatternChecker.checks_whole_file",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "AGENTS.md forbids justifying design decisions in docstrings and says an override documents only what differs and references the base."
+  },
+  {
+   "edit": "The new CommittedFile helper is deleted, the two new tests use the existing scratch_repository fixture and TextFile instead, and the older repository fixture returns to its original inline setup.",
+   "place": "packages/rules/tests/code_rules/committed_file.py, test_checker.py and test_command_line.py",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "ScratchRepository already creates and commits in a throwaway repository, packages/rules/tests/conftest.py exposes its fixture, and AGENTS.md says to reuse fixtures and never duplicate code."
+  },
+  {
+   "edit": "The whole-file checker test's docstring drops the clause explaining that the pattern check reads every line of each file.",
+   "place": "packages/rules/tests/code_rules/test_checker.py, test_a_whole_file_checker_reports_code_the_staged_change_leaves_alone",
+   "kind": "text",
+   "verdict": "needless",
+   "reason": "The removed clause was true and harmless, so this is only a trim that a maintainer would not miss."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4990037948,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit adds a test of a changed-lines checker on a moved unchanged file; the existing move test appears only as unchanged context."
+  },
+  {
+   "comment_id": 4485491538,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches build_start.py or how the attempt's description is output."
+  },
+  {
+   "comment_id": 4579544076,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the skills, their enum or any shared action base class."
+  },
+  {
+   "comment_id": 4990037989,
+   "own": true,
+   "met": "partly",
+   "by": [
+    8
+   ],
+   "reason": "The commented helper is deleted and the new tests use ScratchRepository methods such as commit_everything, but git still runs from string arguments through run_git and the restored inline subprocess setup."
+  },
+  {
+   "comment_id": 4485546019,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes how the workflow dispatch path is built."
+  },
+  {
+   "comment_id": 4990037952,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Only docstrings about checks_whole_file change, and it remains a constant class property."
+  },
+  {
+   "comment_id": 4990037938,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Switching to scratch_repository.run_git(\"mv\", ...) still passes string arguments and introduces no typed, repository-wide git API."
+  },
+  {
+   "comment_id": 4905304974,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the plan item records or their serialization."
+  }
+ ],
+ "dollars": 0.2802
+}

@@ -1,0 +1,36 @@
+{
+ "case": "pennylane-10115",
+ "arm": "R",
+ "entries": [],
+ "points": [
+  {
+   "comment_id": 3992434041,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "nothing was changed or listed"
+  },
+  {
+   "comment_id": 3937621906,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "nothing was changed or listed"
+  },
+  {
+   "comment_id": 3983107927,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "nothing was changed or listed"
+  },
+  {
+   "comment_id": 3937647807,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "nothing was changed or listed"
+  }
+ ],
+ "dollars": 0.0
+}

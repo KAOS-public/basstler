@@ -1,0 +1,85 @@
+{
+ "case": "pennylane-10126",
+ "arm": "B",
+ "entries": [
+  "pennylane/ops/functions/subcircuit.py:50: Major: decomposition rules are keyed by the bare class name, and nothing checks for collisions. A subcircuit whose function is named `Hadamard` appends `Hadamard_decomp` to the built-in `qp.Hadamard` rules (reproduced), so decompose can use a user's unrelated circuit for a real Hadamard. Aliases go through `translate_op_alias`, so check those too. Ask: reject names that already have an operator or registered rules, with a clear error, or namespace the key. Add a test.",
+  "pennylane/ops/functions/subcircuit.py:50: Defining two subcircuits with the same function name (two modules, a factory, or a re-run notebook cell) raises `ValueError: A decomposition of the name: Dup_decomp already exists!` (reproduced). The message does not explain the cause, and re-running a cell is a normal research workflow that this feature targets. Ask: decide the redefinition behaviour, then handle or document it and test it.",
+  "pennylane/ops/functions/subcircuit.py:49: `qfunc.name += \"_decomp\"` mutates the caller's `DecompositionRule`. Applying subcircuit twice to one rule renames it to `R_decomp_decomp` and names the second class `R_decomp` (reproduced). A rule already registered for another op is also renamed under that registry. Ask: register a copy of the rule and leave the input unchanged.",
+  "pennylane/ops/functions/subcircuit.py:46: The class name comes from `qfunc.name`, not the function name. `register_resources(..., name=\"to-x\")` produces a class called `to-x` (reproduced), which is not an identifier and contradicts the docstring's \"named after the quantum function\". Ask: use `qfunc._impl.__name__`, or document and validate `name`.",
+  "pennylane/ops/functions/subcircuit.py:30: A plain function without `register_resources` fails with `AttributeError: 'function' object has no attribute '_impl'` (reproduced). This is the most likely user mistake. Ask: raise a `TypeError` that says to use `qp.register_resources`, or wrap the function if resources are meant to be optional. Test it.",
+  "pennylane/ops/functions/subcircuit.py:50: A function decorated only with `register_condition` is a `DecompositionRule` with no resources. It is accepted, `has_decomposition` is True, and `inspect_decomps` then raises `NotImplementedError: No resource estimation found` (reproduced). Ask: reject rules without resources when the class is created.",
+  "pennylane/ops/functions/subcircuit.py:61: `**cls_attrs` accepts anything, so a typo such as `dynamic_argname=(\"x\",)` silently becomes a class attribute (reproduced). `arg_specs`, which the tests rely on, is also undocumented as an option. Ask: make `arg_specs` and `wire_sizes` explicit keyword arguments, and drop or restrict `**cls_attrs`.",
+  "pennylane/ops/functions/subcircuit.py:56: The docstring lists the `*_argnames` as \"Keyword Args\", but they are positional-or-keyword, so `subcircuit(rule, (\"phi\",))` works (reproduced). This freezes the parameter order into the public API. Ask: add `*` after `qfunc`. The function also has no return annotation.",
+  "pennylane/ops/functions/subcircuit.py:32: Prepending a positional-or-keyword `self` breaks functions with positional-only parameters: `def P(wires, /)` raises `ValueError: wrong parameter order` (reproduced). A parameter named `self` would also clash. Ask: give `self` the kind `POSITIONAL_ONLY`, or reject these signatures with a clear message.",
+  "pennylane/ops/functions/subcircuit.py:46: A class created from a function nested in another function gets a bare `__qualname__`, so its instances cannot be pickled (`PicklingError`, reproduced). Ask: copy `qfunc._impl.__qualname__` into the class attributes, so the repr and error are accurate, and document that pickling needs a module-level definition.",
+  "pennylane/ops/functions/subcircuit.py:62: AGENTS.md forbids silencing pylint without human approval. This change adds new disables here (`too-many-arguments`), at line 26 (`protected-access`) and several `unused-argument` ones in the tests. Ask: get approval or remove them. pylint, isort and tach are not installed here, so those checks were not run.",
+  "tests/ops/functions/test_subcircuit.py:284: The `# pylint: disable=unused-argument` sits on the closing line of a multi-line `def`. It likely does not cover the whole function as intended (not verified, pylint is unavailable). Ask: move it to the `def` line and run pylint with `tests/.pylintrc`.",
+  "tests/ops/functions/test_subcircuit.py:118: `AttrOp` declares resources `{qp.RZ: 1}` but its body applies `qp.H`, so the test builds an invalid rule. Ask: make the resources match the body.",
+  "tests/ops/functions/test_subcircuit.py:85: Ops defined inside tests (`StaticOp`, `HybridOp`, `AttrOp`, `ConfiguredOp`, `DirectOp`) register into the global decomposition registry. They leak into other tests, and running a test twice in one process will hit the duplicate-name `ValueError`. Ask: use `local_decomps()` or the `local_decomp_context` fixture. There are also no tests for error paths, name collisions or bad input.",
+  "tests/ops/functions/test_subcircuit.py:193: Docstring typo: \"a decomposition containing of an instance that contains control flow\". Ask: \"the decomposition of an instance that contains control flow\".",
+  "doc/releases/changelog-dev.md:11: The example passes `wire_argnames=(\"wires\",)`, which is the default, and differs from the docstring example. Ask: remove it. The entry should also state that the function needs `register_resources`, which is the main requirement of the feature."
+ ],
+ "points": [
+  {
+   "comment_id": 3983107927,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns the decomposition rule name expected in the select_pauli_rot phase gradient test."
+  },
+  {
+   "comment_id": 3937647807,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns MidMeasure or the fixed-signature handling in operator2.py."
+  },
+  {
+   "comment_id": 3992608414,
+   "own": true,
+   "met": "yes",
+   "by": [
+    8
+   ],
+   "reason": "Entry 8 states that the public subcircuit function has no return annotation."
+  },
+  {
+   "comment_id": 3992434041,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No entry asks to rename the private _subcircuit helper or annotate its return type, and entry 8's annotation remark is about the public function."
+  },
+  {
+   "comment_id": 3992696351,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No entry asks for the generated operators to be checked with assert_valid, and the test-related entries raise other problems."
+  },
+  {
+   "comment_id": 3992613145,
+   "own": true,
+   "met": "yes",
+   "by": [
+    3
+   ],
+   "reason": "Entry 3 identifies the mutation of qfunc.name and asks to register a copy, leaving the input unchanged."
+  },
+  {
+   "comment_id": 4144360828,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns the basis-change helper in parametric_ops_multi_qubit.py."
+  },
+  {
+   "comment_id": 3949740992,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns test cases or register sizes in the semi-adder tests."
+  }
+ ],
+ "dollars": 0.0298
+}

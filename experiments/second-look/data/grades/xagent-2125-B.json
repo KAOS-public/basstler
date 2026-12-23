@@ -1,0 +1,46 @@
+{
+ "case": "xagent-2125",
+ "arm": "B",
+ "entries": [
+  "src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py:111: Major: separators are still deleted on the default recursive path. `_split_by_separators_with_metadata` drops whitespace-only units. When the text between two protected ranges, or between a range and the end of the text, is only whitespace, the core returns that one unit and this filter discards it (line 161 does the same for whitespace-only protected matches). Reproduced with default params: \"intro\\n\\n```\\nx=1\\n```\\n\\nafter\" gives \"intro\\n\\n```\\nx=1\\n```after\". Two adjacent code blocks fuse into \"``````\", and \"foo ```\\nc\\n``` bar\" gives \"```bar\". This breaks the Markdown and contradicts the PR title. Ask: keep whitespace units (attach them to the neighbouring record, including across range boundaries), leave the final strip to the window level, and add a protected-content regression test.",
+  "src/xagent/core/tools/core/RAG_tools/chunk/chunk_document.py:213: Major (rollout): documents already ingested keep their corrupted chunks. `config_hash` is built only from chunking params, so re-chunking the same parse with the same config finds `existing_chunks` and returns them with `created: False`. Nothing in the key reflects that the splitter changed. Ask: add a splitter or algorithm version to the hash (checking `get_chunk_params_whitelist`, which filters the keys), or document an explicit delete and re-chunk/re-embed step in the PR. Decide this before merge.",
+  "src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py:319: Check needed (inferred from code, not measured with real tiktoken): with `use_token_count=True`, the merge adds up token counts of individual units. Now that every space is kept, most units look like \"word \". cl100k_base would likely count the trailing space as its own token, while the joined text merges it into the next word. Chunks could then come out well under `chunk_token_size`. Offline, only the char//4 fallback runs, and it errs the other way: 230-232 estimated tokens for a limit of 200 (old code: 289). Ask: measure with the real encoding. If confirmed, count tokens on the joined candidate text or attach whitespace in a way that matches tokenisation.",
+  "tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py:129: Coverage gap: the lossless test exercises only `_split_by_separators_core`, not the wrappers or `apply_recursive_strategy`, which is why the deletion at line 111 of the source file passes (56 tests in the chunk folder pass). No input starts with whitespace, so the new `else: chunks.append(chunk)` branch for a leading whitespace run is untested. Ask: add end-to-end cases with protected blocks, under both character and token sizing, and a leading-whitespace case.",
+  "tests/core/tools/core/RAG_tools/chunk/test_chunk_strategies.py:144: Minor: `test_words_keep_their_spaces` repeats the first input of `test_splitting_is_lossless`. Its second assert (`\"CSVintegration\" not in ...`) is implied by the equality just above it. Ask: delete this test.",
+  "src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py:67: Nit: the comment, and the new test docstrings, narrate the old bug (\"dropped every other delimiter\", \"Nothing else here checked that\"). This will read as stale after merge. Ask: keep only the invariant (exactly one capturing group, because the loop reads text/delimiter pairs) and move the history to the commit body.",
+  "src/xagent/core/tools/core/RAG_tools/chunk/chunk_strategies.py:81: Minor (commit message, anchored at the new chunk handling): the commit body only repeats the subject. It does not explain the cause (one capturing group per separator), the new handling of whitespace runs, the changed chunk boundaries, or what happens to existing data. Ask: write a real body and PR description covering these."
+ ],
+ "points": [
+  {
+   "comment_id": 3990588849,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns the missing PostgreSQL concurrency test for the row lock in task_start_protocol or its registration in the migration workflow."
+  },
+  {
+   "comment_id": 4012286221,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns cleanup of the orphaned temporary staging file in jieba_dictionary.py."
+  },
+  {
+   "comment_id": 3941164487,
+   "own": true,
+   "met": "yes",
+   "by": [
+    5
+   ],
+   "reason": "Entry 5 identifies the same redundant test_words_keep_their_spaces test, with the same duplicated input and implied assertion, and asks to delete it."
+  },
+  {
+   "comment_id": 3941164479,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 6 concerns comments narrating the old bug and entry 4 notes the else branch is untested, but neither asks for a comment stating that the branch only fires on the first fragment."
+  }
+ ],
+ "dollars": 0.0213
+}

@@ -6,17 +6,17 @@
   "packages/google-auth/tests/transport/test_requests.py"
  ],
  "before": {
-  "passed": 0,
+  "passed": 64,
   "not passed": 0
  },
  "S": {
-  "passed": 0,
+  "passed": 69,
   "broken": [],
   "gone": [],
   "new and failing": []
  },
  "R": {
-  "passed": 0,
+  "passed": 66,
   "broken": [],
   "gone": [],
   "new and failing": []

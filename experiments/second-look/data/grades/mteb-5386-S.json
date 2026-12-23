@@ -1,0 +1,79 @@
+{
+ "case": "mteb-5386",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Tells readers that to access prompt-typed embeddings directly they must pass the `<task_name>/<prompt_type>` folder to the cache backend.",
+   "place": "docs/get_started/advanced_usage/cache_embeddings.md, 'Caching Embeddings To Re-Use Them'",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The access example below points at `<cache>/<task_name>`, which for retrieval tasks no longer holds vectors because `_get_or_create_cache` appends `prompt_type.value`."
+  },
+  {
+   "edit": "Warns that embeddings earlier versions cached directly in the task folder for prompt-typed tasks are not reused and will be recomputed.",
+   "place": "docs/get_started/advanced_usage/cache_embeddings.md, 'Caching Embeddings To Re-Use Them'",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "This is true: with a non-None prompt_type the wrapper only loads from the subfolder and has no fallback or migration, so upgrading users would otherwise recompute without knowing why."
+  },
+  {
+   "edit": "Extends the Returns line of the docstring to say the cache is for the task and prompt type.",
+   "place": "mteb/models/cache_wrappers/cache_wrapper.py, CachedEmbeddingWrapper._get_or_create_cache",
+   "kind": "text",
+   "verdict": "needless",
+   "reason": "The summary line and Args of the same docstring already say the cache is per task and prompt type, so this only rewords."
+  },
+  {
+   "edit": "Iterates over `cache_dict.values()` to close caches instead of looping over a copied key list with a variable named `task`.",
+   "place": "mteb/models/cache_wrappers/cache_wrapper.py, CachedEmbeddingWrapper.close",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "Behaviour is unchanged since close does not mutate the dict. The pull request made the keys (task_name, prompt_type) tuples, so the name `task` had become misleading, and the list copy and re-lookup were redundant."
+  },
+  {
+   "edit": "Asserts that each prompt type's subdirectory holds the three cache files after evaluating the mock tasks, replacing the weak task-name assertion.",
+   "place": "tests/test_models/test_cached_embedding_wrapper.py, test_wrapper_mock_tasks",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "NumpyCache writes exactly vectors.npy, index.json and dimension, and PromptType has only query and document. The isolation test checks returned vectors but not the documented on-disk layout through a real evaluation, whereas the old `task_name` assertion said nothing about caching."
+  },
+  {
+   "edit": "Removes the try/finally that explicitly closed the wrapper after evaluation.",
+   "place": "tests/test_models/test_cached_embedding_wrapper.py, test_wrapper_mock_tasks",
+   "kind": "test",
+   "verdict": "needless",
+   "reason": "`CachedEmbeddingWrapper.__del__` and `NumpyCache.__del__` already close and flush, and `save()` runs after each add, so dropping the explicit close only returns the test to its original style."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3939816129,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "None of the edits touch colqwen_models.py or how the revision is passed to the model loader."
+  },
+  {
+   "comment_id": 3940518669,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The test edits change only test_wrapper_mock_tasks and do not move the prompt-type-dependent behaviour from a mocked encode into the dummy model class."
+  },
+  {
+   "comment_id": 3939811698,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes any model entry's pinned revision."
+  },
+  {
+   "comment_id": 3940513570,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit adds an assertion that document embeddings differ from query embeddings, and entry 5 only counts cache files in each prompt type's subdirectory."
+  }
+ ],
+ "dollars": 0.1358
+}

@@ -1,0 +1,50 @@
+{
+ "case": "xagent-4097",
+ "arm": "B",
+ "entries": [
+  "src/xagent/web/models/agent.py:38: Blocker, failing test: `xinference_widget_bindings.encrypted_secret` is missing from `ENCRYPTED_COLUMNS` in `web/services/encryption_key_rotation.py`. `test_catalog_matches_live_columns_and_encryption_naming_conventions` passes on HEAD~1 and fails with this commit. Offline key rotation would leave this secret under the old key, startup key validation would not check it, and the binding would then silently return 403. Add the column to the catalog, decide whether it is required ciphertext, and add rotation coverage. The same file has two other failures (`test_master_cli_rejects_equivalent_public_destination_before_database`), which also fail on an exported copy of HEAD~1.",
+  "src/xagent/web/models/agent.py:28: Blocker: the new table has no Alembic revision. The web app only gets it through `create_all` after the upgrade. `validate_worker_schema` compares Alembic heads only, so a worker accepts a database without the table. `_requires_ticket` and `_resolve_mcp_task_headers` would then raise on it, for example if workers roll out before the web app. Add an idempotent migration with the FK and cascade, plus a migration test.",
+  "src/xagent/web/xinference_integration.py:216: There is no way to remove a binding: no DELETE route or other path. Once an Agent is bound, `_requires_ticket` rejects widget-key and unsigned visitors permanently. Only deleting the Agent undoes it, including after a mistaken binding or a leaked secret (the secret can be replaced, but the binding cannot be revoked). Add an admin, owner-scoped DELETE with tests.",
+  "src/xagent/web/xinference_integration.py:260: The connector is checked only at bind time. The URL is copied and `connector_id` is discarded. If the connector is later deleted or deactivated, the user loses ownership, or the admin loses the admin role, the binding stays live. Headers would still go to any MCP config of that task with the same URL. If the connector URL is edited, headers silently stop. Store `connector_id` and re-check it, with its current URL, ownership and active state, in `_bound_widget`; or document the snapshot behaviour and provide revocation.",
+  "src/xagent/web/xinference_integration.py:199: The 422 response echoes the shared secret. I reproduced it: a PUT with `shared_secret` but no `connector_id` returns `detail[0].input.shared_secret` in plain text. `SecretStr` does not protect raw input in validation errors, and proxies or clients may log that body. The log line itself is safe. Strip `input` for this route, or validate the body so that errors never include it, and add a test.",
+  "src/xagent/web/xinference_integration.py:149: `decrypt_value` returns its input on failure, and the `secret == encrypted` check then returns None with no log. A wrong or rotated key looks like an invalid grant (403) or missing MCP headers. Use `decrypt_value_strict`, catch `EncryptionDecodeError`, log the agent ID (never the value), and still fail closed.",
+  "src/xagent/web/xinference_integration.py:184: Precedence between the two binding sources is inconsistent. Ticket exchange always uses the environment binding for its Agent. Header resolution falls through to a leftover database row when the environment URL differs or the environment headers are empty. This happens if an operator adds environment settings for an already bound Agent; the 409 only guards the other order. Headers could then be signed with the stale database secret. Return early when the task's Agent is the deployment-managed one.",
+  "src/xagent/web/xinference_integration.py:247: Only the path suffix of the URL is validated. `ftp://a/v1/assistant/mcp` passes the path check, as does a URL with a query string. Require an http(s) scheme and a host, and decide whether query and fragment are allowed. Add tests for the 422 cases.",
+  "src/xagent/web/xinference_integration.py:163: `_requires_ticket` opens a second session on every widget auth check while the request already holds one, which adds pool pressure. It also returns True for rows that `_bound_widget` rejects (owner mismatch or undecryptable secret), leaving the widget unusable with no recovery route. Failing closed is reasonable, but make it deliberate: comment it, test it, and pair it with the DELETE route.",
+  "example.env:57: The new API-managed setup is documented nowhere; `example.env` still describes only the environment and file settings. Document the capabilities and binding endpoints, the required admin role and connector, the secret format, precedence against the environment settings, the need for ENCRYPTION_KEY, and how to revoke.",
+  "tests/web/api/test_xinference_widget.py:36: The single new test calls the handlers directly, so routing, auth dependencies and request validation are never exercised over HTTP. It also has no cases for the 409 legacy conflict, the URL or secret 422s, an inactive or non-owned connector, an owner mismatch, an undecryptable secret, or Agent deletion cascading to the binding. Add HTTP-level and negative tests."
+ ],
+ "points": [
+  {
+   "comment_id": 4766333687,
+   "own": true,
+   "met": "yes",
+   "by": [
+    3
+   ],
+   "reason": "Entry 3 names the lack of any way to remove a binding and asks for an admin, owner-scoped DELETE, which is the reviewer's request."
+  },
+  {
+   "comment_id": 3931158344,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry mentions build_isolated_ssl_context or its naming."
+  },
+  {
+   "comment_id": 3931158352,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns the HTTPS proxy's SSL context in mcp_oauth.py."
+  },
+  {
+   "comment_id": 4766564210,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No entry asks to short-circuit header resolution on the Assistant MCP path suffix before querying; entry 7's early return concerns precedence for the deployment-managed Agent, and entry 8 concerns bind-time URL validation."
+  }
+ ],
+ "dollars": 0.0215
+}

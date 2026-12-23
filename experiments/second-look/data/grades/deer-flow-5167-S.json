@@ -1,0 +1,69 @@
+{
+ "case": "deer-flow-5167",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "The lead agent's automatic summarization now passes `skip_memory_flush=not memory_enabled`, so compaction no longer writes memory for an opted-out agent (with the extended middleware test).",
+   "place": "backend/packages/harness/deerflow/agents/lead_agent/agent.py: _create_summarization_middleware and build_middlewares",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "`create_summarization_middleware` appends `memory_flush_hook` whenever memory is globally enabled unless `skip_memory_flush` is set (summarization_middleware.py:963-966), so the first round still leaked passive writes."
+  },
+  {
+   "edit": "Manual `/compact` now loads the agent config and skips the memory flush for opted-out agents or when the config cannot be loaded, with tests, an updated warning and a memory AGENTS.md sentence.",
+   "place": "backend/packages/harness/deerflow/runtime/context_compaction.py: compact_thread_context, _create_compaction_middleware",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The `/threads/{id}/compact` route passes `agent_name` into this function, which previously built the middleware with the flush hook enabled, so an opted-out agent's messages could still reach memory."
+  },
+  {
+   "edit": "`DeerFlowClient` now reads the agent's `memory_enabled`, passes it to the middleware and prompt builders, and adds it to the agent cache key so a changed policy rebuilds the agent (with tests).",
+   "place": "backend/packages/harness/deerflow/client.py: DeerFlowClient._ensure_agent",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The embedded client calls `build_middlewares` and `apply_prompt_template` itself and both default to `memory_enabled=True`, so the opt-out was ignored on this path; a missing config is still tolerated."
+  },
+  {
+   "edit": "Removes the early return that stopped the run ledger from recording effective memory when the agent has memory disabled.",
+   "place": "backend/packages/harness/deerflow/agents/middlewares/dynamic_context_middleware.py: DynamicContextMiddleware._record_effective_memory",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "A `__memory` message already checkpointed before the opt-out stays in history and is still sent to the model, and `_effective_memory_message` records exactly such pre-existing blocks; the guard made the ledger omit them. With no such block nothing is recorded anyway."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3944704914,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches tool_progress_middleware.py, so the hook name is not passed in by the wrappers and no async-path test is added."
+  },
+  {
+   "comment_id": 3985371583,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit moves the phase-transition recording outside the state lock or changes the lock comment."
+  },
+  {
+   "comment_id": 3929779560,
+   "own": true,
+   "met": "yes",
+   "by": [
+    1,
+    2,
+    3
+   ],
+   "reason": "Automatic compaction (lead agent and embedded client) and manual `/compact` now skip the memory flush for opted-out agents, with regression tests under that setting, though they check the flag wiring with stand-ins rather than running a real summarization."
+  },
+  {
+   "comment_id": 3929780535,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Nothing removes or filters previously injected memory messages from state; entry 4 only changes what the run ledger records and adds no toggle regression for this."
+  }
+ ],
+ "dollars": 0.2961
+}

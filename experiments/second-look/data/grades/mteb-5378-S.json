@@ -1,0 +1,44 @@
+{
+ "case": "mteb-5378",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Adds a parametrized test that loads the three Vultron models through `load_model` and checks that hard-coded revision hashes reach the model and processor, with the stubs moved into a shared `colpali_classes` fixture that also bypasses `_check_requirements`.",
+   "place": "tests/test_models/test_colqwen_models.py: colpali_classes, test_vultron_models_load_pinned_revision (and the adjusted test_colqwen3_5_wrapper_forwards_revision)",
+   "kind": "test",
+   "verdict": "needless",
+   "reason": "The wrapper's forwarding of `revision` is already tested, and `ModelMeta.load_model` passes `revision=self.revision` to every loader generically. The new cases mostly repeat the hashes from the three ModelMeta entries, so they would need updating on every pin bump and cannot tell whether a hash exists on the Hub."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3940513570,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The edits only touch the ColQwen tests and add no assertion in the cached embedding wrapper test that document and query embeddings differ."
+  },
+  {
+   "comment_id": 3939811698,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 1 only adds a test that checks hard-coded hashes reach the loaders; it does not update any model entry's revision or establish that those hashes are the latest."
+  },
+  {
+   "comment_id": 3939816129,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The edits change only tests, so how the wrapper passes the revision to the model loader is unchanged."
+  },
+  {
+   "comment_id": 3940518669,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The shared fixture stubs colpali_engine in the ColQwen tests and does not move the cached embedding test's prompt-type behaviour into the dummy model class."
+  }
+ ],
+ "dollars": 0.0924
+}

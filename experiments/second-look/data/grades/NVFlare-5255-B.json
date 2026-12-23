@@ -1,0 +1,44 @@
+{
+ "case": "NVFlare-5255",
+ "arm": "B",
+ "entries": [
+  "examples/advanced/hello-pt-environments/job.py:131: High: `--data_root` is forwarded unresolved, and the local CIFAR-10 cache is never checked. The beginner `job.py` calls `expanduser().resolve()` and `validate_cifar10()` before a local run; this continuation drops both. A relative path such as `--data_root data` would be resolved against each client's working directory rather than the caller's, so the clients should fail to find the cache. A missing cache is reported only after simulation or POC startup. This comes from reading the code; I did not run it with CIFAR-10 data. Ask: for `sim` and `poc` when not exporting, resolve and validate as the beginner job does. Leave the path untouched for `prod` and export. Add tests for both cases.",
+  "examples/advanced/hello-pt-environments/job.py:188: High: in POC, an unsuccessful or unknown status raises, and the `except` block then calls `env.stop(clean_up=True)`. This deletes the server and client logs and any downloaded result, which are what is needed to diagnose the failure. The message at line 187 even says to review those logs. `Run.get_result` also caches `None` if the one status query fails, so a job that succeeded and was downloaded can be deleted as `unsuccessful status: None`. Ask: keep the workspace once a job has been submitted (services are already stopped by `get_result`) and print its path. If deletion is intended, do not tell the user to review the logs, handle an unknown status separately, and say in README line 50 that a job which finishes unsuccessfully is also deleted, not only provisioning, submission or monitoring failures. Update `test_main_rejects_unsuccessful_poc_status` to match.",
+  "examples/advanced/hello-pt-environments/job.py:187: Medium: in `prod`, a monitoring or download failure, or Ctrl-C, leaves the job possibly still running on the shared system. The error gives no job ID and no next step, and the README does not cover this case. Ask: include `run.get_job_id()` in the error and document `nvflare job monitor`, `download` and `abort` for recovery.",
+  "examples/advanced/hello-pt-environments/README.md:30: Medium: the CI claim is overstated. The POC test asserts only that simulation and POC accuracies are equal, so both could drift from the documented 75%/77% and still pass (the artifacts from my run do show 75/77). No test exports with `ProdEnv`: `test_exported_job_uses_the_bundled_shared_application` uses the default `sim` environment, and production is only constructed. Ask: assert 75.0 and 77.0 in the integration test, and either add a prod export test or remove `/export` from the sentence.",
+  "tests/unit_test/examples/hello_pt_environments_job_test.py:250: Low: no test covers Ctrl-C during monitoring. `Run.get_result` does not catch `KeyboardInterrupt`, so `main`'s own handler is the only cleanup on that path. The parametrized `KeyboardInterrupt` case covers provisioning only, where `PocEnv` does the cleanup. Ask: add a case where `get_result` raises `KeyboardInterrupt` and assert `env.stop(clean_up=True)`.",
+  "examples/advanced/hello-pt-environments/README.md:17: Low: the example only works inside a full repository checkout, because `job.py` imports the model, client and data code from `../../hello-world/hello-pt`. Copying this folder alone, after installing from `requirements.txt`, fails at import. Ask: state this requirement in the README.",
+  "(HEAD commit message):0: Process: the commit has no `Signed-off-by` line, and CONTRIBUTING.md says DCO is enforced on all pull requests. It also requires verified commit signatures. Ask: the author signs off and signs the commit (`git commit --amend -s -S`) before opening the PR."
+ ],
+ "points": [
+  {
+   "comment_id": 3983343537,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns the login deadline or streamed request waits in the HCI client API."
+  },
+  {
+   "comment_id": 3993594849,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 1 concerns the advanced job script and asks to add validation there, which does not raise the reviewer's point of removing validation from the beginner job script and leaving it to the client."
+  },
+  {
+   "comment_id": 3982079933,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No entry asks for public success or export-requested checks in the recipe layer; entries 1 and 2 only touch export handling and status behavior in other respects."
+  },
+  {
+   "comment_id": 4011543606,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry addresses unavailable server log responses or a log.txt fallback in the session manager's progress monitor."
+  }
+ ],
+ "dollars": 0.0235
+}

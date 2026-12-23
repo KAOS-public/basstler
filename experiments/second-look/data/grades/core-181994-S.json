@@ -1,0 +1,165 @@
+{
+ "case": "core-181994",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Moves the proxy view, MIME map and signed-URL construction into a new views.py with one helper used by both event data and the media source, removing the duplicated encoding and signing code.",
+   "place": "views.py: async_generate_media_proxy_url and MotionEyeMediaProxyView; __init__.py: _get_media_event_data; media_source.py",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "__init__.py had hand-built the same proxy path and signing call that media_source.py did, with the route string repeated; both now go through one helper."
+  },
+  {
+   "edit": "Registers the proxy view in the integration's async_setup (adding CONFIG_SCHEMA) instead of in async_get_media_source, so event file URLs work without media_source.",
+   "place": "__init__.py: async_setup; media_source.py: async_get_media_source",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "media_source is only in after_dependencies, while webhook events always emit proxy URLs, which would return 404 if the media source platform never loaded."
+  },
+  {
+   "edit": "Drops the explicit requires_auth = True from the proxy view.",
+   "place": "views.py: MotionEyeMediaProxyView",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "HomeAssistantView already defaults requires_auth to True (helpers/http.py), so behaviour is unchanged and the maintainer would not miss the edit."
+  },
+  {
+   "edit": "Makes the proxy return 404 for a config entry that belongs to another integration.",
+   "place": "views.py: MotionEyeMediaProxyView.get (test case other_domain)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "Without the domain check, an authenticated request naming another loaded entry would reach runtime_data.client on a foreign object and fail with a server error."
+  },
+  {
+   "edit": "Replaces numeric status codes in the view with HTTPStatus constants.",
+   "place": "views.py: MotionEyeMediaProxyView.get",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "The status values are identical, so this is style only."
+  },
+  {
+   "edit": "Simplifies the path decoding by dropping the redundant .encode(\"ascii\") and UnicodeDecodeError clause.",
+   "place": "views.py: MotionEyeMediaProxyView.get",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "urlsafe_b64decode accepts str and UnicodeDecodeError is a subclass of ValueError, so it is a harmless tidy-up with no effect on behaviour."
+  },
+  {
+   "edit": "Rejects decoded media paths that are relative or contain '..' before passing them to the motionEye client, with test cases.",
+   "place": "views.py: MotionEyeMediaProxyView.get (test cases relative_path, traversal)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The path is caller-controlled base64 that goes into a motionEye request made with the integration's authenticated session, and nothing else validated it."
+  },
+  {
+   "edit": "Catches MotionEyeClientError in the proxy, logging it and returning 502, with a test case.",
+   "place": "views.py: MotionEyeMediaProxyView.get (test case client_error)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "An unreachable server or missing file would otherwise surface as an unhandled exception and a 500."
+  },
+  {
+   "edit": "Serves previews as image/jpeg even for movies, with image, movie and movie-preview test cases.",
+   "place": "views.py: MotionEyeMediaProxyView.get; test_media_source.py: test_media_proxy",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "Movie thumbnails request preview=1 with kind movies and were labelled video/mp4, although motionEye previews are still images."
+  },
+  {
+   "edit": "Converts MotionEyeClientError from a snapshot request into HomeAssistantError, with a test.",
+   "place": "camera.py: async_camera_image; test_camera.py: test_get_still_image_from_camera_error",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The camera component handles HomeAssistantError but not the client library's exception, which would escape as an unhandled error."
+  },
+  {
+   "edit": "Skips the snapshot request for cameras that are not acceptable or not streaming, not only for missing ones, with a test.",
+   "place": "camera.py: async_camera_image; test_camera.py: test_get_still_image_from_camera_not_streaming",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "async_get_image does not check availability, so a camera the entity reports as unavailable could still be queried; the guard now matches the available property."
+  },
+  {
+   "edit": "Makes both stream tests record the Authorization header and assert it outside the server handler.",
+   "place": "test_camera.py: test_get_stream_from_camera and test_get_stream_from_camera_falls_back_to_surveillance_credentials",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The old flag was set before the in-handler assert, so a wrong header only failed inside the aiohttp server and the test's final assert still passed."
+  },
+  {
+   "edit": "Adds proxy rejection tests for an unknown entry, invalid kind, non-integer camera ID and bad base64.",
+   "place": "test_media_source.py: test_media_proxy_failure",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "These rejection branches existed in the first-round view and had no test."
+  },
+  {
+   "edit": "Adds a test that the proxy rejects unsigned, unauthenticated requests.",
+   "place": "test_media_source.py: test_media_proxy_requires_auth",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "No other test would notice the view being made public, which would expose saved camera media."
+  },
+  {
+   "edit": "Adds an end-to-end test that real signed resolve and thumbnail URLs fetch the right media and expire.",
+   "place": "test_views.py: test_signed_media_url",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "test_media_source.py mocks async_sign_path to a fixed string, so nothing else checks that the generated media source URLs actually reach the proxy with the right arguments."
+  },
+  {
+   "edit": "Adds a test that the proxy returns 404 for an unloaded config entry.",
+   "place": "test_views.py: test_media_proxy_unloaded_entry",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The LOADED-state check had no other coverage."
+  },
+  {
+   "edit": "Adds a test that a media URL resolved over websocket still works after the requesting user is removed.",
+   "place": "test_views.py: test_media_url_outlives_the_requesting_session",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "It would catch losing use_content_user=True, since signing would then use the websocket user's refresh token; the URL already has a query, so media_source does not re-sign it."
+  },
+  {
+   "edit": "Tightens the webhook tests to assert the exact encoded file path in event file URLs.",
+   "place": "test_web_hooks.py: test_event_media_data",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The previous prefix stopped before the encoded path, so an event URL pointing at the wrong file would have passed."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3993912333,
+   "own": true,
+   "met": "yes",
+   "by": [
+    4
+   ],
+   "reason": "The proxy view now returns 404 when `entry.domain != DOMAIN`, before `runtime_data.client` is accessed, and the `other_domain` test case covers it."
+  },
+  {
+   "comment_id": 3993911897,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The proxy still buffers the whole response from `async_get_media` as bytes, with no streaming or forwarding of Range or status headers."
+  },
+  {
+   "comment_id": 3931259649,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The point concerns a heat pump fixture in the weheat diagnostics tests, which none of these motionEye edits touch."
+  },
+  {
+   "comment_id": 3993828401,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The point concerns a docstring in the xbox integration, which none of these edits touch."
+  }
+ ],
+ "dollars": 0.2966
+}

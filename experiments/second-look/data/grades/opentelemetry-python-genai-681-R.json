@@ -1,0 +1,44 @@
+{
+ "case": "opentelemetry-python-genai-681",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Removes the debugging `print` of the exported usage attributes, because the assertion right after it already checks them.",
+   "place": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py, assert_usage",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The print only echoed `actual`, which `assert actual == expected` verifies and pytest shows on failure, so it was needless output. `json` is still used by the HTTP handler, so no import is left unused."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3993735945,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The only edit removes a debugging print from a test helper and does not change how chunk token usage is buffered or assigned."
+  },
+  {
+   "comment_id": 4170283041,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches how computer call or computer call output items are mapped."
+  },
+  {
+   "comment_id": 3993735941,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes the usage mapping or removes the text or image token fields."
+  },
+  {
+   "comment_id": 3993735949,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The edit is in the same test file but only removes a print, leaving the custom HTTP server and synthetic responses as they were."
+  }
+ ],
+ "dollars": 0.0511
+}

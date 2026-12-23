@@ -1,0 +1,65 @@
+{
+ "case": "basstler-442",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "When a re-read record names a different pull request or none, the page now removes the build's CI chip (marked with a new CHECK_STATE attribute) and its promote button, reason and override, with a browser test.",
+   "place": "site_plan_item_records.js planPageDropPullRequestDetails / planPageApplyItemRecords; site_plan.html item_card; cards.py LiveStateAttribute; test_live_item_records.py",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The build renders these from the old pull request's record and form URL, so they would otherwise stay beside the new pull request chip. The test injects elements and calls planPageApplyItemRecords, so it fails if the removal is dropped, though it does not cover the template's own attribute."
+  },
+  {
+   "edit": "The server reads a manifest from GitHub only when the current build wrote a records file for that repository and plan, so a page cannot make it read unpublished repositories or plans with the viewer's login.",
+   "place": "local_server.py LocalSiteRequestHandler.live_item_records and PlanItemRecordsRead.records_file; test_live_item_records.py",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "Before this, any owner/name/directory not starting with a dot was fetched with the gh login. The records_file path matches where RepositorySite writes, and the new test asserts that no GitHub read happens for unpublished paths."
+  },
+  {
+   "edit": "The server now reads item records from the notes branch named by the registry's hub file instead of always the default, through a new RepositorySelection.notes_branch passed in by serve, with a test.",
+   "place": "local_repositories.py RepositorySelection.notes_branch/hub; local_server.py LocalSiteServer.selection/notes_branch_name; local_commands.py serve; test_local_repositories.py",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The build already uses the hub's notes_branch, while the server used PersonalNotesSetting.BRANCH.default, so a hub with its own branch got wrong or missing records. One flaw: hub() now calls PlanHub.from_registry itself and again through notes_branch(), fetching the registry twice per build."
+  },
+  {
+   "edit": "Adds a FeatureHint telling users that an open served plan page picks up new item status and pull requests when they return to its tab.",
+   "place": "contribution.py HubContribution",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "CONTRIBUTING.md asks for a FeatureHint to announce a new feature. The text matches the behaviour: the records are re-read through siteRecheckWhenShown."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4905304006,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit makes ItemRecord implement an existing JSON serializer contract or replaces its hand-written serialization."
+  },
+  {
+   "comment_id": 4515552047,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches pull_request_source.py or consolidates the repeated read_failures field."
+  },
+  {
+   "comment_id": 4905304974,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes how PlanItemRecords is serialized; the local_server.py changes only concern where records are read from and when."
+  },
+  {
+   "comment_id": 4515539560,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit moves the repeated read_failures field into a common base or other shared declaration."
+  }
+ ],
+ "dollars": 0.3453
+}

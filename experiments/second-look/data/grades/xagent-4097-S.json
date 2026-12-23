@@ -1,0 +1,79 @@
+{
+ "case": "xagent-4097",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Adds an Alembic migration, with its overlap note and an upgrade/downgrade test, that creates the new xinference_widget_bindings table.",
+   "place": "src/xagent/migrations/versions/20261223_add_xinference_widget_bindings.py: upgrade/downgrade; tests/migrations/test_20261223_add_xinference_widget_bindings.py",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The pull request added a model with no migration. The revision follows 20261201_user_oauth_account_prefs with no competing child, its columns match the model, and the agents guard follows existing practice."
+  },
+  {
+   "edit": "Documents in example.env how an administrator binds an Agent through the API, as an alternative to the environment settings.",
+   "place": "example.env: Xinference Assistant integration section",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The new route is hidden from the schema (include_in_schema=False) and was undocumented. The path, secret regex, connector suffix, encryption key and need for agent_id in the grant exchange all match the code."
+  },
+  {
+   "edit": "Stops MCP header resolution from falling back to a stored binding for the deployment-managed Agent, with a test of deployment precedence.",
+   "place": "src/xagent/web/xinference_integration.py: _resolve_mcp_task_headers; tests/web/api/test_xinference_widget.py: test_deployment_settings_take_precedence_over_a_stored_binding",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "A binding saved before the environment settings were added could still supply headers signed with the stored secret when the connector URL differed from the deployment URL. exchange_widget_ticket already gives the deployment settings precedence, so the two paths now agree."
+  },
+  {
+   "edit": "Bounds the agent_id path parameter of the binding route to the 32-bit range, with an assertion that 2**31 gets 422.",
+   "place": "src/xagent/web/xinference_integration.py: bind_widget; tests/web/api/test_xinference_widget.py: test_binding_rejects_bad_input_and_deployment_managed_agents",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "Only an administrator deliberately sending an impossible ID reaches this, and it matches no Agent anyway. At most it turns a database range error into a 422."
+  },
+  {
+   "edit": "Adds route-level tests of the binding endpoints: admin requirement, capabilities, unsuitable or foreign connectors, bad secrets, deployment-managed Agents and the concurrent-commit conflict.",
+   "place": "tests/web/api/test_xinference_widget.py: binding_setup and the test_binding_* / test_concurrent_binding_change_is_a_conflict tests",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The earlier test called the functions directly and checked only non-owner and missing-connector cases. It would not notice the route losing its admin dependency, or the ownership, active, transport, URL or secret checks being removed."
+  },
+  {
+   "edit": "Adds a test that a stored binding follows secret rotation and is ignored when its secret cannot be decrypted or the Agent changes owner.",
+   "place": "tests/web/api/test_xinference_widget.py: test_stored_binding_follows_rotation_ownership_and_key",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "No other test covers the user_id == Agent.user_id join or the decrypt-failure return in _bound_widget, nor updating a binding with a new secret."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3931158344,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit renames `build_isolated_ssl_context` or touches the SSL context helper."
+  },
+  {
+   "comment_id": 4766333687,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The edits add a migration, documentation, a path bound and tests for binding, but no DELETE endpoint or other way to remove a binding."
+  },
+  {
+   "comment_id": 4766564210,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 3 adds an early return for the deployment-managed Agent only after the database query has run, and nothing checks the URL's `/v1/assistant/mcp` suffix before querying."
+  },
+  {
+   "comment_id": 3931158352,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes the proxy configuration or passes an SSL context to the HTTPS proxy."
+  }
+ ],
+ "dollars": 0.2119
+}

@@ -1,0 +1,74 @@
+{
+ "case": "superset-44021",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Removes the duplicated version-history bullet from UPDATING.md, keeping the fuller one that mentions guest refusal.",
+   "place": "UPDATING.md, breaking-changes notes",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The first-round diff added two bullets that were identical except for the guest sentence, so this repairs a real editing mistake."
+  },
+  {
+   "edit": "Documents that the version-history and activity API endpoints refuse non-editors with a 403 and always refuse embedded guests.",
+   "place": "docs/docs/using-superset/version-history.mdx, 'Viewing history' section",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "This matches resolve_endpoint_path_entity, which denies guests outright and then calls raise_for_editorship. The user docs previously described only the hidden UI panel for this breaking API change."
+  },
+  {
+   "edit": "Rewords the references to `_version_endpoint_models` from 'mirrors ... dispatch' to 'like the ... allowlist' in a comment and a test docstring.",
+   "place": "superset/versioning/restore.py, comment above _RESTORE_RELATIONS; tests/unit_tests/versioning/test_restore.py, test_restore_version_fails_closed_for_unregistered_model",
+   "kind": "text",
+   "verdict": "needless",
+   "reason": "The previous wording already pointed at the right symbol and its fail-closed behaviour, so this is rewording the maintainer would not miss."
+  },
+  {
+   "edit": "Corrects the guest gate test's docstring, which claimed a guest is never an editor and that the editorship gate refuses it outright.",
+   "place": "tests/integration_tests/versioning/versions_api_tests.py, test_editorship_gate_refuses_guest_principal",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The old claim was false: is_editor builds a guest's subject IDs from its roles, so a guest whose role subject is among the editors passes raise_for_editorship."
+  },
+  {
+   "edit": "Tightens the guest HTTP test to require exactly 403 instead of also accepting 401, and drops the docstring text that justified the looser check.",
+   "place": "tests/integration_tests/versioning/versions_api_tests.py, test_versions_refuse_guest_even_when_guest_role_is_editor",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "A 401 would mean the guest token never authenticated, so the guest deny was not exercised, and the old assertion would still have passed. With EMBEDDED_SUPERSET patched on, request_loader binds the guest, and the Public role is Gamma-like in the test config, so 403 is the expected result."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3995783844,
+   "own": true,
+   "met": "yes",
+   "by": [
+    5
+   ],
+   "reason": "The guest HTTP test now asserts exactly 403, so a 401 short-circuit can no longer let it pass without reaching the guest deny, which is one of the two remedies the reviewer offered."
+  },
+  {
+   "comment_id": 4020985095,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches listener.py, removes the test-only wrapper or retargets its first-state-retention test."
+  },
+  {
+   "comment_id": 3995783842,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Edit 3 only rewords references to `_version_endpoint_models` in a comment and a docstring, and nothing memoizes the allowlist."
+  },
+  {
+   "comment_id": 3976777046,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes the dashboard data tool, adds a Chart permission or token scope check, or adds a regression test for it."
+  }
+ ],
+ "dollars": 0.1977
+}

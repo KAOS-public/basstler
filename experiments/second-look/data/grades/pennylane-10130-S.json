@@ -1,0 +1,69 @@
+{
+ "case": "pennylane-10130",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Passes `name=` to `register_resources` in all three phase gradient factories so the rules get the intended descriptive names, and adds the matching name test for the RZ rule.",
+   "place": "pennylane/transforms/decompositions/{rz,crz,select_pauli_rot}_phase_gradient.py, the three make_*_to_phase_gradient_decomp factories; tests/transforms/decompositions/test_rz_phase_gradient.py::test_decomp_has_name",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "`DecompositionRule` sets `name or func.__name__`, so before this the names were the `_..._decomp` function names and the PR's own assertions such as `== \"crz_phase_gradient\"` would fail. The RZ rule had no name test."
+  },
+  {
+   "edit": "Shrinks the CRZ and SelectPauliRot name tests to a minimal factory call, dropping the unneeded graph and capture fixtures and wire setup.",
+   "place": "tests/transforms/decompositions/test_crz_phase_gradient.py::test_decomp_has_name; test_select_pauli_rot_phase_gradient.py::test_decomp_has_name (formerly test_decomp_has_a_name)",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The name is fixed at decoration time and does not depend on graph mode or capture, so the fixtures and setup were needless code. The assertions are unchanged."
+  },
+  {
+   "edit": "Replaces the SelectPauliRot name test's copied docstring with one saying it checks the rule's descriptive name.",
+   "place": "tests/transforms/decompositions/test_select_pauli_rot_phase_gradient.py::test_decomp_has_name",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The old docstring said the test checks the rule works as a fixed decomposition and yields correct resources, but it only asserted the name."
+  },
+  {
+   "edit": "Adds a changelog entry announcing the new names of the three phase gradient decomposition rules.",
+   "place": "doc/releases/changelog-dev.md, bug fixes section",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The rule names are user-visible (used for lookup in `DecompCollection`), the project records such fixes in this file, and the entry matches the code: all three inner functions were previously `_decomp_fn`."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3983107030,
+   "own": true,
+   "met": "yes",
+   "by": [
+    1
+   ],
+   "reason": "Rather than changing the expected string, entry 1 passes `name=\"crz_phase_gradient\"` to the CRZ rule, so the test's assertion matches the rule's actual name and the mismatch behind the suggestion is gone."
+  },
+  {
+   "comment_id": 3949733421,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches `test_semi_adder.py` or its hard-coded random seed."
+  },
+  {
+   "comment_id": 3992434041,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches `subcircuit.py`, so the helper is neither renamed nor given a return type."
+  },
+  {
+   "comment_id": 3983107927,
+   "own": true,
+   "met": "yes",
+   "by": [
+    1
+   ],
+   "reason": "Entry 1 names the SelectPauliRot rule `select_pauli_rot_phase_gradient`, so the test's original expectation is correct and there is no longer a reason to change it to the private function name."
+  }
+ ],
+ "dollars": 0.1735
+}

@@ -1,0 +1,51 @@
+{
+ "case": "opentelemetry-python-genai-681",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Moves the cache-read (`cached_tokens`) assignment into `set_chat_usage_details`, removing the duplicate extraction in the streaming and non-streaming paths, the `_self_cached_prompt_tokens` buffer and the imports this leaves unused.",
+   "place": "utils.py set_chat_usage_details; chat_wrappers.py _ChatStreamMixin._set_usage, _cleanup and both __init__s; patch.py _set_response_properties",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "Both paths already called the helper with the same `usage`, and `cache_read_input_tokens` defaults to None, so behaviour is unchanged for absent or null details. No other reference to the removed field or imports remains in those files."
+  },
+  {
+   "edit": "Removes the `print` that dumped the exported usage attributes before the assertion in the new token usage test.",
+   "place": "tests/test_chat_token_usage.py assert_usage",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "It was debug output that checks nothing, since `assert actual == expected` on the next line already reports the values on failure. `json` is still used elsewhere in the file."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3993735949,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The only test edit removes a debug `print`, and nothing replaces a custom HTTP server or synthetic responses with VCR cassettes or client mocks."
+  },
+  {
+   "comment_id": 4170283041,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches `response_extractors.py` or the handling of computer call and computer call output items."
+  },
+  {
+   "comment_id": 3993735945,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 1 goes the opposite way: it removes the cached-token buffer and its assignment in `_cleanup`, so cached tokens are now set on the invocation during chunk processing through `set_chat_usage_details`."
+  },
+  {
+   "comment_id": 3993735941,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 1 adds the cache-read assignment to `set_chat_usage_details` but removes none of the text or image token mappings."
+  }
+ ],
+ "dollars": 0.133
+}

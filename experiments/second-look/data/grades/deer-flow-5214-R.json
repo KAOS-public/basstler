@@ -1,0 +1,72 @@
+{
+ "case": "deer-flow-5214",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Truncates the model-supplied tool name to 128 characters in the `middleware:tool_progress` event so the persisted payload stays bounded, with a matching comment, documentation in two files and a test.",
+   "place": "backend/packages/harness/deerflow/agents/middlewares/tool_progress_middleware.py, ToolProgressMiddleware._record_phase_transition (with _MAX_AUDIT_TOOL_NAME_CHARS, RUN_EVENT_STREAM.md, runtime/AGENTS.md and test_model_supplied_tool_name_is_truncated_in_event)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "`wrap_tool_call` takes the name straight from `request.tool_call[\"name\"]` and only skips empty or exempt names, so an invented, arbitrarily long name whose error result trips a transition would be persisted whole, against the documented \"bounded `changes`\". The new test uses a 500-character name and would fail without the slice, and the added documentation matches the code."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3944704913,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The edit truncates only the tool name and leaves `is_subagent`/`agent_id` still derived from the caller-supplied context."
+  },
+  {
+   "comment_id": 3985371583,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Nothing moves the transition recording outside the state lock or changes the lock comment."
+  },
+  {
+   "comment_id": 3945911501,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The summarization middleware's fallback trimming is not touched."
+  },
+  {
+   "comment_id": 3943450741,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No scheme or host validation is added to the channel manager's inbound file fetch."
+  },
+  {
+   "comment_id": 3987351940,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The uv extras detection script and its indentation tracking are not changed."
+  },
+  {
+   "comment_id": 3985371586,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The new constant only limits tool name length, while the audit vocabularies and progress-guard error type remain as they were."
+  },
+  {
+   "comment_id": 3929780535,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The dynamic context middleware and frozen memory messages are not touched."
+  },
+  {
+   "comment_id": 3944704914,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The `hook` value and the async path are unchanged, and the new test drives only the sync `wrap_tool_call`."
+  }
+ ],
+ "dollars": 0.2214
+}

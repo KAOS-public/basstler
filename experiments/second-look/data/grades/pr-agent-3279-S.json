@@ -1,0 +1,39 @@
+{
+ "case": "pr-agent-3279",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Removes the `file` and `class_name` rows from the `[pr_add_docs]` options table, because the pull request deleted those keys from configuration.toml.",
+   "place": "docs/docs/tools/add_docs.md, `[pr_add_docs]` options table",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "`pr_add_docs.py` reads only `extra_instructions` and `docs_style`, and the keys are gone from the TOML, so the rows advertised options that do nothing."
+  },
+  {
+   "edit": "Tightens the guard's whole-section rule so a key counts as read only if a file that retrieves the section also names it, allowlists the config keys this exposes as indirect reads, and adds a test that a nonexistent key is reported in every section.",
+   "place": "tests/unittest/test_config_dead_keys.py, `_key_is_read` rule 5, `_read_sources`, `_ALLOWLIST` and `test_guard_reports_a_key_nothing_reads_in_every_section`",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "Several tools call `get_settings().get('config', {})`, so the old rule treated every `[config]` key, including dead ones, as read. The allowlist notes match the code: the conditional at git_provider.py:795-796 and the loop at litellm_ai_handler.py:2105-2112."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3986314244,
+   "own": true,
+   "met": "yes",
+   "by": [
+    2
+   ],
+   "reason": "Rule 5 now counts a key as read only if a file that retrieves the section also names that key, so a lookup naming one key no longer exempts the whole section."
+  },
+  {
+   "comment_id": 3986314241,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 2 changes how sources are read and matched but never lower-cases them once or drops the `re.IGNORECASE` flags, and nothing in it speeds up the test."
+  }
+ ],
+ "dollars": 0.1448
+}

@@ -1,0 +1,44 @@
+{
+ "case": "google-cloud-python-18486",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Decodes a bytes URL to str before parsing it, so an mTLS request with a bytes URL mounts the adapter instead of crashing, with a test for it.",
+   "place": "packages/google-auth/google/auth/transport/requests.py, Request._configure_mtls_if_needed (test: test_mtls_bytes_url_and_plain_http)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "`is_mtls_endpoint` and requests both accept bytes URLs. Without the decode, `urlparse` returns bytes parts, the prefix is garbled, and `get_adapter` on a bytes URL raises a TypeError that `__call__` does not catch."
+  },
+  {
+   "edit": "Skips mounting the mTLS adapter when the URL scheme is not https, with a test for a plain http request.",
+   "place": "packages/google-auth/google/auth/transport/requests.py, Request._configure_mtls_if_needed (test: test_mtls_bytes_url_and_plain_http)",
+   "kind": "code",
+   "verdict": "needless",
+   "reason": "Plain http to an mTLS host is not a realistic call. Without the guard, the adapter is mounted only on that `http://host/` prefix, where no TLS handshake happens and no certificate is sent."
+  },
+  {
+   "edit": "Adds `Request._reset_mtls` and calls it from `configure_mtls_channel`, so a lazily mounted per-origin adapter with the old certificate no longer overrides the newly configured `https://` adapter, with a test.",
+   "place": "packages/google-auth/google/auth/transport/requests.py, Request._reset_mtls and AuthorizedSession.configure_mtls_channel (test: test_configure_mtls_channel_replaces_lazy_mtls_adapter)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "requests picks the longest matching prefix, so the per-origin mount would keep sending the stale certificate on token refresh, including after the 401 certificate-rotation path. The test would fail without the reset."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4129195107,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "None of the edits changes the `except` clause or gives the mTLS configuration step its own `try` block, so `OSError` from `self.session.request` would still be wrapped as the comment describes."
+  },
+  {
+   "comment_id": 4129195135,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The added tests cover bytes and plain-http URLs and adapter replacement on reconfiguration, but none snapshots `session.adapters` around a repeated call to the same origin and asserts it is unchanged."
+  }
+ ],
+ "dollars": 0.1531
+}

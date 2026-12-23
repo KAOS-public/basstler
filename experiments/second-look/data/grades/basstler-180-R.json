@@ -1,0 +1,79 @@
+{
+ "case": "basstler-180",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Adds a `notes_repository_access` row, checked before the notes branch is fetched, so a cloud session that cannot reach the notes repository is told to attach it instead of only seeing a missing branch (with its enum member and needs-setup test).",
+   "place": "plugin/hooks/check-setup.sh, notes branch section; src/basstler/setup/report.py SetupCheck; tests/hooks/test_check_setup.py",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The pull request title covers the notes repository, and check-setup had no such row. `basstler.personal_notes.access` prints nothing when the repository is reachable and the attach instruction otherwise, which the shared helper turns into needs-setup in the cloud."
+  },
+  {
+   "edit": "Reports an access check that itself fails as in-progress, unverified (cloud) or info (local) instead of treating its empty output as `ok`, with stub and tests.",
+   "place": "plugin/hooks/check-setup.sh, report_repository_access; tests/hooks/test_check_setup.py; tests/dataset/stubs/access_check_fails.py",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The first round's `|| access=\"\"` led straight to the `ok` row, so a crashed or not-yet-installed package passed the gate. The new tests would catch a return to that."
+  },
+  {
+   "edit": "Tells the reader of a failed access check to run `python -m <module>` to see why it failed.",
+   "place": "plugin/hooks/check-setup.sh, report_repository_access",
+   "kind": "code",
+   "verdict": "wrong",
+   "reason": "The message drops the arguments and keeps only `$1`. `-m basstler.plan_site.build_start` without `check-access` runs `start_build`, which dispatches a real build, and `basstler.personal_notes.access` without the required `--retry` fails with a usage error."
+  },
+  {
+   "edit": "Reports an informational `plan_site_access` row when there is no notes branch, so the row is not silently missing, with a test.",
+   "place": "plugin/hooks/check-setup.sh, the else branch of fetch_personal_notes_branch; tests/hooks/test_check_setup.py",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "`report_plan_site_access` was called only when the fetch succeeded, so `--only plan_site_access` printed nothing otherwise, although sibling rows such as `plan_site` report in both branches. The new test fails without the line."
+  },
+  {
+   "edit": "Tells setup-personal-notes to clear a needs-setup access row before any other setup step.",
+   "place": "plugin/skills/setup-personal-notes/SKILL.md, step 1",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The skill's numbered steps cover neither access row, and an unreachable notes repository would otherwise be handled as a missing notes branch."
+  },
+  {
+   "edit": "Widens the prerequisite check's access paragraph to cover the notes row, follows the row's own detail, and bars running setup or the skill until it passes.",
+   "place": "plugin/skills/setup-personal-notes/prerequisite-check.md, The procedure",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "Without it, a `notes_repository_access` gap would fall through to running setup against an unreachable repository. The detail from `RepositoryAttachment.instruction()` already names the add_repo call, push access and retry command, so dropping them from the document loses nothing in the cloud."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4905304974,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the plan item records collection or makes it use the JSON serializer contract."
+  },
+  {
+   "comment_id": 4512954069,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The no-plan-site test is neither changed, justified nor removed, and the new row for a missing notes branch (entry 4) is a different case."
+  },
+  {
+   "comment_id": 4485543979,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes how the workflow dispatch path is built in build_start.py."
+  },
+  {
+   "comment_id": 4512949992,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The local session still gets the same informational detail through the refactored helper, the new 'run it to see why' hint applies only to cloud sessions, and the local test's name and assertions are unchanged."
+  }
+ ],
+ "dollars": 0.34
+}

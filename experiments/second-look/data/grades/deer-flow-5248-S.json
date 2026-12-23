@@ -1,0 +1,74 @@
+{
+ "case": "deer-flow-5248",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "An over-budget window of several messages that the inherited trimmer rejects now keeps both its oldest and newest text with the middle omitted, instead of only the start, with new tests for over-budget and tiny budgets and an updated comment.",
+   "place": "backend/packages/harness/deerflow/agents/middlewares/summarization_middleware.py: _trim_summary_section_text, _build_summary_input_text, _build_summary_prompt (tests in backend/tests/test_summarization_summary_text.py)",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "With strategy=\"first\" the newest activity in such a window was cut off. The new branch returns early when the text fits or no tail budget remains, otherwise keeps head, marker and tail within the limit, and only this fallback path selects it."
+  },
+  {
+   "edit": "The existing rescued-user test now requires each sentinel to appear exactly once, so it catches duplicated history.",
+   "place": "backend/tests/test_summarization_summary_text.py: test_rescued_user_does_not_drop_earlier_tool_exchanges",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "If the `head == text` guard broke, an under-budget window would be emitted twice and an `in` check would still pass. The new tests all use over-budget input, so they would not notice this."
+  },
+  {
+   "edit": "The README now says that the middle of an over-long, multi-message assistant/tool-only window is omitted.",
+   "place": "README.md: Manual Context Compaction",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "It describes user-visible loss of history, and its \"spans several messages\" condition matches the `len(messages_to_summarize) > 1` check in _build_summary_prompt."
+  },
+  {
+   "edit": "The description of trim_tokens_to_summarize now says that an over-limit assistant/tool-only window keeps its oldest and newest text and omits the middle.",
+   "place": "backend/docs/summarization.md: trim_tokens_to_summarize",
+   "kind": "text",
+   "verdict": "wrong",
+   "reason": "It leaves out the several-messages condition. A single over-limit assistant or tool message still uses strategy=\"first\" and keeps only its start, so the statement is false for that case."
+  },
+  {
+   "edit": "The middleware AGENTS.md note now says the tool-only fallback keeps the oldest and newest text using strategy=\"ends\".",
+   "place": "backend/packages/harness/deerflow/agents/middlewares/AGENTS.md: Middleware Chain summarization note",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The previous wording described only generic bounded trimming, which no longer says how this path behaves for the usual multi-message window. It omits the single-message exception but serves as the maintainer's pointer to the new strategy."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3929779560,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the memory flush hook, manual `/compact` or the agent's memory opt-out, and no regression test for it is added."
+  },
+  {
+   "comment_id": 3945911502,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The new tests and documentation say nothing about the budget applying before escaping, and no test uses escapable input."
+  },
+  {
+   "comment_id": 3944704913,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes how subagent attribution is derived or which context keys are server-owned."
+  },
+  {
+   "comment_id": 3945911501,
+   "own": true,
+   "met": "yes",
+   "by": [
+    1
+   ],
+   "reason": "An over-budget, multi-message AI/Tool-only window now keeps its newest text as well as its oldest, with an updated comment and tests, which removes the loss of recent exchanges the reviewer raised."
+  }
+ ],
+ "dollars": 0.1415
+}

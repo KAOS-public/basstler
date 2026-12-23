@@ -1,0 +1,97 @@
+{
+ "case": "xagent-2125",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Adds `_append_piece` and rebuilds the core splitter loop on it, so leading whitespace joins the first real chunk instead of becoming a blank chunk that callers drop, with tests for leading and blank input.",
+   "place": "chunk_strategies.py: _append_piece and _split_by_separators_core; test_chunk_strategies.py: test_leading_whitespace_joins_the_first_chunk and new lossless inputs",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "Before, a whitespace-only first run was appended as its own chunk, and `_split_by_separators_with_metadata` filters out units where `unit.strip()` is empty, so those characters were lost. The new loop keeps them, and with one capturing group the removed None guards are unnecessary."
+  },
+  {
+   "edit": "Reworks the protected-content path to collect raw pieces, merge whitespace into neighbouring pieces and filter blanks only at the end, so whitespace around protected blocks is no longer deleted, with a parametrized test.",
+   "place": "chunk_strategies.py: _split_by_separators_with_metadata_and_protection; test_chunk_strategies.py: test_whitespace_around_protected_blocks_is_kept",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The old code split each gap through the metadata wrapper, which dropped a whitespace-only gap such as the `\\n\\n` between two code blocks. In the new code every blank unit is merged with the following block or the preceding piece."
+  },
+  {
+   "edit": "Rewrites the core splitter's docstring to state the lossless guarantee instead of listing implementation steps.",
+   "place": "chunk_strategies.py: _split_by_separators_core docstring",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The old text described 'handling None parts', which the new code no longer does. The new guarantee holds: every part is appended to some chunk, and empty input gives an empty list."
+  },
+  {
+   "edit": "Shortens the comment about the single capturing group, removing the account of the earlier bug.",
+   "place": "chunk_strategies.py: _split_by_separators_core, comment above the pattern",
+   "kind": "text",
+   "verdict": "needless",
+   "reason": "The old comment was accurate, and the new one is also true because the separators are escaped. This is mainly a matter of how much history to keep."
+  },
+  {
+   "edit": "Trims or removes the long explanatory docstrings on the splitter tests.",
+   "place": "test_chunk_strategies.py: test_splitting_is_lossless and test_delimiters_attach_to_the_preceding_chunk",
+   "kind": "text",
+   "verdict": "needless",
+   "reason": "This is rewording only; the old docstrings explained the regression accurately and no behaviour or coverage depends on the change."
+  },
+  {
+   "edit": "Removes `test_words_keep_their_spaces` and one lossless input because they repeat other coverage.",
+   "place": "test_chunk_strategies.py: TestSplitBySeparatorsCore",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The removed test's sentence is already the first lossless input, so its equality and 'CSVintegration' assertions add nothing. The separators in \"a, b, c. d e f\" also appear in the remaining mixed input."
+  },
+  {
+   "edit": "Changes the delimiter-attachment test input to include `\u3002 `, so it checks that a whitespace-only run joins the preceding chunk.",
+   "place": "test_chunk_strategies.py: test_delimiters_attach_to_the_preceding_chunk",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The expected `documents\u3002 ` pins the direction of the merge for adjacent separators. The lossless test only checks the joined text and would not notice a change there."
+  },
+  {
+   "edit": "Adds a test that empty or blank input produces no chunks or records.",
+   "place": "test_chunk_strategies.py: test_empty_and_blank_text_produce_no_records",
+   "kind": "test",
+   "verdict": "needless",
+   "reason": "`apply_recursive_strategy` skips blank paragraphs before reaching the protected splitter, and an empty string from the core splitter would be filtered by the metadata wrapper. It guards edge cases with little practical effect."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4012286221,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the jieba dictionary copy or cleans up its temporary staging file."
+  },
+  {
+   "comment_id": 3941164479,
+   "own": true,
+   "met": "yes",
+   "by": [
+    1
+   ],
+   "reason": "The loop is rebuilt on `_append_piece`, which removes the hard-to-trace else branch and documents in its docstring that whitespace opening the text joins the next piece, so there is nothing left to comment on."
+  },
+  {
+   "comment_id": 3941164487,
+   "own": true,
+   "met": "yes",
+   "by": [
+    6
+   ],
+   "reason": "`test_words_keep_their_spaces` is removed, and its input string is already covered by `test_splitting_is_lossless`."
+  },
+  {
+   "comment_id": 3990588849,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit adds a PostgreSQL concurrency test for the row lock or registers any files in the migration test workflow."
+  }
+ ],
+ "dollars": 0.1521
+}

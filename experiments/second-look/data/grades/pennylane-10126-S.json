@@ -1,0 +1,102 @@
+{
+ "case": "pennylane-10126",
+ "arm": "S",
+ "entries": [
+  {
+   "edit": "Registers a renamed copy of the decomposition rule instead of renaming the caller's object in place, and adds a test that reuses the same rule twice.",
+   "place": "pennylane/ops/functions/subcircuit.py, _subcircuit; tests/ops/functions/test_subcircuit.py, TestDecomposition.test_input_rule_is_not_modified",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "The old `qfunc.name += \"_decomp\"` mutated the passed rule, so a second `subcircuit` call on it would create a class named `..._decomp`. `DecompositionRule` is a plain object that shallow-copies safely, and the new test would fail on the old code."
+  },
+  {
+   "edit": "Notes in the docstring that `**cls_attrs` can be used to set class attributes such as `arg_specs`.",
+   "place": "pennylane/ops/functions/subcircuit.py, subcircuit docstring",
+   "kind": "text",
+   "verdict": "needless",
+   "reason": "The statement is true, since `arg_specs` is an `Operator2` class variable passed through `cls_attrs`, but it only adds an example to an already correct description."
+  },
+  {
+   "edit": "Replaces the two duplicated `_subcircuit` calls and the local `wrapper` with a single kwargs dict and `partial(subcircuit, **kwargs)` when no function is given.",
+   "place": "pennylane/ops/functions/subcircuit.py, subcircuit",
+   "kind": "code",
+   "verdict": "useful",
+   "reason": "It removes a repeated seven-argument call. The partial re-enters `subcircuit` with the same arguments and `cls_attrs`, so both decorator forms behave as before."
+  },
+  {
+   "edit": "Corrects the declared resources of the test operator `AttrOp` from `RZ` to `H` to match its body.",
+   "place": "tests/ops/functions/test_subcircuit.py, TestClassCreation.test_extra_class_attributes",
+   "kind": "test",
+   "verdict": "useful",
+   "reason": "The body applies only `qp.H(wires)`, so the registered `{qp.RZ: 1}` was false, even though this test only checks `custom_attr`."
+  },
+  {
+   "edit": "Fixes the garbled docstring \"a decomposition containing of an instance\" in the control-flow test.",
+   "place": "tests/ops/functions/test_subcircuit.py, TestDecomposition.test_decomposition_with_control_flow_matches_qfunc",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The old sentence was ungrammatical and confusing, and the new one correctly describes what the test checks."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 3992613145,
+   "own": true,
+   "met": "yes",
+   "by": [
+    1
+   ],
+   "reason": "The rule is now copied and the copy is renamed, so the caller's `qfunc.name` is no longer mutated."
+  },
+  {
+   "comment_id": 3949740992,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the semi-adder arithmetic test or adds input values or register sizes."
+  },
+  {
+   "comment_id": 3992696351,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The test edits fix resources and a docstring and add a rule-reuse test, but none calls `assert_valid` on a generated operator."
+  },
+  {
+   "comment_id": 3992608414,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The `subcircuit` body was refactored, but no return type annotation was added to its signature."
+  },
+  {
+   "comment_id": 3992434041,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "The helper is still named `_subcircuit` and has no declared return type."
+  },
+  {
+   "comment_id": 3983107927,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit changes the select-Pauli-rot phase gradient test or its expected rule name."
+  },
+  {
+   "comment_id": 4144360828,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "The use of `partial` in `subcircuit` is unrelated to the basis-change function in `parametric_ops_multi_qubit.py`."
+  },
+  {
+   "comment_id": 3937647807,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches `operator2.py` or how `MidMeasure` is handled."
+  }
+ ],
+ "dollars": 0.1781
+}

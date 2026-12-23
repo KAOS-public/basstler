@@ -1,0 +1,79 @@
+{
+ "case": "basstler-478",
+ "arm": "B",
+ "entries": [
+  "packages/rules/src/basstler/code_rules/checker.py:172: The new no-paths check depends on diff header parsing that misses files. Git quotes non-ASCII paths (`diff --git \"a/\\303\\251.py\" ...`), so the header does not match: the file is absent from `files`, is never checked, and its hunk lines are credited to the previous file. With `diff.noprefix` or `diff.mnemonicPrefix` set, no header matches, so the check finds no files and passes. I confirmed this with real git output and an equivalent regex, not through basstler. The parser predates this change, but the file list now relies on it. Ask: list staged files with `git diff --cached --name-only -z --relative --diff-filter=d`, pin the diff's prefixes and quoting, and add tests for these cases.",
+  "packages/rules/src/basstler/code_rules/command_line.py:77: Without paths, the check takes every staged file and ignores the pre-commit hook's `exclude: ^test_support/basstler_testing/dataset/`. A staged snippet that breaks a rule on purpose fails the manual run although the hook passes it; the hand-written-pattern snippets are examples. Ask: apply the same exclusion, defined in one place, and test it.",
+  "packages/rules/src/basstler/code_rules/checker.py:265: Whole-file checking makes a commit fail on untouched code in any touched or merely moved file. AGENTS.md (Rule application) says existing violations stay unless a change touches them or the user asks for cleanup, and to ask before departing from a rule. Ask: get the maintainer's explicit agreement, state it in the PR description, and record the exception in the rule sources if it is accepted.",
+  "packages/rules/src/basstler/code_rules/checker.py:248: Documentation is now false for whole-file checkers. It affects `CodeRulesCheck.staged` (\"code alone is checked\"), the `all_lines` help at command_line.py:71, and the hook description at .pre-commit-config.yaml:17. Also, `checks_whole_file` speaks only of files the staged change touches, but an explicitly passed, untouched file is now checked in full too. Ask: update all of these to describe the exception.",
+  "packages/rules/src/basstler/code_rules/checker.py:200: `files` comes from the index, but `is_file()` and the checkers read the working tree. A violation that is staged and then fixed or deleted only in the worktree passes, while the commit still contains it. Unstaged edits can also cause failures, with line numbers that don't match the staged ones. The pre-commit hook stashes unstaged changes; a manual run does not. Ask: check the staged content, or refuse or warn when a staged file has unstaged changes, or at least document this.",
+  "packages/rules/src/basstler/code_rules/pattern_building.py:118: The override's docstring breaks the documentation rules. It justifies the design (\"since no module but the exempt one...\"), and it references the overridden member with `:attr:` where AGENTS.md asks for `:meth:`. \"unlike ... default\" is also awkward. Ask: one short line saying what differs, using the required role.",
+  "packages/rules/tests/code_rules/committed_file.py:168: This duplicates scratch-git setup that the codebase already has: `GitCommandRunner.run` and `ScratchRepository` in test_support. It also omits `commit.gpgsign false`, which `ScratchRepository.create` sets because signing environments made test commits fail. Ask: reuse the existing helper, or at least use `GitCommandRunner` and disable signing.",
+  "packages/rules/tests/code_rules/test_checker.py:246: `violations == list(checker.violations(path))` also passes when both are empty, for example if the snippet or checker stops producing violations. The test also does not show the offending source, which AGENTS.md requires for location assertions. Ask: assert the expected offending source text.",
+  "packages/rules/tests/code_rules/test_command_line.py:284: The new behaviour is only partly tested. Nothing covers deleted files being left out of `files`, running without paths with `--all-lines`, nothing staged, or running from a subdirectory. Ask: add at least the deletion and `--all-lines` cases.",
+  "packages/rules/src/basstler/code_rules/command_line.py:77: The commit and PR text is incomplete. There is no `Signed-off-by` line, which CONTRIBUTING.md requires on every commit. There is no release decision with a reason; the stricter check and new no-paths behaviour need one (patch or `release:minor`). The message also carries two subjects, the second sitting in the body as a stray title. Ask: sign off (by the human author), state the release label and why, and merge the message under one subject."
+ ],
+ "points": [
+  {
+   "comment_id": 4990037989,
+   "own": true,
+   "met": "partly",
+   "by": [
+    7
+   ],
+   "reason": "Entry 7 asks to replace the raw git setup in committed_file.py with the existing helper or GitCommandRunner, but does not ask for structured command classes in place of string arguments."
+  },
+  {
+   "comment_id": 4990037948,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No entry asks for a test showing that a changed-lines checker reports nothing on an unchanged moved file; entries 8 and 9 concern other test gaps."
+  },
+  {
+   "comment_id": 4990037938,
+   "own": true,
+   "met": "partly",
+   "by": [
+    7
+   ],
+   "reason": "Entry 7 names the duplicated, unshared git handling in the test helper, but not the need for one typed, structured git API across the repository."
+  },
+  {
+   "comment_id": 4579544076,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns replacing the skill enum with dataclasses under a shared action base class."
+  },
+  {
+   "comment_id": 4485491538,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns using a logger instead of print in build_start.py."
+  },
+  {
+   "comment_id": 4990037952,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Entry 6 is about the override's docstring, not about making the whole-file setting a configurable field with a default."
+  },
+  {
+   "comment_id": 4485546019,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns building the workflow dispatch path with the shared GitHub URL builder."
+  },
+  {
+   "comment_id": 4905304974,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns having the plan item records implement an existing JSON serializer contract."
+  }
+ ],
+ "dollars": 0.0313
+}

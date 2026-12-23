@@ -1,0 +1,49 @@
+{
+ "case": "harness-sdk-4348",
+ "arm": "B",
+ "entries": [
+  "strands-py/src/strands/vended_tools/__init__.py:25: The docstring says make_handoff_to_user accepts a custom message length cap. No such parameter exists: the factory takes only name and description. Ask: remove 'message length cap'.",
+  "strands-py/src/strands/vended_tools/handoff_to_user/handoff_to_user.py:56: Resuming with response=None never completes. In a mocked agent run, the second call ended with stop_reason 'interrupt' again and no tool result, because _Interruptible.interrupt treats None as unanswered. A UI that sends null for no reply will keep re-interrupting. Ask: document that the response must not be None, here and in the docs section.",
+  "site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx:379: The example asks the agent to delete .tmp files but gives it only handoff_to_user, so it cannot delete anything. Ask: add a tool that can (with its safety caveat), or use a scenario that needs only a user reply.",
+  "site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx:386: The example indexes result.interrupts[0] without checking stop_reason. If the model does not call the tool, interrupts is None and this raises TypeError. It also answers only one interrupt, although two handoff calls in one turn produce two. Ask: loop while result.stop_reason == 'interrupt' and respond to every interrupt.",
+  "site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx:361: 'Supported in: all platforms (Python)' is muddled, and the section does not say there is no TypeScript version. The page's Quick Start says each tool is imported from a TypeScript subpath. AGENTS.md also asks for cross-SDK parity in names and concepts. Ask: state that the tool is Python only, and either link a tracking issue for the TypeScript port or explain the gap in the PR description.",
+  "site/src/content/docs/user-guide/concepts/tools/vended-tools.mdx:355: strands_tools already ships a handoff_to_user tool with the same name and different behaviour (interactive input and breakout_of_loop), and the community-tools page documents it. Readers cannot tell which to use, or how to migrate. Ask: add a short note contrasting the two and linking each way. Also link the Interrupts page from this section.",
+  "strands-py/src/strands/vended_tools/handoff_to_user/handoff_to_user.py:30: The docstrings have no Raises section, although raising is the contract: InterruptException on first call, ValueError for a bad message, and RuntimeError on a direct agent.tool call (confirmed: 'cannot raise interrupt in direct tool call'). strands-py/AGENTS.md requires it. Ask: add Raises and mention that direct calls are unsupported.",
+  "strands-py/src/strands/vended_tools/handoff_to_user/handoff_to_user.py:42: The return type is Any, which AGENTS.md says to avoid without good reason. The value is whatever the caller resumes with, and a dict shaped like a ToolResult (status and content) is passed through as the tool's result, including status 'error'. Ask: keep Any if that pass-through is intended, and document it; otherwise normalise the reply.",
+  "strands-py/tests/strands/vended_tools/test_handoff_to_user.py:40: No test runs the tool through an Agent. The resume test sets interrupt.response by hand on a directly built ToolContext, which the class docs call unsupported, so the documented interruptResponse flow is untested. Ask: add an interrupt-and-resume test using tests/fixtures/mocked_model_provider.MockedModelProvider, as strands-py/docs/TESTING.md expects for shared fixtures. Cover two calls in one turn and an empty-string reply.",
+  "strands-py/tests/strands/vended_tools/test_handoff_to_user.py:59: The custom-name test rebuilds ToolContext inline although _tool_context exists, and the assertions do not use the tru_/exp_ pairs or whole-object comparisons that the testing guide asks for. Ask: give the helper a name argument, reuse it, and follow the assertion convention."
+ ],
+ "points": [
+  {
+   "comment_id": 4018835274,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "No entry asks for a fixed, namespaced, exported interrupt name independent of the tool name."
+  },
+  {
+   "comment_id": 4027286771,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns the _resolve_base_url docstring in _openai_bedrock.py."
+  },
+  {
+   "comment_id": 4018835296,
+   "own": true,
+   "met": "yes",
+   "by": [
+    1
+   ],
+   "reason": "Entry 1 identifies the nonexistent message length cap in the same module docstring and asks to remove it."
+  },
+  {
+   "comment_id": 4027307221,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No entry concerns the Raises section of _resolve_base_url; entry 7 is about missing Raises sections in the handoff tool."
+  }
+ ],
+ "dollars": 0.021
+}

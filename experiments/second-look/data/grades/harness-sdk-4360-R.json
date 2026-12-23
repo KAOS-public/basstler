@@ -1,0 +1,67 @@
+{
+ "case": "harness-sdk-4360",
+ "arm": "R",
+ "entries": [
+  {
+   "edit": "Removes the paragraph in the docstring explaining that bedrock-runtime uses a fixed base path while bedrock-mantle's is per model, to drop a repeated explanation.",
+   "place": "strands-py/src/strands/models/_openai_bedrock.py, _resolve_base_url",
+   "kind": "text",
+   "verdict": "needless",
+   "reason": "The same fact is stated in the comment above _RUNTIME_BASE_URL_TEMPLATE, so removing it does no harm. The paragraph was accurate, and dropping it is mostly taste."
+  },
+  {
+   "edit": "Rewords the ordering comment to say the base URL is resolved early so an unknown endpoint raises before any credential lookup or token mint, instead of saving a 'token round trip'.",
+   "place": "strands-py/src/strands/models/_openai_bedrock.py, resolve_bedrock_client_args",
+   "kind": "text",
+   "verdict": "needless",
+   "reason": "The new wording holds: _resolve_base_url runs before provide_token, and only region resolution precedes it. It is a small rewording of an internal comment that already conveyed the ordering intent."
+  },
+  {
+   "edit": "Changes the client_args conflict error to say the values are derived from bedrock_mantle_config rather than 'the Mantle config', since the config can now target bedrock-runtime.",
+   "place": "strands-py/src/strands/models/openai.py and openai_responses.py, __init__",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "With endpoint='runtime' the old message wrongly implied Mantle, and the pull request set out to stop messages naming Mantle. No remaining 'Mantle config' string or test depends on the old wording."
+  },
+  {
+   "edit": "Corrects the test parametrization comment, which claimed bedrock-mantle serves no in-Region ids for the OpenAI GPT models, to say only that it does not accept the cross-Region profiles.",
+   "place": "strands-py/tests/strands/models/test_openai.py and test_openai_responses.py, test_bedrock_mantle_config_endpoint_runtime_base_url",
+   "kind": "text",
+   "verdict": "useful",
+   "reason": "The old claim was false: the neighbouring test and the existing routing tests send in-Region ids such as openai.gpt-5.6-luna to bedrock-mantle. The new sentence agrees with the pull request description."
+  }
+ ],
+ "points": [
+  {
+   "comment_id": 4018835274,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the handoff tool or changes its interrupt name."
+  },
+  {
+   "comment_id": 4027307221,
+   "own": true,
+   "met": "no",
+   "by": [],
+   "reason": "Edit 1 removes the base-path paragraph above the Raises section, but the justification inside Raises (TypedDict not enforced, no silent fallback) is left unchanged."
+  },
+  {
+   "comment_id": 4027286771,
+   "own": true,
+   "met": "yes",
+   "by": [
+    1
+   ],
+   "reason": "Edit 1 removes the docstring paragraph explaining the base paths, which is the duplication the reviewer asked to trim."
+  },
+  {
+   "comment_id": 3996764033,
+   "own": false,
+   "met": "no",
+   "by": [],
+   "reason": "No edit touches the A2A client or adds the remote agent's text to the error."
+  }
+ ],
+ "dollars": 0.1457
+}
