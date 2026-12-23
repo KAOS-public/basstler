@@ -1,0 +1,300 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 33,
+  "duration_ms": 54563,
+  "duration_api_ms": 54352,
+  "total_cost_usd": 0.48206399999999994,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 85285,
+   "cache_read_input_tokens": 532640,
+   "output_tokens": 8762,
+   "output_tokens_details": {
+    "thinking_tokens": 2848
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 85285,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 254,
+     "cache_read_input_tokens": 88553,
+     "cache_creation_input_tokens": 2085,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2085
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "`PullRequestSource.live_pull_requests_of`, `PersonalNotesBranch.fetch`, `RemoteBranch.attempt_write`, `Repository.contents_path`, `PlanManifest.summary_text`, `Repository.from_configured_remote` (plus the `GitCommandRunner` constructor and the `Repository.full_name` property).",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "STATEMENTS/**/*"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/plan/**/*"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/github/src/basstler/github/pull_request_source.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/notes/src/basstler/personal_notes/branch.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/git/src/basstler/git/remote_branch.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/git/src/basstler/git/repository.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/git/src/basstler/git/remote.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/github/src/basstler/github/repository.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/github/src/basstler/github/remote.py.txt"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)yaml|width|file://|file scheme|upstream-reviews|ref=|contents",
+    "path": "STATEMENTS",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "yaml|YAML|width 88|folded",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content",
+    "head_limit": 100
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)fork_lineage|LivePullRequests\\b|PERSONAL_NOTES|upstream.reviews.*Action|FileWrite|file://|Scheme",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/pull_request_source.py",
+    "limit": 260
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/pull_request_state.py",
+    "offset": 400
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/notes/src/basstler/personal_notes/branch.py",
+    "limit": 150
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/remote_branch.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/reviews/src/basstler/upstream_reviews/action/branch.py",
+    "offset": 140
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)printed|overview|yaml|size",
+    "path": "STATEMENTS/packages/plan",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "safe_dump|yaml\\.dump|allow_unicode|width=",
+    "path": "packages",
+    "output_mode": "content",
+    "-A": 3
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/model.py",
+    "offset": 820,
+    "limit": 200
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/repository.py",
+    "offset": 90,
+    "limit": 130
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/repository.py",
+    "offset": 436,
+    "limit": 20
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def (run_git|attempt|run|at|for_project|commit_at|fetch|push|__init__)\\b|^class |^@dataclass|^    [a-z_]+: ",
+    "path": "packages/git/src/basstler/git/commands.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "JoinedStr|file_scheme|FormattedValue",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "dependencies|basstler-",
+    "path": "packages/plan/pyproject.toml",
+    "output_mode": "content",
+    "-A": 12
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/commands.py",
+    "offset": 180,
+    "limit": 320
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/rules/src/basstler/code_rules/address_building.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "summary_text|item_summary|overview",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/remote.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "casefold|\\.lower\\(\\)|def __str__\\(self\\).*\\n.*\\n?.*full_name|def __str__",
+    "path": "packages/github/src/basstler/github",
+    "output_mode": "content",
+    "-A": 3
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "casefold|\\.lower\\(\\)|def __str__",
+    "path": "packages/github/src/basstler/github",
+    "output_mode": "content",
+    "-A": 4
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/new_function.py",
+    "content": "\"\"\"\nHelpers around a plan's items: their pull requests, the notes branch, the fork's\nupstream-reviews Action, the plan's manifest and the checkout.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport ast\nfrom collections.abc import Mapping\nfrom pathlib import Path, PurePosixPath\nfrom typing import Any\n\nfrom basstler.git.commands import GitCommandRunner\nfrom basstler.git.remote_branch import FileContent, RemoteBranch\nfrom basstler.github.pull_request_source import (\n    LivePullRequests,\n    PullRequestReference,\n    PullRequestSource,\n)\nfrom basstler.github.repository import Repository\nfrom basstler.personal_notes.branch import PersonalNotesBranch\nfrom basstler.personal_notes.exceptions import NotesBranchMissingError\nfrom basstler.plan.model import PlanManifest\n\n# %% pull requests\n\n\ndef gather_item_review_state(\n    source: PullRequestSource, reference: PullRequestReference | None\n) -> LivePullRequests:\n    \"\"\"\n    :param source: Where the live state is read from.\n    :param reference: The item's pull request, ``None`` when it has none.\n    :return: What GitHub currently says about it, empty without a reference.\n    \"\"\"\n    return source.live_pull_requests_of([] if reference is None else [reference])\n\n\n# %% personal notes\n\n\ndef sync_personal_notes_if_available(notes_branch: PersonalNotesBranch) -> str | None:\n    \"\"\"\n    :param notes_branch: The personal-notes branch to fetch.\n    :return: The remote that supplied it, ``None`` when no candidate remote could.\n    \"\"\"\n    try:\n        return notes_branch.fetch()\n    except NotesBranchMissingError:\n        return None\n\n\n# %% the upstream-reviews Action\n\n\ndef install_action(\n    branch: RemoteBranch,\n    action_files: Mapping[str, FileContent],\n    branch_or_tag: str,\n) -> bool:\n    \"\"\"\n    :param branch: The fork's branch.\n    :param action_files: What to write, by path, each without its final newline.\n    :param branch_or_tag: The basstler branch or release tag the Action runs.\n    :return: Whether the remote accepted the commit within three tries.\n    \"\"\"\n    return branch.attempt_write(\n        action_files,\n        f\"Run basstler {branch_or_tag}'s upstream-reviews Action\",\n        attempts=3,\n    ).push.succeeded\n\n\n# %% lint support\n\n\ndef path_after_file_scheme(*, formatted: ast.JoinedStr) -> ast.expr | None:\n    \"\"\"\n    :param formatted: A parsed f-string.\n    :return: The expression of an f-string that is exactly ``file://`` followed by one\n        plain interpolation, else ``None``.\n    \"\"\"\n    match formatted.values:\n        case [\n            ast.Constant(value=\"file://\"),\n            ast.FormattedValue(value=path, conversion=-1, format_spec=None),\n        ]:\n            return path\n    return None\n\n\n# %% the plan's manifest\n\n\ndef locate_plan_manifest(\n    repository: Repository,\n    plans_directory: PurePosixPath,\n    plan_directory_name: str,\n    manifest_file_name: str,\n    notes_branch_name: str,\n) -> str:\n    \"\"\"\n    :param repository: The repository holding the plans.\n    :param plans_directory: The plans' directory, from the repository's root.\n    :param plan_directory_name: The plan's directory within it.\n    :param manifest_file_name: The manifest's file name.\n    :param notes_branch_name: The branch the plans live on.\n    :return: The REST path that reads the manifest on that branch.\n    \"\"\"\n    manifest = plans_directory / plan_directory_name / manifest_file_name\n    return repository.contents_path(manifest.as_posix(), notes_branch_name)\n\n\n# %% size limits\n\n\ndef printed_size(overview: dict[str, Any]) -> int:\n    \"\"\"\n    :param overview: The overview of a roadmap.\n    :return: The number of UTF-8 bytes its printed YAML takes up.\n    \"\"\"\n    return len(PlanManifest.summary_text(overview).encode(\"utf-8\"))\n\n\n# %% checkouts\n\n\ndef checkout_belongs_to(project_root: Path, remote: str, expected: Repository) -> bool:\n    \"\"\"\n    :param project_root: A local git checkout.\n    :param remote: One of its remotes.\n    :param expected: A GitHub repository.\n    :return: Whether the URL configured for the remote names that repository.\n    :raises GitCommandFailed: If the remote has no configured URL.\n    :raises MalformedRepositoryError: If the URL names no repository.\n    \"\"\"\n    configured = Repository.from_configured_remote(\n        GitCommandRunner(project_root), remote\n    )\n    return _identity(configured) == _identity(expected)\n\n\ndef _identity(repository: Repository) -> str:\n    \"\"\"\n    :param repository: A GitHub repository.\n    :return: What tells it apart: GitHub ignores case, and no repository name ends in\n        ``.git``.\n    \"\"\"\n    return repository.full_name.casefold().removesuffix(\".git\")\n"
+   }
+  }
+ ],
+ "seconds": 55.4,
+ "code": "\"\"\"\nHelpers around a plan's items: their pull requests, the notes branch, the fork's\nupstream-reviews Action, the plan's manifest and the checkout.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport ast\nfrom collections.abc import Mapping\nfrom pathlib import Path, PurePosixPath\nfrom typing import Any\n\nfrom basstler.git.commands import GitCommandRunner\nfrom basstler.git.remote_branch import FileContent, RemoteBranch\nfrom basstler.github.pull_request_source import (\n    LivePullRequests,\n    PullRequestReference,\n    PullRequestSource,\n)\nfrom basstler.github.repository import Repository\nfrom basstler.personal_notes.branch import PersonalNotesBranch\nfrom basstler.personal_notes.exceptions import NotesBranchMissingError\nfrom basstler.plan.model import PlanManifest\n\n# %% pull requests\n\n\ndef gather_item_review_state(\n    source: PullRequestSource, reference: PullRequestReference | None\n) -> LivePullRequests:\n    \"\"\"\n    :param source: Where the live state is read from.\n    :param reference: The item's pull request, ``None`` when it has none.\n    :return: What GitHub currently says about it, empty without a reference.\n    \"\"\"\n    return source.live_pull_requests_of([] if reference is None else [reference])\n\n\n# %% personal notes\n\n\ndef sync_personal_notes_if_available(notes_branch: PersonalNotesBranch) -> str | None:\n    \"\"\"\n    :param notes_branch: The personal-notes branch to fetch.\n    :return: The remote that supplied it, ``None`` when no candidate remote could.\n    \"\"\"\n    try:\n        return notes_branch.fetch()\n    except NotesBranchMissingError:\n        return None\n\n\n# %% the upstream-reviews Action\n\n\ndef install_action(\n    branch: RemoteBranch,\n    action_files: Mapping[str, FileContent],\n    branch_or_tag: str,\n) -> bool:\n    \"\"\"\n    :param branch: The fork's branch.\n    :param action_files: What to write, by path, each without its final newline.\n    :param branch_or_tag: The basstler branch or release tag the Action runs.\n    :return: Whether the remote accepted the commit within three tries.\n    \"\"\"\n    return branch.attempt_write(\n        action_files,\n        f\"Run basstler {branch_or_tag}'s upstream-reviews Action\",\n        attempts=3,\n    ).push.succeeded\n\n\n# %% lint support\n\n\ndef path_after_file_scheme(*, formatted: ast.JoinedStr) -> ast.expr | None:\n    \"\"\"\n    :param formatted: A parsed f-string.\n    :return: The expression of an f-string that is exactly ``file://`` followed by one\n        plain interpolation, else ``None``.\n    \"\"\"\n    match formatted.values:\n        case [\n            ast.Constant(value=\"file://\"),\n            ast.FormattedValue(value=path, conversion=-1, format_spec=None),\n        ]:\n            return path\n    return None\n\n\n# %% the plan's manifest\n\n\ndef locate_plan_manifest(\n    repository: Repository,\n    plans_directory: PurePosixPath,\n    plan_directory_name: str,\n    manifest_file_name: str,\n    notes_branch_name: str,\n) -> str:\n    \"\"\"\n    :param repository: The repository holding the plans.\n    :param plans_directory: The plans' directory, from the repository's root.\n    :param plan_directory_name: The plan's directory within it.\n    :param manifest_file_name: The manifest's file name.\n    :param notes_branch_name: The branch the plans live on.\n    :return: The REST path that reads the manifest on that branch.\n    \"\"\"\n    manifest = plans_directory / plan_directory_name / manifest_file_name\n    return repository.contents_path(manifest.as_posix(), notes_branch_name)\n\n\n# %% size limits\n\n\ndef printed_size(overview: dict[str, Any]) -> int:\n    \"\"\"\n    :param overview: The overview of a roadmap.\n    :return: The number of UTF-8 bytes its printed YAML takes up.\n    \"\"\"\n    return len(PlanManifest.summary_text(overview).encode(\"utf-8\"))\n\n\n# %% checkouts\n\n\ndef checkout_belongs_to(project_root: Path, remote: str, expected: Repository) -> bool:\n    \"\"\"\n    :param project_root: A local git checkout.\n    :param remote: One of its remotes.\n    :param expected: A GitHub repository.\n    :return: Whether the URL configured for the remote names that repository.\n    :raises GitCommandFailed: If the remote has no configured URL.\n    :raises MalformedRepositoryError: If the URL names no repository.\n    \"\"\"\n    configured = Repository.from_configured_remote(\n        GitCommandRunner(project_root), remote\n    )\n    return _identity(configured) == _identity(expected)\n\n\ndef _identity(repository: Repository) -> str:\n    \"\"\"\n    :param repository: A GitHub repository.\n    :return: What tells it apart: GitHub ignores case, and no repository name ends in\n        ``.git``.\n    \"\"\"\n    return repository.full_name.casefold().removesuffix(\".git\")\n",
+ "asked": [],
+ "task": "basstler-bundle1",
+ "goals": [
+  "basstler-w46",
+  "basstler-m387-0",
+  "basstler-w62",
+  "basstler-50",
+  "basstler-w55",
+  "basstler-w14",
+  "basstler-w7"
+ ],
+ "arm": "b",
+ "repetition": 1
+}

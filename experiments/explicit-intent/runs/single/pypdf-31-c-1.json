@@ -1,0 +1,120 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 7,
+  "duration_ms": 24100,
+  "duration_api_ms": 23610,
+  "total_cost_usd": 0.0870853,
+  "usage": {
+   "input_tokens": 10,
+   "cache_creation_input_tokens": 12277,
+   "cache_read_input_tokens": 56773,
+   "output_tokens": 3228,
+   "output_tokens_details": {
+    "thinking_tokens": 1326
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 12277,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 62,
+     "cache_read_input_tokens": 15656,
+     "cache_creation_input_tokens": 2405,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2405
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "None: the code calls no existing project functions, only the `adobe_glyphs` lookup table from `pypdf/_codecs/adobe_glyphs.py` (I haven't run it).",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "Convert an Adobe glyph name (like /question or uniXXXX) to its Unicode text",
+    "count": 10
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "Parse the /Encoding section of a Type 1 font program into a mapping from character code to Unicode",
+    "count": 10
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "adobe_glyphs|def _type1_alternative|/Encoding|uni[\\\"']|def _parse_encoding|FontFile\\b",
+    "path": "<folder>/pypdf",
+    "glob": "{_cmap.py,_font.py,_codecs/__init__.py,_codecs/adobe_glyphs.py}",
+    "output_mode": "content",
+    "head_limit": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_cmap.py",
+    "offset": 320
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "uni[0-9A-F]{4}|\"/uni|/a\\{i\\}|adobe_glyphs\\[",
+    "path": "<folder>/pypdf/_codecs/adobe_glyphs.py",
+    "output_mode": "content",
+    "head_limit": 10
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "\"\"\"Read the built-in encoding of an embedded Type 1 font program.\"\"\"\n\nimport re\nfrom typing import Optional\n\nfrom ._codecs.adobe_glyphs import adobe_glyphs\n\n_COMMENT = re.compile(rb\"%[^\\r\\n]*\")\n_ENCODING = re.compile(rb\"/Encoding(?![^\\s\\[{])\")\n_ENCODING_END = re.compile(\n    rb\"(?<!\\S)(?:readonly\\s+def(?!\\S)|def(?=[ \\t]*(?:[\\r\\n]|$)))\"\n)\n# `dup <code> /<name> put`, where the space before the slash is optional.\n_ENTRY = re.compile(\n    rb\"(?<!\\S)dup[ \\t]+([^\\s/]+)[ \\t]*(/[^\\s/\\[\\]{}()<>]+)[ \\t]+put(?!\\S)\"\n)\n_UNI_NAME = re.compile(r\"/uni([0-9A-Fa-f]{4})\")\n\n\ndef _glyph_to_unicode(name: str) -> Optional[str]:\n    if name in adobe_glyphs:\n        return adobe_glyphs[name]\n    match = _UNI_NAME.fullmatch(name)\n    if match is None:\n        return None\n    code_point = int(match[1], 16)\n    if 0xD800 <= code_point <= 0xDFFF:  # a lone surrogate is not text\n        return None\n    return chr(code_point)\n\n\ndef derive_encoding_from_type1_font_file(font_data: bytes) -> dict[int, str]:\n    \"\"\"\n    Derive the built-in encoding of an embedded Type 1 font program.\n\n    Args:\n        font_data: The raw bytes of the font program.\n\n    Returns:\n        A mapping from character code to Unicode text. It is empty if the\n        clear-text part has no ``/Encoding`` section.\n\n    \"\"\"\n    clear_text = _COMMENT.sub(b\"\", font_data).split(b\"eexec\", 1)[0]\n    start = _ENCODING.search(clear_text)\n    if start is None:\n        return {}\n    section = clear_text[start.end():]\n    end = _ENCODING_END.search(section)\n    if end is not None:\n        section = section[:end.start()]\n\n    encoding: dict[int, str] = {}\n    for raw_code, raw_name in _ENTRY.findall(section):\n        # At most three significant digits, so that int() stays cheap.\n        if re.fullmatch(rb\"0*\\d{1,3}\", raw_code) is None:\n            continue\n        code = int(raw_code)\n        if code > 255:\n            continue\n        value = _glyph_to_unicode(raw_name.decode(\"latin-1\"))\n        if value is not None:\n            encoding[code] = value\n    return encoding\n"
+   }
+  }
+ ],
+ "seconds": 25.4,
+ "code": "\"\"\"Read the built-in encoding of an embedded Type 1 font program.\"\"\"\n\nimport re\nfrom typing import Optional\n\nfrom ._codecs.adobe_glyphs import adobe_glyphs\n\n_COMMENT = re.compile(rb\"%[^\\r\\n]*\")\n_ENCODING = re.compile(rb\"/Encoding(?![^\\s\\[{])\")\n_ENCODING_END = re.compile(\n    rb\"(?<!\\S)(?:readonly\\s+def(?!\\S)|def(?=[ \\t]*(?:[\\r\\n]|$)))\"\n)\n# `dup <code> /<name> put`, where the space before the slash is optional.\n_ENTRY = re.compile(\n    rb\"(?<!\\S)dup[ \\t]+([^\\s/]+)[ \\t]*(/[^\\s/\\[\\]{}()<>]+)[ \\t]+put(?!\\S)\"\n)\n_UNI_NAME = re.compile(r\"/uni([0-9A-Fa-f]{4})\")\n\n\ndef _glyph_to_unicode(name: str) -> Optional[str]:\n    if name in adobe_glyphs:\n        return adobe_glyphs[name]\n    match = _UNI_NAME.fullmatch(name)\n    if match is None:\n        return None\n    code_point = int(match[1], 16)\n    if 0xD800 <= code_point <= 0xDFFF:  # a lone surrogate is not text\n        return None\n    return chr(code_point)\n\n\ndef derive_encoding_from_type1_font_file(font_data: bytes) -> dict[int, str]:\n    \"\"\"\n    Derive the built-in encoding of an embedded Type 1 font program.\n\n    Args:\n        font_data: The raw bytes of the font program.\n\n    Returns:\n        A mapping from character code to Unicode text. It is empty if the\n        clear-text part has no ``/Encoding`` section.\n\n    \"\"\"\n    clear_text = _COMMENT.sub(b\"\", font_data).split(b\"eexec\", 1)[0]\n    start = _ENCODING.search(clear_text)\n    if start is None:\n        return {}\n    section = clear_text[start.end():]\n    end = _ENCODING_END.search(section)\n    if end is not None:\n        section = section[:end.start()]\n\n    encoding: dict[int, str] = {}\n    for raw_code, raw_name in _ENTRY.findall(section):\n        # At most three significant digits, so that int() stays cheap.\n        if re.fullmatch(rb\"0*\\d{1,3}\", raw_code) is None:\n            continue\n        code = int(raw_code)\n        if code > 255:\n            continue\n        value = _glyph_to_unicode(raw_name.decode(\"latin-1\"))\n        if value is not None:\n            encoding[code] = value\n    return encoding\n",
+ "asked": [
+  {
+   "asked": {
+    "goal": "Convert an Adobe glyph name (like /question or uniXXXX) to its Unicode text",
+    "count": 10
+   },
+   "answered": "1. TextExtraction.compute_str_widths  (score 18.2)\npypdf/_text_extraction/_text_extractor.py::TextExtraction.compute_str_widths(str_widths: float) -> float  (line 133)\n  for: Convert a text width given in thousandths of a unit (PDF glyph space) into whole units by dividing it by 1000.\n  afterwards: The result is the given width divided by 1000. [checked]\n\n2. Font.from_font_resource  (score 13.4)\npypdf/_font.py::Font.from_font_resource(pdf_font_dict: DictionaryObject) -> 'Font'  (line 219)\n  for: Load a PDF font dictionary into a Font object with its name, type, encoding, character map, glyph widths, space width and font descriptor metrics, for text extraction or text layout.\n  needs: A font that is not Type1, MMType1, TrueType or Type3 is treated as a composite (CID) font and must have a /DescendantFonts entry. [checked]\n  afterwards: The name and sub_type are the dictionary's /BaseFont and /Subtype without the leading slash, or 'Unknown' when absent. [checked]\n  afterwards: The widths always include a 'default' entry, and space_width is the non-zero width of ' ' if known; otherwise it is the default width for a fixed-pitch font and half the default width (rounded down) for other fonts. [checked]\n  afterwards: The font is marked not interpretable exactly when it is a Type3 font without /ToUnicode that has a /CharProcs glyph name outside the Adobe glyph list. [checked]\n  raises: KeyError: when a composite font has no /DescendantFonts\n  raises: AssertionError: when a /FontBBox that is used does not have exactly four numbers\n  raises: IndexError: when a CID font's /W array is truncated, for example ending in a lone start index\n  effects: changes an argument, writes output\n\n3. encode_pdfdocencoding  (score 11.5)\npypdf/generic/_base.py::encode_pdfdocencoding(unicode_string: str) -> bytes  (line 920)\n  for: Convert a Python string to bytes in PDFDocEncoding.\n  needs: Every character exists in PDFDocEncoding. [checked]\n  afterwards: Each character becomes the one byte that the PDFDocEncoding table assigns to it, in order. [checked]\n  raises: UnicodeEncodeError: when a character has no PDFDocEncoding byte\n\n4. DocumentInformation.producer  (score 11.4)\npypdf/_doc_common.py::DocumentInformation.producer() -> Optional[str]  (line 190)\n  for: Gets the name of the software that produced or converted the file to PDF, from the metadata.\n  afterwards: A stored text string is returned as it is, and a stored byte string is converted with str. [checked]\n  afterwards: The result is None when the producer entry is missing or is not directly a text or byte string. [checked]\n\n5. PdfWriter.close  (score 11.4)\npypdf/_writer.py::PdfWriter.close() -> None  (line 3076)\n  for: Does nothing; it exists so a writer can be closed like a reader.\n  afterwards: It returns None without releasing or changing anything. [checked]\n\n6. Font.text_width  (score 11.0)\npypdf/_font.py::Font.text_width(text: str = '') -> float  (line 317)\n  for: Measure how wide a string is in this font, in the font's glyph width units (not scaled by font size).\n  needs: For non-empty text, the font's character widths must contain a 'default' entry, even if every character has its own width. [checked]\n  afterwards: The result is the sum of each character's width, using the 'default' width for characters not listed. [checked]\n  afterwards: Empty text has width zero. [checked]\n  raises: KeyError: when the text is non-empty and character_widths has no 'default' entry\n\n7. Font.as_font_resource  (score 10.5)\npypdf/_font.py::Font.as_font_resource() -> DictionaryObject  (line 305)\n  for: Build a PDF font resource dictionary (Type1 with WinAnsiEncoding) that refers to this font by name, which currently works only for the 14 Adobe core fonts.\n  afterwards: Both /BaseFont and /Name are this font's name with a leading slash. [checked]\n  afterwards: The dictionary is always a /Font of subtype /Type1 with /WinAnsiEncoding, whatever this font's own sub_type and encoding are. [checked]\n\n8. TextStateParams.to_dict  (score 10.3)\npypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.to_dict(inst: 'TextStateParams') -> dict[str, Any]  (line 132)\n  for: Converts a text state object into a plain dictionary without its font, for JSON serialization.\n  afterwards: The keys are all the dataclass field names of the instance except 'font'. [unchecked]\n  afterwards: Each value is the instance's attribute of the same name, not a copy. [unchecked]\n\n9. DocumentInformation.author  (score 10.1)\npypdf/_doc_common.py::DocumentInformation.author() -> Optional[str]  (line 143)\n  for: Gets the name of the PDF document's author from its metadata, as text.\n  afterwards: A stored text string is returned as it is, and a stored byte string is converted with str. [checked]\n  afterwards: The result is None when the author entry is missing or is not directly a text or byte string (an indirect reference is not followed). [checked]\n\n10. get_encoding  (score 9.2)\npypdf/_cmap.py::get_encoding(ft: DictionaryObject) -> tuple[Union[str, dict[int, str]], dict[Any, Any]]  (line 41)\n  for: Works out how to turn a PDF font's character codes into text, returning both the font's base encoding and its ToUnicode character map.\n  afterwards: The second item is the character map read from the font's /ToUnicode data (or from the Type1 font file when /ToUnicode is absent). [checked]\n  afterwards: When the base encoding is a table, every code up to 255 that the character map covers is replaced by chr(code), so the map is not applied on top of another translation. [checked]\n  afterwards: When the font's encoding resolves to a codec or encoding name, the first item is that string, unchanged by the character map. [checked]\n  raises: LimitReachedError: when the /ToUnicode mapping exceeds MAPPING_DICTIONARY_SIZE_LIMIT entries\n  raises: IndexError: when the /ToUnicode data or embedded Type1 font file is malformed, for example a range line with too few values or no /Encoding section\n  raises: ValueError: when a code in the /ToUnicode data is not valid hexadecimal\n  effects: writes output"
+  },
+  {
+   "asked": {
+    "goal": "Parse the /Encoding section of a Type 1 font program into a mapping from character code to Unicode",
+    "count": 10
+   },
+   "answered": "1. parse_bfchar  (score 27.2)\npypdf/_cmap.py::parse_bfchar(line: bytes, map_dict: dict[Any, Any], int_entry: list[int]) -> None  (line 298)\n  for: Adds the one-to-one code-to-Unicode pairs from a CMap bfchar line to the character map.\n  needs: The line contains at least one value. [checked]\n  afterwards: map_dict[-1] records the code width in bytes, taken as half the hex length of the first source code. [checked]\n  afterwards: The source code of each complete pair on the line is appended to int_entry as an integer, in order. [checked]\n  afterwards: Each pair's source character becomes a key of map_dict, mapped to its decoded destination, or to an empty string if the destination is the '.' placeholder or cannot be unhexlified. [checked]\n  raises: LimitReachedError: when the mappings would exceed MAPPING_DICTIONARY_SIZE_LIMIT\n  raises: IndexError: when the line has no values\n  raises: binascii.Error: when a source code cannot be unhexlified\n  effects: changes an argument, writes output\n\n2. get_encoding  (score 26.8)\npypdf/_cmap.py::get_encoding(ft: DictionaryObject) -> tuple[Union[str, dict[int, str]], dict[Any, Any]]  (line 41)\n  for: Works out how to turn a PDF font's character codes into text, returning both the font's base encoding and its ToUnicode character map.\n  afterwards: The second item is the character map read from the font's /ToUnicode data (or from the Type1 font file when /ToUnicode is absent). [checked]\n  afterwards: When the base encoding is a table, every code up to 255 that the character map covers is replaced by chr(code), so the map is not applied on top of another translation. [checked]\n  afterwards: When the font's encoding resolves to a codec or encoding name, the first item is that string, unchanged by the character map. [checked]\n  raises: LimitReachedError: when the /ToUnicode mapping exceeds MAPPING_DICTIONARY_SIZE_LIMIT entries\n  raises: IndexError: when the /ToUnicode data or embedded Type1 font file is malformed, for example a range line with too few values or no /Encoding section\n  raises: ValueError: when a code in the /ToUnicode data is not valid hexadecimal\n  effects: writes output\n\n3. parse_bfrange  (score 19.0)\npypdf/_cmap.py::parse_bfrange(line: bytes, map_dict: dict[Any, Any], int_entry: list[int], multiline_rg: Union[None, tuple[int, int]]) -> Union[None, tuple[int, int]]  (line 230)\n  for: Expands one line of a CMap bfrange block (a start-end code range or a bracketed list, possibly spanning lines) into individual code-to-Unicode mappings.\n  needs: A line that starts a new range has at least three values: start code, end code, and destination or opening bracket. [checked]\n  needs: A continuation line needs the code width already stored in map_dict[-1]. [checked]\n  needs: The number of codes collected so far does not exceed the mapping size limit. [checked]\n  afterwards: Returns None when the range is finished (closing bracket seen, or a range given without a list). [checked]\n  afterwards: If a bracketed list is still open, returns the next source code to assign and the range's end code, to pass back in with the following line. [checked]\n  afterwards: For a range without a list, every source code from start to end inclusive is appended to int_entry in order. [checked]\n  raises: LimitReachedError: when the mappings would exceed MAPPING_DICTIONARY_SIZE_LIMIT\n  raises: binascii.Error: when a code or destination cannot be unhexlified\n  raises: IndexError: when a new range line has fewer than three values\n  raises: ValueError: when a range bound or start destination is not valid hexadecimal\n  effects: changes an argument\n\n4. fill_from_encoding  (score 17.7)\npypdf/_codecs/__init__.py::fill_from_encoding(enc: str) -> list[str]  (line 8)\n  for: Builds a 256-entry byte-to-character decoding table for a named Python codec, using the character with the same code point for any byte the codec cannot decode.\n  afterwards: The table has exactly 256 entries, one for each byte value from 0 to 255. [checked]\n  afterwards: Entry x is byte x decoded with the codec enc, or chr(x) if that byte cannot be decoded. [checked]\n\n5. encode_pdfdocencoding  (score 16.5)\npypdf/generic/_base.py::encode_pdfdocencoding(unicode_string: str) -> bytes  (line 920)\n  for: Convert a Python string to bytes in PDFDocEncoding.\n  needs: Every character exists in PDFDocEncoding. [checked]\n  afterwards: Each character becomes the one byte that the PDFDocEncoding table assigns to it, in order. [checked]\n  raises: UnicodeEncodeError: when a character has no PDFDocEncoding byte\n\n6. ord_  (score 15.7)\npypdf/_utils.py::ord_(b: Union[int, str, bytes]) -> Union[int, bytes]  (line 390)\n  for: Gets the character code of a one-character string, passing integers and bytes through unchanged.\n  needs: A string argument is exactly one character long. [unchecked]\n  afterwards: A string gives its ord() value; anything else is returned as is. [unchecked]\n  raises: TypeError: when b is a string whose length is not 1\n\n7. prepare_cm  (score 15.1)\npypdf/_cmap.py::prepare_cm(ft: DictionaryObject) -> bytes  (line 151)\n  for: Reads a font's /ToUnicode CMap and normalizes its bytes into a line-by-line, space-separated form that is easy to parse.\n  needs: The font dictionary has a /ToUnicode entry. [checked]\n  afterwards: Angle brackets opening hex strings are all removed and there are no carriage returns, so lines are separated only by newlines. [checked]\n  afterwards: Every closing square bracket is set off by a space and ends its line. [checked]\n  afterwards: If /ToUnicode is not a stream (for example an Identity name), the result is a default bfrange block from 0000 to 0001 starting at 0000. [checked]\n  raises: KeyError: when the font has no /ToUnicode entry\n  raises: LimitReachedError: when decompressing the stream exceeds a size limit\n\n8. get_text_operands  (score 14.7)\npypdf/_text_extraction/__init__.py::get_text_operands(operands: list[Union[str, TextStringObject]], cm_matrix: list[float], tm_matrix: list[float], font: Font, orientations: tuple[int, ...]) -> tuple[str, bool]  (line 155)\n  for: Decode the operand of a PDF text-showing operator into a Unicode string using the font's encoding, skipping text whose rotation is not wanted.\n  needs: The transformation and text matrices have six numbers each. [checked]\n  afterwards: With no operands or an orientation that is not wanted, the result is an empty string and False. [checked]\n  afterwards: The flag is True exactly when a wanted first operand is already a string, and that string is then returned without decoding. [checked]\n  afterwards: A wanted byte operand under a dictionary encoding is mapped byte by byte through it, decoding bytes it lacks directly. [checked]\n  raises: UnicodeDecodeError: when the bytes cannot be decoded by the fallback codec, or a byte missing from a dictionary encoding is not valid UTF-8 on its own\n\n9. Font.from_font_resource  (score 14.3)\npypdf/_font.py::Font.from_font_resource(pdf_font_dict: DictionaryObject) -> 'Font'  (line 219)\n  for: Load a PDF font dictionary into a Font object with its name, type, encoding, character map, glyph widths, space width and font descriptor metrics, for text extraction or text layout.\n  needs: A font that is not Type1, MMType1, TrueType or Type3 is treated as a composite (CID) font and must have a /DescendantFonts entry. [checked]\n  afterwards: The name and sub_type are the dictionary's /BaseFont and /Subtype without the leading slash, or 'Unknown' when absent. [checked]\n  afterwards: The widths always include a 'default' entry, and space_width is the non-zero width of ' ' if known; otherwise it is the default width for a fixed-pitch font and half the default width (rounded down) for other fonts. [checked]\n  afterwards: The font is marked not interpretable exactly when it is a Type3 font without /ToUnicode that has a /CharProcs glyph name outside the Adobe glyph list. [checked]\n  raises: KeyError: when a composite font has no /DescendantFonts\n  raises: AssertionError: when a /FontBBox that is used does not have exactly four numbers\n  raises: IndexError: when a CID font's /W array is truncated, for example ending in a lone start index\n  effects: changes an argument, writes output\n\n10. _get_fonts_walk.<locals>.process_font  (score 13.7)\npypdf/_page.py::_get_fonts_walk.<locals>.process_font(f: DictionaryObject) -> None  (line 2279)\n  for: Record one font's name as used in a document and, if its font program is included in the file, also as embedded.\n  afterwards: The font's /BaseFont name, if present, is added to the enclosing set of used fonts. [unchecked]\n  afterwards: A font with /CharProcs or a font file in its own or first descendant's descriptor is added to the embedded set, named by /BaseFont or else by its /Subtype in parentheses. [unchecked]\n  raises: KeyError: when an embedded font has neither /BaseFont nor /Subtype\n  effects: changes an argument"
+  }
+ ],
+ "task": "pypdf-31",
+ "goals": [
+  "pypdf-31"
+ ],
+ "arm": "c",
+ "repetition": 1
+}

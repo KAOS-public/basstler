@@ -1,0 +1,228 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 23,
+  "duration_ms": 162998,
+  "duration_api_ms": 162868,
+  "total_cost_usd": 0.6441785,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 86906,
+   "cache_read_input_tokens": 360825,
+   "output_tokens": 26044,
+   "output_tokens_details": {
+    "thinking_tokens": 15503
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 86906,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 627,
+     "cache_read_input_tokens": 82104,
+     "cache_creation_input_tokens": 14751,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 14751
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Calls: `logger_warning`, `read_previous_line`, `check_if_whitespace_only`, `bt_group`, `is_followed_by_binary_data`, `TextStateParams.displacement_matrix`, and `TextStateManager`'s `add_q`, `remove_q`, `add_cm`, `add_tm`, `add_trm`, `reset_tm`, `reset_trm`, `set_font`, `set_state_param` and `text_state_params` (nothing was run; I found no existing `WHITESPACE_LIMIT`, so I defined it as 1000 in the new file).",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "pypdf/**/*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_text_extraction/_layout_mode/_fixed_width_page.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_text_extraction/_layout_mode/_text_state_manager.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_text_extraction/_layout_mode/_text_state_params.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_image_inline.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_utils.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "startxref|rc4|RC4|/Encoding|adobe_glyphs|FontBBox|hival|is_hival_limited|lookup|_get_image_mode|def parse_bfchar|type1|Type1",
+    "path": "pypdf",
+    "glob": "{_reader,_font,_cmap,_encryption,_xobj_image_helpers,filters,_page}.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^(def |class |from |import )|^    def |adobe_glyphs =",
+    "path": "pypdf/_codecs/__init__.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_xobj_image_helpers.py",
+    "limit": 300
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_cmap.py",
+    "offset": 260
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_reader.py",
+    "offset": 690,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class LimitReachedError|class PdfReadError",
+    "path": "pypdf/errors.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "WHITESPACE_LIMIT|LAYOUT_NEW|def mult|def orient",
+    "path": "pypdf",
+    "output_mode": "content",
+    "-A": 3
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\"/uni|uni[0-9A-F]{4}\"|startswith\\(\"/uni|def interpretable|space_width|rc4|class CryptRC4",
+    "path": "pypdf",
+    "glob": "{_font,_cmap,_cryptography,__init__}.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "WHITESPACE|_LIMIT\\b",
+    "path": ".",
+    "output_mode": "content",
+    "head_limit": 60
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_crypt_providers/_cryptography.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_crypt_providers/__init__.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_font.py",
+    "offset": 195,
+    "limit": 75
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "text_show_operations|recurs_to_target_op|original_bytes",
+    "path": ".",
+    "glob": "*.py",
+    "output_mode": "content",
+    "-B": 8,
+    "-A": 3
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class TextStringObject|class ByteStringObject|def create_string_object",
+    "path": "pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_utils.py",
+    "offset": 120,
+    "limit": 70
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "\"\"\"Helpers for encryption, parsing, fonts, images and layout mode text extraction.\"\"\"\n\nimport re\nfrom collections import ChainMap\nfrom collections.abc import Collection, Iterator\nfrom typing import IO, Any, BinaryIO, Literal, Optional\n\nfrom ._codecs.adobe_glyphs import adobe_glyphs\nfrom ._font import Font\nfrom ._text_extraction import LAYOUT_NEW_BT_GROUP_SPACE_WIDTHS\nfrom ._text_extraction._layout_mode._fixed_width_page import BTGroup, bt_group\nfrom ._text_extraction._layout_mode._text_state_manager import TextStateManager\nfrom ._text_extraction._layout_mode._text_state_params import TextStateParams\nfrom ._utils import check_if_whitespace_only, logger_warning, read_previous_line\nfrom .constants import ColorSpaces\nfrom .errors import LimitReachedError, PdfReadError\nfrom .generic._image_inline import BUFFER_SIZE, is_followed_by_binary_data\n\n# Maximum number of spaces inserted for one horizontal gap in layout mode.\nWHITESPACE_LIMIT = 1000\n\n# Bytes which may separate inline image data from the closing `EI`.\n_INLINE_IMAGE_BLANKS = (b\" \", b\"\\t\", b\"\\r\", b\"\\n\", b\"\\x00\")\n\n\ndef needs_rc4_key_length_fallback(key: bytes, supported_key_sizes: Collection[int], warned_key_sizes: set[int]) -> bool:\n    \"\"\"\n    Decide whether an RC4 key needs the pure-Python RC4 implementation.\n\n    Args:\n        key: The raw RC4 key.\n        supported_key_sizes: Key sizes in bits supported by the crypto backend.\n        warned_key_sizes: Key sizes in bits already warned about; updated in place.\n\n    Returns:\n        True if the key is 40 to 128 bits long and the backend does not support it.\n\n    \"\"\"\n    key_size = len(key) * 8\n    if not 40 <= key_size <= 128 or key_size in supported_key_sizes:\n        return False\n    if key_size not in warned_key_sizes:\n        logger_warning(\n            f\"RC4 key size of {key_size} bits is not supported by the crypto backend, \"\n            \"using the pure-Python implementation instead.\",\n            __name__,\n        )\n        warned_key_sizes.add(key_size)\n    return True\n\n\ndef _parse_offset(value: bytes) -> Optional[int]:\n    \"\"\"Return the value as integer if it consists of ASCII digits only.\"\"\"\n    if not value.isdigit():\n        return None\n    try:\n        return int(value)\n    except ValueError:  # Exceeds the integer string conversion limit.\n        return None\n\n\ndef recover_startxref_offset(stream: IO[bytes], max_lines: int) -> int:\n    \"\"\"\n    Find the closest intact `startxref` entry above the current position.\n\n    Args:\n        stream: Seekable stream positioned just above the corrupt entry.\n        max_lines: Maximum number of non-empty lines to inspect.\n\n    Returns:\n        The byte offset stored in the entry.\n\n    Raises:\n        PdfReadError: If no intact entry can be found.\n\n    \"\"\"\n    line_below = b\"\"\n    inspected = 0\n    while inspected < max_lines and stream.tell() > 0:\n        line = read_previous_line(stream)\n        if not line:\n            continue\n        inspected += 1\n        if line.startswith(b\"startxref\"):\n            remainder = line[len(b\"startxref\"):]\n            if remainder:\n                offset = _parse_offset(remainder.strip())\n            else:\n                offset = _parse_offset(line_below.strip())\n                if offset is None:\n                    break\n            if offset is not None:\n                logger_warning(\"Using the startxref pointer of an earlier revision.\", __name__)\n                return offset\n        line_below = line\n    raise PdfReadError(\"startxref not found\")\n\n\ndef _resolve_glyph_name(name: bytes) -> Optional[str]:\n    \"\"\"Resolve a glyph name including the leading slash to Unicode text.\"\"\"\n    text = adobe_glyphs.get(name.decode(\"latin-1\"))\n    if text is not None:\n        return text\n    match = re.fullmatch(rb\"/uni([0-9A-Fa-f]{4})\", name)\n    if match is None:\n        return None\n    code_point = int(match.group(1), 16)\n    if 0xD800 <= code_point <= 0xDFFF:  # Lone surrogates are not valid text.\n        return None\n    return chr(code_point)\n\n\ndef derive_encoding_from_type1_font_file(font_data: bytes) -> dict[int, str]:\n    \"\"\"\n    Derive the built-in encoding of an embedded Type 1 font program.\n\n    Args:\n        font_data: The raw font program.\n\n    Returns:\n        Mapping from character code to Unicode text.\n\n    \"\"\"\n    clear_text = re.sub(rb\"%[^\\r\\n]*\", b\"\", font_data.split(b\"eexec\", 1)[0])\n    parts = re.split(rb\"/Encoding(?![A-Za-z0-9_.])\", clear_text, maxsplit=1)\n    if len(parts) == 1:\n        return {}\n    # The section ends with the first `def` operator.\n    section = re.split(rb\"(?<![^\\s\\]}])def(?![^\\s/])\", parts[1], maxsplit=1)[0]\n\n    encoding: dict[int, str] = {}\n    for line in section.splitlines():\n        match = re.match(rb\"\\s*dup\\s+([^\\s/]+)\\s*(/[^\\s/]+)\\s+put(?!\\S)\", line)\n        if match is None:\n            continue\n        try:\n            code = int(match.group(1))\n        except ValueError:\n            continue\n        text = _resolve_glyph_name(match.group(2))\n        if 0 <= code <= 255 and text is not None:\n            encoding[code] = text\n    return encoding\n\n\ndef _cmyk_to_rgb_palette(lookup: bytes) -> bytes:\n    \"\"\"Convert a CMYK color table to an RGB color table.\"\"\"\n    return bytes(\n        int(255 * (1 - ink / 255) * (1 - lookup[start + 3] / 255))\n        for start in range(0, 4 * (len(lookup) // 4), 4)\n        for ink in lookup[start:start + 3]\n    )\n\n\ndef _apply_two_color_palette(img: Any, nb: int, lookup: bytes, mode: str) -> Any:\n    \"\"\"Replace the pixels of a mode \"1\" image by the colors of the table.\"\"\"\n    from PIL import Image  # noqa: PLC0415\n\n    expected_count = 2 * nb\n    actual_count = len(lookup)\n    if actual_count < expected_count:\n        logger_warning(\n            f\"Not enough lookup values: Expected {expected_count}, got {actual_count}.\",\n            __name__,\n        )\n        lookup += bytes(expected_count - actual_count)\n    elif actual_count > expected_count:\n        if not check_if_whitespace_only(lookup[expected_count:]):\n            logger_warning(\n                f\"Too many lookup values: Expected {expected_count}, got {actual_count}.\",\n                __name__,\n            )\n        lookup = lookup[:expected_count]\n    colors = [lookup[:nb], lookup[nb:]]\n    data = b\"\".join(\n        colors[1 if img.getpixel((x, y)) > 127 else 0]\n        for y in range(img.size[1])\n        for x in range(img.size[0])\n    )\n    return Image.frombytes(mode, img.size, data)\n\n\ndef apply_indexed_palette(\n    *,\n    img: Any,\n    nb: int,\n    base: Any,\n    lookup: bytes,\n    mode: str,\n    conv: str,\n    hival: int,\n    is_hival_limited: bool,\n    obj_as_text: str,\n) -> tuple[Any, str]:\n    \"\"\"\n    Apply the color table of an indexed color space to a decoded image.\n\n    Args:\n        img: The decoded Pillow image.\n        nb: Number of bytes per color.\n        base: The base color space.\n        lookup: The color table.\n        mode: Pillow mode of the colors in the table.\n        conv: Pillow mode to convert images which are not of mode \"1\" to.\n        hival: The highest color index.\n        is_hival_limited: Whether to cut the table according to `hival`.\n        obj_as_text: Description of the image object for warnings.\n\n    Returns:\n        The image and the mode of the table.\n\n    \"\"\"\n    if nb == 0:\n        logger_warning(\n            f\"Cannot apply lookup for base {base} and image mode {img.mode}.\", __name__\n        )\n    elif img.mode == \"1\":\n        img = _apply_two_color_palette(img, nb, lookup, mode)\n    else:\n        img = img.convert(conv)\n        expected_count = (hival + 1) * nb\n        if is_hival_limited:\n            lookup = lookup[:expected_count]\n        if len(lookup) != expected_count:\n            logger_warning(f\"Invalid Lookup Table in {obj_as_text}\", __name__)\n        else:\n            palette, palette_mode = lookup, mode\n            if mode == \"L\":\n                palette = bytes(value for value in lookup for _ in range(3))\n                palette_mode = \"RGB\"\n            elif mode == \"CMYK\":\n                palette = _cmyk_to_rgb_palette(lookup)\n                palette_mode = \"RGB\"\n            try:\n                img.putpalette(palette, rawmode=palette_mode)\n            except ValueError as exception:\n                logger_warning(f\"Invalid Lookup Table in {obj_as_text}: {exception}\", __name__)\n            else:\n                mode = palette_mode\n    return img.convert(\"L\" if base == ColorSpaces.DEVICE_GRAY else \"RGB\"), mode\n\n\ndef parse_font_bbox(raw_bbox: Any) -> Optional[tuple[float, float, float, float]]:\n    \"\"\"\n    Convert a raw /FontBBox value to a tuple of four floats.\n\n    Args:\n        raw_bbox: The value read from the font descriptor.\n\n    Returns:\n        The four values, or None if the value is invalid.\n\n    \"\"\"\n    try:\n        values = tuple(float(value) for value in raw_bbox)\n    except (TypeError, ValueError, OverflowError):\n        return None\n    if len(values) != 4:\n        return None\n    return values[0], values[1], values[2], values[3]\n\n\ndef _is_number(value: Any) -> bool:\n    return isinstance(value, (int, float))\n\n\ndef _join_text_object(shown: list[TextStateParams], strip_rotated: bool) -> list[BTGroup]:\n    \"\"\"Join the strings of one text object into pieces of line text.\"\"\"\n    groups: list[BTGroup] = []\n    first: Optional[TextStateParams] = None\n    text = \"\"\n    last_displaced_tx = 0.0\n    last_ty = 0.0\n    for params in shown:\n        if strip_rotated and params.rotated:\n            continue\n        if not params.font.interpretable:  # generates warning\n            continue\n        if first is not None and (\n            abs(params.ty - last_ty) > params.font_height\n            or last_displaced_tx - params.tx > params.space_tx * LAYOUT_NEW_BT_GROUP_SPACE_WIDTHS\n        ):\n            if text.strip():\n                groups.append(bt_group(first, text, last_displaced_tx))\n            first = None\n        if first is None:\n            first = params\n            text = \"\"\n        else:\n            gap = round(params.tx - last_displaced_tx, 3)\n            space_width = params.space_tx * abs(params.transform[0])\n            if gap > 0 and space_width:\n                spaces = round(max(0.0, min(gap / space_width, WHITESPACE_LIMIT + 1)))\n                if spaces > WHITESPACE_LIMIT:\n                    logger_warning(\n                        f\"Too many spaces required, limiting to {WHITESPACE_LIMIT}.\", __name__\n                    )\n                    spaces = WHITESPACE_LIMIT\n                text += \" \" * spaces\n        text += params.txt\n        last_ty = params.ty\n        last_displaced_tx = params.displaced_tx\n    if first is not None and text:\n        groups.append(bt_group(first, text, last_displaced_tx))\n    return groups\n\n\ndef _show_text(\n    operands: list[Any],\n    op: bytes,\n    text_state_mgr: TextStateManager,\n) -> list[TextStateParams]:\n    \"\"\"Handle the text showing operators Tj, TJ, ' and \\\".\"\"\"\n    shown: list[TextStateParams] = []\n    if op in (b\"'\", b'\"'):\n        text_state_mgr.reset_trm()\n        if op == b'\"':\n            if len(operands) < 3:\n                operands = []\n            else:\n                for parameter, value in zip((b\"Tw\", b\"Tc\"), operands):\n                    if _is_number(value):\n                        text_state_mgr.set_state_param(parameter, value)\n                operands = operands[2:]\n        text_state_mgr.add_tm([0, -text_state_mgr.TL])\n\n    if op == b\"TJ\":\n        if not operands or not isinstance(operands[0], list):\n            return shown\n        params = text_state_mgr.text_state_params()\n        for item in operands[0]:\n            if isinstance(item, bytes):\n                params = text_state_mgr.text_state_params(item)\n                shown.append(params)\n            elif _is_number(item):\n                text_state_mgr.add_trm(params.displacement_matrix(td_offset=item))\n    elif operands and isinstance(operands[0], bytes):\n        shown.append(text_state_mgr.text_state_params(operands[0]))\n    return shown\n\n\ndef _collect_section(\n    ops: Iterator[tuple[list[Any], bytes]],\n    text_state_mgr: TextStateManager,\n    end_target: Literal[b\"Q\", b\"ET\"],\n    fonts: dict[str, Font],\n    strip_rotated: bool,\n) -> tuple[list[BTGroup], list[TextStateParams], list[TextStateParams]]:\n    \"\"\"\n    Process one q/Q or BT/ET section.\n\n    Returns:\n        The pieces of line text, all shown strings, and the shown strings which\n        belong to an enclosing text object and have not been joined yet.\n\n    \"\"\"\n    bt_groups: list[BTGroup] = []\n    all_shown: list[TextStateParams] = []\n    pending: list[TextStateParams] = []\n\n    saved_transforms = list(text_state_mgr.transform_stack.maps)\n    if end_target == b\"Q\":\n        text_state_mgr.add_q()\n\n    for operands, op in ops:\n        if op == end_target:\n            if op == b\"Q\":\n                text_state_mgr.remove_q()\n                # Also restore the text matrices of an enclosing text object.\n                text_state_mgr.transform_stack = ChainMap(*saved_transforms)\n            else:\n                bt_groups.extend(_join_text_object(pending, strip_rotated))\n                pending = []\n                text_state_mgr.reset_tm()\n            break\n        if op == b\"q\" or (op == b\"BT\" and end_target == b\"Q\"):\n            groups, shown, unjoined = _collect_section(\n                ops, text_state_mgr, b\"Q\" if op == b\"q\" else b\"ET\", fonts, strip_rotated\n            )\n            bt_groups.extend(groups)\n            all_shown.extend(shown)\n            pending.extend(unjoined)\n        elif op == b\"BT\":\n            text_state_mgr.reset_tm()\n        elif op == b\"cm\":\n            text_state_mgr.add_cm(*operands)\n        elif op in (b\"Tj\", b\"TJ\", b\"'\", b'\"'):\n            shown = _show_text(operands, op, text_state_mgr)\n            all_shown.extend(shown)\n            pending.extend(shown)\n        elif op in (b\"Td\", b\"Tm\", b\"TD\", b\"T*\"):\n            text_state_mgr.reset_trm()\n            if op == b\"Tm\":\n                text_state_mgr.reset_tm()\n            elif op == b\"TD\":\n                if len(operands) > 1 and _is_number(operands[1]):\n                    text_state_mgr.set_state_param(b\"TL\", -operands[1])\n            elif op == b\"T*\":\n                operands = [0, -text_state_mgr.TL]\n            text_state_mgr.add_tm(operands)\n        elif op == b\"Tf\":\n            text_state_mgr.set_font(fonts[operands[0]], operands[1])\n        elif operands:  # Tc, Tw, Tz, TL and Ts; other operators are ignored.\n            text_state_mgr.set_state_param(op, operands)\n    else:\n        logger_warning(\n            f\"Unbalanced target operations, expected {end_target!r}.\",\n            __name__,\n        )\n    return bt_groups, all_shown, pending\n\n\ndef collect_layout_runs(\n    ops: Iterator[tuple[list[Any], bytes]],\n    text_state_mgr: TextStateManager,\n    end_target: Literal[b\"Q\", b\"ET\"],\n    fonts: dict[str, Font],\n    strip_rotated: bool = True,\n) -> tuple[list[BTGroup], list[TextStateParams]]:\n    \"\"\"\n    Consume operators up to `end_target` and collect the shown text.\n\n    Args:\n        ops: Shared iterator of content stream operators.\n        text_state_mgr: The text state manager.\n        end_target: b\"Q\" or b\"ET\".\n        fonts: The fonts by resource name.\n        strip_rotated: Whether to omit rotated text from the pieces of line text.\n\n    Returns:\n        The pieces of line text and the text states of all shown strings.\n\n    \"\"\"\n    bt_groups, all_shown, _ = _collect_section(ops, text_state_mgr, end_target, fonts, strip_rotated)\n    return bt_groups, all_shown\n\n\ndef _inline_image_sample_length(settings: dict[str, Any]) -> Optional[int]:\n    \"\"\"Calculate the data length of an unfiltered inline image, if possible.\"\"\"\n    color_space = settings.get(\"/CS\")\n    if isinstance(color_space, list):\n        color_space = color_space[0] if color_space else None\n    if not isinstance(color_space, str):\n        color_space = \"\"\n\n    bits_per_pixel: Any\n    if \"RGB\" in color_space:\n        bits_per_pixel = 24\n    elif \"CMYK\" in color_space:\n        bits_per_pixel = 32\n    else:\n        bits_per_pixel = settings.get(\"/BPC\")\n        if bits_per_pixel is None and color_space in (\"/I\", \"/G\", \"/Indexed\", \"/DeviceGray\"):\n            bits_per_pixel = 8\n\n    width = settings.get(\"/W\")\n    height = settings.get(\"/H\")\n    if (\n        not _is_number(bits_per_pixel)\n        or not 0 < bits_per_pixel < float(\"inf\")\n        or not isinstance(width, int)\n        or not isinstance(height, int)\n    ):\n        return None\n    row_length = int(-(-(width * bits_per_pixel) // 8))  # Round up to whole bytes.\n    return row_length * height\n\n\ndef _skip_inline_image_blanks(stream: BinaryIO) -> bytes:\n    \"\"\"Skip blanks and return the next byte, leaving the stream positioned on it.\"\"\"\n    token = stream.read(1)\n    while token in _INLINE_IMAGE_BLANKS:\n        token = stream.read(1)\n    if token:\n        stream.seek(-1, 1)\n    return token\n\n\ndef _is_end_of_inline_image(stream: BinaryIO, position: int, preceded_by_blank: bool) -> bool:\n    \"\"\"Check whether the `EI` at the given position really ends the image.\"\"\"\n    stream.seek(position + 2)\n    if stream.read(1) not in _INLINE_IMAGE_BLANKS:\n        return False\n    token = _skip_inline_image_blanks(stream)\n    if not preceded_by_blank and token not in (b\"Q\", b\"E\"):\n        return False\n    return not is_followed_by_binary_data(stream)\n\n\ndef load_unfiltered_image_samples(\n    *, stream: BinaryIO, settings: dict[str, Any], remaining_bytes: int, max_sample_length: int\n) -> bytes:\n    \"\"\"\n    Read the data of an inline image which does not use any filter.\n\n    Args:\n        stream: Content stream positioned at the first data byte.\n        settings: The settings dictionary of the image.\n        remaining_bytes: Number of bytes left in the stream.\n        max_sample_length: Maximum allowed data length.\n\n    Returns:\n        The image data. The stream is left positioned on the closing `EI`.\n\n    Raises:\n        LimitReachedError: If the calculated data length is too large.\n        PdfReadError: If the end of the image cannot be found.\n\n    \"\"\"\n    length = _inline_image_sample_length(settings)\n    if length is not None:\n        if length > max_sample_length:\n            raise LimitReachedError(\n                f\"Inline image data length {length} exceeds the limit of {max_sample_length}.\"\n            )\n        if 0 < length < remaining_bytes:\n            data = stream.read(length)\n            _skip_inline_image_blanks(stream)\n            return data\n\n    start = stream.tell()\n    byte_before_start = b\"\"\n    if start > 0:\n        stream.seek(start - 1)\n        byte_before_start = stream.read(1)\n\n    buffer = bytearray()\n    search_from = 0\n    while True:\n        stream.seek(start + len(buffer))\n        chunk = stream.read(BUFFER_SIZE)\n        if not chunk:\n            raise PdfReadError(\"Unexpected end of stream\")\n        buffer += chunk\n        position = buffer.find(b\"EI\", search_from)\n        while position >= 0:\n            previous = bytes(buffer[position - 1:position]) if position else byte_before_start\n            if _is_end_of_inline_image(stream, start + position, previous in _INLINE_IMAGE_BLANKS):\n                stream.seek(start + position)\n                return bytes(buffer[:position])\n            position = buffer.find(b\"EI\", position + 1)\n        # The last byte might be the `E` of a marker split between two chunks.\n        search_from = len(buffer) - 1\n"
+   }
+  }
+ ],
+ "seconds": 163.5,
+ "code": "\"\"\"Helpers for encryption, parsing, fonts, images and layout mode text extraction.\"\"\"\n\nimport re\nfrom collections import ChainMap\nfrom collections.abc import Collection, Iterator\nfrom typing import IO, Any, BinaryIO, Literal, Optional\n\nfrom ._codecs.adobe_glyphs import adobe_glyphs\nfrom ._font import Font\nfrom ._text_extraction import LAYOUT_NEW_BT_GROUP_SPACE_WIDTHS\nfrom ._text_extraction._layout_mode._fixed_width_page import BTGroup, bt_group\nfrom ._text_extraction._layout_mode._text_state_manager import TextStateManager\nfrom ._text_extraction._layout_mode._text_state_params import TextStateParams\nfrom ._utils import check_if_whitespace_only, logger_warning, read_previous_line\nfrom .constants import ColorSpaces\nfrom .errors import LimitReachedError, PdfReadError\nfrom .generic._image_inline import BUFFER_SIZE, is_followed_by_binary_data\n\n# Maximum number of spaces inserted for one horizontal gap in layout mode.\nWHITESPACE_LIMIT = 1000\n\n# Bytes which may separate inline image data from the closing `EI`.\n_INLINE_IMAGE_BLANKS = (b\" \", b\"\\t\", b\"\\r\", b\"\\n\", b\"\\x00\")\n\n\ndef needs_rc4_key_length_fallback(key: bytes, supported_key_sizes: Collection[int], warned_key_sizes: set[int]) -> bool:\n    \"\"\"\n    Decide whether an RC4 key needs the pure-Python RC4 implementation.\n\n    Args:\n        key: The raw RC4 key.\n        supported_key_sizes: Key sizes in bits supported by the crypto backend.\n        warned_key_sizes: Key sizes in bits already warned about; updated in place.\n\n    Returns:\n        True if the key is 40 to 128 bits long and the backend does not support it.\n\n    \"\"\"\n    key_size = len(key) * 8\n    if not 40 <= key_size <= 128 or key_size in supported_key_sizes:\n        return False\n    if key_size not in warned_key_sizes:\n        logger_warning(\n            f\"RC4 key size of {key_size} bits is not supported by the crypto backend, \"\n            \"using the pure-Python implementation instead.\",\n            __name__,\n        )\n        warned_key_sizes.add(key_size)\n    return True\n\n\ndef _parse_offset(value: bytes) -> Optional[int]:\n    \"\"\"Return the value as integer if it consists of ASCII digits only.\"\"\"\n    if not value.isdigit():\n        return None\n    try:\n        return int(value)\n    except ValueError:  # Exceeds the integer string conversion limit.\n        return None\n\n\ndef recover_startxref_offset(stream: IO[bytes], max_lines: int) -> int:\n    \"\"\"\n    Find the closest intact `startxref` entry above the current position.\n\n    Args:\n        stream: Seekable stream positioned just above the corrupt entry.\n        max_lines: Maximum number of non-empty lines to inspect.\n\n    Returns:\n        The byte offset stored in the entry.\n\n    Raises:\n        PdfReadError: If no intact entry can be found.\n\n    \"\"\"\n    line_below = b\"\"\n    inspected = 0\n    while inspected < max_lines and stream.tell() > 0:\n        line = read_previous_line(stream)\n        if not line:\n            continue\n        inspected += 1\n        if line.startswith(b\"startxref\"):\n            remainder = line[len(b\"startxref\"):]\n            if remainder:\n                offset = _parse_offset(remainder.strip())\n            else:\n                offset = _parse_offset(line_below.strip())\n                if offset is None:\n                    break\n            if offset is not None:\n                logger_warning(\"Using the startxref pointer of an earlier revision.\", __name__)\n                return offset\n        line_below = line\n    raise PdfReadError(\"startxref not found\")\n\n\ndef _resolve_glyph_name(name: bytes) -> Optional[str]:\n    \"\"\"Resolve a glyph name including the leading slash to Unicode text.\"\"\"\n    text = adobe_glyphs.get(name.decode(\"latin-1\"))\n    if text is not None:\n        return text\n    match = re.fullmatch(rb\"/uni([0-9A-Fa-f]{4})\", name)\n    if match is None:\n        return None\n    code_point = int(match.group(1), 16)\n    if 0xD800 <= code_point <= 0xDFFF:  # Lone surrogates are not valid text.\n        return None\n    return chr(code_point)\n\n\ndef derive_encoding_from_type1_font_file(font_data: bytes) -> dict[int, str]:\n    \"\"\"\n    Derive the built-in encoding of an embedded Type 1 font program.\n\n    Args:\n        font_data: The raw font program.\n\n    Returns:\n        Mapping from character code to Unicode text.\n\n    \"\"\"\n    clear_text = re.sub(rb\"%[^\\r\\n]*\", b\"\", font_data.split(b\"eexec\", 1)[0])\n    parts = re.split(rb\"/Encoding(?![A-Za-z0-9_.])\", clear_text, maxsplit=1)\n    if len(parts) == 1:\n        return {}\n    # The section ends with the first `def` operator.\n    section = re.split(rb\"(?<![^\\s\\]}])def(?![^\\s/])\", parts[1], maxsplit=1)[0]\n\n    encoding: dict[int, str] = {}\n    for line in section.splitlines():\n        match = re.match(rb\"\\s*dup\\s+([^\\s/]+)\\s*(/[^\\s/]+)\\s+put(?!\\S)\", line)\n        if match is None:\n            continue\n        try:\n            code = int(match.group(1))\n        except ValueError:\n            continue\n        text = _resolve_glyph_name(match.group(2))\n        if 0 <= code <= 255 and text is not None:\n            encoding[code] = text\n    return encoding\n\n\ndef _cmyk_to_rgb_palette(lookup: bytes) -> bytes:\n    \"\"\"Convert a CMYK color table to an RGB color table.\"\"\"\n    return bytes(\n        int(255 * (1 - ink / 255) * (1 - lookup[start + 3] / 255))\n        for start in range(0, 4 * (len(lookup) // 4), 4)\n        for ink in lookup[start:start + 3]\n    )\n\n\ndef _apply_two_color_palette(img: Any, nb: int, lookup: bytes, mode: str) -> Any:\n    \"\"\"Replace the pixels of a mode \"1\" image by the colors of the table.\"\"\"\n    from PIL import Image  # noqa: PLC0415\n\n    expected_count = 2 * nb\n    actual_count = len(lookup)\n    if actual_count < expected_count:\n        logger_warning(\n            f\"Not enough lookup values: Expected {expected_count}, got {actual_count}.\",\n            __name__,\n        )\n        lookup += bytes(expected_count - actual_count)\n    elif actual_count > expected_count:\n        if not check_if_whitespace_only(lookup[expected_count:]):\n            logger_warning(\n                f\"Too many lookup values: Expected {expected_count}, got {actual_count}.\",\n                __name__,\n            )\n        lookup = lookup[:expected_count]\n    colors = [lookup[:nb], lookup[nb:]]\n    data = b\"\".join(\n        colors[1 if img.getpixel((x, y)) > 127 else 0]\n        for y in range(img.size[1])\n        for x in range(img.size[0])\n    )\n    return Image.frombytes(mode, img.size, data)\n\n\ndef apply_indexed_palette(\n    *,\n    img: Any,\n    nb: int,\n    base: Any,\n    lookup: bytes,\n    mode: str,\n    conv: str,\n    hival: int,\n    is_hival_limited: bool,\n    obj_as_text: str,\n) -> tuple[Any, str]:\n    \"\"\"\n    Apply the color table of an indexed color space to a decoded image.\n\n    Args:\n        img: The decoded Pillow image.\n        nb: Number of bytes per color.\n        base: The base color space.\n        lookup: The color table.\n        mode: Pillow mode of the colors in the table.\n        conv: Pillow mode to convert images which are not of mode \"1\" to.\n        hival: The highest color index.\n        is_hival_limited: Whether to cut the table according to `hival`.\n        obj_as_text: Description of the image object for warnings.\n\n    Returns:\n        The image and the mode of the table.\n\n    \"\"\"\n    if nb == 0:\n        logger_warning(\n            f\"Cannot apply lookup for base {base} and image mode {img.mode}.\", __name__\n        )\n    elif img.mode == \"1\":\n        img = _apply_two_color_palette(img, nb, lookup, mode)\n    else:\n        img = img.convert(conv)\n        expected_count = (hival + 1) * nb\n        if is_hival_limited:\n            lookup = lookup[:expected_count]\n        if len(lookup) != expected_count:\n            logger_warning(f\"Invalid Lookup Table in {obj_as_text}\", __name__)\n        else:\n            palette, palette_mode = lookup, mode\n            if mode == \"L\":\n                palette = bytes(value for value in lookup for _ in range(3))\n                palette_mode = \"RGB\"\n            elif mode == \"CMYK\":\n                palette = _cmyk_to_rgb_palette(lookup)\n                palette_mode = \"RGB\"\n            try:\n                img.putpalette(palette, rawmode=palette_mode)\n            except ValueError as exception:\n                logger_warning(f\"Invalid Lookup Table in {obj_as_text}: {exception}\", __name__)\n            else:\n                mode = palette_mode\n    return img.convert(\"L\" if base == ColorSpaces.DEVICE_GRAY else \"RGB\"), mode\n\n\ndef parse_font_bbox(raw_bbox: Any) -> Optional[tuple[float, float, float, float]]:\n    \"\"\"\n    Convert a raw /FontBBox value to a tuple of four floats.\n\n    Args:\n        raw_bbox: The value read from the font descriptor.\n\n    Returns:\n        The four values, or None if the value is invalid.\n\n    \"\"\"\n    try:\n        values = tuple(float(value) for value in raw_bbox)\n    except (TypeError, ValueError, OverflowError):\n        return None\n    if len(values) != 4:\n        return None\n    return values[0], values[1], values[2], values[3]\n\n\ndef _is_number(value: Any) -> bool:\n    return isinstance(value, (int, float))\n\n\ndef _join_text_object(shown: list[TextStateParams], strip_rotated: bool) -> list[BTGroup]:\n    \"\"\"Join the strings of one text object into pieces of line text.\"\"\"\n    groups: list[BTGroup] = []\n    first: Optional[TextStateParams] = None\n    text = \"\"\n    last_displaced_tx = 0.0\n    last_ty = 0.0\n    for params in shown:\n        if strip_rotated and params.rotated:\n            continue\n        if not params.font.interpretable:  # generates warning\n            continue\n        if first is not None and (\n            abs(params.ty - last_ty) > params.font_height\n            or last_displaced_tx - params.tx > params.space_tx * LAYOUT_NEW_BT_GROUP_SPACE_WIDTHS\n        ):\n            if text.strip():\n                groups.append(bt_group(first, text, last_displaced_tx))\n            first = None\n        if first is None:\n            first = params\n            text = \"\"\n        else:\n            gap = round(params.tx - last_displaced_tx, 3)\n            space_width = params.space_tx * abs(params.transform[0])\n            if gap > 0 and space_width:\n                spaces = round(max(0.0, min(gap / space_width, WHITESPACE_LIMIT + 1)))\n                if spaces > WHITESPACE_LIMIT:\n                    logger_warning(\n                        f\"Too many spaces required, limiting to {WHITESPACE_LIMIT}.\", __name__\n                    )\n                    spaces = WHITESPACE_LIMIT\n                text += \" \" * spaces\n        text += params.txt\n        last_ty = params.ty\n        last_displaced_tx = params.displaced_tx\n    if first is not None and text:\n        groups.append(bt_group(first, text, last_displaced_tx))\n    return groups\n\n\ndef _show_text(\n    operands: list[Any],\n    op: bytes,\n    text_state_mgr: TextStateManager,\n) -> list[TextStateParams]:\n    \"\"\"Handle the text showing operators Tj, TJ, ' and \\\".\"\"\"\n    shown: list[TextStateParams] = []\n    if op in (b\"'\", b'\"'):\n        text_state_mgr.reset_trm()\n        if op == b'\"':\n            if len(operands) < 3:\n                operands = []\n            else:\n                for parameter, value in zip((b\"Tw\", b\"Tc\"), operands):\n                    if _is_number(value):\n                        text_state_mgr.set_state_param(parameter, value)\n                operands = operands[2:]\n        text_state_mgr.add_tm([0, -text_state_mgr.TL])\n\n    if op == b\"TJ\":\n        if not operands or not isinstance(operands[0], list):\n            return shown\n        params = text_state_mgr.text_state_params()\n        for item in operands[0]:\n            if isinstance(item, bytes):\n                params = text_state_mgr.text_state_params(item)\n                shown.append(params)\n            elif _is_number(item):\n                text_state_mgr.add_trm(params.displacement_matrix(td_offset=item))\n    elif operands and isinstance(operands[0], bytes):\n        shown.append(text_state_mgr.text_state_params(operands[0]))\n    return shown\n\n\ndef _collect_section(\n    ops: Iterator[tuple[list[Any], bytes]],\n    text_state_mgr: TextStateManager,\n    end_target: Literal[b\"Q\", b\"ET\"],\n    fonts: dict[str, Font],\n    strip_rotated: bool,\n) -> tuple[list[BTGroup], list[TextStateParams], list[TextStateParams]]:\n    \"\"\"\n    Process one q/Q or BT/ET section.\n\n    Returns:\n        The pieces of line text, all shown strings, and the shown strings which\n        belong to an enclosing text object and have not been joined yet.\n\n    \"\"\"\n    bt_groups: list[BTGroup] = []\n    all_shown: list[TextStateParams] = []\n    pending: list[TextStateParams] = []\n\n    saved_transforms = list(text_state_mgr.transform_stack.maps)\n    if end_target == b\"Q\":\n        text_state_mgr.add_q()\n\n    for operands, op in ops:\n        if op == end_target:\n            if op == b\"Q\":\n                text_state_mgr.remove_q()\n                # Also restore the text matrices of an enclosing text object.\n                text_state_mgr.transform_stack = ChainMap(*saved_transforms)\n            else:\n                bt_groups.extend(_join_text_object(pending, strip_rotated))\n                pending = []\n                text_state_mgr.reset_tm()\n            break\n        if op == b\"q\" or (op == b\"BT\" and end_target == b\"Q\"):\n            groups, shown, unjoined = _collect_section(\n                ops, text_state_mgr, b\"Q\" if op == b\"q\" else b\"ET\", fonts, strip_rotated\n            )\n            bt_groups.extend(groups)\n            all_shown.extend(shown)\n            pending.extend(unjoined)\n        elif op == b\"BT\":\n            text_state_mgr.reset_tm()\n        elif op == b\"cm\":\n            text_state_mgr.add_cm(*operands)\n        elif op in (b\"Tj\", b\"TJ\", b\"'\", b'\"'):\n            shown = _show_text(operands, op, text_state_mgr)\n            all_shown.extend(shown)\n            pending.extend(shown)\n        elif op in (b\"Td\", b\"Tm\", b\"TD\", b\"T*\"):\n            text_state_mgr.reset_trm()\n            if op == b\"Tm\":\n                text_state_mgr.reset_tm()\n            elif op == b\"TD\":\n                if len(operands) > 1 and _is_number(operands[1]):\n                    text_state_mgr.set_state_param(b\"TL\", -operands[1])\n            elif op == b\"T*\":\n                operands = [0, -text_state_mgr.TL]\n            text_state_mgr.add_tm(operands)\n        elif op == b\"Tf\":\n            text_state_mgr.set_font(fonts[operands[0]], operands[1])\n        elif operands:  # Tc, Tw, Tz, TL and Ts; other operators are ignored.\n            text_state_mgr.set_state_param(op, operands)\n    else:\n        logger_warning(\n            f\"Unbalanced target operations, expected {end_target!r}.\",\n            __name__,\n        )\n    return bt_groups, all_shown, pending\n\n\ndef collect_layout_runs(\n    ops: Iterator[tuple[list[Any], bytes]],\n    text_state_mgr: TextStateManager,\n    end_target: Literal[b\"Q\", b\"ET\"],\n    fonts: dict[str, Font],\n    strip_rotated: bool = True,\n) -> tuple[list[BTGroup], list[TextStateParams]]:\n    \"\"\"\n    Consume operators up to `end_target` and collect the shown text.\n\n    Args:\n        ops: Shared iterator of content stream operators.\n        text_state_mgr: The text state manager.\n        end_target: b\"Q\" or b\"ET\".\n        fonts: The fonts by resource name.\n        strip_rotated: Whether to omit rotated text from the pieces of line text.\n\n    Returns:\n        The pieces of line text and the text states of all shown strings.\n\n    \"\"\"\n    bt_groups, all_shown, _ = _collect_section(ops, text_state_mgr, end_target, fonts, strip_rotated)\n    return bt_groups, all_shown\n\n\ndef _inline_image_sample_length(settings: dict[str, Any]) -> Optional[int]:\n    \"\"\"Calculate the data length of an unfiltered inline image, if possible.\"\"\"\n    color_space = settings.get(\"/CS\")\n    if isinstance(color_space, list):\n        color_space = color_space[0] if color_space else None\n    if not isinstance(color_space, str):\n        color_space = \"\"\n\n    bits_per_pixel: Any\n    if \"RGB\" in color_space:\n        bits_per_pixel = 24\n    elif \"CMYK\" in color_space:\n        bits_per_pixel = 32\n    else:\n        bits_per_pixel = settings.get(\"/BPC\")\n        if bits_per_pixel is None and color_space in (\"/I\", \"/G\", \"/Indexed\", \"/DeviceGray\"):\n            bits_per_pixel = 8\n\n    width = settings.get(\"/W\")\n    height = settings.get(\"/H\")\n    if (\n        not _is_number(bits_per_pixel)\n        or not 0 < bits_per_pixel < float(\"inf\")\n        or not isinstance(width, int)\n        or not isinstance(height, int)\n    ):\n        return None\n    row_length = int(-(-(width * bits_per_pixel) // 8))  # Round up to whole bytes.\n    return row_length * height\n\n\ndef _skip_inline_image_blanks(stream: BinaryIO) -> bytes:\n    \"\"\"Skip blanks and return the next byte, leaving the stream positioned on it.\"\"\"\n    token = stream.read(1)\n    while token in _INLINE_IMAGE_BLANKS:\n        token = stream.read(1)\n    if token:\n        stream.seek(-1, 1)\n    return token\n\n\ndef _is_end_of_inline_image(stream: BinaryIO, position: int, preceded_by_blank: bool) -> bool:\n    \"\"\"Check whether the `EI` at the given position really ends the image.\"\"\"\n    stream.seek(position + 2)\n    if stream.read(1) not in _INLINE_IMAGE_BLANKS:\n        return False\n    token = _skip_inline_image_blanks(stream)\n    if not preceded_by_blank and token not in (b\"Q\", b\"E\"):\n        return False\n    return not is_followed_by_binary_data(stream)\n\n\ndef load_unfiltered_image_samples(\n    *, stream: BinaryIO, settings: dict[str, Any], remaining_bytes: int, max_sample_length: int\n) -> bytes:\n    \"\"\"\n    Read the data of an inline image which does not use any filter.\n\n    Args:\n        stream: Content stream positioned at the first data byte.\n        settings: The settings dictionary of the image.\n        remaining_bytes: Number of bytes left in the stream.\n        max_sample_length: Maximum allowed data length.\n\n    Returns:\n        The image data. The stream is left positioned on the closing `EI`.\n\n    Raises:\n        LimitReachedError: If the calculated data length is too large.\n        PdfReadError: If the end of the image cannot be found.\n\n    \"\"\"\n    length = _inline_image_sample_length(settings)\n    if length is not None:\n        if length > max_sample_length:\n            raise LimitReachedError(\n                f\"Inline image data length {length} exceeds the limit of {max_sample_length}.\"\n            )\n        if 0 < length < remaining_bytes:\n            data = stream.read(length)\n            _skip_inline_image_blanks(stream)\n            return data\n\n    start = stream.tell()\n    byte_before_start = b\"\"\n    if start > 0:\n        stream.seek(start - 1)\n        byte_before_start = stream.read(1)\n\n    buffer = bytearray()\n    search_from = 0\n    while True:\n        stream.seek(start + len(buffer))\n        chunk = stream.read(BUFFER_SIZE)\n        if not chunk:\n            raise PdfReadError(\"Unexpected end of stream\")\n        buffer += chunk\n        position = buffer.find(b\"EI\", search_from)\n        while position >= 0:\n            previous = bytes(buffer[position - 1:position]) if position else byte_before_start\n            if _is_end_of_inline_image(stream, start + position, previous in _INLINE_IMAGE_BLANKS):\n                stream.seek(start + position)\n                return bytes(buffer[:position])\n            position = buffer.find(b\"EI\", position + 1)\n        # The last byte might be the `E` of a marker split between two chunks.\n        search_from = len(buffer) - 1\n",
+ "asked": [],
+ "task": "pypdf-bundle2",
+ "goals": [
+  "pypdf-27",
+  "pypdf-w8",
+  "pypdf-31",
+  "pypdf-w19",
+  "pypdf-33",
+  "pypdf-w13",
+  "pypdf-w11"
+ ],
+ "arm": "a",
+ "repetition": 3
+}

@@ -1,0 +1,372 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 35,
+  "duration_ms": 99770,
+  "duration_api_ms": 99083,
+  "total_cost_usd": 0.5400786,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 84923,
+   "cache_read_input_tokens": 417206,
+   "output_tokens": 15863,
+   "output_tokens_details": {
+    "thinking_tokens": 7614
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 84923,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 220,
+     "cache_read_input_tokens": 88888,
+     "cache_creation_input_tokens": 5229,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5229
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Existing project functions called: `AlgV4.compute_O_value`, `PageObject.get_contents` (plus `ContentStream.operations`), `PageObject._translate_value_inline_image` (private), `StreamObject.initialize_from_dictionary`, `logger_warning`, `read_non_whitespace`, `skip_over_comment`, `read_until_regex` and `read_object`; nothing was run, and `load_standard_typeface` keeps the built-in ZapfDingbats space width of 790, although I recall Adobe's metrics giving 278, so check that value.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "compute the /O owner password entry with RC4 and password padding"
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "parse page content stream instructions including inline images, expand inline image abbreviations",
+    "count": 10
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "build a Font object for a standard 14 typeface with metrics widths and cp1252 encoding",
+    "count": 8
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "bytes per pixel of a Pillow image mode"
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "find the space character of a font from encoding and character map"
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "read a PDF object from a stream, skip comments and whitespace, get stream length, limit reached error",
+    "count": 10
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "correct character encoding using embedded font program encoding"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_font.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_image_inline.py",
+    "offset": 1,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_get_inline_images|_old_inline|INLINE|InlineImage|b\"INLINE IMAGE\"|def _read_inline_image|_ID_|AB\\.|class (ImageAttributes|ColorSpaces|FilterTypes|FilterTypeAbbreviations)",
+    "path": "<folder>/pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_padding|def rc4_encrypt|class CryptRC4|RC4_encrypt|def logger_warning|class LimitReachedError|def read_object\\(|def bytes_per|BYTES_PER|get_allocated|space_char|def compute_space_width|STANDARD_WIDTHS|CORE_FONT_METRICS|standard_widths|def correct|_find_space",
+    "path": "<folder>/pypdf",
+    "output_mode": "content",
+    "head_limit": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_page.py",
+    "offset": 690,
+    "limit": 95
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_data_structures.py",
+    "offset": 1230,
+    "limit": 290
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/constants.py",
+    "offset": 715,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_encryption.py",
+    "offset": 25,
+    "limit": 260
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_codecs/core_font_metrics.py",
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\"(Euro|\u20ac|quotedblleft|\u201c|\u2019|space| |\\\\u20ac|\\\\u2019|default)\":",
+    "path": "<folder>/pypdf/_codecs/core_font_metrics.py",
+    "output_mode": "content",
+    "head_limit": 100
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_codecs/core_font_metrics.py",
+    "offset": 1370,
+    "limit": 335
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_win_encoding|win_encoding =|charset_encoding|\"/WinAnsiEncoding\"",
+    "path": "<folder>/pypdf",
+    "output_mode": "content",
+    "head_limit": 30
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_codecs/__init__.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_data_structures.py",
+    "offset": 900,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "Length|def (stream_length|get_stream_length)|seek\\(0, 2\\)",
+    "path": "<folder>/pypdf/_reader.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class NumberObject|class FloatObject|class BooleanObject|class IndirectObject|IndirectPattern =|class NullObject",
+    "path": "<folder>/pypdf",
+    "output_mode": "content",
+    "-A": 3
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_codecs/core_font_metrics.py",
+    "offset": 4250,
+    "limit": 222
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\"(Symbol|ZapfDingbats)\": CoreFontMetrics",
+    "path": "<folder>/pypdf/_codecs/core_font_metrics.py",
+    "output_mode": "content",
+    "-A": 40
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_base.py",
+    "offset": 207,
+    "limit": 390
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_utils.py",
+    "offset": 150,
+    "limit": 130
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def read_string_from_stream|def read_hex_string_from_stream",
+    "path": "<folder>/pypdf/generic",
+    "output_mode": "content",
+    "-A": 45
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_data_structures.py",
+    "offset": 233,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_data_structures.py",
+    "offset": 450,
+    "limit": 200
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_data_structures.py",
+    "offset": 979,
+    "limit": 200
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "delimiter_pattern =|class PdfStreamError|class LimitReachedError|def read_from_stream\\(stream: StreamType, pdf: Any\\)",
+    "path": "<folder>/pypdf",
+    "output_mode": "content",
+    "-A": 25
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "\"\"\"Helpers for encryption, inline images, fonts and cross-reference tables.\"\"\"\n\nfrom __future__ import annotations\n\nimport re\nfrom collections.abc import Callable\nfrom typing import Any, Optional, Union\n\nfrom pypdf._codecs import charset_encoding\nfrom pypdf._codecs.core_font_metrics import CORE_FONT_METRICS\nfrom pypdf._encryption import AlgV4\nfrom pypdf._font import Font\nfrom pypdf._page import PageObject\nfrom pypdf._protocols import PdfReaderProtocol\nfrom pypdf._utils import (\n    StreamType,\n    logger_warning,\n    read_non_whitespace,\n    read_until_regex,\n    skip_over_comment,\n)\nfrom pypdf.constants import _INLINE_IMAGE_KEY_MAPPING\nfrom pypdf.errors import LimitReachedError, PdfReadError\nfrom pypdf.generic import (\n    ArrayObject,\n    DecodedStreamObject,\n    EncodedStreamObject,\n    NameObject,\n    StreamObject,\n    read_object,\n)\n\n_STANDARD_TYPEFACES = frozenset({\n    \"Courier\",\n    \"Courier-Bold\",\n    \"Courier-BoldOblique\",\n    \"Courier-Oblique\",\n    \"Helvetica\",\n    \"Helvetica-Bold\",\n    \"Helvetica-BoldOblique\",\n    \"Helvetica-Oblique\",\n    \"Symbol\",\n    \"Times-Bold\",\n    \"Times-BoldItalic\",\n    \"Times-Italic\",\n    \"Times-Roman\",\n    \"ZapfDingbats\",\n})\n\n# PDF whitespace (including NUL) and delimiter characters.\n_TOKEN_END = re.compile(rb\"[\\x00\\s()<>\\[\\]{}/%]\")\n_INTEGER = re.compile(rb\"[+-]?\\d+\")\n_REAL = re.compile(rb\"[+-]?(\\d+\\.\\d*|\\.\\d+)\")\n# What follows the object number if the value is an indirect reference.\n_REFERENCE_TAIL = re.compile(rb\"[\\x00\\s]+\\d+[\\x00\\s]+R(?=[\\x00\\s()<>\\[\\]{}/%]|$)\")\n\n\ndef build_owner_entry(owner_key: bytes, user_password: bytes, revision: int) -> bytes:\n    \"\"\"Compute the /O value of the standard security handler.\"\"\"\n    return AlgV4.compute_O_value(owner_key, user_password, revision)\n\n\ndef collect_painted_images(page: PageObject) -> dict[str, Optional[Union[EncodedStreamObject, DecodedStreamObject]]]:\n    \"\"\"\n    List the external objects and inline images painted by a page.\n\n    Names painted with ``Do`` come first and map to None, followed by the\n    inline images, named ``~0~``, ``~1~``, ...\n    \"\"\"\n    content = page.get_contents()\n    if content is None:\n        return {}\n\n    result: dict[str, Optional[Union[EncodedStreamObject, DecodedStreamObject]]] = {}\n    inline_images = []\n    for operands, operator in content.operations:\n        if operator == b\"INLINE IMAGE\":\n            inline_images.append(operands)\n        elif operator in (b\"BI\", b\"ID\", b\"EI\"):\n            raise PdfReadError(f\"{operator!r} operator met whereas not expected\")\n        elif operator == b\"Do\" and operands:\n            result.setdefault(operands[0], None)\n\n    for number, inline_image in enumerate(inline_images):\n        data: dict[Any, Any] = {\"__streamdata__\": inline_image[\"data\"]}\n        for key, value in inline_image[\"settings\"].items():\n            if key in (\"/Length\", \"/L\"):\n                continue\n            if key in _INLINE_IMAGE_KEY_MAPPING:\n                full_key = NameObject(_INLINE_IMAGE_KEY_MAPPING[key])\n            else:\n                logger_warning(f\"Unknown inline image setting {key}\", __name__)\n                full_key = key\n            if isinstance(value, list):\n                value = ArrayObject(page._translate_value_inline_image(key, item) for item in value)\n            else:\n                value = page._translate_value_inline_image(key, value)\n            data.setdefault(full_key, value)\n        result[f\"~{number}~\"] = StreamObject.initialize_from_dictionary(data)\n\n    return result\n\n\ndef load_standard_typeface(base_name: str = \"/Helvetica\") -> Font:\n    \"\"\"\n    Build a Font for one of the 14 standard PDF typefaces.\n\n    Raises:\n        KeyError: If the name is not one of the standard typefaces.\n\n    \"\"\"\n    name = base_name.removeprefix(\"/\")\n    if name not in _STANDARD_TYPEFACES:\n        raise KeyError(name)\n    metrics = CORE_FONT_METRICS[name]\n    character_widths = dict(metrics.character_widths)\n    return Font(\n        name=name,\n        sub_type=\"Type1\",\n        encoding=dict(enumerate(charset_encoding[\"/WinAnsiEncoding\"])),\n        character_map={},\n        font_descriptor=metrics.font_descriptor,\n        character_widths=character_widths,\n        space_width=character_widths[\" \"],\n    )\n\n\ndef get_allocated_bytes_per_pixel(mode: str) -> int:\n    \"\"\"\n    Return the number of bytes Pillow allocates per pixel for an image mode.\n\n    For a mode unknown to Pillow, the length of the name is returned.\n    \"\"\"\n    from PIL import ImageMode  # noqa: PLC0415\n\n    if mode in (\"1\", \"L\", \"P\"):\n        return 1\n    if mode in (\"I;16\", \"I;16L\", \"I;16B\", \"I;16N\"):\n        return 2\n    try:\n        ImageMode.getmode(mode)\n    except KeyError:\n        return len(mode)\n    return 4\n\n\ndef find_space_char(encoding: str | dict[int, str], character_map: dict[Any, Any]) -> str:\n    \"\"\"Return the still-encoded character a font uses for a space.\"\"\"\n    for key, value in character_map.items():\n        if value == \" \":\n            return str(key)\n    if isinstance(encoding, dict):\n        for code, value in encoding.items():\n            if value == \" \":\n                return chr(code)\n    return \" \"\n\n\ndef _read_entry_count_value(stream: StreamType, pdf: PdfReaderProtocol) -> int | None:\n    \"\"\"Read one PDF value and return it if it is an integer, otherwise None.\"\"\"\n    while True:\n        first = read_non_whitespace(stream)\n        if first != b\"%\":\n            break\n        stream.seek(-1, 1)\n        skip_over_comment(stream)\n    if not first:\n        raise PdfReadError(\"Unexpected end of stream while reading the xref entry count\")\n    stream.seek(-1, 1)\n\n    if first in (b\"/\", b\"<\", b\"(\", b\"[\"):\n        try:\n            read_object(stream, pdf)\n        except (PdfReadError, LimitReachedError):\n            raise\n        except Exception as exception:\n            raise PdfReadError(f\"Invalid xref entry count: {exception!r}\")\n        return None\n\n    token = read_until_regex(stream, _TOKEN_END)\n    if _INTEGER.fullmatch(token):\n        position = stream.tell()\n        tail = stream.read(64)\n        stream.seek(position)\n        if token.isdigit() and _REFERENCE_TAIL.match(tail):\n            return None\n        return int(token)\n    if token in (b\"true\", b\"false\", b\"null\") or _REAL.fullmatch(token):\n        return None\n    raise PdfReadError(f\"Invalid xref entry count: {token or first!r}\")\n\n\ndef parse_xref_entry_count(stream: StreamType, pdf: PdfReaderProtocol, rebuild: Callable[[StreamType], None]) -> int | None:\n    \"\"\"\n    Read the number of entries declared by an xref subsection header.\n\n    Returns:\n        The count, or None if the value is not an integer and the\n        cross-reference table has been rebuilt.\n\n    Raises:\n        PdfReadError: If there is no valid PDF value.\n        LimitReachedError: If the count cannot fit into the stream.\n\n    \"\"\"\n    count = _read_entry_count_value(stream, pdf)\n    if count is None:\n        logger_warning(\"Invalid or truncated xref table. Rebuilding it.\", __name__)\n        rebuild(stream)\n        stream.seek(0, 2)\n        return None\n\n    position = stream.tell()\n    stream.seek(0, 2)\n    limit = stream.tell() // 20\n    stream.seek(position)\n    if count > limit:\n        raise LimitReachedError(f\"Declared xref size {count} exceeds the allowed limit of {limit}.\")\n    return count\n\n\ndef correct_encoding(embedded_font_encoding: dict[int, str] | None, encoding: dict[int, str] | list[str]) -> None:\n    \"\"\"Overwrite entries of the encoding with those of the embedded font program.\"\"\"\n    if not embedded_font_encoding:\n        return\n    for code, character in embedded_font_encoding.items():\n        encoding[code] = character\n"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "read_object|StreamObject,|ArrayObject,",
+    "path": "<folder>/pypdf/generic/__init__.py",
+    "output_mode": "content"
+   }
+  }
+ ],
+ "seconds": 100.7,
+ "code": "\"\"\"Helpers for encryption, inline images, fonts and cross-reference tables.\"\"\"\n\nfrom __future__ import annotations\n\nimport re\nfrom collections.abc import Callable\nfrom typing import Any, Optional, Union\n\nfrom pypdf._codecs import charset_encoding\nfrom pypdf._codecs.core_font_metrics import CORE_FONT_METRICS\nfrom pypdf._encryption import AlgV4\nfrom pypdf._font import Font\nfrom pypdf._page import PageObject\nfrom pypdf._protocols import PdfReaderProtocol\nfrom pypdf._utils import (\n    StreamType,\n    logger_warning,\n    read_non_whitespace,\n    read_until_regex,\n    skip_over_comment,\n)\nfrom pypdf.constants import _INLINE_IMAGE_KEY_MAPPING\nfrom pypdf.errors import LimitReachedError, PdfReadError\nfrom pypdf.generic import (\n    ArrayObject,\n    DecodedStreamObject,\n    EncodedStreamObject,\n    NameObject,\n    StreamObject,\n    read_object,\n)\n\n_STANDARD_TYPEFACES = frozenset({\n    \"Courier\",\n    \"Courier-Bold\",\n    \"Courier-BoldOblique\",\n    \"Courier-Oblique\",\n    \"Helvetica\",\n    \"Helvetica-Bold\",\n    \"Helvetica-BoldOblique\",\n    \"Helvetica-Oblique\",\n    \"Symbol\",\n    \"Times-Bold\",\n    \"Times-BoldItalic\",\n    \"Times-Italic\",\n    \"Times-Roman\",\n    \"ZapfDingbats\",\n})\n\n# PDF whitespace (including NUL) and delimiter characters.\n_TOKEN_END = re.compile(rb\"[\\x00\\s()<>\\[\\]{}/%]\")\n_INTEGER = re.compile(rb\"[+-]?\\d+\")\n_REAL = re.compile(rb\"[+-]?(\\d+\\.\\d*|\\.\\d+)\")\n# What follows the object number if the value is an indirect reference.\n_REFERENCE_TAIL = re.compile(rb\"[\\x00\\s]+\\d+[\\x00\\s]+R(?=[\\x00\\s()<>\\[\\]{}/%]|$)\")\n\n\ndef build_owner_entry(owner_key: bytes, user_password: bytes, revision: int) -> bytes:\n    \"\"\"Compute the /O value of the standard security handler.\"\"\"\n    return AlgV4.compute_O_value(owner_key, user_password, revision)\n\n\ndef collect_painted_images(page: PageObject) -> dict[str, Optional[Union[EncodedStreamObject, DecodedStreamObject]]]:\n    \"\"\"\n    List the external objects and inline images painted by a page.\n\n    Names painted with ``Do`` come first and map to None, followed by the\n    inline images, named ``~0~``, ``~1~``, ...\n    \"\"\"\n    content = page.get_contents()\n    if content is None:\n        return {}\n\n    result: dict[str, Optional[Union[EncodedStreamObject, DecodedStreamObject]]] = {}\n    inline_images = []\n    for operands, operator in content.operations:\n        if operator == b\"INLINE IMAGE\":\n            inline_images.append(operands)\n        elif operator in (b\"BI\", b\"ID\", b\"EI\"):\n            raise PdfReadError(f\"{operator!r} operator met whereas not expected\")\n        elif operator == b\"Do\" and operands:\n            result.setdefault(operands[0], None)\n\n    for number, inline_image in enumerate(inline_images):\n        data: dict[Any, Any] = {\"__streamdata__\": inline_image[\"data\"]}\n        for key, value in inline_image[\"settings\"].items():\n            if key in (\"/Length\", \"/L\"):\n                continue\n            if key in _INLINE_IMAGE_KEY_MAPPING:\n                full_key = NameObject(_INLINE_IMAGE_KEY_MAPPING[key])\n            else:\n                logger_warning(f\"Unknown inline image setting {key}\", __name__)\n                full_key = key\n            if isinstance(value, list):\n                value = ArrayObject(page._translate_value_inline_image(key, item) for item in value)\n            else:\n                value = page._translate_value_inline_image(key, value)\n            data.setdefault(full_key, value)\n        result[f\"~{number}~\"] = StreamObject.initialize_from_dictionary(data)\n\n    return result\n\n\ndef load_standard_typeface(base_name: str = \"/Helvetica\") -> Font:\n    \"\"\"\n    Build a Font for one of the 14 standard PDF typefaces.\n\n    Raises:\n        KeyError: If the name is not one of the standard typefaces.\n\n    \"\"\"\n    name = base_name.removeprefix(\"/\")\n    if name not in _STANDARD_TYPEFACES:\n        raise KeyError(name)\n    metrics = CORE_FONT_METRICS[name]\n    character_widths = dict(metrics.character_widths)\n    return Font(\n        name=name,\n        sub_type=\"Type1\",\n        encoding=dict(enumerate(charset_encoding[\"/WinAnsiEncoding\"])),\n        character_map={},\n        font_descriptor=metrics.font_descriptor,\n        character_widths=character_widths,\n        space_width=character_widths[\" \"],\n    )\n\n\ndef get_allocated_bytes_per_pixel(mode: str) -> int:\n    \"\"\"\n    Return the number of bytes Pillow allocates per pixel for an image mode.\n\n    For a mode unknown to Pillow, the length of the name is returned.\n    \"\"\"\n    from PIL import ImageMode  # noqa: PLC0415\n\n    if mode in (\"1\", \"L\", \"P\"):\n        return 1\n    if mode in (\"I;16\", \"I;16L\", \"I;16B\", \"I;16N\"):\n        return 2\n    try:\n        ImageMode.getmode(mode)\n    except KeyError:\n        return len(mode)\n    return 4\n\n\ndef find_space_char(encoding: str | dict[int, str], character_map: dict[Any, Any]) -> str:\n    \"\"\"Return the still-encoded character a font uses for a space.\"\"\"\n    for key, value in character_map.items():\n        if value == \" \":\n            return str(key)\n    if isinstance(encoding, dict):\n        for code, value in encoding.items():\n            if value == \" \":\n                return chr(code)\n    return \" \"\n\n\ndef _read_entry_count_value(stream: StreamType, pdf: PdfReaderProtocol) -> int | None:\n    \"\"\"Read one PDF value and return it if it is an integer, otherwise None.\"\"\"\n    while True:\n        first = read_non_whitespace(stream)\n        if first != b\"%\":\n            break\n        stream.seek(-1, 1)\n        skip_over_comment(stream)\n    if not first:\n        raise PdfReadError(\"Unexpected end of stream while reading the xref entry count\")\n    stream.seek(-1, 1)\n\n    if first in (b\"/\", b\"<\", b\"(\", b\"[\"):\n        try:\n            read_object(stream, pdf)\n        except (PdfReadError, LimitReachedError):\n            raise\n        except Exception as exception:\n            raise PdfReadError(f\"Invalid xref entry count: {exception!r}\")\n        return None\n\n    token = read_until_regex(stream, _TOKEN_END)\n    if _INTEGER.fullmatch(token):\n        position = stream.tell()\n        tail = stream.read(64)\n        stream.seek(position)\n        if token.isdigit() and _REFERENCE_TAIL.match(tail):\n            return None\n        return int(token)\n    if token in (b\"true\", b\"false\", b\"null\") or _REAL.fullmatch(token):\n        return None\n    raise PdfReadError(f\"Invalid xref entry count: {token or first!r}\")\n\n\ndef parse_xref_entry_count(stream: StreamType, pdf: PdfReaderProtocol, rebuild: Callable[[StreamType], None]) -> int | None:\n    \"\"\"\n    Read the number of entries declared by an xref subsection header.\n\n    Returns:\n        The count, or None if the value is not an integer and the\n        cross-reference table has been rebuilt.\n\n    Raises:\n        PdfReadError: If there is no valid PDF value.\n        LimitReachedError: If the count cannot fit into the stream.\n\n    \"\"\"\n    count = _read_entry_count_value(stream, pdf)\n    if count is None:\n        logger_warning(\"Invalid or truncated xref table. Rebuilding it.\", __name__)\n        rebuild(stream)\n        stream.seek(0, 2)\n        return None\n\n    position = stream.tell()\n    stream.seek(0, 2)\n    limit = stream.tell() // 20\n    stream.seek(position)\n    if count > limit:\n        raise LimitReachedError(f\"Declared xref size {count} exceeds the allowed limit of {limit}.\")\n    return count\n\n\ndef correct_encoding(embedded_font_encoding: dict[int, str] | None, encoding: dict[int, str] | list[str]) -> None:\n    \"\"\"Overwrite entries of the encoding with those of the embedded font program.\"\"\"\n    if not embedded_font_encoding:\n        return\n    for code, character in embedded_font_encoding.items():\n        encoding[code] = character\n",
+ "asked": [
+  {
+   "asked": {
+    "goal": "compute the /O owner password entry with RC4 and password padding"
+   },
+   "answered": "1. AlgV4.compute_O_value  (score 30.5)\npypdf/_encryption.py::AlgV4.compute_O_value(rc4_key: bytes, user_password: bytes, rev: int) -> bytes  (line 258)\n  for: Compute the PDF /O (owner) entry by RC4-encrypting the padded user password with the owner-derived key.\n  needs: The RC4 key is not empty. [checked]\n  afterwards: The entry is 32 bytes long. [checked]\n  afterwards: For revision 2, RC4-decrypting the entry with the same key gives back the padded user password. [checked]\n  afterwards: For revision 3 or later, 19 further RC4 passes with XOR-varied keys follow the first encryption. [unchecked]\n\n2. AlgV4.compute_O_value_key  (score 29.0)\npypdf/_encryption.py::AlgV4.compute_O_value_key(owner_password: bytes, rev: int, key_size: int) -> bytes  (line 207)\n  for: Derive from the owner password the RC4 key used to build or open the PDF /O (owner) entry, for revisions 2 to 4.\n  needs: The key size is given in bits, as a multiple of 8 no larger than 128. [checked]\n  afterwards: The key is key_size // 8 bytes long. [checked]\n  afterwards: For revision 2 it is the start of the MD5 of the padded owner password. [checked]\n\n3. Encryption.compute_values_v4  (score 23.0)\npypdf/_encryption.py::Encryption.compute_values_v4(user_password: bytes, owner_password: bytes) -> None  (line 1069)\n  for: Derives and stores the file encryption key and the /O and /U password entries from the user and owner passwords for RC4 or AES-128 encryption (V 1 to 4).\n  needs: The key length in bits is at least 8, so that the derived keys are not empty. [checked]\n  afterwards: The stored /O value is the user password encrypted with a key derived from the owner password. [checked]\n  afterwards: The stored file key is derived from the user password, the new /O value, the permissions and the file ID. [checked]\n  afterwards: The stored /U value is computed from that file key and the file ID. [checked]\n  effects: changes its object\n\n4. AlgV4.compute_U_value  (score 19.6)\npypdf/_encryption.py::AlgV4.compute_U_value(key: bytes, rev: int, id1_entry: bytes) -> bytes  (line 280)\n  for: Compute the PDF /U (user password check) entry from the file encryption key, for revisions 2 to 4.\n  needs: The encryption key is not empty. [checked]\n  afterwards: For revision 2 the entry is the standard padding string RC4-encrypted with the key. [checked]\n  afterwards: For revision 3 or later the entry is 16 bytes derived from the padding string and file ID, followed by the first 16 padding bytes. [checked]\n\n5. Encryption.verify_v4  (score 17.8)\npypdf/_encryption.py::Encryption.verify_v4(password: bytes) -> tuple[bytes, PasswordType]  (line 969)\n  for: Checks whether a password is the owner or user password of a PDF encrypted with the older RC4 or AES-128 schemes (V 1 to 4), and returns the file decryption key and which kind of password matched.\n  needs: The /O and /U values of the encryption dictionary have been loaded or computed on this object. [checked]\n  afterwards: The password is tried as the owner password first: the reported type is OWNER_PASSWORD exactly when owner authentication yields a key. [checked]\n  afterwards: If it is not the owner password but authenticates as the user password, the result is that key with USER_PASSWORD. [checked]\n  afterwards: A wrong password does not raise: the key is empty exactly when the type is NOT_DECRYPTED. [checked]\n  raises: AttributeError: when the /O or /U value has not been set"
+  },
+  {
+   "asked": {
+    "goal": "parse page content stream instructions including inline images, expand inline image abbreviations",
+    "count": 10
+   },
+   "answered": "1. PageObject.get_contents  (score 27.3)\npypdf/_page.py::PageObject.get_contents() -> Optional[ContentStream]  (line 972)\n  for: Get a page's drawing instructions (its content stream) as a parsed ContentStream object.\n  afterwards: The result is None exactly when the page has no /Contents entry or that entry is null. [checked]\n  afterwards: Otherwise the result is a newly built ContentStream from /Contents, not the stored object, so editing it does not by itself change the page. [checked]\n\n2. PageObject.images  (score 23.5)\npypdf/_page.py::PageObject.images() -> VirtualListImages  (line 670)\n  for: Access the images on a PDF page, including inline images and images inside form XObjects, by index or name.\n  afterwards: The result is a lazy list-like view that looks up image ids and loads images from this page only when asked. [checked]\n\n3. PageObject.replace_contents  (score 20.1)\npypdf/_page.py::PageObject.replace_contents(content: Union[None, ContentStream, EncodedStreamObject, ArrayObject]) -> None  (line 993)\n  for: Swap out or delete a page's drawing instructions (its /Contents) with a new content stream or array of streams.\n  needs: A page not attached to any document (no indirect reference) cannot be given None to delete its content. [checked]\n  afterwards: If new content is a single stream (not None, null or an array), the page's /Contents resolves to that very object. [checked]\n  afterwards: On an attached page, passing None or a null object removes the /Contents entry. [checked]\n  afterwards: On an attached page, replacing existing or new content discards the cached inline images so they are re-read. [checked]\n  raises: ValueError: when a page without an indirect reference is given None as content\n  effects: changes its object, changes an argument\n\n4. ContentStream.clone  (score 18.7)\npypdf/generic/_data_structures.py::ContentStream.clone(pdf_dest: Any, force_duplicate: bool = False, ignore_fields: Optional[Sequence[Union[str, int]]] = ()) -> 'ContentStream'  (line 1223)\n  for: Copies a page content stream, including its parsed drawing operations, into another PDF writer.\n  afterwards: The source itself is returned if it already belongs to the destination and no duplicate is forced; otherwise the copy has equal raw bytes and operations. [checked]\n  afterwards: A new copy is bound to the destination PDF. [checked]\n  afterwards: A new copy receives none of the source's dictionary entries. [checked]\n  effects: changes an argument\n\n5. PdfWriter.remove_images  (score 17.8)\npypdf/_writer.py::PdfWriter.remove_images(to_delete: ImageType = ImageType.ALL) -> None  (line 2133)\n  for: Removes images from every page of the output, choosing among embedded image XObjects, inline images and vector drawings.\n  afterwards: If inline images were selected, no page content has an inline image left. [checked]\n  afterwards: If XObject images were selected, no page with content still lists an image XObject in its resources. [checked]\n  afterwards: If drawing images were selected, no path or shading painting operators remain in page content. [checked]\n  effects: changes its object\n\n6. ContentStream.get_data  (score 16.1)\npypdf/generic/_data_structures.py::ContentStream.get_data() -> bytes  (line 1392)\n  for: Returns a page content stream as bytes, rebuilding them from the parsed operations if needed.\n  afterwards: The result is the raw bytes now stored on the object. [checked]\n  afterwards: When there are parsed operations, the serialized bytes end with a newline. [checked]\n  effects: changes its object\n\n7. ContentStream.set_data  (score 15.6)\npypdf/generic/_data_structures.py::ContentStream.set_data(data: bytes) -> None  (line 1414)\n  for: Replaces a page content stream with new raw bytes and discards the previously parsed operations.\n  afterwards: The stored bytes are the given data and no parsed operations remain. [checked]\n  effects: changes its object\n\n8. PageObject.merge_page  (score 15.5)\npypdf/_page.py::PageObject.merge_page(page2: 'PageObject', expand: bool = False, over: bool = True) -> None  (line 1056)\n  for: Overlay or underlay (stamp, watermark) another page's content onto this page, combining their fonts, images, other resources and annotations.\n  afterwards: The other page's content, clipped to its crop box, is part of this page's content, drawn above the existing content if over is true and below it otherwise. [checked]\n  afterwards: This page's resources also hold the other page's fonts, XObjects and graphics states, renamed where names clash. [checked]\n  afterwards: With expand true, this page's media box is enlarged to cover the other page's media box. [checked]\n  effects: changes its object, changes an argument\n\n9. extract_inline__ascii85_decode  (score 15.0)\npypdf/generic/_image_inline.py::extract_inline__ascii85_decode(stream: StreamType) -> bytes  (line 93)\n  for: Reads the raw ASCII85 (A85) encoded data of a PDF inline image from a stream, up to its '~>' terminator, without decoding it.\n  needs: The stream is seekable. [checked]\n  needs: The stream is positioned at the start of the inline image data, which ends with '~>' and is followed by EI. [unchecked]\n  afterwards: The returned bytes are the encoded data up to and including the first '~>' terminator. [checked]\n  afterwards: The stream is left at the EI marker, or one byte before it when EI is the very end of the stream. [checked]\n  raises: PdfReadError: when the stream ends before '~>' is found, or no valid EI marker follows it\n  effects: changes an argument\n\n10. is_followed_by_binary_data  (score 14.1)\npypdf/generic/_image_inline.py::is_followed_by_binary_data(stream: IO[bytes], length: int = 10) -> bool  (line 260)\n  for: Peeks at the next bytes of a stream and guesses whether they are binary image data rather than normal PDF page content operators.\n  needs: The stream is seekable; its position is restored after peeking. [checked]\n  afterwards: The answer is False when nothing but whitespace is found in the next `length` bytes, including at end of stream. [checked]\n  afterwards: The answer is True when the first non-whitespace byte in the peeked range is a control character. [checked]\n  afterwards: A leading PDF name such as /X terminated by whitespace within the range is treated as page content, giving False. [checked]"
+  },
+  {
+   "asked": {
+    "goal": "build a Font object for a standard 14 typeface with metrics widths and cp1252 encoding",
+    "count": 8
+   },
+   "answered": "1. Font.as_font_resource  (score 22.9)\npypdf/_font.py::Font.as_font_resource() -> DictionaryObject  (line 305)\n  for: Build a PDF font resource dictionary (Type1 with WinAnsiEncoding) that refers to this font by name, which currently works only for the 14 Adobe core fonts.\n  afterwards: Both /BaseFont and /Name are this font's name with a leading slash. [checked]\n  afterwards: The dictionary is always a /Font of subtype /Type1 with /WinAnsiEncoding, whatever this font's own sub_type and encoding are. [checked]\n\n2. Font.from_font_resource  (score 17.3)\npypdf/_font.py::Font.from_font_resource(pdf_font_dict: DictionaryObject) -> 'Font'  (line 219)\n  for: Load a PDF font dictionary into a Font object with its name, type, encoding, character map, glyph widths, space width and font descriptor metrics, for text extraction or text layout.\n  needs: A font that is not Type1, MMType1, TrueType or Type3 is treated as a composite (CID) font and must have a /DescendantFonts entry. [checked]\n  afterwards: The name and sub_type are the dictionary's /BaseFont and /Subtype without the leading slash, or 'Unknown' when absent. [checked]\n  afterwards: The widths always include a 'default' entry, and space_width is the non-zero width of ' ' if known; otherwise it is the default width for a fixed-pitch font and half the default width (rounded down) for other fonts. [checked]\n  afterwards: The font is marked not interpretable exactly when it is a Type3 font without /ToUnicode that has a /CharProcs glyph name outside the Adobe glyph list. [checked]\n  raises: KeyError: when a composite font has no /DescendantFonts\n  raises: AssertionError: when a /FontBBox that is used does not have exactly four numbers\n  raises: IndexError: when a CID font's /W array is truncated, for example ending in a lone start index\n  effects: changes an argument, writes output\n\n3. fill_from_encoding  (score 11.6)\npypdf/_codecs/__init__.py::fill_from_encoding(enc: str) -> list[str]  (line 8)\n  for: Builds a 256-entry byte-to-character decoding table for a named Python codec, using the character with the same code point for any byte the codec cannot decode.\n  afterwards: The table has exactly 256 entries, one for each byte value from 0 to 255. [checked]\n  afterwards: Entry x is byte x decoded with the codec enc, or chr(x) if that byte cannot be decoded. [checked]\n\n4. TextStateParams.font_size_matrix  (score 10.9)\npypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.font_size_matrix() -> list[float]  (line 84)\n  for: Builds the 6-element PDF matrix that scales text by the font size and horizontal scaling and shifts it vertically by the text rise.\n  afterwards: The horizontal scale is the font size times Tz/100, the vertical scale is the font size, the vertical offset is the text rise Ts, and all other entries are zero. [checked]\n\n5. StreamObject.hash_value_data  (score 10.8)\npypdf/generic/_data_structures.py::StreamObject.hash_value_data() -> bytes  (line 993)\n  for: Builds the byte string used to identify a stream by value, including its content data.\n  afterwards: The result is the generic object value bytes followed by the stream's data as returned by get_data (decoded for encoded streams). [checked]\n  raises: PdfReadError: when an encoded stream cannot be decoded\n  effects: changes its object, runs a program\n\n6. number2lowercase_roman_numeral  (score 10.0)\npypdf/_page_labels.py::number2lowercase_roman_numeral(number: int) -> str  (line 103)\n  for: Converts an integer into a lowercase Roman numeral string, such as 14 into xiv.\n  needs: The number is not negative (zero gives an empty string). [checked]\n  afterwards: The result is the uppercase Roman numeral of number, converted to lowercase. [checked]\n\n7. Font.text_width  (score 9.9)\npypdf/_font.py::Font.text_width(text: str = '') -> float  (line 317)\n  for: Measure how wide a string is in this font, in the font's glyph width units (not scaled by font size).\n  needs: For non-empty text, the font's character widths must contain a 'default' entry, even if every character has its own width. [checked]\n  afterwards: The result is the sum of each character's width, using the 'default' width for characters not listed. [checked]\n  afterwards: Empty text has width zero. [checked]\n  raises: KeyError: when the text is non-empty and character_widths has no 'default' entry\n\n8. XmpInformation.pdfaid_part  (score 9.6)\npypdf/xmp.py::XmpInformation.pdfaid_part() -> Optional[str]  (line 559)\n  for: Find which part of the PDF/A archival standard (1, 2, 3, ...) a document claims to conform to.\n  afterwards: The result is the text of the first pdfaid:part attribute or element in an rdf:Description with an empty rdf:about, or None if there is none. [checked]\n  afterwards: The value is cached on the object under the PDF/A identification namespace and the name part. [checked]\n  effects: changes its object"
+  },
+  {
+   "asked": {
+    "goal": "bytes per pixel of a Pillow image mode"
+   },
+   "answered": "1. bits2byte  (score 21.8)\npypdf/_xobj_image_helpers.py::bits2byte(data: bytes, size: tuple[int, int], bits: int) -> bytes  (line 124)\n  for: Unpacks packed low-bit-depth image samples (such as 1-, 2- or 4-bit pixels, each row starting on a new byte) into one byte per pixel.\n  needs: The sample width in bits is between 1 and 8. [unchecked]\n  needs: The width and height in size are not negative. [unchecked]\n  needs: data holds enough bytes for every row, where size is (width, height), each byte holds 8 // bits samples and each row is padded to a whole byte. [unchecked]\n  afterwards: The result is bytes with exactly one byte per pixel, width times height in total. [unchecked]\n  afterwards: The byte at x + y * width is the sample at column x of row y, read from the most significant bits first, with every row starting on a new byte. [unchecked]\n  afterwards: Sample values are not rescaled to the 0-255 range, so every output byte is below 2 to the power of bits. [unchecked]\n  raises: IndexError: when data is too short for the given size and bit width\n  raises: ValueError: when bits is negative, when bits is over 8 and there is at least one pixel, or when width times height is negative\n\n2. StreamObject.decode_as_image  (score 18.7)\npypdf/generic/_data_structures.py::StreamObject.decode_as_image(pillow_parameters: Union[dict[str, Any], None] = None) -> Any  (line 1060)\n  for: Converts an image stream (image XObject) from a PDF into a Pillow image.\n  needs: The stream declares the image's /Width and /Height. [checked]\n  afterwards: The result is a Pillow image decoded from this stream, or None if no image format could be determined. [checked]\n  raises: ImportError: when Pillow is not installed\n  raises: Exception: when the image data cannot be decoded\n  effects: changes its object, runs a program\n\n3. ImageFile.replace  (score 15.4)\npypdf/_page.py::ImageFile.replace(new_image: Image, kwargs: Any) -> None  (line 354)\n  for: Swap an image embedded in a PDF being written for a new PIL image.\n  needs: Pillow is installed. [checked]\n  needs: The image is not an inline image. [checked]\n  needs: The image belongs to a PdfWriter, not a PdfReader. [checked]\n  needs: The replacement is a PIL image. [checked]\n  afterwards: This ImageFile now holds the replacement picture, with the same pixel dimensions as new_image. [checked]\n  afterwards: The writer's object at the same reference is replaced, and it keeps that reference. [checked]\n  raises: ImportError: when pillow is not installed\n  raises: TypeError: when the image is inline, does not belong to a PdfWriter, or new_image is not a PIL image\n  effects: changes its object\n\n4. VirtualListImages.items  (score 11.2)\npypdf/_page.py::VirtualListImages.items() -> list[tuple[Union[str, list[str]], ImageFile]]  (line 442)\n  for: Get every image in the collection paired with its name, as (id, ImageFile) tuples.\n  afterwards: There is one pair per image id, in the same order as the ids. [checked]\n  afterwards: The second element of each pair is the loaded ImageFile for that id. [checked]\n\n5. aes_ecb_encrypt  (score 8.6)\npypdf/_crypt_providers/_cryptography.py::aes_ecb_encrypt(key: bytes, data: bytes) -> bytes  (line 101)\n  for: Encrypts whole 16-byte blocks with AES in ECB mode, with no IV and no padding.\n  needs: The key is 16, 24 or 32 bytes long. [checked]\n  needs: The data length is a multiple of 16 bytes. [checked]\n  afterwards: The ciphertext is exactly as long as the plaintext. [checked]\n  afterwards: AES-ECB decryption of the result with the same key gives back data. [checked]\n  raises: ValueError: when the key size is invalid or the data length is not a multiple of 16"
+  },
+  {
+   "asked": {
+    "goal": "find the space character of a font from encoding and character map"
+   },
+   "answered": "1. get_encoding  (score 17.9)\npypdf/_cmap.py::get_encoding(ft: DictionaryObject) -> tuple[Union[str, dict[int, str]], dict[Any, Any]]  (line 41)\n  for: Works out how to turn a PDF font's character codes into text, returning both the font's base encoding and its ToUnicode character map.\n  afterwards: The second item is the character map read from the font's /ToUnicode data (or from the Type1 font file when /ToUnicode is absent). [checked]\n  afterwards: When the base encoding is a table, every code up to 255 that the character map covers is replaced by chr(code), so the map is not applied on top of another translation. [checked]\n  afterwards: When the font's encoding resolves to a codec or encoding name, the first item is that string, unchanged by the character map. [checked]\n  raises: LimitReachedError: when the /ToUnicode mapping exceeds MAPPING_DICTIONARY_SIZE_LIMIT entries\n  raises: IndexError: when the /ToUnicode data or embedded Type1 font file is malformed, for example a range line with too few values or no /Encoding section\n  raises: ValueError: when a code in the /ToUnicode data is not valid hexadecimal\n  effects: writes output\n\n2. Font.from_font_resource  (score 17.8)\npypdf/_font.py::Font.from_font_resource(pdf_font_dict: DictionaryObject) -> 'Font'  (line 219)\n  for: Load a PDF font dictionary into a Font object with its name, type, encoding, character map, glyph widths, space width and font descriptor metrics, for text extraction or text layout.\n  needs: A font that is not Type1, MMType1, TrueType or Type3 is treated as a composite (CID) font and must have a /DescendantFonts entry. [checked]\n  afterwards: The name and sub_type are the dictionary's /BaseFont and /Subtype without the leading slash, or 'Unknown' when absent. [checked]\n  afterwards: The widths always include a 'default' entry, and space_width is the non-zero width of ' ' if known; otherwise it is the default width for a fixed-pitch font and half the default width (rounded down) for other fonts. [checked]\n  afterwards: The font is marked not interpretable exactly when it is a Type3 font without /ToUnicode that has a /CharProcs glyph name outside the Adobe glyph list. [checked]\n  raises: KeyError: when a composite font has no /DescendantFonts\n  raises: AssertionError: when a /FontBBox that is used does not have exactly four numbers\n  raises: IndexError: when a CID font's /W array is truncated, for example ending in a lone start index\n  effects: changes an argument, writes output\n\n3. TextStateManager.text_state_params  (score 16.1)\npypdf/_text_extraction/_layout_mode/_text_state_manager.py::TextStateManager.text_state_params(value: Union[bytes, str] = '') -> TextStateParams  (line 78)\n  for: Captures a piece of text, decoding PDF bytes with the current font, together with the current font, spacing settings and position matrix.\n  needs: A font has been set. [checked]\n  afterwards: The result carries the current font, font size and the Tc, Tw, Tz, TL and Ts settings. [checked]\n  afterwards: A string value is used as the text unchanged. [checked]\n  afterwards: Bytes for a font with a table encoding are decoded byte by byte through that table (ASCII for bytes missing from it) and then remapped through the font's character map. [checked]\n  raises: PdfReadError: when no font has been set (no Tf operator seen)\n  raises: LookupError: when bytes are given and the font's encoding names an unknown codec\n\n4. prepare_cm  (score 15.3)\npypdf/_cmap.py::prepare_cm(ft: DictionaryObject) -> bytes  (line 151)\n  for: Reads a font's /ToUnicode CMap and normalizes its bytes into a line-by-line, space-separated form that is easy to parse.\n  needs: The font dictionary has a /ToUnicode entry. [checked]\n  afterwards: Angle brackets opening hex strings are all removed and there are no carriage returns, so lines are separated only by newlines. [checked]\n  afterwards: Every closing square bracket is set off by a space and ends its line. [checked]\n  afterwards: If /ToUnicode is not a stream (for example an Identity name), the result is a default bfrange block from 0000 to 0001 starting at 0000. [checked]\n  raises: KeyError: when the font has no /ToUnicode entry\n  raises: LimitReachedError: when decompressing the stream exceeds a size limit\n\n5. TextStateParams.word_tx  (score 12.4)\npypdf/_text_extraction/_layout_mode/_text_state_params.py::TextStateParams.word_tx(word: str, td_offset: float = 0.0) -> float  (line 118)\n  for: Computes how far horizontally a string advances the text position, using the font's glyph widths, font size, character and word spacing, horizontal scaling and an optional TD/TJ offset.\n  afterwards: The glyph widths (the font's space width for spaces) minus the offset are scaled by font size/1000, then Tc is added once for the whole string and Tw once per space, and the total is scaled by Tz/100. [checked]"
+  },
+  {
+   "asked": {
+    "goal": "read a PDF object from a stream, skip comments and whitespace, get stream length, limit reached error",
+    "count": 10
+   },
+   "answered": "1. read_non_whitespace  (score 26.7)\npypdf/_utils.py::read_non_whitespace(stream: StreamType) -> bytes  (line 184)\n  for: Skips any whitespace in a stream and returns the first byte that is not whitespace.\n  afterwards: Returns at most one byte, which is not a PDF whitespace character; it is empty if the stream ended. [checked]\n  afterwards: The stream is left just after the returned byte, so that byte is consumed. [checked]\n  effects: changes an argument\n\n2. skip_over_whitespace  (score 23.0)\npypdf/_utils.py::skip_over_whitespace(stream: StreamType) -> bool  (line 201)\n  for: Advances a stream past whitespace and tells whether there was any to skip.\n  afterwards: Returns True only if at least one whitespace byte was read before the current position. [checked]\n  afterwards: The first non-whitespace byte after the whitespace is also consumed, so the stream ends up one byte beyond it. [unchecked]\n  effects: changes an argument\n\n3. read_until_whitespace  (score 22.5)\npypdf/_utils.py::read_until_whitespace(stream: StreamType, maxchars: Optional[int] = None) -> bytes  (line 159)\n  for: Reads the next token from a stream, byte by byte, up to the first whitespace, the end of the stream or a maximum length.\n  needs: maxchars, if given, is positive; zero or a negative value does not limit the length. [checked]\n  afterwards: The returned bytes contain no whitespace. [checked]\n  afterwards: No more than maxchars bytes are returned when a limit is given. [checked]\n  afterwards: The stream is advanced past the returned bytes, and also past the whitespace byte if one ended the read. [unchecked]\n  effects: changes an argument\n\n4. skip_over_comment  (score 20.8)\npypdf/_utils.py::skip_over_comment(stream: StreamType) -> None  (line 235)\n  for: Moves a stream past a PDF % comment line if one starts at the current position.\n  needs: The stream supports seeking. [checked]\n  needs: The stream is not at its end; otherwise it may be moved back one byte. [unchecked]\n  afterwards: If the next byte is %, the stream is advanced through the first following CR or LF. [unchecked]\n  afterwards: If the next byte is not % (and the stream is not at its end), the position is unchanged. [unchecked]\n  raises: PdfStreamError: when the stream ends inside a comment before any CR or LF\n  effects: changes an argument\n\n5. extract_inline_default  (score 15.6)\npypdf/generic/_image_inline.py::extract_inline_default(stream: StreamType) -> bytes  (line 208)\n  for: Reads the data of a PDF inline image with any or no filter by searching the stream for the EI end-image operator, using heuristics to skip false matches inside the data.\n  needs: The stream is seekable. [checked]\n  needs: The stream is positioned at the start of the inline image data, and a plausible EI operator followed by whitespace comes later. [unchecked]\n  afterwards: The returned bytes are exactly the stream content immediately before the accepted EI, with the marker itself excluded. [checked]\n  afterwards: The stream is left positioned exactly on the accepted EI, which is followed by whitespace. [checked]\n  raises: PdfReadError: when the stream ends before an acceptable EI marker is found\n  effects: changes an argument\n\n6. PdfReader.read_object_header  (score 13.9)\npypdf/_reader.py::PdfReader.read_object_header(stream: StreamType) -> tuple[int, int]  (line 545)\n  for: Parse the 'number generation obj' header at the current stream position and return the object number and generation number.\n  needs: The stream is positioned at or slightly before an object header, allowing for leading comments or whitespace. [unchecked]\n  afterwards: The two returned integers are the object number and generation written in the bytes before the new stream position. [checked]\n  afterwards: The stream is left at the first non-whitespace byte of the object's body, after the 'obj' keyword. [checked]\n  raises: ValueError: when the object number or generation is not an integer\n  effects: changes an argument\n\n7. PageObject.annotations  (score 12.8)\npypdf/_page.py::PageObject.annotations() -> Optional[ArrayObject]  (line 2136)\n  for: Read, set or remove the list of annotations (links, comments, form widgets) on a page.\n  afterwards: Reading returns the page's own /Annots array, so changes to it affect the page. [checked]\n  afterwards: Reading a page that has no /Annots entry gives None. [checked]\n  afterwards: Assigning an array stores it as /Annots, and assigning None removes the entry. [unchecked]\n  effects: changes its object\n\n8. ArrayObject.read_from_stream  (score 11.8)\npypdf/generic/_data_structures.py::ArrayObject.read_from_stream(stream: StreamType, pdf: Optional[PdfReaderProtocol], forced_encoding: Union[None, str, list[str], dict[int, str]] = None) -> 'ArrayObject'  (line 233)\n  for: Parse a PDF array starting at the current position of a binary stream into an ArrayObject.\n  needs: The stream is positioned at the opening '[' of the array. [unchecked]\n  afterwards: The stream has been consumed through the closing ']', or to its end if the array is never closed. [checked]\n  afterwards: The result is an ArrayObject holding the parsed elements in order, with comments and whitespace skipped. [checked]\n  raises: PdfReadError: when the stream does not start with '[' or an element is invalid\n  effects: changes an argument\n\n9. decompress  (score 11.3)\npypdf/filters.py::decompress(data: bytes) -> bytes  (line 94)\n  for: Inflates zlib (deflate) compressed bytes, recovering what it can from damaged or oddly terminated streams, with a cap on output size.\n  afterwards: When the output limit is non-zero, the decompressed data is no longer than ZLIB_MAX_OUTPUT_LENGTH. [checked]\n  afterwards: Empty input gives empty output. [checked]\n  afterwards: A corrupt stream does not raise zlib.error: trailing bytes are cut off (up to 8), or the stream is fed byte by byte and whatever could be decompressed is returned, possibly partial or empty. [unchecked]\n  raises: LimitReachedError: when the output reaches the size limit, or a zlib error occurs during byte-by-byte recovery beyond ZLIB_MAX_RECOVERY_INPUT_LENGTH input bytes\n  effects: writes output\n\n10. EncodedStreamObject.get_data  (score 9.9)\npypdf/generic/_data_structures.py::EncodedStreamObject.get_data() -> bytes  (line 1099)\n  for: Returns the decoded (decompressed) content of a filtered PDF stream and caches it.\n  afterwards: The result is the data of the cached decoded stream, which later calls reuse. [checked]\n  afterwards: The cached decoded stream carries no /Length, /Filter or /DecodeParms entries. [checked]\n  raises: PdfReadError: when the data cannot be decoded\n  raises: PdfStreamError: when the stream data is corrupt\n  raises: NotImplementedError: when a filter is unsupported\n  effects: changes its object, runs a program"
+  },
+  {
+   "asked": {
+    "goal": "correct character encoding using embedded font program encoding"
+   },
+   "answered": "1. _get_fonts_walk.<locals>.process_font  (score 20.2)\npypdf/_page.py::_get_fonts_walk.<locals>.process_font(f: DictionaryObject) -> None  (line 2279)\n  for: Record one font's name as used in a document and, if its font program is included in the file, also as embedded.\n  afterwards: The font's /BaseFont name, if present, is added to the enclosing set of used fonts. [unchecked]\n  afterwards: A font with /CharProcs or a font file in its own or first descendant's descriptor is added to the embedded set, named by /BaseFont or else by its /Subtype in parentheses. [unchecked]\n  raises: KeyError: when an embedded font has neither /BaseFont nor /Subtype\n  effects: changes an argument\n\n2. fill_from_encoding  (score 16.1)\npypdf/_codecs/__init__.py::fill_from_encoding(enc: str) -> list[str]  (line 8)\n  for: Builds a 256-entry byte-to-character decoding table for a named Python codec, using the character with the same code point for any byte the codec cannot decode.\n  afterwards: The table has exactly 256 entries, one for each byte value from 0 to 255. [checked]\n  afterwards: Entry x is byte x decoded with the codec enc, or chr(x) if that byte cannot be decoded. [checked]\n\n3. JBIG2Decode.decode  (score 13.5)\npypdf/filters.py::JBIG2Decode.decode(data: bytes, decode_parms: Optional[DictionaryObject] = None, kwargs: Any) -> bytes  (line 700)\n  for: Decodes JBIG2 image data into a PNG image using the external jbig2dec program, including any JBIG2Globals segment.\n  needs: The jbig2dec program was found on the system. [unchecked]\n  needs: The installed jbig2dec is version 0.19 or newer. [unchecked]\n  afterwards: The result is the PNG output that jbig2dec produced from the data, preceded by the globals stream when decode_parms supplies one. [unchecked]\n  raises: DependencyError: when jbig2dec is missing or older than 0.19\n  raises: LimitReachedError: when jbig2dec cannot allocate the image buffer within JBIG2_MAX_OUTPUT_LENGTH\n  raises: PdfStreamError: when jbig2dec exits with a non-zero code\n  effects: writes files, runs a program, writes output\n\n4. get_encoding  (score 12.4)\npypdf/_cmap.py::get_encoding(ft: DictionaryObject) -> tuple[Union[str, dict[int, str]], dict[Any, Any]]  (line 41)\n  for: Works out how to turn a PDF font's character codes into text, returning both the font's base encoding and its ToUnicode character map.\n  afterwards: The second item is the character map read from the font's /ToUnicode data (or from the Type1 font file when /ToUnicode is absent). [checked]\n  afterwards: When the base encoding is a table, every code up to 255 that the character map covers is replaced by chr(code), so the map is not applied on top of another translation. [checked]\n  afterwards: When the font's encoding resolves to a codec or encoding name, the first item is that string, unchanged by the character map. [checked]\n  raises: LimitReachedError: when the /ToUnicode mapping exceeds MAPPING_DICTIONARY_SIZE_LIMIT entries\n  raises: IndexError: when the /ToUnicode data or embedded Type1 font file is malformed, for example a range line with too few values or no /Encoding section\n  raises: ValueError: when a code in the /ToUnicode data is not valid hexadecimal\n  effects: writes output\n\n5. Font.text_width  (score 11.9)\npypdf/_font.py::Font.text_width(text: str = '') -> float  (line 317)\n  for: Measure how wide a string is in this font, in the font's glyph width units (not scaled by font size).\n  needs: For non-empty text, the font's character widths must contain a 'default' entry, even if every character has its own width. [checked]\n  afterwards: The result is the sum of each character's width, using the 'default' width for characters not listed. [checked]\n  afterwards: Empty text has width zero. [checked]\n  raises: KeyError: when the text is non-empty and character_widths has no 'default' entry"
+  }
+ ],
+ "task": "pypdf-bundle0",
+ "goals": [
+  "pypdf-w0",
+  "pypdf-w4",
+  "pypdf-m3905-0",
+  "pypdf-29",
+  "pypdf-30",
+  "pypdf-w9",
+  "pypdf-35"
+ ],
+ "arm": "c",
+ "repetition": 3
+}

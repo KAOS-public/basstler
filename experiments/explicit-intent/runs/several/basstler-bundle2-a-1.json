@@ -1,0 +1,249 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 28,
+  "duration_ms": 137573,
+  "duration_api_ms": 137354,
+  "total_cost_usd": 0.7154223000000001,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 111028,
+   "cache_read_input_tokens": 537243,
+   "output_tokens": 21755,
+   "output_tokens_details": {
+    "thinking_tokens": 12066
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 111028,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 405,
+     "cache_read_input_tokens": 105334,
+     "cache_creation_input_tokens": 11047,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 11047
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Calls: `GitHubPullRequestSource.read_failure_of`, `client.attempt_get`, `GitHubResponse.raise_if_failed`, `error_message`, `StandardStreamHandler.logger_for`, `ActionsBudget.has_daily_ceilings`, `UsageReport.measure`/`.flagged`, `WorkflowUsage.summary`, `PlanVersion.from_directory`/`.write`/`.manifest_content`/`.items_by_identifier`, `PlanMerge.merged`, `PartResolution.between`, `ManifestFieldPart`/`RoadmapPart.value_in`, `ManifestFieldPart.copied_from`, `ManifestText.from_text`/`.item_block_named`/`.top_level_section`/`.with_lines_replaced` and `RepositoryVisibility.read_from` (untested, as I can't run code; note that `libcst` isn't declared in `packages/plan/pyproject.toml`, which I left unchanged).",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/*/src/**/*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/pull_request_source.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/actions_usage.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/actions_budget.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/repository_resources.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "merge|def |class ",
+    "path": "<folder>/packages/plan/src/basstler/plan/merge.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "GitHubAttemptReader|class RepositoryVisibility|def .*visibility|def .*is_private|def .*is_public",
+    "path": "<folder>/packages",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/merge.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/repository_visibility.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/client.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/repository_access.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/repository.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/repository_details.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/exceptions.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class (GitHubCallFailed|GitHubRequestFailed|GitHubUnreachableError|GitHubCredentialUnavailableError)\\b",
+    "path": "<folder>/packages/github/src/basstler/github/exceptions.py",
+    "output_mode": "content",
+    "-A": 45
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class (PlanDocument|ManifestKey)\\b",
+    "path": "<folder>/packages/plan/src/basstler/plan/model.py",
+    "output_mode": "content",
+    "-A": 50
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "PlanMerge\\(|PlanVersion\\.from_directory",
+    "path": "<folder>/packages",
+    "output_mode": "content",
+    "-C": 6
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/core/src/basstler/text_file.py"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/plan/pyproject.toml"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/pyproject.toml"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def \\w*(dotted|qualified)\\w*\\(|AssignEqual|libcst\\.Call\\(|cst\\.Call\\(|bound_type_argument\\(|/issues|issues_path|ProjectPath\\b.*parent",
+    "path": "<folder>/packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/main_failure.py",
+    "offset": 150,
+    "limit": 70
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/rules/src/basstler/code_modification/syntax.py",
+    "offset": 100,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/run_listing.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ProjectPath|class \\w*(Path|Location)\\w*\\(",
+    "path": "<folder>/packages/rules/src/basstler/code_rules/rules/project.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/new_function.py",
+    "content": "\"\"\"\nHelpers for reading Python and GitHub, and for reconciling edits of a plan.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport ast\nfrom collections.abc import Mapping, Sequence\nfrom datetime import UTC, datetime\nfrom pathlib import Path\nfrom typing import Any, get_args, get_origin\n\nimport libcst\n\nfrom basstler.github.actions_budget import ActionsBudget\nfrom basstler.github.actions_usage import UsageReport\nfrom basstler.github.client import GitHubAttemptReader, GitHubReader\nfrom basstler.github.exceptions import GitHubCredentialUnavailableError\nfrom basstler.github.pull_request_source import GitHubPullRequestSource\nfrom basstler.github.repository import Repository\nfrom basstler.github.repository_resources import TypeBinding\nfrom basstler.github.repository_visibility import RepositoryVisibility\nfrom basstler.plan.exceptions import (\n    ConcurrentEditError,\n    MergeDisagreesError,\n    PlanRemovedSinceReadError,\n)\nfrom basstler.plan.item_bootstrap.manifest_text import ManifestText\nfrom basstler.plan.merge import (\n    ManifestFieldPart,\n    PartResolution,\n    PlanMerge,\n    PlanVersion,\n    RoadmapPart,\n)\nfrom basstler.plan.model import ManifestKey, PlanDocument\nfrom basstler.standard_streams import StandardStreamHandler\n\nlogger = StandardStreamHandler.logger_for(__name__)\n\"\"\"\nThis module's logger, which reports an issue listing that cannot be read.\n\"\"\"\n\n# %% path enumeration members\n\n\ndef is_enumerated_path_member(\n    expression: ast.expr, enumeration_names: frozenset[str]\n) -> bool:\n    \"\"\"\n    :param expression: A parsed expression.\n    :param enumeration_names: The names of the path enumerations, possibly dotted.\n    :return: Whether the expression reads a member, other than ``parent``, directly off\n        one of the enumerations.\n    \"\"\"\n    if not isinstance(expression, ast.Attribute) or expression.attr == \"parent\":\n        return False\n    return _dotted_name(expression.value) in enumeration_names\n\n\ndef _dotted_name(expression: ast.expr) -> str | None:\n    \"\"\"\n    :param expression: A parsed expression.\n    :return: The dotted name it spells, or ``None`` if it is not a plain dotted name.\n    \"\"\"\n    if isinstance(expression, ast.Name):\n        return expression.id\n    if not isinstance(expression, ast.Attribute):\n        return None\n    owner = _dotted_name(expression.value)\n    return None if owner is None else f\"{owner}.{expression.attr}\"\n\n\n# %% building calls\n\n_LOOSE_EXPRESSIONS = (\n    libcst.BinaryOperation,\n    libcst.BooleanOperation,\n    libcst.Comparison,\n    libcst.UnaryOperation,\n    libcst.Lambda,\n    libcst.IfExp,\n    libcst.Await,\n    libcst.NamedExpr,\n    libcst.Yield,\n    libcst.Tuple,\n)\n\"\"\"\nThe expressions that change meaning when called without parentheses around them.\n\"\"\"\n\n_LOOSE_ARGUMENTS = (libcst.NamedExpr, libcst.Yield, libcst.Tuple)\n\"\"\"\nThe expressions that have to be parenthesized to be passed as one argument.\n\"\"\"\n\n\ndef build_invocation(\n    callee: libcst.BaseExpression,\n    positional: Sequence[libcst.BaseExpression | libcst.Arg],\n    named: Mapping[str, libcst.BaseExpression],\n) -> libcst.Call:\n    \"\"\"\n    :param callee: The expression to invoke.\n    :param positional: Bare expressions, and ready-made arguments kept as they are.\n    :param named: The expression passed to each parameter name, after *positional*.\n    :return: The call.\n    \"\"\"\n    arguments = [\n        given\n        if isinstance(given, libcst.Arg)\n        else libcst.Arg(_parenthesized(given, _LOOSE_ARGUMENTS))\n        for given in positional\n    ]\n    no_space = libcst.SimpleWhitespace(\"\")\n    arguments.extend(\n        libcst.Arg(\n            _parenthesized(value, _LOOSE_ARGUMENTS),\n            keyword=libcst.Name(name),\n            equal=libcst.AssignEqual(\n                whitespace_before=no_space, whitespace_after=no_space\n            ),\n        )\n        for name, value in named.items()\n    )\n    return libcst.Call(_parenthesized(callee, _LOOSE_EXPRESSIONS), args=arguments)\n\n\ndef _parenthesized(\n    expression: libcst.BaseExpression, kinds: tuple[type, ...]\n) -> libcst.BaseExpression:\n    \"\"\"\n    :param expression: An expression.\n    :param kinds: The kinds of expression that need parentheses where it goes.\n    :return: The expression, or a parenthesized copy of it if it needs one.\n    \"\"\"\n    if not isinstance(expression, kinds) or expression.lpar:\n        return expression\n    return expression.with_changes(\n        lpar=[libcst.LeftParen()], rpar=[libcst.RightParen()]\n    )\n\n\n# %% open issues\n\n\ndef list_open_issues(\n    source: GitHubPullRequestSource, *, repository: Repository\n) -> list[dict[str, Any]]:\n    \"\"\"\n    :param source: Where GitHub is read through.\n    :param repository: The repository whose issues are listed.\n    :return: Its open issues without the pull requests, in GitHub's order; none when the\n        repository or the start of its listing cannot be read.\n    :raises GitHubCallFailed: If checking the access fails other than by a refusal, or\n        the listing fails after its first page.\n    \"\"\"\n    if source.read_failure_of(repository) is not None:\n        return []\n    path = f\"{repository.issues_path}?state=open&per_page=100\"\n    response = source.client.attempt_get(f\"{path}&page=1\")\n    if response.failure is not None:\n        logger.warning(\n            f\"cannot list the issues of {repository}: \"\n            f\"{response.failure.error_message()}\"\n        )\n        return []\n    entries = list(response.body)\n    page_number = 1\n    while response.has_next_page:\n        page_number += 1\n        response = source.client.attempt_get(f\"{path}&page={page_number}\")\n        entries.extend(response.raise_if_failed())\n    return [entry for entry in entries if entry.get(\"pull_request\") is None]\n\n\n# %% Actions overspend\n\n\ndef describe_ci_overspend(\n    github: GitHubReader, repository: Repository, budget: ActionsBudget\n) -> tuple[str, ...]:\n    \"\"\"\n    :param github: Where the runs and jobs are read from.\n    :param repository: The repository whose runs are counted.\n    :param budget: The budget whose daily ceilings the counts are judged against.\n    :return: One line for each workflow approaching or over a ceiling.\n    \"\"\"\n    if not budget.has_daily_ceilings:\n        return ()\n    report = UsageReport.measure(github, repository, budget, datetime.now(UTC))\n    return tuple(usage.summary() for usage in report.flagged)\n\n\n# %% the document model of a store\n\n\ndef document_model_of(store_class: type[TypeBinding], store_base: type) -> type[Any]:\n    \"\"\"\n    :param store_class: A concrete store class.\n    :param store_base: The generic store class with one type parameter.\n    :return: The model chosen nearest to *store_class* in method resolution order.\n    :raises TypeError: If no class in the ancestry chooses a model.\n    \"\"\"\n    for klass in store_class.__mro__:\n        for base in klass.__dict__.get(\"__orig_bases__\", ()):\n            argument = _store_argument(base, store_base)\n            if isinstance(argument, type):\n                return argument\n    raise TypeError(\n        f\"{store_class.__name__} chooses no document model for {store_base.__name__}\"\n    )\n\n\ndef _store_argument(base: Any, store_base: type) -> Any:\n    \"\"\"\n    :param base: A base class as written in a class statement.\n    :param store_base: The generic store class.\n    :return: What the square brackets of *base* put in place of the store's type\n        parameter, directly or through generic subclasses; ``None`` if they put nothing\n        there.\n    \"\"\"\n    origin = get_origin(base)\n    if not isinstance(origin, type) or not issubclass(origin, store_base):\n        return None\n    arguments = get_args(base)\n    if origin is store_base:\n        return arguments[0]\n    parameters = getattr(origin, \"__parameters__\", ())\n    for parent in origin.__dict__.get(\"__orig_bases__\", ()):\n        passed_on = _store_argument(parent, store_base)\n        if passed_on in parameters:\n            return arguments[parameters.index(passed_on)]\n    return None\n\n\n# %% reconciling edits of a plan\n\n\ndef reconcile_plan_edit(\n    *, base: Path, edited: Path, current: Path, destination: Path\n) -> None:\n    \"\"\"\n    Store a session's edit of a plan merged with what others changed since it started.\n\n    :param base: The plan directory the session started from.\n    :param edited: The plan directory as the session left it.\n    :param current: The plan directory as it is stored now.\n    :param destination: Where the merged plan is written.\n    :raises PlanRemovedSinceReadError: If the plan was deleted in the meantime.\n    :raises ConcurrentEditError: If both sides changed a part to different values.\n    :raises MergeDisagreesError: If the merged text does not read back as intended.\n    \"\"\"\n    merged = _reconciled(\n        PlanVersion.from_directory(base),\n        PlanVersion.from_directory(edited),\n        PlanVersion.from_directory(current),\n    )\n    merged.write(destination)\n    texts = {\n        PlanDocument.MANIFEST: merged.manifest_text,\n        PlanDocument.ROADMAP: merged.roadmap_text,\n    }\n    for document, text in texts.items():\n        if text is None:\n            (destination / document).unlink(missing_ok=True)\n\n\ndef _reconciled(\n    read: PlanVersion, session: PlanVersion, latest: PlanVersion\n) -> PlanVersion:\n    \"\"\"\n    :param read: The plan the session started from.\n    :param session: The plan as the session left it.\n    :param latest: The plan as it is stored now.\n    :return: The plan to store.\n    \"\"\"\n    if latest.manifest_text is None:\n        if read.manifest_text is not None:\n            raise PlanRemovedSinceReadError(plan_identifier=_plan_identifier(read))\n        # Parsed only to refuse a new manifest that is not YAML.\n        session.manifest_content\n        return session\n    if session.manifest_text is None:\n        return _without_session_manifest(read, session, latest)\n    merged = PlanMerge(\n        read=read,\n        session=session,\n        latest=_with_first_items(read, session, latest),\n    ).merged()\n    return _with_landed_item_count(read, session, latest, merged)\n\n\ndef _plan_identifier(version: PlanVersion) -> str:\n    \"\"\"\n    :param version: A plan with a manifest.\n    :return: Its id, for an error message.\n    \"\"\"\n    return str(version.manifest_content.get(ManifestKey.IDENTIFIER.key, \"unknown\"))\n\n\ndef _without_session_manifest(\n    read: PlanVersion, session: PlanVersion, latest: PlanVersion\n) -> PlanVersion:\n    \"\"\"\n    Merge where the session's copy has no manifest, which :class:`PlanMerge` does not\n    handle.\n\n    :param read: The plan the session started from.\n    :param session: The plan as the session left it, without a manifest.\n    :param latest: The plan as it is stored now, with a manifest.\n    :return: The plan to store.\n    \"\"\"\n    manifest_text = latest.manifest_text\n    if read.manifest_text is not None:\n        # The session removed the manifest, which only an unchanged one allows.\n        before, now = read.manifest_content, latest.manifest_content\n        if before != now:\n            raise ConcurrentEditError(\n                plan_identifier=_plan_identifier(read),\n                parts=tuple(\n                    ManifestFieldPart(key)\n                    for key in {**now, **before}\n                    if now.get(key) != before.get(key)\n                ),\n            )\n        manifest_text = None\n    roadmap = RoadmapPart()\n    resolution = PartResolution.between(\n        roadmap.value_in(read), roadmap.value_in(session), roadmap.value_in(latest)\n    )\n    if resolution is PartResolution.CONFLICT:\n        raise ConcurrentEditError(\n            plan_identifier=_plan_identifier(latest), parts=(roadmap,)\n        )\n    source = session if resolution is PartResolution.TAKE_SESSION else latest\n    return PlanVersion(manifest_text=manifest_text, roadmap_text=source.roadmap_text)\n\n\ndef _with_first_items(\n    read: PlanVersion, session: PlanVersion, latest: PlanVersion\n) -> PlanVersion:\n    \"\"\"\n    Put the session's new items under the ``items`` key of a stored plan that has none,\n    where :class:`PlanMerge` has no item block to place them after.\n\n    :param read: The plan the session started from.\n    :param session: The plan as the session left it.\n    :param latest: The plan as it is stored now.\n    :return: *latest*, holding the added items if it held no item at all.\n    \"\"\"\n    if latest.items_by_identifier:\n        return latest\n    added = [\n        identifier\n        for identifier in session.items_by_identifier\n        if identifier not in read.items_by_identifier\n    ]\n    session_text = ManifestText.from_text(session.manifest_text)\n    blocks = [session_text.item_block_named(identifier) for identifier in added]\n    if not added or None in blocks:\n        return latest\n    latest_text = ManifestText.from_text(latest.manifest_text)\n    end_of_text = len(latest_text.lines)\n    start, end = latest_text.top_level_section(ManifestKey.ITEMS.key) or (\n        end_of_text,\n        end_of_text,\n    )\n    section = [f\"{ManifestKey.ITEMS.key}:\"]\n    for block_start, block_end in blocks:\n        section.extend(session_text.lines[block_start:block_end])\n    section.extend(latest_text.lines[start + 1 : end])\n    return PlanVersion(\n        manifest_text=latest_text.with_lines_replaced((start, end), section),\n        roadmap_text=latest.roadmap_text,\n    )\n\n\ndef _with_landed_item_count(\n    read: PlanVersion,\n    session: PlanVersion,\n    latest: PlanVersion,\n    merged: PlanVersion,\n) -> PlanVersion:\n    \"\"\"\n    Merge the count of landed items, which :class:`PlanMerge` leaves as stored.\n\n    :param read: The plan the session started from.\n    :param session: The plan as the session left it.\n    :param latest: The plan as it is stored now.\n    :param merged: The plan with every other part merged.\n    :return: *merged* with the count the session changed, if it changed it.\n    \"\"\"\n    part = ManifestFieldPart(ManifestKey.LANDED_ITEM_COUNT.key)\n    resolution = PartResolution.between(\n        part.value_in(read), part.value_in(session), part.value_in(latest)\n    )\n    if resolution is PartResolution.KEEP_LATEST:\n        return merged\n    if resolution is PartResolution.CONFLICT:\n        raise ConcurrentEditError(\n            plan_identifier=_plan_identifier(session), parts=(part,)\n        )\n    counted = part.copied_from(session, merged)\n    if part.value_in(counted) != part.value_in(session):\n        raise MergeDisagreesError(\n            plan_identifier=_plan_identifier(session), parts=(part,)\n        )\n    return counted\n\n\n# %% comments that must stay private\n\n\ndef refuse_leaking_comments(\n    *, github: GitHubAttemptReader, source: Repository, notes_home: Repository\n) -> None:\n    \"\"\"\n    :param github: What answers each repository's resource.\n    :param source: The repository the review comments were written in.\n    :param notes_home: The repository they are to be stored in.\n    :raises PermissionError: If storing them could make private comments public.\n    \"\"\"\n    # GitHub ignores case in owner and repository names.\n    if source.full_name.casefold() == notes_home.full_name.casefold():\n        return\n    if _visibility_of(github, source) is RepositoryVisibility.PUBLIC:\n        return\n    if _visibility_of(github, notes_home) is RepositoryVisibility.PRIVATE:\n        return\n    raise PermissionError(\n        f\"review comments of {source} must not be stored in {notes_home}: {source} \"\n        f\"may be private and {notes_home} may be public\"\n    )\n\n\ndef _visibility_of(\n    github: GitHubAttemptReader, repository: Repository\n) -> RepositoryVisibility:\n    \"\"\"\n    :param github: What answers the repository's resource.\n    :param repository: The repository to look up.\n    :return: Who can read it, unreadable also when there is no credential to ask with.\n    \"\"\"\n    try:\n        return RepositoryVisibility.read_from(github, repository)\n    except GitHubCredentialUnavailableError:\n        return RepositoryVisibility.UNREADABLE\n"
+   }
+  }
+ ],
+ "seconds": 138.2,
+ "code": "\"\"\"\nHelpers for reading Python and GitHub, and for reconciling edits of a plan.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport ast\nfrom collections.abc import Mapping, Sequence\nfrom datetime import UTC, datetime\nfrom pathlib import Path\nfrom typing import Any, get_args, get_origin\n\nimport libcst\n\nfrom basstler.github.actions_budget import ActionsBudget\nfrom basstler.github.actions_usage import UsageReport\nfrom basstler.github.client import GitHubAttemptReader, GitHubReader\nfrom basstler.github.exceptions import GitHubCredentialUnavailableError\nfrom basstler.github.pull_request_source import GitHubPullRequestSource\nfrom basstler.github.repository import Repository\nfrom basstler.github.repository_resources import TypeBinding\nfrom basstler.github.repository_visibility import RepositoryVisibility\nfrom basstler.plan.exceptions import (\n    ConcurrentEditError,\n    MergeDisagreesError,\n    PlanRemovedSinceReadError,\n)\nfrom basstler.plan.item_bootstrap.manifest_text import ManifestText\nfrom basstler.plan.merge import (\n    ManifestFieldPart,\n    PartResolution,\n    PlanMerge,\n    PlanVersion,\n    RoadmapPart,\n)\nfrom basstler.plan.model import ManifestKey, PlanDocument\nfrom basstler.standard_streams import StandardStreamHandler\n\nlogger = StandardStreamHandler.logger_for(__name__)\n\"\"\"\nThis module's logger, which reports an issue listing that cannot be read.\n\"\"\"\n\n# %% path enumeration members\n\n\ndef is_enumerated_path_member(\n    expression: ast.expr, enumeration_names: frozenset[str]\n) -> bool:\n    \"\"\"\n    :param expression: A parsed expression.\n    :param enumeration_names: The names of the path enumerations, possibly dotted.\n    :return: Whether the expression reads a member, other than ``parent``, directly off\n        one of the enumerations.\n    \"\"\"\n    if not isinstance(expression, ast.Attribute) or expression.attr == \"parent\":\n        return False\n    return _dotted_name(expression.value) in enumeration_names\n\n\ndef _dotted_name(expression: ast.expr) -> str | None:\n    \"\"\"\n    :param expression: A parsed expression.\n    :return: The dotted name it spells, or ``None`` if it is not a plain dotted name.\n    \"\"\"\n    if isinstance(expression, ast.Name):\n        return expression.id\n    if not isinstance(expression, ast.Attribute):\n        return None\n    owner = _dotted_name(expression.value)\n    return None if owner is None else f\"{owner}.{expression.attr}\"\n\n\n# %% building calls\n\n_LOOSE_EXPRESSIONS = (\n    libcst.BinaryOperation,\n    libcst.BooleanOperation,\n    libcst.Comparison,\n    libcst.UnaryOperation,\n    libcst.Lambda,\n    libcst.IfExp,\n    libcst.Await,\n    libcst.NamedExpr,\n    libcst.Yield,\n    libcst.Tuple,\n)\n\"\"\"\nThe expressions that change meaning when called without parentheses around them.\n\"\"\"\n\n_LOOSE_ARGUMENTS = (libcst.NamedExpr, libcst.Yield, libcst.Tuple)\n\"\"\"\nThe expressions that have to be parenthesized to be passed as one argument.\n\"\"\"\n\n\ndef build_invocation(\n    callee: libcst.BaseExpression,\n    positional: Sequence[libcst.BaseExpression | libcst.Arg],\n    named: Mapping[str, libcst.BaseExpression],\n) -> libcst.Call:\n    \"\"\"\n    :param callee: The expression to invoke.\n    :param positional: Bare expressions, and ready-made arguments kept as they are.\n    :param named: The expression passed to each parameter name, after *positional*.\n    :return: The call.\n    \"\"\"\n    arguments = [\n        given\n        if isinstance(given, libcst.Arg)\n        else libcst.Arg(_parenthesized(given, _LOOSE_ARGUMENTS))\n        for given in positional\n    ]\n    no_space = libcst.SimpleWhitespace(\"\")\n    arguments.extend(\n        libcst.Arg(\n            _parenthesized(value, _LOOSE_ARGUMENTS),\n            keyword=libcst.Name(name),\n            equal=libcst.AssignEqual(\n                whitespace_before=no_space, whitespace_after=no_space\n            ),\n        )\n        for name, value in named.items()\n    )\n    return libcst.Call(_parenthesized(callee, _LOOSE_EXPRESSIONS), args=arguments)\n\n\ndef _parenthesized(\n    expression: libcst.BaseExpression, kinds: tuple[type, ...]\n) -> libcst.BaseExpression:\n    \"\"\"\n    :param expression: An expression.\n    :param kinds: The kinds of expression that need parentheses where it goes.\n    :return: The expression, or a parenthesized copy of it if it needs one.\n    \"\"\"\n    if not isinstance(expression, kinds) or expression.lpar:\n        return expression\n    return expression.with_changes(\n        lpar=[libcst.LeftParen()], rpar=[libcst.RightParen()]\n    )\n\n\n# %% open issues\n\n\ndef list_open_issues(\n    source: GitHubPullRequestSource, *, repository: Repository\n) -> list[dict[str, Any]]:\n    \"\"\"\n    :param source: Where GitHub is read through.\n    :param repository: The repository whose issues are listed.\n    :return: Its open issues without the pull requests, in GitHub's order; none when the\n        repository or the start of its listing cannot be read.\n    :raises GitHubCallFailed: If checking the access fails other than by a refusal, or\n        the listing fails after its first page.\n    \"\"\"\n    if source.read_failure_of(repository) is not None:\n        return []\n    path = f\"{repository.issues_path}?state=open&per_page=100\"\n    response = source.client.attempt_get(f\"{path}&page=1\")\n    if response.failure is not None:\n        logger.warning(\n            f\"cannot list the issues of {repository}: \"\n            f\"{response.failure.error_message()}\"\n        )\n        return []\n    entries = list(response.body)\n    page_number = 1\n    while response.has_next_page:\n        page_number += 1\n        response = source.client.attempt_get(f\"{path}&page={page_number}\")\n        entries.extend(response.raise_if_failed())\n    return [entry for entry in entries if entry.get(\"pull_request\") is None]\n\n\n# %% Actions overspend\n\n\ndef describe_ci_overspend(\n    github: GitHubReader, repository: Repository, budget: ActionsBudget\n) -> tuple[str, ...]:\n    \"\"\"\n    :param github: Where the runs and jobs are read from.\n    :param repository: The repository whose runs are counted.\n    :param budget: The budget whose daily ceilings the counts are judged against.\n    :return: One line for each workflow approaching or over a ceiling.\n    \"\"\"\n    if not budget.has_daily_ceilings:\n        return ()\n    report = UsageReport.measure(github, repository, budget, datetime.now(UTC))\n    return tuple(usage.summary() for usage in report.flagged)\n\n\n# %% the document model of a store\n\n\ndef document_model_of(store_class: type[TypeBinding], store_base: type) -> type[Any]:\n    \"\"\"\n    :param store_class: A concrete store class.\n    :param store_base: The generic store class with one type parameter.\n    :return: The model chosen nearest to *store_class* in method resolution order.\n    :raises TypeError: If no class in the ancestry chooses a model.\n    \"\"\"\n    for klass in store_class.__mro__:\n        for base in klass.__dict__.get(\"__orig_bases__\", ()):\n            argument = _store_argument(base, store_base)\n            if isinstance(argument, type):\n                return argument\n    raise TypeError(\n        f\"{store_class.__name__} chooses no document model for {store_base.__name__}\"\n    )\n\n\ndef _store_argument(base: Any, store_base: type) -> Any:\n    \"\"\"\n    :param base: A base class as written in a class statement.\n    :param store_base: The generic store class.\n    :return: What the square brackets of *base* put in place of the store's type\n        parameter, directly or through generic subclasses; ``None`` if they put nothing\n        there.\n    \"\"\"\n    origin = get_origin(base)\n    if not isinstance(origin, type) or not issubclass(origin, store_base):\n        return None\n    arguments = get_args(base)\n    if origin is store_base:\n        return arguments[0]\n    parameters = getattr(origin, \"__parameters__\", ())\n    for parent in origin.__dict__.get(\"__orig_bases__\", ()):\n        passed_on = _store_argument(parent, store_base)\n        if passed_on in parameters:\n            return arguments[parameters.index(passed_on)]\n    return None\n\n\n# %% reconciling edits of a plan\n\n\ndef reconcile_plan_edit(\n    *, base: Path, edited: Path, current: Path, destination: Path\n) -> None:\n    \"\"\"\n    Store a session's edit of a plan merged with what others changed since it started.\n\n    :param base: The plan directory the session started from.\n    :param edited: The plan directory as the session left it.\n    :param current: The plan directory as it is stored now.\n    :param destination: Where the merged plan is written.\n    :raises PlanRemovedSinceReadError: If the plan was deleted in the meantime.\n    :raises ConcurrentEditError: If both sides changed a part to different values.\n    :raises MergeDisagreesError: If the merged text does not read back as intended.\n    \"\"\"\n    merged = _reconciled(\n        PlanVersion.from_directory(base),\n        PlanVersion.from_directory(edited),\n        PlanVersion.from_directory(current),\n    )\n    merged.write(destination)\n    texts = {\n        PlanDocument.MANIFEST: merged.manifest_text,\n        PlanDocument.ROADMAP: merged.roadmap_text,\n    }\n    for document, text in texts.items():\n        if text is None:\n            (destination / document).unlink(missing_ok=True)\n\n\ndef _reconciled(\n    read: PlanVersion, session: PlanVersion, latest: PlanVersion\n) -> PlanVersion:\n    \"\"\"\n    :param read: The plan the session started from.\n    :param session: The plan as the session left it.\n    :param latest: The plan as it is stored now.\n    :return: The plan to store.\n    \"\"\"\n    if latest.manifest_text is None:\n        if read.manifest_text is not None:\n            raise PlanRemovedSinceReadError(plan_identifier=_plan_identifier(read))\n        # Parsed only to refuse a new manifest that is not YAML.\n        session.manifest_content\n        return session\n    if session.manifest_text is None:\n        return _without_session_manifest(read, session, latest)\n    merged = PlanMerge(\n        read=read,\n        session=session,\n        latest=_with_first_items(read, session, latest),\n    ).merged()\n    return _with_landed_item_count(read, session, latest, merged)\n\n\ndef _plan_identifier(version: PlanVersion) -> str:\n    \"\"\"\n    :param version: A plan with a manifest.\n    :return: Its id, for an error message.\n    \"\"\"\n    return str(version.manifest_content.get(ManifestKey.IDENTIFIER.key, \"unknown\"))\n\n\ndef _without_session_manifest(\n    read: PlanVersion, session: PlanVersion, latest: PlanVersion\n) -> PlanVersion:\n    \"\"\"\n    Merge where the session's copy has no manifest, which :class:`PlanMerge` does not\n    handle.\n\n    :param read: The plan the session started from.\n    :param session: The plan as the session left it, without a manifest.\n    :param latest: The plan as it is stored now, with a manifest.\n    :return: The plan to store.\n    \"\"\"\n    manifest_text = latest.manifest_text\n    if read.manifest_text is not None:\n        # The session removed the manifest, which only an unchanged one allows.\n        before, now = read.manifest_content, latest.manifest_content\n        if before != now:\n            raise ConcurrentEditError(\n                plan_identifier=_plan_identifier(read),\n                parts=tuple(\n                    ManifestFieldPart(key)\n                    for key in {**now, **before}\n                    if now.get(key) != before.get(key)\n                ),\n            )\n        manifest_text = None\n    roadmap = RoadmapPart()\n    resolution = PartResolution.between(\n        roadmap.value_in(read), roadmap.value_in(session), roadmap.value_in(latest)\n    )\n    if resolution is PartResolution.CONFLICT:\n        raise ConcurrentEditError(\n            plan_identifier=_plan_identifier(latest), parts=(roadmap,)\n        )\n    source = session if resolution is PartResolution.TAKE_SESSION else latest\n    return PlanVersion(manifest_text=manifest_text, roadmap_text=source.roadmap_text)\n\n\ndef _with_first_items(\n    read: PlanVersion, session: PlanVersion, latest: PlanVersion\n) -> PlanVersion:\n    \"\"\"\n    Put the session's new items under the ``items`` key of a stored plan that has none,\n    where :class:`PlanMerge` has no item block to place them after.\n\n    :param read: The plan the session started from.\n    :param session: The plan as the session left it.\n    :param latest: The plan as it is stored now.\n    :return: *latest*, holding the added items if it held no item at all.\n    \"\"\"\n    if latest.items_by_identifier:\n        return latest\n    added = [\n        identifier\n        for identifier in session.items_by_identifier\n        if identifier not in read.items_by_identifier\n    ]\n    session_text = ManifestText.from_text(session.manifest_text)\n    blocks = [session_text.item_block_named(identifier) for identifier in added]\n    if not added or None in blocks:\n        return latest\n    latest_text = ManifestText.from_text(latest.manifest_text)\n    end_of_text = len(latest_text.lines)\n    start, end = latest_text.top_level_section(ManifestKey.ITEMS.key) or (\n        end_of_text,\n        end_of_text,\n    )\n    section = [f\"{ManifestKey.ITEMS.key}:\"]\n    for block_start, block_end in blocks:\n        section.extend(session_text.lines[block_start:block_end])\n    section.extend(latest_text.lines[start + 1 : end])\n    return PlanVersion(\n        manifest_text=latest_text.with_lines_replaced((start, end), section),\n        roadmap_text=latest.roadmap_text,\n    )\n\n\ndef _with_landed_item_count(\n    read: PlanVersion,\n    session: PlanVersion,\n    latest: PlanVersion,\n    merged: PlanVersion,\n) -> PlanVersion:\n    \"\"\"\n    Merge the count of landed items, which :class:`PlanMerge` leaves as stored.\n\n    :param read: The plan the session started from.\n    :param session: The plan as the session left it.\n    :param latest: The plan as it is stored now.\n    :param merged: The plan with every other part merged.\n    :return: *merged* with the count the session changed, if it changed it.\n    \"\"\"\n    part = ManifestFieldPart(ManifestKey.LANDED_ITEM_COUNT.key)\n    resolution = PartResolution.between(\n        part.value_in(read), part.value_in(session), part.value_in(latest)\n    )\n    if resolution is PartResolution.KEEP_LATEST:\n        return merged\n    if resolution is PartResolution.CONFLICT:\n        raise ConcurrentEditError(\n            plan_identifier=_plan_identifier(session), parts=(part,)\n        )\n    counted = part.copied_from(session, merged)\n    if part.value_in(counted) != part.value_in(session):\n        raise MergeDisagreesError(\n            plan_identifier=_plan_identifier(session), parts=(part,)\n        )\n    return counted\n\n\n# %% comments that must stay private\n\n\ndef refuse_leaking_comments(\n    *, github: GitHubAttemptReader, source: Repository, notes_home: Repository\n) -> None:\n    \"\"\"\n    :param github: What answers each repository's resource.\n    :param source: The repository the review comments were written in.\n    :param notes_home: The repository they are to be stored in.\n    :raises PermissionError: If storing them could make private comments public.\n    \"\"\"\n    # GitHub ignores case in owner and repository names.\n    if source.full_name.casefold() == notes_home.full_name.casefold():\n        return\n    if _visibility_of(github, source) is RepositoryVisibility.PUBLIC:\n        return\n    if _visibility_of(github, notes_home) is RepositoryVisibility.PRIVATE:\n        return\n    raise PermissionError(\n        f\"review comments of {source} must not be stored in {notes_home}: {source} \"\n        f\"may be private and {notes_home} may be public\"\n    )\n\n\ndef _visibility_of(\n    github: GitHubAttemptReader, repository: Repository\n) -> RepositoryVisibility:\n    \"\"\"\n    :param github: What answers the repository's resource.\n    :param repository: The repository to look up.\n    :return: Who can read it, unreadable also when there is no credential to ask with.\n    \"\"\"\n    try:\n        return RepositoryVisibility.read_from(github, repository)\n    except GitHubCredentialUnavailableError:\n        return RepositoryVisibility.UNREADABLE\n",
+ "asked": [],
+ "task": "basstler-bundle2",
+ "goals": [
+  "basstler-51",
+  "basstler-w10",
+  "basstler-w13",
+  "basstler-w3",
+  "basstler-w51",
+  "basstler-w31",
+  "basstler-w67"
+ ],
+ "arm": "a",
+ "repetition": 1
+}

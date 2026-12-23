@@ -1,0 +1,387 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 37,
+  "duration_ms": 94277,
+  "duration_api_ms": 81344,
+  "total_cost_usd": 0.5373026,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 85292,
+   "cache_read_input_tokens": 606046,
+   "output_tokens": 13549,
+   "output_tokens_details": {
+    "thinking_tokens": 5093
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 85292,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 677,
+     "cache_read_input_tokens": 94186,
+     "cache_creation_input_tokens": 811,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 811
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Calls: `LocalSite.start_in_a_thread`; `DefaultBranchSync.upstream_tracking_reference`, `local_reference`, `move_local_base`, `publish_to_fork`, `catch_up_checked_out_branch`; `GitCommandRunner.commit_at`, `commit_or_none`, `contains`, `run`, `attempt`, `configured_remote_url`; `Stack.reparents`, `landed_branches`, `promotion_order`, `skipped_pull_requests`; `Repository.names_a_repository`, `from_remote_url`, `issue_comments_path`; `GitHubAttemptReader.attempt_get`; `GitHubReader.get_entries`; `PostedIssueComment.from_json`; `Author.from_json`; `UpstreamRestRoute.review_comments`, `review_threads`; `RestReviewComment.from_json`, `comment`; `RestReviewThread.from_json`, `thread` (not run; `basstler-plan` doesn't declare the hub, stack or reviews packages this file imports as runtime dependencies, and I left `pyproject.toml` unchanged).",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "run a callable in a background daemon thread without waiting"
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "advance local default branch to upstream tracking commit, push fork default branch, fast-forward checked out branch",
+    "count": 20
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "summarize stack after maintenance: reparent pull requests, merged but open branches, branches ready to go upstream, skipped pull requests",
+    "count": 20
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "parse owner and repository from a git remote URL, read remote url from git config, get authenticated GitHub user login",
+    "count": 15
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "list issue comments of a pull request conversation with all pages",
+    "count": 10
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "delete stale remote tracking ref only if still at expected commit; ask remote whether branch exists; check ancestor",
+    "count": 15
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "build ReviewThread objects from raw review thread entries and comments of a pull request",
+    "count": 10
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/plan/src/basstler/plan/*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/stack/src/basstler/maintenance/default_branch_sync.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/stack/src/basstler/stack/model.py",
+    "offset": 380,
+    "limit": 340
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "SkippedPullRequest|landed_branches\\(|promotion_order\\(|\\.reparents\\(|already_closed|\\.skipped\\b",
+    "path": "<folder>/packages/stack/src",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/notes/src/basstler/personal_notes/git_identity.py",
+    "limit": 110
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class GitHubAttemptReader|class GitHubAttemptClient|class GitHubReader|class GitHubClient|def get_all|def get_pages|def attempt|class GitHubAttempt|def get\\(",
+    "path": "<folder>/packages/github/src",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/client.py",
+    "limit": 420
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/repository.py",
+    "offset": 120,
+    "limit": 260
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/commands.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class GitCommandRunner",
+    "path": "<folder>/packages",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/rest_models.py",
+    "offset": 180,
+    "limit": 120
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/reviews/src/basstler/upstream_reviews/readers.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "issue_comments_path|created_at.*fromisoformat|fromisoformat\\(.*created",
+    "path": "<folder>/packages",
+    "output_mode": "content",
+    "glob": "*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "^(name|dependencies)|basstler-|^\\s+\"basstler",
+    "path": "<folder>/packages/plan/pyproject.toml",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/pyproject.toml"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/hub/src/basstler/plan_site/local_site.py",
+    "offset": 160,
+    "limit": 30
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class RemoteBranch|def exists|def _listing|ls-remote|LIST_REMOTE",
+    "path": "<folder>/packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/remote_branch.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/stack/src/basstler/stack/checkout.py",
+    "limit": 90
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class (SkippedPullRequest|Reparent)\\b",
+    "path": "<folder>/packages/stack/src/basstler/stack/model.py",
+    "output_mode": "content",
+    "-A": 20
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class (GitHubCallFailed|GitHubCredentialUnavailableError|GitHubRequestFailed|GitHubUnreachableError|NoGitHubCredentialError)\\b",
+    "path": "<folder>/packages",
+    "output_mode": "content",
+    "-A": 6
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class \\w*(Author|IssueComment|CommentRecord|Account)\\w*\\b|ghost",
+    "path": "<folder>/packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content",
+    "-A": 12
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/review_models.py",
+    "offset": 25,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/issue.py",
+    "offset": 128,
+    "limit": 70
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "PostedIssueComment",
+    "path": "<folder>/packages",
+    "output_mode": "content",
+    "-A": 4
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class ValidatedJSONModel",
+    "path": "<folder>/packages/core/src/basstler/json_model.py",
+    "output_mode": "content",
+    "-A": 45
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/new_function.py",
+    "content": "\"\"\"\nUpdating the plan site, catching a clone up, summarizing a maintenance pass and reading\nwhat GitHub holds about notes and pull requests.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom collections.abc import Callable, Collection, Iterable\nfrom datetime import datetime\nfrom pathlib import Path\nfrom typing import Any\n\nfrom basstler.git.commands import GitCommandRunner as CheckoutRunner\nfrom basstler.github.client import GitHubAttemptReader, GitHubReader\nfrom basstler.github.exceptions import (\n    GitHubCallFailed,\n    GitHubCredentialUnavailableError,\n)\nfrom basstler.github.issue import PostedIssueComment\nfrom basstler.github.pull_request_models import ReviewThread\nfrom basstler.github.pull_request_record import AccountField\nfrom basstler.github.repository import Repository\nfrom basstler.github.repository_access import GitHubPath\nfrom basstler.github.rest_models import RestReviewComment, RestReviewThread\nfrom basstler.github.review_models import Author\nfrom basstler.maintenance.default_branch_sync import DefaultBranchSync\nfrom basstler.plan_site.local_site import LocalSite\nfrom basstler.stack.checkout import GitCommandRunner\nfrom basstler.stack.model import Reparent, SkippedPullRequest, Stack\nfrom basstler.upstream_reviews.readers import UpstreamRestRoute\n\n# %% the plan site\n\n\ndef launch_update_detached(update: Callable[[], None]) -> None:\n    \"\"\"\n    Set an update going in the background, without waiting for it.\n\n    :param update: The update, run once on a thread that never keeps the process alive.\n    \"\"\"\n    LocalSite.start_in_a_thread(update)\n\n\n# %% the default branch\n\n\ndef refresh_default_from_upstream(sync: DefaultBranchSync) -> dict[str, object]:\n    \"\"\"\n    Bring the clone's default branch, the fork's copy and the checked-out branch up to\n    the already-fetched upstream.\n\n    :param sync: The clone and where its default branch comes from.\n    :return: What happened.\n    \"\"\"\n    upstream_tip = sync.git.commit_at(sync.upstream_tracking_reference)\n    local_tip = sync.git.commit_or_none(sync.local_reference)\n\n    commits_behind = 0\n    if local_tip is not None and local_tip != upstream_tip:\n        if not sync.git.contains(local_tip, upstream_tip):\n            return {\"outcome\": \"diverged\"}\n        commits_behind = int(\n            sync.git.run(\"rev-list\", \"--count\", f\"{local_tip}..{upstream_tip}\")\n        )\n    if local_tip != upstream_tip and not sync.move_local_base(local_tip, upstream_tip):\n        return {\"outcome\": \"local_update_refused\"}\n\n    return {\n        \"outcome\": \"fast_forwarded\" if commits_behind else \"current\",\n        \"commits_behind\": commits_behind,\n        \"fork_fast_forward\": sync.publish_to_fork(),\n        **sync.catch_up_checked_out_branch(upstream_tip),\n    }\n\n\n# %% a maintenance pass\n\n\ndef summarize_outstanding_work(\n    stack: Stack, already_closed: Collection[str] = ()\n) -> tuple[\n    tuple[Reparent, ...],\n    tuple[str, ...],\n    tuple[str, ...],\n    tuple[SkippedPullRequest, ...],\n]:\n    \"\"\"\n    List what is still left to do for a stack, each listing parent before child.\n\n    :param stack: The stack, which is not modified.\n    :param already_closed: The branches whose pull requests the pass has closed.\n    :return: The reparents to make, the landed branches still open, the branches ready\n        to go upstream and the pull requests left alone.\n    \"\"\"\n    return (\n        tuple(stack.reparents()),\n        tuple(\n            branch.name\n            for branch in stack.landed_branches()\n            if branch.name not in already_closed\n        ),\n        tuple(branch.name for branch in stack.promotion_order()),\n        tuple(stack.skipped_pull_requests()),\n    )\n\n\n# %% personal notes\n\n\ndef resolve_notes_identity(\n    *, project_root: Path, notes_remote: str, client: GitHubAttemptReader\n) -> tuple[Repository | None, str | None]:\n    \"\"\"\n    Find which repository holds the notes and which account the session works as.\n\n    :param project_root: The clone whose remotes are read.\n    :param notes_remote: A remote's name, or an address written out.\n    :param client: Asks GitHub whose credential the session holds.\n    :return: The notes repository and the login, the latter ``None`` when unknown; both\n        ``None`` when the address names no repository.\n    \"\"\"\n    git = CheckoutRunner(project_root)\n    address = git.configured_remote_url(notes_remote) or notes_remote\n    if not Repository.names_a_repository(address):\n        return None, None\n    repository = Repository.from_remote_url(address)\n    try:\n        account = client.attempt_get(str(GitHubPath.AUTHENTICATED_USER))\n    except (GitHubCallFailed, GitHubCredentialUnavailableError):\n        return repository, None\n    if account.failure is not None:\n        return repository, None\n    return repository, account.body[AccountField.LOGIN]\n\n\n# %% pull request discussions\n\n\ndef load_discussion(\n    github: GitHubReader, repository: Repository, number: int\n) -> list[tuple[str, str, datetime]]:\n    \"\"\"\n    Read the general conversation of a pull request.\n\n    :param github: How GitHub is read.\n    :param repository: The pull request's repository.\n    :param number: The pull request's number.\n    :return: Each comment's author login, text and creation time, earliest first.\n    \"\"\"\n    path = f\"{repository.issue_comments_path(number)}?per_page=100\"\n    comments = (\n        PostedIssueComment.from_json(\n            # A deleted account is reported as a null user.\n            {**entry, \"user\": {\"login\": Author.from_json(entry[\"user\"]).login}}\n        )\n        for entry in github.get_entries(path)\n    )\n    return [\n        (\n            comment.author_login,\n            comment.body,\n            datetime.fromisoformat(comment.created_at),\n        )\n        for comment in comments\n    ]\n\n\ndef load_pull_request_discussions(\n    get: Callable[[str], list[dict[str, Any]]],\n    get_pages: Callable[[str], Iterable[list[dict[str, Any]]]],\n    route: UpstreamRestRoute,\n    pull_request_number: int,\n) -> list[ReviewThread]:\n    \"\"\"\n    Read every review thread of a pull request, filled in with its comments.\n\n    :param get: Fetches a path's decoded JSON list.\n    :param get_pages: Fetches a paginated path, one decoded list per page.\n    :param route: The repository's REST paths.\n    :param pull_request_number: The pull request's number.\n    :return: The threads, in the order the server lists them.\n    \"\"\"\n    comments = {\n        comment.database_identifier: comment\n        for comment in (\n            RestReviewComment.from_json(entry).comment\n            for page in get_pages(route.review_comments(pull_request_number))\n            for entry in page\n        )\n    }\n    return [\n        RestReviewThread.from_json(entry).thread(comments)\n        for entry in get(route.review_threads(pull_request_number))\n    ]\n\n\n# %% stale tracking refs\n\n\ndef drop_stale_tracking_reference(\n    git: GitCommandRunner,\n    fork_remote: str,\n    branch: str,\n    previous_tip: str,\n    base_tip: str,\n) -> str:\n    \"\"\"\n    Remove the tracking ref of a branch the fork no longer has, if no work is lost.\n\n    :param git: The clone.\n    :param fork_remote: The fork's remote.\n    :param branch: The branch's name.\n    :param previous_tip: The commit the branch had before it was moved forward.\n    :param base_tip: The commit of the base.\n    :return: The removed ref's full name, or an empty string when nothing was removed.\n    \"\"\"\n    reference = f\"refs/remotes/{fork_remote}/{branch}\"\n    if git.commit_or_none(reference) != previous_tip:\n        return \"\"\n    if not git.contains(previous_tip, base_tip):\n        return \"\"\n    head = f\"refs/heads/{branch}\"\n    listed = git.attempt(\"ls-remote\", \"--heads\", fork_remote, head)\n    # The pattern also matches longer names ending in it, so compare names exactly.\n    if not listed.succeeded or any(\n        line.partition(\"\\t\")[2] == head for line in listed.output.splitlines()\n    ):\n        return \"\"\n    removed = git.attempt(\"update-ref\", \"--no-deref\", \"-d\", reference, previous_tip)\n    return reference if removed.succeeded else \"\"\n"
+   }
+  },
+  {
+   "tool": "Edit",
+   "input": {
+    "replace_all": false,
+    "file_path": "<folder>/packages/plan/src/basstler/plan/new_function.py",
+    "old_string": "from basstler.git.commands import GitCommandRunner as CheckoutRunner\n",
+    "new_string": ""
+   }
+  },
+  {
+   "tool": "Edit",
+   "input": {
+    "replace_all": false,
+    "file_path": "<folder>/packages/plan/src/basstler/plan/new_function.py",
+    "old_string": "    git = CheckoutRunner(project_root)",
+    "new_string": "    git = GitCommandRunner(project_root)"
+   }
+  }
+ ],
+ "seconds": 95.2,
+ "code": "\"\"\"\nUpdating the plan site, catching a clone up, summarizing a maintenance pass and reading\nwhat GitHub holds about notes and pull requests.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom collections.abc import Callable, Collection, Iterable\nfrom datetime import datetime\nfrom pathlib import Path\nfrom typing import Any\n\nfrom basstler.github.client import GitHubAttemptReader, GitHubReader\nfrom basstler.github.exceptions import (\n    GitHubCallFailed,\n    GitHubCredentialUnavailableError,\n)\nfrom basstler.github.issue import PostedIssueComment\nfrom basstler.github.pull_request_models import ReviewThread\nfrom basstler.github.pull_request_record import AccountField\nfrom basstler.github.repository import Repository\nfrom basstler.github.repository_access import GitHubPath\nfrom basstler.github.rest_models import RestReviewComment, RestReviewThread\nfrom basstler.github.review_models import Author\nfrom basstler.maintenance.default_branch_sync import DefaultBranchSync\nfrom basstler.plan_site.local_site import LocalSite\nfrom basstler.stack.checkout import GitCommandRunner\nfrom basstler.stack.model import Reparent, SkippedPullRequest, Stack\nfrom basstler.upstream_reviews.readers import UpstreamRestRoute\n\n# %% the plan site\n\n\ndef launch_update_detached(update: Callable[[], None]) -> None:\n    \"\"\"\n    Set an update going in the background, without waiting for it.\n\n    :param update: The update, run once on a thread that never keeps the process alive.\n    \"\"\"\n    LocalSite.start_in_a_thread(update)\n\n\n# %% the default branch\n\n\ndef refresh_default_from_upstream(sync: DefaultBranchSync) -> dict[str, object]:\n    \"\"\"\n    Bring the clone's default branch, the fork's copy and the checked-out branch up to\n    the already-fetched upstream.\n\n    :param sync: The clone and where its default branch comes from.\n    :return: What happened.\n    \"\"\"\n    upstream_tip = sync.git.commit_at(sync.upstream_tracking_reference)\n    local_tip = sync.git.commit_or_none(sync.local_reference)\n\n    commits_behind = 0\n    if local_tip is not None and local_tip != upstream_tip:\n        if not sync.git.contains(local_tip, upstream_tip):\n            return {\"outcome\": \"diverged\"}\n        commits_behind = int(\n            sync.git.run(\"rev-list\", \"--count\", f\"{local_tip}..{upstream_tip}\")\n        )\n    if local_tip != upstream_tip and not sync.move_local_base(local_tip, upstream_tip):\n        return {\"outcome\": \"local_update_refused\"}\n\n    return {\n        \"outcome\": \"fast_forwarded\" if commits_behind else \"current\",\n        \"commits_behind\": commits_behind,\n        \"fork_fast_forward\": sync.publish_to_fork(),\n        **sync.catch_up_checked_out_branch(upstream_tip),\n    }\n\n\n# %% a maintenance pass\n\n\ndef summarize_outstanding_work(\n    stack: Stack, already_closed: Collection[str] = ()\n) -> tuple[\n    tuple[Reparent, ...],\n    tuple[str, ...],\n    tuple[str, ...],\n    tuple[SkippedPullRequest, ...],\n]:\n    \"\"\"\n    List what is still left to do for a stack, each listing parent before child.\n\n    :param stack: The stack, which is not modified.\n    :param already_closed: The branches whose pull requests the pass has closed.\n    :return: The reparents to make, the landed branches still open, the branches ready\n        to go upstream and the pull requests left alone.\n    \"\"\"\n    return (\n        tuple(stack.reparents()),\n        tuple(\n            branch.name\n            for branch in stack.landed_branches()\n            if branch.name not in already_closed\n        ),\n        tuple(branch.name for branch in stack.promotion_order()),\n        tuple(stack.skipped_pull_requests()),\n    )\n\n\n# %% personal notes\n\n\ndef resolve_notes_identity(\n    *, project_root: Path, notes_remote: str, client: GitHubAttemptReader\n) -> tuple[Repository | None, str | None]:\n    \"\"\"\n    Find which repository holds the notes and which account the session works as.\n\n    :param project_root: The clone whose remotes are read.\n    :param notes_remote: A remote's name, or an address written out.\n    :param client: Asks GitHub whose credential the session holds.\n    :return: The notes repository and the login, the latter ``None`` when unknown; both\n        ``None`` when the address names no repository.\n    \"\"\"\n    git = GitCommandRunner(project_root)\n    address = git.configured_remote_url(notes_remote) or notes_remote\n    if not Repository.names_a_repository(address):\n        return None, None\n    repository = Repository.from_remote_url(address)\n    try:\n        account = client.attempt_get(str(GitHubPath.AUTHENTICATED_USER))\n    except (GitHubCallFailed, GitHubCredentialUnavailableError):\n        return repository, None\n    if account.failure is not None:\n        return repository, None\n    return repository, account.body[AccountField.LOGIN]\n\n\n# %% pull request discussions\n\n\ndef load_discussion(\n    github: GitHubReader, repository: Repository, number: int\n) -> list[tuple[str, str, datetime]]:\n    \"\"\"\n    Read the general conversation of a pull request.\n\n    :param github: How GitHub is read.\n    :param repository: The pull request's repository.\n    :param number: The pull request's number.\n    :return: Each comment's author login, text and creation time, earliest first.\n    \"\"\"\n    path = f\"{repository.issue_comments_path(number)}?per_page=100\"\n    comments = (\n        PostedIssueComment.from_json(\n            # A deleted account is reported as a null user.\n            {**entry, \"user\": {\"login\": Author.from_json(entry[\"user\"]).login}}\n        )\n        for entry in github.get_entries(path)\n    )\n    return [\n        (\n            comment.author_login,\n            comment.body,\n            datetime.fromisoformat(comment.created_at),\n        )\n        for comment in comments\n    ]\n\n\ndef load_pull_request_discussions(\n    get: Callable[[str], list[dict[str, Any]]],\n    get_pages: Callable[[str], Iterable[list[dict[str, Any]]]],\n    route: UpstreamRestRoute,\n    pull_request_number: int,\n) -> list[ReviewThread]:\n    \"\"\"\n    Read every review thread of a pull request, filled in with its comments.\n\n    :param get: Fetches a path's decoded JSON list.\n    :param get_pages: Fetches a paginated path, one decoded list per page.\n    :param route: The repository's REST paths.\n    :param pull_request_number: The pull request's number.\n    :return: The threads, in the order the server lists them.\n    \"\"\"\n    comments = {\n        comment.database_identifier: comment\n        for comment in (\n            RestReviewComment.from_json(entry).comment\n            for page in get_pages(route.review_comments(pull_request_number))\n            for entry in page\n        )\n    }\n    return [\n        RestReviewThread.from_json(entry).thread(comments)\n        for entry in get(route.review_threads(pull_request_number))\n    ]\n\n\n# %% stale tracking refs\n\n\ndef drop_stale_tracking_reference(\n    git: GitCommandRunner,\n    fork_remote: str,\n    branch: str,\n    previous_tip: str,\n    base_tip: str,\n) -> str:\n    \"\"\"\n    Remove the tracking ref of a branch the fork no longer has, if no work is lost.\n\n    :param git: The clone.\n    :param fork_remote: The fork's remote.\n    :param branch: The branch's name.\n    :param previous_tip: The commit the branch had before it was moved forward.\n    :param base_tip: The commit of the base.\n    :return: The removed ref's full name, or an empty string when nothing was removed.\n    \"\"\"\n    reference = f\"refs/remotes/{fork_remote}/{branch}\"\n    if git.commit_or_none(reference) != previous_tip:\n        return \"\"\n    if not git.contains(previous_tip, base_tip):\n        return \"\"\n    head = f\"refs/heads/{branch}\"\n    listed = git.attempt(\"ls-remote\", \"--heads\", fork_remote, head)\n    # The pattern also matches longer names ending in it, so compare names exactly.\n    if not listed.succeeded or any(\n        line.partition(\"\\t\")[2] == head for line in listed.output.splitlines()\n    ):\n        return \"\"\n    removed = git.attempt(\"update-ref\", \"--no-deref\", \"-d\", reference, previous_tip)\n    return reference if removed.succeeded else \"\"\n",
+ "asked": [
+  {
+   "asked": {
+    "goal": "run a callable in a background daemon thread without waiting"
+   },
+   "answered": "1. LocalSite.start_in_a_thread  (score 73.0)\npackages/hub/src/basstler/plan_site/local_site.py::LocalSite.start_in_a_thread(rebuild: Callable[[], None]) -> None  (line 173)\n  for: Runs a given no-argument callable on a background daemon thread without waiting for it to finish.\n  afterwards: The callable has been handed to a new daemon thread, so the caller does not wait for it and it does not keep the process alive. [unchecked]\n  raises: RuntimeError: when a new thread cannot be started\n\n2. LocalSiteRequestHandler.do_POST  (score 20.1)\npackages/hub/src/basstler/plan_site/local_server.py::LocalSiteRequestHandler.do_POST() -> None  (line 290)\n  for: Handle a rebuild form post by starting a site build in the background and redirecting the browser back without waiting.\n  needs: The request has been parsed, so its path and headers are set. [checked]\n  afterwards: A post whose Origin names another host is refused with status 403, starts no build and marks the connection to be closed. [checked]\n  afterwards: Any other post starts a background build and gets a 303 redirect to the posted path with exactly one leading slash. [unchecked]\n  raises: ValueError: when the Origin header cannot be parsed as a URL\n  raises: OSError: when the connection fails while answering\n  effects: writes files, runs a program, changes its object, writes output, uses the network\n\n3. LocalSite.start  (score 19.6)\npackages/hub/src/basstler/plan_site/local_site.py::LocalSite.start() -> None  (line 180)\n  for: Starts up the local site server's content: serves the build left by an earlier run and begins building a fresh one in the background.\n  afterwards: The builds directory exists. [checked]\n  afterwards: A background rebuild is running or a build has already been attempted. [checked]\n  afterwards: The earlier recorded build, if any, is served without waiting for the new build to finish. [unchecked]\n  raises: JSONDecodeError: when the saved build record is not valid JSON\n  raises: OSError: when the builds directory cannot be created, read or cleaned\n  raises: RuntimeError: when the background thread cannot be started\n  effects: reads files, writes files, changes its object\n\n4. EndingTurn.awaits_subagent  (score 17.7)\npackages/core/src/basstler/playbook/turn_end.py::EndingTurn.awaits_subagent() -> bool  (line 71)\n  for: Tells whether a session whose turn is ending is still waiting for a background agent (subagent) to finish, as opposed to having no background work or only other kinds of background task.\n  afterwards: The result is true exactly when at least one of the turn's background tasks is of the subagent kind; tasks of other kinds do not count. [checked]\n\n5. LocalSite.refresh_if_stale  (score 17.0)\npackages/hub/src/basstler/plan_site/local_site.py::LocalSite.refresh_if_stale() -> None  (line 203)\n  for: Called when the site is viewed: waits for a first build if there has never been one, and otherwise triggers a background rebuild when the last attempt is too old.\n  afterwards: On return there is a build to serve or a recorded reason why building failed. [checked]\n  afterwards: If the last build attempt is older than stale_after, a background rebuild is running. [checked]\n  raises: Exception: whatever the site builder raises during a first build done in the calling thread\n  raises: OSError: when the first build's files cannot be written or cleaned up\n  raises: RuntimeError: when the background thread cannot be started\n  effects: reads files, writes files, changes its object"
+  },
+  {
+   "asked": {
+    "goal": "advance local default branch to upstream tracking commit, push fork default branch, fast-forward checked out branch",
+    "count": 20
+   },
+   "answered": "1. DefaultBranchSync.run  (score 42.3)\npackages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.run() -> DefaultBranchReport  (line 360)\n  for: Fetches the upstream, fast-forwards the local base branch without ever force-pushing, updates the fork's copy and the checked-out branch, and reports what was done.\n  afterwards: The report is for this source's base branch and upstream, and is never 'not synced'. [checked]\n  afterwards: A fork result is present only when the base ended at the upstream's tip and a separate upstream is named. [checked]\n  afterwards: The outcome is fast-forwarded exactly when an existing local base was behind and was moved; a newly created local base counts as current. [checked]\n  raises: CommandFailure: when a git command that must succeed, such as resolving a commit or counting commits, fails\n  effects: reads files, writes files, runs a program, uses the network\n\n2. DefaultBranchSync.publish_to_fork  (score 37.8)\npackages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.publish_to_fork() -> FastForwardOutcome | None  (line 439)\n  for: Fast-forwards the fork's copy of the base branch to the fetched upstream tip, subject to a repository visibility check, and returns what happened.\n  needs: The upstream's base has already been fetched into its tracking ref. [unchecked]\n  afterwards: None is returned exactly when no separate upstream is named, so there is no separate fork to update. [checked]\n  afterwards: A refused push is returned as an outcome and is not forced. [unchecked]\n  effects: reads files, writes files, runs a program, uses the network\n\n3. ForkBaseFastForward.onto  (score 33.7)\npackages/stack/src/basstler/maintenance/fast_forward.py::ForkBaseFastForward.onto(upstream_reference: str) -> FastForwardReport  (line 141)\n  for: Updates a fork's base branch to the commit of an already-fetched upstream ref by a fast-forward push, never forcing, and reports whether it was pushed, already current or refused.\n  needs: The upstream ref has already been fetched, so it names a commit in the local repository. [unchecked]\n  needs: The fork remote is configured in the local repository and can be fetched from. [unchecked]\n  afterwards: When the outcome is pushed or already current, the reported commit is the one the upstream ref names. [unchecked]\n  afterwards: An explanation is given exactly when the move was refused: the fork has commits the upstream ref lacks, pushing could widen visibility, or the fork rejected the push. [checked]\n  afterwards: The report names the given upstream ref and this object's fork tracking ref, and a rejected push is reported as an outcome only when rejected pushes are set to be reported rather than raised. [checked]\n  raises: GitCommandFailed: when the fork rejects the push and refused_push is RefusedPushHandling.RAISED\n  effects: runs a program, uses the network, writes files\n\n4. DefaultBranchSync.move_local_base  (score 30.0)\npackages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.move_local_base(local_tip: str | None, upstream_tip: str) -> bool  (line 419)\n  for: Moves the local base branch forward to a given upstream commit, whether or not that branch is checked out, and says whether git allowed it.\n  needs: The upstream tip descends from the local tip, since the ref update used when the base is not checked out does not check this itself. [unchecked]\n  needs: The local tip is where the base currently points, or None if the clone has no local base. [unchecked]\n  afterwards: When true is returned for a tip that descends from the old one, the local base points at the upstream tip. [unchecked]\n  afterwards: False is returned when git refuses the merge or ref update, for instance because local changes would be overwritten. [unchecked]\n  effects: reads files, writes files, runs a program\n\n5. ForkFastForward.method  (score 29.8)\npackages/github/src/basstler/github/fork_sync.py::ForkFastForward.method() -> HttpMethod  (line 34)\n  for: Tells which HTTP method, PATCH, is used to send the request that fast-forwards a fork's branch to a commit of its parent repository.\n  afterwards: The HTTP method is PATCH, the one that updates an existing resource. [checked]\n\n6. MaintenanceReport.fast_forward_was_refused  (score 29.0)\npackages/stack/src/basstler/maintenance/report.py::MaintenanceReport.fast_forward_was_refused() -> bool  (line 199)\n  for: Tells whether the fork's base branch was left behind upstream because updating it would not have been a fast-forward.\n  afterwards: The result is true only when a fast-forward was attempted and was refused as not a fast-forward. [checked]\n\n7. DefaultBranchSync.catch_up_checked_out_branch  (score 29.0)\npackages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.catch_up_checked_out_branch(base_tip: str) -> dict[str, object]  (line 392)\n  for: Fast-forwards the currently checked-out branch onto the base if it has no commits of its own, otherwise reports how many commits it is behind.\n  needs: The base tip is a commit present in this clone. [unchecked]\n  afterwards: The result holds either only the behind count, or the branch name with either the number of commits fast-forwarded or the number still behind. [checked]\n  afterwards: A branch is named only when it is not the base, not a detached HEAD, and was behind the base. [checked]\n  raises: CommandFailure: when counting commits behind or resolving HEAD fails\n  effects: reads files, writes files, runs a program\n\n8. ForkBaseFastForward.report  (score 28.6)\npackages/stack/src/basstler/maintenance/fast_forward.py::ForkBaseFastForward.report(outcome: FastForwardOutcome, upstream_reference: str, commit: str | None, explanation: str | None = None) -> FastForwardReport  (line 198)\n  for: Builds a fast-forward result record from an outcome, upstream ref, commit and optional explanation, filling in this object's fork ref.\n  afterwards: The report holds the given outcome, upstream ref, commit and explanation, with the fork ref set to the fork remote and base branch joined by a slash. [checked]\n\n9. DefaultBranchReport.follow_up_rows  (score 28.2)\npackages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.follow_up_rows() -> tuple[str, ...]  (line 161)\n  for: Lists the notes and remaining actions after a base branch sync, about the fork's copy and the checked-out branch.\n  afterwards: There is at most one row about the fork (for a push, a refusal, or no named upstream while the base is up to date), plus one if the checked-out branch was fast-forwarded and one if it is still behind. [checked]\n  afterwards: When the checked-out branch is still behind, the last row says by how many commits and tells the reader to merge or rebase. [checked]\n  afterwards: When the base was pushed to the fork, the first row says so and names the fork remote. [checked]\n\n10. ForkFastForward.manual_step  (score 27.2)\npackages/github/src/basstler/github/fork_sync.py::ForkFastForward.manual_step() -> UserStep  (line 42)\n  for: Gives the step a user can carry out by hand to sync the fork with its parent, as the manual counterpart of this fast-forward request.\n  afterwards: The step is a fork-syncing step for the repository of this request. [checked]\n\n11. MaintenanceReport.print_fast_forward  (score 26.6)\npackages/stack/src/basstler/maintenance/report.py::MaintenanceReport.print_fast_forward() -> None  (line 235)\n  for: Prints what happened when the pass tried to fast-forward the fork's base branch.\n  afterwards: If a fast-forward was attempted, a tab-separated line with the fork reference, outcome and commit is logged, and otherwise nothing is printed. [unchecked]\n  afterwards: If the fast-forward report carries an explanation, it is also logged as an error. [unchecked]\n  effects: writes output\n\n12. BaseOutcome.carries_upstream_tip  (score 26.1)\npackages/stack/src/basstler/maintenance/default_branch_sync.py::BaseOutcome.carries_upstream_tip() -> bool  (line 69)\n  for: Tells whether a sync outcome means the local base branch ended up at the upstream's latest commit.\n  afterwards: True only for the current and fast-forwarded outcomes, and false for not synced, unreachable, diverged and refused update. [checked]\n\n13. FinishSummary.fork_base  (score 26.1)\npackages/stack/src/basstler/maintenance/finish_summary.py::FinishSummary.fork_base() -> list[str]  (line 388)\n  for: Describes what happened when the pass tried to fast-forward the fork's base branch, including why it was refused.\n  afterwards: The result is empty exactly when the report has no fast-forward. [checked]\n  afterwards: The first line names the fork reference, the outcome and the commit. [checked]\n  afterwards: An explanation, when there is one, follows as the only other line. [checked]\n\n14. ForkBaseFastForward.fork_reference  (score 26.0)\npackages/stack/src/basstler/maintenance/fast_forward.py::ForkBaseFastForward.fork_reference() -> str  (line 134)\n  for: Gives the name of the remote-tracking ref for the fork's copy of the base branch, in remote/branch form.\n  afterwards: The result is the fork remote's name and the base branch's name joined by a slash. [checked]\n\n15. DefaultBranchReport.outcome_line  (score 26.0)\npackages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchReport.outcome_line() -> str  (line 133)\n  for: Gives a one-line human-readable summary of what happened to the local base branch when syncing it with upstream.\n  afterwards: When nothing was synced, the line is 'not synced - ' followed by the recorded reason. [checked]\n  afterwards: For every other outcome, the line starts with the quoted base branch name. [checked]\n  afterwards: After a fast-forward, the line says how many commits the base moved and to which upstream. [checked]"
+  },
+  {
+   "asked": {
+    "goal": "summarize stack after maintenance: reparent pull requests, merged but open branches, branches ready to go upstream, skipped pull requests",
+    "count": 20
+   },
+   "answered": "1. MergeWorkflowProposal.opening  (score 36.5)\npackages/hub/src/basstler/plan_site/user_steps.py::MergeWorkflowProposal.opening() -> NewPullRequest  (line 467)\n  for: Gives the request for a ready-to-merge (not draft) pull request that proposes the merge workflow.\n  afterwards: The request goes from the head branch into the base branch with this proposal's title and body, and is not a draft. [checked]\n\n2. Stack.reparents  (score 32.1)\npackages/stack/src/basstler/stack/model.py::Stack.reparents() -> list[Reparent]  (line 663)\n  for: Finds the open pull requests whose base branch has landed or been merged elsewhere, and says which new base each should be retargeted to.\n  afterwards: Each entry names an unmerged branch of the stack, its pull request number and its current base. [checked]\n  afterwards: The new base differs from the current one and is either the upstream base or a tracked branch carrying the old base's commits. [checked]\n  afterwards: Every unmerged pull request based on a tracked branch that has merged is listed, including those whose head is not on the fork. [checked]\n  effects: runs a program\n\n3. StackedPRMaintenanceSkill.description  (score 29.2)\npackages/stack/src/basstler/stack/contribution.py::StackedPRMaintenanceSkill.description() -> str  (line 24)\n  for: Gives the text explaining what the /stacked-pr-maintenance skill does (reparent, restack and promote approved branches of a fork's stacked pull requests upstream), how to invoke it and when to use it.\n  afterwards: The text shows the invocation as the /stacked-pr-maintenance command with optional fork, upstream and stacked-on arguments. [unchecked]\n  afterwards: The text says the pass reparents, restacks and promotes approved branches upstream. [unchecked]\n  afterwards: The text says the skill is also the first step of plan-item-kickoff and plan-item-resolve. [unchecked]\n\n4. BranchStatus.derive  (score 29.0)\npackages/stack/src/basstler/stack/branch_status.py::BranchStatus.derive(draft: bool, merged: bool, in_review: bool) -> BranchStatus  (line 35)\n  for: Works out the lifecycle status (draft, ready, in review or merged) of a stacked branch or pull request from whether it is a draft, has landed upstream, and is under upstream review.\n  afterwards: The status is merged exactly when the branch has landed upstream, whatever the draft and review flags say. [checked]\n  afterwards: The status is in-review exactly when the branch is not merged and an upstream pull request is open, even if it is still a draft. [checked]\n  afterwards: A branch that is neither merged nor in review is draft if the pull request is a draft, and ready otherwise. [checked]\n\n5. PrepareCommand.run  (score 28.4)\npackages/stack/src/basstler/maintenance/commands.py::PrepareCommand.run(maintenance: MaintenancePass, arguments: argparse.Namespace) -> StackExitCode  (line 280)\n  for: Prints as JSON what a session must do before a maintenance pass: which pull request bases to retarget and the context for each upstream summary to write.\n  needs: The parsed arguments carry the stacked_on option. [checked]\n  afterwards: The command reports success. [checked]\n  afterwards: A JSON document with 'reparents' and 'to_summarize' lists is logged, limited to the stacked_on branch's stack when one is given. [unchecked]\n  raises: ActionUnavailable: when the upstream is read through the fork's Action and it cannot answer\n  effects: uses the network, runs a program, writes output\n\n6. promote  (score 28.0)\npackages/stack/src/basstler/maintenance/promotion.py::promote(stack: Stack, fork: ForkPullRequests, summaries: PromotionSummaries) -> list[Promotion]  (line 162)\n  for: For every branch ready to go upstream, write a prefilled link that opens its upstream pull request into the fork pull request's description and label it as sent, without opening the upstream pull request.\n  needs: Every branch awaiting a promotion link has a fork pull request. [checked]\n  afterwards: The returned entries are branches that were awaiting a promotion link, with their pull request numbers, in the stack's dependency order. [checked]\n  afterwards: Each returned branch's fork pull request now has the upstream link in its description and carries the promotion-link-sent label. [unchecked]\n  afterwards: A branch whose pull request currently carries the promotion-link-sent label or the needs-resolution label is left untouched and not returned. [unchecked]\n  effects: uses the network, changes an argument\n\n7. OpenPullRequestsRequest.to_json  (score 27.4)\npackages/reviews/src/basstler/upstream_reviews/action/open_pull_requests.py::OpenPullRequestsRequest.to_json() -> dict[str, Any]  (line 93)\n  for: Serialises a request for open upstream pull requests into a JSON-ready dictionary that can be pushed on a branch.\n  afterwards: The dictionary holds exactly the request identifier and the full names of the upstream and the fork. [checked]\n\n8. Stack.landed_branches  (score 26.6)\npackages/stack/src/basstler/stack/model.py::Stack.landed_branches() -> list[StackBranch]  (line 683)\n  for: Lists the fork branches with open pull requests that have already merged upstream and so can be labelled as landed and closed.\n  afterwards: The list is exactly the branches with merged status whose head is on the fork, parent before child. [checked]\n\n9. FinishSummary.branches_by_name  (score 25.5)\npackages/stack/src/basstler/maintenance/finish_summary.py::FinishSummary.branches_by_name() -> dict[str, StackBranch]  (line 241)\n  for: Gives a lookup from branch name to branch object for every branch in the summarized stack.\n  afterwards: Every branch of the stack is filed under its own name, and there are no other entries. [checked]\n\n10. PrepareCommand.description  (score 25.2)\npackages/stack/src/basstler/maintenance/commands.py::PrepareCommand.description() -> str  (line 270)\n  for: Gives the --help text of the command that lists the reparents to make and the material for upstream summaries before a maintenance pass.\n  afterwards: The text mentions exporting the board, the reparents and the upstream summaries to write. [checked]\n\n11. FileProposal.opening  (score 24.5)\npackages/github/src/basstler/github/file_proposal.py::FileProposal.opening() -> NewPullRequest  (line 275)\n  for: Builds the request for a ready-for-review (not draft) pull request that proposes the committed file for the base branch, without sending it.\n  afterwards: The pull request goes from the commit's branch into the base branch. [checked]\n  afterwards: It is titled with the commit message, described by the proposal's description, and is not a draft. [checked]\n\n12. Stack.promotion_order  (score 24.1)\npackages/stack/src/basstler/stack/model.py::Stack.promotion_order() -> list[StackBranch]  (line 584)\n  for: Lists the branches that are ready to be submitted as upstream pull requests next, with parents before children.\n  afterwards: Every listed branch is on the fork, is ready, has no failed checks and is not withheld for conflict resolution. [checked]\n  afterwards: A project with no upstream gets an empty list. [checked]\n  afterwards: The listed branches, all of whose parents have landed, keep the stack's parent-before-child order. [checked]\n  effects: runs a program\n\n13. FinishSummary.counts  (score 23.7)\npackages/stack/src/basstler/maintenance/finish_summary.py::FinishSummary.counts() -> str  (line 289)\n  for: Summarizes in one line how many branches were pushed, already up to date, left unpublished, linked upstream, failing or running checks, and still needing a reparent.\n  afterwards: The line is either 'nothing to do' or a comma-separated list of positive counts, each followed by a PassCount wording, so zero counts are left out. [checked]\n  afterwards: The number of published branches is listed exactly when the restack pushed any. [checked]\n  afterwards: The number of reparents left is listed exactly when the report has any. [checked]\n\n14. StackReport.print_reparents  (score 23.4)\npackages/stack/src/basstler/stack/report.py::StackReport.print_reparents() -> None  (line 287)\n  for: Prints the orphaned child pull requests that need their base branch changed, with the current and target base of each.\n  afterwards: One tab-separated line of branch, pull request number, current base and target base is printed for each of the stack's reparents, and nothing is printed when there are none. No pull request is modified. [unchecked]\n  effects: writes output\n\n15. FinishSummary.landed  (score 23.2)\npackages/stack/src/basstler/maintenance/finish_summary.py::FinishSummary.landed() -> list[str]  (line 407)\n  for: Lists the branches whose commits have landed upstream but whose pull requests are still open.\n  needs: Every landed branch is in the stack. [checked]\n  afterwards: There is one branch entry for each landed branch in the report, in report order. [checked]\n  raises: KeyError: when a landed branch is not in the stack\n  raises: MarkdownLinkTargetError: when a pull request URL is not a usable web link"
+  },
+  {
+   "asked": {
+    "goal": "parse owner and repository from a git remote URL, read remote url from git config, get authenticated GitHub user login",
+    "count": 15
+   },
+   "answered": "1. GitHubRepository.authenticated_login  (score 34.9)\npackages/github/src/basstler/github/repository_access.py::GitHubRepository.authenticated_login() -> str  (line 391)\n  for: Tells which GitHub username the client's credential belongs to.\n  afterwards: The result is the login of the account returned by the authenticated-user route. [unchecked]\n  raises: KeyError: when the response has no login field\n  effects: uses the network\n\n2. Repository.from_name_or_remote  (score 30.8)\npackages/github/src/basstler/github/repository.py::Repository.from_name_or_remote(name: str | None, git: GitCommandRunner, remote: str = 'origin') -> Repository  (line 132)\n  for: Gets the GitHub repository a user named as 'owner/name', or, if none was named, the one the checkout's git remote (origin by default) points at.\n  needs: A non-empty name is in 'owner/name' form. [checked]\n  needs: When the name is None or empty, the checkout has the given remote and its URL names a repository. [unchecked]\n  afterwards: When a non-empty name is given, the result is the repository with that full name and the remote is not consulted. [checked]\n  afterwards: When the name is None or empty, the result is read from the URL that 'git remote get-url' reports for the remote, which includes git's URL rewrites. [unchecked]\n  raises: MalformedRepositoryError: a non-empty name is not 'owner/name', or the remote's URL names no repository\n  raises: Exception: whatever git.run raises when the git command fails, such as for a missing remote (the type is defined outside this file)\n  effects: runs a program\n\n3. CredentialHolder.authenticated_login  (score 27.7)\npackages/github/src/basstler/github/repository_access.py::CredentialHolder.authenticated_login() -> str  (line 127)\n  for: Tells which GitHub account (username) the client's token or credential belongs to.\n  afterwards: The result is the login name of the account that owns the credential. [unchecked]\n  effects: uses the network\n\n4. Repository.from_configured_remote  (score 25.3)\npackages/github/src/basstler/github/repository.py::Repository.from_configured_remote(git: GitCommandRunner, remote: str = 'origin') -> Repository  (line 147)\n  for: Finds which GitHub repository a checkout's remote is configured to point at, using the URL as written in git config and ignoring git's URL rewrites.\n  needs: The checkout's config has a URL for the remote, and that URL names a repository. [unchecked]\n  afterwards: The result is the repository named by the configured value of remote.<remote>.url, not by git's rewritten form of it. [unchecked]\n  raises: MalformedRepositoryError: the configured URL names no 'owner/name' pair\n  raises: Exception: whatever git.run raises when the git command fails, such as when the remote has no configured URL (the type is defined outside this file)\n  effects: runs a program\n\n5. RemoteResolution.upstream_location  (score 25.3)\npackages/stack/src/basstler/stack/settings.py::RemoteResolution.upstream_location() -> str  (line 145)\n  for: Get what to pass to git fetch to read from the upstream repository: a remote name or a clone URL.\n  afterwards: It is the upstream remote's name if there is such a remote, and otherwise the upstream repository's clone URL. [checked]\n\n6. GitCommandRunner.configured_remote_url  (score 24.5)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.configured_remote_url(remote: str) -> str | None  (line 274)\n  for: Looks up the URL configured for a named git remote, as written in the config and without url.insteadOf rewriting.\n  afterwards: The result is the configured value of remote.<name>.url, or None when it cannot be read, such as for a remote that does not exist. [unchecked]\n  raises: FileNotFoundError: when git or the working directory does not exist\n  effects: runs a program, reads files\n\n7. Repository.from_remote_url  (score 22.5)\npackages/github/src/basstler/github/repository.py::Repository.from_remote_url(url: str) -> Repository  (line 196)\n  for: Extracts the GitHub owner and repository name from a git remote URL (HTTPS, SSH or a local proxy address).\n  needs: The URL has a scheme or a colon, and its path has at least two segments. [checked]\n  afterwards: The owner and name are the last two non-empty path segments of the URL, whatever the host, with a trailing '.git' removed. [checked]\n  raises: MalformedRepositoryError: the URL names no 'owner/name' pair\n\n8. PersonalNotesSetup.point_notes_remote  (score 22.2)\npackages/notes/src/basstler/setup/personal_notes.py::PersonalNotesSetup.point_notes_remote() -> None  (line 321)\n  for: Saves the chosen personal notes remote in the clone's git config, where the hooks read it.\n  needs: The project root is an existing directory inside a git clone. [unchecked]\n  afterwards: The clone's git config holds the requested remote name or URL under the notes remote key. [unchecked]\n  raises: CalledProcessError: when git config exits with a failure\n  raises: FileNotFoundError: when git or the project root does not exist\n  effects: writes files, runs a program, writes output\n\n9. GitIdentityRecord.of_session  (score 22.0)\npackages/notes/src/basstler/personal_notes/git_identity.py::GitIdentityRecord.of_session(project_root: Path, environment: Mapping[str, str], client: GitHubAttemptClient) -> GitIdentityRecord  (line 58)\n  for: Finds out which GitHub repository holds the personal-notes branch and which GitHub login the session's credential belongs to, so the right git identity file can be chosen.\n  needs: project_root is an existing directory, the clone whose notes settings are read. [checked]\n  afterwards: notes_repository is parsed from the URL of the configured notes remote (or from the remote value itself when git has no URL for it), and is None when that names no GitHub repository. [unchecked]\n  afterwards: login is the login GitHub reports for the client's authenticated user, and is None when that request fails. [unchecked]\n  raises: KeyError: when GitHub's authenticated-user request succeeds but its body has no login field\n  effects: reads files, runs a program, uses the network\n\n10. GitHubRemote.github_repository  (score 21.5)\npackages/github/src/basstler/github/remote.py::GitHubRemote.github_repository() -> Repository | None  (line 21)\n  for: Find which GitHub repository a clone's remote points at, getting None if its URL names no repository, such as a local path.\n  afterwards: The result is None exactly when the remote's URL does not name a repository. [checked]\n  afterwards: When the URL names a repository, the result is the Repository parsed from that URL. [checked]\n\n11. OriginNamesNoRepository.error_message  (score 21.4)\npackages/plan/src/basstler/plan/exceptions.py::OriginNamesNoRepository.error_message() -> str  (line 631)\n  for: Get the error text for a checkout whose origin remote is missing or does not name an owner/name repository.\n  afterwards: The message shows the configured origin URL in repr form (empty when there is no origin) and says it names no owner/name repository. [checked]\n\n12. Repository.url  (score 21.3)\npackages/github/src/basstler/github/repository.py::Repository.url() -> str  (line 220)\n  for: Gives the web address of the repository's home page on GitHub.\n  afterwards: The result is https://github.com/ followed by owner/name, with no '.git' suffix added. [checked]\n\n13. GitHubHttpClient.get  (score 21.3)\npackages/github/src/basstler/github/client.py::GitHubHttpClient.get(path: str) -> Any  (line 346)\n  for: Reads one GitHub resource over HTTPS, retrying server errors, and returns the parsed JSON or raises.\n  needs: The path is relative to the API root, not a full URL. [checked]\n  afterwards: The result is the parsed JSON body of the successful answer, or None when the body is empty. [unchecked]\n  raises: GitHubRequestFailed: the API answers with a status of 300 or above, after any retries for 5xx\n  raises: GitHubUnreachableError: the call gets no answer\n  raises: GitHubCredentialUnavailableError: a token is needed and none is available\n  raises: json.JSONDecodeError: a successful answer's body is not JSON\n  effects: uses the network, runs a program, changes its object\n\n14. Repository.names_a_repository  (score 21.2)\npackages/github/src/basstler/github/repository.py::Repository.names_a_repository(url: str) -> bool  (line 186)\n  for: Checks whether a git remote URL points at an owner/name repository at all, without raising.\n  afterwards: The result is true exactly when the URL's path, after dropping a trailing '.git' and trailing slashes and discarding scheme and host, has at least two non-empty segments; a string with no colon is never accepted. [checked]\n\n15. GitHubHttpClient.credential_origin  (score 21.1)\npackages/github/src/basstler/github/client.py::GitHubHttpClient.credential_origin() -> CredentialOrigin  (line 339)\n  for: Tells where the token a client authenticates with came from, such as the caller, an environment variable, the gh login or no token at all.\n  afterwards: An unauthenticated client reports that there is no token. [unchecked]\n  afterwards: A token client reports the origin of the credential it found. [unchecked]\n  raises: GitHubCredentialUnavailableError: the client needs a token and has none\n  effects: runs a program, changes its object"
+  },
+  {
+   "asked": {
+    "goal": "list issue comments of a pull request conversation with all pages",
+    "count": 10
+   },
+   "answered": "1. IssueComment.method  (score 23.8)\npackages/github/src/basstler/github/issue.py::IssueComment.method() -> HttpMethod  (line 121)\n  for: Tells which HTTP method is used to post a comment on an issue or pull request.\n  afterwards: The method is POST. [checked]\n\n2. IssueComment.path  (score 23.3)\npackages/github/src/basstler/github/issue.py::IssueComment.path() -> str  (line 125)\n  for: Gives the API path a comment on a particular issue or pull request is posted to.\n  afterwards: The path is the repository's comments path for this issue or pull request number. [checked]\n\n3. Repository.issue_comments_path  (score 20.1)\npackages/github/src/basstler/github/repository.py::Repository.issue_comments_path(number: int) -> str  (line 354)\n  for: Gives the REST API path for listing or posting comments on an issue.\n  afterwards: The result is the path of the numbered issue followed by /comments. [checked]\n\n4. UpstreamRestRoute.review_comments  (score 18.5)\npackages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.review_comments(number: int) -> str  (line 226)\n  for: Builds the REST path that lists every inline review comment on a pull request, across all threads.\n  afterwards: The result is the pull request's path followed by /comments, asking for the maximum page size. [checked]\n\n5. PullRequestSource.issue_url  (score 17.4)\npackages/github/src/basstler/github/pull_request_source.py::PullRequestSource.issue_url(repository: Repository, number: int) -> str | None  (line 61)\n  for: Get the web page address of an issue or pull request by its number, as defined by each concrete source.\n  afterwards: An implementation returns the web page of that number in the repository, or None if the repository has no such number. [unchecked]\n\n6. GitHubPullRequestSource.issue_url  (score 16.7)\npackages/github/src/basstler/github/pull_request_source.py::GitHubPullRequestSource.issue_url(repository: Repository, number: int) -> str | None  (line 354)\n  for: Get the GitHub web page address of an issue or pull request from its repository and number.\n  afterwards: The result is None if the repository cannot be read. [checked]\n  afterwards: A returned address ends with the requested number. [checked]\n  raises: GitHubCallFailed: when a read fails other than by a tolerated refusal or absence\n  raises: GitHubRequestFailed: when GitHub refuses to read the issue for a reason other than not found\n  effects: uses the network, changes its object, writes output\n\n7. print_no_tracking_issue_message  (score 16.3)\npackages/plan/src/basstler/plan/updates_since_support.py::print_no_tracking_issue_message() -> None  (line 146)\n  for: Command that prints a notice that the plan has no tracking issue, so there are no new comments to check.\n  afterwards: The fixed no-tracking-issue message is logged at info level. [unchecked]\n  effects: writes output\n\n8. GitHubRepository.open_pull_requests  (score 15.9)\npackages/github/src/basstler/github/repository_access.py::GitHubRepository.open_pull_requests() -> list[PullRequestRecord]  (line 329)\n  for: Lists all open pull requests of the repository, following every page.\n  afterwards: Every returned pull request is open, drafts included. [checked]\n  afterwards: All pages of the listing are read, so the result is not limited to one page. [unchecked]\n  effects: uses the network\n\n9. PagePullRequestRead.listing_parameters  (score 15.4)\npackages/hub/src/basstler/plan_site/local_server.py::PagePullRequestRead.listing_parameters() -> frozenset[str]  (line 170)\n  for: Get the query parameters that are passed on to GitHub when a page lists pull requests.\n  afterwards: The result is exactly the state, page size and page number parameters. [checked]\n\n10. IssueListing.query  (score 15.3)\npackages/github/src/basstler/github/issue.py::IssueListing.query() -> str  (line 217)\n  for: Builds the URL-encoded query string that filters a repository's issue list by label and state and sets the page size.\n  afterwards: The query encodes labels, state and per_page, in that order, with no leading question mark. [checked]"
+  },
+  {
+   "asked": {
+    "goal": "delete stale remote tracking ref only if still at expected commit; ask remote whether branch exists; check ancestor",
+    "count": 15
+   },
+   "answered": "1. RemoteBranch.delete  (score 29.1)\npackages/git/src/basstler/git/remote_branch.py::RemoteBranch.delete() -> GitCommandResult  (line 187)\n  for: Deletes this branch from the remote by pushing an empty ref to it.\n  afterwards: The result is the deleting push; if it succeeded the remote no longer has the branch, and if the remote refused it the result is failed rather than an error being raised. [unchecked]\n  effects: runs a program, uses the network\n\n2. GitCommandRunner.restore_branch  (score 29.0)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.restore_branch(branch: str, commit: str | None) -> None  (line 301)\n  for: Resets a local branch ref to an earlier commit, or deletes it if it did not exist before, to roll back a change without checking anything out.\n  needs: A given commit exists in the repository. [unchecked]\n  afterwards: The local branch points at the given commit. [unchecked]\n  afterwards: When the commit is None, the local branch no longer exists. [unchecked]\n  raises: GitCommandFailed: when git refuses to update or delete the ref, for example because the commit does not exist\n  effects: runs a program, reads files, writes files\n\n3. GitCommandRunner.local_commit  (score 26.5)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.local_commit(branch: str) -> str | None  (line 294)\n  for: Gives the commit that the local branch of a given name points to, ignoring remote-tracking branches and tags, or None if there is no local branch.\n  afterwards: The result is None when there is no refs/heads/<branch>, otherwise that ref's full hexadecimal commit id. [checked]\n  raises: FileNotFoundError: when git or the working directory does not exist\n  effects: runs a program, reads files\n\n4. ForkBaseFastForward.fork_reference  (score 25.2)\npackages/stack/src/basstler/maintenance/fast_forward.py::ForkBaseFastForward.fork_reference() -> str  (line 134)\n  for: Gives the name of the remote-tracking ref for the fork's copy of the base branch, in remote/branch form.\n  afterwards: The result is the fork remote's name and the base branch's name joined by a slash. [checked]\n\n5. BranchAncestry.is_ancestor  (score 24.8)\npackages/stack/src/basstler/stack/commit_move.py::BranchAncestry.is_ancestor(candidate: str, descendant: str) -> bool  (line 212)\n  for: Asks git whether the fork remote's copy of a branch is already contained in a local branch.\n  needs: The candidate branch exists on the fork remote and git has a reference to it locally. [unchecked]\n  needs: The descendant names a branch that git can resolve locally. [unchecked]\n  afterwards: The result is true exactly when git finds the fork's copy of the candidate, not the local branch of that name, contained in the descendant. [unchecked]\n  effects: runs a program, reads files\n\n6. OwedReview.base_reference  (score 24.7)\npackages/plan/src/basstler/plan/kickoff_review.py::OwedReview.base_reference() -> str  (line 100)\n  for: Gives the remote-tracking ref name (remote/branch) of the base branch a kicked-off branch's pull request targets.\n  afterwards: The result is the remote name, a slash, then the base branch name. [unchecked]\n\n7. UnresolvableReferenceError.suggest_correction  (score 23.4)\npackages/core/src/basstler/exceptions.py::UnresolvableReferenceError.suggest_correction() -> str  (line 85)\n  for: Advises how to fix a git reference that does not resolve: fetch its branch from the remote and check that it still exists.\n  afterwards: The advice says to fetch the branch from its remote and check that it still exists there. [checked]\n\n8. DefaultBranchSync.upstream_tracking_reference  (score 23.2)\npackages/stack/src/basstler/maintenance/default_branch_sync.py::DefaultBranchSync.upstream_tracking_reference() -> str  (line 331)\n  for: Gives the full git remote-tracking ref under which the upstream's base branch is stored after fetching.\n  afterwards: It is refs/remotes/ followed by the source's remote name and base branch. [checked]\n\n9. RemoteBranch.exists  (score 19.6)\npackages/git/src/basstler/git/remote_branch.py::RemoteBranch.exists() -> bool  (line 48)\n  for: Checks whether a branch is present on a remote, without fetching it.\n  afterwards: The result is True only if listing the remote's heads for this branch name gives output; it is False both when the branch is missing and when the remote cannot be reached. [unchecked]\n  effects: runs a program, uses the network\n\n10. GitCommandRunner.contains  (score 18.9)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.contains(candidate: str, descendant: str) -> bool  (line 476)\n  for: Tells whether one commit or branch is an ancestor of another, that is, already contained in its history.\n  afterwards: The result is True when candidate is an ancestor of (or the same commit as) descendant, and False otherwise, including when git cannot resolve either one. [unchecked]\n  effects: runs a program\n\n11. KickoffEnd.is_published  (score 18.8)\npackages/plan/src/basstler/plan/kickoff_review.py::KickoffEnd.is_published() -> bool  (line 259)\n  for: Checks whether the checkout has no uncommitted changes to tracked files and no unpushed commits.\n  needs: The checkout is a git repository with at least one commit. [unchecked]\n  afterwards: The result is true only if no tracked file is modified or staged and HEAD equals the upstream commit; untracked files are ignored. [unchecked]\n  afterwards: The result is false when the branch has no upstream. [unchecked]\n  effects: runs a program\n\n12. GitCommandRunner.commit_or_none  (score 18.6)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.commit_or_none(reference: str) -> str | None  (line 283)\n  for: Resolves a ref that may not exist to its object id, returning None instead of raising when it cannot be resolved.\n  afterwards: The result is None or a full hexadecimal object id; an annotated tag gives the tag object's id, and a full-length object id is accepted even if no such object exists. [checked]\n  raises: FileNotFoundError: when git or the working directory does not exist\n  effects: runs a program, reads files\n\n13. RemoteBranch.local_reference  (score 18.1)\npackages/git/src/basstler/git/remote_branch.py::RemoteBranch.local_reference() -> str  (line 41)\n  for: Gives the local git ref where a fetch of this remote branch is kept.\n  afterwards: The result is the local ref namespace, a slash, then the branch's name. [checked]\n\n14. GitCommandRunner.fetch_branch  (score 18.1)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.fetch_branch(location: str, branch: str, tracking_remote: str) -> GitCommandResult  (line 255)\n  for: Fetches a single branch from a remote name or URL into a chosen remote-tracking ref without touching FETCH_HEAD, reporting failure in the result instead of raising.\n  afterwards: The fetch force-updates refs/remotes/<tracking_remote>/<branch> from that branch at the location, without writing FETCH_HEAD. [checked]\n  afterwards: A failed fetch is returned as a result with a non-zero exit status rather than raised. [unchecked]\n  raises: FileNotFoundError: when git or the working directory does not exist\n  effects: runs a program, uses the network, reads files, writes files\n\n15. ProgressNotesPruning.run  (score 17.7)\npackages/notes/src/basstler/personal_notes/progress_notes.py::ProgressNotesPruning.run() -> list[str]  (line 259)\n  for: Prunes a checkout's progress notes by asking its remote and GitHub which branches are deleted or have only merged or closed pull requests, and returns the branches whose notes were removed.\n  needs: A GitHub token is set in one of the credential environment variables. [checked]\n  needs: The remote names a GitHub repository, is reachable and has at least one branch. [unchecked]\n  afterwards: The notes removed are those of branches that are gone from the remote or whose pull requests on GitHub have all merged or closed. [unchecked]\n  afterwards: The kept branch is never among the removed branches. [checked]\n  afterwards: The notes file of every returned branch no longer exists in the directory. [checked]\n  raises: NoGitHubCredentialError: when no GitHub token is set\n  raises: UnreadableRemoteError: when the remote's URL or branches cannot be read, the URL does not name a repository, or no branches are listed\n  effects: reads files, writes files, runs a program, uses the network"
+  },
+  {
+   "asked": {
+    "goal": "build ReviewThread objects from raw review thread entries and comments of a pull request",
+    "count": 10
+   },
+   "answered": "1. UpstreamRestRoute.review_comments  (score 32.1)\npackages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.review_comments(number: int) -> str  (line 226)\n  for: Builds the REST path that lists every inline review comment on a pull request, across all threads.\n  afterwards: The result is the pull request's path followed by /comments, asking for the maximum page size. [checked]\n\n2. RestReviewThread.thread  (score 24.9)\npackages/github/src/basstler/github/rest_models.py::RestReviewThread.thread(comments: dict[int, ThreadComment]) -> ReviewThread  (line 274)\n  for: Builds a full review thread, with its comment contents, from a thread that only lists comment ids and a lookup of all the pull request's comments by id.\n  needs: The thread lists at least one comment identifier. [checked]\n  afterwards: The thread's identifier is its first listed comment's id as a string, even if that comment is missing from the lookup. [checked]\n  afterwards: The comments are those found in the lookup, in the thread's listed order, with missing (deleted) ones left out. [checked]\n  afterwards: The resolved flag, outdated flag, file path and line are carried over unchanged. [checked]\n  raises: IndexError: when the thread lists no comment identifiers\n\n3. UpstreamPullRequestSnapshot.thread  (score 23.0)\npackages/github/src/basstler/github/pull_request_models.py::UpstreamPullRequestSnapshot.thread(identifier: str) -> ReviewThread  (line 288)\n  for: Finds a pull request review thread by its GraphQL node identifier.\n  afterwards: The result is the first thread in the snapshot that carries the requested identifier. [checked]\n  raises: KeyError: when no thread in the snapshot carries the identifier\n\n4. UpstreamPullRequestSnapshot.unresolved_threads  (score 22.2)\npackages/github/src/basstler/github/pull_request_models.py::UpstreamPullRequestSnapshot.unresolved_threads() -> list[ReviewThread]  (line 283)\n  for: Lists the review threads on a pull request that are still unresolved and need action.\n  afterwards: The result holds every thread not marked resolved, and no others, in their original order. [checked]\n\n5. UpstreamRestRoute.review_threads  (score 21.8)\npackages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.review_threads(number: int) -> str  (line 233)\n  for: Builds the path that lists a pull request's review threads with their resolved or unresolved state, a route only the Claude Code session proxy offers.\n  afterwards: The result is the pull request's path followed by /ccr/review_threads, with no paging parameter. [checked]\n\n6. RestReviewComment.comment  (score 21.8)\npackages/github/src/basstler/github/rest_models.py::RestReviewComment.comment() -> ThreadComment  (line 231)\n  for: Converts a review comment listed by REST into the thread comment model the report reads.\n  afterwards: The comment's database identifier is the REST numeric id, the one used in comment permalinks. [checked]\n  afterwards: The author, text, creation time and page address are carried over unchanged. [checked]\n\n7. UpstreamPullRequestReport.render  (score 21.7)\npackages/reviews/src/basstler/upstream_reviews/report.py::UpstreamPullRequestReport.render() -> str  (line 60)\n  for: Produces a markdown summary of an upstream GitHub pull request, covering its checks, the logs of failed checks that were supplied, its reviews and its review comment threads.\n  afterwards: The report opens with the pull request's number and title, followed by its URL. [checked]\n  afterwards: The report has a checks section, a reviews section and a review-threads section, the last headed according to the unresolved and shown threads. [checked]\n  afterwards: Every supplied failure log is quoted under its check's name, inside the failure-log section. [checked]\n\n8. UpstreamPullRequestReport.shown_threads  (score 21.5)\npackages/reviews/src/basstler/upstream_reviews/report.py::UpstreamPullRequestReport.shown_threads() -> list[ReviewThread]  (line 88)\n  for: Returns the pull request review threads the report should list: either all of them or only the unresolved ones.\n  afterwards: When resolved threads are included, all of the snapshot's threads are returned. [checked]\n  afterwards: Otherwise only the snapshot's unresolved threads are returned. [checked]\n\n9. PullRequestSource.read_current_state  (score 20.9)\npackages/reviews/src/basstler/upstream_reviews/readers.py::PullRequestSource.read_current_state(pull_request_number: int) -> UpstreamPullRequestSnapshot  (line 76)\n  for: Fetches the current checks, reviews and review threads of one upstream pull request as a single snapshot.\n  afterwards: The snapshot describes the pull request with the requested number. [unchecked]\n  effects: uses the network\n\n10. Fetch.read_pull_request  (score 20.2)\npackages/reviews/src/basstler/upstream_reviews/helper/fetch.py::Fetch.read_pull_request(number: int) -> None  (line 156)\n  for: Collects everything about one pull request: its details, reviews, review comments, review threads, check runs, commit statuses and, if enabled, the logs of failed CI jobs.\n  needs: The configuration says whether to read failure logs. [unchecked]\n  afterwards: The recorded responses include the pull request, its reviews, review comments and review threads. [unchecked]\n  afterwards: The recorded responses include the check runs and commit statuses of the pull request's head commit. [unchecked]\n  afterwards: Job logs are read only when failure logs are enabled. [unchecked]\n  raises: FetchFailed: when any of the paths or job logs cannot be read\n  raises: json.JSONDecodeError: when a response is not JSON\n  effects: runs a program, uses the network, changes its object"
+  }
+ ],
+ "task": "basstler-bundle4",
+ "goals": [
+  "basstler-m440-0",
+  "basstler-w11",
+  "basstler-w43",
+  "basstler-w49",
+  "basstler-w59",
+  "basstler-m413-0",
+  "basstler-w38"
+ ],
+ "arm": "c",
+ "repetition": 3
+}

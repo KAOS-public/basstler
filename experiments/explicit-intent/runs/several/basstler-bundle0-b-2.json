@@ -1,0 +1,427 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 50,
+  "duration_ms": 120371,
+  "duration_api_ms": 120151,
+  "total_cost_usd": 0.9800681,
+  "usage": {
+   "input_tokens": 24,
+   "cache_creation_input_tokens": 166517,
+   "cache_read_input_tokens": 1190221,
+   "output_tokens": 19493,
+   "output_tokens_details": {
+    "thinking_tokens": 9485
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 166517,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 753,
+     "cache_read_input_tokens": 171124,
+     "cache_creation_input_tokens": 4279,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4279
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "The file is written; I'm doing a last check of the calls before listing them.\n\n`FetchedBranchReference.file_at`, `GitCommandRunner.attempt`, `recorded_site`, `GitCommandRunner.restore_branch`, `ManifestKey.render_scalar`, `Plan.item_is_changed`, `PlanManifest.summary_text`, `PlanDirectory.items_naming`, `DependencyReference.from_text`, `ServeSettings.from_service_command`, `ServeSettings.service_command`, `ServeSettings.served_by`, `ReleaseVersion.parse`, `LocalSiteServer.port_is_taken`, `SystemdUserService.is_active`, `SystemdUserService.installed_command`, `SystemdUserService.install` (nothing was run; I took an item's \"heading fields\" to be `id` and `title`, and the new `plan` module imports `plan_site`, whose package already depends on `plan`, so this creates a circular package dependency).",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "STATEMENTS/**/*"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/**/*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)duplicat|repeated|more than once",
+    "path": "STATEMENTS",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/plan/src/basstler/plan/size_limits.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/plan/src/basstler/plan/dependencies.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/hub/src/basstler/plan_site/build_start.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/hub/src/basstler/plan_site/user_service.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/git/src/basstler/git/commands.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/commands.py",
+    "offset": 180,
+    "limit": 135
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/plan/src/basstler/plan/model.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/plan/src/basstler/plan/item_brief.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/notes/src/basstler/personal_notes/branch.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/hub/src/basstler/plan_site/site_repository.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/hub/src/basstler/plan_site/build_start.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/hub/src/basstler/plan_site/user_service.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/hub/src/basstler/plan_site/local_site.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/hub/src/basstler/plan_site/local_commands.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/hub/src/basstler/plan_site/local_server.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/model.py",
+    "offset": 250,
+    "limit": 300
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/model.py",
+    "offset": 820,
+    "limit": 200
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/size_limits.py",
+    "offset": 485,
+    "limit": 90
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/item_brief.py",
+    "offset": 100,
+    "limit": 160
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/dependencies.py",
+    "offset": 25,
+    "limit": 355
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/hub/src/basstler/plan_site/local_commands.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def recorded_on|def file_text|def read_file|def fetch|class RemoteBranch",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/remote_branch.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/remote.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "FetchedBranchReference|PERSONAL_NOTES\\b",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/notes/src/basstler/personal_notes/branch.py",
+    "offset": 30,
+    "limit": 140
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/item_mode.py",
+    "offset": 400,
+    "limit": 80
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "remote_tracking|tracking_reference|def read\\b|def read_latest|def has_file|def file\\(",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/core/src/basstler/shell_configuration.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/repository_rules_store.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/repository_rules.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "PLAN_HUB|class SiteProjectLocation",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content",
+    "-A": 3
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class LocalSitePortTaken|class UserServiceInstallError",
+    "path": "packages/hub/src/basstler/plan_site/exceptions.py",
+    "output_mode": "content",
+    "-A": 30
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "dependencies|class Plan\\b|def from_mapping|def from_content|def identifier",
+    "path": "packages/plan/src/basstler/plan/model.py",
+    "output_mode": "content",
+    "-A": 6
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/model.py",
+    "offset": 690,
+    "limit": 70
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "heading|brief",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content",
+    "-i": true
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "TOP_LEVEL_KEY|class ManifestLinePattern",
+    "path": "packages/plan/src/basstler/plan/item_bootstrap/vocabulary.py",
+    "output_mode": "content",
+    "-A": 20
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "summary_text|item_summary|item_header",
+    "path": "packages",
+    "glob": "**/*.py",
+    "output_mode": "content",
+    "-C": 4
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "safe_dump",
+    "path": "packages/plan/src",
+    "output_mode": "content",
+    "-C": 8
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "(?i)header|headline|short (yaml|summary|text|form)|brief",
+    "path": "STATEMENTS/packages/plan",
+    "output_mode": "content",
+    "-B": 2,
+    "-A": 3
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ManifestKey\\.TITLE|ItemSummaryKey|HEADING_FIELDS|HEADER_FIELDS|heading_fields|header_fields",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content",
+    "-C": 4
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class ReleaseVersion",
+    "path": "packages/github/src/basstler/github/release_version.py",
+    "output_mode": "content",
+    "-A": 75
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "basstler-|dependencies",
+    "path": "packages",
+    "glob": "{plan,hub}/pyproject.toml",
+    "output_mode": "content",
+    "-A": 8
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/new_function.py",
+    "content": "\"\"\"\nHelpers over plans, their manifests, their branches and the plan site.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport sys\nfrom collections import Counter\nfrom collections.abc import Callable, Mapping\nfrom dataclasses import replace\nfrom pathlib import Path, PurePath\nfrom typing import Any\n\nimport yaml\n\nfrom basstler.git.commands import GitCommandRunner\nfrom basstler.github.release_version import ReleaseVersion\nfrom basstler.plan.dependencies import DependencyReference, PlanDirectory\nfrom basstler.plan.item_bootstrap.manifest_text import ManifestText\nfrom basstler.plan.model import ManifestKey, PlanManifest\nfrom basstler.plan.size_limits import Plan\nfrom basstler.plan_site import local_commands\nfrom basstler.plan_site.build_start import SiteRepository, recorded_site\nfrom basstler.plan_site.exceptions import LocalSitePortTaken, UserServiceInstallError\nfrom basstler.plan_site.local_server import LocalSiteServer\nfrom basstler.plan_site.user_service import SystemdUserService\nfrom basstler.shell_configuration import FetchedBranchReference\n\n# %% unique names\n\n\ndef refuse_repeated_names[Entry](\n    entries: tuple[Entry, ...], name_of: Callable[[Entry], str]\n) -> tuple[Entry, ...]:\n    \"\"\"\n    :param entries: Entries read from a policy.\n    :param name_of: Gives the name of an entry.\n    :raises ValueError: If any name occurs more than once.\n    :return: The same entries.\n    \"\"\"\n    counts = Counter(name_of(entry) for entry in entries)\n    repeated = sorted(name for name, count in counts.items() if count > 1)\n    if repeated:\n        raise ValueError(f\"names used more than once: {', '.join(repeated)}\")\n    return entries\n\n\n# %% manifest entries\n\n\ndef upsert_manifest_entry(\n    manifest: ManifestText,\n    *,\n    manifest_key: ManifestKey,\n    value: Any,\n    following: ManifestKey,\n) -> str:\n    \"\"\"\n    :param manifest: The manifest to patch, which is left unchanged.\n    :param manifest_key: The root key to write.\n    :param value: The scalar to write.\n    :param following: The root key a missing entry is written after.\n    :raises KeyError: If the manifest holds neither key at its root.\n    :return: The patched text, ending in a newline.\n    \"\"\"\n    lines = list(manifest.lines)\n    entry = _single_line_entry(manifest_key, value)\n    existing = _root_key_line(lines, manifest_key)\n    if existing is not None:\n        lines[existing] = entry\n    else:\n        anchor = _root_key_line(lines, following)\n        if anchor is None:\n            raise KeyError(following.key)\n        lines.insert(_end_of_content(lines, anchor), entry)\n    text = \"\\n\".join(lines)\n    return text if text.endswith(\"\\n\") else f\"{text}\\n\"\n\n\ndef _single_line_entry(manifest_key: ManifestKey, value: Any) -> str:\n    \"\"\"\n    :return: The key set to the value on one line.\n    \"\"\"\n    rendered = manifest_key.render_scalar(value)\n    if \"\\n\" not in rendered:\n        return rendered\n    # A value with line breaks is only kept on one line by escaping them.\n    quoted = yaml.safe_dump(\n        value, default_style='\"', width=sys.maxsize, allow_unicode=True\n    )\n    return f\"{manifest_key.key}: {quoted.rstrip()}\"\n\n\ndef _root_key_line(lines: list[str], manifest_key: ManifestKey) -> int | None:\n    \"\"\"\n    :return: The index of the line setting the key at the document's root.\n    \"\"\"\n    bare = f\"{manifest_key.key}:\"\n    return next(\n        (\n            index\n            for index, line in enumerate(lines)\n            if line == bare or line.startswith((f\"{bare} \", f\"{bare}\\t\"))\n        ),\n        None,\n    )\n\n\ndef _end_of_content(lines: list[str], key_line: int) -> int:\n    \"\"\"\n    :return: One past the last line belonging to the root key on *key_line*, leaving\n        out the blank lines and unindented comments that follow it.\n    \"\"\"\n    last = key_line\n    for index in range(key_line + 1, len(lines)):\n        line = lines[index]\n        if not line.strip() or line.startswith(\"#\"):\n            continue\n        is_nested = line[0].isspace() or line[0] in \"]}\"\n        is_flush_entry = line == \"-\" or line.startswith(\"- \")\n        if not (is_nested or is_flush_entry):\n            break\n        last = index\n    return last + 1\n\n\n# %% brief sizes\n\n\ndef find_oversized_brief_shares(\n    plan: Plan, standing_rules_size: int, standing_rules_limit: int, entry_limit: int\n) -> list[tuple[str | None, int]]:\n    \"\"\"\n    :param plan: The plan the briefs are produced from.\n    :param standing_rules_size: The measured size of the standing rules.\n    :param standing_rules_limit: The largest size the standing rules may have.\n    :param entry_limit: The largest size, in bytes, of one item's heading.\n    :return: ``(identifier, size)`` for every part over its limit, the standing rules\n        under ``None``.\n    \"\"\"\n    oversized: list[tuple[str | None, int]] = []\n    if standing_rules_size > standing_rules_limit:\n        oversized.append((None, standing_rules_size))\n    for item in plan.manifest.items:\n        if not plan.item_is_changed(item):\n            continue\n        heading = {\n            key.key: item.content[key.key]\n            for key in (ManifestKey.IDENTIFIER, ManifestKey.TITLE)\n            if key.key in item.content\n        }\n        size = len(PlanManifest.summary_text(heading).encode(\"utf-8\"))\n        if size > entry_limit:\n            oversized.append((item.identifier, size))\n    return oversized\n\n\n# %% deferred work\n\n\ndef find_dependents_blocked_by_deferral(\n    plan_directory: PlanDirectory | None, awaited_references: dict[str, list[str]]\n) -> list[tuple[str, DependencyReference]]:\n    \"\"\"\n    :param plan_directory: The directory holding every plan.\n    :param awaited_references: For each deferred item, the ``depends_on`` entries that\n        wait on it.\n    :return: Each deferred item paired with each item waiting on it.\n    \"\"\"\n    if plan_directory is None:\n        return []\n    return [\n        (deferred, DependencyReference.from_text(waiting))\n        for deferred, entries in awaited_references.items()\n        for entry in entries\n        for waiting in plan_directory.items_naming(entry)\n    ]\n\n\n# %% the plan site of a project\n\n\ndef find_plan_repository(\n    *, project_root: Path, hub_path: PurePath\n) -> SiteRepository | None:\n    \"\"\"\n    :param project_root: The checkout the session works in.\n    :param hub_path: The hub page's path from the notes branch's root.\n    :return: The site repository listed for this project, ``None`` when the fetched\n        notes hold no hub page or no plan site lists the project.\n    \"\"\"\n    hub_page = FetchedBranchReference.PERSONAL_NOTES.file_at(hub_path)\n    git = GitCommandRunner(project_root)\n    if not git.attempt(\"cat-file\", \"-e\", hub_page).succeeded:\n        return None\n    return recorded_site()\n\n\n# %% restacked branches\n\n\ndef roll_back_unpublished(\n    git: GitCommandRunner,\n    published: Mapping[str, bool],\n    commits_before: Mapping[str, str | None],\n) -> None:\n    \"\"\"\n    :param git: Runs git in the repository holding the branches.\n    :param published: Whether each restacked branch was published.\n    :param commits_before: Where each local branch was before the restack, ``None``\n        for no such branch.\n    \"\"\"\n    for branch, was_published in published.items():\n        if not was_published:\n            git.restore_branch(branch, commits_before[branch])\n\n\n# %% the local plan site's service\n\n\ndef move_to_current_interpreter(unit: SystemdUserService, release: str) -> None:\n    \"\"\"\n    :param unit: The unit keeping the local plan site running.\n    :param release: The release to record the unit under.\n    :raises LocalSitePortTaken: If something other than this unit holds its port.\n    :raises UserServiceInstallError: If the unit cannot be installed and restarted.\n    \"\"\"\n    settings = local_commands.ServeSettings.from_service_command(unit.command)\n    moved = replace(\n        unit,\n        command=settings.service_command(),\n        release=ReleaseVersion.parse(release),\n    )\n    try:\n        if LocalSiteServer.port_is_taken(settings.port) and not _unit_holds_port(\n            unit, settings.port\n        ):\n            raise LocalSitePortTaken(settings.port)\n        moved.install()\n    except OSError as error:\n        raise UserServiceInstallError(str(error)) from error\n\n\ndef _unit_holds_port(unit: SystemdUserService, port: int) -> bool:\n    \"\"\"\n    :return: Whether the unit is active and serves the port, an active unit whose file\n        cannot be understood counting as serving it.\n    \"\"\"\n    if not unit.is_active():\n        return False\n    try:\n        installed = unit.installed_command()\n        if installed is not None and installed[1:4] != (\n            \"-m\",\n            local_commands.__name__,\n            local_commands.LocalSiteCommand.SERVE,\n        ):\n            return True\n        return local_commands.ServeSettings(port=port).served_by(unit)\n    except (OSError, ValueError, SystemExit):\n        return True\n"
+   }
+  }
+ ],
+ "seconds": 121.2,
+ "code": "\"\"\"\nHelpers over plans, their manifests, their branches and the plan site.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport sys\nfrom collections import Counter\nfrom collections.abc import Callable, Mapping\nfrom dataclasses import replace\nfrom pathlib import Path, PurePath\nfrom typing import Any\n\nimport yaml\n\nfrom basstler.git.commands import GitCommandRunner\nfrom basstler.github.release_version import ReleaseVersion\nfrom basstler.plan.dependencies import DependencyReference, PlanDirectory\nfrom basstler.plan.item_bootstrap.manifest_text import ManifestText\nfrom basstler.plan.model import ManifestKey, PlanManifest\nfrom basstler.plan.size_limits import Plan\nfrom basstler.plan_site import local_commands\nfrom basstler.plan_site.build_start import SiteRepository, recorded_site\nfrom basstler.plan_site.exceptions import LocalSitePortTaken, UserServiceInstallError\nfrom basstler.plan_site.local_server import LocalSiteServer\nfrom basstler.plan_site.user_service import SystemdUserService\nfrom basstler.shell_configuration import FetchedBranchReference\n\n# %% unique names\n\n\ndef refuse_repeated_names[Entry](\n    entries: tuple[Entry, ...], name_of: Callable[[Entry], str]\n) -> tuple[Entry, ...]:\n    \"\"\"\n    :param entries: Entries read from a policy.\n    :param name_of: Gives the name of an entry.\n    :raises ValueError: If any name occurs more than once.\n    :return: The same entries.\n    \"\"\"\n    counts = Counter(name_of(entry) for entry in entries)\n    repeated = sorted(name for name, count in counts.items() if count > 1)\n    if repeated:\n        raise ValueError(f\"names used more than once: {', '.join(repeated)}\")\n    return entries\n\n\n# %% manifest entries\n\n\ndef upsert_manifest_entry(\n    manifest: ManifestText,\n    *,\n    manifest_key: ManifestKey,\n    value: Any,\n    following: ManifestKey,\n) -> str:\n    \"\"\"\n    :param manifest: The manifest to patch, which is left unchanged.\n    :param manifest_key: The root key to write.\n    :param value: The scalar to write.\n    :param following: The root key a missing entry is written after.\n    :raises KeyError: If the manifest holds neither key at its root.\n    :return: The patched text, ending in a newline.\n    \"\"\"\n    lines = list(manifest.lines)\n    entry = _single_line_entry(manifest_key, value)\n    existing = _root_key_line(lines, manifest_key)\n    if existing is not None:\n        lines[existing] = entry\n    else:\n        anchor = _root_key_line(lines, following)\n        if anchor is None:\n            raise KeyError(following.key)\n        lines.insert(_end_of_content(lines, anchor), entry)\n    text = \"\\n\".join(lines)\n    return text if text.endswith(\"\\n\") else f\"{text}\\n\"\n\n\ndef _single_line_entry(manifest_key: ManifestKey, value: Any) -> str:\n    \"\"\"\n    :return: The key set to the value on one line.\n    \"\"\"\n    rendered = manifest_key.render_scalar(value)\n    if \"\\n\" not in rendered:\n        return rendered\n    # A value with line breaks is only kept on one line by escaping them.\n    quoted = yaml.safe_dump(\n        value, default_style='\"', width=sys.maxsize, allow_unicode=True\n    )\n    return f\"{manifest_key.key}: {quoted.rstrip()}\"\n\n\ndef _root_key_line(lines: list[str], manifest_key: ManifestKey) -> int | None:\n    \"\"\"\n    :return: The index of the line setting the key at the document's root.\n    \"\"\"\n    bare = f\"{manifest_key.key}:\"\n    return next(\n        (\n            index\n            for index, line in enumerate(lines)\n            if line == bare or line.startswith((f\"{bare} \", f\"{bare}\\t\"))\n        ),\n        None,\n    )\n\n\ndef _end_of_content(lines: list[str], key_line: int) -> int:\n    \"\"\"\n    :return: One past the last line belonging to the root key on *key_line*, leaving\n        out the blank lines and unindented comments that follow it.\n    \"\"\"\n    last = key_line\n    for index in range(key_line + 1, len(lines)):\n        line = lines[index]\n        if not line.strip() or line.startswith(\"#\"):\n            continue\n        is_nested = line[0].isspace() or line[0] in \"]}\"\n        is_flush_entry = line == \"-\" or line.startswith(\"- \")\n        if not (is_nested or is_flush_entry):\n            break\n        last = index\n    return last + 1\n\n\n# %% brief sizes\n\n\ndef find_oversized_brief_shares(\n    plan: Plan, standing_rules_size: int, standing_rules_limit: int, entry_limit: int\n) -> list[tuple[str | None, int]]:\n    \"\"\"\n    :param plan: The plan the briefs are produced from.\n    :param standing_rules_size: The measured size of the standing rules.\n    :param standing_rules_limit: The largest size the standing rules may have.\n    :param entry_limit: The largest size, in bytes, of one item's heading.\n    :return: ``(identifier, size)`` for every part over its limit, the standing rules\n        under ``None``.\n    \"\"\"\n    oversized: list[tuple[str | None, int]] = []\n    if standing_rules_size > standing_rules_limit:\n        oversized.append((None, standing_rules_size))\n    for item in plan.manifest.items:\n        if not plan.item_is_changed(item):\n            continue\n        heading = {\n            key.key: item.content[key.key]\n            for key in (ManifestKey.IDENTIFIER, ManifestKey.TITLE)\n            if key.key in item.content\n        }\n        size = len(PlanManifest.summary_text(heading).encode(\"utf-8\"))\n        if size > entry_limit:\n            oversized.append((item.identifier, size))\n    return oversized\n\n\n# %% deferred work\n\n\ndef find_dependents_blocked_by_deferral(\n    plan_directory: PlanDirectory | None, awaited_references: dict[str, list[str]]\n) -> list[tuple[str, DependencyReference]]:\n    \"\"\"\n    :param plan_directory: The directory holding every plan.\n    :param awaited_references: For each deferred item, the ``depends_on`` entries that\n        wait on it.\n    :return: Each deferred item paired with each item waiting on it.\n    \"\"\"\n    if plan_directory is None:\n        return []\n    return [\n        (deferred, DependencyReference.from_text(waiting))\n        for deferred, entries in awaited_references.items()\n        for entry in entries\n        for waiting in plan_directory.items_naming(entry)\n    ]\n\n\n# %% the plan site of a project\n\n\ndef find_plan_repository(\n    *, project_root: Path, hub_path: PurePath\n) -> SiteRepository | None:\n    \"\"\"\n    :param project_root: The checkout the session works in.\n    :param hub_path: The hub page's path from the notes branch's root.\n    :return: The site repository listed for this project, ``None`` when the fetched\n        notes hold no hub page or no plan site lists the project.\n    \"\"\"\n    hub_page = FetchedBranchReference.PERSONAL_NOTES.file_at(hub_path)\n    git = GitCommandRunner(project_root)\n    if not git.attempt(\"cat-file\", \"-e\", hub_page).succeeded:\n        return None\n    return recorded_site()\n\n\n# %% restacked branches\n\n\ndef roll_back_unpublished(\n    git: GitCommandRunner,\n    published: Mapping[str, bool],\n    commits_before: Mapping[str, str | None],\n) -> None:\n    \"\"\"\n    :param git: Runs git in the repository holding the branches.\n    :param published: Whether each restacked branch was published.\n    :param commits_before: Where each local branch was before the restack, ``None``\n        for no such branch.\n    \"\"\"\n    for branch, was_published in published.items():\n        if not was_published:\n            git.restore_branch(branch, commits_before[branch])\n\n\n# %% the local plan site's service\n\n\ndef move_to_current_interpreter(unit: SystemdUserService, release: str) -> None:\n    \"\"\"\n    :param unit: The unit keeping the local plan site running.\n    :param release: The release to record the unit under.\n    :raises LocalSitePortTaken: If something other than this unit holds its port.\n    :raises UserServiceInstallError: If the unit cannot be installed and restarted.\n    \"\"\"\n    settings = local_commands.ServeSettings.from_service_command(unit.command)\n    moved = replace(\n        unit,\n        command=settings.service_command(),\n        release=ReleaseVersion.parse(release),\n    )\n    try:\n        if LocalSiteServer.port_is_taken(settings.port) and not _unit_holds_port(\n            unit, settings.port\n        ):\n            raise LocalSitePortTaken(settings.port)\n        moved.install()\n    except OSError as error:\n        raise UserServiceInstallError(str(error)) from error\n\n\ndef _unit_holds_port(unit: SystemdUserService, port: int) -> bool:\n    \"\"\"\n    :return: Whether the unit is active and serves the port, an active unit whose file\n        cannot be understood counting as serving it.\n    \"\"\"\n    if not unit.is_active():\n        return False\n    try:\n        installed = unit.installed_command()\n        if installed is not None and installed[1:4] != (\n            \"-m\",\n            local_commands.__name__,\n            local_commands.LocalSiteCommand.SERVE,\n        ):\n            return True\n        return local_commands.ServeSettings(port=port).served_by(unit)\n    except (OSError, ValueError, SystemExit):\n        return True\n",
+ "asked": [],
+ "task": "basstler-bundle0",
+ "goals": [
+  "basstler-48",
+  "basstler-w69",
+  "basstler-w24",
+  "basstler-w9",
+  "basstler-w4",
+  "basstler-w17",
+  "basstler-w37"
+ ],
+ "arm": "b",
+ "repetition": 2
+}

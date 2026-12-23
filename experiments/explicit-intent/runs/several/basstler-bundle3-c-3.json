@@ -1,0 +1,290 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 27,
+  "duration_ms": 55351,
+  "duration_api_ms": 44110,
+  "total_cost_usd": 0.4021915,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 75297,
+   "cache_read_input_tokens": 239495,
+   "output_tokens": 7703,
+   "output_tokens_details": {
+    "thinking_tokens": 2354
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 75297,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 195,
+     "cache_read_input_tokens": 80245,
+     "cache_creation_input_tokens": 3927,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3927
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I've written the file with all seven functions; I haven't run it, and I'm now listing the project functions it calls.\n\n`GitCommandRunner.push` (with `ProposedPush`), `PlanManifest.repository_of`, `MainFailureTracker.open_issue`, `Repository.file_url`, `PlanDocument.path_within_notes_branch`, `RemoteBranch.commit_on`, `RestPullRequestReader.read_current_state` (its review conversations come from the Claude Code proxy's `review_threads` route, so function 7 will likely fail against plain GitHub).",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "force push a commit to a remote branch unconditionally, quietly, returning result without raising",
+    "count": 8
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "repository of a plan item's pull request, plan manifest items with status done, pull request numbers",
+    "count": 8
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "find open GitHub issue reporting that tests on main are broken",
+    "count": 8
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "GitHub web URL of a plan's manifest on the notes branch; repository-relative path of plan manifest",
+    "count": 10
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "create a git commit with a given parent containing a file, without pushing",
+    "count": 8
+   }
+  },
+  {
+   "tool": "mcp__statements__which_functions",
+   "input": {
+    "goal": "read pull request snapshot with reviews, inline comment threads and check results via REST",
+    "count": 10
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/reviews/src/basstler/upstream_reviews/readers.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/commands.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/remote_branch.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/main_failure.py",
+    "offset": 1,
+    "limit": 205
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class PlanManifest|class PlanItem|class Repository\\b|def repository|def repository_of|repo: |repository: |class PlanDocument|def path_within_notes_branch|class ItemStatus",
+    "path": "<folder>/packages/plan/src/basstler/plan/model.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/repository.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "PLANS_DIRECTORY|plan\\.yaml|PERSONAL_NOTES_BRANCH|plan_manifest_path|blob/|/tree/|file_url|blob_url",
+    "path": "<folder>/packages",
+    "glob": "*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/model.py",
+    "offset": 1,
+    "limit": 130
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/model.py",
+    "offset": 690,
+    "limit": 230
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "PLANS\\b|class ProjectLocation|class BasstlerProject|NOTES_BRANCH",
+    "path": "<folder>/packages/core/src/basstler/locations.py",
+    "output_mode": "content",
+    "-C": 4
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/branch.py"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/git/src/basstler/git/re*.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "RemoteBranch(\\[\\w+\\])?\\(|Repository\\(.*location|ref_name|Branch\\(",
+    "path": "<folder>/packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/rest_models.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/client.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class ReviewThread\\b|class ThreadComment\\b|class Review\\b|class BranchPullRequest",
+    "path": "<folder>/packages/github/src/basstler/github/review_models.py",
+    "output_mode": "content",
+    "-A": 50
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/repository.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/remote.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/issue.py"
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/new_function.py",
+    "content": "\"\"\"\nHelpers for mirror refreshes, plan follow-up, plan addresses and review reading.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom collections.abc import Callable\nfrom typing import Any\n\nfrom basstler.git.branch import Branch\nfrom basstler.git.commands import GitCommandResult, GitCommandRunner, ProposedPush\nfrom basstler.git.remote_branch import RemoteBranch\nfrom basstler.github.client import GitHubReader\nfrom basstler.github.main_failure import MainFailureTracker\nfrom basstler.github.repository import Repository\nfrom basstler.plan.model import ItemStatus, PlanDocument, PlanManifest\nfrom basstler.upstream_reviews.readers import (\n    RestPullRequestReader,\n    UpstreamPullRequestSnapshot,\n)\n\n\ndef replace_refresh_branch(\n    *, git: GitCommandRunner, remote: str, commit: str, branch_reference: str\n) -> GitCommandResult:\n    \"\"\"\n    Point a remote branch at a commit, overwriting whatever it held.\n\n    :param git: The runner for the local repository holding the commit.\n    :param remote: The remote's location.\n    :param commit: The commit the branch is to be at.\n    :param branch_reference: The branch's full reference.\n    :return: The finished push, failed when the remote refused it or was unreachable.\n    \"\"\"\n    # The leading \"+\" forces this one refspec without a lease.\n    return git.push(ProposedPush(remote, f\"+{commit}:{branch_reference}\"))\n\n\ndef pending_pull_requests(manifest: PlanManifest) -> dict[str, tuple[Repository, int]]:\n    \"\"\"\n    :param manifest: The plan.\n    :return: The repository and number of each pull request of an item not yet done, by\n        item identifier, in manifest order.\n    \"\"\"\n    return {\n        item.identifier: (manifest.repository_of(item), item.pull_request_number)\n        for item in manifest.items\n        if item.status is not ItemStatus.DONE and item.pull_request_number is not None\n    }\n\n\ndef describe_trunk_health(*, repository: Repository, reader: GitHubReader) -> str:\n    \"\"\"\n    :param repository: The repository whose main branch is asked about.\n    :param reader: What reads the issues.\n    :return: One line saying whether the tests on main pass.\n    \"\"\"\n    issue = MainFailureTracker(repository).open_issue(reader)\n    if issue is None:\n        return \"Tests on main: passing\"\n    return f\"Tests on main: failing, see {issue.url}\"\n\n\ndef resolve_reading_address(\n    *,\n    plan_identifier: str,\n    site_lookup_output: str,\n    notes_repository: Repository | None,\n    branch_name: str,\n) -> str:\n    \"\"\"\n    :param plan_identifier: The plan's id.\n    :param site_lookup_output: What the plan site lookup printed, blank for no result.\n    :param notes_repository: The repository holding the notes branch, if known.\n    :param branch_name: The notes branch's name.\n    :return: The address to read the plan at.\n    :raises LookupError: If neither the site nor a notes repository gives one.\n    \"\"\"\n    site_address = site_lookup_output.strip()\n    if site_address:\n        return site_address\n    if notes_repository is None:\n        raise LookupError(f\"no address to read plan {plan_identifier!r} at\")\n    return notes_repository.file_url(\n        Branch(notes_repository, branch_name),\n        PlanDocument.MANIFEST.path_within_notes_branch(plan_identifier),\n    )\n\n\ndef manifest_request_address(\n    plan_directory_name: str,\n    branch_name: str,\n    build_contents_address: Callable[[str, str], str],\n) -> str:\n    \"\"\"\n    :param plan_directory_name: The name of the plan's directory.\n    :param branch_name: The branch holding the plans.\n    :param build_contents_address: Turns a file's location and a branch name into the\n        request address.\n    :return: The address the plan's manifest is requested from.\n    \"\"\"\n    return build_contents_address(\n        PlanDocument.MANIFEST.path_within_notes_branch(plan_directory_name),\n        branch_name,\n    )\n\n\ndef record_mirror_refresh(\n    branch: RemoteBranch,\n    installed: str,\n    refresh_path: str,\n    refresh: dict[str, object],\n    pull_request_number: int,\n) -> str:\n    \"\"\"\n    Commit a refresh request on top of a commit, without pushing it.\n\n    :param branch: The branch the request is meant for.\n    :param installed: The commit's only parent.\n    :param refresh_path: The request file's path.\n    :param refresh: The request.\n    :param pull_request_number: The fork pull request's number.\n    :return: The new commit.\n    \"\"\"\n    return branch.commit_on(\n        installed,\n        {refresh_path: refresh},\n        f\"Refresh the upstream review of #{pull_request_number}\",\n    )\n\n\ndef gather_review_feedback(\n    client: Any, repository: Any, number: int\n) -> UpstreamPullRequestSnapshot:\n    \"\"\"\n    Read a pull request's current reviews, conversations and checks over REST.\n\n    The conversations come from the Claude Code session proxy's ``review_threads``\n    route, so the client has to reach GitHub through that proxy.\n\n    :param client: The GitHub REST client.\n    :param repository: The repository the pull request is open in.\n    :param number: The pull request's number.\n    :return: The snapshot.\n    \"\"\"\n    reader = RestPullRequestReader(client, repository, repository.owner)\n    return reader.read_current_state(number)\n"
+   }
+  }
+ ],
+ "seconds": 56.4,
+ "code": "\"\"\"\nHelpers for mirror refreshes, plan follow-up, plan addresses and review reading.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom collections.abc import Callable\nfrom typing import Any\n\nfrom basstler.git.branch import Branch\nfrom basstler.git.commands import GitCommandResult, GitCommandRunner, ProposedPush\nfrom basstler.git.remote_branch import RemoteBranch\nfrom basstler.github.client import GitHubReader\nfrom basstler.github.main_failure import MainFailureTracker\nfrom basstler.github.repository import Repository\nfrom basstler.plan.model import ItemStatus, PlanDocument, PlanManifest\nfrom basstler.upstream_reviews.readers import (\n    RestPullRequestReader,\n    UpstreamPullRequestSnapshot,\n)\n\n\ndef replace_refresh_branch(\n    *, git: GitCommandRunner, remote: str, commit: str, branch_reference: str\n) -> GitCommandResult:\n    \"\"\"\n    Point a remote branch at a commit, overwriting whatever it held.\n\n    :param git: The runner for the local repository holding the commit.\n    :param remote: The remote's location.\n    :param commit: The commit the branch is to be at.\n    :param branch_reference: The branch's full reference.\n    :return: The finished push, failed when the remote refused it or was unreachable.\n    \"\"\"\n    # The leading \"+\" forces this one refspec without a lease.\n    return git.push(ProposedPush(remote, f\"+{commit}:{branch_reference}\"))\n\n\ndef pending_pull_requests(manifest: PlanManifest) -> dict[str, tuple[Repository, int]]:\n    \"\"\"\n    :param manifest: The plan.\n    :return: The repository and number of each pull request of an item not yet done, by\n        item identifier, in manifest order.\n    \"\"\"\n    return {\n        item.identifier: (manifest.repository_of(item), item.pull_request_number)\n        for item in manifest.items\n        if item.status is not ItemStatus.DONE and item.pull_request_number is not None\n    }\n\n\ndef describe_trunk_health(*, repository: Repository, reader: GitHubReader) -> str:\n    \"\"\"\n    :param repository: The repository whose main branch is asked about.\n    :param reader: What reads the issues.\n    :return: One line saying whether the tests on main pass.\n    \"\"\"\n    issue = MainFailureTracker(repository).open_issue(reader)\n    if issue is None:\n        return \"Tests on main: passing\"\n    return f\"Tests on main: failing, see {issue.url}\"\n\n\ndef resolve_reading_address(\n    *,\n    plan_identifier: str,\n    site_lookup_output: str,\n    notes_repository: Repository | None,\n    branch_name: str,\n) -> str:\n    \"\"\"\n    :param plan_identifier: The plan's id.\n    :param site_lookup_output: What the plan site lookup printed, blank for no result.\n    :param notes_repository: The repository holding the notes branch, if known.\n    :param branch_name: The notes branch's name.\n    :return: The address to read the plan at.\n    :raises LookupError: If neither the site nor a notes repository gives one.\n    \"\"\"\n    site_address = site_lookup_output.strip()\n    if site_address:\n        return site_address\n    if notes_repository is None:\n        raise LookupError(f\"no address to read plan {plan_identifier!r} at\")\n    return notes_repository.file_url(\n        Branch(notes_repository, branch_name),\n        PlanDocument.MANIFEST.path_within_notes_branch(plan_identifier),\n    )\n\n\ndef manifest_request_address(\n    plan_directory_name: str,\n    branch_name: str,\n    build_contents_address: Callable[[str, str], str],\n) -> str:\n    \"\"\"\n    :param plan_directory_name: The name of the plan's directory.\n    :param branch_name: The branch holding the plans.\n    :param build_contents_address: Turns a file's location and a branch name into the\n        request address.\n    :return: The address the plan's manifest is requested from.\n    \"\"\"\n    return build_contents_address(\n        PlanDocument.MANIFEST.path_within_notes_branch(plan_directory_name),\n        branch_name,\n    )\n\n\ndef record_mirror_refresh(\n    branch: RemoteBranch,\n    installed: str,\n    refresh_path: str,\n    refresh: dict[str, object],\n    pull_request_number: int,\n) -> str:\n    \"\"\"\n    Commit a refresh request on top of a commit, without pushing it.\n\n    :param branch: The branch the request is meant for.\n    :param installed: The commit's only parent.\n    :param refresh_path: The request file's path.\n    :param refresh: The request.\n    :param pull_request_number: The fork pull request's number.\n    :return: The new commit.\n    \"\"\"\n    return branch.commit_on(\n        installed,\n        {refresh_path: refresh},\n        f\"Refresh the upstream review of #{pull_request_number}\",\n    )\n\n\ndef gather_review_feedback(\n    client: Any, repository: Any, number: int\n) -> UpstreamPullRequestSnapshot:\n    \"\"\"\n    Read a pull request's current reviews, conversations and checks over REST.\n\n    The conversations come from the Claude Code session proxy's ``review_threads``\n    route, so the client has to reach GitHub through that proxy.\n\n    :param client: The GitHub REST client.\n    :param repository: The repository the pull request is open in.\n    :param number: The pull request's number.\n    :return: The snapshot.\n    \"\"\"\n    reader = RestPullRequestReader(client, repository, repository.owner)\n    return reader.read_current_state(number)\n",
+ "asked": [
+  {
+   "asked": {
+    "goal": "force push a commit to a remote branch unconditionally, quietly, returning result without raising",
+    "count": 8
+   },
+   "answered": "1. GitCommandRunner.push  (score 28.7)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.push(proposed: ProposedPush) -> GitCommandResult  (line 464)\n  for: Publishes a proposed refspec to its remote, forcing with a lease only if the proposal authorises rewriting, and returns success or failure without raising.\n  afterwards: Git pushes the proposal's refspec to its remote, adding --force-with-lease only when with_lease is set and never a plain --force option. [checked]\n  afterwards: A rejected or failed push is returned with a non-zero exit status rather than retried or forced. [unchecked]\n  effects: runs a program, uses the network, writes files\n\n2. RemoteBranch.create  (score 25.9)\npackages/git/src/basstler/git/remote_branch.py::RemoteBranch.create(parent: str, files: Mapping[str, FileContent], message: str) -> str  (line 154)\n  for: Creates a remote branch from a given commit with added files in one push, raising if the remote refuses it.\n  needs: The parent commit is available in the local repository. [unchecked]\n  afterwards: The result is the hash of the new commit, built on the given parent and pushed as this branch. [checked]\n  raises: GitCommandFailed: when the remote refuses the push or creating the commit fails\n  raises: TypeError: when a JSON object to write holds a value that cannot be written as JSON\n  effects: runs a program, uses the network, writes files\n\n3. RemoteBranch.fetch  (score 23.4)\npackages/git/src/basstler/git/remote_branch.py::RemoteBranch.fetch() -> str | None  (line 58)\n  for: Downloads a remote branch without tags and without touching the working tree or FETCH_HEAD, and returns its latest commit.\n  afterwards: The result is None when the branch is not found on the remote or the remote cannot be reached, and otherwise a commit hash. [checked]\n  afterwards: When a commit is returned, it is the one now held by this branch's local reference, which is force-updated to the remote's tip. [unchecked]\n  raises: GitCommandFailed: when the branch is listed on the remote but fetching it fails\n  effects: runs a program, uses the network, writes files\n\n4. RemoteBranch.write  (score 23.1)\npackages/git/src/basstler/git/remote_branch.py::RemoteBranch.write(files: Mapping[str, FileContent], message: str, attempts: int = 3) -> str  (line 122)\n  for: Commits files onto a remote branch and pushes them, retrying when another writer got there first, and raises if every push is refused.\n  needs: At least one attempt is allowed. [checked]\n  afterwards: The result is the hash of the commit holding the given files that was successfully pushed to this branch. [checked]\n  raises: GitCommandFailed: when the last allowed push is refused, or fetching or committing fails\n  raises: UnboundLocalError: when attempts is less than 1\n  raises: TypeError: when a JSON object to write holds a value that cannot be written as JSON\n  effects: runs a program, uses the network, writes files\n\n5. RemoteBranch.attempt_create  (score 21.0)\npackages/git/src/basstler/git/remote_branch.py::RemoteBranch.attempt_create(parent: str, files: Mapping[str, FileContent], message: str) -> FileWrite  (line 135)\n  for: Commits files on top of a given commit and pushes it once as this remote branch, for starting a new branch from another one, reporting a refusal instead of raising.\n  needs: The parent commit is available in the local repository. [unchecked]\n  afterwards: The result's commit is the hash of a new commit of the files built on the given parent. [checked]\n  afterwards: The result's push is the single attempt to push that commit to this branch, and is failed when the remote refused it. [unchecked]\n  raises: GitCommandFailed: when creating the commit fails\n  raises: TypeError: when a JSON object to write holds a value that cannot be written as JSON\n  effects: runs a program, uses the network, writes files\n\n6. RemoteBranch.delete  (score 20.8)\npackages/git/src/basstler/git/remote_branch.py::RemoteBranch.delete() -> GitCommandResult  (line 187)\n  for: Deletes this branch from the remote by pushing an empty ref to it.\n  afterwards: The result is the deleting push; if it succeeded the remote no longer has the branch, and if the remote refused it the result is failed rather than an error being raised. [unchecked]\n  effects: runs a program, uses the network\n\n7. ForkBaseFastForward.onto  (score 20.4)\npackages/stack/src/basstler/maintenance/fast_forward.py::ForkBaseFastForward.onto(upstream_reference: str) -> FastForwardReport  (line 141)\n  for: Updates a fork's base branch to the commit of an already-fetched upstream ref by a fast-forward push, never forcing, and reports whether it was pushed, already current or refused.\n  needs: The upstream ref has already been fetched, so it names a commit in the local repository. [unchecked]\n  needs: The fork remote is configured in the local repository and can be fetched from. [unchecked]\n  afterwards: When the outcome is pushed or already current, the reported commit is the one the upstream ref names. [unchecked]\n  afterwards: An explanation is given exactly when the move was refused: the fork has commits the upstream ref lacks, pushing could widen visibility, or the fork rejected the push. [checked]\n  afterwards: The report names the given upstream ref and this object's fork tracking ref, and a rejected push is reported as an outcome only when rejected pushes are set to be reported rather than raised. [checked]\n  raises: GitCommandFailed: when the fork rejects the push and refused_push is RefusedPushHandling.RAISED\n  effects: runs a program, uses the network, writes files\n\n8. UnderwayWork.copy_branch_to_receiver  (score 19.8)\npackages/plan/src/basstler/plan/handover_continuation.py::UnderwayWork.copy_branch_to_receiver(branch: Branch[Repository], replace: bool) -> None  (line 175)\n  for: Copies a branch from another repository to your own repository under the same name, without ever force-pushing over work already there.\n  needs: The self.git checkout has the remote self.remote configured, naming the receiver's repository. [unchecked]\n  afterwards: The receiver's remote has a branch with the same name as the given branch. [unchecked]\n  afterwards: If replace is false and the receiver already had a branch of that name, nothing is fetched or pushed and that branch is left as it was. [unchecked]\n  afterwards: Otherwise the given branch is fetched from its repository and pushed without force, so the receiver's branch of that name is at the fetched commit. [unchecked]\n  raises: GitCommandFailed: when the fetch or push fails, including when the receiver's branch is at a commit the pushed one does not descend from\n  effects: runs a program, uses the network, writes files"
+  },
+  {
+   "asked": {
+    "goal": "repository of a plan item's pull request, plan manifest items with status done, pull request numbers",
+    "count": 8
+   },
+   "answered": "1. Item.is_started  (score 28.5)\npackages/plan/src/basstler/plan/structure.py::Item.is_started() -> bool  (line 234)\n  for: Tells whether work on a plan item has begun, judging by its pull request and its manifest status.\n  afterwards: It is true exactly when the item's live state is anything other than no pull request, or its status is in progress, blocked or done. [checked]\n\n2. Item.is_effectively_done  (score 27.4)\npackages/plan/src/basstler/plan/structure.py::Item.is_effectively_done() -> bool  (line 334)\n  for: Tells whether a plan item counts as finished, either because the manifest says done or because its pull request has merged.\n  afterwards: It is true exactly when the item's status is done or its live state is merged. [checked]\n\n3. MergedItems.recorded_manifest  (score 27.1)\npackages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.recorded_manifest() -> PlanManifest  (line 62)\n  for: Gives a copy of the plan manifest in which every item with a merged pull request is marked done, without saving it to disk.\n  afterwards: Each item whose pull request merged has status done in the returned manifest. [checked]\n  afterwards: Every other item in the returned manifest keeps the status it has in the original manifest. [checked]\n  raises: CommandFailure: when a pull request could not be read\n  effects: uses the network\n\n4. PlanManifest.with_items_done  (score 25.1)\npackages/plan/src/basstler/plan/model.py::PlanManifest.with_items_done(identifiers: set[str]) -> PlanManifest  (line 1025)\n  for: Gives a copy of the plan with the chosen items marked as done.\n  afterwards: Items with the given ids have status done, and all other item entries are unchanged and in the same order. [checked]\n  afterwards: Everything in the manifest other than the items is unchanged. [checked]\n\n5. MergedItems.items  (score 24.7)\npackages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items() -> list[PlanItem]  (line 43)\n  for: Finds the plan items whose GitHub pull requests have been merged but which the plan does not yet record as done.\n  afterwards: Every returned item comes from the manifest, is not recorded done and has a pull request number. [checked]\n  afterwards: The returned items keep the order they have in the manifest. [checked]\n  afterwards: An item is returned only if the pull request source has a record of its pull request, in the item's repository, showing that it was merged. [unchecked]\n  raises: CommandFailure: when a pull request could not be read\n  effects: uses the network\n\n6. record_merged_items  (score 23.9)\npackages/plan/src/basstler/plan/merged_items/__main__.py::record_merged_items(manifest: ExistingFile) -> ExitCode  (line 40)\n  for: Marks as done every item in one plan.yaml file whose pull request GitHub reports as merged, rewriting that file, and returns an exit status.\n  needs: The manifest is an existing plan file. [unchecked]\n  afterwards: Items of the given manifest whose pull requests GitHub reports merged are recorded as done in that same file, rewritten in place. [unchecked]\n  afterwards: The returned exit status is the one that recording the manifest's merged items ended with. [unchecked]\n  effects: reads files, writes files, uses the network\n\n7. BootstrapReport.to_json  (score 23.1)\npackages/plan/src/basstler/plan/item_bootstrap/report.py::BootstrapReport.to_json() -> dict[str, Any]  (line 84)\n  for: Serializes what was done to a plan item (status, plan, item, and any branch, pull request or note) into a JSON-ready dictionary for the caller.\n  afterwards: The dictionary starts with the status name and also holds the numeric exit code of this report. [unchecked]\n  afterwards: The dictionary always carries the plan identifier, the item identifier and whether the item was newly created. [unchecked]\n  afterwards: The branch and note paragraph count appear only when set, and the pull request number and URL appear only when a pull request number is set. [unchecked]\n\n8. ProgressCard.done  (score 21.6)\npackages/hub/src/basstler/plan_site/hub_page.py::ProgressCard.done() -> int  (line 271)\n  for: Gives the number of a card's items that are done.\n  afterwards: The count is the number of items that reached the done stage. [checked]"
+  },
+  {
+   "asked": {
+    "goal": "find open GitHub issue reporting that tests on main are broken",
+    "count": 8
+   },
+   "answered": "1. MainFailureTracker.open_issues_path  (score 35.5)\npackages/github/src/basstler/github/main_failure.py::MainFailureTracker.open_issues_path() -> str  (line 184)\n  for: Gives the GitHub API path that lists the open issue reporting that the default branch's tests are failing.\n  afterwards: The path queries the repository's issues for at most one open issue carrying the MAIN_RED label. [checked]\n\n2. MainFailureTracker.open_issue  (score 33.8)\npackages/github/src/basstler/github/main_failure.py::MainFailureTracker.open_issue(github: GitHubReader) -> Issue | None  (line 192)\n  for: Finds the currently open issue saying the default branch's tests are failing, if there is one.\n  afterwards: The result is the first issue in the open MAIN_RED listing, or None when that listing is empty. [unchecked]\n  effects: uses the network\n\n3. MainFailureTracker.report_failure  (score 27.4)\npackages/github/src/basstler/github/main_failure.py::MainFailureTracker.report_failure(run: FinishedRun, issue: Issue | None, github: GitHubClient) -> Issue  (line 219)\n  for: Reports a failed test run by commenting on the already open issue, or by opening a new issue when there is none.\n  needs: The run failed. [checked]\n  afterwards: When an issue was given, that same issue is returned after the run is commented on it. [checked]\n  afterwards: When no issue was given, a new issue labelled BUG and MAIN_RED, with the tracker's title and the run's description, is opened and returned. [unchecked]\n  effects: uses the network\n\n4. MainFailureTracker.record  (score 26.3)\npackages/github/src/basstler/github/main_failure.py::MainFailureTracker.record(run: FinishedRun, github: GitHubClient) -> Issue | None  (line 202)\n  for: Keeps the 'main is failing' issue in step with a finished test run by opening it, commenting on it, or closing it.\n  afterwards: An undecided run changes nothing and gives None. [checked]\n  afterwards: A failing run gives the issue now reporting the failure, either the open one after commenting on it or a newly opened one. [checked]\n  afterwards: A passing run comments on and closes the open issue and returns it as read before closing, or gives None when no issue was open. [unchecked]\n  effects: uses the network\n\n5. MainFailureTracker.comment  (score 25.3)\npackages/github/src/basstler/github/main_failure.py::MainFailureTracker.comment(issue: Issue, run: FinishedRun, github: GitHubClient) -> None  (line 256)\n  for: Posts a test run's result as a comment on a GitHub issue.\n  afterwards: A comment holding the run's description is posted on the issue's number in the tracker's repository. [unchecked]\n  effects: uses the network\n\n6. MainFailureTracker.report_pass  (score 25.2)\npackages/github/src/basstler/github/main_failure.py::MainFailureTracker.report_pass(run: FinishedRun, issue: Issue, github: GitHubClient) -> None  (line 243)\n  for: Comments a passing test run on the open failure issue and closes that issue as completed.\n  needs: The run passed. [checked]\n  afterwards: The run's description is posted as a comment on the issue, and then the issue is closed with reason completed. [unchecked]\n  effects: uses the network\n\n7. record  (score 23.1)\npackages/github/src/basstler/github/main_failure.py::record(repository: str, run: int, commit: str, conclusion: str) -> None  (line 275)\n  for: Command that takes a finished default-branch test run and opens, comments on, or closes the failing-tests issue on GitHub.\n  needs: The repository is written as owner/name. [unchecked]\n  needs: The conclusion is a run conclusion as GitHub Actions spells it. [unchecked]\n  afterwards: The failing-tests issue reflects the run: opened or commented on for a failure, commented on and closed for a pass, untouched for an undecided run. [unchecked]\n  afterwards: The URL of the issue opened, commented on or closed is logged; nothing is logged when nothing changed. [unchecked]\n  effects: uses the network, writes output\n\n8. NewIssue.method  (score 22.9)\npackages/github/src/basstler/github/issue.py::NewIssue.method() -> HttpMethod  (line 91)\n  for: Tells which HTTP method is used to open a new GitHub issue.\n  afterwards: The method is POST. [checked]"
+  },
+  {
+   "asked": {
+    "goal": "GitHub web URL of a plan's manifest on the notes branch; repository-relative path of plan manifest",
+    "count": 10
+   },
+   "answered": "1. recorded_site then SiteRepository.site_url  (score 29.6)\npackages/hub/src/basstler/plan_site/build_start.py::recorded_site() -> SiteRepository | None  (line 208)\n  for: Finds which plan site repository this clone is listed in, as recorded on its personal notes branch.\n  afterwards: The result is the site repository recorded on the notes branch of the clone at the Claude Code project directory, or at the current directory if that variable is unset. [unchecked]\n  afterwards: The result is None when no plan site lists this repository. [unchecked]\n  effects: reads files, runs a program, uses the network\npackages/hub/src/basstler/plan_site/site_repository.py::SiteRepository.site_url() -> str  (line 119)\n  for: Gives the web address where GitHub Pages serves this repository's website.\n  afterwards: For the owner's main Pages repository (named after the Pages host, ignoring case), the address is the root of that host. [checked]\n  afterwards: For any other repository, the address is the lower-cased owner's Pages host followed by the repository name as written. [checked]\n\n2. Plan.repository_url  (score 29.0)\npackages/plan/src/basstler/plan/structure.py::Plan.repository_url() -> str  (line 432)\n  for: Gives the GitHub web address of the plan's default repository.\n  afterwards: The result is the GitHub web base address, a slash, and the plan's default owner/repo. [checked]\n\n3. PlanDocument.path_within_notes_branch  (score 26.9)\npackages/plan/src/basstler/plan/model.py::PlanDocument.path_within_notes_branch(plan_identifier: str) -> str  (line 113)\n  for: Gives the relative path of a plan's manifest or roadmap file on the personal-notes branch.\n  afterwards: The path is the plans directory, then the plan's id, then this document's file name, joined with forward slashes. [checked]\n\n4. Repository.url  (score 26.6)\npackages/github/src/basstler/github/repository.py::Repository.url() -> str  (line 220)\n  for: Gives the web address of the repository's home page on GitHub.\n  afterwards: The result is https://github.com/ followed by owner/name, with no '.git' suffix added. [checked]\n\n5. Repository.issue_url  (score 24.6)\npackages/github/src/basstler/github/repository.py::Repository.issue_url(number: int) -> str  (line 256)\n  for: Gives the web link to an issue in this repository from its number.\n  afterwards: The result is the repository's GitHub page followed by /issues/ and the number. [checked]\n\n6. RepositoryRulesStore.rules_path  (score 24.5)\npackages/plan/src/basstler/plan/repository_rules_store.py::RepositoryRulesStore.rules_path() -> PurePosixPath  (line 36)\n  for: Gives the location of the repository's plan rules file, relative to the root of the personal-notes branch.\n  afterwards: The result is the project's plan rules location as a POSIX-style relative path. [checked]\n  afterwards: The path is relative, so it can be resolved against the notes branch's root. [checked]\n\n7. UpstreamPullRequestLink.url  (score 24.2)\npackages/github/src/basstler/github/pull_request_description.py::UpstreamPullRequestLink.url() -> str  (line 27)\n  for: Gives the GitHub web address of the upstream pull request with this number.\n  afterwards: The result is the repository's pull request URL for this link's number. [checked]\n\n8. Repository.workflow_run_url  (score 24.0)\npackages/github/src/basstler/github/repository.py::Repository.workflow_run_url(run: int) -> str  (line 263)\n  for: Gives the web link to one GitHub Actions workflow run in this repository.\n  afterwards: The result is the repository's GitHub page followed by /actions/runs/ and the run number given. [checked]\n\n9. PlanHandover.files  (score 23.6)\npackages/plan/src/basstler/plan/handover.py::PlanHandover.files() -> dict[PurePosixPath, str]  (line 371)\n  for: Produces the complete contents of a handover as a mapping from relative file path to text: each plan's manifest and roadmap, progress notes, repository rules and a guide.\n  afterwards: Each plan's manifest and roadmap texts are under its own plan directory. [checked]\n  afterwards: Each progress note is under the progress directory at its branch's note path. [checked]\n  afterwards: The guide is always included, and the repository rules file only when there are rules. [checked]\n  effects: reads files\n\n10. PlanHandover.progress_note_path  (score 23.6)\npackages/plan/src/basstler/plan/handover.py::PlanHandover.progress_note_path(branch: str) -> PurePosixPath  (line 295)\n  for: Tells where the progress note of a git branch is stored, relative to a progress-notes directory.\n  afterwards: The result is the branch name with the progress-note file suffix appended, as a relative POSIX path. [checked]"
+  },
+  {
+   "asked": {
+    "goal": "create a git commit with a given parent containing a file, without pushing",
+    "count": 8
+   },
+   "answered": "1. RemoteBranch.create  (score 26.7)\npackages/git/src/basstler/git/remote_branch.py::RemoteBranch.create(parent: str, files: Mapping[str, FileContent], message: str) -> str  (line 154)\n  for: Creates a remote branch from a given commit with added files in one push, raising if the remote refuses it.\n  needs: The parent commit is available in the local repository. [unchecked]\n  afterwards: The result is the hash of the new commit, built on the given parent and pushed as this branch. [checked]\n  raises: GitCommandFailed: when the remote refuses the push or creating the commit fails\n  raises: TypeError: when a JSON object to write holds a value that cannot be written as JSON\n  effects: runs a program, uses the network, writes files\n\n2. HandoverOffer.commit_handover_onto_base  (score 23.0)\npackages/plan/src/basstler/plan/handover_pull_request.py::HandoverOffer.commit_handover_onto_base() -> str  (line 161)\n  for: Creates a git commit that adds the handover's plan files on top of the receiver's current base branch, without pushing it.\n  needs: The receiver's repository can be fetched from and has the base branch. [unchecked]\n  afterwards: The result is a new commit whose parent is the freshly fetched head of the receiver's base branch. [unchecked]\n  afterwards: The commit holds each of the handover's files under the handover pull request directory. [unchecked]\n  afterwards: The commit message is 'Hand over plans ' followed by the plan identifiers in saving order. [unchecked]\n  raises: GitCommandFailed: when the receiver's repository has no base branch or a git command fails\n  effects: runs a program, uses the network, writes files\n\n3. RemoteBranch.attempt_create  (score 21.6)\npackages/git/src/basstler/git/remote_branch.py::RemoteBranch.attempt_create(parent: str, files: Mapping[str, FileContent], message: str) -> FileWrite  (line 135)\n  for: Commits files on top of a given commit and pushes it once as this remote branch, for starting a new branch from another one, reporting a refusal instead of raising.\n  needs: The parent commit is available in the local repository. [unchecked]\n  afterwards: The result's commit is the hash of a new commit of the files built on the given parent. [checked]\n  afterwards: The result's push is the single attempt to push that commit to this branch, and is failed when the remote refused it. [unchecked]\n  raises: GitCommandFailed: when creating the commit fails\n  raises: TypeError: when a JSON object to write holds a value that cannot be written as JSON\n  effects: runs a program, uses the network, writes files\n\n4. GitCommandRunner.commit_files  (score 20.3)\npackages/git/src/basstler/git/commands.py::GitCommandRunner.commit_files(parent: str | None, files: Mapping[str, str], message: str, merged_parents: tuple[str, ...] = ()) -> str  (line 324)\n  for: Creates a commit that adds or overwrites the given files on top of a parent commit, without touching the working tree, index or any branch.\n  needs: The file paths are relative to the repository root. [checked]\n  needs: The parent and merged parents exist as commits, and git has an author and committer identity. [unchecked]\n  afterwards: The result is the full id of the new commit, which no branch is moved to. [checked]\n  afterwards: The commit holds the parent's files plus each given file, written as a regular non-executable file with a newline appended. [unchecked]\n  afterwards: The commit's parents are the parent (if any) followed by the merged parents, whose files are not brought in. [unchecked]\n  raises: GitCommandFailed: when a parent cannot be read, a path is invalid or git cannot create the commit\n  raises: OSError: when the temporary scratch files cannot be written\n  effects: runs a program, reads files, writes files\n\n5. RemoteBranch.commit_on  (score 19.6)\npackages/git/src/basstler/git/remote_branch.py::RemoteBranch.commit_on(parent: str | None, files: Mapping[str, FileContent], message: str) -> str  (line 167)\n  for: Makes a local git commit of given file contents (text, dicts or JSON-serializable objects) on top of a commit, or with no parent, without pushing or touching the working tree.\n  needs: A parent that is not None is a commit available in the local repository. [unchecked]\n  afterwards: The result is the hash of a new commit, different from the parent. [checked]\n  afterwards: In the commit, each dict or JSON-serializable value is converted to JSON (dicts as two-space indented text) and each string is written as given, at its path. [unchecked]\n  raises: GitCommandFailed: when git cannot create the commit\n  raises: TypeError: when a JSON object holds a value that cannot be written as JSON\n  effects: runs a program, writes files\n\n6. VersionControlRules.parent  (score 17.9)\npackages/rules/src/basstler/code_rules/rules/code_quality.py::VersionControlRules.parent() -> type[Section]  (line 844)\n  for: Tells which broader section the rules on commits, pushes and pull requests are nested under: the code quality rules.\n  afterwards: The result is the code quality section. [checked]\n\n7. BoardExport.write  (score 17.5)\npackages/stack/src/basstler/maintenance/board.py::BoardExport.write(path: Path) -> Path  (line 104)\n  for: Saves the board of pull requests as a JSON file at a given path, creating any missing parent folders.\n  afterwards: The file at the path contains the board's JSON followed by a newline. [checked]\n  afterwards: The returned value is the path that was written to. [checked]\n  raises: OSError: when the parent folders cannot be created or the file cannot be written\n  effects: writes files\n\n8. PluginRelease.commit  (score 17.1)\npackages/github/src/basstler/github/release_version.py::PluginRelease.commit() -> str  (line 467)\n  for: Creates the git commit for publishing the plugin on its release branch, with the plugin directory at the root and the release version written into its manifest.\n  needs: The checkout contains the plugin's manifest inside the plugin directory. [unchecked]\n  afterwards: The result is the full hash of a commit. [unchecked]\n  afterwards: The commit holds the plugin subtree of HEAD with the manifest's version set to the release version. [unchecked]\n  afterwards: Its first parent is the plugin's split history, and the previous release branch commit is merged in as a further parent if that branch exists. [unchecked]\n  raises: json.JSONDecodeError: when the plugin manifest is not valid JSON\n  raises: Exception: when a git command fails (the git runner's error type is not shown in this file)\n  effects: runs a program, writes files"
+  },
+  {
+   "asked": {
+    "goal": "read pull request snapshot with reviews, inline comment threads and check results via REST",
+    "count": 10
+   },
+   "answered": "1. UpstreamRestRoute.review_comments  (score 46.0)\npackages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamRestRoute.review_comments(number: int) -> str  (line 226)\n  for: Builds the REST path that lists every inline review comment on a pull request, across all threads.\n  afterwards: The result is the pull request's path followed by /comments, asking for the maximum page size. [checked]\n\n2. PullRequestSource.read_current_state  (score 40.5)\npackages/reviews/src/basstler/upstream_reviews/readers.py::PullRequestSource.read_current_state(pull_request_number: int) -> UpstreamPullRequestSnapshot  (line 76)\n  for: Fetches the current checks, reviews and review threads of one upstream pull request as a single snapshot.\n  afterwards: The snapshot describes the pull request with the requested number. [unchecked]\n  effects: uses the network\n\n3. RestPullRequestReader.read_current_state  (score 35.8)\npackages/reviews/src/basstler/upstream_reviews/readers.py::RestPullRequestReader.read_current_state(pull_request_number: int) -> UpstreamPullRequestSnapshot  (line 307)\n  for: Uses the REST API to fetch an upstream pull request's title, reviews, review threads and checks as one snapshot.\n  needs: The client can answer the Claude Code proxy's own review_threads route, with the upstream repository attached to the session. [unchecked]\n  afterwards: The snapshot refers to the requested pull request number in the reader's upstream repository. [checked]\n  afterwards: The checks combine the head commit's check runs and commit statuses, and are None when neither has reported anything. [unchecked]\n  effects: uses the network\n\n4. UpstreamPullRequestSnapshot.thread  (score 32.9)\npackages/github/src/basstler/github/pull_request_models.py::UpstreamPullRequestSnapshot.thread(identifier: str) -> ReviewThread  (line 288)\n  for: Finds a pull request review thread by its GraphQL node identifier.\n  afterwards: The result is the first thread in the snapshot that carries the requested identifier. [checked]\n  raises: KeyError: when no thread in the snapshot carries the identifier\n\n5. UpstreamPullRequestReader.read_current_state  (score 32.4)\npackages/reviews/src/basstler/upstream_reviews/readers.py::UpstreamPullRequestReader.read_current_state(pull_request_number: int) -> UpstreamPullRequestSnapshot  (line 158)\n  for: Uses GraphQL to fetch an upstream pull request's checks, reviews and review threads, following pagination, as one snapshot.\n  needs: GraphQL can be reached from where this runs, which is not the case in a Claude Code session. [unchecked]\n  afterwards: The snapshot describes the pull request with the requested number. [checked]\n  afterwards: The snapshot gathers the review threads and reviews from every page of the listing, not only the first. [unchecked]\n  effects: reads files, runs a program, uses the network\n\n6. RestReviewComment.comment  (score 32.3)\npackages/github/src/basstler/github/rest_models.py::RestReviewComment.comment() -> ThreadComment  (line 231)\n  for: Converts a review comment listed by REST into the thread comment model the report reads.\n  afterwards: The comment's database identifier is the REST numeric id, the one used in comment permalinks. [checked]\n  afterwards: The author, text, creation time and page address are carried over unchanged. [checked]\n\n7. UpstreamPullRequestSnapshot.unresolved_threads  (score 28.4)\npackages/github/src/basstler/github/pull_request_models.py::UpstreamPullRequestSnapshot.unresolved_threads() -> list[ReviewThread]  (line 283)\n  for: Lists the review threads on a pull request that are still unresolved and need action.\n  afterwards: The result holds every thread not marked resolved, and no others, in their original order. [checked]\n\n8. UpstreamPullRequestReport.shown_threads  (score 27.4)\npackages/reviews/src/basstler/upstream_reviews/report.py::UpstreamPullRequestReport.shown_threads() -> list[ReviewThread]  (line 88)\n  for: Returns the pull request review threads the report should list: either all of them or only the unresolved ones.\n  afterwards: When resolved threads are included, all of the snapshot's threads are returned. [checked]\n  afterwards: Otherwise only the snapshot's unresolved threads are returned. [checked]\n\n9. Fetch.read_pull_request  (score 26.5)\npackages/reviews/src/basstler/upstream_reviews/helper/fetch.py::Fetch.read_pull_request(number: int) -> None  (line 156)\n  for: Collects everything about one pull request: its details, reviews, review comments, review threads, check runs, commit statuses and, if enabled, the logs of failed CI jobs.\n  needs: The configuration says whether to read failure logs. [unchecked]\n  afterwards: The recorded responses include the pull request, its reviews, review comments and review threads. [unchecked]\n  afterwards: The recorded responses include the check runs and commit statuses of the pull request's head commit. [unchecked]\n  afterwards: Job logs are read only when failure logs are enabled. [unchecked]\n  raises: FetchFailed: when any of the paths or job logs cannot be read\n  raises: json.JSONDecodeError: when a response is not JSON\n  effects: runs a program, uses the network, changes its object\n\n10. UpstreamPullRequestSnapshot.assemble  (score 26.3)\npackages/github/src/basstler/github/pull_request_models.py::UpstreamPullRequestSnapshot.assemble(pull_request: PullRequest, threads: list[ReviewThread], reviews: list[Review]) -> UpstreamPullRequestSnapshot  (line 260)\n  for: Combines a parsed pull request with the review threads and reviews gathered from all its pages into one snapshot for reporting.\n  afterwards: The snapshot takes its pull request reference and title from the given pull request. [checked]\n  afterwards: The snapshot holds the very thread and review lists passed in, not only those on the pull request's own page. [checked]\n  afterwards: The snapshot's checks are those of the pull request's head commit, or None when nothing has reported. [checked]"
+  }
+ ],
+ "task": "basstler-bundle3",
+ "goals": [
+  "basstler-w41",
+  "basstler-w65",
+  "basstler-w20",
+  "basstler-w30",
+  "basstler-m442-0",
+  "basstler-w2",
+  "basstler-w23"
+ ],
+ "arm": "c",
+ "repetition": 3
+}

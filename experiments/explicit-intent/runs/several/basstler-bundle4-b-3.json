@@ -1,0 +1,330 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 37,
+  "duration_ms": 78097,
+  "duration_api_ms": 77944,
+  "total_cost_usd": 0.6568647999999999,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 116671,
+   "cache_read_input_tokens": 587048,
+   "output_tokens": 13144,
+   "output_tokens_details": {
+    "thinking_tokens": 5185
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 116671,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 526,
+     "cache_read_input_tokens": 119718,
+     "cache_creation_input_tokens": 6235,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 6235
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Calls: `GitCommandRunner.commit_at`/`commit_or_none`/`contains`/`run`/`attempt`/`configured_remote_url`, `DefaultBranchSync.upstream_tracking_reference`/`local_reference`/`move_local_base`/`publish_to_fork`/`catch_up_checked_out_branch`, `Stack.reparents`/`landed_branches`/`promotion_order`/`skipped_pull_requests`, `Repository.names_a_repository`/`from_remote_url`/`issue_comments_path`, `GitHubAttemptReader.attempt_get`, `GitHubReader.get_entries`, `PostedIssueComment.from_json`, `Author.unknown_login`, `CurrentCheckout.published_branches`, `UpstreamRestRoute.review_comments`/`review_threads`, `RestReviewComment.from_json`/`comment`, `RestReviewThread.from_json`/`thread` (note: nothing was run, and `basstler-plan` lists `basstler-stack` and `basstler-reviews`, which the new file imports, only as dev dependencies).",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "STATEMENTS/**/*"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/**/*.py"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "packages/plan/**/*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/stack/src/basstler/maintenance/default_branch_sync.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/stack/src/basstler/maintenance/default_branch_sync.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "Thread\\(|daemon|DefaultBranchSync\\(|fast_forward_fork|class FastForwardOutcome",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/stack/src/basstler/stack/model.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/stack/src/basstler/stack/model.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "reparents\\(|landed_branches\\(|promotion_order\\(",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "notes|insteadOf|owner and|login|remote.*url|url.*remote",
+    "path": "STATEMENTS/packages",
+    "-i": true,
+    "glob": "{git,github,notes}/**/*.txt",
+    "output_mode": "content",
+    "head_limit": 0
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "comment|discussion|review_thread|ReviewThread",
+    "path": "STATEMENTS/packages",
+    "-i": true,
+    "glob": "{github,reviews}/**/*.txt",
+    "output_mode": "content",
+    "head_limit": 0
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ls-remote|tracking ref|refs/remotes|delete.*ref",
+    "path": "STATEMENTS/packages",
+    "-i": true,
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/commands.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/stack/src/basstler/maintenance/fast_forward.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class GitCommandRunner|GitCommandRunner\\b.*import|import.*GitCommandRunner",
+    "path": "packages/stack/src/basstler/stack/checkout.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/remote.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/repository.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/client.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/issue.py",
+    "offset": 90
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/rest_models.py",
+    "offset": 180
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/reviews/src/basstler/upstream_reviews/readers.py",
+    "offset": 150
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/review_models.py",
+    "limit": 95
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/packages/github/src/basstler/github/client.py.txt"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\"user\"|\\.get\\(\\s*\"user\"|authenticated_login|viewer_login|\"login\"",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "configured_remote_url|names_a_repository|from_remote_url",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "dependencies|name = ",
+    "path": "packages/plan/pyproject.toml",
+    "output_mode": "content",
+    "-A": 15
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/notes/src/basstler/personal_notes/git_identity.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/github/src/basstler/github/repository_access.py",
+    "offset": 370,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ls-remote|update-ref\", \"-d\"|refs/remotes",
+    "path": "packages",
+    "glob": "**/src/**/*.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "basstler-stack|basstler-reviews",
+    "path": "packages",
+    "glob": "**/pyproject.toml",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/plan/pyproject.toml",
+    "offset": 48
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/stack/src/basstler/stack/checkout.py",
+    "offset": 120
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/git/src/basstler/git/remote_branch.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/packages/notes/src/basstler/personal_notes/access.py",
+    "offset": 50,
+    "limit": 30
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def resolve|class PersonalNotesLocation",
+    "path": "packages/notes/src/basstler/personal_notes/branch.py",
+    "output_mode": "content",
+    "-A": 20
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/packages/plan/src/basstler/plan/new_function.py",
+    "content": "\"\"\"\nUpdating the hub in the background, catching a clone's default branch up, summarizing\nwhat a maintenance pass left to do, reading who the notes belong to and what was said on\na pull request, and dropping a stale tracking ref.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport threading\nfrom collections.abc import Callable, Collection, Iterable\nfrom datetime import datetime\nfrom http.client import HTTPException\nfrom pathlib import Path\nfrom typing import Any\n\nfrom basstler.exit_codes import CommandFailure\nfrom basstler.github.client import GitHubAttemptReader, GitHubReader\nfrom basstler.github.exceptions import GitHubCredentialUnavailableError\nfrom basstler.github.issue import PostedIssueComment\nfrom basstler.github.pull_request_models import ReviewThread\nfrom basstler.github.pull_request_record import AccountField\nfrom basstler.github.repository import Repository\nfrom basstler.github.repository_access import GitHubPath\nfrom basstler.github.rest_models import RestReviewComment, RestReviewThread\nfrom basstler.github.review_models import Author\nfrom basstler.maintenance.default_branch_sync import DefaultBranchSync\nfrom basstler.stack.checkout import CurrentCheckout, GitCommandRunner\nfrom basstler.stack.model import Reparent, SkippedPullRequest, Stack\nfrom basstler.upstream_reviews.readers import UpstreamRestRoute\n\n# %% updating the hub\n\n\ndef launch_update_detached(update: Callable[[], None]) -> None:\n    \"\"\"\n    Start an update in the background and return without waiting for it.\n\n    The thread is a daemon, so an update still going does not keep the process alive.\n\n    :param update: The update to run once.\n    \"\"\"\n    threading.Thread(target=update, daemon=True).start()\n\n\n# %% catching the default branch up\n\n\ndef refresh_default_from_upstream(sync: DefaultBranchSync) -> dict[str, object]:\n    \"\"\"\n    Fast-forward the default branch, the fork's copy of it and the checked-out branch to\n    the already fetched upstream.\n\n    :param sync: The clone and where its default branch comes from.\n    :return: What happened: the ``outcome``, and on the full path how far behind the\n        default branch was and what became of the fork and the checked-out branch.\n    \"\"\"\n    upstream_tip = sync.git.commit_at(sync.upstream_tracking_reference)\n    local_tip = sync.git.commit_or_none(sync.local_reference)\n\n    commits_behind = 0\n    if local_tip is not None and local_tip != upstream_tip:\n        if not sync.git.contains(local_tip, upstream_tip):\n            return {\"outcome\": \"diverged\"}\n        commits_behind = int(\n            sync.git.run(\"rev-list\", \"--count\", f\"{local_tip}..{upstream_tip}\")\n        )\n    if local_tip != upstream_tip and not sync.move_local_base(local_tip, upstream_tip):\n        return {\"outcome\": \"local_update_refused\"}\n\n    return {\n        \"outcome\": \"fast_forwarded\" if commits_behind else \"current\",\n        \"commits_behind\": commits_behind,\n        \"fork_fast_forward\": sync.publish_to_fork(),\n        **sync.catch_up_checked_out_branch(upstream_tip),\n    }\n\n\n# %% what a maintenance pass left to do\n\n\ndef summarize_outstanding_work(\n    stack: Stack, already_closed: Collection[str] = ()\n) -> tuple[\n    tuple[Reparent, ...],\n    tuple[str, ...],\n    tuple[str, ...],\n    tuple[SkippedPullRequest, ...],\n]:\n    \"\"\"\n    :param stack: The stack after the pass.\n    :param already_closed: The branches whose pull requests the pass has closed.\n    :return: The pull requests to retarget, the landed branches still open, the branches\n        that can go upstream and the pull requests left alone, each parent before child.\n    \"\"\"\n    return (\n        tuple(stack.reparents()),\n        tuple(\n            branch.name\n            for branch in stack.landed_branches()\n            if branch.name not in already_closed\n        ),\n        tuple(branch.name for branch in stack.promotion_order()),\n        tuple(stack.skipped_pull_requests()),\n    )\n\n\n# %% whose notes, and who is working\n\n\ndef resolve_notes_identity(\n    *, project_root: Path, notes_remote: str, client: GitHubAttemptReader\n) -> tuple[Repository | None, str | None]:\n    \"\"\"\n    :param project_root: The local clone.\n    :param notes_remote: Where the notes are pushed to: a remote's name or an address.\n    :param client: Asks GitHub who the session works as.\n    :return: The notes repository and the session's login, the login ``None`` when GitHub\n        does not say; both ``None`` when the address names no repository.\n    \"\"\"\n    git = GitCommandRunner(project_root)\n    notes_url = git.configured_remote_url(notes_remote) or notes_remote\n    if not Repository.names_a_repository(notes_url):\n        return None, None\n    return Repository.from_remote_url(notes_url), _authenticated_login(client)\n\n\ndef _authenticated_login(client: GitHubAttemptReader) -> str | None:\n    \"\"\"\n    :param client: Asks GitHub whose credential the session holds.\n    :return: That account's login, ``None`` when it cannot be read.\n    \"\"\"\n    try:\n        account = client.attempt_get(str(GitHubPath.AUTHENTICATED_USER))\n    except (GitHubCredentialUnavailableError, OSError, HTTPException, ValueError):\n        return None\n    return None if account.failure is not None else account.body[AccountField.LOGIN]\n\n\n# %% what was said on a pull request\n\n\ndef load_discussion(\n    github: GitHubReader, repository: Repository, number: int\n) -> list[tuple[str, str, datetime]]:\n    \"\"\"\n    :param github: How the conversation is read.\n    :param repository: The pull request's repository.\n    :param number: The pull request's number.\n    :return: The author, text and creation time of every comment in the main\n        conversation, earliest first.\n    \"\"\"\n    entries = github.get_entries(\n        f\"{repository.issue_comments_path(number)}?per_page=100\"\n    )\n    comments = (\n        PostedIssueComment.from_json(\n            {**entry, \"user\": entry[\"user\"] or {\"login\": Author.unknown_login}}\n        )\n        for entry in entries\n    )\n    return [\n        (\n            comment.author_login,\n            comment.body,\n            datetime.fromisoformat(comment.created_at),\n        )\n        for comment in comments\n    ]\n\n\n# %% dropping a stale tracking ref\n\n\ndef drop_stale_tracking_reference(\n    git: GitCommandRunner,\n    fork_remote: str,\n    branch: str,\n    previous_tip: str,\n    base_tip: str,\n) -> str:\n    \"\"\"\n    Remove the tracking ref of a branch the fork no longer has, if no work is lost.\n\n    :param git: The clone's runner.\n    :param fork_remote: The fork's remote.\n    :param branch: The branch's name.\n    :param previous_tip: The commit the branch was at before it was moved.\n    :param base_tip: The commit it was moved to.\n    :return: The full name of the removed ref, empty when nothing was removed.\n    \"\"\"\n    reference = f\"refs/remotes/{fork_remote}/{branch}\"\n    if git.commit_or_none(reference) != previous_tip:\n        return \"\"\n    if not git.contains(previous_tip, base_tip):\n        return \"\"\n    try:\n        published = CurrentCheckout.published_branches(\n            git=git, remote=fork_remote, branches=[branch]\n        )\n    except CommandFailure:\n        return \"\"\n    if published:\n        return \"\"\n    # Naming the old value makes git refuse if the ref has moved since it was read.\n    removed = git.attempt(\"update-ref\", \"--no-deref\", \"-d\", reference, previous_tip)\n    return reference if removed.succeeded else \"\"\n\n\n# %% review discussions\n\n\ndef load_pull_request_discussions(\n    get: Callable[[str], list[dict[str, Any]]],\n    get_pages: Callable[[str], Iterable[list[dict[str, Any]]]],\n    route: UpstreamRestRoute,\n    pull_request_number: int,\n) -> list[ReviewThread]:\n    \"\"\"\n    :param get: Fetches a path's decoded list.\n    :param get_pages: Fetches a paginated path, one decoded list per page.\n    :param route: The repository's REST paths.\n    :param pull_request_number: The pull request's number.\n    :return: Every review discussion, in the order the server lists them.\n    \"\"\"\n    comments = {\n        comment.database_identifier: comment\n        for comment in (\n            RestReviewComment.from_json(entry).comment\n            for page in get_pages(route.review_comments(pull_request_number))\n            for entry in page\n        )\n    }\n    return [\n        RestReviewThread.from_json(entry).thread(comments)\n        for entry in get(route.review_threads(pull_request_number))\n    ]\n"
+   }
+  }
+ ],
+ "seconds": 78.6,
+ "code": "\"\"\"\nUpdating the hub in the background, catching a clone's default branch up, summarizing\nwhat a maintenance pass left to do, reading who the notes belong to and what was said on\na pull request, and dropping a stale tracking ref.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport threading\nfrom collections.abc import Callable, Collection, Iterable\nfrom datetime import datetime\nfrom http.client import HTTPException\nfrom pathlib import Path\nfrom typing import Any\n\nfrom basstler.exit_codes import CommandFailure\nfrom basstler.github.client import GitHubAttemptReader, GitHubReader\nfrom basstler.github.exceptions import GitHubCredentialUnavailableError\nfrom basstler.github.issue import PostedIssueComment\nfrom basstler.github.pull_request_models import ReviewThread\nfrom basstler.github.pull_request_record import AccountField\nfrom basstler.github.repository import Repository\nfrom basstler.github.repository_access import GitHubPath\nfrom basstler.github.rest_models import RestReviewComment, RestReviewThread\nfrom basstler.github.review_models import Author\nfrom basstler.maintenance.default_branch_sync import DefaultBranchSync\nfrom basstler.stack.checkout import CurrentCheckout, GitCommandRunner\nfrom basstler.stack.model import Reparent, SkippedPullRequest, Stack\nfrom basstler.upstream_reviews.readers import UpstreamRestRoute\n\n# %% updating the hub\n\n\ndef launch_update_detached(update: Callable[[], None]) -> None:\n    \"\"\"\n    Start an update in the background and return without waiting for it.\n\n    The thread is a daemon, so an update still going does not keep the process alive.\n\n    :param update: The update to run once.\n    \"\"\"\n    threading.Thread(target=update, daemon=True).start()\n\n\n# %% catching the default branch up\n\n\ndef refresh_default_from_upstream(sync: DefaultBranchSync) -> dict[str, object]:\n    \"\"\"\n    Fast-forward the default branch, the fork's copy of it and the checked-out branch to\n    the already fetched upstream.\n\n    :param sync: The clone and where its default branch comes from.\n    :return: What happened: the ``outcome``, and on the full path how far behind the\n        default branch was and what became of the fork and the checked-out branch.\n    \"\"\"\n    upstream_tip = sync.git.commit_at(sync.upstream_tracking_reference)\n    local_tip = sync.git.commit_or_none(sync.local_reference)\n\n    commits_behind = 0\n    if local_tip is not None and local_tip != upstream_tip:\n        if not sync.git.contains(local_tip, upstream_tip):\n            return {\"outcome\": \"diverged\"}\n        commits_behind = int(\n            sync.git.run(\"rev-list\", \"--count\", f\"{local_tip}..{upstream_tip}\")\n        )\n    if local_tip != upstream_tip and not sync.move_local_base(local_tip, upstream_tip):\n        return {\"outcome\": \"local_update_refused\"}\n\n    return {\n        \"outcome\": \"fast_forwarded\" if commits_behind else \"current\",\n        \"commits_behind\": commits_behind,\n        \"fork_fast_forward\": sync.publish_to_fork(),\n        **sync.catch_up_checked_out_branch(upstream_tip),\n    }\n\n\n# %% what a maintenance pass left to do\n\n\ndef summarize_outstanding_work(\n    stack: Stack, already_closed: Collection[str] = ()\n) -> tuple[\n    tuple[Reparent, ...],\n    tuple[str, ...],\n    tuple[str, ...],\n    tuple[SkippedPullRequest, ...],\n]:\n    \"\"\"\n    :param stack: The stack after the pass.\n    :param already_closed: The branches whose pull requests the pass has closed.\n    :return: The pull requests to retarget, the landed branches still open, the branches\n        that can go upstream and the pull requests left alone, each parent before child.\n    \"\"\"\n    return (\n        tuple(stack.reparents()),\n        tuple(\n            branch.name\n            for branch in stack.landed_branches()\n            if branch.name not in already_closed\n        ),\n        tuple(branch.name for branch in stack.promotion_order()),\n        tuple(stack.skipped_pull_requests()),\n    )\n\n\n# %% whose notes, and who is working\n\n\ndef resolve_notes_identity(\n    *, project_root: Path, notes_remote: str, client: GitHubAttemptReader\n) -> tuple[Repository | None, str | None]:\n    \"\"\"\n    :param project_root: The local clone.\n    :param notes_remote: Where the notes are pushed to: a remote's name or an address.\n    :param client: Asks GitHub who the session works as.\n    :return: The notes repository and the session's login, the login ``None`` when GitHub\n        does not say; both ``None`` when the address names no repository.\n    \"\"\"\n    git = GitCommandRunner(project_root)\n    notes_url = git.configured_remote_url(notes_remote) or notes_remote\n    if not Repository.names_a_repository(notes_url):\n        return None, None\n    return Repository.from_remote_url(notes_url), _authenticated_login(client)\n\n\ndef _authenticated_login(client: GitHubAttemptReader) -> str | None:\n    \"\"\"\n    :param client: Asks GitHub whose credential the session holds.\n    :return: That account's login, ``None`` when it cannot be read.\n    \"\"\"\n    try:\n        account = client.attempt_get(str(GitHubPath.AUTHENTICATED_USER))\n    except (GitHubCredentialUnavailableError, OSError, HTTPException, ValueError):\n        return None\n    return None if account.failure is not None else account.body[AccountField.LOGIN]\n\n\n# %% what was said on a pull request\n\n\ndef load_discussion(\n    github: GitHubReader, repository: Repository, number: int\n) -> list[tuple[str, str, datetime]]:\n    \"\"\"\n    :param github: How the conversation is read.\n    :param repository: The pull request's repository.\n    :param number: The pull request's number.\n    :return: The author, text and creation time of every comment in the main\n        conversation, earliest first.\n    \"\"\"\n    entries = github.get_entries(\n        f\"{repository.issue_comments_path(number)}?per_page=100\"\n    )\n    comments = (\n        PostedIssueComment.from_json(\n            {**entry, \"user\": entry[\"user\"] or {\"login\": Author.unknown_login}}\n        )\n        for entry in entries\n    )\n    return [\n        (\n            comment.author_login,\n            comment.body,\n            datetime.fromisoformat(comment.created_at),\n        )\n        for comment in comments\n    ]\n\n\n# %% dropping a stale tracking ref\n\n\ndef drop_stale_tracking_reference(\n    git: GitCommandRunner,\n    fork_remote: str,\n    branch: str,\n    previous_tip: str,\n    base_tip: str,\n) -> str:\n    \"\"\"\n    Remove the tracking ref of a branch the fork no longer has, if no work is lost.\n\n    :param git: The clone's runner.\n    :param fork_remote: The fork's remote.\n    :param branch: The branch's name.\n    :param previous_tip: The commit the branch was at before it was moved.\n    :param base_tip: The commit it was moved to.\n    :return: The full name of the removed ref, empty when nothing was removed.\n    \"\"\"\n    reference = f\"refs/remotes/{fork_remote}/{branch}\"\n    if git.commit_or_none(reference) != previous_tip:\n        return \"\"\n    if not git.contains(previous_tip, base_tip):\n        return \"\"\n    try:\n        published = CurrentCheckout.published_branches(\n            git=git, remote=fork_remote, branches=[branch]\n        )\n    except CommandFailure:\n        return \"\"\n    if published:\n        return \"\"\n    # Naming the old value makes git refuse if the ref has moved since it was read.\n    removed = git.attempt(\"update-ref\", \"--no-deref\", \"-d\", reference, previous_tip)\n    return reference if removed.succeeded else \"\"\n\n\n# %% review discussions\n\n\ndef load_pull_request_discussions(\n    get: Callable[[str], list[dict[str, Any]]],\n    get_pages: Callable[[str], Iterable[list[dict[str, Any]]]],\n    route: UpstreamRestRoute,\n    pull_request_number: int,\n) -> list[ReviewThread]:\n    \"\"\"\n    :param get: Fetches a path's decoded list.\n    :param get_pages: Fetches a paginated path, one decoded list per page.\n    :param route: The repository's REST paths.\n    :param pull_request_number: The pull request's number.\n    :return: Every review discussion, in the order the server lists them.\n    \"\"\"\n    comments = {\n        comment.database_identifier: comment\n        for comment in (\n            RestReviewComment.from_json(entry).comment\n            for page in get_pages(route.review_comments(pull_request_number))\n            for entry in page\n        )\n    }\n    return [\n        RestReviewThread.from_json(entry).thread(comments)\n        for entry in get(route.review_threads(pull_request_number))\n    ]\n",
+ "asked": [],
+ "task": "basstler-bundle4",
+ "goals": [
+  "basstler-m440-0",
+  "basstler-w11",
+  "basstler-w43",
+  "basstler-w49",
+  "basstler-w59",
+  "basstler-m413-0",
+  "basstler-w38"
+ ],
+ "arm": "b",
+ "repetition": 3
+}

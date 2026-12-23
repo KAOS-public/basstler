@@ -1,0 +1,290 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 32,
+  "duration_ms": 117361,
+  "duration_api_ms": 117218,
+  "total_cost_usd": 0.6653272,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 107138,
+   "cache_read_input_tokens": 454032,
+   "output_tokens": 19134,
+   "output_tokens_details": {
+    "thinking_tokens": 10236
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 107138,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 350,
+     "cache_read_input_tokens": 103674,
+     "cache_creation_input_tokens": 12733,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 12733
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Existing project functions called: `logger_warning`, `read_non_whitespace`, `is_null_or_none`, `get_object`, `Transformation` / `Transformation.transform`, `number2uppercase_roman_numeral`, `Font.from_font_resource`, `AlgV5.compute_Perms_value`, `ContentStream` / `ContentStream.get_data`.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "steps": [
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/*"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "font|Font|table|matrix|Matrix|appearance|endstream|stream|label|roman|letter|perms|Perms|AES|aes|ContentStream|text",
+    "path": "STATEMENTS/pypdf/_page_labels.py.txt",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/pypdf/_font.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/pypdf/_encryption.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/pypdf/_crypt_providers/_cryptography.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/pypdf/_utils.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/pypdf/generic/_data_structures.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/pypdf/_page.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/pypdf/_page_labels.py.txt"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_encryption.py",
+    "offset": 590,
+    "limit": 155
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_page_labels.py",
+    "offset": 60,
+    "limit": 165
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_font.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "endstream|def read_from_stream|__streamdata__|stream_length|MAX_DECLARED_STREAM_LENGTH|LimitReachedError",
+    "path": "pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "fontTools|TTFont|\\.get\\(\"(head|OS/2)\"|is_critical",
+    "path": "pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "ContentStream\\(|_get_contents|\"Tj\"|b\"Tj\"|/N\\b|\"/AP\"|AA\\.N|add_transformation_to_annot|/Matrix",
+    "path": "pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_data_structures.py",
+    "offset": 520,
+    "limit": 160
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_data_structures.py",
+    "offset": 1133,
+    "limit": 315
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_page.py",
+    "offset": 1710,
+    "limit": 200
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_encryption.py",
+    "offset": 743,
+    "limit": 25
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_crypt_providers/__init__.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/STATEMENTS/pypdf/generic/_base.py.txt"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def read_non_whitespace|def skip_over_whitespace|WHITESPACES|def logger_warning",
+    "path": "pypdf/_utils.py",
+    "output_mode": "content",
+    "-A": 18
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_utils.py",
+    "offset": 245,
+    "limit": 28
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_page.py",
+    "offset": 130,
+    "limit": 95
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_cmap.py",
+    "limit": 130
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class DependencyError|class PdfReadError|class PdfStreamError|class LimitReachedError",
+    "path": "pypdf/errors.py",
+    "output_mode": "content",
+    "-A": 4
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_crypt_providers/_fallback.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def matrix_multiply",
+    "path": "pypdf/_utils.py",
+    "output_mode": "content",
+    "-A": 8
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def _type1_alternative|def _parse_to_unicode|def _get_font|raise |def get_actual_str_key",
+    "path": "pypdf/_cmap.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class NumberObject|class NameObject|class BooleanObject|class FloatObject|class NullObject|class TextStringObject|class ByteStringObject",
+    "path": "pypdf/generic/_base.py",
+    "output_mode": "content",
+    "-A": 4
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "\"\"\"Helpers for fonts, annotations, streams, page labels, encryption and text extraction.\"\"\"\n\nfrom typing import Any, BinaryIO, Optional\n\nfrom ._codecs.core_font_metrics import CORE_FONT_METRICS\nfrom ._encryption import AlgV5\nfrom ._font import Font\nfrom ._page import Transformation\nfrom ._page_labels import number2uppercase_roman_numeral\nfrom ._utils import logger_warning, read_non_whitespace\nfrom .errors import LimitReachedError, PdfReadError, PdfStreamError\nfrom .generic import (\n    ArrayObject,\n    ContentStream,\n    DictionaryObject,\n    FloatObject,\n    NameObject,\n    PdfObject,\n    StreamObject,\n    is_null_or_none,\n)\n\n_ENDSTREAM = b\"endstream\"\n_TEXT_MARKERS = (b\"Tj\", b\"TJ\", b\"'\", b'\"', b\"Do\")\n\n\ndef load_font_table(font: Any, table_name: str, is_critical: bool) -> Optional[Any]:\n    \"\"\"\n    Fetch a table from an opened fontTools font.\n\n    Args:\n        font: The fontTools font object.\n        table_name: The table tag, such as \"head\" or \"OS/2\".\n        is_critical: Whether a missing or corrupt table is an error.\n\n    Returns:\n        The table, or None if an optional table is missing or corrupt.\n\n    Raises:\n        PdfReadError: If a critical table is missing or corrupt.\n\n    \"\"\"\n    try:\n        table = font.get(table_name)\n    except MemoryError:\n        raise\n    except Exception as exception:\n        message = f\"Font table '{table_name}' is corrupt and could not be decompiled: {exception!r}\"\n        if is_critical:\n            raise PdfReadError(message) from exception\n        logger_warning(message, __name__)\n        return None\n    if table is None:\n        message = f\"Font table '{table_name}' is missing.\"\n        if is_critical:\n            raise PdfReadError(message)\n        logger_warning(message, __name__)\n    return table\n\n\ndef update_annotation_appearance_matrix(annotation: dict, page_change: Transformation) -> None:  # type: ignore[type-arg]\n    \"\"\"\n    Apply a page transformation to the normal appearance of an annotation.\n\n    Args:\n        annotation: The annotation dictionary, which is updated in place.\n        page_change: The transformation which has been applied to the page.\n\n    \"\"\"\n    appearances = annotation.get(\"/AP\")\n    if is_null_or_none(appearances):\n        return\n    appearances = appearances.get_object()\n    if not isinstance(appearances, DictionaryObject):\n        return\n    normal = appearances.get(\"/N\")\n    if is_null_or_none(normal):\n        return\n    normal = normal.get_object()\n\n    if isinstance(normal, StreamObject):\n        candidates = [normal]\n    elif isinstance(normal, DictionaryObject):\n        candidates = [state.get_object() for state in normal.values()]\n    else:\n        return\n\n    # Several states may share one stream, which must only be transformed once.\n    streams = {id(item): item for item in candidates if isinstance(item, StreamObject)}\n    for stream in streams.values():\n        previous = Transformation()\n        if \"/Matrix\" in stream and not is_null_or_none(stream[\"/Matrix\"]):\n            previous = Transformation(\n                tuple(float(value.get_object()) for value in stream[\"/Matrix\"])  # type: ignore[arg-type]\n            )\n        combined = previous.transform(page_change)\n        stream[NameObject(\"/Matrix\")] = ArrayObject(FloatObject(value) for value in combined.ctm)\n\n\ndef _read_until_endstream(stream: BinaryIO) -> bytes:\n    \"\"\"Read up to the next 'endstream' and leave the stream at the keyword.\"\"\"\n    start = stream.tell()\n    buffer = bytearray()\n    while True:\n        chunk = stream.read(8192)\n        if not chunk:\n            raise PdfReadError(f\"Unable to find 'endstream' marker for stream starting at byte {hex(start)}.\")\n        search_from = max(0, len(buffer) - len(_ENDSTREAM) + 1)\n        buffer += chunk\n        position = buffer.find(_ENDSTREAM, search_from)\n        if position >= 0:\n            stream.seek(position - len(buffer), 1)\n            return bytes(buffer[:position])\n\n\ndef extract_raw_body(stream: BinaryIO, declared_length: int | None, strict: bool, max_length: int) -> bytes | None:\n    \"\"\"\n    Read the raw data of the stream object following a dictionary.\n\n    Args:\n        stream: The file, positioned just after the closing \">>\".\n        declared_length: The resolved /Length, or None if there is none.\n        strict: Whether to reject malformed input.\n        max_length: The largest accepted declared length.\n\n    Returns:\n        The raw bytes, or None if no stream follows the dictionary.\n\n    Raises:\n        PdfStreamError: If the stream header is malformed, or the length is missing in strict mode.\n        PdfReadError: If the end of the stream cannot be determined.\n        LimitReachedError: If the declared length exceeds the limit.\n\n    \"\"\"\n    entry_position = stream.tell()\n    if read_non_whitespace(stream) != b\"s\" or stream.read(5) != b\"tream\":\n        stream.seek(entry_position)\n        return None\n\n    end_of_line = stream.read(1)\n    while end_of_line == b\" \":\n        end_of_line = stream.read(1)\n    if end_of_line not in (b\"\\n\", b\"\\r\"):\n        raise PdfStreamError(\"Stream data must be followed by a newline\")\n    if end_of_line == b\"\\r\":\n        after_carriage_return = stream.tell()\n        if stream.read(1) != b\"\\n\":\n            stream.seek(after_carriage_return)\n\n    if declared_length is None:\n        if strict:\n            raise PdfStreamError(\"Stream length not defined\")\n        logger_warning(f\"Stream length not defined @pos={stream.tell()}\", __name__)\n        declared_length = -1\n    if declared_length > max_length:\n        raise LimitReachedError(f\"Declared stream length {declared_length} exceeds the limit of {max_length}.\")\n\n    body_start = stream.tell()\n    if declared_length < 0:\n        body = _read_until_endstream(stream)\n        stream.seek(len(_ENDSTREAM), 1)\n        return body\n\n    body = stream.read(declared_length)\n    if read_non_whitespace(stream) + stream.read(len(_ENDSTREAM) - 1) == _ENDSTREAM:\n        return body\n\n    # The declared length may be one byte too long.\n    if body:\n        stream.seek(body_start + len(body) - 1)\n        if stream.read(len(_ENDSTREAM)) == _ENDSTREAM:\n            return body[:-1]\n\n    if strict:\n        raise PdfReadError(f\"Unable to find 'endstream' marker after stream starting at byte {hex(body_start)}.\")\n    stream.seek(body_start)\n    body = _read_until_endstream(stream)\n    stream.seek(len(_ENDSTREAM), 1)\n    return body[:-1]\n\n\ndef _resolve_label_value(entry: DictionaryObject, key: str) -> Any:\n    \"\"\"Get a resolved page label value, with None for an omitted or null one.\"\"\"\n    value = entry.get(key)\n    if isinstance(value, PdfObject):\n        value = value.get_object()\n    return None if is_null_or_none(value) else value\n\n\ndef format_page_label(entry: Any, range_start: int, page_index: int, max_length: int) -> str:\n    \"\"\"\n    Build the label of a page from the page label dictionary covering it.\n\n    Args:\n        entry: The page label dictionary.\n        range_start: The index of the first page of the range.\n        page_index: The index of the page.\n        max_length: The maximum length of the label.\n\n    Returns:\n        The label, or the one-based page position if no valid label can be built.\n\n    \"\"\"\n    fallback = str(page_index + 1)\n    try:\n        if isinstance(entry, PdfObject):\n            entry = entry.get_object()\n        if not isinstance(entry, dict):\n            return fallback\n        style = _resolve_label_value(entry, \"/S\")  # type: ignore[arg-type]\n        prefix = _resolve_label_value(entry, \"/P\")  # type: ignore[arg-type]\n        start = _resolve_label_value(entry, \"/St\")  # type: ignore[arg-type]\n    except Exception as exception:\n        logger_warning(f\"Could not read page label of page {page_index}: {exception!r}\", __name__)\n        return fallback\n\n    prefix = \"\" if prefix is None else prefix\n    start = 1 if start is None else start\n    if not isinstance(prefix, str) or not isinstance(start, int):\n        return fallback\n\n    numeral = \"\"\n    if style is not None:\n        number = int(start) + page_index - range_start\n        if number < 1:\n            return fallback\n        if style == \"/D\":\n            try:\n                numeral = str(number)\n            except ValueError:  # Too many digits to be converted\n                return fallback\n        elif style in (\"/R\", \"/r\"):\n            if number // 1000 > max_length:\n                return fallback\n            numeral = number2uppercase_roman_numeral(number)\n        elif style in (\"/A\", \"/a\"):\n            # PDF repeats the letter: A to Z, then AA, BB, ..., ZZ, then AAA.\n            repetitions, offset = divmod(number - 1, 26)\n            if repetitions >= max_length:\n                return fallback\n            numeral = chr(ord(\"A\") + offset) * (repetitions + 1)\n        else:\n            return fallback\n        if style in (\"/r\", \"/a\"):\n            numeral = numeral.lower()\n\n    if len(prefix) + len(numeral) > max_length:\n        return fallback\n    return prefix + numeral\n\n\ndef _build_typeface(resource: DictionaryObject) -> Font:\n    \"\"\"Build a Font, resolving the indirect values which Font cannot handle itself.\"\"\"\n    prepared = DictionaryObject(resource)\n    for key in (\"/Subtype\", \"/BaseFont\", \"/FirstChar\"):\n        if key in resource:\n            prepared[NameObject(key)] = resource[key]\n    if \"/Widths\" in resource:\n        prepared[NameObject(\"/Widths\")] = ArrayObject(width.get_object() for width in resource[\"/Widths\"])\n\n    # For core fonts without /Widths, Font uses the shared metrics table and would\n    # write /MissingWidth into it, so apply that value to a private copy instead.\n    missing_width = None\n    if (\n        \"/Widths\" not in resource\n        and \"/FontDescriptor\" in resource\n        and prepared.get(\"/Subtype\") in (\"/Type1\", \"/MMType1\", \"/TrueType\")\n        and prepared.get(\"/BaseFont\", \"\").removeprefix(\"/\") in CORE_FONT_METRICS\n    ):\n        descriptor = resource[\"/FontDescriptor\"]\n        if \"/MissingWidth\" in descriptor:\n            missing_width = descriptor[\"/MissingWidth\"]\n            trimmed = DictionaryObject(descriptor)\n            del trimmed[\"/MissingWidth\"]\n            prepared[NameObject(\"/FontDescriptor\")] = trimmed\n\n    font = Font.from_font_resource(prepared)\n    font.character_widths = dict(font.character_widths)\n    if missing_width is not None:\n        font.character_widths[\"default\"] = missing_width\n    return font\n\n\ndef load_page_typefaces(typeface_entries: DictionaryObject) -> dict[str, Font]:\n    \"\"\"\n    Load the fonts declared in the /Font resources of a page.\n\n    Args:\n        typeface_entries: The /Font dictionary.\n\n    Returns:\n        The fonts by resource name. Unusable entries are left out.\n\n    \"\"\"\n    typefaces: dict[str, Font] = {}\n    for name in typeface_entries:\n        resource = typeface_entries[name]\n        if not isinstance(resource, DictionaryObject):\n            continue\n        try:\n            typefaces[name] = _build_typeface(resource)\n        except (AttributeError, TypeError) as exception:\n            logger_warning(f\"Could not load font {name}: {exception!r}\", __name__)\n    return typefaces\n\n\ndef build_perms_entry(key: bytes, permissions: int, encrypt_metadata: bool) -> bytes:\n    \"\"\"\n    Build the /Perms value of an AES-256 encrypted document.\n\n    Args:\n        key: The 32 byte file encryption key.\n        permissions: The permission flags as unsigned 32-bit integer.\n        encrypt_metadata: Whether the metadata is encrypted.\n\n    Returns:\n        The 16 byte value.\n\n    Raises:\n        struct.error: If the permissions do not fit into 32 bits.\n        DependencyError: If no library providing AES is installed.\n\n    \"\"\"\n    return AlgV5.compute_Perms_value(key, permissions, encrypt_metadata)\n\n\ndef resolve_text_source(\n    obj: dict[Any, Any], pdf: Any, content_key: str | None, *, has_visitor: bool\n) -> ContentStream | None:\n    \"\"\"\n    Get the content which text extraction has to process.\n\n    Args:\n        obj: The page or form object.\n        pdf: The document owning the object.\n        content_key: The key of the content in the object, or None if the object is the content.\n        has_visitor: Whether a visitor has to see every operator.\n\n    Returns:\n        The content stream, or None if there is nothing to extract.\n\n    \"\"\"\n    try:\n        content: Any = obj[content_key].get_object() if isinstance(content_key, str) else obj\n        if not isinstance(content, ContentStream):\n            content = ContentStream(content, pdf, \"bytes\")\n    except (AttributeError, KeyError):  # certainly an empty page\n        return None\n\n    if has_visitor:\n        return content\n\n    # Calling get_data() on parsed operations would cache bytes which become stale on\n    # later edits, and reading .operations would parse, so look at what already exists.\n    if content._operations:\n        instructions = [operator for _, operator in content._operations]\n    else:\n        instructions = [content.get_data()]\n    if any(marker in item for item in instructions for marker in _TEXT_MARKERS):\n        return content\n    return None\n"
+   }
+  }
+ ],
+ "seconds": 117.9,
+ "code": "\"\"\"Helpers for fonts, annotations, streams, page labels, encryption and text extraction.\"\"\"\n\nfrom typing import Any, BinaryIO, Optional\n\nfrom ._codecs.core_font_metrics import CORE_FONT_METRICS\nfrom ._encryption import AlgV5\nfrom ._font import Font\nfrom ._page import Transformation\nfrom ._page_labels import number2uppercase_roman_numeral\nfrom ._utils import logger_warning, read_non_whitespace\nfrom .errors import LimitReachedError, PdfReadError, PdfStreamError\nfrom .generic import (\n    ArrayObject,\n    ContentStream,\n    DictionaryObject,\n    FloatObject,\n    NameObject,\n    PdfObject,\n    StreamObject,\n    is_null_or_none,\n)\n\n_ENDSTREAM = b\"endstream\"\n_TEXT_MARKERS = (b\"Tj\", b\"TJ\", b\"'\", b'\"', b\"Do\")\n\n\ndef load_font_table(font: Any, table_name: str, is_critical: bool) -> Optional[Any]:\n    \"\"\"\n    Fetch a table from an opened fontTools font.\n\n    Args:\n        font: The fontTools font object.\n        table_name: The table tag, such as \"head\" or \"OS/2\".\n        is_critical: Whether a missing or corrupt table is an error.\n\n    Returns:\n        The table, or None if an optional table is missing or corrupt.\n\n    Raises:\n        PdfReadError: If a critical table is missing or corrupt.\n\n    \"\"\"\n    try:\n        table = font.get(table_name)\n    except MemoryError:\n        raise\n    except Exception as exception:\n        message = f\"Font table '{table_name}' is corrupt and could not be decompiled: {exception!r}\"\n        if is_critical:\n            raise PdfReadError(message) from exception\n        logger_warning(message, __name__)\n        return None\n    if table is None:\n        message = f\"Font table '{table_name}' is missing.\"\n        if is_critical:\n            raise PdfReadError(message)\n        logger_warning(message, __name__)\n    return table\n\n\ndef update_annotation_appearance_matrix(annotation: dict, page_change: Transformation) -> None:  # type: ignore[type-arg]\n    \"\"\"\n    Apply a page transformation to the normal appearance of an annotation.\n\n    Args:\n        annotation: The annotation dictionary, which is updated in place.\n        page_change: The transformation which has been applied to the page.\n\n    \"\"\"\n    appearances = annotation.get(\"/AP\")\n    if is_null_or_none(appearances):\n        return\n    appearances = appearances.get_object()\n    if not isinstance(appearances, DictionaryObject):\n        return\n    normal = appearances.get(\"/N\")\n    if is_null_or_none(normal):\n        return\n    normal = normal.get_object()\n\n    if isinstance(normal, StreamObject):\n        candidates = [normal]\n    elif isinstance(normal, DictionaryObject):\n        candidates = [state.get_object() for state in normal.values()]\n    else:\n        return\n\n    # Several states may share one stream, which must only be transformed once.\n    streams = {id(item): item for item in candidates if isinstance(item, StreamObject)}\n    for stream in streams.values():\n        previous = Transformation()\n        if \"/Matrix\" in stream and not is_null_or_none(stream[\"/Matrix\"]):\n            previous = Transformation(\n                tuple(float(value.get_object()) for value in stream[\"/Matrix\"])  # type: ignore[arg-type]\n            )\n        combined = previous.transform(page_change)\n        stream[NameObject(\"/Matrix\")] = ArrayObject(FloatObject(value) for value in combined.ctm)\n\n\ndef _read_until_endstream(stream: BinaryIO) -> bytes:\n    \"\"\"Read up to the next 'endstream' and leave the stream at the keyword.\"\"\"\n    start = stream.tell()\n    buffer = bytearray()\n    while True:\n        chunk = stream.read(8192)\n        if not chunk:\n            raise PdfReadError(f\"Unable to find 'endstream' marker for stream starting at byte {hex(start)}.\")\n        search_from = max(0, len(buffer) - len(_ENDSTREAM) + 1)\n        buffer += chunk\n        position = buffer.find(_ENDSTREAM, search_from)\n        if position >= 0:\n            stream.seek(position - len(buffer), 1)\n            return bytes(buffer[:position])\n\n\ndef extract_raw_body(stream: BinaryIO, declared_length: int | None, strict: bool, max_length: int) -> bytes | None:\n    \"\"\"\n    Read the raw data of the stream object following a dictionary.\n\n    Args:\n        stream: The file, positioned just after the closing \">>\".\n        declared_length: The resolved /Length, or None if there is none.\n        strict: Whether to reject malformed input.\n        max_length: The largest accepted declared length.\n\n    Returns:\n        The raw bytes, or None if no stream follows the dictionary.\n\n    Raises:\n        PdfStreamError: If the stream header is malformed, or the length is missing in strict mode.\n        PdfReadError: If the end of the stream cannot be determined.\n        LimitReachedError: If the declared length exceeds the limit.\n\n    \"\"\"\n    entry_position = stream.tell()\n    if read_non_whitespace(stream) != b\"s\" or stream.read(5) != b\"tream\":\n        stream.seek(entry_position)\n        return None\n\n    end_of_line = stream.read(1)\n    while end_of_line == b\" \":\n        end_of_line = stream.read(1)\n    if end_of_line not in (b\"\\n\", b\"\\r\"):\n        raise PdfStreamError(\"Stream data must be followed by a newline\")\n    if end_of_line == b\"\\r\":\n        after_carriage_return = stream.tell()\n        if stream.read(1) != b\"\\n\":\n            stream.seek(after_carriage_return)\n\n    if declared_length is None:\n        if strict:\n            raise PdfStreamError(\"Stream length not defined\")\n        logger_warning(f\"Stream length not defined @pos={stream.tell()}\", __name__)\n        declared_length = -1\n    if declared_length > max_length:\n        raise LimitReachedError(f\"Declared stream length {declared_length} exceeds the limit of {max_length}.\")\n\n    body_start = stream.tell()\n    if declared_length < 0:\n        body = _read_until_endstream(stream)\n        stream.seek(len(_ENDSTREAM), 1)\n        return body\n\n    body = stream.read(declared_length)\n    if read_non_whitespace(stream) + stream.read(len(_ENDSTREAM) - 1) == _ENDSTREAM:\n        return body\n\n    # The declared length may be one byte too long.\n    if body:\n        stream.seek(body_start + len(body) - 1)\n        if stream.read(len(_ENDSTREAM)) == _ENDSTREAM:\n            return body[:-1]\n\n    if strict:\n        raise PdfReadError(f\"Unable to find 'endstream' marker after stream starting at byte {hex(body_start)}.\")\n    stream.seek(body_start)\n    body = _read_until_endstream(stream)\n    stream.seek(len(_ENDSTREAM), 1)\n    return body[:-1]\n\n\ndef _resolve_label_value(entry: DictionaryObject, key: str) -> Any:\n    \"\"\"Get a resolved page label value, with None for an omitted or null one.\"\"\"\n    value = entry.get(key)\n    if isinstance(value, PdfObject):\n        value = value.get_object()\n    return None if is_null_or_none(value) else value\n\n\ndef format_page_label(entry: Any, range_start: int, page_index: int, max_length: int) -> str:\n    \"\"\"\n    Build the label of a page from the page label dictionary covering it.\n\n    Args:\n        entry: The page label dictionary.\n        range_start: The index of the first page of the range.\n        page_index: The index of the page.\n        max_length: The maximum length of the label.\n\n    Returns:\n        The label, or the one-based page position if no valid label can be built.\n\n    \"\"\"\n    fallback = str(page_index + 1)\n    try:\n        if isinstance(entry, PdfObject):\n            entry = entry.get_object()\n        if not isinstance(entry, dict):\n            return fallback\n        style = _resolve_label_value(entry, \"/S\")  # type: ignore[arg-type]\n        prefix = _resolve_label_value(entry, \"/P\")  # type: ignore[arg-type]\n        start = _resolve_label_value(entry, \"/St\")  # type: ignore[arg-type]\n    except Exception as exception:\n        logger_warning(f\"Could not read page label of page {page_index}: {exception!r}\", __name__)\n        return fallback\n\n    prefix = \"\" if prefix is None else prefix\n    start = 1 if start is None else start\n    if not isinstance(prefix, str) or not isinstance(start, int):\n        return fallback\n\n    numeral = \"\"\n    if style is not None:\n        number = int(start) + page_index - range_start\n        if number < 1:\n            return fallback\n        if style == \"/D\":\n            try:\n                numeral = str(number)\n            except ValueError:  # Too many digits to be converted\n                return fallback\n        elif style in (\"/R\", \"/r\"):\n            if number // 1000 > max_length:\n                return fallback\n            numeral = number2uppercase_roman_numeral(number)\n        elif style in (\"/A\", \"/a\"):\n            # PDF repeats the letter: A to Z, then AA, BB, ..., ZZ, then AAA.\n            repetitions, offset = divmod(number - 1, 26)\n            if repetitions >= max_length:\n                return fallback\n            numeral = chr(ord(\"A\") + offset) * (repetitions + 1)\n        else:\n            return fallback\n        if style in (\"/r\", \"/a\"):\n            numeral = numeral.lower()\n\n    if len(prefix) + len(numeral) > max_length:\n        return fallback\n    return prefix + numeral\n\n\ndef _build_typeface(resource: DictionaryObject) -> Font:\n    \"\"\"Build a Font, resolving the indirect values which Font cannot handle itself.\"\"\"\n    prepared = DictionaryObject(resource)\n    for key in (\"/Subtype\", \"/BaseFont\", \"/FirstChar\"):\n        if key in resource:\n            prepared[NameObject(key)] = resource[key]\n    if \"/Widths\" in resource:\n        prepared[NameObject(\"/Widths\")] = ArrayObject(width.get_object() for width in resource[\"/Widths\"])\n\n    # For core fonts without /Widths, Font uses the shared metrics table and would\n    # write /MissingWidth into it, so apply that value to a private copy instead.\n    missing_width = None\n    if (\n        \"/Widths\" not in resource\n        and \"/FontDescriptor\" in resource\n        and prepared.get(\"/Subtype\") in (\"/Type1\", \"/MMType1\", \"/TrueType\")\n        and prepared.get(\"/BaseFont\", \"\").removeprefix(\"/\") in CORE_FONT_METRICS\n    ):\n        descriptor = resource[\"/FontDescriptor\"]\n        if \"/MissingWidth\" in descriptor:\n            missing_width = descriptor[\"/MissingWidth\"]\n            trimmed = DictionaryObject(descriptor)\n            del trimmed[\"/MissingWidth\"]\n            prepared[NameObject(\"/FontDescriptor\")] = trimmed\n\n    font = Font.from_font_resource(prepared)\n    font.character_widths = dict(font.character_widths)\n    if missing_width is not None:\n        font.character_widths[\"default\"] = missing_width\n    return font\n\n\ndef load_page_typefaces(typeface_entries: DictionaryObject) -> dict[str, Font]:\n    \"\"\"\n    Load the fonts declared in the /Font resources of a page.\n\n    Args:\n        typeface_entries: The /Font dictionary.\n\n    Returns:\n        The fonts by resource name. Unusable entries are left out.\n\n    \"\"\"\n    typefaces: dict[str, Font] = {}\n    for name in typeface_entries:\n        resource = typeface_entries[name]\n        if not isinstance(resource, DictionaryObject):\n            continue\n        try:\n            typefaces[name] = _build_typeface(resource)\n        except (AttributeError, TypeError) as exception:\n            logger_warning(f\"Could not load font {name}: {exception!r}\", __name__)\n    return typefaces\n\n\ndef build_perms_entry(key: bytes, permissions: int, encrypt_metadata: bool) -> bytes:\n    \"\"\"\n    Build the /Perms value of an AES-256 encrypted document.\n\n    Args:\n        key: The 32 byte file encryption key.\n        permissions: The permission flags as unsigned 32-bit integer.\n        encrypt_metadata: Whether the metadata is encrypted.\n\n    Returns:\n        The 16 byte value.\n\n    Raises:\n        struct.error: If the permissions do not fit into 32 bits.\n        DependencyError: If no library providing AES is installed.\n\n    \"\"\"\n    return AlgV5.compute_Perms_value(key, permissions, encrypt_metadata)\n\n\ndef resolve_text_source(\n    obj: dict[Any, Any], pdf: Any, content_key: str | None, *, has_visitor: bool\n) -> ContentStream | None:\n    \"\"\"\n    Get the content which text extraction has to process.\n\n    Args:\n        obj: The page or form object.\n        pdf: The document owning the object.\n        content_key: The key of the content in the object, or None if the object is the content.\n        has_visitor: Whether a visitor has to see every operator.\n\n    Returns:\n        The content stream, or None if there is nothing to extract.\n\n    \"\"\"\n    try:\n        content: Any = obj[content_key].get_object() if isinstance(content_key, str) else obj\n        if not isinstance(content, ContentStream):\n            content = ContentStream(content, pdf, \"bytes\")\n    except (AttributeError, KeyError):  # certainly an empty page\n        return None\n\n    if has_visitor:\n        return content\n\n    # Calling get_data() on parsed operations would cache bytes which become stale on\n    # later edits, and reading .operations would parse, so look at what already exists.\n    if content._operations:\n        instructions = [operator for _, operator in content._operations]\n    else:\n        instructions = [content.get_data()]\n    if any(marker in item for item in instructions for marker in _TEXT_MARKERS):\n        return content\n    return None\n",
+ "asked": [],
+ "task": "pypdf-bundle1",
+ "goals": [
+  "pypdf-37",
+  "pypdf-w17",
+  "pypdf-w14",
+  "pypdf-32",
+  "pypdf-w22",
+  "pypdf-w25",
+  "pypdf-w7"
+ ],
+ "arm": "b",
+ "repetition": 3
+}

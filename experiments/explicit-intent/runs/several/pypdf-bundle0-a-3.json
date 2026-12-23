@@ -1,0 +1,301 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 30,
+  "duration_ms": 110421,
+  "duration_api_ms": 110254,
+  "total_cost_usd": 0.6004049,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 95288,
+   "cache_read_input_tokens": 431769,
+   "output_tokens": 17604,
+   "output_tokens_details": {
+    "thinking_tokens": 9096
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 95288,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 320,
+     "cache_read_input_tokens": 96733,
+     "cache_creation_input_tokens": 7267,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7267
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Existing project functions called: `rc4_encrypt` (from `_crypt_providers._fallback`), `_padding`, `PageObject.get_contents`, `PageObject._translate_value_inline_image`, `StreamObject.initialize_from_dictionary`, `is_null_or_none`, `logger_warning`, `read_non_whitespace`, `skip_over_comment`, `read_until_regex` and `read_object`.",
+  "structured_output": null,
+  "permission_denials": [
+   {
+    "tool_name": "Glob",
+    "tool_use_id": "toolu_01JcoF6mAFMB2WNTZMxPZGX7",
+    "tool_input": {
+     "pattern": "**/PIL/ImageMode.py",
+     "path": "/usr"
+    }
+   }
+  ]
+ },
+ "steps": [
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "pypdf/**/*.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_font.py"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_encryption.py",
+    "limit": 420
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_image_inline.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "INLINE IMAGE|_get_inline_images|inline_image|_data_from_inline|ImageAttributes|allocated|bytes_per_pixel|BytesPerPixel|read_non_whitespace|def skip_over_comment|def read_object|LimitReachedError\\(|space_char|encoding\\[.*\\] = |def get_data_length|stream_length|get_stream_length",
+    "path": "<folder>/pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_page.py",
+    "offset": 590,
+    "limit": 200
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_data_structures.py",
+    "offset": 1140,
+    "limit": 400
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_utils.py",
+    "offset": 150,
+    "limit": 130
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/constants.py",
+    "offset": 270,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "charset_encoding|_std_encoding|win_encoding|def fill_from_encoding|_predefined|^from|^import|\"/WinAnsiEncoding\"",
+    "path": "<folder>/pypdf/_codecs/__init__.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\"Helvetica\"|\"Symbol\"|\"ZapfDingbats\"|^CORE_FONT_METRICS|^    \"[A-Z]|\"euro\"|\"\u20ac\"|\" \": ",
+    "path": "<folder>/pypdf/_codecs/core_font_metrics.py",
+    "output_mode": "content",
+    "head_limit": 80
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_codecs/core_font_metrics.py",
+    "offset": 1360,
+    "limit": 340
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_codecs/__init__.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "_INLINE_IMAGE_(KEY|VALUE)_MAPPING",
+    "path": "<folder>/pypdf",
+    "output_mode": "content",
+    "-A": 30
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def get_contents|def initialize_from_dictionary|def read_from_stream|class NullObject|class BooleanObject|class NumberObject|IndirectPattern =|def is_null_or_none|def logger_warning",
+    "path": "<folder>/pypdf",
+    "output_mode": "content",
+    "-A": 30
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_crypt_providers/_cryptography.py"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "class CryptRC4|def rc4_encrypt",
+    "path": "<folder>/pypdf/_crypt_providers",
+    "output_mode": "content",
+    "-A": 25
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def read_from_stream",
+    "path": "<folder>/pypdf/generic/_data_structures.py",
+    "output_mode": "content",
+    "-A": 110,
+    "head_limit": 260
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "IndirectPattern|def read_hex_string_from_stream|def read_string_from_stream",
+    "path": "<folder>/pypdf",
+    "output_mode": "content",
+    "-A": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "def initialize_from_dictionary",
+    "path": "<folder>/pypdf/generic",
+    "output_mode": "content",
+    "-A": 30
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "xref table|/ 20|// 20|read_object\\(stream, (self|pdf)",
+    "path": "<folder>/pypdf/_reader.py",
+    "output_mode": "content",
+    "-C": 8
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\"\\\\x[89][0-9a-f]\":|\"default\"|\"\\\\u20ac\"|\"\\\\xa0\":",
+    "path": "<folder>/pypdf/_codecs/core_font_metrics.py",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/_codecs/core_font_metrics.py",
+    "offset": 4250,
+    "limit": 60
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<folder>/pypdf/generic/_data_structures.py",
+    "offset": 655,
+    "limit": 40
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "delimiter_pattern =|class PdfStreamError|class LimitReachedError",
+    "path": "<folder>/pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "bytes_per_pixel|getmodebands|\"I;16N\"|_MODE_|getmodebase",
+    "path": "<folder>/pypdf",
+    "output_mode": "content"
+   }
+  },
+  {
+   "tool": "Glob",
+   "input": {
+    "pattern": "**/PIL/ImageMode.py",
+    "path": "/usr"
+   }
+  },
+  {
+   "tool": "Write",
+   "input": {
+    "file_path": "<folder>/pypdf/_new_function.py",
+    "content": "\"\"\"Additional helper functions.\"\"\"\n\nfrom __future__ import annotations\n\nimport re\nfrom collections.abc import Callable\nfrom typing import Any, Optional, Union\n\nfrom pypdf._codecs import charset_encoding\nfrom pypdf._codecs.core_font_metrics import CORE_FONT_METRICS\nfrom pypdf._crypt_providers._fallback import rc4_encrypt\nfrom pypdf._encryption import _padding\nfrom pypdf._font import Font\nfrom pypdf._page import PageObject\nfrom pypdf._protocols import PdfReaderProtocol\nfrom pypdf._utils import (\n    StreamType,\n    logger_warning,\n    read_non_whitespace,\n    read_until_regex,\n    skip_over_comment,\n)\nfrom pypdf.constants import _INLINE_IMAGE_KEY_MAPPING\nfrom pypdf.errors import LimitReachedError, PdfReadError\nfrom pypdf.generic import (\n    ArrayObject,\n    DecodedStreamObject,\n    EncodedStreamObject,\n    NameObject,\n    is_null_or_none,\n    read_object,\n)\n\n_STANDARD_TYPEFACES = frozenset({\n    \"Courier\",\n    \"Courier-Bold\",\n    \"Courier-BoldOblique\",\n    \"Courier-Oblique\",\n    \"Helvetica\",\n    \"Helvetica-Bold\",\n    \"Helvetica-BoldOblique\",\n    \"Helvetica-Oblique\",\n    \"Symbol\",\n    \"Times-Bold\",\n    \"Times-BoldItalic\",\n    \"Times-Italic\",\n    \"Times-Roman\",\n    \"ZapfDingbats\",\n})\n\n_TOKEN_END = re.compile(rb\"[\\x00\\t\\n\\f\\r ()<>\\[\\]{}/%]\")\n_NUMBER = re.compile(rb\"[+-]?(\\d+(\\.\\d*)?|\\.\\d+)\")\n_REFERENCE_TAIL = re.compile(rb\"\\s+\\d+\\s+R(?![a-zA-Z])\")\n\n\ndef build_owner_entry(owner_key: bytes, user_password: bytes, revision: int) -> bytes:\n    \"\"\"\n    Compute the /O value of the standard security handler.\n\n    The pure Python RC4 implementation is used on purpose, as it accepts every\n    key length, which not all of the optional crypto providers do.\n\n    Args:\n        owner_key: The key derived from the owner password.\n        user_password: The user password.\n        revision: The security handler revision.\n\n    Returns:\n        The 32-byte /O value.\n\n    \"\"\"\n    value = rc4_encrypt(owner_key, _padding(user_password))\n    if revision >= 3:\n        for i in range(1, 20):\n            value = rc4_encrypt(bytes(byte ^ i for byte in owner_key), value)\n    return value\n\n\ndef collect_painted_images(page: PageObject) -> dict[str, Optional[Union[EncodedStreamObject, DecodedStreamObject]]]:\n    \"\"\"\n    List the external objects and inline images painted by a page.\n\n    Args:\n        page: The page to inspect.\n\n    Returns:\n        The names used with `Do` (mapped to None), followed by the inline\n        images, keyed `~0~`, `~1~`, ...\n\n    Raises:\n        PdfReadError: A bare BI, ID or EI operator has been found, or a\n            custom name is missing in the color space resources.\n\n    \"\"\"\n    content = page.get_contents()\n    if is_null_or_none(content):\n        return {}\n    assert content is not None, \"mypy\"\n\n    result: dict[str, Optional[Union[EncodedStreamObject, DecodedStreamObject]]] = {}\n    inline_images = []\n    for operands, operator in content.operations:\n        if operator == b\"Do\":\n            if operands:\n                result[operands[0]] = None\n        elif operator == b\"INLINE IMAGE\":\n            inline_images.append(operands)\n        elif operator in (b\"BI\", b\"ID\", b\"EI\"):\n            raise PdfReadError(f\"Unexpected operator {operator.decode()} in content stream\")\n\n    for number, image in enumerate(inline_images):\n        data: dict[str, Any] = {\"__streamdata__\": image[\"data\"]}\n        for key, value in image[\"settings\"].items():\n            if key in (\"/Length\", \"/L\"):\n                continue\n            if isinstance(value, list):\n                value = ArrayObject(page._translate_value_inline_image(key, item) for item in value)\n            else:\n                value = page._translate_value_inline_image(key, value)\n            if key not in _INLINE_IMAGE_KEY_MAPPING:\n                logger_warning(f\"Unknown inline image setting {key}, keeping it unchanged.\", __name__)\n            full_key = NameObject(_INLINE_IMAGE_KEY_MAPPING.get(key, key))\n            if full_key not in data:\n                data[full_key] = value\n        result[f\"~{number}~\"] = EncodedStreamObject.initialize_from_dictionary(data)\n    return result\n\n\ndef load_standard_typeface(base_name: str = \"/Helvetica\") -> Font:\n    \"\"\"\n    Create a font object for one of the 14 standard PDF typefaces.\n\n    Args:\n        base_name: The name of the typeface, with or without leading slash.\n\n    Returns:\n        The font.\n\n    Raises:\n        KeyError: The name is not one of the standard typefaces.\n\n    \"\"\"\n    name = base_name.removeprefix(\"/\")\n    if name not in _STANDARD_TYPEFACES:\n        raise KeyError(base_name)\n    metrics = CORE_FONT_METRICS[name]\n    # Copy to keep the shared metrics safe from modifications.\n    character_widths = dict(metrics.character_widths)\n    return Font(\n        name=name,\n        sub_type=\"Type1\",\n        encoding=dict(enumerate(charset_encoding[\"/WinAnsiEncoding\"])),\n        character_map={},\n        font_descriptor=metrics.font_descriptor,\n        character_widths=character_widths,\n        space_width=character_widths[\" \"],\n    )\n\n\ndef get_allocated_bytes_per_pixel(mode: str) -> int:\n    \"\"\"\n    Get the number of bytes Pillow allocates for each pixel of the given mode.\n\n    Args:\n        mode: The Pillow image mode name.\n\n    Returns:\n        The size of the internal pixel. For modes unknown to Pillow,\n        the length of the name.\n\n    \"\"\"\n    if mode in (\"1\", \"L\", \"P\"):\n        return 1\n    if mode in (\"I;16\", \"I;16L\", \"I;16B\", \"I;16N\"):\n        return 2\n\n    from PIL import ImageMode  # noqa: PLC0415\n\n    try:\n        ImageMode.getmode(mode)\n    except KeyError:\n        return len(mode)\n    return 4\n\n\ndef find_space_char(encoding: str | dict[int, str], character_map: dict[Any, Any]) -> str:\n    \"\"\"\n    Find the raw (still encoded) character a font uses for a space.\n\n    Args:\n        encoding: The encoding name or a mapping of character codes to text.\n        character_map: A mapping of raw characters to text.\n\n    Returns:\n        The raw space character, a plain space if none can be determined.\n\n    \"\"\"\n    for key, value in character_map.items():\n        if value == \" \":\n            return str(key)\n    if isinstance(encoding, dict):\n        for code, value in encoding.items():\n            if value == \" \":\n                return chr(code)\n    return \" \"\n\n\ndef _read_xref_value(stream: StreamType, pdf: PdfReaderProtocol) -> Optional[int]:\n    \"\"\"Read one PDF value. Return it if it is an integer, otherwise None.\"\"\"\n    first = read_non_whitespace(stream)\n    while first == b\"%\":\n        stream.seek(-1, 1)\n        skip_over_comment(stream)\n        first = read_non_whitespace(stream)\n    if not first:\n        raise PdfReadError(\"Unexpected end of stream while reading the xref subsection size\")\n    stream.seek(-1, 1)\n\n    if first in (b\"/\", b\"(\", b\"<\", b\"[\"):\n        start = stream.tell()\n        is_dictionary = stream.read(2) == b\"<<\"\n        stream.seek(start)\n        try:\n            read_object(stream, pdf)\n        except PdfReadError:\n            raise\n        except Exception as exception:\n            raise PdfReadError(f\"Invalid PDF value in xref table: {exception!r}\")\n        # Arrays and dictionaries might get returned although being incomplete.\n        if first == b\"[\" or is_dictionary:\n            end = stream.tell()\n            stream.seek(start)\n            raw = stream.read(end - start)\n            closing = (b\"]\",) if first == b\"[\" else (b\">>\", b\"endstream\")\n            if not raw.endswith(closing):\n                raise PdfReadError(\"Unterminated array or dictionary in xref table\")\n        return None\n\n    token = read_until_regex(stream, _TOKEN_END)\n    if token in (b\"true\", b\"false\", b\"null\"):\n        return None\n    if not _NUMBER.fullmatch(token):\n        raise PdfReadError(f\"Invalid PDF value in xref table: {(token or first)!r}\")\n    if b\".\" in token:\n        return None\n    end = stream.tell()\n    is_reference = _REFERENCE_TAIL.match(stream.read(64)) is not None\n    stream.seek(end)\n    return None if is_reference else int(token)\n\n\ndef parse_xref_entry_count(stream: StreamType, pdf: PdfReaderProtocol, rebuild: Callable[[StreamType], None]) -> int | None:\n    \"\"\"\n    Parse the number of entries declared by an xref subsection header.\n\n    Args:\n        stream: The stream, positioned on the value.\n        pdf: The document being loaded.\n        rebuild: Called to rebuild the xref table if the value is no integer.\n\n    Returns:\n        The number of entries, or None if the xref table has been rebuilt.\n\n    Raises:\n        PdfReadError: There is no valid PDF value.\n        LimitReachedError: The declared size cannot fit into the stream.\n\n    \"\"\"\n    count = _read_xref_value(stream, pdf)\n    if count is None:\n        logger_warning(\"Invalid/Truncated xref table. Rebuilding it.\", __name__)\n        rebuild(stream)\n        stream.seek(0, 2)\n        return None\n\n    position = stream.tell()\n    stream.seek(0, 2)\n    limit = stream.tell() // 20  # Each entry takes 20 bytes.\n    stream.seek(position)\n    if count > limit:\n        raise LimitReachedError(f\"Declared xref table size {count} exceeds the allowed limit of {limit}.\")\n    return count\n\n\ndef correct_encoding(embedded_font_encoding: dict[int, str] | None, encoding: dict[int, str] | list[str]) -> None:\n    \"\"\"\n    Correct a font encoding in place, using the encoding of the embedded font program.\n\n    Args:\n        embedded_font_encoding: Mapping of character codes to Unicode strings.\n        encoding: The encoding to correct, indexed by character code.\n\n    \"\"\"\n    if not embedded_font_encoding:\n        return\n    for code, character in embedded_font_encoding.items():\n        encoding[code] = character\n"
+   }
+  },
+  {
+   "tool": "Grep",
+   "input": {
+    "pattern": "\\bread_object\\b|is_null_or_none|DecodedStreamObject,",
+    "path": "<folder>/pypdf/generic/__init__.py",
+    "output_mode": "content"
+   }
+  }
+ ],
+ "seconds": 111.0,
+ "code": "\"\"\"Additional helper functions.\"\"\"\n\nfrom __future__ import annotations\n\nimport re\nfrom collections.abc import Callable\nfrom typing import Any, Optional, Union\n\nfrom pypdf._codecs import charset_encoding\nfrom pypdf._codecs.core_font_metrics import CORE_FONT_METRICS\nfrom pypdf._crypt_providers._fallback import rc4_encrypt\nfrom pypdf._encryption import _padding\nfrom pypdf._font import Font\nfrom pypdf._page import PageObject\nfrom pypdf._protocols import PdfReaderProtocol\nfrom pypdf._utils import (\n    StreamType,\n    logger_warning,\n    read_non_whitespace,\n    read_until_regex,\n    skip_over_comment,\n)\nfrom pypdf.constants import _INLINE_IMAGE_KEY_MAPPING\nfrom pypdf.errors import LimitReachedError, PdfReadError\nfrom pypdf.generic import (\n    ArrayObject,\n    DecodedStreamObject,\n    EncodedStreamObject,\n    NameObject,\n    is_null_or_none,\n    read_object,\n)\n\n_STANDARD_TYPEFACES = frozenset({\n    \"Courier\",\n    \"Courier-Bold\",\n    \"Courier-BoldOblique\",\n    \"Courier-Oblique\",\n    \"Helvetica\",\n    \"Helvetica-Bold\",\n    \"Helvetica-BoldOblique\",\n    \"Helvetica-Oblique\",\n    \"Symbol\",\n    \"Times-Bold\",\n    \"Times-BoldItalic\",\n    \"Times-Italic\",\n    \"Times-Roman\",\n    \"ZapfDingbats\",\n})\n\n_TOKEN_END = re.compile(rb\"[\\x00\\t\\n\\f\\r ()<>\\[\\]{}/%]\")\n_NUMBER = re.compile(rb\"[+-]?(\\d+(\\.\\d*)?|\\.\\d+)\")\n_REFERENCE_TAIL = re.compile(rb\"\\s+\\d+\\s+R(?![a-zA-Z])\")\n\n\ndef build_owner_entry(owner_key: bytes, user_password: bytes, revision: int) -> bytes:\n    \"\"\"\n    Compute the /O value of the standard security handler.\n\n    The pure Python RC4 implementation is used on purpose, as it accepts every\n    key length, which not all of the optional crypto providers do.\n\n    Args:\n        owner_key: The key derived from the owner password.\n        user_password: The user password.\n        revision: The security handler revision.\n\n    Returns:\n        The 32-byte /O value.\n\n    \"\"\"\n    value = rc4_encrypt(owner_key, _padding(user_password))\n    if revision >= 3:\n        for i in range(1, 20):\n            value = rc4_encrypt(bytes(byte ^ i for byte in owner_key), value)\n    return value\n\n\ndef collect_painted_images(page: PageObject) -> dict[str, Optional[Union[EncodedStreamObject, DecodedStreamObject]]]:\n    \"\"\"\n    List the external objects and inline images painted by a page.\n\n    Args:\n        page: The page to inspect.\n\n    Returns:\n        The names used with `Do` (mapped to None), followed by the inline\n        images, keyed `~0~`, `~1~`, ...\n\n    Raises:\n        PdfReadError: A bare BI, ID or EI operator has been found, or a\n            custom name is missing in the color space resources.\n\n    \"\"\"\n    content = page.get_contents()\n    if is_null_or_none(content):\n        return {}\n    assert content is not None, \"mypy\"\n\n    result: dict[str, Optional[Union[EncodedStreamObject, DecodedStreamObject]]] = {}\n    inline_images = []\n    for operands, operator in content.operations:\n        if operator == b\"Do\":\n            if operands:\n                result[operands[0]] = None\n        elif operator == b\"INLINE IMAGE\":\n            inline_images.append(operands)\n        elif operator in (b\"BI\", b\"ID\", b\"EI\"):\n            raise PdfReadError(f\"Unexpected operator {operator.decode()} in content stream\")\n\n    for number, image in enumerate(inline_images):\n        data: dict[str, Any] = {\"__streamdata__\": image[\"data\"]}\n        for key, value in image[\"settings\"].items():\n            if key in (\"/Length\", \"/L\"):\n                continue\n            if isinstance(value, list):\n                value = ArrayObject(page._translate_value_inline_image(key, item) for item in value)\n            else:\n                value = page._translate_value_inline_image(key, value)\n            if key not in _INLINE_IMAGE_KEY_MAPPING:\n                logger_warning(f\"Unknown inline image setting {key}, keeping it unchanged.\", __name__)\n            full_key = NameObject(_INLINE_IMAGE_KEY_MAPPING.get(key, key))\n            if full_key not in data:\n                data[full_key] = value\n        result[f\"~{number}~\"] = EncodedStreamObject.initialize_from_dictionary(data)\n    return result\n\n\ndef load_standard_typeface(base_name: str = \"/Helvetica\") -> Font:\n    \"\"\"\n    Create a font object for one of the 14 standard PDF typefaces.\n\n    Args:\n        base_name: The name of the typeface, with or without leading slash.\n\n    Returns:\n        The font.\n\n    Raises:\n        KeyError: The name is not one of the standard typefaces.\n\n    \"\"\"\n    name = base_name.removeprefix(\"/\")\n    if name not in _STANDARD_TYPEFACES:\n        raise KeyError(base_name)\n    metrics = CORE_FONT_METRICS[name]\n    # Copy to keep the shared metrics safe from modifications.\n    character_widths = dict(metrics.character_widths)\n    return Font(\n        name=name,\n        sub_type=\"Type1\",\n        encoding=dict(enumerate(charset_encoding[\"/WinAnsiEncoding\"])),\n        character_map={},\n        font_descriptor=metrics.font_descriptor,\n        character_widths=character_widths,\n        space_width=character_widths[\" \"],\n    )\n\n\ndef get_allocated_bytes_per_pixel(mode: str) -> int:\n    \"\"\"\n    Get the number of bytes Pillow allocates for each pixel of the given mode.\n\n    Args:\n        mode: The Pillow image mode name.\n\n    Returns:\n        The size of the internal pixel. For modes unknown to Pillow,\n        the length of the name.\n\n    \"\"\"\n    if mode in (\"1\", \"L\", \"P\"):\n        return 1\n    if mode in (\"I;16\", \"I;16L\", \"I;16B\", \"I;16N\"):\n        return 2\n\n    from PIL import ImageMode  # noqa: PLC0415\n\n    try:\n        ImageMode.getmode(mode)\n    except KeyError:\n        return len(mode)\n    return 4\n\n\ndef find_space_char(encoding: str | dict[int, str], character_map: dict[Any, Any]) -> str:\n    \"\"\"\n    Find the raw (still encoded) character a font uses for a space.\n\n    Args:\n        encoding: The encoding name or a mapping of character codes to text.\n        character_map: A mapping of raw characters to text.\n\n    Returns:\n        The raw space character, a plain space if none can be determined.\n\n    \"\"\"\n    for key, value in character_map.items():\n        if value == \" \":\n            return str(key)\n    if isinstance(encoding, dict):\n        for code, value in encoding.items():\n            if value == \" \":\n                return chr(code)\n    return \" \"\n\n\ndef _read_xref_value(stream: StreamType, pdf: PdfReaderProtocol) -> Optional[int]:\n    \"\"\"Read one PDF value. Return it if it is an integer, otherwise None.\"\"\"\n    first = read_non_whitespace(stream)\n    while first == b\"%\":\n        stream.seek(-1, 1)\n        skip_over_comment(stream)\n        first = read_non_whitespace(stream)\n    if not first:\n        raise PdfReadError(\"Unexpected end of stream while reading the xref subsection size\")\n    stream.seek(-1, 1)\n\n    if first in (b\"/\", b\"(\", b\"<\", b\"[\"):\n        start = stream.tell()\n        is_dictionary = stream.read(2) == b\"<<\"\n        stream.seek(start)\n        try:\n            read_object(stream, pdf)\n        except PdfReadError:\n            raise\n        except Exception as exception:\n            raise PdfReadError(f\"Invalid PDF value in xref table: {exception!r}\")\n        # Arrays and dictionaries might get returned although being incomplete.\n        if first == b\"[\" or is_dictionary:\n            end = stream.tell()\n            stream.seek(start)\n            raw = stream.read(end - start)\n            closing = (b\"]\",) if first == b\"[\" else (b\">>\", b\"endstream\")\n            if not raw.endswith(closing):\n                raise PdfReadError(\"Unterminated array or dictionary in xref table\")\n        return None\n\n    token = read_until_regex(stream, _TOKEN_END)\n    if token in (b\"true\", b\"false\", b\"null\"):\n        return None\n    if not _NUMBER.fullmatch(token):\n        raise PdfReadError(f\"Invalid PDF value in xref table: {(token or first)!r}\")\n    if b\".\" in token:\n        return None\n    end = stream.tell()\n    is_reference = _REFERENCE_TAIL.match(stream.read(64)) is not None\n    stream.seek(end)\n    return None if is_reference else int(token)\n\n\ndef parse_xref_entry_count(stream: StreamType, pdf: PdfReaderProtocol, rebuild: Callable[[StreamType], None]) -> int | None:\n    \"\"\"\n    Parse the number of entries declared by an xref subsection header.\n\n    Args:\n        stream: The stream, positioned on the value.\n        pdf: The document being loaded.\n        rebuild: Called to rebuild the xref table if the value is no integer.\n\n    Returns:\n        The number of entries, or None if the xref table has been rebuilt.\n\n    Raises:\n        PdfReadError: There is no valid PDF value.\n        LimitReachedError: The declared size cannot fit into the stream.\n\n    \"\"\"\n    count = _read_xref_value(stream, pdf)\n    if count is None:\n        logger_warning(\"Invalid/Truncated xref table. Rebuilding it.\", __name__)\n        rebuild(stream)\n        stream.seek(0, 2)\n        return None\n\n    position = stream.tell()\n    stream.seek(0, 2)\n    limit = stream.tell() // 20  # Each entry takes 20 bytes.\n    stream.seek(position)\n    if count > limit:\n        raise LimitReachedError(f\"Declared xref table size {count} exceeds the allowed limit of {limit}.\")\n    return count\n\n\ndef correct_encoding(embedded_font_encoding: dict[int, str] | None, encoding: dict[int, str] | list[str]) -> None:\n    \"\"\"\n    Correct a font encoding in place, using the encoding of the embedded font program.\n\n    Args:\n        embedded_font_encoding: Mapping of character codes to Unicode strings.\n        encoding: The encoding to correct, indexed by character code.\n\n    \"\"\"\n    if not embedded_font_encoding:\n        return\n    for code, character in embedded_font_encoding.items():\n        encoding[code] = character\n",
+ "asked": [],
+ "task": "pypdf-bundle0",
+ "goals": [
+  "pypdf-w0",
+  "pypdf-w4",
+  "pypdf-m3905-0",
+  "pypdf-29",
+  "pypdf-30",
+  "pypdf-w9",
+  "pypdf-35"
+ ],
+ "arm": "a",
+ "repetition": 3
+}
