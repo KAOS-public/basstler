@@ -23,6 +23,7 @@ from basstler.shell_configuration import (
 )
 
 from basstler_testing.constants.paths import RepositoryLocation
+from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 
 FORK_REMOTE_URL = "https://github.com/some-user/some-repository.git"
 """
@@ -171,6 +172,20 @@ def test_the_remote_is_the_repository_origin_s_pointer_named(
 ) -> None:
     """
     With no setting naming the remote, the package reads the one session start recorded.
+    """
+    resolved = PersonalNotesSetting.REMOTE.resolve(
+        project_root=clone_that_followed_a_pointer, environment={}
+    )
+    assert resolved == SEPARATE_NOTES_REPOSITORY_URL
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_the_recorded_pointer_is_found_with_an_old_git(
+    clone_that_followed_a_pointer: Path,
+) -> None:
+    """
+    Missing it would read and save the notes on origin instead.
     """
     resolved = PersonalNotesSetting.REMOTE.resolve(
         project_root=clone_that_followed_a_pointer, environment={}

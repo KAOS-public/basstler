@@ -340,6 +340,28 @@ def test_runs_in_a_project_with_no_claude_code_directory(
     ).exists()
 
 
+# %% a git older than some of its options
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_session_start_says_the_same_with_an_old_git(
+    session_start_repository: ScratchRepository, request: pytest.FixtureRequest
+):
+    """
+    With git 2.30, as on Debian 11, the notes are loaded and every line is there.
+    """
+    publish_and_run(session_start_repository)
+    with_a_newer_git = run_session_start(session_start_repository)
+    request.getfixturevalue("old_git")
+
+    with_an_old_git = run_session_start(session_start_repository)
+
+    assert (with_an_old_git.returncode, with_an_old_git.stdout) == (
+        with_a_newer_git.returncode,
+        with_a_newer_git.stdout,
+    )
+
+
 # %% the session rules
 
 
@@ -1383,10 +1405,6 @@ def test_names_every_check_that_needs_setup(
         ).stdout.splitlines()
         if row.split("\t")[0] == failing_check
     )
-    # The script names a directory as Git Bash writes it on Windows, the verdict by its
-    # native path.
-    plugin_root = session_start_repository.plugin_root
-    detail = detail.replace(BashPath(path=plugin_root).text, plugin_root.as_posix())
     assert summary_value(result.stdout, SummaryLine.SETUP) == ONE_CHECK_NEEDS_SETUP
     assert f"    {failing_check}: {detail}" in result.stdout
 
@@ -2987,11 +3005,6 @@ def test_the_setup_check_waits_for_a_step_slower_than_itself(
     """
     The check answers at once, so it finds what the step writes only by waiting.
     """
-    shutil.copy(
-        DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB,
-        session_start_repository.plugin_root / SetupPluginLocation.SETUP_CHECK_SCRIPT,
-    )
-
     result = run_with_playbook(
         session_start_repository, PlaybookSnippet.SESSION_START_SLOW_UPDATE
     )
