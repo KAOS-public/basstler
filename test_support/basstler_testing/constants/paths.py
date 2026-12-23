@@ -138,6 +138,17 @@ class DatasetLocation(PathEnumeration):
     like the package's: a branch, a file under the git directory, another skill.
     """
 
+    PROJECT_WITHOUT_DEFECTS = DIRECTORY / "work-finding" / "clean"
+    """
+    A small project in which no work finder finds anything.
+    """
+
+    PLANTED_DEFECTS = DIRECTORY / "work-finding" / "defects"
+    """
+    By the name of a finder, the files to put over :attr:`PROJECT_WITHOUT_DEFECTS` to
+    give it one defect of the finder's kind.
+    """
+
     WORKFLOW_NAMING_THE_REPOSITORY = (
         DIRECTORY / "package-contract" / "names-the-repository.yml"
     )

@@ -96,10 +96,25 @@ class FunctionRuns:
                         self.directory.resolve()
                     ),
                     RecorderVariable.PROJECT_ROOT: os.fspath(root.resolve()),
-                    RecorderVariable.MODULE_SEARCH_PATH: recorder_directory,
+                    RecorderVariable.MODULE_SEARCH_PATH: os.pathsep.join(
+                        [recorder_directory, *self.module_search_path()]
+                    ),
                 },
             )
         return finished.returncode
+
+    @staticmethod
+    def module_search_path() -> list[str]:
+        """
+        :return: What the environment already adds to where Python looks for modules.
+        """
+        return [
+            directory
+            for directory in os.environ.get(
+                RecorderVariable.MODULE_SEARCH_PATH, ""
+            ).split(os.pathsep)
+            if directory
+        ]
 
 
 # %% the finder

@@ -187,3 +187,31 @@ size_buckets:
 
 A change of 120 lines is an `M` and counts 2 points toward the day's budget and the
 week's targets.
+
+## When nothing can start: finding the next work
+
+`basstler find-work next` prints the next useful piece of work in the project it is run in,
+found by proof instead of planned: what is wrong, where, what shows it, and a name to check
+it by. It asks no model and changes nothing. When it finds nothing it says that nothing
+worth doing is left and exits with status 3, which ends a loop around it.
+
+```bash
+basstler find-work record runs packages/plan   # which functions these tests run
+basstler find-work next --runs runs            # the next piece of work
+basstler find-work check <name> --runs runs    # fails until that finding is fixed
+basstler find-work list docs packages/plan     # the names of all findings in these places
+```
+
+| Finder, most useful first | What it finds |
+|---|---|
+| `missing-command` | A `basstler` command or flag a document or message names that does not exist. |
+| `unread-setting` | A setting the project parses and no code reads. |
+| `undocumented-command` | A command no document, script or workflow names. |
+| `error-without-next-step` | An error whose `suggest_correction` says nothing. |
+| `broken-reference` | A docstring's reference to something that does not exist. |
+| `untested-function` | A function no test runs; searched only when `--runs` names a record. |
+| `repeated-function` | Functions with the same body but for the names they bind. |
+| `unused-definition` | A class or function no code but tests uses. |
+
+`--set-aside <file>` leaves out the findings whose names the file lists, one per line, such
+as those a review turned down, so a loop does not propose them again.

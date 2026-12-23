@@ -136,8 +136,8 @@ class ProjectSource:
     @cached_property
     def texts(self) -> Mapping[PurePosixPath, str]:
         """
-        The text of each tracked file with a :class:`TextSuffix`, by its path relative to
-        :attr:`root`.
+        The text of each tracked file with a :class:`TextSuffix`, by its path relative
+        to :attr:`root`.
         """
         tracked = GitCommandRunner(working_directory=self.root).run("ls-files")
         paths = [PurePosixPath(line) for line in tracked.splitlines()]

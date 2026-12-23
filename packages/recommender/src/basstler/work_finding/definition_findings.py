@@ -243,6 +243,9 @@ class LocalNameNumbering(ast.NodeTransformer):
 
     @override
     def visit_Name(self, node: ast.Name) -> ast.Name:
+        """
+        :return: The name, replaced by its position when the function binds it.
+        """
         return ast.Name(id=self.positions.get(node.id, node.id), ctx=node.ctx)
 
 
