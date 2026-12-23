@@ -10,8 +10,8 @@ from dataclasses import dataclass
 
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
-from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileChange
+from basstler.git.commit import GitCommit
 from basstler.github.pull_request_record import (
     PullRequestField,
 )
