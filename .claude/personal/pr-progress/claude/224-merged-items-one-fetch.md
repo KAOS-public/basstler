@@ -1,9 +1,10 @@
-**Plan** (#224, piece 8, six stacked drafts on #559)
-- #600 plan and setup commands, #601 stack settings, #602 fetch limit, #603 pointer, #604 one fetch, #605 merged items
-- then piece 9, `CLAUDE.local.md` written by steps, stacked on #605
+**Plan** (#224, piece 8: #600, #639, #601, #640, #602, #641, #603, #604, #605 on #559)
+- each notes read and fetch once in a session start, in one process
 
 **Done**
-- All six opened; every affected suite passed on Linux at the top of the stack; measured
+- #628 and main merged up through #559 and all nine; suites green at #605 (73a6bd06)
+- #602: no file left when the hook is ended; #641: reads the pack's number of objects; #604: notes fetch limited by silence only
 
 **Next**
-- Read CI and the Windows tests; build piece 9
+- judge's report; drop #640 once #598 is on main; Windows tests; measure again
+- #601's test change waits for the owner's answer
