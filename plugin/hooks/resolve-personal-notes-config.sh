@@ -114,16 +114,14 @@ resolve_notes_remote() {
 }
 resolve_notes_remote
 
-# follow_notes_repository_pointer: reads the pointer on the notes branch of remote $1,
-# origin where none is given, records the repository it names in NOTES_REPOSITORY_RECORD,
-# and resolves NOTES_REMOTE again.
+# follow_notes_repository_pointer: reads the pointer on origin's notes branch, records
+# the repository it names in NOTES_REPOSITORY_RECORD, and resolves NOTES_REMOTE again.
 # Sets NOTES_REPOSITORY_POINTER_STATE - overridden (a setting names the remote, so the
 # pointer is not read), not-read (origin's notes branch could not be fetched, the record
 # kept), none, followed, names-origin or unreadable (the last two refused) - and
 # NOTES_REPOSITORY_POINTED to the repository the pointer names, with
 # SHOWN_NOTES_REPOSITORY_POINTED what messages name it as.
 follow_notes_repository_pointer() {
-  local pointing_remote="${1:-origin}"
   NOTES_REPOSITORY_POINTED=""
   SHOWN_NOTES_REPOSITORY_POINTED=""
   if [ -n "$(git config --get claude.personalNotesRemote || true)" ] \
@@ -131,12 +129,18 @@ follow_notes_repository_pointer() {
     NOTES_REPOSITORY_POINTER_STATE="overridden"
     return 0
   fi
-  if ! git fetch --quiet --no-write-fetch-head "${pointing_remote}" \
+  if ! git fetch --quiet --no-write-fetch-head origin \
       "+refs/heads/${NOTES_BRANCH}:${NOTES_REPOSITORY_POINTER_REFERENCE}" 2>/dev/null; then
     NOTES_REPOSITORY_POINTER_STATE="not-read"
     return 0
   fi
-  local pointer="${NOTES_REPOSITORY_POINTER_REFERENCE}:${NOTES_REPOSITORY_POINTER_PATH}"
+  follow_fetched_pointer "${NOTES_REPOSITORY_POINTER_REFERENCE}" origin
+}
+
+# follow_fetched_pointer <commit> <remote>: follow_notes_repository_pointer, for the notes
+# branch already fetched from <remote>, where no setting names the notes repository.
+follow_fetched_pointer() {
+  local pointer="$1:${NOTES_REPOSITORY_POINTER_PATH}"
   rm -f "${NOTES_REPOSITORY_RECORD}"
   if ! git cat-file -e "${pointer}" 2>/dev/null; then
     NOTES_REPOSITORY_POINTER_STATE="none"
@@ -146,7 +150,7 @@ follow_notes_repository_pointer() {
     SHOWN_NOTES_REPOSITORY_POINTED="$(remote_without_credentials "${NOTES_REPOSITORY_POINTED}")"
     if [ -z "${NOTES_REPOSITORY_POINTED}" ]; then
       NOTES_REPOSITORY_POINTER_STATE="unreadable"
-    elif are_the_same_repository "${NOTES_REPOSITORY_POINTED}" "${pointing_remote}"; then
+    elif are_the_same_repository "${NOTES_REPOSITORY_POINTED}" "$2"; then
       NOTES_REPOSITORY_POINTER_STATE="names-origin"
     else
       mkdir -p "$(dirname "${NOTES_REPOSITORY_RECORD}")"
@@ -329,7 +333,7 @@ fetch_notes_to_save() {
   fetch_personal_notes_branch || fetched=0
   if [ "${fetched}" = 1 ] && [ "${NOTES_REMOTE_SOURCE}" = "${NOTES_REMOTE_DEFAULT_SOURCE}" ] \
       && fetched_notes_name_another_repository; then
-    follow_notes_repository_pointer "${ACTIVE_NOTES_REMOTE}"
+    follow_fetched_pointer "${PERSONAL_NOTES_REFERENCE}" "${ACTIVE_NOTES_REMOTE}"
     fetch_personal_notes_branch || fetched=0
   fi
   if ! named_repository_serves_the_notes; then
@@ -342,8 +346,15 @@ fetch_notes_to_save() {
     echo "Run ./create-personal-notes-branch.sh first, then re-run this script." >&2
     return 1
   fi
-  if [ "${NOTES_REMOTE}" != origin ] && ! saves_go_only_to_the_named_repository \
-      && fetched_notes_name_another_repository; then
+  if saves_go_only_to_the_named_repository || ! fetched_notes_name_another_repository; then
+    return 0
+  fi
+  if [ "${NOTES_REMOTE_SOURCE}" = "${NOTES_REMOTE_DEFAULT_SOURCE}" ]; then
+    echo "Nothing was saved: the notes on '${SHOWN_NOTES_REMOTE}' moved to the repository their pointer names," >&2
+    echo "which this clone could not record in '${NOTES_REPOSITORY_RECORD}' (above). Do what is said there, then save again." >&2
+    return 1
+  fi
+  if [ "${NOTES_REMOTE}" != origin ]; then
     echo "Nothing was saved: the notes on '${SHOWN_NOTES_REMOTE}' moved to the repository their pointer names," >&2
     echo "and the ${NOTES_REMOTE_SOURCE} names '$(remote_without_credentials "${NOTES_REMOTE}")', a remote this clone lacks. Remove that setting, then save again." >&2
     return 1

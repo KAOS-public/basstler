@@ -13,15 +13,27 @@ from pathlib import Path
 
 import pytest
 
-from basstler.locations import PluginLocation, ProjectLocation
+from basstler.locations import (
+    PluginLocation,
+    ProjectLocation,
+    RepositoryStateLocation,
+)
 from basstler.personal_notes import access
 from basstler.plan.locations import PlanPluginLocation
 from basstler.setup.locations import SetupPluginLocation
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
 
+from basstler_testing.constants.environment import (
+    FailingFetchStubVariable,
+    SearchPathVariable,
+)
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.paths import DatasetLocation, PersonalNotesPath
+from basstler_testing.executable_stubs import (
+    NEEDS_STUB_AHEAD_OF_GIT_TOOLS,
+    ExecutableStubDirectory,
+)
 from basstler_testing.hooks.session_start_summary import (
     SummaryLine,
     SummaryMessage,
@@ -61,6 +73,18 @@ class SaveCommand:
         return self.script_name
 
 
+FILE_SAVE = SaveCommand(
+    script_name=PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT.name,
+    arguments=(
+        *("--source", "README.md"),
+        *("--destination", ".claude/personal/a-file.md"),
+        *("--message", "Add a file"),
+    ),
+)
+"""
+The hook that saves any one file.
+"""
+
 SAVE_COMMANDS = [
     SaveCommand(script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name),
     SaveCommand(
@@ -79,14 +103,7 @@ SAVE_COMMANDS = [
             *("--email", SCRATCH_IDENTITY.email),
         ),
     ),
-    SaveCommand(
-        script_name=PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT.name,
-        arguments=(
-            *("--source", "README.md"),
-            *("--destination", ".claude/personal/a-file.md"),
-            *("--message", "Add a file"),
-        ),
-    ),
+    FILE_SAVE,
 ]
 """
 Every hook that saves to the notes branch.
@@ -402,6 +419,49 @@ def test_a_save_reaches_the_named_repository_and_no_other(
         project.repository.published_file(path=ProjectLocation.PERSONAL_NOTES_DOCUMENT)
         == NOTES
     )
+    assert project.notes_commits() == commits_before
+
+
+@NEEDS_STUB_AHEAD_OF_GIT_TOOLS
+@pytest.mark.parametrize("failing_fetch", [1, 2, 3])
+def test_a_fetch_that_fails_during_a_save_does_not_hide_the_pointer(
+    project: ProjectWithNotesElsewhere,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+    failing_fetch: int,
+):
+    """
+    Whichever fetch from ``origin`` it is, nothing is saved beside the pointer.
+    """
+    name_by_a_pointer_not_followed(project)
+    commit_before = project.notes_commits()["origin"]
+    stub_bin.install(executable_name="git", stub_name="git_failing_one_fetch")
+    project.variables |= {
+        SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+        FailingFetchStubVariable.FAILING_FETCH: str(failing_fetch),
+        FailingFetchStubVariable.FETCH_COUNT_FILE: str(tmp_path / "fetches"),
+    }
+
+    project.save(command=FILE_SAVE)
+
+    assert project.notes_commits()["origin"] == commit_before
+
+
+def test_a_pointer_that_cannot_be_recorded_stops_the_save(
+    project: ProjectWithNotesElsewhere,
+):
+    """
+    A file stands where the clone keeps what it records.
+    """
+    name_by_a_pointer_not_followed(project)
+    project.repository.write(
+        relative_path=Path(".git") / RepositoryStateLocation.DIRECTORY, content=""
+    )
+    commits_before = project.notes_commits()
+
+    result = project.save(command=FILE_SAVE)
+
+    assert result.returncode == 1
     assert project.notes_commits() == commits_before
 
 
