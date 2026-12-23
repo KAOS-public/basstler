@@ -47,12 +47,14 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
 
     title: str | None = None
     """
-    The item's title, required only when the entry does not exist yet.
+    The item's title, required when the entry does not exist yet; ``None`` leaves an
+    existing item's as it is.
     """
 
     track: str | None = None
     """
-    The track the item belongs to, required only when the entry does not exist yet.
+    The track the item belongs to, required when the entry does not exist yet; ``None``
+    leaves an existing item's as it is.
     """
 
     kind: WorkKind | None = None
@@ -84,6 +86,15 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
         if self.kind is None:
             return {}
         return {ManifestKey.KIND: self.kind.value}
+
+    @property
+    def placement_values(self) -> dict[ManifestKey, str]:
+        """
+        :return: The manifest values to write for :attr:`title` and :attr:`track`,
+            without the one that is not set.
+        """
+        values = {ManifestKey.TITLE: self.title, ManifestKey.TRACK: self.track}
+        return {key: value for key, value in values.items() if value is not None}
 
     def render_new_item(self, *, indentation: ItemIndentation) -> str:
         """
@@ -157,6 +168,7 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
                 plan_identifier=self.plan_identifier,
                 item_identifier=self.item_identifier,
                 values_by_key={
+                    **self.placement_values,
                     ManifestKey.STATUS: self.status.value,
                     **self.difficulty_value,
                     **self.kind_value,

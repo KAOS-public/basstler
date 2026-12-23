@@ -49,12 +49,15 @@ def git_calls(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, ...]]:
         runner: GitCommandRunner,
         *arguments: str,
         environment: Mapping[str, str] | None = None,
+        strip_output: bool = True,
     ) -> GitCommandResult:
         """
         Note the command and run it.
         """
         calls.append(arguments)
-        return attempt(runner, *arguments, environment=environment)
+        return attempt(
+            runner, *arguments, environment=environment, strip_output=strip_output
+        )
 
     monkeypatch.setattr(GitCommandRunner, "attempt", record)
     return calls

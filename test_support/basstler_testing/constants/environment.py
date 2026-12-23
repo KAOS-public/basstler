@@ -137,6 +137,11 @@ class ConfigurationVariable(StrEnum):
     interpreter.
     """
 
+    PACKAGE_STATE = "BASSTLER_PACKAGE_STATE"
+    """
+    How the last attempt at an install ended.
+    """
+
     INSTALL_MARKER = "BASSTLER_INSTALL_MARKER"
     """
     The file a session start holds its process id in while it installs the package.

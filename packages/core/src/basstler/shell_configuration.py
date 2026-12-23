@@ -152,6 +152,16 @@ class ShellConfigurationFunction(StrEnum):
     Installs what the package's environment is missing, also after an install failed.
     """
 
+    ACQUIRE_INSTALL_LOCK = "acquire_basstler_install_lock"
+    """
+    Takes the install lock, or fails saying why in a variable.
+    """
+
+    INSTALL_PACKAGE_AFTER = "install_basstler_package_after"
+    """
+    Installs what the package's environment is missing once a process has ended.
+    """
+
     READY_BASSTLER_PYTHON = "ready_basstler_python"
     """
     Returns once the package is installed and current for the plugin running it,
