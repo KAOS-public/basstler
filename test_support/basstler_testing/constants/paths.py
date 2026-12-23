@@ -1672,17 +1672,17 @@ class FileUriSnippet(PathEnumeration):
     slash of its own.
     """
 
-    CHANGED_AS_TEXT = DIRECTORY / "changed-as-text.py"
+    NO_CERTAIN_PATH = DIRECTORY / "no-certain-path.py"
     """
-    File URLs built from text, from paths changed as text and from relative paths, where
-    a call on the path cannot take the string's place.
+    File URLs built from text, from paths changed as text and from paths that may be
+    relative, marked as violations.
     """
 
     OTHER_URLS = DIRECTORY / "other-urls.py"
     """
     A URL from :meth:`pathlib.PurePath.as_uri`, a web URL, a file URL with more text
-    after the path, a converted path after ``file://``, the bare scheme, and a file URL
-    concatenated with another string literal.
+    after the path, a converted path after ``file://``, a host added to it, the bare
+    scheme, and a file URL concatenated with another string literal.
     """
 
 

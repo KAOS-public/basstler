@@ -29,7 +29,6 @@ from basstler.code_rules.fixes import (
     KeywordArgumentFix,
     UnfixablePlace,
 )
-from basstler.code_rules.subprocess_function import SubprocessFunction
 from basstler.text_file import UTF_8
 
 # %% what reads and writes text
@@ -128,6 +127,47 @@ class CompressedFileFunction(StrEnum):
     """
 
 
+class OutputDecodingFunction(StrEnum):
+    """
+    The functions of :mod:`subprocess` that decode a command's output where asked to.
+    """
+
+    RUN = "subprocess.run"
+    """
+    :func:`subprocess.run`.
+    """
+
+    POPEN = "subprocess.Popen"
+    """
+    :class:`subprocess.Popen`.
+    """
+
+    CALL = "subprocess.call"
+    """
+    :func:`subprocess.call`.
+    """
+
+    CHECK_CALL = "subprocess.check_call"
+    """
+    :func:`subprocess.check_call`.
+    """
+
+    CHECK_OUTPUT = "subprocess.check_output"
+    """
+    :func:`subprocess.check_output`.
+    """
+
+    GETOUTPUT = "subprocess.getoutput"
+    """
+    :func:`subprocess.getoutput`.
+    """
+
+    GETSTATUSOUTPUT = "subprocess.getstatusoutput"
+    """
+    :func:`subprocess.getstatusoutput`.
+    """
+
+
 class ModeLetter(StrEnum):
     """
     The letters in a file mode that decide between text and bytes.
@@ -142,6 +182,17 @@ class ModeLetter(StrEnum):
     """
     Opens the file for text.
     """
+
+    @property
+    def matcher(self) -> matchers.MatchIfTrue:
+        """
+        The matcher of a mode written out that holds the letter.
+        """
+        return matchers.MatchIfTrue(
+            lambda value: (
+                self in (ExpressionSyntax(expression=value).literal_text or "")
+            )
+        )
 
 
 # %% the fix
@@ -207,6 +258,26 @@ class ConstantPositionalArgument(CodePattern):
         )
 
 
+class OutputDecoder(CodePattern):
+    """
+    One of :class:`OutputDecodingFunction`, whichever way the file imports it, or a
+    call of one, but no method of what it returns.
+
+        >>> source = "import subprocess; subprocess.run(command).stdout.decode()"
+        >>> OutputDecoder.sources_in(source=source)
+        ['subprocess.run(command)', 'subprocess.run']
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.OneOf:
+        return matchers.OneOf(
+            *(
+                ReferenceTo(qualified_name=function).exact_matcher
+                for function in OutputDecodingFunction
+            )
+        )
+
+
 class SubprocessTextSwitch(CodePattern):
     """
     A call of a :mod:`subprocess` function that decodes its output in the locale
@@ -238,7 +309,7 @@ class SubprocessTextSwitch(CodePattern):
             value=matchers.Name(ConstantName.TRUE),
         )
         return matchers.Call(
-            func=SubprocessFunction.matcher,
+            func=OutputDecoder.matcher,
             args=[
                 others,
                 matchers.SaveMatchedNode(switch, cls.saved_switch_name),
@@ -250,7 +321,8 @@ class SubprocessTextSwitch(CodePattern):
 class SubprocessErrorHandling(CodePattern):
     """
     A call of a :mod:`subprocess` function that decodes its output in the locale
-    encoding because it says what to do with text that encoding cannot hold.
+    encoding because it says what to do with text that encoding cannot hold; the
+    argument saying so is saved as :attr:`saved_errors_name`.
 
         >>> start = "import subprocess; subprocess.run(command, errors='replace'"
         >>> SubprocessErrorHandling.sources_in(source=f"{start})")
@@ -260,16 +332,24 @@ class SubprocessErrorHandling(CodePattern):
     """
 
     @classproperty
+    def saved_errors_name(cls) -> str:
+        """
+        The name the argument is saved under when the pattern matches.
+        """
+        return "errors"
+
+    @classproperty
     def matcher(cls) -> matchers.Call:
         others = matchers.ZeroOrMore(NonEncodingArgument.matcher)
+        handling = matchers.Arg(
+            keyword=matchers.Name(TextKeyword.ERRORS),
+            value=matchers.DoesNotMatch(matchers.Name(ConstantName.NONE)),
+        )
         return matchers.Call(
-            func=SubprocessFunction.matcher,
+            func=OutputDecoder.matcher,
             args=[
                 others,
-                matchers.Arg(
-                    keyword=matchers.Name(TextKeyword.ERRORS),
-                    value=matchers.DoesNotMatch(matchers.Name(ConstantName.NONE)),
-                ),
+                matchers.SaveMatchedNode(handling, cls.saved_errors_name),
                 others,
             ],
         )
@@ -287,7 +367,7 @@ class CompressedFileOpener(CodePattern):
     def matcher(cls) -> matchers.OneOf:
         return matchers.OneOf(
             *(
-                ReferenceTo(qualified_name=function).matcher
+                ReferenceTo(qualified_name=function).exact_matcher
                 for function in CompressedFileFunction
             )
         )
@@ -327,7 +407,7 @@ class OtherEncoding(CodePattern):
                 function=file_function,
                 encoding=matchers.OneOf(named, matchers.Name(ConstantName.NONE)),
             ),
-            cls.call_naming(function=SubprocessFunction.matcher, encoding=named),
+            cls.call_naming(function=OutputDecoder.matcher, encoding=named),
         )
 
     @classmethod
@@ -378,26 +458,6 @@ class UnpackedArgument(CodePattern):
         return matchers.Arg(star=matchers.DoesNotMatch(""))
 
 
-class BinaryModeArgument(CodePattern):
-    """
-    An argument that names a binary mode.
-
-        >>> BinaryModeArgument.sources_in(source="open(path, 'rb'); open(path, 'r')")
-        ["'rb'"]
-    """
-
-    @classproperty
-    def matcher(cls) -> matchers.Arg:
-        return matchers.Arg(
-            value=matchers.MatchIfTrue(
-                lambda value: (
-                    ModeLetter.BINARY
-                    in (ExpressionSyntax(expression=value).literal_text or "")
-                )
-            )
-        )
-
-
 class CompressedTextOpen(CodePattern):
     """
     A call of one of :class:`CompressedFileFunction` in text mode that names no
@@ -411,12 +471,7 @@ class CompressedTextOpen(CodePattern):
 
     @classproperty
     def matcher(cls) -> matchers.OneOf:
-        text_mode = matchers.MatchIfTrue(
-            lambda value: (
-                ModeLetter.TEXT
-                in (ExpressionSyntax(expression=value).literal_text or "")
-            )
-        )
+        text_mode = ModeLetter.TEXT.matcher
         positional = matchers.Arg(keyword=None, star="")
         keyword = matchers.AllOf(
             NonEncodingArgument.matcher, matchers.Arg(keyword=matchers.Name())
@@ -458,7 +513,7 @@ class OpenFunctionCall(CodePattern):
         """
         The matcher of the function called by its name in :mod:`io`.
         """
-        return ReferenceTo(qualified_name=f"io.{TextFunction.OPEN}").matcher
+        return ReferenceTo(qualified_name=f"io.{TextFunction.OPEN}").exact_matcher
 
     @classproperty
     def matcher(cls) -> matchers.Call:
@@ -482,15 +537,62 @@ class OpenMethodCall(CodePattern):
         return matchers.Call(
             func=matchers.Attribute(
                 attr=matchers.Name(TextFunction.OPEN),
-                metadata=matchers.DoesNotMatch(OpenFunctionCall.reference_through_io),
+                metadata=matchers.DoesNotMatch(
+                    matchers.OneOf(
+                        OpenFunctionCall.reference_through_io,
+                        CompressedFileOpener.matcher,
+                    )
+                ),
             )
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class OpenInMode:
+    """
+    A call of :func:`open`, :meth:`pathlib.Path.open` or one of
+    :class:`CompressedFileFunction` that is given a mode: by keyword, as the second
+    argument of a function or as the first of the method.
+    """
+
+    mode: matchers.BaseMatcherNode
+    """
+    The matcher of the mode.
+    """
+
+    @property
+    def matcher(self) -> matchers.OneOf:
+        """
+        The matcher of the call.
+        """
+        by_keyword = matchers.Arg(
+            keyword=matchers.Name(TextKeyword.MODE), value=self.mode
+        )
+        by_position = matchers.Arg(keyword=None, star="", value=self.mode)
+        function = matchers.OneOf(
+            OpenFunctionCall.matcher.func, CompressedFileOpener.matcher
+        )
+        method = OpenMethodCall.matcher.func
+        return matchers.OneOf(
+            matchers.Call(
+                func=matchers.OneOf(function, method),
+                args=[matchers.ZeroOrMore(), by_keyword, matchers.ZeroOrMore()],
+            ),
+            matchers.Call(
+                func=function,
+                args=[
+                    matchers.Arg(keyword=None, star=""),
+                    by_position,
+                    matchers.ZeroOrMore(),
+                ],
+            ),
+            matchers.Call(func=method, args=[by_position, matchers.ZeroOrMore()]),
         )
 
 
 class BinaryOpen(CodePattern):
     """
-    A call of :func:`open` or :meth:`pathlib.Path.open` that names a binary mode: by
-    keyword, as the second argument of the function or the first of the method.
+    A call that opens a file in a binary mode it writes out.
 
         >>> BinaryOpen.sources_in(source="open(path, 'rb'); path.open(mode='wb'); path.open()")
         ["open(path, 'rb')", "path.open(mode='wb')"]
@@ -500,23 +602,38 @@ class BinaryOpen(CodePattern):
 
     @classproperty
     def matcher(cls) -> matchers.OneOf:
-        binary = BinaryModeArgument.matcher
-        by_keyword = matchers.Arg(
-            keyword=matchers.Name(TextKeyword.MODE), value=binary.value
+        return OpenInMode(mode=ModeLetter.BINARY.matcher).matcher
+
+
+class TextOpen(CodePattern):
+    """
+    A call that opens a file in a mode that asks for text by its letter.
+
+        >>> TextOpen.sources_in(source="open(path, 'rt'); path.open('r'); open(path, mode)")
+        ["open(path, 'rt')"]
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.OneOf:
+        return OpenInMode(mode=ModeLetter.TEXT.matcher).matcher
+
+
+class ComputedModeOpen(CodePattern):
+    """
+    A call that opens a file in a mode the code computes, which may be a binary one.
+
+        >>> ComputedModeOpen.sources_in(source="open(path, mode); open(path, 'r'); open(path)")
+        ['open(path, mode)']
+        >>> ComputedModeOpen.sources_in(source="path.open('r' if text else 'rb')")
+        ["path.open('r' if text else 'rb')"]
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.OneOf:
+        computed = matchers.MatchIfTrue(
+            lambda value: ExpressionSyntax(expression=value).literal_text is None
         )
-        function = OpenFunctionCall.matcher.func
-        method = OpenMethodCall.matcher.func
-        return matchers.OneOf(
-            matchers.Call(
-                func=matchers.OneOf(function, method),
-                args=[matchers.ZeroOrMore(), by_keyword, matchers.ZeroOrMore()],
-            ),
-            matchers.Call(
-                func=function,
-                args=[matchers.Arg(keyword=None), binary, matchers.ZeroOrMore()],
-            ),
-            matchers.Call(func=method, args=[binary, matchers.ZeroOrMore()]),
-        )
+        return OpenInMode(mode=computed).matcher
 
 
 class FileOpen(CodePattern):
@@ -653,6 +770,17 @@ class ReasonToLeave(StrEnum):
     The call names another encoding, which naming UTF-8 does not change the text to.
     """
 
+    COMPUTED_MODE = "the mode may be a binary one, which takes no encoding"
+    """
+    The call opens a file in a mode that is not written out.
+    """
+
+    COMPUTED_ERROR_HANDLING = "the output is bytes where errors is None"
+    """
+    The call decodes output only if what it computes for :attr:`TextKeyword.ERRORS` is
+    not :data:`None`.
+    """
+
     UNPACKED_ARGUMENTS = "the arguments it unpacks may hold an encoding already"
     """
     The call unpacks arguments, and fails when they and a keyword name the encoding.
@@ -686,7 +814,7 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
         self, *, module: PositionedModule
     ) -> Iterator[CallLackingKeywordArgument]:
         for call in self.calls_in(module=module):
-            if self.reason_to_leave(call=call) is None:
+            if self.reason_to_leave(call=call, module=module) is None:
                 yield call
 
     @override
@@ -695,7 +823,7 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
         :meth:`FixableChecker.unfixable_places`: calls UTF-8 may be wrong for.
         """
         for call in self.calls_in(module=module):
-            reason = self.reason_to_leave(call=call)
+            reason = self.reason_to_leave(call=call, module=module)
             if reason is not None:
                 yield UnfixablePlace(location=call.location, reason=reason)
 
@@ -722,14 +850,29 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
             )
 
     @staticmethod
-    def reason_to_leave(*, call: CallLackingKeywordArgument) -> ReasonToLeave | None:
+    def reason_to_leave(
+        *, call: CallLackingKeywordArgument, module: PositionedModule
+    ) -> ReasonToLeave | None:
         """
-        :param call: A call that breaks the rule.
+        :param call: A call in *module* that breaks the rule.
+        :param module: The module.
         :return: Why the fix leaves it, ``None`` where it does not.
         """
         superseded = call.superseded_argument
-        if superseded is not None and OtherEncoding.is_other_encoding(superseded.value):
+        if superseded is None:
+            handling = SubprocessErrorHandling.captures(
+                node=call.node, metadata=module.metadata
+            )
+            if handling is not None and not (
+                ExpressionSyntax(
+                    expression=handling[SubprocessErrorHandling.saved_errors_name].value
+                ).literal_text
+            ):
+                return ReasonToLeave.COMPUTED_ERROR_HANDLING
+        elif OtherEncoding.is_other_encoding(superseded.value):
             return ReasonToLeave.NAMED_ENCODING
+        elif ComputedModeOpen.matches(node=call.node, metadata=module.metadata):
+            return ReasonToLeave.COMPUTED_MODE
         if any(UnpackedArgument.matches(node=argument) for argument in call.node.args):
             return ReasonToLeave.UNPACKED_ARGUMENTS
         return None
@@ -742,9 +885,10 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
             encoding by position.
         """
         if CompressedFileOpener.matches(node=call.func, metadata=module.metadata):
-            return CompressedTextOpen.matches(
-                node=call, metadata=module.metadata
-            ) or OtherEncoding.matches(node=call, metadata=module.metadata)
+            return CompressedTextOpen.matches(node=call, metadata=module.metadata) or (
+                OtherEncoding.matches(node=call, metadata=module.metadata)
+                and TextOpen.matches(node=call, metadata=module.metadata)
+            )
         return not (
             BinaryOpen.matches(node=call, metadata=module.metadata)
             or PositionalEncoding.matches(node=call, metadata=module.metadata)
