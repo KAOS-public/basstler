@@ -391,22 +391,37 @@ class PulledClone:
             variable_name=BasstlerVariable.ENVIRONMENT_DIRECTORY
         )
 
-    def start_session(self) -> None:
+    @property
+    def failure_record(self) -> Path:
+        """
+        The file a failed install leaves, until one succeeds.
+        """
+        return Path(
+            self.repository.configuration_value(
+                variable_name=ConfigurationVariable.FAILED_DECLARATIONS_FILE
+            )
+        )
+
+    def start_session(self, **environment: str) -> None:
         """
         Install what the package is missing, as a session start does.
+
+        :param environment: Variables to set for the run.
         """
         self.repository.configuration_output(
             command=ShellConfigurationFunction.ENSURE_BASSTLER_PACKAGE,
-            **self.environment,
+            **{**self.environment, **environment},
         )
 
-    def wait_for_install(self) -> None:
+    def wait_for_install(self, *, install_count: int = 1) -> None:
         """
         Wait until the install a hook leaves to a process of its own has ended.
+
+        :param install_count: How many installs there are since the pull with that one.
         """
         lock = install_lock(self.repository)
         deadline = time.monotonic() + 120
-        while self.install_count == 0 or lock.exists():
+        while self.install_count < install_count or lock.exists():
             assert time.monotonic() < deadline, "no install ended"
             time.sleep(0.1)
 
@@ -472,18 +487,26 @@ def pulled_clone(
     return clone
 
 
+def workspace_declaration(*, workspace: str) -> Path:
+    """
+    :param workspace: An example workspace.
+    :return: The file declaring its entry points.
+    """
+    return (
+        DatasetLocation.ENTRY_POINT_REGISTRATIONS
+        / workspace
+        / PackageLocation.META_PACKAGE_METADATA.relative_to(PackageLocation.SOURCE_TREE)
+    )
+
+
 def declare_entry_points(repository: ScratchRepository, *, workspace: str) -> None:
     """
     :param repository: The repository whose clone declares other entry points.
     :param workspace: The example workspace whose declaration it takes over.
     """
-    declaration = PackageLocation.META_PACKAGE_METADATA.relative_to(
-        PackageLocation.SOURCE_TREE
-    )
-    TextFile(path=repository.package_declaration).write(
-        text=TextFile(
-            path=DatasetLocation.ENTRY_POINT_REGISTRATIONS / workspace / declaration
-        ).read()
+    shutil.copy(
+        workspace_declaration(workspace=workspace),
+        repository.package_declaration,
     )
 
 
@@ -592,6 +615,115 @@ def test_a_session_start_tries_an_install_that_failed_after_a_hook_again(
 
     assert pulled_clone.install_count == 2
     assert pulled_clone.run_hook().stderr == ""
+
+
+def test_a_hook_tries_an_install_that_failed_a_while_ago_again(
+    pulled_clone: PulledClone,
+):
+    """
+    A project whose notes cannot be reached installs nothing at session start, so its
+    hooks alone recover once the network is back.
+    """
+    pulled_clone.run_hook(**pulled_clone.failing_install)
+    pulled_clone.wait_for_install()
+    failed = time.time() - 3600
+    os.utime(pulled_clone.failure_record, (failed, failed))
+
+    assert_ran(pulled_clone.run_hook())
+    pulled_clone.wait_for_install(install_count=2)
+
+    assert pulled_clone.run_hook().stderr == ""
+    assert not pulled_clone.failure_record.exists()
+
+
+def test_a_failed_install_repaired_by_hand_is_no_longer_said(
+    pulled_clone: PulledClone,
+):
+    """
+    Running the command the failure names installs the package without the hooks' help.
+    """
+    pulled_clone.run_hook(**pulled_clone.failing_install)
+    pulled_clone.wait_for_install()
+    shutil.copy(
+        InstalledRegistrations.AFTER_THE_PULL.value, pulled_clone.installed_entry_points
+    )
+
+    assert pulled_clone.run_hook().stderr == ""
+
+    assert not pulled_clone.failure_record.exists()
+    assert pulled_clone.install_count == 1
+
+
+def test_what_a_pull_during_an_install_declares_is_not_taken_for_installed(
+    pulled_clone: PulledClone,
+):
+    """
+    The ``uv`` stub changes the clone's declarations while it installs, as a pull does.
+    """
+    pulled_clone.start_session(
+        **{
+            StubVariable.UV_WATCHED_FILE: str(
+                workspace_declaration(workspace="removed")
+            ),
+            StubVariable.UV_WATCHED_FILE_COPY: str(
+                pulled_clone.repository.package_declaration
+            ),
+        }
+    )
+
+    result = pulled_clone.run_hook()
+
+    assert_ran(result)
+    assert pulled_clone.environment_directory in result.stderr
+
+
+def test_an_install_that_kept_no_record_of_the_declarations_is_checked_again(
+    pulled_clone: PulledClone,
+):
+    """
+    A plugin older than the record installs an older commit's declarations, and the
+    clone then returns to the commit the record names.
+    """
+    pulled_clone.start_session()
+    shutil.copy(
+        InstalledRegistrations.BEFORE_THE_PULL.value,
+        pulled_clone.installed_entry_points,
+    )
+    installed = time.time() + 60
+    os.utime(installed_source_file(pulled_clone.repository), (installed, installed))
+
+    assert_ran(pulled_clone.run_hook())
+    pulled_clone.wait_for_install(install_count=2)
+
+
+def test_a_hook_outside_a_clone_installs_nothing_for_a_plugin_already_installed(
+    entry_point_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    Outside a clone only another plugin declares something else, which the plugin's own
+    digest shows, so no record of the declarations is asked for.
+    """
+    entry_point_repository.detach_plugin_from_checkout()
+    entry_point_repository.release_plugin_as(version="1.0.0")
+    entry_point_repository.install_package_environment()
+    call_log = tmp_path / "uv-calls"
+
+    result = run_entry_point(
+        entry_point_repository,
+        PackageModuleCommand.hook_flag,
+        MODULE_WITH_HELP,
+        "--help",
+        **{
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: uv_stub_path(stub_bin, tmp_path),
+            StubVariable.UV_CALL_LOG: str(call_log),
+        },
+    )
+
+    assert_ran(result)
+    assert result.stderr == ""
+    assert not call_log.exists()
 
 
 @pytest.mark.parametrize(
@@ -705,6 +837,32 @@ def test_a_failed_install_is_one_line_naming_what_to_run(
     assert line.endswith(
         f" - run: {entry_point_repository.install_command(**search_path)}"
     )
+
+
+def test_a_failed_install_names_the_error_and_its_cause_rather_than_a_hint(
+    entry_point_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    The ``uv`` stub ends its error with a hint, as uv does.
+    """
+    installed_source_file(entry_point_repository).unlink()
+
+    result = run_entry_point(
+        entry_point_repository,
+        MODULE_WITH_HELP,
+        "--help",
+        **{
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: uv_stub_path(stub_bin, tmp_path),
+            StubVariable.UV_STATUS: "1",
+        },
+    )
+
+    assert (
+        f"error: stub uv refused to install {entry_point_repository.checkout_root}"
+        " Caused by: stub uv was told to fail - run: "
+    ) in result.stderr
 
 
 def test_an_install_held_by_a_live_process_past_the_wait_is_one_line_naming_the_lock(

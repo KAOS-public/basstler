@@ -913,9 +913,10 @@ BASSTLER_INSTALLED_PLUGIN_DIGEST_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/basstle
 BASSTLER_INSTALLED_DECLARATIONS_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/basstler-declarations-digest"
 # BASSTLER_FAILED_DECLARATIONS_FILE: package_declarations_digest of what the last
 # install failed for, then the line saying why, so the hooks after it repeat the
-# line rather than the install, which a session start tries again. Gone once the
-# environment holds everything.
+# line rather than the install until BASSTLER_FAILED_INSTALL_RETRY_MINUTES have
+# passed. Gone once the environment holds everything.
 BASSTLER_FAILED_DECLARATIONS_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/basstler-failed-declarations"
+BASSTLER_FAILED_INSTALL_RETRY_MINUTES=10
 # BASSTLER_PYTHON_REQUIREMENT: the interpreters the package supports - the
 # requires-python of the package's pyproject.toml, which a test holds this
 # equal to.
@@ -1116,31 +1117,39 @@ package_declarations_digest() {
 }
 
 # record_complete_package: records that the environment holds everything the
-# package declares now.
+# package declared when package_declarations_digest printed $1.
 record_complete_package() {
-  package_declarations_digest > "${BASSTLER_INSTALLED_DECLARATIONS_FILE}"
+  printf '%s\n' "$1" > "${BASSTLER_INSTALLED_DECLARATIONS_FILE}"
   rm -f "${BASSTLER_FAILED_DECLARATIONS_FILE}"
 }
 
 # record_failed_package: records that the environment could not be given what
-# the package declares now, and why. Nothing to record in without an environment.
+# the package declared when package_declarations_digest printed $1, and why.
+# Nothing to record in without an environment.
 record_failed_package() {
   [ -d "${BASSTLER_ENVIRONMENT_DIRECTORY}" ] || return 0
-  { package_declarations_digest; basstler_package_failure_line; } \
+  { printf '%s\n' "$1"; basstler_package_failure_line; } \
     > "${BASSTLER_FAILED_DECLARATIONS_FILE}"
 }
 
 # package_declarations_failed: whether the last install failed for what the
-# package declares now.
+# package declares now, too short a while ago to try again.
 package_declarations_failed() {
   [ -f "${BASSTLER_FAILED_DECLARATIONS_FILE}" ] || return 1
+  [ -z "$(find "${BASSTLER_FAILED_DECLARATIONS_FILE}" \
+    -mmin "+${BASSTLER_FAILED_INSTALL_RETRY_MINUTES}")" ] || return 1
   [ "$(head -n 1 "${BASSTLER_FAILED_DECLARATIONS_FILE}")" = "$(package_declarations_digest)" ]
 }
 
 # package_declarations_are_recorded: whether the environment was last known to
-# hold everything the package declares now.
+# hold everything the package declares now. Always true outside a checkout,
+# where only another plugin declares something else. An install newer than the
+# record is of a plugin that kept none.
 package_declarations_are_recorded() {
+  [ -n "${BASSTLER_CHECKOUT}" ] || return 0
   [ -f "${BASSTLER_INSTALLED_DECLARATIONS_FILE}" ] || return 1
+  [ ! "${BASSTLER_INSTALLED_SOURCE_FILE}" -nt "${BASSTLER_INSTALLED_DECLARATIONS_FILE}" ] \
+    || return 1
   [ "$(cat "${BASSTLER_INSTALLED_DECLARATIONS_FILE}")" = "$(package_declarations_digest)" ]
 }
 
@@ -1247,9 +1256,15 @@ ensure_basstler_package() {
   BASSTLER_PACKAGE_REQUIREMENTS=""
   acquire_basstler_install_lock || return 1
   resolve_basstler_python
-  local status=0
-  install_basstler_package_where_needed || status=$?
-  [ "${status}" -eq 0 ] || record_failed_package
+  # Read first: what a pull changes during the install is not installed by it.
+  local status=0 declarations
+  declarations="$(package_declarations_digest)"
+  if install_basstler_package_where_needed; then
+    record_complete_package "${declarations}"
+  else
+    status=1
+    record_failed_package "${declarations}"
+  fi
   release_basstler_install_lock
   return "${status}"
 }
@@ -1283,7 +1298,6 @@ install_basstler_package_where_needed() {
   fi
   if [ -z "${BASSTLER_PACKAGE_REQUIREMENTS}" ]; then
     BASSTLER_PACKAGE_STATE=current
-    record_complete_package
     return 0
   fi
   install_basstler_package_or_fail installed
@@ -1324,6 +1338,18 @@ remove_abandoned_basstler_environments() {
   done
 }
 
+# basstler_install_error: prints, on one line, the error in
+# BASSTLER_INSTALL_OUTPUT and the line after it, which names the cause where uv
+# knows one. The last line where none is marked as an error.
+basstler_install_error() {
+  local error
+  error="$(printf '%s\n' "${BASSTLER_INSTALL_OUTPUT}" \
+    | grep -m 1 -A 1 -E '^ *(error:|fatal:|×)' | tr -s ' \n' ' ')" || true
+  [ -n "${error}" ] || error="$(printf '%s' "${BASSTLER_INSTALL_OUTPUT}" | tail -1)"
+  error="${error# }"
+  printf '%s' "${error% }"
+}
+
 # basstler_package_failure_line: prints, on one line, why the package cannot be
 # run after ensure_basstler_package failed, and what to do about it.
 basstler_package_failure_line() {
@@ -1340,7 +1366,7 @@ basstler_package_failure_line() {
         "$(printf '%s' "${BASSTLER_ENVIRONMENT_OUTPUT}" | tail -1)" ;;
     install-failed)
       printf 'could not install %s: %s - run: %s\n' "${BASSTLER_PACKAGE_REQUIREMENTS}" \
-        "$(printf '%s' "${BASSTLER_INSTALL_OUTPUT}" | tail -1)" \
+        "$(basstler_install_error)" \
         "${BASSTLER_INSTALL_COMMAND[*]}" ;;
     release-not-named)
       printf 'the plugin at %s names no release in its plugin.json, so there is no basstler package of its release to run - reinstall the plugin from the marketplace\n' \
@@ -1372,9 +1398,15 @@ ready_basstler_python() {
 # distributions declare since the install, once the calling script has ended, so
 # it neither waits nor runs a package that is being replaced. Prints why the
 # package runs as it is, and starts nothing where an install cannot work, has
-# failed for the same declarations or is running.
+# just failed for the same declarations or is running. Prints nothing where the
+# failed install was repaired by hand since.
 install_changed_declarations_later() {
   if package_declarations_failed; then
+    local missing
+    if missing="$(missing_dependencies)" && [ -z "${missing}" ]; then
+      record_complete_package "$(package_declarations_digest)"
+      return
+    fi
     tail -n +2 "${BASSTLER_FAILED_DECLARATIONS_FILE}"
     return
   fi
@@ -1551,7 +1583,6 @@ install_basstler_into_environment() {
   fi
   printf '%s\n' "${source}" > "${BASSTLER_INSTALLED_SOURCE_FILE}"
   plugin_content_digest > "${BASSTLER_INSTALLED_PLUGIN_DIGEST_FILE}"
-  record_complete_package
 }
 
 # PLAN_STATE_SYNC_STAMP: file, kept in the git directory, recording the personal-notes commit

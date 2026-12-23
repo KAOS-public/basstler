@@ -91,6 +91,11 @@ class ConfigurationVariable(StrEnum):
     for.
     """
 
+    FAILED_DECLARATIONS_FILE = "BASSTLER_FAILED_DECLARATIONS_FILE"
+    """
+    The file recording the digest of the declarations an install failed for, and why.
+    """
+
     INSTALL_LOCK = "BASSTLER_INSTALL_LOCK"
     """
     The directory held while the package's environment is installed into.
